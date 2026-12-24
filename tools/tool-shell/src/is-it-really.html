@@ -1,0 +1,1164 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Is It Really? Shapes on the Plane | Mills Maths Tools</title>
+  <meta name="description" content="It looks like a rectangle. Is it really? Choose what to check (gradients for parallel sides and right angles, distances for equal sides, midpoints for diagonals), and the name moves down the family tree only as far as the evidence allows. Then find the fewest checks that would do, the missing corner of a parallelogram, whether three points are in line, and every place that is equally far from two others." />
+  <style>
+/*@SHELL_CSS@*/
+/*@INC relate/stage.css@*/
+/*@INC relate/bits.css@*/
+/*@INC relate/steps.css@*/
+
+    /* ================= Is It Really? (2026-12-24) ================= */
+    /* the level, on every question card */
+    .lvls{ display:inline-flex; gap:4px; padding:4px; border-radius:999px; background:#f1f5f9; vertical-align:middle; margin-left:8px; } .lvls button{ appearance:none; border:none; background:none; border-radius:999px; padding:7px 13px; font:900 .86rem/1.1 var(--uiFont); color:var(--muted); cursor:pointer; } .lvls button[aria-pressed="true"]{ background:#fff; color:var(--blue-dark); box-shadow:0 2px 8px rgba(15,23,42,.14); } .lvls button:hover{ color:var(--ink); } .lvls button:focus-visible{ outline:none; box-shadow:0 0 0 3px rgba(37,99,235,.35); }
+    .lvlRow{ display:block; margin-top:14px; font-size:.86rem; }
+    /* the choices are often a decision with its reason */
+    .ovCard .askL .ovChip{ white-space:normal; text-align:left; line-height:1.28; } .ovCard .askL .ovChip small{ display:block; font-weight:800; color:var(--muted); font-size:.86em; margin-top:.12em; }
+    .ovRow .ovChip{ white-space:normal; max-width:100%; line-height:1.22; } .ovRow .ovChip small{ display:block; font-weight:800; font-size:.9em; }
+    /* with larger text the buttons on a card still follow the size of the card */
+    .app[data-fsz] .ovCard .ovChip{ font-size:.95em; } .app[data-fsz] .ovCard .ovBtns .ovChip{ font-size:.86em; }
+    /* the three tools, and what to use them on */
+    .tl3{ display:grid; grid-template-columns:repeat(3,1fr); gap:.35em; margin:.1em 0 .5em; } .tl3.two{ grid-template-columns:1fr 1fr; }
+    .tl3 button{ appearance:none; border:2px solid var(--border); background:#fff; border-radius:.9em; padding:.42em .2em .4em; font:900 .84em/1.15 var(--uiFont); color:var(--line); cursor:pointer; display:grid; justify-items:center; gap:.12em; } .tl3 svg{ width:1.7em; height:1.7em; color:var(--c); } .tl3 button[aria-pressed="true"]{ border-color:var(--c); background:var(--f); color:var(--c); } .tl3 button:focus-visible{ outline:none; box-shadow:0 0 0 3px rgba(37,99,235,.3); }
+    .ivs{ display:flex; flex-wrap:wrap; gap:.32em; } .ovCard .ivs .ovChip{ font-size:.9em; padding:.36em .62em; box-shadow:none; font-family:var(--mathFont); font-weight:700; } .ivs .ovChip.dn{ border-color:var(--c); color:var(--c); background:var(--f); opacity:1; }
+    .meas{ margin:.5em 0 0; font-family:var(--mathFont); font-weight:700; font-size:1.08em; line-height:1.3; color:var(--ink); }
+    /* what the evidence says, and the family tree */
+    .evT{ display:grid; gap:.28em; width:100%; } .evT > div{ line-height:1.25; } .evT .m1{ display:flex; align-items:center; gap:.4em; padding-left:.42em; } .evT .ft{ font-size:.92em; border-radius:.42em; padding:.14em .42em .18em; background:#f0fdf4; color:var(--ans); } .evT .ft.no{ background:#fef2f2; color:#b91c1c; } .evT .ft small{ font-family:var(--mathFont); font-weight:700; font-size:.88em; color:inherit; opacity:.85; margin-left:.5em; white-space:nowrap; } .evT .ft b{ font-family:var(--uiFont); font-weight:900; font-size:.8em; } .evT .so{ font-family:var(--uiFont); font-weight:900; font-size:.74em; line-height:1.35; padding:.35em .55em; border-radius:.5em; background:var(--ansT); color:var(--ans); box-shadow:inset 0 0 0 1.5px rgba(21,128,61,.4); } .evT .so.no{ background:#fef2f2; color:#991b1b; box-shadow:inset 0 0 0 1.5px rgba(220,38,38,.35); }
+    .tree{ display:block; width:100%; max-width:21em; height:auto; margin:.35em auto 0; } .tree text{ font-family:var(--uiFont); font-weight:900; }
+    .nms{ display:flex; flex-wrap:wrap; gap:.3em; margin:.4em 0 0; } .nms span{ font:900 .76em/1.2 var(--uiFont); border-radius:999px; padding:.34em .7em; background:#f1f5f9; color:var(--muted); } .nms span.y{ background:#dcfce7; color:#166534; } .nms span.n{ background:#f8fafc; color:#94a3b8; text-decoration:line-through; }
+    .bigN.sm{ font-size:1.22em; } .cL{ color:#1d4ed8; } .cN{ color:#b91c1c; }
+    .plan{ border-collapse:collapse; width:100%; font-size:.72em; } .plan th{ font:900 .8em/1.2 var(--uiFont); color:var(--muted); text-align:left; padding:.2em .4em .35em; } .plan td{ border-top:1px solid #e2e8f0; padding:.42em .4em; vertical-align:middle; font:800 .95em/1.3 var(--uiFont); } .plan td.n{ font-family:var(--mathFont); font-weight:700; font-size:1.35em; text-align:center; } .plan td.tx{ white-space:normal; min-width:9.5em; max-width:12em; } .plan tr.on td{ background:var(--accF); } .plan tr.best td{ background:#dcfce7; } .plan .y{ color:var(--ans); } .plan .x{ color:#b91c1c; }
+    .qPts{ font-family:var(--mathFont); }
+    .fewL{ margin-top:.4em; display:grid; gap:.3em; } .fewL > div{ font:800 .74em/1.3 var(--uiFont); background:#fff; border-radius:.6em; padding:.4em .6em; box-shadow:inset 0 0 0 1.5px rgba(21,128,61,.3); text-align:left; }
+    .evM th, .evM td{ padding:.1em .55em; } .evM tr > th:first-child{ text-align:left; color:var(--ink); font-family:var(--mathFont); font-size:.95em; } .evM .nu{ background:var(--accF); border-radius:.3em; padding:0 .2em; }
+    .ovCard .tree{ max-width:19em; } .workIn .tree{ width:11.4em; max-width:none; margin-left:0; }
+    .evC{ display:grid; gap:.24em; margin:.45em 0 0; } .evC div{ font:800 .84em/1.3 var(--uiFont); border-radius:.5em; padding:.32em .55em; background:#f1f5f9; color:var(--muted); } .evC div.y{ background:#dcfce7; color:#166534; } .evC div.n{ background:#fef2f2; color:#991b1b; }
+    .plG{ border-collapse:collapse; width:100%; margin:.1em 0 .4em; } .plG th{ font:900 .72em/1.2 var(--uiFont); color:var(--muted); padding:.1em; } .plG td{ padding:.1em; text-align:center; } .plG button{ appearance:none; width:100%; min-width:2.2em; height:1.9em; border-radius:.5em; border:1.6px solid #cbd5e1; background:#fff; color:var(--c); font:900 .9em/1 var(--uiFont); cursor:pointer; } .plG button[aria-pressed="true"]{ background:var(--f); border-color:var(--c); } .plG button:focus-visible{ outline:none; box-shadow:0 0 0 3px rgba(37,99,235,.3); }
+    @media (max-width:700px){ .lvls{ margin-left:0; margin-top:6px; } }
+</style>
+<!--@HEAD@-->
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="mmtTopbar">
+      <!--@BRAND@-->
+      <div class="mmtTopTitle">Is It Really?</div>
+      <div class="topActions">
+        <div class="menuWrap">
+          <button class="btn" id="settingsBtn" type="button" aria-haspopup="true" aria-expanded="false">Settings &#9662;</button>
+          <nav class="dropMenu settingsMenu" id="settingsMenu" aria-label="Settings">
+            <div class="settingsHead">New questions</div>
+            <label class="selRow" id="lvlRow"><span>Level</span>
+              <select id="lvlSel" aria-label="Level"><option value="a">Sweet</option><option value="b">Mild</option><option value="c">Medium</option><option value="d">Spicy</option></select></label>
+            <label class="selRow" id="k1Row"><span>Questions</span>
+              <select id="k1Sel" aria-label="Questions"><option value="mix">Mixed</option><option value="quad">Quadrilaterals: is it really…?</option><option value="tri">Triangles: is it really…?</option><option value="what">What is it?</option><option value="k">Find a missing number</option></select></label>
+            <label class="selRow" id="k2Row"><span>Questions</span>
+              <select id="k2Sel" aria-label="Questions"><option value="mix">Mixed</option><option value="plans">Which plan is the least work?</option><option value="enough">Is that enough?</option></select></label>
+            <label class="selRow" id="k3Row"><span>Questions</span>
+              <select id="k3Sel" aria-label="Questions"><option value="mix">Mixed</option><option value="fourth">Three corners of a parallelogram</option><option value="order">ABCD, in order</option><option value="square">Two corners of a square</option></select></label>
+            <label class="selRow" id="k4Row"><span>Questions</span>
+              <select id="k4Sel" aria-label="Questions"><option value="mix">Mixed</option><option value="puzzle">The missing square</option><option value="line">Three points</option><option value="kl">Find a missing number</option></select></label>
+            <label class="selRow" id="k5Row"><span>Questions</span>
+              <select id="k5Sel" aria-label="Questions"><option value="mix">Mixed</option><option value="near">Which is closer?</option><option value="bis">The perpendicular bisector</option><option value="kq">Find a missing number</option></select></label>
+            <label class="selRow" id="k6Row"><span>Questions</span>
+              <select id="k6Sel" aria-label="Questions"><option value="mix">In order</option><option value="var">The middles of the sides</option><option value="diag">The diagonals of a parallelogram</option><option value="hyp">The middle of the longest side</option><option value="mids">Joining two middles</option></select></label>
+            <div class="settingsRule" role="separator"></div>
+            <div class="settingsHead">Steps</div>
+            <label class="sw" id="predRow"><input type="checkbox" id="predToggle"><span class="track"></span><span>Decide by eye first</span></label>
+            <label class="sw" id="findRow"><input type="checkbox" id="findToggle"><span class="track"></span><span id="findWords">The class chooses the checks</span></label>
+            <div class="settingsRule" role="separator"></div>
+            <div class="settingsHead">On screen</div>
+            <label class="selRow" id="formRow"><span>Gradients as</span>
+              <select id="formSel" aria-label="Gradients as"><option value="frac">fractions</option><option value="dec">decimals</option></select></label>
+            <label class="sw" id="fmlRow"><input type="checkbox" id="fmlToggle"><span class="track"></span><span>Show the formula for each check</span></label>
+            <label class="sw" id="waitRow"><input type="checkbox" id="waitToggle"><span class="track"></span><span>Hide each answer until you click</span></label>
+            <label class="sw" id="farRow"><input type="checkbox" id="farToggle"><span class="track"></span><span>Going further: proofs with letters</span></label>
+            <!--@FSZ@-->
+          </nav>
+        </div>
+        <!-- mmt-links -->
+        <!-- /mmt-links -->
+        <button class="btn btn-primary" id="newBtn" type="button" title="New question (Enter)">New question</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="card boardCard" id="boardCard">
+        <div class="boardTop">
+          <div class="modeSwitch" id="modeSw" role="tablist" aria-label="Part">
+            <button class="modeBtn" id="mode1" role="tab" aria-selected="true" type="button" title="What is it? (1)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17l3-11 13 2-3 12z"/><path d="M10.200 11.200a2 2 0 1 1 2.600 1.900c-.500.200-.700.500-.700 1.100"/><circle cx="12.100" cy="16.400" r=".6" fill="currentColor"/></svg></span>
+              <span class="txt">What is it?<small>is it really?</small></span>
+            </button>
+            <button class="modeBtn" id="mode2" role="tab" aria-selected="false" type="button" title="Is it enough? (2)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h9M4 12h9M4 18h5"/><path d="M14 16.500l2.500 2.500L21.500 13"/></svg></span>
+              <span class="txt">Is it enough?<small>the fewest checks</small></span>
+            </button>
+            <button class="modeBtn" id="mode3" role="tab" aria-selected="false" type="button" title="Missing corner (3)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18L8 6l12 0"/><path d="M4 18h12L20 6" stroke-dasharray="2.500 2.800"/><circle cx="16" cy="18" r="2.300"/></svg></span>
+              <span class="txt">Missing corner<small>where could it be?</small></span>
+            </button>
+            <button class="modeBtn" id="mode4" role="tab" aria-selected="false" type="button" title="In line? (4)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20L21 4" opacity=".45"/><circle cx="5" cy="18.200" r="2" fill="currentColor"/><circle cx="12" cy="10.600" r="2" fill="currentColor"/><circle cx="19" cy="5.800" r="2" fill="currentColor"/></svg></span>
+              <span class="txt">In line?<small>three points</small></span>
+            </button>
+            <button class="modeBtn" id="mode5" role="tab" aria-selected="false" type="button" title="Equally far (5)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="17" r="2" fill="currentColor"/><circle cx="17" cy="9" r="2" fill="currentColor"/><path d="M6.500 4.800L16 20.500" stroke-dasharray="3 2.600"/></svg></span>
+              <span class="txt">Equally far<small>from two places</small></span>
+            </button>
+            <button class="modeBtn" id="mode6" role="tab" aria-selected="false" type="button" hidden title="With letters (6)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19L9 5l4 14M6.500 14.500h5"/><path d="M16 11v8M16 13.500c1-1.800 4.500-1.600 4.500 1.500v4"/></svg></span>
+              <span class="txt">With letters<small>going further</small></span>
+            </button>
+          </div>
+          <!--@INC relate/topright.html@-->
+        </div>
+        <!--@INC relate/boardmain.html@-->
+      </section>
+
+      <!--@INC relate/side.html@-->
+    </main>
+  </div>
+
+  <!--@INC relate/qcard.html@-->
+
+<script>
+/*@SHELL_JS@*/
+</script>
+<script>
+(function(){
+  "use strict";
+/*@INC relate/util.js@*/
+
+/*@INC relate/bits.js@*/
+
+/*@INC relate/shapes.js@*/
+
+  /* =====================================================================
+     THE TOOL: its tabs, settings and questions
+     ===================================================================== */
+  const STORE = "mmt.isItReally.v1";
+  const TABS = [1, 2, 3, 4, 5, 6];
+  const TAG = { 1:"What is it?", 2:"Is it enough?", 3:"Missing corner", 4:"In line?", 5:"Equally far", 6:"Going further" };
+  const SET0 = { tab:1, lvl:"a", k1:"mix", k2:"mix", k3:"mix", k4:"mix", k5:"mix", k6:"mix", form:"frac", pred:true, find:true, fml:true, wait:false, far:false };
+  const LVN = { a:"Sweet", b:"Mild", c:"Medium", d:"Spicy" }, LVL = () => S.set.lvl;
+  const REVEAL = ["m1", "m2", "say", "so", "go", "mid", "grad", "eq", "turn", "wh", "must", "which", "pr1", "pr2", "pr3", "pr4", "need", "lets", "p0", "p1", "p2", "p3", "g0", "g1", "g2", "g3", "g4", "big"];
+  const TL = p => `/interactive-tools/${p}/`;
+
+  /* ---------------- shapes for each level: corners on grid points, in order round the shape ---------------- */
+  const addV = (p, v) => [p[0] + v[0], p[1] + v[1]], subV = (p, q) => [p[0] - q[0], p[1] - q[1]], negV = v => [-v[0], -v[1]], qtr = v => [-v[1], v[0]], dotV = (a, b) => a[0] * b[0] + a[1] * b[1], n2 = v => dotV(v, v);
+  const VEC = []; for(let x = -7; x <= 7; x++) for(let y = -7; y <= 7; y++) if(x * x + y * y >= 9 && x * x + y * y <= 50) VEC.push([x, y]);
+  const slant = v => v[0] !== 0 && v[1] !== 0, cosV = (u, v) => dotV(u, v) / Math.sqrt(n2(u) * n2(v)), crV = (u, v) => u[0] * v[1] - u[1] * v[0];
+  const NMS = z => isQ(z) ? ["A", "B", "C", "D"] : ["A", "B", "C"], ptsOf = z => NMS(z).map(n => z[n]), mk = P => { const z = {}; P.forEach((p, i) => { z["ABCD"[i]] = p.map(v => v === 0 ? 0 : v); }); return z; };
+  /* put a shape on the plane: Sweet in the first quadrant, the other levels round the origin */
+  function place(P, l, z0){
+    const xs = P.map(p => p[0]), ys = P.map(p => p[1]), w = Math.max(...xs) - Math.min(...xs), h = Math.max(...ys) - Math.min(...ys); if(w > 13 || h > 11) return null;
+    const ox = l === "a" ? rnd(0, 2) : -Math.round(w / 2) + rnd(-1, 1), oy = l === "a" ? rnd(0, 2) : -Math.round(h / 2) + rnd(-1, 1), v = [Math.round(ox - Math.min(...xs)), Math.round(oy - Math.min(...ys))]; return P.map(p => addV(p, v));
+  }
+  const paraP = (u, v) => [[0, 0], u, addV(u, v), v];
+  /* a tidy starting side: across, and never dead level (a level side gives the answer away) */
+  const uPick = l => pick(VEC.filter(v => v[0] >= 3 && Math.abs(v[1]) <= v[0] && slant(v) && n2(v) >= 17 && n2(v) <= (l === "a" ? 45 : 50)));
+  const bent = (P, l) => { const i = pick([2, 3]), v = pick([[1, 0], [-1, 0], [0, 1], [0, -1]]), Q = P.map(p => p.slice()); Q[i] = addV(Q[i], v); return Q; };
+  /* each maker gives the corners of a shape that is one (yes) or only looks like one */
+  const QMAKE = {
+    rectangle:(yes, l) => { const u = uPick(l), g = gcd(Math.abs(u[0]), Math.abs(u[1])), t = [u[0] / g, u[1] / g], v = qtr(t).map(x => x * pick([1, 2, 3, 4, 5, 6])); if(n2(v) < 10 || n2(v) > 50 || n2(v) === n2(u)) return null; if(yes) return paraP(u, v); if(Math.random() < .3) return bent(paraP(u, v)); const w = addV(v, pick([[1, 0], [-1, 0], [0, 1], [0, -1]])), c = Math.abs(cosV(u, w)); return c > .02 && c < .17 ? paraP(u, w) : null; },
+    rhombus:(yes, l) => { const u = uPick(l), V = VEC.filter(v => crV(u, v) > 0 && Math.abs(cosV(u, v)) < .72 && Math.abs(cosV(u, v)) > .2 && v[1] > 0), S1 = V.filter(v => n2(v) === n2(u)), S2 = V.filter(v => n2(v) !== n2(u) && Math.abs(n2(v) / n2(u) - 1) < .14); const v = yes ? S1.length && pick(S1) : S2.length && pick(S2); return v ? paraP(u, v) : null; },
+    square:(yes, l) => { const u = uPick(l), v = qtr(u); if(yes) return paraP(u, v); const w = addV(v, pick([[1, 0], [-1, 0], [0, 1], [0, -1]])), c = Math.abs(cosV(u, w)); return c < .17 && n2(w) !== n2(u) || c > .02 && c < .17 ? paraP(u, w) : null; },
+    parallelogram:(yes, l) => { const u = uPick(l), V = VEC.filter(v => crV(u, v) > 0 && Math.abs(cosV(u, v)) < .72 && Math.abs(cosV(u, v)) > .2 && v[1] > 0 && Math.abs(n2(v) / n2(u) - 1) > .2), v = pick(V), P = paraP(u, v); return yes ? P : bent(P); },
+    kite:(yes, l) => { const s = rnd(2, 4), t = rnd(1, 3), k = rnd(3, 6), up = Math.random() < .5, P = up ? [[0, -k], [s, 0], [0, t], [-s, 0]] : (z => z.map(([a, b]) => [a + b, a - b]).map(p => [p[0], p[1]]))([[-2, 0], [0, -rnd(1, 2)], [rnd(2, 3), 0], [0, 0]]); if(!up) P[3] = [P[1][1], P[1][0]]; if(k === t) return null; const Q = yes ? P : bent(P); return Q; },
+    trapezium:(yes, l) => { const u = uPick(l), g = gcd(Math.abs(u[0]), Math.abs(u[1])), t = [u[0] / g, u[1] / g], V = VEC.filter(v => crV(u, v) > 0 && Math.abs(cosV(u, v)) < .6 && v[1] > 0), v = pick(V), k = pick([1, 2, 3, 4, 5]), dc = [t[0] * k, t[1] * k]; if(k === g || n2(dc) < 4 || n2(dc) > 60) return null; return [[0, 0], u, addV(v, dc), v]; }
+  };
+  /* a quadrilateral that looks like a …: yes, it is one, or no, it only looks like one */
+  function makeQuad(claim, yes, l){
+    for(let i = 0; i < 1500; i++){
+      const P0 = QMAKE[claim](yes, l); if(!P0) continue; const P = place(P0, l); if(!P) continue; const z = mk(P); if(!goodQ(z, 42)) continue; const T = trueNames(z), sp = special(T); if(T.includes(claim) !== yes) continue;
+      /* it isn't something more special than it was asked about, or the question would hide it */
+      if(yes && sp !== claim) continue; if(claim === "kite" && !yes && sp) continue; if(claim === "square" && !yes && !(sp === "parallelogram" || sp === "rectangle" || sp === "rhombus")) continue; const S1 = SIDES(z).map(s => lOf(z, s)); if(Math.min(...S1) < 8) continue; if(S1.concat(INTS(z).slice(4).map(s => lOf(z, s))).some(n => n > 170)) continue;
+      return z;
+    }
+    return mk([[0, 0], [6, 1], [5, 6], [-1, 5]]);
+  }
+  /* triangles: right-angled at B, isosceles, or equilateral (which can't be done with corners on the grid) */
+  function makeTri(claim, yes, l){
+    for(let i = 0; i < 1500; i++){
+      const u = pick(VEC), v = pick(VEC); let P;
+      if(claim === "right"){ if(!slant(u) || !slant(v) || crV(u, v) >= 0) continue; const c = Math.abs(cosV(u, v)); if(yes ? dotV(u, v) !== 0 : !(c > .02 && c < .16)) continue; P = [u, [0, 0], v]; if(n2(u) === n2(v)) continue; }
+      else if(claim === "isosceles"){ if(crV(u, v) <= 0 || cosV(u, v) > .8 || cosV(u, v) < -.1) continue; const a = n2(u), b = n2(v); if(yes ? a !== b : a === b || Math.abs(a / b - 1) > .14) continue; P = [[0, 0], u, v]; if(yes && (u[0] === v[0] || u[1] === v[1] || u[0] === -v[0] || u[1] === -v[1]) && Math.random() < .8) continue; }
+      else { if(crV(u, v) <= 0) continue; const a = n2(u), b = n2(v), c = n2(subV(u, v)), m = Math.max(a, b, c); if(m / Math.min(a, b, c) > 1.17) continue; P = [[0, 0], u, v]; }
+      const Q = place(P, l); if(!Q) continue; const z = mk(Q); if(!goodQ(z, 26)) continue; const T = trueNames(z); if(claim === "right" ? T.includes("right") !== yes || factsOf(z, MEAS(z)).some(f => f.k === "ra" && f.t && f.v !== "B") : T.includes(claim) !== yes) continue; if(claim === "isosceles" && T.includes("right")) continue; if(claim === "right" && T.includes("isosceles")) continue; if(SIDES(z).some(s => lOf(z, s) < 9 || lOf(z, s) > 110)) continue; return z;
+    }
+    return mk([[0, 0], [8, 0], [4, 7]]);
+  }
+  /* A and B are known, and C is (k, y): find k so that there is a right angle at B */
+  function makeKra(){ for(let i = 0; i < 900; i++){ const u = pick(VEC), t = rnd(1, 3), g = gcd(Math.abs(u[0]), Math.abs(u[1])), s = pick([1, -1]), w = qtr([u[0] / g, u[1] / g]).map(x => x * t * s); if(!slant(u) || g > 2 || n2(w) < 8 || n2(w) > 60) continue; const B = [rnd(-3, 3), rnd(-3, 3)], A = addV(B, u), C = addV(B, w); if(![A, B, C].every(p => Math.abs(p[0]) <= 7 && Math.abs(p[1]) <= 6) || C[0] === 0 || n2(u) === n2(w) || Math.abs(dotV(u, w)) > 1e-9) continue; return { A, B, C }; } return { A:[-3, 1], B:[1, 3], C:[3, -1] }; }
+
+  /* ---------------- tab 2: plans, and evidence ---------------- */
+  /* a plan: what to work out, in words and as measurements. ce: how the shape can still change if the plan isn't enough */
+  const E4 = t => ["AB", "BC", "DC", "AD"].map(s => t + s), MD = ["mAC", "mBD"];
+  const PLAN = {
+    g4:{ t:"the gradients of all four sides", E:E4("g") }, l4:{ t:"the lengths of all four sides", E:E4("l") }, m2:{ t:"the midpoints of the two diagonals", E:MD }, one:{ t:"the gradients and the lengths of AB and DC", E:["gAB", "gDC", "lAB", "lDC"] },
+    md:{ t:"the midpoints and the lengths of the diagonals", E:MD.concat(["lAC", "lBD"]) }, mp:{ t:"the midpoints and the gradients of the diagonals", E:MD.concat(["gAC", "gBD"]) }, ld:{ t:"the lengths of the two diagonals", E:["lAC", "lBD"] }, gd:{ t:"the gradients of the two diagonals", E:["gAC", "gBD"] }, l5:{ t:"the lengths of all four sides and one diagonal", E:E4("l").concat(["lAC"]) }
+  };
+  const GOAL = {
+    parallelogram:{ P:["g4", "l4", "m2", "one"] }, rectangle:{ P:["l4", "g4", "ld", "md"] }, rhombus:{ P:["g4", "l4", "gd", "mp"] }, square:{ P:["l4", "g4", "md", "l5"] }
+  };
+  /* what the shape can still turn into while everything in the plan stays true. t from −1 to 1; 0 is the shape itself */
+  const rotV = (v, a) => [v[0] * Math.cos(a) - v[1] * Math.sin(a), v[0] * Math.sin(a) + v[1] * Math.cos(a)], mulV = (v, k) => [v[0] * k, v[1] * k];
+  const MORPH = {
+    lean:{ t:"It can lean over. The four lengths stay the same.", at:(z, t) => { const v = rotV(subV(z.D, z.A), -t * .62); return { A:z.A, B:z.B, C:addV(z.B, v), D:addV(z.A, v) }; } },
+    stretch:{ t:"It can stretch. The four gradients stay the same.", at:(z, t) => { const k = 1 + t * .38; return { A:z.A, B:z.B, C:addV(z.B, mulV(subV(z.D, z.A), k)), D:addV(z.A, mulV(subV(z.D, z.A), k)) }; } },
+    slide:{ t:"One diagonal can slide along the other.", at:(z, t) => { const v = mulV(subV(z.C, z.A), t * .27); return { A:z.A, B:addV(z.B, v), C:z.C, D:addV(z.D, v) }; } },
+    turn:{ t:"One diagonal can turn about the midpoint.", at:(z, t) => { const M = midP(z.A, z.C), a = t * .5; return { A:z.A, B:addV(M, rotV(subV(z.B, M), a)), C:z.C, D:addV(M, rotV(subV(z.D, M), a)) }; } }
+  };
+  const CE = { rectangle:{ l4:"lean", ld:"slide" }, rhombus:{ g4:"stretch", gd:"slide" }, square:{ l4:"lean", g4:"stretch", md:"turn" } };
+  function makePlans(goal, l){ for(let i = 0; i < 400; i++){ const z = makeQuad(goal, true, l); if(special(trueNames(z)) === goal) return { goal, z }; } return { goal:"parallelogram", z:mk([[-4, -1], [2, 1], [5, 5], [-1, 3]]) }; }
+  /* evidence about D, with A, B and C fixed. Each piece keeps D on a line, on a circle, or at one point */
+  const EV = {
+    pAB:{ h:() => "AB ∥ DC", say:"D is on the line through C that is parallel to AB", L:z => ["line", z.C, subV(z.B, z.A)] }, pAD:{ h:() => "AD ∥ BC", say:"D is on the line through A that is parallel to BC", L:z => ["line", z.A, subV(z.C, z.B)] },
+    eAB:{ h:() => "AB = DC", say:"D is the same distance from C as B is from A: a circle round C", L:z => ["circ", z.C, d2(z.A, z.B)] }, eAD:{ h:() => "AD = BC", say:"D is the same distance from A as C is from B: a circle round A", L:z => ["circ", z.A, d2(z.B, z.C)] },
+    kA:{ h:() => "AD = AB", say:"D is the same distance from A as B is: a circle round A", L:z => ["circ", z.A, d2(z.A, z.B)] }, kC:{ h:() => "DC = BC", say:"D is the same distance from C as B is: a circle round C", L:z => ["circ", z.C, d2(z.C, z.B)] },
+    de:{ h:() => "BD = AC", say:"D is as far from B as C is from A: a circle round B", L:z => ["circ", z.B, d2(z.A, z.C)] }, dp:{ h:() => "BD ⊥ AC", say:"D is on the line through B that is perpendicular to AC", L:z => ["line", z.B, qtr(subV(z.C, z.A))] },
+    mid:{ h:() => "AC and BD have the same midpoint", say:"D is straight through the midpoint of AC from B, and just as far again", L:z => ["pt", subV(addV(z.A, z.C), z.B)] }
+  };
+  /* [goal, first evidence, second evidence, what A, B and C are like, the rule] */
+  const ENOUGH = [
+    { id:"oe", goal:"parallelogram", E:["pAB", "eAD"], ok:false, lv:"abc", fix:"The equal sides have to be the parallel sides. AB ∥ DC and AB = DC is a test." },
+    { id:"op", goal:"parallelogram", E:["pAB", "eAB"], ok:true, lv:"abc", fix:"One pair of opposite sides equal <b>and</b> parallel is a test for a parallelogram." },
+    { id:"m", goal:"parallelogram", E:["mid"], ok:true, lv:"ab", fix:"Diagonals that cut each other in half are a test for a parallelogram." },
+    { id:"p2", goal:"parallelogram", E:["pAB", "pAD"], ok:true, lv:"ab", fix:"Both pairs of opposite sides parallel is what a parallelogram <b>is</b>." },
+    { id:"ra", goal:"rectangle", given:"∠B = 90°", at:z => dotV(subV(z.A, z.B), subV(z.C, z.B)) === 0, E:["pAB"], ok:false, lv:"bc", fix:"It has to be a parallelogram as well. A parallelogram with a right angle is a rectangle." },
+    { id:"rp", goal:"rectangle", given:"∠B = 90°", at:z => dotV(subV(z.A, z.B), subV(z.C, z.B)) === 0, E:["pAB", "pAD"], ok:true, lv:"bc", fix:"A parallelogram with a right angle is a rectangle." },
+    { id:"re", goal:"rectangle", given:"∠B = 90°", at:z => dotV(subV(z.A, z.B), subV(z.C, z.B)) === 0, E:["eAD"], ok:false, lv:"cd", fix:"It has to be a parallelogram as well. A parallelogram with a right angle is a rectangle." },
+    { id:"k", goal:"rhombus", given:"", at:z => d2(z.A, z.B) !== d2(z.B, z.C), E:["kA", "kC"], ok:false, lv:"bcd", fix:"Two pairs of equal sides that meet make a kite. All four sides have to be equal." },
+    { id:"kr", goal:"rhombus", given:"AB = BC", at:z => d2(z.A, z.B) === d2(z.B, z.C) && dotV(subV(z.A, z.B), subV(z.C, z.B)) !== 0, E:["kA", "kC"], ok:true, lv:"cd", fix:"All four sides equal is what a rhombus <b>is</b>." },
+    { id:"dp", goal:"rhombus", given:"AB = BC", at:z => d2(z.A, z.B) === d2(z.B, z.C) && dotV(subV(z.A, z.B), subV(z.C, z.B)) !== 0, E:["dp"], ok:false, lv:"cd", fix:"The diagonals have to cut each other in half as well. A parallelogram with perpendicular diagonals is a rhombus." }
+  ];
+  const onLoc = (L, p) => L[0] === "line" ? Math.abs(crV(subV(p, L[1]), L[2])) < 1e-9 : L[0] === "circ" ? Math.abs(d2(p, L[1]) - L[2]) < 1e-9 : eqP(p, L[1]);
+  /* every grid point where D could be: the evidence is true and ABCD goes round in order */
+  function spotsD(z, E, X, Y){ const out = []; for(let x = -(X || 9); x <= (X || 9); x++) for(let y = -(Y || 8); y <= (Y || 8); y++){ const D = [x, y], w = { A:z.A, B:z.B, C:z.C, D }; if(E.every(e => onLoc(EV[e].L(z), D)) && goodQ(w, 0)) out.push(D); } return out; }
+  function makeEnough(l, id){
+    const T = id ? ENOUGH.filter(t => t.id === id) : ENOUGH.filter(t => t.lv.includes(l)), t = pick(T);
+    for(let i = 0; i < 6000; i++){
+      const B = [rnd(-3, 5), rnd(-5, 1)], A = [rnd(-7, 1), rnd(-5, 2)], C = [rnd(-1, 7), rnd(0, 6)], z = { A, B, C }; if(A[0] >= B[0] || !goodQ(z, 25) || n2(subV(A, B)) < 9 || n2(subV(C, B)) < 9 || angAt(z, "B") > 150 || t.at && !t.at(z)) continue; if(A[1] === B[1] && t.id !== "oe" && Math.random() < .8) continue;
+      const D = spotsD(z, t.E, 8, 6), g = D.filter(d => trueNames({ A, B, C, D:d }).includes(t.goal)), n = D.filter(d => !g.includes(d)); if(!g.length || D.some(d => Math.abs(d[0]) > 7 || Math.abs(d[1]) > 6)) continue; if(!goodQ({ A, B, C, D:g[0] }, 30)) continue; if(t.ok !== !n.length) continue; if(!t.ok && !n.some(d => goodQ({ A, B, C, D:d }, 30) && dist(d, g[0]) > 1.9)) continue; if(D.length > 8) continue;
+      return { ev:t.id, A, B, C };
+    }
+    return { ev:"oe", A:[-5, -2], B:[3, -2], C:[2, 3] };
+  }
+
+  /* ---------------- tab 3: the missing corner ---------------- */
+  function make3(l, right){ for(let i = 0; i < 2000; i++){ const r = l === "a" ? () => [rnd(0, 6), rnd(0, 6)] : () => [rnd(-4, 4), rnd(-4, 4)], z = { A:r(), B:r(), C:r() }; if(!goodQ(z, 30) || SIDES(z).some(s => lOf(z, s) < 8 || lOf(z, s) > 45)) continue; const D = thirds(z); if(D.some(p => Math.abs(p[0]) > (l === "a" ? 10 : 8) || Math.abs(p[1]) > (l === "a" ? 10 : 7))) continue; if(l !== "a" && ptsOf(z).every(p => p[0] >= 0 && p[1] >= 0)) continue; if(factsOf(z, MEAS(z)).some(f => f.k === "ra" && f.t) || trueNames(z).length) continue; return z; } return { A:[1, 1], B:[5, 2], C:[3, 6] }; }
+  /* the three places for the fourth corner: opposite B, opposite C, opposite A */
+  const thirds = z => [subV(addV(z.A, z.C), z.B), subV(addV(z.A, z.B), z.C), subV(addV(z.B, z.C), z.A)];
+  function makeSq(l){ for(let i = 0; i < 600; i++){ const A = [rnd(-3, 2), rnd(-3, 2)], v = [rnd(1, 4), rnd(-3, 3)], B = addV(A, v); if(!v[1] || n2(v) < 5 || n2(v) > 20 || Math.abs(v[0]) === Math.abs(v[1])) continue; const s = squaresOf({ A, B }).flatMap(q => q.P); if(s.some(p => Math.abs(p[0]) > 7 || Math.abs(p[1]) > 6)) continue; return { A, B }; } return { A:[-1, -1], B:[2, 0] }; }
+  /* the squares with A and B as two corners: a side, on either side of AB, or a diagonal. P: the other two corners */
+  function squaresOf(z){ const u = subV(z.B, z.A), w = qtr(u), M = midP(z.A, z.B), h = [w[0] / 2, w[1] / 2]; return [{ k:"up", P:[addV(z.B, w), addV(z.A, w)] }, { k:"dn", P:[subV(z.B, w), subV(z.A, w)] }, { k:"di", P:[addV(M, h), subV(M, h)], M }]; }
+
+  /* ---------------- tab 4: are they in line? ---------------- */
+  function makeLine(l, yes){
+    for(let i = 0; i < 1500; i++){
+      const v = l === "a" ? [rnd(1, 4), rnd(1, 3)] : [rnd(1, 5), pick([-4, -3, -2, -1, 1, 2, 3, 4])], g = gcd(v[0], Math.abs(v[1])); if(g !== 1 || v[0] === Math.abs(v[1])) continue; const a = rnd(1, 3), b = rnd(1, 3), A = l === "a" ? [rnd(0, 2), rnd(0, 2)] : [rnd(-6, -1), rnd(-5, 5)], B = addV(A, mulV(v, a)), C0 = addV(B, mulV(v, b)); let C = C0; if(!yes) C = addV(C0, pick([[0, 1], [0, -1], [1, 0], [-1, 0]]));
+      const m = (l === "a" ? [11, 10] : [7, 6]); if([A, B, C].some(p => Math.abs(p[0]) > m[0] || Math.abs(p[1]) > m[1])) continue; if(C[0] <= B[0] || n2(subV(B, A)) < 8 || n2(subV(C, B)) < 8 || a === b && yes) continue; const g1 = gradP(A, B), g2 = gradP(B, C); if(!yes && (sameG(g1, g2) || Math.abs(g1.v - g2.v) > .45 || g2.n === 0)) continue; if(yes !== sameG(g1, g2)) continue; return { A, B, C };
+    }
+    return { A:[0, 1], B:[4, 3], C:[10, 6] };
+  }
+  /* A and B are known and C is (k, y) or (x, k) */
+  function makeKl(l){ for(let i = 0; i < 900; i++){ const z = makeLine(l === "a" ? "b" : l, true), up = Math.random() < .5; if(z.C[up ? 1 : 0] === 0) continue; return Object.assign(z, { up }); } return { A:[-4, -3], B:[-1, -1], C:[5, 3], up:true }; }
+
+  /* ---------------- tab 5: equally far from two places ---------------- */
+  /* made-up towns: one square is one kilometre, in a straight line */
+  const PLACES = [
+    { id:"school", t:"Two schools", sub:"A made-up town", one:"school", me:"house", ask:"Which school is closer to the house, in a straight line?", ic:"M4 20V10l8-6 8 6v10M10 20v-5h4v5" },
+    { id:"tower", t:"Two phone towers", sub:"A made-up town", one:"tower", me:"phone", ask:"Which tower is closer to the phone?", ic:"M12 10v11M9 21l3-11 3 11M7 6a5 5 0 0 1 10 0M4.500 8a8 8 0 0 1 15 0" },
+    { id:"amb", t:"Two ambulance stations", sub:"A made-up town", one:"station", me:"crash", ask:"Which station is closer to the crash, in a straight line?", ic:"M4 7h16v11H4zM12 9.500v6M9 12.500h6" },
+    { id:"pizza", t:"Two pizza shops", sub:"A made-up town", one:"shop", me:"party", ask:"Which shop is closer to the party, in a straight line?", ic:"M3 6c6-2.500 12-2.500 18 0L12 21zM9 10h.01M14 9.500h.01M12 14h.01" }
+  ];
+  /* two points whose midpoint is on the grid and whose bisector goes through grid points */
+  function makeAB(l){ for(let i = 0; i < 1500; i++){ const A = [rnd(-6, 4), rnd(-5, 5)], v = [rnd(1, 8), rnd(-8, 8)], B = addV(A, v); if(v[0] % 2 || v[1] % 2 || !v[1] || n2(v) < 16 || n2(v) > 74 || Math.abs(B[0]) > 6 || Math.abs(B[1]) > 5) continue; const w = perpR(rat(v[1], v[0])), M = midP(A, B); if(Math.abs(w.v) > 3 || Math.abs(w.v) < .33 || w.d > 3) continue; const c = M[1] - w.v * M[0]; if(l !== "d" && !isInt(r6(c)) || Math.abs(c) > 7 || (l === "a" || l === "b") && (w.d > 1 && Math.random() < .6)) continue; return { A, B }; } return { A:[-3, 1], B:[3, 5] }; }
+  const bisOf = (A, B) => { const M = midP(A, B); if(A[1] === B[1]) return UP(M[0]); return thruL(A[0] === B[0] ? rat(0, 1) : perpR(gradP(A, B)), M); };
+  function makeNear(l){ for(let i = 0; i < 900; i++){ const z = makeAB(l), H = [rnd(-6, 6), rnd(-5, 5)], a = d2(z.A, H), b = d2(z.B, H); if(a === b || Math.abs(Math.sqrt(a) - Math.sqrt(b)) > .75 || Math.min(a, b) < 9 || Math.max(a, b) > 75 || dist(H, midP(z.A, z.B)) < 2) continue; return Object.assign(z, { H }); } return { A:[-3, 1], B:[3, 5], H:[2, -1] }; }
+  /* P(k, y) is as far from A as it is from B: find k */
+  function makeKq(l){ for(let i = 0; i < 1500; i++){ const z = makeAB("a"), L = bisOf(z.A, z.B); if(L.k || L.m.n === 0) continue; const g = [...Array(13).keys()].map(i => i - 6).map(x => [x, yOf(L, x)]).filter(p => isInt(p[1]) && Math.abs(p[1]) <= 5 && p[0] && !eqP(p, midP(z.A, z.B)) && dist(p, midP(z.A, z.B)) > 2); if(!g.length) continue; const up = Math.random() < .5, P = pick(g); if(!P[up ? 1 : 0]) continue; return Object.assign(z, { P, up }); } return { A:[-3, 1], B:[3, 5], P:[4, -3], up:true }; }
+
+  /* ---------------- the first question on each tab, and new ones ---------------- */
+  const FIRST = t => ({
+    1:() => ({ tab:1, kind:"quad", claim:"rectangle", z:mk([[0, 0], [6, 1], [5, 6], [-1, 5]]) }), 2:() => ({ tab:2, kind:"plans", goal:"parallelogram", z:mk([[-4, -1], [2, 1], [5, 5], [-1, 3]]) }), 3:() => ({ tab:3, kind:"fourth", z:{ A:[1, 1], B:[5, 2], C:[3, 6] } }),
+    4:() => ({ tab:4, kind:"puzzle" }), 5:() => ({ tab:5, kind:"near", id:"school", A:[-3, 1], B:[3, 5], H:[3, -1] }), 6:() => ({ tab:6, kind:"var" })
+  })[t]();
+  const DEFQ = {}; TABS.forEach(t => { DEFQ[t] = () => t === 6 ? FIRST(6) : LVL() === "a" ? Object.assign(FIRST(t), { lvl:"a" }) : makeQ(t, S.set); });
+  let lastId = "", lastYes = null;
+  const fresh = (list, id) => { const a = list.filter(s => s.id !== lastId && s.id !== id), s = pick(a.length ? a : list); lastId = s.id; return s; };
+  /* yes and no in turn, more or less: three the same in a row would give the game away */
+  const coin = () => { const v = lastYes == null ? Math.random() < .5 : Math.random() < (lastYes ? .36 : .64); lastYes = v; return v; };
+  const mix = (k, l) => k === "mix" ? pick(l) : k;
+  const BY = {
+    1:{ a:["quad", "quad", "tri"], b:["quad", "tri"], c:["quad", "tri", "what"], d:["what", "what", "k"] }, 2:{ a:["plans", "enough"], b:["plans", "enough"], c:["plans", "enough"], d:["plans", "enough"] }, 3:{ a:["fourth", "order"], b:["fourth", "order"], c:["order", "square"], d:["square"] },
+    4:{ a:["puzzle", "line", "line"], b:["line"], c:["line", "kl"], d:["kl", "line"] }, 5:{ a:["near"], b:["near", "bis"], c:["bis", "near"], d:["bis", "kq"] }
+  };
+  const CLAIMQ = { a:["parallelogram", "rectangle"], b:["rectangle", "rhombus", "parallelogram"], c:["rhombus", "square", "kite"], d:["square", "kite", "rhombus"] }, CLAIMT = { a:["right", "isosceles"], b:["right", "isosceles"], c:["right", "isosceles", "equilateral"], d:["equilateral", "right"] }, GOALL = { a:["parallelogram"], b:["rectangle"], c:["rhombus", "rectangle"], d:["square"] };
+  const FARL = ["var", "diag", "hyp", "mids"];
+  function makeQ(t, set){
+    const l = set.lvl; if(t === 6){ const K = set.k6 !== "mix" ? set.k6 : FARL[(FARL.indexOf(S.q && S.q.kind) + 1) % 4]; return { tab:6, kind:K, lvl:l, n:Math.random().toFixed(4) }; }
+    const K = mix(set["k" + t], BY[t][l]); let q;
+    if(K === "quad"){ const c = pick(CLAIMQ[l]); q = { claim:c, z:makeQuad(c, coin(), l) }; }
+    else if(K === "tri"){ const c = pick(CLAIMT[l]); q = { claim:c, z:makeTri(c, c === "equilateral" ? false : coin(), l) }; }
+    else if(K === "what"){ const c = pick(["square", "rectangle", "rhombus", "parallelogram", "kite", "trapezium"]); q = { claim:"", z:makeQuad(c, true, "c") }; }
+    else if(K === "k") q = makeKra(); else if(K === "plans") q = makePlans(pick(GOALL[l]), l); else if(K === "enough") q = makeEnough(l); else if(K === "fourth" || K === "order") q = { z:make3(l) }; else if(K === "square") q = { z:makeSq(l) };
+    else if(K === "puzzle") q = {}; else if(K === "line") q = makeLine(l, coin()); else if(K === "kl") q = makeKl(l); else if(K === "near") q = Object.assign({ id:fresh(PLACES, S.q && S.q.id).id }, makeNear(l)); else if(K === "bis") q = makeAB(l); else q = makeKq(l);
+    return Object.assign(q, { tab:t, kind:K, lvl:l });
+  }
+  /* everything a question needs that can be worked out from it */
+  function derive(q){
+    const K = q.kind;
+    if(K === "quad" || K === "tri" || K === "what"){ const T = trueNames(q.z), sp = special(T); return { z:q.z, T, sp, yes:q.claim ? T.includes(q.claim) : null }; }
+    if(K === "k"){ const g = gradP(q.A, q.B), w = perpR(g); return { z:{ A:q.A, B:q.B, C:q.C }, g, w, y:q.C[1], k:q.C[0] }; }
+    if(K === "plans"){ const G = GOAL[q.goal], P = G.P.map(id => { const p = PLAN[id], I = infer(q.z, p.E), ok = !!I.yes[q.goal]; return { id, t:p.t, E:p.E, n:p.E.length, I, ok, got:special(Object.keys(I.yes)), ce:ok ? "" : CE[q.goal][id] }; }), best = Math.min(...P.filter(p => p.ok).map(p => p.n)); return { z:q.z, P, best, min:fewest(q.z, I => I.yes[q.goal]).n }; }
+    if(K === "enough"){ const t = ENOUGH.find(e => e.id === q.ev), z = { A:q.A, B:q.B, C:q.C }, D = spotsD(z, t.E, 8, 6), isG = d => trueNames({ A:q.A, B:q.B, C:q.C, D:d }).includes(t.goal), g = D.filter(isG), n = D.filter(d => !isG(d) && goodQ({ A:q.A, B:q.B, C:q.C, D:d }, 28)).sort((a, b) => dist(b, g[0]) - dist(a, g[0])); return { z, t, D, g:g[0], n:n[0], ok:!D.some(d => !isG(d)) }; }
+    if(K === "fourth" || K === "order") return { z:q.z, D:thirds(q.z) };
+    if(K === "square") return { z:q.z, S:squaresOf(q.z), u:subV(q.z.B, q.z.A), w:qtr(subV(q.z.B, q.z.A)) };
+    if(K === "puzzle") return { A:[0, 0], B:[5, 2], C:[13, 5], g1:rat(2, 5), g2:rat(3, 8), g3:rat(5, 13), yes:false };
+    if(K === "line" || K === "kl"){ const g1 = gradP(q.A, q.B), g2 = gradP(q.B, q.C); return { A:q.A, B:q.B, C:q.C, g1, g2, g3:gradP(q.A, q.C), yes:sameG(g1, g2) }; }
+    if(K === "near" || K === "bis" || K === "kq"){ const M = midP(q.A, q.B), g = gradP(q.A, q.B), L = bisOf(q.A, q.B), R = { A:q.A, B:q.B, M, g, w:L.k ? null : L.m, L }; if(K === "near"){ R.H = q.H; R.a = d2(q.A, q.H); R.b = d2(q.B, q.H); R.p = PLACES.find(p => p.id === q.id); } if(K === "kq"){ R.P = q.P; R.k = q.P[q.up ? 1 : 0]; } R.on = [...Array(15).keys()].map(i => i - 7).map(x => L.k ? [L.k.v, x] : [x, yOf(L, x)]).filter(p => isInt(p[0]) && isInt(p[1]) && Math.abs(p[1]) <= 6 && !eqP(p, M)).sort((a, b) => Math.abs(dist(a, M) - 4.5) - Math.abs(dist(b, M) - 4.5)); return R; }
+    return FAR[K].derive(q);
+  }
+  const okQ = () => ({ ok:true });
+  const qSig = q => JSON.stringify(Object.assign({}, q, { own:0 }));
+  function outcomeOf(q){ const t = q.tab; return ["MA5-LIN-P-01", ["", "Path: use gradients, distances and midpoints to decide what a shape is", "Path: choose the evidence that proves what a shape is", "Path: find a corner of a parallelogram or a square", "Path: decide whether three points are in line", "Path: points that are equally far from two others, and the perpendicular bisector", "Going further: proofs with letters, beyond the dot points"][t], true]; }
+
+/*@INC relate/stage.js@*/
+
+/*@INC relate/graph.js@*/
+
+/*@INC relate/plane.js@*/
+
+/*@INC relate/lines.js@*/
+
+/*@INC relate/forms.js@*/
+
+/*@INC relate/steps.js@*/
+
+  /* =====================================================================
+     THE STEPS
+     ===================================================================== */
+  const x_ = LV("x"), y_ = LV("y"), m_ = LV("m"), k_ = LV("k"), eq = h => `<span class="nw eqn">${h}</span>`, BL = x => `<b class="cL">${x}</b>`, NO = x => `<b class="cN">${x}</b>`, nw = h => `<span class="nw">${h}</span>`;
+  /* a point in a sentence: never split over two lines */
+  const PB = p => PT(p).replace(", ", ",\u00a0"), PNB = (n, p) => PN(n, p).replace(", ", ",\u00a0"), Pt = p => `<b class="nw cTimes">${PT(p)}</b>`, uniq = o => o.filter((x, i, A) => A.findIndex(y => y[1] === x[1]) === i);
+  const NW = { right:"right-angled", isosceles:"isosceles", equilateral:"equilateral" }, isN = n => NW[n] || (n ? "a " + n : "a quadrilateral with no special name"), listOr = a => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " or " + a[a.length - 1];
+  /* a length: a whole number, or a root left as a root */
+  const root = d => { const r = Math.sqrt(d); return isInt(r) ? Math.round(r) : 0; }, lenH = d => root(d) ? vs(root(d)) : RAD(vs(d)), mS = s => `${m_}<sub>${s}</sub>`;
+  const minus = (a, b) => `${vs(a)} ${MINUS} ${neg(b)}`, plus = (a, b) => `${vs(a)} + ${neg(b)}`, half = v => vs(v);
+  const gHm = g => g.up ? "none: upright" : ratH(g), gTm = g => g.up ? "none" : fracT(g);
+  /* a measurement, worked out: with its formula, or just its value */
+  function workM(z, id, full){
+    const { t, s } = readM(id), [P, Q] = endsOf(z, s), dx = r6(Q[0] - P[0]), dy = r6(Q[1] - P[1]);
+    if(t === "g"){ const g = gradP(P, Q), l = `${mS(s)} = `; if(g.up) return `${l}${FR(vs(dy), "0")}: no gradient, it is upright`; const f = FR(minus(Q[1], P[1]), minus(Q[0], P[0])); return full ? `${l}${f} = ${O(ratH(g))}` : `${l}${O(ratH(g))}`; }
+    if(t === "l") return full ? `${nw(s)} = ${RAD(`${neg(dx)}<sup>2</sup> + ${neg(dy)}<sup>2</sup>`)} = ${BL(lenH(d2(P, Q)))}` : `${nw(s)} = ${BL(lenH(d2(P, Q)))}`;
+    const M = midP(P, Q); return full ? `${nw(`(${FR(plus(P[0], Q[0]), "2")}, ${FR(plus(P[1], Q[1]), "2")})`)} ${nw(`= ${PU(ptH(M))}`)}` : `${PU(ptH(M))}`;
+  }
+  const ptH = p => PB(p), MW = { g:"gradient", l:"length", m:"midpoint" };
+  /* what two measurements say together, and why */
+  function factH(z, f){
+    const v = s => lOf(z, s), g = s => gOf(z, s), n = f.t;
+    if(f.k === "par") return [`${f.a} ${n ? "∥" : "∦"} ${f.b}`, g(f.a).up || g(f.b).up ? (n ? "both upright" : "only one is upright") : `${ratH(g(f.a))} ${n ? "=" : "≠"} ${ratH(g(f.b))}`];
+    if(f.k === "eq" || f.k === "ad" || f.k === "de") return [`${f.a} ${n ? "=" : "≠"} ${f.b}`, `${lenH(v(f.a))} ${n ? "=" : "≠"} ${lenH(v(f.b))}`];
+    if(f.k === "ra" && f.by === "p") return [`∠${f.v} ${n ? "=" : "≠"} 90°`, `${vs(v(f.a))} + ${vs(v(f.b))} ${n ? "=" : "≠"} ${vs(v(f.c))}`];
+    if(f.k === "ra" || f.k === "dp"){ const a = g(f.a), b = g(f.b); return [f.k === "dp" ? `${f.a} ${n ? "⊥" : "is not ⊥ to"} ${f.b}` : `∠${f.v} ${n ? "=" : "≠"} 90°`, a.up || b.up ? (n ? "one upright, one level" : "one is upright, the other isn’t level") : `${ratH(a)} × ${b.n < 0 ? `(${ratH(b)})` : ratH(b)} ${n ? `= ${MINUS}1` : `= ${ratH(mulR(a, b))}`}`]; }
+    return [n ? "AC and BD have the same midpoint" : "AC and BD have different midpoints", `${ptH(mOf(z, "AC"))} ${n ? "=" : "≠"} ${ptH(mOf(z, "BD"))}`];
+  }
+  /* of the angles that aren't right angles, the one at B first: it is the one on the board */
+  const badRa = F => F.find(f => f.k === "ra" && !f.t && f.v === "B") || F.find(f => f.k === "ra" && !f.t);
+  /* only the facts worth reading: in a triangle, Pythagoras is only about the longest side */
+  function factsShown(z, E){ let F = factsOf(z, E); if(!isQ(z)){ const m = Math.max(...SIDES(z).map(s => lOf(z, s))); F = F.filter(f => !(f.k === "ra" && f.by === "p") || lOf(z, f.c) === m); if(F.some(f => f.k === "ra" && f.t)) F = F.filter(f => f.k !== "ra" || f.t); } else { const ra = F.filter(f => f.k === "ra"); if(ra.length > 2) F = F.filter(f => f.k !== "ra" || f === (badRa(ra) || ra[0])); const ad = F.filter(f => f.k === "ad" || f.k === "eq"); if(ad.length > 4 && ad.every(f => f.t)) F = F.filter(f => f.k !== "ad" && f.k !== "eq").concat([{ k:"all4", t:true }]); else if(ad.filter(f => f.k === "ad").length > 2){ const t = ad.filter(f => f.k === "ad" && f.t), n = ad.filter(f => f.k === "ad" && !f.t); F = F.filter(f => f.k !== "ad" || t.includes(f) || !t.length && f === n[0]); } } return F; }
+  /* the evidence as a table: one row for each interval, one column for each kind of measurement; then what it says */
+  function evT(z, E, o){
+    o = o || {}; const I = INTS(z), kinds = ["g", "l", "m"].filter(t => E.some(e => e[0] === t)), rows = I.filter(s => E.some(e => e.slice(1) === s)); if(!E.length) return `<span class="ui" style="font-size:.7em;color:var(--muted);font-weight:800">Nothing checked yet</span>`;
+    const val = (t, s) => { const id = t + s; if(!E.includes(id)) return ""; const nu = o.nu && o.nu.includes(id) ? " nu" : ""; return `<span class="${{ g:"cStep", l:"cL", m:"cTimes" }[t]}${nu}">${t === "g" ? (gOf(z, s).up ? "–" : ratH(gOf(z, s))) : t === "l" ? lenH(lOf(z, s)) : ptH(mOf(z, s))}</span>`; };
+    return `<table class="cmp evM"><tr><th></th>${kinds.map(t => `<th class="${{ g:"cStep", l:"cL", m:"cTimes" }[t]}">${MW[t]}</th>`).join("")}</tr>${rows.map(s => `<tr><th>${s}</th>${kinds.map(t => `<td>${val(t, s)}</td>`).join("")}</tr>`).join("")}</table>`;
+  }
+  function factL(z, E){ const F = factsShown(z, E); return F.length ? `<div class="evT">${F.map(f => { const [a, b] = f.k === "all4" ? ["all four sides are equal", lenH(lOf(z, "AB"))] : factH(z, f); return `<div class="ft${f.t ? "" : " no"}"><b>${f.t ? "✓" : "✗"}</b> ${nw(a)}<small>${b}</small></div>`; }).join("")}</div>` : ""; }
+  /* the family tree of quadrilaterals: proved, ruled out, or still possible */
+  const TREE = { quadrilateral:[150, 12], trapezium:[78, 46], kite:[236, 63], parallelogram:[78, 80], rectangle:[42, 114], rhombus:[176, 114], square:[108, 148] }, TRL = [["quadrilateral", "trapezium"], ["quadrilateral", "kite"], ["trapezium", "parallelogram"], ["parallelogram", "rectangle"], ["parallelogram", "rhombus"], ["kite", "rhombus"], ["rectangle", "square"], ["rhombus", "square"]];
+  function treeH(yes, no, claim){
+    const st = n => n === "quadrilateral" || yes[n] ? 1 : no[n] ? -1 : 0, w = n => n.length * 6.6 + 18;
+    return `<svg class="tree" viewBox="0 0 300 162" role="img" aria-label="${esc(NAMEQ.map(n => `${n}: ${st(n) > 0 ? "yes" : st(n) < 0 ? "no" : "not known"}`).join(", "))}">${TRL.map(([a, b]) => { const on = st(a) > 0 && st(b) > 0; return `<path d="M${TREE[a][0]} ${TREE[a][1] + 11}L${TREE[b][0]} ${TREE[b][1] - 11}" stroke="${on ? "#15803d" : "#cbd5e1"}" stroke-width="${on ? 2.6 : 1.5}"/>`; }).join("")}${Object.keys(TREE).map(n => { const s = st(n), [x, y] = TREE[n], W = w(n), c = s > 0 ? ["#dcfce7", "#15803d", "#166534"] : s < 0 ? ["#f8fafc", "#e2e8f0", "#94a3b8"] : ["#fff", "#94a3b8", "#334155"]; return `<rect x="${x - W / 2}" y="${y - 11}" width="${W}" height="22" rx="11" fill="${c[0]}" stroke="${n === claim ? "#db2777" : c[1]}" stroke-width="${n === claim ? 2.4 : 1.6}"${s === 0 ? ' stroke-dasharray="4 3"' : ""}/><text x="${x}" y="${y + 4}" font-size="11.500" text-anchor="middle" fill="${c[2]}"${s < 0 ? ' text-decoration="line-through"' : ""}>${n}</text>`; }).join("")}</svg>`;
+  }
+  const namesH = (yes, no) => `<div class="nms">${NAMET.map(n => `<span class="${yes[n] ? "y" : no[n] ? "n" : ""}">${yes[n] ? "✓ " : ""}${NW[n]}</span>`).join("")}</div>`;
+  const famH = (z, I, c) => isQ(z) ? treeH(I.yes, I.no, c) : namesH(I.yes, I.no);
+  /* a set of measurements in words: the gradients of AB and DC, and the length of AB */
+  const setW = S => ["g", "m", "l"].map(t => [t, S.filter(e => e[0] === t).map(e => e.slice(1))]).filter(x => x[1].length).map(([t, a]) => `the ${MW[t]}${a.length > 1 ? "s" : ""} of ${listAnd(a)}`).join(", and "), CALC = n => `${n} ${n === 1 ? "calculation" : "calculations"}`;
+  const oneKind = S => new Set(S.map(e => e[0])).size;
+
+  /* ---------------- tab 1: is it really …? ---------------- */
+  /* the order that checks are done in when the class doesn't choose */
+  const DEF = {
+    parallelogram:[["gAB", "gDC"], ["gBC", "gAD"]], rectangle:[["gAB", "gDC"], ["gBC", "gAD"]], rhombus:[["lAB", "lBC"], ["lDC", "lAD"]], square:[["lAB", "lBC"], ["lDC", "lAD"], ["gAB", "gBC"]], kite:[["lAB", "lAD"], ["lBC", "lDC"]], right:[["gAB", "gBC"], ["gAC"]], isosceles:[["lAB", "lAC"], ["lBC"]], equilateral:[["lAB", "lBC"], ["lAC"]], "":[["gAB", "gDC"], ["gBC", "gAD"], ["lAB", "lBC"], ["lDC", "lAD"]]
+  };
+  const goalT = (q, R) => q.kind === "what" ? I => I.yes[R.sp] && BELOW[R.sp].every(n => I.no[n]) : R.yes ? I => !!I.yes[q.claim] : I => !!I.no[q.claim];
+  /* the class's evidence, what is still needed, and everything after that */
+  function planE(q, R){
+    const E = S.votes.ev && S.set.find ? S.votes.ev.E : [], T = goalT(q, R), z = R.z, key = E.join() + S.set.find; if(R.pl && R.pl.key === key) return R.pl;
+    let need = [], groups = [], ok = E.length > 0 && !!T(infer(z, E));
+    if(!ok && !E.length){ const c = []; for(const g of DEF[q.claim || ""]){ groups.push(g); c.push(...g); if(T(infer(z, c))) break; } if(!T(infer(z, c))){ const f = fewest(z, T, c); if(f.sets.length && f.n){ groups.push(f.sets[0]); c.push(...f.sets[0]); } } need = c; }
+    else if(!ok){ const f = fewest(z, T, E); need = f.sets.slice().sort((a, b) => oneKind(a) - oneKind(b))[0] || []; }
+    const all = E.concat(need), I = infer(z, all); let so = []; if(q.kind === "quad" && !R.yes){ const f = fewest(z, R.sp ? J => !!J.yes[R.sp] : J => J.no.trapezium && J.no.kite, all); so = f.sets.slice().sort((a, b) => oneKind(a) - oneKind(b))[0] || []; }
+    return R.pl = { key, E, need, groups, ok, all, I, so, end:all.concat(so) };
+  }
+  const minE = (q, R) => R.mn || (R.mn = (f => { const s = f.sets.slice().sort((a, b) => oneKind(a) - oneKind(b)), out = []; s.forEach(x => { if(out.length < 3 && !out.some(y => setW(y).replace(/[A-D]/g, "") === setW(x).replace(/[A-D]/g, ""))) out.push(x); }); return { n:f.n, sets:out, all:f.sets.length }; })(fewest(R.z, goalT(q, R))));
+  /* why it isn't one, about this shape and not in general */
+  function whyNo(z, I, claim){
+    const c = I.no[claim], F = I.F.filter(f => !f.t), f = k => F.find(x => x.k === k); if(!c) return "";
+    const w = { npar:() => f("par") && `${f("par").a} and ${f("par").b} aren’t parallel`, neq:() => f("eq") && `${f("eq").a} and ${f("eq").b} aren’t equal`, nbis:() => "its diagonals have different midpoints", nra:() => f("ra") && `the angle at ${f("ra").v} isn’t a right angle`, nde:() => "its diagonals aren’t equal", nad:() => f("ad") && `${f("ad").a} and ${f("ad").b} aren’t equal`, ndp:() => "its diagonals aren’t perpendicular", neq3:() => f("ad") && `${f("ad").a} and ${f("ad").b} aren’t equal` }[c];
+    return w && w() || WHY[c];
+  }
+  /* something true that isn't enough on its own */
+  const ALMOST = {
+    parallelogram:["it has a pair of parallel sides", "One pair of parallel sides only makes a trapezium. A parallelogram needs both pairs."], rectangle:["its opposite sides are equal", "That is true of every parallelogram. A rectangle needs a right angle as well."], rhombus:["its opposite sides are parallel", "That is true of every parallelogram. A rhombus needs all four sides equal."], square:["all four of its sides are equal", "That is true of every rhombus. A square needs a right angle as well."], kite:["one pair of its sides is equal", "A kite needs two pairs of equal sides that meet."],
+    right:["the gradients of two sides have opposite signs", `Opposite signs aren’t enough. The two gradients have to multiply to ${MINUS}1.`], isosceles:["it has a line down the middle", "That still has to be proved: it is only what the picture looks like."], equilateral:["", ""]
+  };
+  function stepsReal(add, q, R, set){
+    const z = R.z, Q = isQ(z), P = planE(q, R), c = q.claim, what = q.kind === "what", N = isN(c), fig = Q ? "ABCD" : "ABC", K = [P.E, P.need], T = goalT(q, R), sp = R.sp, evL = nu => () => evT(z, evNow(S.step), { nu }), fcL = () => factL(z, evNow(S.step));
+    const names = what ? shufBy(q, [sp].concat(shufBy(q, ["parallelogram", "rectangle", "rhombus", "square", "kite", "trapezium"].filter(n => n !== sp), "nm").slice(0, 2)).map(n => [n, cap(isN(n))]), "nm2") : null;
+    if(set.pred) add("look", "By eye", what ? "Decide by eye first. Then find out." : `Decide by eye first. Then find out.`, { dur:420, ask:{ keep:true, hold:true, q:what ? "What does it look like?" : `Is ${fig} ${N}?`, ok:"un", opts:what ? names.concat([["un", "You can’t tell by looking"]]) : [["yes", "Yes, it is"], ["no", "No, it isn’t"], ["un", "You can’t tell by looking"]] } });
+    if(set.find){
+      add("ev", "Choose what to check", `Click a tool, then a side${Q ? " or a diagonal" : ""}. Which checks would settle it? Stop when you think you have enough.`, { dur:420, side:evCard, sideKey:"live", w:[{ h:evL(), tab:true }, { h:fcL, tab:true }] });
+      if(P.E.length){
+        const J = infer(z, P.E), sf = special(Object.keys(J.yes)), so = sf ? `So far, all we can be sure of is that it is ${isN(sf)}.` : "That doesn’t settle it.", nx = `Next: ${setW(P.need)}.`;
+        add("must", "Is that enough?", `Could the shape still turn out either way, with all of this true?`, { dur:900, ask:{ keep:true, ms:1600, q:`Is that enough to be sure${what ? "" : ", yes or no"}?`, ok:P.ok ? "y" : "n", opts:[["y", "Yes, that settles it"], ["n", "No, we need more"]], why:P.ok ? { y:`Yes.${!what && !R.yes ? " One check that fails is enough to say no." : ""}`, n:!what && !R.yes ? `Look for a check that failed. One is enough to say no.` : `Look again: ${what ? WHY[J.yes[sp]] : WHY[J.yes[c]]}.` } : { n:`Not yet. ${so} ${nx}`, y:`Not yet. ${so} ${nx}` } } });
+      } else add("must", "Let’s check", `${cap(setW(P.need))}.`, { dur:700 + 420 * P.need.length, say:`${CALC(P.need.length)}: ${setW(P.need)}` });
+    } else P.groups.forEach((g, i) => {
+      const prev = P.groups.slice(0, i).flat(), F = factsShown(z, prev.concat(g)).filter(f => !factsShown(z, prev).some(o => o.k === f.k && o.a === f.a && o.b === f.b && o.v === f.v)), f = F[0], ty = g[0][0], a = g[0].slice(1), b = g[1] ? g[1].slice(1) : "";
+      const par = ty === "g" && Q && (a === "AB" && b === "DC" || a === "BC" && b === "AD"), ra = ty === "g" && !par, one = !b, ok = f ? f.t : true;
+      const qq = one ? (ty === "g" ? "Is there a right angle anywhere?" : c === "isosceles" ? "Does BC match one of them?" : "Is AC the same length too?") : par ? `Are ${a} and ${b} parallel?` : ra ? "Is there a right angle at B?" : `Are ${a} and ${b} equal?`, F1 = one ? F.some(x => x.t && (ty === "g" ? x.k === "ra" : true)) : ok;
+      add("g" + i, one ? "And the last side" : par ? `Are they parallel?` : ra ? "Is it a right angle?" : "Are they equal?", `Work out ${setW(g)}.`, { dur:900, ask:{ ms:1500, q:qq, ok:F1 ? "y" : "n", opts:[["y", "Yes"], ["n", "No"]], why:(w => ({ y:w, n:w }))(F.slice(0, 2).map(x => factH(z, x)).map(x => `${x[0]}: ${x[1]}`).join("<br>") + ".") }, w:i ? [] : [{ h:evL(), tab:true }, { h:fcL, tab:true }] });
+    });
+    /* what it proves, and why */
+    const I = P.I, seen = () => { const v = S.votes.look; return !set.pred || v == null ? "" : v === "un" ? " By eye, you said you can’t tell: that was the careful answer." : (what ? v === sp : (v === "yes") === R.yes) ? " Your eye was right, but now we can be sure." : ` By eye, you said ${what ? `it was ${isN(v)}` : v}. The numbers say something else.`; };
+    if(what) add("say", "What can you prove?", "", { tipNow:() => `Give the most special name that the evidence proves.${S.votes.say ? seen() : ""}`, ask:{ keep:true, q:"What is ABCD?", ok:sp, opts:names, why:Object.fromEntries(names.map(([n]) => [n, n === sp ? `Yes, because ${WHY[I.yes[sp]]}.` : I.yes[n] ? `That is true, because ${WHY[I.yes[n]]}. But it has a more special name.` : `Look again: ${whyNo(z, I.no[n] ? I : infer(z, MEAS(z)), n)}.`])) }, w:[{ h:`∴ ABCD is ${GR(isN(sp))}`, ans:true, gate:"say" }, { h:() => famH(z, infer(z, evNow(S.step)), sp), tab:true, gate:"say" }] });
+    else {
+      const it = `${fig} is ${R.yes ? "" : "not "}${N}`, al = ALMOST[c], v0 = !Q && c === "right" ? "" : "", near = Q ? "it is so close to one" : "it is so close", iso = c === "isosceles" && R.yes, op = R.yes ? [["a", `${it}<small>because ${WHY[I.yes[c]]}</small>`], ["b", `${it}<small>because it looks like one</small>`], iso ? ["c", `${fig} is not isosceles<small>because its three sides aren’t all equal</small>`] : ["c", `${it}<small>because ${al[0]}</small>`]] : [["a", `${it}<small>because ${whyNo(z, I, c)}</small>`], ["b", `${fig} is ${N}<small>because ${near}</small>`], ["c", `We can’t say yet<small>because there are more checks to do</small>`]];
+      add("say", "What can you conclude?", "", { tipNow:() => `A conclusion needs a reason, and the reason has to be enough.${S.votes.say ? seen() : ""}`, ask:{ q:"What can you say, and why?", ok:"a", opts:op, why:{ a:R.yes ? "Yes: the reason is enough on its own." : "Yes: one check that fails is enough.", b:R.yes ? "Looking like one isn’t a reason. Which numbers prove it?" : `Nearly isn’t enough. ${cap(whyNo(z, I, c))}.${angW(z, I)}`, c:R.yes ? (iso ? "Isosceles only needs two equal sides." : al[1]) : `One check that fails settles it. ${cap(whyNo(z, I, c))}, so it can’t be ${N}, whatever the other checks say.` } }, w:[{ h:`∴ ${it.replace(N, (R.yes ? GR : NO)(N)).replace("not ", R.yes ? "" : NO("not") + " ")}`, ans:R.yes, gate:"say" }, { h:() => famH(z, infer(z, evNow(S.step)), c), tab:true, gate:"say" }] });
+      if(!R.yes && Q){ const L = infer(z, P.end), o = shufBy(q, ["parallelogram", "kite", "trapezium", "rhombus", "rectangle", ""].filter(n => n !== c && n !== sp && (n === "" || !L.yes[n]) ), "so").slice(0, 2).concat([sp]), W = n => n === "" ? "No special name" : cap(isN(n)); add("so", "So what is it?", P.so.length ? `One more thing to check: ${setW(P.so)}.` : "Use the same evidence.", { dur:900, ask:{ ms:1500, q:"What is ABCD, then?", ok:sp || "none", opts:o.map(n => [n || "none", W(n)]), why:Object.fromEntries(o.map(n => [n || "none", n === sp ? (sp ? `Yes, because ${WHY[L.yes[sp]]}.` : `Yes: it has no parallel sides, and its equal sides don’t meet in pairs.`) : n === "" ? `It has a special name: ${WHY[L.yes[sp]]}.` : `Not quite: ${whyNo(z, infer(z, MEAS(z)), n)}.`])) } }); }
+    }
+    const M = minE(q, R), n0 = P.E.length;
+    add("few", "What was the least we could do?", R.yes || what ? `Which way would you choose next time?` : `To say no, find one check that fails.`, { say:() => `${n0 ? (P.ok ? `You used ${CALC(n0)}. ` : `You chose ${n0}, and it took ${P.need.length} more. `) : ""}The least that ${R.yes || what ? "proves it" : "rules it out"} is ${GR(M.n)}:<div class="fewL">${M.sets.map(s => `<div>${setW(s)}</div>`).join("")}</div>` });
+    add("live", "Explore", Q ? "Drag the corners. Can you make each shape in the family tree?" : `Drag the corners. Can you make a right angle? Two equal sides?`, { side:shapeCard, sideKey:"live" });
+  }
+  /* how far from a right angle it is */
+  const angW = (z, I) => { const f = I.F.find(x => x.k === "ra" && !x.t && Math.abs(angAt(z, x.v) - 90) < 14); return f ? ` It is about ${vs(angAt(z, f.v), 0)}°.` : ""; };
+  /* the evidence on the board at step k */
+  function evNow(k){
+    const q = S.q, R = S.R, id = idAt(k); if(!["quad", "tri", "what"].includes(q.kind)) return []; const P = planE(q, R); if(k == null || id === "card" || id === "look") return [];
+    if(id === "ev") return P.E; const got = i => IDX["g" + i] != null && (k > IDX["g" + i] || k === IDX["g" + i] && S.votes["g" + i] != null);
+    if(IDX.g0 != null && k <= IDX["g" + (P.groups.length - 1)]) return P.groups.filter((g, i) => got(i)).flat();
+    if(id === "must" && P.E.length && S.votes.must == null) return P.E; if(atS(k, "so") && !(id === "so" && S.votes.so == null && !0)) return P.end; return P.all;
+  }
+  /* the working-out is about the step on the screen; what came in on it */
+  function newE(k){ const P = planE(S.q, S.R), id = idAt(k); return id === "must" ? P.need : id === "so" ? P.so : /^g\d/.test(id) ? P.groups[+id.slice(1)] : []; }
+
+  /* C is (k, y): the right angle at B gives k */
+  function stepsKra(add, q, R){
+    const { g, w, y, k } = R, { A, B } = q, rise = y - B[1], run = r6(k - B[0]), wr = [negR(g), rat(g.d, g.n)];
+    add("grad", "The gradient of AB", `A right angle is about gradients, so start with the side we know.`, { dur:900, ask:{ ms:1500, q:"What is the gradient of AB?", ok:"a", opts:uniq([["a", ratH(g)], ["b", ratH(negR(g))], ["c", ratH(rat(g.d, g.n))]]), why:{ a:`Yes: ${FR(minus(B[1], A[1]), minus(B[0], A[0]))} = ${ratH(g)}.`, b:"Take the points in the same order, top and bottom.", c:"That is run ÷ rise." } }, w:[{ h:workM({ A, B }, "gAB", true), gate:"grad" }] });
+    add("wh", "The gradient of BC", `AB and BC have to be perpendicular.`, { dur:900, ask:{ ms:1500, q:"What does the gradient of BC have to be?", ok:"a", opts:uniq([["a", ratH(w)], ["b", ratH(wr[0])], ["c", ratH(wr[1])], ["d", ratH(g)]]).slice(0, 3), why:{ a:`Yes: ${ratH(g)} × ${w.n < 0 ? `(${ratH(w)})` : ratH(w)} = ${MINUS}1.`, b:`${ratH(g)} × ${wr[0].n < 0 ? `(${ratH(wr[0])})` : ratH(wr[0])} isn’t ${MINUS}1. Turn it upside down as well.`, c:`${ratH(g)} × ${wr[1].n < 0 ? `(${ratH(wr[1])})` : ratH(wr[1])} is 1, not ${MINUS}1. Change the sign as well.`, d:"Equal gradients are parallel." } }, w:[{ h:eq(`${mS("BC")} = ${O(ratH(w))}`), gate:"wh" }] });
+    add("eq", "So what is k?", `C is ${vs(Math.abs(rise))} ${rise > 0 ? "above" : "below"} B. How far across does that make it?`, { dur:900, ask:{ ms:1400, q:`What is ${k_}?`, ok:"a", opts:uniq([["a", vs(k)], ["b", vs(run)], ["c", vs(r6(B[0] - run))], ["d", vs(-k)]]).slice(0, 3), why:{ a:`Yes: the run from B is ${vs(run)}, and ${vs(B[0])} + ${neg(run)} = ${vs(k)}.`, b:`That is the run from B. B is already at ${vs(B[0])}.`, c:`Check the sign of the run: ${vs(rise)} ÷ ${w.d === 1 ? neg(w.n) : ratH(w)} = ${vs(run)}.`, d:"Check its sign: where is C on the plane?" } }, w:[{ h:`${FR(minus(y, B[1]), `${k_} ${MINUS} ${neg(B[0])}`)} = ${O(ratH(w))}`, gate:"eq" }, { h:eq(`${sumH([[1, "k"], [-B[0], ""]])} = ${vs(run)}`), gate:"eq" }, { h:eq(`${k_} = ${GR(vs(k))}`), ans:true, gate:"eq" }] });
+    const z = R.z, a = lOf(z, "AB"), b = lOf(z, "BC"), c = lOf(z, "AC"); add("chk", "Check it another way", "Pythagoras works the other way round too: if the squares add up, there is a right angle.", { dur:1500, say:`${SQ("AB")} + ${SQ("BC")} = ${vs(a)} + ${vs(b)} = ${vs(a + b)}<br>${SQ("AC")} = ${vs(c)} ${GR("✓")}` });
+    add("live", "Explore", "Drag C along its line. How do you know when the angle at B is a right angle?", { side:kraCard, sideKey:"live" });
+  }
+
+  /* ---------------- tab 2: which plan is the least work? ---------------- */
+  const LET = "ABCDE", PNM = ["Plan 1", "Plan 2", "Plan 3", "Plan 4"];
+  function stepsPlans(add, q, R, set){
+    const g = q.goal, P = R.P, N = isN(g), best = P.find(p => p.ok && p.n === R.best), bi = P.indexOf(best), nm = i => PNM[i];
+    add("which", "Pick a plan", `ABCD looks like ${N}. Four students have four plans for proving it.`, { dur:420, ask:{ keep:true, hold:true, q:`Which plan proves it with the least work?`, ok:String(bi), opts:P.map((p, i) => [String(i), `<b>${nm(i)}</b><small>${p.t}</small>`]) }, w:[{ h:planT, tab:true }] });
+    P.forEach((p, i) => {
+      const has = p.got ? `it proves ${isN(p.got)}` : "it proves nothing yet", mo = p.ce && MORPH[p.ce];
+      add("p" + i, nm(i), `${cap(p.t)}: ${CALC(p.n)}.`, { dur:900 + 200 * p.n, ask:{ keep:true, ms:p.ok ? 500 : 2600, q:`${cap(p.t)}. If they all come out right, is that enough?`, ok:p.ok ? "y" : "n", opts:[["y", `Yes, it must be ${N}`], ["n", "No, it might not be"]], why:p.ok ? { y:`Yes: ${WHY[p.I.yes[g]]}.`, n:`It is enough: ${WHY[p.I.yes[g]]}.` } : { n:`Right. ${mo.t}${p.got ? ` It is still ${isN(p.got)}.` : ""}`, y:`Watch: ${mo.t}${p.got ? ` It is still ${isN(p.got)}, but it isn’t ${N}.` : ` It isn’t ${N} any more.`}` } } });
+    });
+    const tie = P.map((p, i) => p.ok && p.n === R.best ? i : -1).filter(i => i >= 0), two = tie.length > 1, NM = Object.fromEntries(P.map((p, i) => [String(i), nm(i)]));
+    add("lets", "The least work", "", { tipNow:() => { const v = S.votes.which; return (two ? `${listAnd(tie.map(nm))} would both do, with ${CALC(best.n)} each. Which would you rather do, and why?` : `${cap(best.t)} would do: only ${CALC(best.n)}.`) + verdict("which", NM, tie.includes(+v) ? v : String(bi)); }, say:two ? `${GR(listAnd(tie.map(nm)))}<br>${CALC(best.n)} each` : `${GR(nm(bi))}: ${best.t}<br>${CALC(best.n)}` });
+    if(best.E.includes("mAC")) add("half", "Why is the midpoint enough?", "Turn the shape half a turn about M. A lands on C, and B lands on D. So every side lands on the side opposite, and half a turn doesn’t change a direction or a length.", { dur:3200, lin:.1, say:`Half a turn about M:<br>AB lands on CD<br>BC lands on DA` });
+    add("live", "Explore", `Build a plan of your own. What is the least that proves ${N}?`, { side:planCard, sideKey:"live" });
+  }
+  function planT(){ const R = S.R, P = R.P, k = S.step, L = IDX.lets; return `<table class="plan"><tr><th></th><th>what to work out</th><th>how many</th><th>enough?</th></tr>${P.map((p, i) => { const s = IDX["p" + i], dn = k > s || k === s && S.votes["p" + i] != null; return `<tr class="${k >= L && p.ok && p.n === R.best ? "best" : k === s ? "on" : ""}"><td>${i + 1}</td><td class="tx">${p.t.replace(/^the /, "")}</td><td class="n">${p.n}</td><td class="n ${p.ok ? "y" : "x"}">${dn ? (p.ok ? "✓" : "✗") : ""}</td></tr>`; }).join("")}</table>`; }
+
+  /* ---------------- tab 2: is that enough? ---------------- */
+  function stepsEnough(add, q, R, set){
+    const { t, D, g, n, ok } = R, N = isN(t.goal), E = t.E.map(e => EV[e]), two = E.length > 1, T = d => { const s = special(trueNames({ A:q.A, B:q.B, C:q.C, D:d })); return s ? isN(s) : "a quadrilateral with no special name"; };
+    E.forEach((e, i) => add("e" + (i + 1), i ? "The second clue" : "The first clue", `${cap(e.say)}.`, { dur:1500, say:`${t.given && !i ? `${t.given}<br>` : ""}${nw(e.h())}`, w:(t.given && !i ? [{ h:nw(t.given) }] : []).concat([{ h:nw(e.h()) }]) }));
+    add("find", "Where could D be?", two ? "Both clues have to be true. Click the places on the grid where D could be." : D.length > 1 ? "Click some places on the grid where D could be." : "Click the place where D has to be.", { dur:420, side:findDCard, sideKey:"find", spot:"find" });
+    add("all", "Every place on the grid", D.length === 1 ? "There is only one place for D." : `There ${D.length === 2 ? "are two places" : `are ${D.length} places`} for D that you can see on the grid.`, { dur:1500, say:`${GR(D.length)} ${D.length === 1 ? "place" : "places"} for D${two || D.length < 3 ? "" : "<br>and more off the grid points"}` });
+    add("must", "Is that enough?", `If the clues are true, does ABCD have to be ${N}?`, { dur:800, ask:{ keep:true, ms:ok ? 700 : 2300, q:`Is it enough to prove ABCD is ${N}?`, ok:ok ? "y" : "n", opts:[["y", "Yes, it has to be"], ["n", "No, it might not be"]], why:ok ? { y:`Yes. ${t.fix}`, n:`Look at the only place D can be. ABCD is ${T(g)}.` } : { n:`Right: D could be at ${PB(n)}, and then ABCD is ${T(n)}. ${t.fix}`, y:`D could be at ${PB(n)}, and then ABCD is ${T(n)}. ${t.fix}` } }, w:[{ h:ok ? `${GR("Enough")}: it has to be ${N}` : `${NO("Not enough")}`, gate:"must" }, SENT(t.fix, { gate:"must" })] });
+    add("live", "Explore", `Drag D. Can you make the ${two ? "clues" : "clue"} true without making ${N}?`, { side:enoughCard, sideKey:"live" });
+  }
+
+  /* ---------------- tab 3: the missing corner ---------------- */
+  const stp = (P, Q) => [r6(Q[0] - P[0]), r6(Q[1] - P[1])], wayW = v => [v[0] ? `${vs(Math.abs(v[0]))} ${v[0] > 0 ? "right" : "left"}` : "", v[1] ? `${vs(Math.abs(v[1]))} ${v[1] > 0 ? "up" : "down"}` : ""].filter(Boolean).join(" and "), OPPN = ["B", "C", "A"], ORD = ["ABCD", "ACBD", "ABDC"];
+  function stepsFourth(add, q, R, set){
+    const { z, D } = R, NUMW = { 1:"one", 2:"two", 3:"three" };
+    if(set.pred) add("which", "Predict", "Imagine it first: where could the fourth corner go?", { dur:420, ask:{ keep:true, hold:true, q:"How many places could the fourth corner be?", ok:"3", opts:[["1", "One"], ["2", "Two"], ["3", "Three"]] } });
+    add("find", "Find them", "Click where the fourth corner could be. Every place that works stays on the board.", { dur:420, side:find4Card, sideKey:"find", spot:"find" });
+    add("all", "All of them", "", { tipNow:() => `Any two of the three corners can be opposite each other, so there are three.${verdict("which", NUMW, "3")}`, dur:2400, say:`${GR("3")} parallelograms:<br>D is opposite B, or C, or A`, w:D.map((d, i) => ({ h:`opposite ${OPPN[i]}: ${Pt(d)}` })) });
+    const i = 0, v = stp(z.B, z.C);
+    add("go", "Find one without drawing", `Take D opposite B. Then going from A to D is the same step as going from B to C.`, { dur:900, ask:{ ms:1600, q:"What step goes from B to C?", ok:"a", opts:uniq([["a", wayW(v)], ["b", wayW([-v[0], -v[1]])], ["c", wayW(stp(z.A, z.B))]]), why:{ a:`Yes. The same step from ${PNB("A", z.A)} lands on ${PB(D[0])}.`, b:"That goes from C to B.", c:"That goes from A to B." } }, w:[{ h:`D: from ${PB(z.A)}, ${nw(wayW(v))}`, gate:"go" }] });
+    const M = midP(z.A, z.C); add("mid", "Or use the midpoint", "The diagonals of a parallelogram cut each other in half. So the midpoint of AC is the midpoint of BD as well.", { dur:1700, say:`midpoint of AC: ${PU(ptH(M))}<br>midpoint of BD: ${PU(ptH(midP(z.B, D[0])))} ${GR("✓")}`, w:[{ h:eq(`M = ${PU(ptH(M))}`) }] });
+    add("big", "Now look at all three", "Join the three places. What do you notice about A, B and C?", { dur:2200, ask:{ keep:true, q:"Where are A, B and C on the big triangle?", ok:"a", opts:shufBy(q, [["a", "In the middle of each side"], ["b", "Anywhere on its sides"], ["c", "A third of the way along"]], "big"), why:{ a:`Yes. For example, ${PNB("A", z.A)} is halfway between ${PB(D[0])} and ${PB(D[1])}.`, b:`Look closer: find the midpoint of ${PB(D[0])} and ${PB(D[1])}.`, c:`Check with the midpoint formula: ${PB(D[0])} and ${PB(D[1])}.` } } });
+    add("live", "Explore", "Drag A, B or C. Are there always three places? When do they stop making a parallelogram?", { side:fourCard, sideKey:"live" });
+  }
+  function stepsOrder(add, q, R, set){
+    const { z, D } = R, v = stp(z.B, z.C), M = midP(z.A, z.C), W = i => `${ORD[i]} is a parallelogram, but its corners go round in a different order from ABCD.`;
+    add("go", "The step from B to C", "In parallelogram ABCD, the side AD is parallel to BC and the same length. So it is the same step.", { dur:900, ask:{ ms:1200, q:"What step goes from B to C?", ok:"a", opts:uniq([["a", wayW(v)], ["b", wayW([-v[0], -v[1]])], ["c", wayW(stp(z.A, z.B))]]), why:{ a:`Yes: from ${PB(z.B)} to ${PB(z.C)}.`, b:"That goes from C to B.", c:"That goes from A to B." } }, w:[{ h:eq(`B to C: ${wayW(v)}`), gate:"go" }] });
+    add("wh", "The same step from A", `Start at ${PNB("A", z.A)}.`, { dur:900, ask:{ ms:1500, q:"Where is D?", ok:"a", opts:[["a", PT(D[0])], ["b", PT(D[1])], ["c", PT(D[2])]], why:{ a:`Yes: ${wayW(v)} from A.`, b:W(1), c:W(2) } }, w:[{ h:eq(`D = ${GR(PT(D[0]))}`), ans:true, gate:"wh" }] });
+    add("mid", "Check it with the midpoints", "A quadrilateral is a parallelogram when its diagonals have the same midpoint.", { dur:1700, say:`midpoint of AC: ${PU(ptH(M))}<br>midpoint of BD: ${PU(ptH(midP(z.B, D[0])))} ${GR("✓")}`, w:[{ h:eq(`AC: ${workM(z, "mAC", true)}`) }] });
+    const alg = i => FR(`${vs(z.B[i])} + ${LV(i ? "y" : "x")}`, "2"); add("eq", "Or find D from the midpoint", `Let D be (${x_}, ${y_}). The midpoint of BD has to be ${PB(M).includes(".") ? ptH(M) : PB(M)}.`, { dur:1200, say:`${alg(0)} = ${half(M[0])}, so ${x_} = ${GR(vs(D[0][0]))}<br>${alg(1)} = ${half(M[1])}, so ${y_} = ${GR(vs(D[0][1]))}` });
+    add("live", "Explore", "Drag A, B or C. Where does D go? Try the other two orders as well.", { side:fourCard, sideKey:"live" });
+  }
+  function stepsSquare(add, q, R, set){
+    const { z, S:Sq, u, w } = R, P = Sq[0].P, Q = Sq[1].P, G3 = Sq[2], bad = [-u[0] * 0 + u[1], u[0]], M = G3.M, h = [r6(w[0] / 2), r6(w[1] / 2)], gr = (s, t) => `${ratH(gradP(...s))} × ${(r => r.n < 0 ? `(${ratH(r)})` : ratH(r))(gradP(...t))}`;
+    if(set.pred) add("which", "Predict", "Imagine it first.", { dur:420, ask:{ keep:true, hold:true, q:"How many different squares have A and B as two of their corners?", ok:"3", opts:[["1", "One"], ["2", "Two"], ["3", "Three"]] } });
+    add("turn", "AB as a side", `From A to B is ${wayW(u)}. The next side is just as long and at right angles to AB.`, { dur:900, ask:{ ms:1900, q:"Which step could go from B to C?", ok:"a", opts:uniq([["a", wayW(w)], ["b", wayW(bad)], ["c", wayW([-u[0], u[1]])]]).slice(0, 3), why:{ a:`Yes. The run and the rise change places, and one of them changes sign: a quarter turn. The gradients multiply to ${MINUS}1.`, b:`Check the gradients: they have to multiply to ${MINUS}1, not to 1.`, c:"That is AB flipped over. Check: do the gradients multiply to −1?" } }, w:[{ h:eq(`A to B: ${wayW(u)}`) }, { h:eq(`B to C: ${GR(wayW(w))}`), gate:"turn" }] });
+    add("other", "Finish the square, and flip it over", `Go on with the same step from A. Then do it all again on the other side of AB.`, { dur:2300, say:`Two squares with AB as a side:<br>${P.map(p => PB(p)).join(" and ")}<br>${Q.map(p => PB(p)).join(" and ")}`, w:[{ h:P.map(p => Pt(p)).join(" ") }, { h:Q.map(p => Pt(p)).join(" ") }] });
+    add("diag", "AB as a diagonal", "", { tipNow:() => `The diagonals of a square are equal, perpendicular, and cut each other in half. So from the midpoint, go half of AB, a quarter turn away.${verdict("which", { 1:"one", 2:"two", 3:"three" }, "3")}`, dur:2300, say:`Midpoint ${PU(ptH(M))}<br>then ${wayH(h)}, both ways:<br>${G3.P.map(p => ptH(p)).join(" and ")}`, w:[{ h:G3.P.map(p => `<b class="nw cTimes">${ptH(p)}</b>`).join(" ") }] });
+    add("chk", "Check one of them", `Check the first square: two sides that meet are equal, and they are perpendicular.`, { dur:1200, say:`AB = ${lenH(n2(u))} and BC = ${lenH(n2(w))} ${GR("✓")}<br>${gr([z.A, z.B], [z.B, P[0]])} = ${MINUS}1 ${GR("✓")}` });
+    add("live", "Explore", "Drag A or B. When does the square on the diagonal have its corners on the grid points?", { side:sqCard, sideKey:"live" });
+  }
+  const wayH = v => [v[0] ? `${half(Math.abs(v[0]))} ${v[0] > 0 ? "right" : "left"}` : "", v[1] ? `${half(Math.abs(v[1]))} ${v[1] > 0 ? "up" : "down"}` : ""].filter(Boolean).join(" and ");
+
+  /* ---------------- tab 4: are they in line? ---------------- */
+  function stepsPuzzle(add, q, R, set){
+    add("go", "Move the pieces", "The same four pieces, moved around. Count the squares: where did the hole come from?", { dur:3400, lin:.1, say:`The same four pieces.<br>Now there is a hole of ${NO("1")} square.` });
+    add("which", "Where has the square gone?", "Nothing was added and nothing was cut off.", { dur:420, ask:{ hold:true, q:"What is going on?", ok:"b", opts:[["a", "One of the pieces changed size"], ["b", "The long side isn’t straight"], ["c", "Two pieces overlap"]] } });
+    add("grad", "Check the long side", "It is made of two sloping sides, one from each triangle. If it is straight, they have the same gradient.", { dur:900, ask:{ keep:true, ms:1700, q:"Do the two triangles slope the same amount?", ok:"n", opts:[["y", "Yes"], ["n", "No"]], why:{ y:`Work them out: ${ratH(R.g1)} is 0.4 and ${ratH(R.g2)} is 0.375. Close, but not equal.`, n:`Right: ${ratH(R.g1)} is 0.4 and ${ratH(R.g2)} is 0.375. Close, but not equal.` } }, w:[{ h:eq(`small triangle: ${m_} = ${O(ratH(R.g1))}`), gate:"grad" }, { h:eq(`big triangle: ${m_} = ${O(ratH(R.g2))}`), gate:"grad" }, { h:`${ratH(R.g1)} ≠ ${ratH(R.g2)}`, ans:false, gate:"grad" }] });
+    add("bend", "So it bends", "", { tipNow:() => `The three corners aren’t in line. One long side bends in a little and the other one bends out. The thin gap between them is the missing square.${verdict("which", { a:"a piece changed size", b:"the long side isn’t straight", c:"two pieces overlap" }, "b")}`, dur:2400, say:`The thin gap has an area of exactly ${GR("1")} square.`, w:[SENT("(0, 0), (5, 2) and (13, 5) are not in line.")] });
+    add("live", "Explore", "Move the pieces back and forth, and hold a straight line against the long side.", { side:puzCard, sideKey:"live" });
+  }
+  function stepsLine(add, q, R, set){
+    const { A, B, C, g1, g2, g3, yes } = R, eqL = thruL(g1, A), y = yOf(eqL, C[0]), dc = v => vs(v.v, 3);
+    if(set.pred) add("look", "By eye", "Decide by eye first. Then find out.", { dur:420, ask:{ keep:true, hold:true, q:"Are A, B and C in a straight line?", ok:"un", opts:[["yes", "Yes, they are"], ["no", "No, they aren’t"], ["un", "You can’t tell by looking"]] } });
+    add("go", "From A to B", "How steep is it from A to B?", { dur:900, ask:{ ms:1400, q:"What is the gradient of AB?", ok:"a", opts:uniq([["a", ratH(g1)], ["b", ratH(rat(g1.d, g1.n))], ["c", ratH(negR(g1))]]), why:{ a:`Yes: ${FR(minus(B[1], A[1]), minus(B[0], A[0]))} = ${ratH(g1)}.`, b:"That is run ÷ rise.", c:"Does it go up or down from A to B?" } }, w:[{ h:workM({ A, B }, "gAB", true), gate:"go" }] });
+    add("grad", "From B to C", "Is it just as steep from B to C?", { dur:900, ask:{ ms:1400, q:"What is the gradient of BC?", ok:"a", opts:uniq([["a", ratH(g2)], ["b", ratH(rat(g2.d, g2.n || 1))], ["c", ratH(negR(g2))]]), why:{ a:`Yes: ${FR(minus(C[1], B[1]), minus(C[0], B[0]))} = ${ratH(g2)}.`, b:"That is run ÷ rise.", c:"Does it go up or down from B to C?" } }, w:[{ h:workM({ B, C }, "gBC", true), gate:"grad" }] });
+    const sn = () => { const v = S.votes.look; return !S.votes.say || v == null ? "" : v === "un" ? " By eye, you said you can’t tell: that was the careful answer." : (v === "yes") === yes ? " Your eye was right, but now we can be sure." : ` By eye, you said ${v}. The numbers say something else.`; };
+    add("say", "Are they in line?", "", { tipNow:() => `Points that are all on one straight line are called collinear.${sn()}`, ask:{ q:"What can you say, and why?", ok:"a", opts:yes ? [["a", `They are in line<small>AB and BC have equal gradients, and B is on both</small>`], ["b", `They might not be<small>AB and BC could be two parallel lines</small>`], ["c", `They are in line<small>because it looks straight</small>`]] : [["a", `They are not in line<small>the gradients are different</small>`], ["b", `They are in line<small>the gradients are nearly the same</small>`], ["c", `They are not in line<small>AB and BC have different lengths</small>`]], why:yes ? { a:"Yes: equal gradients and a point in common. That is one line, not two.", b:"Parallel lines never meet, but AB and BC meet at B. So they are the same line.", c:"Looking straight isn’t a reason. What do the gradients say?" } : { a:`Yes: ${ratH(g1)} isn’t ${ratH(g2)}, so the path turns a little at B.`, b:`Nearly isn’t enough. ${ratH(g1)} isn’t ${ratH(g2)}.`, c:"Three points in line can be any distance apart. Look at the gradients." } }, w:[{ h:yes ? `${ratH(g1)} = ${ratH(g2)}, and B is on both` : `${ratH(g1)} ≠ ${ratH(g2)}`, gate:"say" }, { h:`∴ A, B and C are ${yes ? GR("in line") : `${NO("not")} in line`}`, ans:yes, gate:"say" }] });
+    add("chk", "Another way", "Find the equation of the line through A and B. Then put C in.", { dur:1500, say:`${eqH(eqL)}<br>${x_} = ${vs(C[0])}: ${subH(eqL, C[0])} = ${ratH(addR(mulR(g1, toR(C[0])), eqL.c))}<br>C is at ${vs(C[1])} ${yes ? GR("✓") : NO("✗")}` });
+    add("live", "Explore", "Drag C. Where can it go and still be in line with A and B?", { side:lineCard, sideKey:"live" });
+  }
+  function stepsKl(add, q, R){
+    const { A, B, C, g1 } = R, up = q.up, k = C[up ? 1 : 0], v = stp(B, C), o = C[up ? 0 : 1], run = v[0], rise = v[1], base = B[up ? 1 : 0], st = up ? rise : run, wrong = r6(A[up ? 1 : 0] + st);
+    add("go", "The gradient of AB", "If all three are in line, every pair of points has the same gradient.", { dur:900, ask:{ ms:1400, q:"What is the gradient of AB?", ok:"a", opts:uniq([["a", ratH(g1)], ["b", ratH(rat(g1.d, g1.n))], ["c", ratH(negR(g1))]]), why:{ a:`Yes: ${FR(minus(B[1], A[1]), minus(B[0], A[0]))} = ${ratH(g1)}.`, b:"That is run ÷ rise.", c:"Does it go up or down from A to B?" } }, w:[{ h:workM({ A, B }, "gAB", true), gate:"go" }] });
+    add("grad", "The gradient of BC has to match", `C is somewhere on the ${up ? "upright" : "level"} line ${nw(`${up ? x_ : y_} = ${vs(o)}`)}. The gradient tells us where.`, { dur:1300, say:`${mS("BC")} = ${mS("AB")}`, w:[{ h:`${up ? FR(`${k_} ${MINUS} ${neg(B[1])}`, minus(o, B[0])) : FR(minus(o, B[1]), `${k_} ${MINUS} ${neg(B[0])}`)} = ${O(ratH(g1))}` }] });
+    add("eq", "So what is k?", up ? `From B to C is ${vs(Math.abs(run))} across. How far ${g1.n * run > 0 ? "up" : "down"} is that?` : `From B to C is ${vs(Math.abs(rise))} ${rise > 0 ? "up" : "down"}. How far across is that?`, { dur:900, ask:{ ms:1400, q:`What is ${k_}?`, ok:"a", opts:uniq([["a", vs(k)], ["b", vs(st)], ["c", vs(wrong)], ["d", vs(r6(base - st))]]).slice(0, 3), why:{ a:`Yes: ${vs(base)} + ${neg(st)} = ${vs(k)}.`, b:`That is the ${up ? "rise" : "run"} from B. B is already at ${vs(base)}.`, c:`That starts from A. The ${up ? "rise" : "run"} of ${vs(st)} is measured from B.`, d:`Check the sign of the ${up ? "rise" : "run"}: it is ${vs(st)}.` } }, w:[{ h:eq(`${sumH([[1, "k"], [-base, ""]])} = ${vs(st)}`), gate:"eq" }, { h:eq(`${k_} = ${GR(vs(k))}`), ans:true, gate:"eq" }] });
+    add("chk", "Check it", "Use A and C, the pair we haven’t used.", { dur:1300, say:`${workM({ A, C }, "gAC", true)} ${GR("✓")}` });
+    add("live", "Explore", `Drag C along its line. How do the two gradients compare?`, { side:lineCard, sideKey:"live" });
+  }
+
+  /* ---------------- tab 5: equally far ---------------- */
+  const sqD = (P, Q) => { const v = stp(P, Q); return `${neg(v[0])}<sup>2</sup> + ${neg(v[1])}<sup>2</sup>`; }, spotW = q => q.kind === "near" ? S.R.p.one : "point";
+  function stepsBisP(add, q, R, from){
+    const { A, B, M, g, w, L } = R, bad = [r6((B[0] - A[0]) / 2), r6((B[1] - A[1]) / 2)];
+    if(!from) add("mid", "Halfway", "One place that is equally far from both is easy to find.", { dur:900, ask:{ ms:1200, q:"What is the midpoint of AB?", ok:"a", opts:uniq([["a", ptH(M)], ["b", ptH(bad)], ["c", ptH([M[1], M[0]])], ["d", ptH([r6(M[0] + 1), M[1]])]]).slice(0, 3), why:{ a:`Yes: halfway between ${vs(A[0])} and ${vs(B[0])}, and halfway between ${vs(A[1])} and ${vs(B[1])}.`, b:"That is half of the step from A to B. For the midpoint, add and halve.", c:"The two numbers have swapped places.", d:`Check: ${plus(A[0], B[0])} is ${vs(A[0] + B[0])}. Halve it.` } }, w:[{ h:`M = ${workM({ A, B }, "mAB", true)}`, gate:"mid" }] });
+    add("grad", "Which way does it go?", `The line has to be perpendicular to AB. The gradient of AB is ${gHm(g)}.`, { dur:900, ask:{ ms:1500, q:"What is the gradient of the line we want?", ok:"a", opts:uniq([["a", ratH(w)], ["b", ratH(negR(g))], ["c", ratH(rat(g.d, g.n))], ["d", ratH(g)]]).slice(0, 3), why:{ a:`Yes: ${ratH(g)} × ${w.n < 0 ? `(${ratH(w)})` : ratH(w)} = ${MINUS}1.`, b:"Turn it upside down as well.", c:"Change the sign as well.", d:"That is parallel to AB." } }, w:[{ h:eq(`${mS("AB")} = ${O(ratH(g))}, so ${m_} = ${O(ratH(w))}`), gate:"grad" }] });
+    const sw = thruL(w, A), rw = thruL(g, M);
+    add("eq", "Its equation", `A point and a gradient: ${M.every(isInt) ? PB(M) : ptH(M)} and ${ratH(w)}.`, { dur:900, ask:{ ms:1500, q:"What is the equation of the line?", ok:"a", opts:uniq([["a", eqH(L)], ["b", eqH(sw)], ["c", eqH(rw)]]), why:{ a:`Yes: it goes through the midpoint, and it is perpendicular to AB.`, b:"That one goes through A. It has to go through the midpoint.", c:"That is the line AB itself: check the gradient." } }, w:[{ h:pgH(w, M, { col:true }), gate:"eq" }, { h:eqH(L, { col:true }), ans:true, gate:"eq" }] });
+  }
+  function chkBis(add, q, R){ const { A, B, L } = R, P = R.on[0]; if(P) add("chk", "Check a point on it", `Take any point on the line, such as ${PB(P)}. Is it as far from A as it is from B?`, { dur:1700, say:`to A: ${RAD(sqD(P, A))} = ${BL(lenH(d2(P, A)))}<br>to B: ${RAD(sqD(P, B))} = ${BL(lenH(d2(P, B)))} ${GR("✓")}` }); }
+  /* the same line from the distances: PA² = PB² for any point P(x, y) */
+  function algBis(add, q, R){
+    const { A, B, L } = R, br = (v, t) => v === 0 ? SQ(LV(t)) : `(${LV(t)} ${v < 0 ? "+" : MINUS} ${vs(Math.abs(v))})<sup>2</sup>`, sd = P => `${br(P[0], "x")} + ${br(P[1], "y")}`, tl = P => sumH([[-2 * P[0], "x"], [-2 * P[1], "y"], [n2(P), ""]]), G2 = genOf(L);
+    add("alg", "Without the midpoint", `Let P(${x_}, ${y_}) be any point that is equally far from both. Then ${nw("PA = PB")}, so ${eq(`${SQ("PA")} = ${SQ("PB")}`)}. Expand, and the squares cancel.`, { dur:1700, say:`${eq(`${tl(A)} = ${tl(B)}`)}<br>which is ${genH(G2)}<br>the same line ${GR("✓")}`, w:[{ h:eq(sd(A)), }, { h:eq(`= ${sd(B)}`) }] });
+  }
+  function stepsNear(add, q, R, set){
+    const { A, B, H, a, b, p, L } = R, one = p.one, cl = a < b ? "A" : "B";
+    if(set.pred) add("look", "By eye", p.ask, { dur:420, ask:{ keep:true, hold:true, q:`Which ${one} is closer to the ${p.me}?`, ok:cl, opts:[["A", cap(one) + " A"], ["B", cap(one) + " B"], ["s", "They are the same"]] } });
+    add("wh", "Work it out", "", { tipNow:() => `Use the distance formula.${verdict("look", { A:one + " A", B:one + " B", s:"they are the same" }, cl)}`, dur:900, ask:{ keep:true, ms:1500, q:`Which ${one} is closer?`, ok:cl, opts:[["A", cap(one) + " A"], ["B", cap(one) + " B"], ["s", "They are the same"]], why:(w => ({ A:w, B:w, s:w }))(`To A: ${RAD(sqD(H, A))} = ${lenH(a)}. To B: ${RAD(sqD(H, B))} = ${lenH(b)}.`) }, w:[{ h:`to A: ${BL(lenH(a))} km`, gate:"wh" }, { h:`to B: ${BL(lenH(b))} km`, gate:"wh" }] });
+    add("find", "Just as far from both", `Where could the ${p.me} be, so that both ${one}s are the same distance away? Click some places.`, { dur:420, side:nearCard, sideKey:"find", spot:"find" });
+    add("which", "All the places", "", { dur:1900, tipNow:() => `Join up all the places that are just as far from A as from B.`, ask:{ q:"What do they make?", ok:"a", opts:[["a", "A straight line that cuts AB in half at right angles"], ["b", "Just one place, halfway between them"], ["c", "A circle round the middle"]], why:{ a:"Yes. It is called the perpendicular bisector of AB.", b:"Halfway is one of them, but there are more. Keep going, away from AB.", c:"Check a place on that circle, level with A. It isn’t the same distance from both." } } });
+    add("bdy", "It is a boundary", `Everywhere on one side of the line is closer to A, and everywhere on the other side is closer to B.`, { dur:1700, say:`The ${p.me} is on ${cl}’s side of the line.` });
+    if(LVL() !== "a"){ add("mid", "Its equation: start halfway", "The line goes through the midpoint of AB.", { dur:1200, say:`M = ${workM(R, "mAB", true)}`, w:[{ h:eq(`M = ${PU(ptH(R.M))}`) }] }); stepsBisP(add, q, R, true); }
+    add("live", "Explore", `Drag the ${p.me}, or either ${one}. Then add another ${one}. Is there a place that is equally far from all three?`, { side:farCard, sideKey:"live" });
+  }
+  function stepsBis(add, q, R, set){ stepsBisP(add, q, R); chkBis(add, q, R); if(LVL() === "d") algBis(add, q, R); add("live", "Explore", "Drag A or B. What happens to the line when AB is level? When it is upright?", { side:farCard, sideKey:"live" }); }
+  function stepsKq(add, q, R){
+    const { A, B, P, k, L, M, w, g } = R, up = q.up, i = up ? 1 : 0, o = P[1 - i], kv = LV("k"), br = v => v === 0 ? SQ(kv) : `(${kv} ${v < 0 ? "+" : MINUS} ${vs(Math.abs(v))})<sup>2</sup>`, c1 = X => (o - X[1 - i]) * (o - X[1 - i]), row = X => `${br(X[i])} + ${vs(c1(X))}`, tl = X => sumH([[-2 * X[i], "k"], [X[i] * X[i] + c1(X), ""]]), pk = up ? `(${vs(o)}, ${kv})` : `(${kv}, ${vs(o)})`;
+    add("go", "Say it with distances", `P is ${pk}. ${nw("PA = PB")}, so their squares are equal too, and there are no roots to worry about.`, { dur:1300, say:eq(`${SQ("PA")} = ${SQ("PB")}`), w:[{ h:eq(row(A)) }, { h:eq(`= ${row(B)}`) }] });
+    const sl = X => X[i] * X[i] + c1(X), kk = -k;
+    add("eq", "Solve it", `Expand both sides. The ${SQ(kv)} is on both sides, so it cancels.`, { dur:900, ask:{ ms:1400, q:`What is ${kv}?`, ok:"a", opts:uniq([["a", vs(k)], ["b", vs(kk)], ["c", vs(M[i])], ["d", vs(k + 1)]]).slice(0, 3), why:{ a:`Yes: P is ${PB(P)}, and both distances are ${lenH(d2(P, A))}.`, b:`Try it: is ${PB(up ? [o, kk] : [kk, o])} as far from A as it is from B?`, c:"That is the number from the midpoint. P isn’t at the midpoint.", d:`Try it: is ${PB(up ? [o, k + 1] : [k + 1, o])} as far from A as it is from B?` } }, w:[{ h:eq(`${tl(A)} = ${tl(B)}`), gate:"eq" }, { h:eq(`${kv} = ${GR(vs(k))}`), ans:true, gate:"eq" }] });
+    add("bis", "Another way", `P is equally far from A and B, so it is on the perpendicular bisector of AB: ${eqH(L)}.`, { dur:1800, say:`${eqH(L)}<br>${up ? `${x_} = ${vs(o)}: ${subH(L, o)} = ${GR(vs(k))} ✓` : `${y_} = ${vs(o)} when ${x_} = ${GR(vs(k))} ✓`}` });
+    add("live", "Explore", `Drag P ${up ? "up and down" : "from side to side"}. Which way does it have to go when PA is too long?`, { side:kqCard, sideKey:"live" });
+  }
+
+  /* ---------------- going further: letters for the corners, so that it is true for every shape ---------------- */
+  /* a point with letters: [x, y] as text for the board (~a~ is italic); lt turns it into HTML */
+  const lt = s => s.replace(/~([^~]+)~/g, (m, a) => LV(a)), LP = p => `<span class="nw eqn">(${lt(p[0])}, ${lt(p[1])})</span>`, LB = (n, p) => `${n}(${p[0]}, ${p[1]})`, F2 = (a, b) => FR(lt(a), lt(b));
+  const FAR = {
+    var:{ t:"The middles of the sides", s:"Any quadrilateral", say:"P, Q, R and S are the middles of the sides of ABCD. Is PQRS always a parallelogram?", pr:"PQRS is a parallelogram", hold:["Always", "Only sometimes", "One picture can’t tell us"],
+      place:[["a", "A at (0, 0), B on the x‑axis, and letters for the rest"], ["b", "Whole numbers for every corner"], ["c", "A square, because it is easier"]], whyb:"Numbers only prove it for one shape. Letters stand for every shape at once.", whyc:"Then it is only proved for squares. The letters have to allow any quadrilateral.",
+      two:`Each letter is doubled: ${LV("2a")} instead of ${LV("a")}. Then the midpoints have no fractions.`,
+      L:{ A:["0", "0"], B:["2~a~", "0"], C:["2~b~", "2~c~"], D:["2~d~", "2~e~"], P:["~a~", "0"], Q:["~a~ + ~b~", "~c~"], R:["~b~ + ~d~", "~c~ + ~e~"], S:["~d~", "~e~"] },
+      ask:{ q:"What is Q, the midpoint of BC?", ok:"a", opts:[["a", ["~a~ + ~b~", "~c~"]], ["b", ["2~a~ + 2~b~", "2~c~"]], ["c", ["~b~ − ~a~", "~c~"]]], why:{ a:"Yes: add the two numbers and halve.", b:"That adds them. Halve them as well.", c:"The midpoint formula adds. It doesn’t take away." } },
+      fin:["The diagonals of PQRS", `Find the midpoint of PR and the midpoint of QS.`, () => `PR: (${F2("~a~ + ~b~ + ~d~", "2")}, ${F2("~c~ + ~e~", "2")})<br>QS: (${F2("~a~ + ~b~ + ~d~", "2")}, ${F2("~c~ + ~e~", "2")})<br>the same ${GR("✓")}`],
+      end:"The diagonals of PQRS have the same midpoint, so PQRS is a parallelogram. It never mattered what the letters were, so it is true for every quadrilateral." },
+    diag:{ t:"The diagonals of a parallelogram", s:"Every parallelogram", say:"Do the diagonals of a parallelogram always cut each other in half?", pr:"the diagonals cut each other in half", hold:["Always", "Only sometimes", "One picture can’t tell us"],
+      place:[["a", "A at (0, 0), B on the x‑axis, and letters for the rest"], ["b", "Whole numbers for every corner"], ["c", "A rectangle, because it is easier"]], whyb:"Numbers only prove it for one shape. Letters stand for every shape at once.", whyc:"Then it is only proved for rectangles. The letters have to allow any parallelogram.",
+      two:`D is (${LV("b")}, ${LV("c")}). DC is the same step as AB, so C is ${LV("a")} further across.`,
+      L:{ A:["0", "0"], B:["~a~", "0"], C:["~a~ + ~b~", "~c~"], D:["~b~", "~c~"] },
+      ask:{ q:"What is C?", ok:"a", opts:[["a", ["~a~ + ~b~", "~c~"]], ["b", ["~a~", "~c~"]], ["c", ["~b~", "~a~ + ~c~"]]], why:{ a:"Yes: the same step as from A to B, starting from D.", b:"That is straight above B. Then ABCD would only be a parallelogram when D is above A.", c:`The step from A to B goes across, so ${LV("a")} is added to the first number.` } },
+      fin:["The two midpoints", "Find the midpoint of AC and the midpoint of BD.", () => `AC: (${F2("~a~ + ~b~", "2")}, ${F2("~c~", "2")})<br>BD: (${F2("~a~ + ~b~", "2")}, ${F2("~c~", "2")})<br>the same ${GR("✓")}`],
+      end:"Both diagonals have the same midpoint, so each one cuts the other in half. It never mattered what the letters were, so it is true for every parallelogram." },
+    hyp:{ t:"The middle of the longest side", s:"Every right-angled triangle", say:"M is the middle of the longest side of a right-angled triangle. Is M always the same distance from all three corners?", pr:"M is equally far from O, A and B", hold:["Always", "Only sometimes", "One picture can’t tell us"],
+      place:[["a", "The right angle at (0, 0), and the other corners on the axes"], ["b", "Whole numbers for every corner"], ["c", "The longest side along the x‑axis"]], whyb:"Numbers only prove it for one triangle. Letters stand for every triangle at once.", whyc:"You could, but then the right angle is awkward. On the axes, it is there already.",
+      two:`Each letter is doubled: ${LV("2a")} instead of ${LV("a")}. Then the midpoint has no fractions.`,
+      L:{ O:["0", "0"], A:["2~a~", "0"], B:["0", "2~b~"], M:["~a~", "~b~"] },
+      ask:{ q:"What is M, the midpoint of AB?", ok:"a", opts:[["a", ["~a~", "~b~"]], ["b", ["2~a~", "2~b~"]], ["c", ["~a~ + ~b~", "~a~ + ~b~"]]], why:{ a:"Yes: add the two numbers and halve.", b:"That adds them. Halve them as well.", c:`Add the first numbers together, then the second numbers: ${LV("2a")} + 0 and 0 + ${LV("2b")}.` } },
+      fin:["The three distances", "Square them, so there are no roots.", () => `${SQ("MO")} = ${lt("~a~")}<sup>2</sup> + ${lt("~b~")}<sup>2</sup><br>${SQ("MA")} = ${lt("~a~")}<sup>2</sup> + ${lt("~b~")}<sup>2</sup><br>${SQ("MB")} = ${lt("~a~")}<sup>2</sup> + ${lt("~b~")}<sup>2</sup>`],
+      end:"All three are equal, so one circle with its centre at M goes through all three corners. It never mattered what the letters were, so it is true for every right-angled triangle." },
+    mids:{ t:"Joining two middles", s:"Every triangle", say:"P is the middle of AC and Q is the middle of BC. Is PQ always parallel to AB, and half as long?", pr:"PQ is parallel to AB and half as long", hold:["Always", "Only sometimes", "One picture can’t tell us"],
+      place:[["a", "A at (0, 0), B on the x‑axis, and letters for C"], ["b", "Whole numbers for every corner"], ["c", "An isosceles triangle, because it is easier"]], whyb:"Numbers only prove it for one triangle. Letters stand for every triangle at once.", whyc:"Then it is only proved for isosceles triangles. The letters have to allow any triangle.",
+      two:`Each letter is doubled: ${LV("2a")} instead of ${LV("a")}. Then the midpoints have no fractions.`,
+      L:{ A:["0", "0"], B:["2~a~", "0"], C:["2~b~", "2~c~"], P:["~b~", "~c~"], Q:["~a~ + ~b~", "~c~"] },
+      ask:{ q:"What is Q, the midpoint of BC?", ok:"a", opts:[["a", ["~a~ + ~b~", "~c~"]], ["b", ["2~a~ + 2~b~", "2~c~"]], ["c", ["~b~ − ~a~", "~c~"]]], why:{ a:"Yes: add the two numbers and halve.", b:"That adds them. Halve them as well.", c:"The midpoint formula adds. It doesn’t take away." } },
+      fin:["Compare PQ with AB", `P is ${LP(["~b~", "~c~"])} and Q is ${LP(["~a~ + ~b~", "~c~"])}.`, () => `P and Q are both ${LV("c")} up, so PQ is level, like AB ${GR("✓")}<br>PQ = ${eq(`${LV("a")} + ${LV("b")} ${MINUS} ${LV("b")}`)} = ${LV("a")}<br>AB = ${LV("2a")} ${GR("✓")}`],
+      end:"PQ is parallel to AB and half as long. It never mattered what the letters were, so it is true for every triangle." }
+  };
+  /* the picture has numbers behind its letters: a, b, c, d, e */
+  const FV = { var:() => { for(let i = 0; i < 200; i++){ const a = rnd(3, 5), b = rnd(3, 5), c = rnd(2, 3), d = rnd(-1, 1), e = rnd(2, 4), z = { A:[0, 0], B:[2 * a, 0], C:[2 * b, 2 * c], D:[2 * d, 2 * e] }; if(goodQ(z, 35) && !special(trueNames(z))) return { a, b, c, d, e }; } return { a:4, b:3, c:3, d:0, e:2 }; }, diag:() => { const v = { a:rnd(5, 7), b:rnd(1, 3), c:rnd(4, 5) }; return v.a * v.a === v.b * v.b + v.c * v.c ? { a:6, b:2, c:4 } : v; }, hyp:() => pick([{ a:3, b:2 }, { a:4, b:3 }, { a:2, b:3 }, { a:4, b:2 }]), mids:() => { const v = { a:rnd(3, 5), b:rnd(1, 3), c:rnd(2, 3) }; return v.a === 2 * v.b ? { a:4, b:1, c:3 } : v; } };
+  const farP = (K, v) => K === "var" ? { A:[0, 0], B:[2 * v.a, 0], C:[2 * v.b, 2 * v.c], D:[2 * v.d, 2 * v.e], P:[v.a, 0], Q:[v.a + v.b, v.c], R:[v.b + v.d, v.c + v.e], S:[v.d, v.e] } : K === "diag" ? { A:[0, 0], B:[v.a, 0], C:[v.a + v.b, v.c], D:[v.b, v.c], M:[(v.a + v.b) / 2, v.c / 2] } : K === "hyp" ? { O:[0, 0], A:[2 * v.a, 0], B:[0, 2 * v.b], M:[v.a, v.b] } : { A:[0, 0], B:[2 * v.a, 0], C:[2 * v.b, 2 * v.c], P:[v.b, v.c], Q:[v.a + v.b, v.c] };
+  Object.keys(FAR).forEach(K => { FAR[K].derive = q => { const v = q.v || (q.v = FV[K]()); return { z:FAR[K], v, P:farP(K, v) }; }; });
+  function stepsFar(add, q, R, set){
+    const z = R.z, L = z.L;
+    if(set.pred) add("look", "Predict", "It looks true in this one.", { dur:420, ask:{ keep:true, hold:true, q:"What can you say?", ok:"c", opts:[["a", z.hold[0]], ["b", z.hold[1]], ["c", z.hold[2]]] } });
+    add("which", "Put it somewhere easy", "A shape doesn’t change when you slide it or turn it. So put it where the algebra is easiest, without losing any shapes.", { dur:900, ask:{ q:"What should the corners be?", ok:"a", opts:z.place, why:{ a:"Yes. Letters stand for any numbers, and every zero makes the algebra shorter.", b:z.whyb, c:z.whyc } } });
+    add("wh", "The corners as letters", z.two, { dur:900, ask:{ ms:900, q:z.ask.q, ok:"a", opts:z.ask.opts.map(([k, p]) => [k, LP(p)]), why:z.ask.why }, w:Object.keys(L).map(n => ({ h:`${n}${LP(L[n])}`, gate:"wh" })) });
+    add("chk", z.fin[0], z.fin[1], { dur:1500, say:z.fin[2] });
+    add("so", "So it is always true", "", { tipNow:() => z.end + (set.pred && S.votes.look === "c" ? " One picture couldn’t tell us, and now we don’t need one." : ""), say:`For every one of them,<br>${GR(z.pr)}.`, w:[{ h:`∴ ${z.pr}`, ans:true }] });
+    add("live", "Explore", "Drag the corners. The picture changes, and the proof still works.", { side:letCard, sideKey:"live" });
+  }
+
+  const STEPS = { quad:stepsReal, tri:stepsReal, what:stepsReal, k:stepsKra, plans:stepsPlans, enough:stepsEnough, fourth:stepsFourth, order:stepsOrder, square:stepsSquare, puzzle:stepsPuzzle, line:stepsLine, kl:stepsKl, near:stepsNear, bis:stepsBis, kq:stepsKq, var:stepsFar, diag:stepsFar, hyp:stepsFar, mids:stepsFar };
+  function stepsFor(add0, q, R, set){
+    /* the right answer isn't always first: mixed up, but in the same order every time for the same question */
+    const add = (id, t, tip, o) => { if(o && o.ask && o.ask.opts.length > 2 && !o.ask.keep) o.ask.opts = shufBy(q, o.ask.opts, id); add0(id, t, tip, o); };
+    STEPS[q.kind](add, q, R, set);
+  }
+
+  /* =====================================================================
+     THE PICTURES
+     ===================================================================== */
+  const CA = COL.tealD, CB = COL.times, CS = COL.start, CO = COL.step, CG = COL.ans, CR = COL.red, FILL = "rgba(13,148,136,.13)", AMB = "#fbbf24", KC = { g:CO, l:CS, m:CB };
+  const spotOn = () => !!(S.q && atRest() && ST[S.step] && ST[S.step].spot), HR = () => clamp(G.u * .55, 9, 15);
+  const ROAM = { x0:-7.6, x1:7.6, y0:-6.3, y1:6.5 }, PWIN = { x0:-.7, x1:13.7, y0:-1, y1:6.1 };
+  /* everything this question will show: the plane holds it all from the start, so nothing jumps */
+  function allP(){
+    const q = S.q, R = S.R, K = q.kind; if(R.ap) return R.ap; let P;
+    if(K === "quad" || K === "tri" || K === "what") P = ptsOf(R.z); else if(K === "k") P = [q.A, q.B, q.C]; else if(K === "plans") P = ptsOf(R.z).concat(R.P.filter(p => p.ce).flatMap(p => ptsOf(MORPH[p.ce].at(R.z, 1)))); else if(K === "enough") P = [q.A, q.B, q.C].concat(R.D); else if(K === "fourth") P = ptsOf(R.z).concat(R.D); else if(K === "order") P = ptsOf(R.z).concat([R.D[0]]);
+    else if(K === "square") P = [q.z.A, q.z.B].concat(R.S.flatMap(s => s.P)); else if(K === "line" || K === "kl") P = [R.A, R.B, R.C]; else if(FAR[K]) P = Object.values(R.P); else P = [R.A, R.B].concat(R.H ? [R.H] : [], R.P ? [R.P] : []);
+    return R.ap = P;
+  }
+  function winFor(k){
+    const q = S.q, K = q.kind, id = idAt(k); if(K === "puzzle") return PWIN; const P = allP();
+    if(["near", "bis", "kq", "enough"].includes(K)) return uni(ROAM, winOf(P, { pad:1.2, zero:false })); if(FAR[K]){ const w = winOf(P, { pad:1.7, zero:false }); return Object.assign(w, id === "live" ? { x0:w.x0 - 1, x1:w.x1 + 1, y1:w.y1 + 1 } : {}); }
+    if(id !== "live" || K === "plans") return winOf(P, { pad:1.5, min:[8, 7] });
+    return LVL() === "a" && P.every(p => p[0] >= 0 && p[1] >= 0) ? uni({ x0:-2, x1:11, y0:-2, y1:9 }, winOf(P, { pad:1.5 })) : uni(ROAM, winOf(P, { pad:1.3 }));
+  }
+  function planeNow(k){
+    const at = j => planeF(boxAt(j), winFor(j)); let F = at(k);
+    if(G.e < 1 && k > 0){ const A = at(k - 1); if(Math.abs(A.x0 - F.x0) + Math.abs(A.x1 - F.x1) + Math.abs(A.y0 - F.y0) + Math.abs(A.y1 - F.y1) + Math.abs(A.h - F.h) + Math.abs(A.y - F.y) > .01) F = planeMix(A, F, ease(seg(G.e, 0, .7))); }
+    G.rc = { x0:F.x + 1, x1:F.R - 1, y0:F.y + 1, y1:F.B - 1 }; return F;
+  }
+  function planeAt(k){ const e = G.e; G.e = 1; const F = planeNow(k); G.e = e; return F; }
+
+  /* ---------------- a shape, its corners and its marks ---------------- */
+  const cenOf = z => { const P = ptsOf(z); return [P.reduce((a, p) => a + p[0], 0) / P.length, P.reduce((a, p) => a + p[1], 0) / P.length]; }, offC = (F, z, p) => { const c = F.P(cenOf(z)), a = F.P(p); return dist(a, c) < 1 ? [0, -1] : unit2(c, a); };
+  function shapeS(sp, F, z, o){
+    o = o || {}; const u = G.u, key = o.key || "", c = o.c || CA, op = o.o == null ? 1 : o.o, P = ptsOf(z).map(F.P); sp.push(pgS("sh" + key, P, { fill:o.fill || FILL, c:"none", sw:0, o:op, z:1 }));
+    SIDES(z).forEach(s => { const [a, b] = endsOf(z, s); intS(sp, "s" + key + s, F, a, b, { c, o:op, sw:o.sw || Math.max(3.2, u * .2), dash:o.dash }); });
+    if(o.names !== false) NMS(z).forEach(n => { const h = o.co === false ? n : o.lab ? o.lab[n] : PN(n, z[n]); ptS(sp, "p" + key + n, F, z[n], { h, c:o.nc || COL.ink, r:u * .34, off:offC(F, z, z[n]), pri:8, o:op }); });
+  }
+  /* a small mark on an interval: chevrons for parallel, ticks for equal. at: how far along */
+  function chevS(sp, key, F, a, b, n, c, o){ const A = F.P(a), B = F.P(b), u = G.u, d = unit2(A, B), v = [-d[1], d[0]], M = lerp2(A, B, .6), w = u * .36; for(let i = 0; i < n; i++){ const t = (i - (n - 1) / 2) * u * .42, x = M[0] + d[0] * t, y = M[1] + d[1] * t; sp.push(plS(key + i, [[x - d[0] * w + v[0] * w, y - d[1] * w + v[1] * w], [x, y], [x - d[0] * w - v[0] * w, y - d[1] * w - v[1] * w]], c, Object.assign({ sw:Math.max(2.2, u * .15), z:3, soft:true }, o || {}))); } }
+  function tickS(sp, key, F, a, b, n, c, o){ const A = F.P(a), B = F.P(b), u = G.u, d = unit2(A, B), v = [-d[1], d[0]], M = lerp2(A, B, (o && o.at) || .4), w = u * .42; for(let i = 0; i < n; i++){ const t = (i - (n - 1) / 2) * u * .32, x = M[0] + d[0] * t, y = M[1] + d[1] * t; sp.push(plS(key + i, [[x + v[0] * w, y + v[1] * w], [x - v[0] * w, y - v[1] * w]], c, Object.assign({ sw:Math.max(2.4, u * .15), z:3, soft:true }, o || {}))); } }
+  const raS = (sp, key, F, V, a, b, c, o) => { const p = F.P(V), d = unit2(p, F.P(a)), e = unit2(p, F.P(b)), z = G.u * .78; sp.push(plS(key, [[p[0] + d[0] * z, p[1] + d[1] * z], [p[0] + (d[0] + e[0]) * z, p[1] + (d[1] + e[1]) * z], [p[0] + e[0] * z, p[1] + e[1] * z]], c, Object.assign({ sw:Math.max(2.4, G.u * .15), z:3, soft:true }, o || {}))); };
+  function arcS(sp, key, F, V, a, b, c, o){ const p = F.P(V), A = F.P(a), B = F.P(b), t0 = Math.atan2(A[1] - p[1], A[0] - p[0]); let d = Math.atan2(B[1] - p[1], B[0] - p[0]) - t0; while(d > Math.PI) d -= 2 * Math.PI; while(d < -Math.PI) d += 2 * Math.PI; const r = G.u * .95, L = []; for(let i = 0; i <= 16; i++){ const t = t0 + d * i / 16; L.push([p[0] + r * Math.cos(t), p[1] + r * Math.sin(t)]); } sp.push(plS(key, L, c, Object.assign({ sw:Math.max(2.4, G.u * .15), z:3, soft:true }, o || {}))); if(o && o.h){ const t = t0 + d / 2, q = [p[0] + r * 2.1 * Math.cos(t), p[1] + r * 2.1 * Math.sin(t) + G.u * .3]; sp.push(txS(key + "t", q[0], q[1], o.h, { fs:G.u * .9, c, pri:6, o:o.o == null ? 1 : o.o, alts:[.5, 1.1, 1.8].map((n, i) => ({ x:q[0] + (q[0] - p[0]) * n, y:q[1] + (q[1] - p[1]) * n, pen:2 + i })) })); } }
+  /* what the evidence says, marked on the shape. z where it is drawn, F0 the facts; op(ids) how much of each has arrived */
+  function marksS(sp, F, z, FC, o){
+    o = o || {}; const u = G.u, Q = isQ(z), key = o.key || "", op = o.op || (() => 1), e = s => endsOf(z, s), K = CORNER(z), other = (s, v) => z[s[0] === v ? s[1] : s[0]];
+    FC.filter(f => f.k === "par" && f.t).forEach(f => { const n = f.a === "AB" ? 1 : 2, w = op(["g" + f.a, "g" + f.b]); if(w > 0) [f.a, f.b].forEach(s => { const [a, b] = e(s), up = s === "AD" ? 1 : 1; chevS(sp, "ch" + key + s, F, a, b, n, CO, { o:w }); }); });
+    /* equal lengths: every length that is matched by another one gets the same ticks */
+    const eqF = FC.filter(f => (f.k === "eq" || f.k === "ad" || f.k === "de") && f.t), grp = []; eqF.forEach(f => { const g = grp.filter(x => x.has(f.a) || x.has(f.b)), n = new Set([f.a, f.b]); g.forEach(x => { x.forEach(s => n.add(s)); grp.splice(grp.indexOf(x), 1); }); grp.push(n); }); grp.sort((a, b) => (a.has("AC") ? 1 : 0) - (b.has("AC") ? 1 : 0) || [...a].sort()[0].localeCompare([...b].sort()[0])).forEach((g, i) => g.forEach(s => { const w = op(["l" + s]), [a, b] = e(s); if(w > 0) tickS(sp, "tk" + key + s, F, a, b, i + 1, CS, { o:w, at:s === "AC" || s === "BD" ? .26 : .4 }); }));
+    FC.filter(f => f.k === "ra").forEach(f => { const w = op((f.by === "p" ? ["l" + f.a, "l" + f.b, "l" + f.c] : ["g" + f.a, "g" + f.b])); if(w <= 0) return; if(f.t) raS(sp, "ra" + key + f.v, F, z[f.v], other(f.a, f.v), other(f.b, f.v), CG, { o:w }); else if(o.no && o.no(f)) arcS(sp, "ra" + key + f.v, F, z[f.v], other(f.a, f.v), other(f.b, f.v), CR, { o:w, h:"✗" }); });
+    if(Q && FC.some(f => f.k === "dp" && f.t)){ const w = op(["gAC", "gBD"]), X = crossX(z); if(X && w > 0) raS(sp, "dp" + key, F, X, z.B, z.C, CG, { o:w }); }
+  }
+  function crossX(z){ const a = z.A, r = subV(z.C, z.A), s = subV(z.D, z.B), d = crV(r, s); if(Math.abs(d) < 1e-9) return null; const t = crV(subV(z.B, a), s) / d; return [a[0] + t * r[0], a[1] + t * r[1]]; }
+  function diagS(sp, F, z, w, o){ w.forEach(s => { const [a, b] = endsOf(z, s); sp.push(plS("d" + s, [F.P(a), F.P(b)], (o && o.c) || CA, Object.assign({ sw:Math.max(2, G.u * .13), dash:"6 5", z:2, soft:true }, o || {}))); }); }
+  /* a length written on the board, with its root drawn: √37 */
+  function rootS(sp, key, x, y, d, c, o){
+    o = o || {}; const u = G.u, fs = o.fs || u * 1.02, r = root(d), t = vs(r || d), w = txW(t, fs), g = r ? 0 : fs * .62, W = w + g + fs * .5, x0 = clamp(x - W / 2, 3, G.W - W - 3), y0 = clamp(y - fs * .72, 3, G.H - fs * 1.4), b = y0 + fs * 1.02, tx = x0 + fs * .25 + g;
+    sp.push(rawS(key, `<rect x="${f1(x0)}" y="${f1(y0)}" width="${f1(W)}" height="${f1(fs * 1.36)}" rx="${f1(fs * .32)}" fill="#fff" stroke="${c}" stroke-width="1.5"/>${r ? "" : `<path d="M${f1(tx - g + fs * .04)} ${f1(b - fs * .28)}l${f1(fs * .12)} ${f1(-fs * .08)}l${f1(fs * .17)} ${f1(fs * .42)}l${f1(fs * .22)} ${f1(-fs * .92)}H${f1(tx + w + fs * .1)}" fill="none" stroke="${c}" stroke-width="${f1(Math.max(1.5, fs * .085))}" stroke-linejoin="round"/>`}<text x="${f1(tx)}" y="${f1(b)}" font-size="${f1(fs)}" class="mt" fill="${c}">${t}</text>`, { z:4, o:o.o == null ? 1 : o.o, keep:{ x0, x1:x0 + W, y0, y1:y0 + fs * 1.36 } }));
+  }
+  /* where a value goes: beside the middle of the interval, on the outside of the shape. side 1 = the outside */
+  function besideP(F, z, s, gap, sg){ const [a, b] = endsOf(z, s), A = F.P(a), B = F.P(b), M = lerp2(A, B, .5), d = unit2(A, B), n = [-d[1], d[0]], c = F.P(cenOf(z)), k = (M[0] - c[0]) * n[0] + (M[1] - c[1]) * n[1] < 0 ? -1 : 1; return [M[0] + n[0] * k * gap * (sg || 1), M[1] + n[1] * k * gap * (sg || 1)]; }
+  /* one measurement, big: its rise and run, its length, or its midpoint */
+  function focusS(sp, F, z, id, o){
+    o = o || {}; const { t, s } = readM(id), [a, b] = endsOf(z, s), u = G.u, w = o.o == null ? 1 : o.o, key = "fo" + id, [p, r] = a[0] <= b[0] ? [a, b] : [b, a], dx = Math.abs(r6(b[0] - a[0])), dy = r6(r[1] - p[1]); if(w <= 0) return;
+    sp.push(plS(key + "h", [F.P(a), F.P(b)], KC[t], { sw:Math.max(4.4, u * .3), z:2, o:w * .85, soft:true }));
+    if(t === "m"){ const M = midP(a, b); ptS(sp, key, F, M, { h:o.hide ? "?" : PT(M), c:CB, r:u * .4, off:s === "BD" ? [1, .6] : [-1, -.6], o:w, pri:7 }); return; }
+    if(o.tri !== false) triR(sp, key, F, p, r, { ax:dx ? vs(dx) : null, ay:dy ? vs(dy) : null, c:KC[t], fillc:t === "l" ? "rgba(29,78,216,.10)" : null, mark:false, pri:6, o:w }); if(o.hide) return;
+    const B = besideP(F, z, s, u * 1.15, 1); if(t === "l") rootS(sp, key + "v", B[0], B[1], d2(a, b), CS, { o:w }); else { const g = gradP(a, b); sp.push(txS(key + "v", B[0], B[1] + u * .35, gTm(g), { fs:u * 1.05, c:CO, bg:"#fff7ed", bc:"#fdba74", o:w, pri:7, alts:[[1.9, 1], [1.15, -1], [1.9, -1]].map(([k, sg], i) => { const P = besideP(F, z, s, u * k, sg); return { x:P[0], y:P[1] + u * .35, pen:3 + i * 3 }; }) })); }
+  }
+  const midDots = (sp, F, z, E, op) => { const m = ["AC", "BD"].filter(s => E.includes("m" + s)), P = m.map(s => midP(...endsOf(z, s))), same = P.length === 2 && dist(P[0], P[1]) < 1e-6; m.forEach((s, i) => { const w = op ? op(["m" + s]) : 1; if(w <= 0) return; sp.push(dotS("md" + s, F.P(P[i]), same ? CG : P.length === 2 ? CR : CB, G.u * (same && i ? .2 : .38), { z:4, o:w })); }); };
+
+  /* ---------------- tab 1 ---------------- */
+  function sceneReal(k){
+    const q = S.q, R = S.R, id = idAt(k), sp = [], e = G.e, F = planeNow(k), live = id === "live", z = live ? needLive().z : R.z, Q = isQ(z), P = planE(q, R); planeS(sp, F);
+    const E = live ? [] : id === "few" ? minE(q, R).sets[0] : evNow(k), nu = newE(k), t = id === "must" && !P.E.length ? null : id === "must" || id === "so" || /^g\d/.test(id) ? rv(k, id) : 1, op = ids => { if(live || !nu.length) return 1; const j = Math.max(-1, ...ids.map(x => nu.indexOf(x))); if(j < 0) return 1; const n = nu.length; return t == null ? seg(e, (j + .6) / (n + .6), (j + 1) / (n + .6)) : seg(t, (j + .5) / (n + .5), (j + 1) / (n + .5)); };
+    shapeS(sp, F, z, { names:!live }); const dg = Q ? ["AC", "BD"].filter(s => E.some(m => m.slice(1) === s)) : [];
+    if(id === "ev" && Q) diagS(sp, F, z, ["AC", "BD"].filter(s => !dg.includes(s)), { o:.4 }); dg.forEach(s => diagS(sp, F, z, [s], { o:nu.some(m => m.slice(1) === s) && !E.some(m => m.slice(1) === s && !nu.includes(m)) ? Math.max(...["g", "l", "m"].map(c => nu.includes(c + s) ? op([c + s]) : 0)) : 1 }));
+    if(live){ const FC = factsOf(z, MEAS(z)).filter(f => f.t); if(Q && okShape(z, 0) && FC.some(f => ["dp", "de", "bis"].includes(f.k))) diagS(sp, F, z, ["AC", "BD"], { o:.45 }); marksS(sp, F, z, FC); NMS(z).forEach(n => handS(sp, "h" + n, F, z[n], PN(n, z[n]), CA, offC(F, z, z[n]))); return sp; }
+    if(id === "card" || id === "look") return sp;
+    /* only one wrong angle is marked: the first one found */
+    const FC = factsOf(z, E), bad = Q ? badRa(FC) : FC.find(f => f.k === "ra" && !f.t && f.v === "B"), okP = Q && infer(z, E).yes.parallelogram; marksS(sp, F, z, FC, { op, no:f => f === bad && (Q ? q.claim === "rectangle" || q.claim === "square" : q.claim === "right") }); midDots(sp, F, z, E, op);
+    if(id === "ev"){ const v = S.votes.ev; if(v && v.last) focusS(sp, F, z, v.last, { hide:v.wait }); }
+    else if(id === "must" && t == null){ const n = nu.length, i = Math.min(n - 1, Math.floor(e * (n + .6))); if(e < 1) focusS(sp, F, z, nu[i], { o:Math.min(1, 1.6 * (1 - Math.abs(2 * (e * (n + .6) - i) - 1))) }); }
+    else if(/^g\d/.test(id)){ if(t > 0) nu.forEach((m, i) => focusS(sp, F, z, m, { o:seg(t, i * .4, i * .4 + .5) })); }
+    return sp;
+  }
+  /* a point that can be dragged, with its name */
+  function handS(sp, key, F, p, h, c, off){ const P = F.P(p), u = G.u, fs = u * 1.02, C = roundP(P, txW(h, fs), fs, HR() + u * .1, off || [1, -1]); sp.push(hdlS(key, P, c, HR()), txS(key + "t", C[0].x, C[0].y, h, { fs, c, pri:8, alts:C.slice(1), z:4 })); }
+  const inWin = (F, p) => p[0] > F.x0 + .2 && p[0] < F.x1 - .2 && p[1] > F.y0 + .2 && p[1] < F.y1 - .2;
+  function sceneKra(k){
+    const q = S.q, R = S.R, id = idAt(k), sp = [], u = G.u, e = G.e, F = planeNow(k), { A, B } = q, live = id === "live", v = S.votes[id], y = R.y; planeS(sp, F);
+    const C = live ? [needLive().k, y] : q.C, Y = F.Y(y), g = live && !eqP(C, B) ? gradP(B, C) : R.w, ok = perpG(R.g, g), t = live || atS(k, "chk") ? 1 : id === "eq" ? rv(k, "eq") : 0, off = (p, o) => { const a = F.P(o), b = F.P(p), d = unit2(a, b); return d; };
+    if(id !== "card") sp.push(plS("lv", [[F.x + 4, Y], [F.R - 4, Y]], COL.unk, { sw:2.2, dash:"5 6", z:1, soft:true, o:.8 }));
+    intS(sp, "sAB", F, A, B, { c:CA }); ptS(sp, "A", F, A, { h:PN("A", A), c:COL.ink, off:off(A, B), pri:8 }); ptS(sp, "B", F, B, { h:PN("B", B), c:COL.ink, off:(d => [-d[0], -d[1]])(unit2([0, 0], (a => [a[0] + .01, a[1]])([off(A, B)[0] + off(q.C, B)[0], off(A, B)[1] + off(q.C, B)[1]]))), pri:8 });
+    if(id === "grad" && v != null || atS(k, "wh") && !live && id !== "chk"){ const w = id === "grad" ? rv(k, "grad") : .75, [p, r] = A[0] < B[0] ? [A, B] : [B, A]; triR(sp, "T", F, p, r, { ax:vs(r[0] - p[0]), ay:vs(r[1] - p[1]), mark:false, o:w }); }
+    /* the ray at right angles to AB */
+    if(t < 1 && (id === "wh" && v != null || id === "eq")){ const w = id === "wh" ? rv(k, "wh") : 1, d = R.k > B[0] ? 1 : -1, E = rayEnd(F, B, R.w.v, d); sp.push(plS("ray", [F.P(B), lerp2(F.P(B), F.P(E), w)], CA, { sw:Math.max(2.4, u * .16), dash:"7 6", z:2, soft:true, fi:[0, .01] })); if(w >= 1) raS(sp, "ra", F, B, A, E, CG); }
+    if(t > 0){ const Z = live ? C : lerp2(B, q.C, t); intS(sp, "sBC", F, B, Z, { c:live && ok ? CG : CA, fi:[0, .01] }); if(live || t >= 1){ const n = live && ok || !live; if(live) handS(sp, "hK", F, C, PN("C", C), ok ? CG : CA, off(C, B)); else ptS(sp, "C", F, C, { h:PN("C", C), c:CG, off:off(C, B), pri:8 }); if(n && !eqP(C, B)) raS(sp, "ra", F, B, A, C, CG); else if(live && !eqP(C, B)) arcS(sp, "ra", F, B, A, C, CR, { h:`${vs(angAt({ A, B, C }, "B"), 0)}°` }); } }
+    if(t <= 0) { const a = F.x + u * 3, b = F.R - u * 3, [n, m] = q.C[0] < B[0] ? [b, a] : [a, b]; sp.push(txS("Cq", n, Y - u * .6, `C(~k~, ${vs(y)})`, { fs:u * 1.02, c:COL.unk, pri:7, alts:[{ x:n, y:Y + u * 1.2 }, { x:m, y:Y - u * .6, pen:6 }, { x:m, y:Y + u * 1.2, pen:6 }] })); }
+    if(id === "eq" && t > .3 || id === "chk"){ const [p, r] = B[0] < q.C[0] ? [B, q.C] : [q.C, B]; if(id === "eq") triR(sp, "T2", F, p, r, { ax:vs(r[0] - p[0]), ay:vs(r[1] - p[1]), mark:false, o:seg(t, .5, 1) }); }
+    if(id === "chk"){ const z = { A, B, C:q.C }; intS(sp, "sAC", F, A, q.C, { c:CA, dash:"7 6", o:seg(e, .2, .6) }); ["AB", "BC", "AC"].forEach((s, i) => { const P = besideP(F, z, s, u * 1.2, 1); rootS(sp, "lv" + s, P[0], P[1], lOf(z, s), CS, { o:seg(e, .4 + i * .15, .6 + i * .15) }); }); }
+    return sp;
+  }
+
+  /* ---------------- tab 2 ---------------- */
+  /* how far inside a corner a letter goes: further in when the corner is sharp */
+  const inC = (z, n) => G.u * clamp(.85 / Math.sin(angAt(z, n) * Math.PI / 360), 1.05, 2.5);
+  function scenePlans(k){
+    const q = S.q, R = S.R, id = idAt(k), sp = [], u = G.u, e = G.e, F = planeNow(k), z = R.z, live = id === "live"; planeS(sp, F);
+    if(id === "card" || id === "which"){ shapeS(sp, F, z, {}); return sp; }
+    if(id === "half"){ const M = midP(z.A, z.C), a = Math.PI * ease(seg(e, .1, .9)), y = {}; NMS(z).forEach(n => { y[n] = addV(M, rotV(subV(z[n], M), -a)); }); shapeS(sp, F, z, { names:true }); if(e < 1){ shapeS(sp, F, y, { key:"t", c:CB, fill:"rgba(109,40,217,.12)", co:false, names:false }); NMS(z).forEach(n => { const P = F.P(y[n]), d = offC(F, y, y[n]), g = inC(z, n); sp.push(dotS("tp" + n, P, CB, u * .3, { z:4 }), txS("tl" + n, P[0] - d[0] * g, P[1] - d[1] * g + u * .35, n, { fs:u * 1.1, c:CB, own:true, fix:true, z:4 })); }); } else NMS(z).forEach((n, i) => { const w = "CDAB"[i], P = F.P(z[w]), d = offC(F, z, z[w]), g = inC(z, w); sp.push(txS("tl" + n, P[0] - d[0] * g, P[1] - d[1] * g + u * .35, n, { fs:u * 1.1, c:CB, own:true, fix:true, z:4 })); }); sp.push(dotS("mdAC", F.P(M), CB, u * .4, { z:4 }), txS("Mt", F.P(M)[0] + u * .8, F.P(M)[1] - u * .4, "~M~", { fs:u * 1.05, c:CB, pri:4, alts:[{ x:F.P(M)[0] - u * .8, y:F.P(M)[1] - u * .4 }, { x:F.P(M)[0], y:F.P(M)[1] + u * 1.4 }] })); diagS(sp, F, z, ["AC", "BD"], { o:.6 }); return sp; }
+    const i = /^p\d/.test(id) ? +id[1] : -1, p = i >= 0 ? R.P[i] : R.P.find(x => x.ok && x.n === R.best), l = live ? needLive() : null, E = live ? l.E : p.E, FC = factsOf(z, E), ce = live ? l.ce : p.ce, t = live ? l.t || 0 : i >= 0 && ce ? rv(k, id) : 0, tt = t <= 0 ? 0 : live ? t : t < .55 ? ease(t / .55) : t < .75 ? 1 - ease((t - .55) / .2) * .35 : .65 + ease((t - .75) / .25) * .35, zz = ce && tt > 0 ? MORPH[ce].at(z, tt) : z;
+    if(tt > 0) shapeS(sp, F, z, { key:"0", names:false, dash:"6 6", c:"#94a3b8", fill:"none", sw:2, o:Math.min(1, tt * 4) }); const dg = ["AC", "BD"].filter(s => E.some(m => m.slice(1) === s)); shapeS(sp, F, zz, tt > 0 ? { co:false, c:infer(z, E).yes[q.goal] ? CA : "#be185d", fill:"rgba(190,24,93,.10)" } : {});
+    const n = E.length, op = ids => live || S.pr >= 1 && k === S.step || G.e >= 1 ? 1 : seg(e, .1 + .8 * Math.max(...ids.map(x => E.indexOf(x))) / n, .1 + .8 * (Math.max(...ids.map(x => E.indexOf(x))) + 1) / n);
+    diagS(sp, F, zz, dg); marksS(sp, F, zz, FC, { op }); const mz = ["AC", "BD"].filter(s => E.includes("m" + s)); mz.forEach((s, j) => sp.push(dotS("md" + s, F.P(midP(...endsOf(zz, s))), mz.length === 2 ? CG : CB, u * (j ? .2 : .38), { z:4, o:op(["m" + s]) })));
+    return sp;
+  }
+  function locS(sp, F, key, z, id, c, o){ const L = EV[id].L(z); if(L[0] === "circ") ringS(sp, key, F, L[1], Math.sqrt(L[2]), c, o); else if(L[0] === "line"){ const l = L[2][0] === 0 ? UP(L[1][0]) : thruL(rat(L[2][1], L[2][0]), L[1]); lineS(sp, key, F, l, c, Object.assign({ dash:"7 6", sw:2.6 }, o || {})); } else sp.push(plS(key, [F.P(z.B), F.P(L[1])], c, Object.assign({ dash:"7 6", sw:2.6, z:1, soft:true }, o || {})), dotS(key + "m", F.P(midP(z.A, z.C)), CB, G.u * .34, { z:4, o:o && o.o })); }
+  function sceneEnough(k){
+    const q = S.q, R = S.R, id = idAt(k), sp = [], u = G.u, e = G.e, F = planeNow(k), z = R.z, live = id === "live", { t:T, D, g, n, ok } = R; planeS(sp, F);
+    const D0 = live ? needLive().D : id === "must" ? (ok ? g : lerp2(g, n, ease(rv(k, "must")))) : null, full = D0 && Object.assign({}, z, { D:D0 }), KL = [CO, CS];
+    T.E.forEach((x, i) => { const s = "e" + (i + 1); if(atS(k, s)) locS(sp, F, "lo" + i, z, x, KL[i], { o:isS(k, s) ? seg(e, .2, .8) : 1 }); });
+    if(full){ const good = live ? trueNames(full).includes(T.goal) : ok || rv(k, "must") <= 0, c = good ? CA : "#be185d"; sp.push(pgS("sh", ptsOf(full).map(F.P), { fill:good ? FILL : "rgba(190,24,93,.10)", c:"none", sw:0, z:1 })); ["DC", "AD"].forEach(s => { const [a, b] = endsOf(full, s); intS(sp, "s" + s, F, a, b, { c }); }); }
+    ["AB", "BC"].forEach(s => { const [a, b] = endsOf(z, s); intS(sp, "s" + s, F, a, b, { c:CA }); });
+    if(T.given && T.given[0] === "∠") raS(sp, "rg", F, z.B, z.A, z.C, CA); else if(T.given) ["AB", "BC"].forEach(s => { const [a, b] = endsOf(z, s); tickS(sp, "tg" + s, F, a, b, 1, CA, {}); });
+    if(T.id === "m" || T.id === "dp") if(atS(k, "e1")) sp.push(plS("dAC", [F.P(z.A), F.P(z.C)], CA, { sw:Math.max(2, u * .13), dash:"6 5", z:1, soft:true, o:isS(k, "e1") ? seg(e, 0, .4) : .8 }));
+    const c0 = full || { A:z.A, B:z.B, C:z.C }; ["A", "B", "C"].forEach(m => ptS(sp, "p" + m, F, z[m], { h:PN(m, z[m]), c:COL.ink, off:offC(F, c0, z[m]), pri:8 }));
+    if(id === "find"){ const f = S.votes.find || { got:[] }; f.got.forEach(p => sp.push(dotS("f" + p, F.P(p), CG, u * .4, { z:4 }))); if(f.last && !f.got.some(p => eqP(p, f.last))) sp.push(...crossMk(F, f.last)); }
+    if(id === "all" || id === "must") D.forEach((p, i) => { if(id === "must" && (eqP(p, g) || rv(k, "must") > 0 && n && eqP(p, n))) return; const w = id === "all" ? seg(e, i / D.length * .7, i / D.length * .7 + .25) : .55; sp.push(dotS("f" + p, F.P(p), CG, u * .4, { z:3, o:w })); if(id === "all" && D.length < 4) ptS(sp, "fl" + i, F, p, { h:PT(p), c:CG, r:u * .4, off:offC(F, c0, p), o:w, pri:6 }); });
+    if(live) handS(sp, "hD", F, D0, PN("D", D0), CB, offC(F, full, D0)); else if(id === "must"){ const w = rv(k, "must"), at = ok || w <= 0 ? g : w >= 1 ? n : null; ptS(sp, "pD", F, D0, { h:at ? PN("D", at) : "D", c:CB, r:u * .42, off:offC(F, full, D0), pri:8 }); }
+    return sp;
+  }
+  /* a place that was clicked and doesn't work */
+  function crossMk(F, p, t){ const P = F.P(p), u = G.u, z = u * .42; return [plS("x1", [[P[0] - z, P[1] - z], [P[0] + z, P[1] + z]], CR, { sw:3, z:4, soft:true }), plS("x2", [[P[0] - z, P[1] + z], [P[0] + z, P[1] - z]], CR, { sw:3, z:4, soft:true })]; }
+
+  /* ---------------- tab 3 ---------------- */
+  const C3 = [CA, CB, "#b45309"], T3 = ["rgba(13,148,136,.13)", "rgba(109,40,217,.10)", "rgba(217,119,6,.13)"], ordP = (z, D, i) => (i === 0 ? [z.A, z.B, z.C, D[0]] : i === 1 ? [z.A, z.C, z.B, D[1]] : [z.A, z.B, D[2], z.C]);
+  function parS(sp, F, z, D, i, o){ const P = ordP(z, D, i).map(F.P); sp.push(pgS("pr" + i, P, Object.assign({ fill:T3[i], c:C3[i], sw:Math.max(2.4, G.u * .15), z:1 }, o || {}))); }
+  function sceneFour(k){
+    const q = S.q, R = S.R, id = idAt(k), sp = [], u = G.u, e = G.e, F = planeNow(k), live = id === "live", l = live ? needLive() : null, z = live ? l.z : R.z, D = thirds(z), ord = q.kind === "order", v = S.votes[id]; planeS(sp, F);
+    const nD = i => i === 0 ? "D" : "D" + ["", "₂", "₃"][i], show = live ? (l.w === 3 ? [0, 1, 2] : [l.w]) : [], flat = Math.abs(cross3(z.A, z.B, z.C)) < 1e-9, cc = p => offC(F, { A:z.A, B:z.B, C:z.C }, p), tri = { A:z.A, B:z.B, C:z.C };
+    if(live){ if(!flat) show.forEach(i => parS(sp, F, z, D, i)); if(!flat && l.big && l.w === 3) sp.push(pgS("bg", D.map(F.P), { fill:"none", c:CG, sw:2.6, dash:"8 6", z:2 })); show.forEach(i => { if(!flat) ptS(sp, "pd" + i, F, D[i], { h:PT(D[i]), c:C3[i], r:u * .36, off:cc(D[i]), pri:6 }); }); }
+    if(id === "find"){ const f = S.votes.find || { got:[] }; f.got.forEach(p => { const i = D.findIndex(d => eqP(d, p)); parS(sp, F, z, D, i); ptS(sp, "pd" + i, F, D[i], { h:PT(D[i]), c:C3[i], r:u * .36, off:cc(D[i]), pri:6 }); }); if(f.last && !D.some(d => eqP(d, f.last))) sp.push(...crossMk(F, f.last)); }
+    const one = id === "go" || id === "mid" || ord && ["wh", "eq"].includes(id);
+    if(id === "all" || id === "big"){ [0, 1, 2].forEach(i => { const w = id === "all" ? seg(e, i * .28, i * .28 + .34) : 1; parS(sp, F, z, D, i, { o:id === "big" ? 1 - .55 * seg(e, .2, .7) : w }); ptS(sp, "pd" + i, F, D[i], { h:PT(D[i]), c:C3[i], r:u * .36, off:cc(D[i]), o:w, pri:6 }); }); if(id === "big"){ const t = seg(e, .3, .95), L = [D[0], D[1], D[2], D[0]]; for(let i = 0; i < 3; i++){ const w = seg(t, i / 3, (i + 1) / 3); if(w > 0) sp.push(plS("bg" + i, [F.P(L[i]), lerp2(F.P(L[i]), F.P(L[i + 1]), w)], CG, { sw:Math.max(2.8, u * .18), z:2, soft:true, fi:[0, .01] })); if(v != null){ const M = midP(L[i], L[i + 1]), r = rv(k, "big"); tickS(sp, "ta" + i, F, L[i], M, i + 1, CG, { o:r, at:.5 }); tickS(sp, "tb" + i, F, M, L[i + 1], i + 1, CG, { o:r, at:.5 }); } } } }
+    const st = (key, a, b, c, w) => { const [p, r] = [a, b], dx = r[0] - p[0], dy = r[1] - p[1]; triR(sp, key, F, p, r, { ax:dx ? vs(Math.abs(dx)) : null, ay:dy ? vs(Math.abs(dy)) : null, c, mark:false, t:w, pri:6 }); };
+    if(ord && !live && id !== "card"){ ["AB", "BC"].forEach(s => { const [a, b] = endsOf(z, s); intS(sp, "s" + s, F, a, b, { c:CA }); }); }
+    if(id === "go"){ const t = rv(k, "go"); if(!ord) sp.push(pgS("pr0", ordP(z, D, 0).map(F.P), { fill:T3[0], c:C3[0], sw:2, o:.5, z:1 })); if(v != null){ st("T1", z.B, z.C, CO, seg(t, 0, .5)); if(!ord && t > .5) st("T2", z.A, D[0], CO, seg(t, .5, 1)); if(!ord && t >= 1) ptS(sp, "pd0", F, D[0], { h:PN("D", D[0]), c:CG, r:u * .4, off:cc(D[0]), pri:7 }); } }
+    if(ord && id === "wh"){ const t = rv(k, "wh"); st("T1", z.B, z.C, CO, 1); if(v != null){ st("T2", z.A, D[0], CO, seg(t, 0, .7)); if(t > .7) parS(sp, F, z, D, 0, { o:seg(t, .7, 1), fi:[0, .01] }); if(t >= .7) ptS(sp, "pd0", F, D[0], { h:PN("D", D[0]), c:CG, r:u * .4, off:cc(D[0]), pri:7 }); } }
+    if(id === "mid" || id === "eq"){ parS(sp, F, z, D, 0); const M = midP(z.A, z.C), a = seg(e, .1, .5), w = id === "eq" ? 1 : a; sp.push(plS("dAC", [F.P(z.A), lerp2(F.P(z.A), F.P(z.C), w)], CB, { sw:2.6, dash:"6 5", z:2, soft:true, fi:[0, .01] }), plS("dBD", [F.P(z.B), lerp2(F.P(z.B), F.P(D[0]), id === "eq" ? 1 : seg(e, .3, .7))], CB, { sw:2.6, dash:"6 5", z:2, soft:true, fi:[0, .01] })); ptS(sp, "M", F, M, { h:PT(M), c:CB, r:u * .4, off:[1, -.3], o:id === "eq" ? 1 : seg(e, .6, .9), pri:6 }); ptS(sp, "pd0", F, D[0], { h:PN("D", D[0]), c:CG, r:u * .4, off:cc(D[0]), pri:7 }); }
+    ["A", "B", "C"].forEach(n => live ? handS(sp, "h" + n, F, z[n], PN(n, z[n]), COL.line, flat ? [0, -1] : cc(z[n])) : ptS(sp, "p" + n, F, z[n], { h:PN(n, z[n]), c:COL.ink, r:u * .36, off:id === "all" || id === "big" || one ? [cc(z[n])[0], cc(z[n])[1]] : cc(z[n]), pri:8 })); return sp;
+  }
+  /* rise and run, with more places to put the small numbers when a side is only 1 long */
+  function triR(sp, key, F, a, b, o){
+    triS(sp, key, F, a, b, o); const f = o.fs || G.u * .98; sp.forEach(s => { if((s.k === key + "b" || s.k === key + "a") && s.alts){ s.bg = "none"; const w = s.x; s.alts = s.alts.concat(s.k.endsWith("b") ? [[1.3, 1.1], [1.3, -1.1], [2.2, 0], [0, 1.9], [0, -1.9]].map(([x, y]) => ({ x:w + Math.sign(F.X(b[0]) - F.X(a[0]) || 1) * f * x * .9, y:s.y + f * y, pen:6 })) : [[0, 1.3, 4], [1.2, 0, 5], [-1.2, 0, 5], [0, 1.9, 6], [1.6, 1.3, 6], [-1.6, 1.3, 6], [2.2, 0, 6], [-2.2, 0, 6]].map(([x, y, n]) => ({ x:w + f * x, y:s.y + f * y * (F.Y(a[1]) >= F.Y(b[1]) ? 1 : -1), pen:n }))); } });
+  }
+  function sceneSquare(k){
+    const q = S.q, R = S.R, id = idAt(k), sp = [], u = G.u, e = G.e, F = planeNow(k), live = id === "live", l = live ? needLive() : null, z = live ? l.z : R.z, Sq = live ? squaresOf(z) : R.S, v = S.votes[id]; planeS(sp, F); const { A, B } = z, U = subV(B, A), sq = (i, o) => sp.push(pgS("sq" + i, (i < 2 ? [A, B, Sq[i].P[0], Sq[i].P[1]] : [A, Sq[2].P[1], B, Sq[2].P[0]]).map(F.P), Object.assign({ fill:T3[i], c:C3[i], sw:Math.max(2.6, u * .16), z:1 }, o || {}))), nm = (i, o) => Sq[i].P.forEach((p, j) => ptS(sp, "q" + i + j, F, p, Object.assign({ h:PT(p), c:C3[i], r:u * .34, off:unit2(F.P(midP(A, B)), F.P(p)), pri:6 }, o || {})));
+    const st = (key, a, b, w, c) => { const dx = b[0] - a[0], dy = b[1] - a[1]; triR(sp, key, F, a, b, { ax:dx ? vs(Math.abs(dx)) : null, ay:dy ? vs(Math.abs(dy)) : null, c:c || CO, mark:false, t:w, pri:5 }); };
+    if(live){ [0, 1, 2].forEach(i => { if(l.on[i]){ sq(i); nm(i); } }); if(l.on[2]) sp.push(dotS("M", F.P(Sq[2].M), C3[2], u * .3, { z:4 })); intS(sp, "sAB", F, A, B, { c:COL.line }); const o = unit2(F.P(A), F.P(B)); handS(sp, "hA", F, A, PN("A", A), COL.line, [-o[0], -o[1]]); handS(sp, "hB", F, B, PN("B", B), COL.line, o); return sp; }
+    if(id !== "card" && id !== "which") intS(sp, "sAB", F, A, B, { c:CA });
+    if(id === "turn"){ const t = rv(k, "turn"); st("T1", A, B, 1); if(v != null){ const a = Math.PI / 2 * ease(t), P = addV(B, rotV(U, a)); intS(sp, "sBC", F, B, P, { c:CA, fi:[0, .01] }); if(t >= 1){ st("T2", B, Sq[0].P[0], 1); raS(sp, "ra", F, B, A, P, CG); ptS(sp, "q00", F, Sq[0].P[0], { h:PN("C", Sq[0].P[0]), c:C3[0], off:unit2(F.P(A), F.P(P)), pri:7 }); } } }
+    if(id === "other"){ sq(0, { o:seg(e, 0, .35) }); nm(0, { o:seg(e, .2, .4) }); sq(1, { o:seg(e, .5, .85) }); nm(1, { o:seg(e, .75, .95) }); }
+    if(id === "diag"){ sq(0, { o:.35 }); sq(1, { o:.35 }); const w = seg(e, .35, .75), M = Sq[2].M; if(w > 0) sp.push(plS("dg", [lerp2(F.P(M), F.P(Sq[2].P[0]), w), lerp2(F.P(M), F.P(Sq[2].P[1]), w)], C3[2], { sw:2.6, dash:"6 5", z:3, soft:true, fi:[0, .01] })); sp.push(dotS("M", F.P(M), C3[2], u * .36, { z:4, o:seg(e, .05, .3) })); sq(2, { o:seg(e, .7, 1), z:2 }); nm(2, { o:seg(e, .8, 1) }); }
+    if(id === "chk"){ sq(0); nm(0); raS(sp, "ra", F, B, A, Sq[0].P[0], CG); tickS(sp, "t1", F, A, B, 1, CS, { o:seg(e, .3, .7) }); tickS(sp, "t2", F, B, Sq[0].P[0], 1, CS, { o:seg(e, .3, .7) }); }
+    const o = unit2(F.P(A), F.P(B)); ptS(sp, "pA", F, A, { h:PN("A", A), c:COL.ink, off:[-o[0], -o[1]], pri:8 }); ptS(sp, "pB", F, B, { h:PN("B", B), c:COL.ink, off:o, pri:8 }); return sp;
+  }
+
+  /* ---------------- tab 4 ---------------- */
+  /* the four pieces of the missing-square puzzle: where each one is in the first picture, and how far it moves */
+  const PZ = [{ k:"a", P:[[0, 0], [8, 0], [8, 3]], to:[5, 2], c:["#fecaca", "#b91c1c"] }, { k:"b", P:[[8, 3], [13, 3], [13, 5]], to:[-8, -3], c:["#99f6e4", "#0f766e"] }, { k:"c", P:[[8, 1], [10, 1], [10, 2], [13, 2], [13, 3], [8, 3]], to:[-3, -1], c:["#fed7aa", "#c2410c"] }, { k:"d", P:[[8, 0], [13, 0], [13, 2], [10, 2], [10, 1], [8, 1]], to:[0, 0], c:["#bbf7d0", "#15803d"] }];
+  function pzS(sp, F, t, o){ const o1 = o == null ? 1 : o; PZ.forEach((p, i) => { const w = ease(seg(t, i * .1, .7 + i * .1)), lift = Math.sin(Math.PI * w) * (i % 2 ? -.5 : .5) * (p.to[0] || p.to[1] ? 1 : 0), v = [p.to[0] * w, p.to[1] * w + lift]; sp.push(pgS("pz" + p.k, p.P.map(q => F.P(addV(q, v))), { fill:p.c[0], c:p.c[1], sw:1.8, z:1, o:o1 })); }); if(t >= 1) sp.push(pgS("hole", [[7, 0], [8, 0], [8, 1], [7, 1]].map(F.P), { fill:"#fff", c:CR, sw:3, z:2, o:o1 })); }
+  function scenePuzzle(k){
+    const R = S.R, id = idAt(k), sp = [], u = G.u, e = G.e, F = planeNow(k), v = S.votes[id], live = id === "live", l = live ? needLive() : null, t = live ? l.t : id === "card" ? 0 : id === "go" ? e : 1; planeS(sp, F);
+    pzS(sp, F, t, id === "bend" ? 1 - .72 * seg(e, .1, .5) : 1); const O0 = [0, 0], A1 = [8, 3], B1 = [5, 2], Z = [13, 5];
+    if(id === "go" && e >= 1 || id === "which") sp.push(txS("holt", F.X(7.5), F.Y(.5) + u * .35, "?", { fs:u * 1.2, c:CR, own:true, fix:true, z:4 }));
+    if(id === "grad" && v != null){ const r = rv(k, "grad"); triS(sp, "T1", F, O0, B1, { ax:"5", ay:"2", mark:false, fill:false, t:seg(r, 0, .5) }); if(r > .5) triS(sp, "T2", F, B1, Z, { ax:"8", ay:"3", mark:false, fill:false, t:seg(r, .5, 1) }); }
+    if(id === "bend"){ const w = seg(e, .4, .8); sp.push(pgS("gap", [O0, B1, Z, A1].map(F.P), { fill:"#f43f5e", c:"#be123c", sw:1.2, z:2, o:w })); [["n1", B1], ["n2", A1]].forEach(([n, p], i) => ptS(sp, n, F, p, { h:PT(p), c:COL.ink, r:u * .28, off:i ? [1, 1] : [-1, -1], o:w, pri:6 })); }
+    if(id === "bend" || id === "grad"){ ptS(sp, "e0", F, O0, { h:null, c:COL.ink, r:u * .28 }); ptS(sp, "e1", F, Z, { h:PT(Z), c:COL.ink, r:u * .28, off:[-1, -.6], pri:6 }); if(id === "grad") ptS(sp, "n1", F, B1, { h:PT(B1), c:COL.ink, r:u * .28, off:[-1, -1], pri:6 }); }
+    if(live){ if(l.st) sp.push(plS("str", [F.P(O0), F.P(Z)], COL.ink, { sw:2, dash:"9 6", z:3 })); if(l.gap) sp.push(pgS("gap", [O0, B1, Z, A1].map(F.P), { fill:"#f43f5e", c:"#be123c", sw:1.2, z:3, o:1 })); }
+    return sp;
+  }
+  function sceneLine(k){
+    const q = S.q, R = S.R, id = idAt(k), sp = [], u = G.u, e = G.e, F = planeNow(k), v = S.votes[id], live = id === "live", l = live ? needLive() : null, kl = q.kind === "kl", { A, B } = R, C = live ? l.C : R.C, L = thruL(R.g1, A), up = R.g1.v > 0; planeS(sp, F);
+    const o1 = [-1, up ? -1 : 1], tr = (key, a, b, w, o) => { const [p, r] = a[0] < b[0] ? [a, b] : [b, a]; if(!eqP(a, b)) triR(sp, key, F, p, r, Object.assign({ ax:r[0] - p[0] ? vs(r[0] - p[0]) : null, ay:r[1] - p[1] ? vs(r[1] - p[1]) : null, mark:false, t:w }, o || {})); };
+    if(kl && id !== "card"){ const X = q.up ? F.X(R.C[0]) : F.Y(R.C[1]); sp.push(plS("vb", q.up ? [[X, F.B - 4], [X, F.y + 4]] : [[F.x + 4, X], [F.R - 4, X]], COL.unk, { sw:2.2, dash:"5 6", z:1, soft:true, o:.85 })); }
+    const got = !kl || live || atS(k, "chk") || id === "eq" && rv(k, "eq") >= 1;
+    if(live){ const g = eqP(C, B) ? null : gradP(B, C), on = g && sameG(g, R.g1); lineS(sp, "line", F, L, on ? CG : "#94a3b8", { dash:on ? null : "7 6", sw:on ? lw() : 2.4 }); intS(sp, "s1", F, A, B, { c:CA }); if(g) intS(sp, "s2", F, B, C, { c:on ? CG : CB }); tr("T1", A, B, 1, { o:.8 }); if(g) tr("T2", B, C, 1, { o:.8, c:on ? CO : CB }); ptS(sp, "A", F, A, { h:PN("A", A), off:o1, pri:8 }); ptS(sp, "B", F, B, { h:PN("B", B), off:o1, pri:8 }); handS(sp, "hC", F, C, PN("C", C), on ? CG : CB, [1, up ? 1 : -1]); return sp; }
+    if(id === "go" && v != null) tr("T1", A, B, rv(k, "go")); if(["grad", "say", "chk", "eq"].includes(id) && (atS(k, "go"))) tr("T1", A, B, 1, { o:id === "chk" ? .5 : 1 });
+    if(!["card", "look"].includes(id)) intS(sp, "s1", F, A, B, { c:CA, o:id === "go" ? seg(e, 0, .5) : 1 });
+    if(!kl && (id === "grad" && v != null || id === "say")) { tr("T2", B, C, id === "grad" ? rv(k, "grad") : 1, { c:CB }); } if(!kl && atS(k, "grad")) intS(sp, "s2", F, B, C, { c:CB, o:id === "grad" ? seg(e, 0, .5) : 1 });
+    if(kl && id === "grad"){ const d = (q.up ? R.C[0] - B[0] : (R.C[1] - B[1]) / R.g1.v) > 0 ? 1 : -1, E = rayEnd(F, B, R.g1.v, d); sp.push(plS("ray", [F.P(B), lerp2(F.P(B), F.P(E), seg(e, .2, .9))], CA, { sw:2.8, dash:"7 6", z:2, soft:true, fi:[0, .01] })); }
+    if(kl && id === "eq"){ const t = rv(k, "eq"), E = rayEnd(F, B, R.g1.v, (q.up ? R.C[0] - B[0] : (R.C[1] - B[1]) / R.g1.v) > 0 ? 1 : -1); sp.push(plS("ray", [F.P(B), F.P(E)], CA, { sw:2.8, dash:"7 6", z:2, soft:true })); if(v != null) tr("T2", B, R.C, t, { c:CB }); }
+    if(id === "chk"){ if(!kl){ lineS(sp, "line", F, L, CG, { t:seg(e, .1, .8), from:A[0], sw:lw() * .8, dash:R.yes ? null : "7 6" }); if(!R.yes){ const y = yOf(L, C[0]); sp.push(plS("mis", [F.P([C[0], y]), F.P(C)], CR, { sw:3, z:3, soft:true, o:seg(e, .7, 1) }), dotS("miz", F.P([C[0], y]), CG, u * .3, { z:4, o:seg(e, .7, 1) })); } } else { intS(sp, "s2", F, B, R.C, { c:CA }); tr("T3", A, R.C, seg(e, .1, .9), { c:CO }); } }
+    ptS(sp, "A", F, A, { h:PN("A", A), off:o1, pri:8 }); ptS(sp, "B", F, B, { h:PN("B", B), off:o1, pri:8 }); if(got) ptS(sp, "C", F, C, { h:PN("C", C), c:kl ? CG : COL.ink, off:[1, up ? 1 : -1], pri:8 }); else { const cx = q.up ? F.X(R.C[0]) : (F.X(R.C[0]) + F.R) / 2, h = q.up ? `C(${vs(R.C[0])}, ~k~)` : `C(~k~, ${vs(R.C[1])})`, X = F.X(R.C[0]), Y = F.Y(R.C[1]), w = txW(h, u) / 2 + u * .5; sp.push(txS("Cq", q.up ? X + w : F.R - w - u * 1.5, q.up ? F.y + u * 1.5 : Y - u * .6, h, { fs:u * 1.02, c:COL.unk, pri:7, alts:q.up ? [{ x:X - w, y:F.y + u * 1.5 }, { x:X + w, y:F.B - u }, { x:X - w, y:F.B - u }] : [{ x:F.x + w + u * .4, y:Y - u * .6 }, { x:F.R - w - u * .4, y:Y + u * 1.2 }, { x:F.x + w + u * .4, y:Y + u * 1.2 }] })); }
+    return sp;
+  }
+
+  /* ---------------- tab 5 ---------------- */
+  /* a place on the map: a round badge with its picture */
+  function placeS(sp, key, F, p, ic, c, h, off, o){ const P = F.P(p), u = G.u, r = u * .86, w = o == null ? 1 : o; sp.push(rawS(key, `<circle cx="${f1(P[0])}" cy="${f1(P[1])}" r="${f1(r)}" fill="#fff" stroke="${c}" stroke-width="2.6"/><svg x="${f1(P[0] - r * .66)}" y="${f1(P[1] - r * .66)}" width="${f1(r * 1.32)}" height="${f1(r * 1.32)}" viewBox="0 0 24 24"><path d="${ic}" fill="none" stroke="${c}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`, { z:4, o:w, keep:{ x0:P[0] - r, x1:P[0] + r, y0:P[1] - r, y1:P[1] + r } })); if(h){ const fs = u * 1.02, C = roundP(P, txW(h, fs), fs, r, off || [0, 1]); sp.push(txS(key + "t", C[0].x, C[0].y, h, { fs, c, pri:8, alts:C.slice(1), z:4, o:w })); } }
+  const MEI = { house:"M4 11l8-7 8 7M6 10v10h12V10M10 20v-5h4v5", phone:"M8 3h8v18H8zM11 18h2", crash:"M12 4l9 16H3zM12 10v4M12 17h.01", party:"M12 14a5 6 0 1 0-.01 0zM12 14l-1 2h2zM12 16c0 2-1.500 2-1.500 5" };
+  /* the plane cut in two by a line: the half that a point is on */
+  function halfP(F, L, p){ const box = [[F.x0, F.y0], [F.x1, F.y0], [F.x1, F.y1], [F.x0, F.y1]], g = L.k ? q => q[0] - L.k.v : q => q[1] - L.m.v * q[0] - L.c.v, s = Math.sign(g(p)), out = []; box.forEach((a, i) => { const b = box[(i + 1) % 4], u = g(a) * s, w = g(b) * s; if(u >= 0) out.push(a); if(u * w < 0) out.push(lerp2(a, b, u / (u - w))); }); return out; }
+  const CPA = "#c2410c", CPB = "#0369a1";
+  function sceneBis(k){
+    const q = S.q, R = S.R, id = idAt(k), sp = [], u = G.u, e = G.e, F = planeNow(k), near = q.kind === "near", kq = q.kind === "kq", live = id === "live", l = live ? needLive() : null, A = live ? l.A : R.A, B = live ? l.B : R.B, L = live ? bisOf(A, B) : R.L, M = midP(A, B), v = S.votes[id], ic = near ? R.p.ic : null, me = near ? MEI[R.p.me] : null, d = unit2(F.P(A), F.P(B)), oA = near ? [d[0] < 0 ? 1 : -1, -.15] : [-d[0], -d[1]], oB = near ? [d[0] < 0 ? -1 : 1, -.15] : d, bdg = (key, p, n, ic1, c, off) => { sp.push(hdlS(key, F.P(p), c, u * .86)); placeS(sp, key + "b", F, p, ic1, c, n, off); };
+    const P0 = live ? l.P : near ? R.H : kq ? R.P : null, end = (key, p, n, c, off) => near ? placeS(sp, key, F, p, ic, c, live || !["card", "look"].includes(id) ? PN(n, p) : n, off) : live && !kq ? null : ptS(sp, key, F, p, { h:PN(n, p), c, r:u * .42, off, pri:8 });
+    const reg = w => { if(w > 0){ [[A, "rgba(249,115,22,.15)", "rA"], [B, "rgba(14,165,233,.16)", "rB"]].forEach(([p, c, n]) => { const H = halfP(F, L, p); if(H.length > 2) sp.push(pgS(n, H.map(F.P), { fill:c, c:"none", sw:0, z:0, o:w })); }); } };
+    planeS(sp, F); const ln = (t, c, o) => lineS(sp, "bis", F, L, c || CG, Object.assign({ t, from:M[0] }, o || {})), jn = (w, o) => sp.push(plS("jn", [F.P(A), F.P(B)], COL.line, Object.assign({ sw:2.4, dash:"6 5", z:1, soft:true, o:w }, o || {}))), hv = w => { tickS(sp, "h1", F, A, M, 1, CB, { o:w, at:.5 }); tickS(sp, "h2", F, M, B, 1, CB, { o:w, at:.5 }); };
+    const dl = (key, p, X, c, w, val) => { sp.push(plS(key, [F.P(p), F.P(X)], c, { sw:Math.max(2.6, u * .17), z:2, o:w })); if(val){ const a = F.P(p), b = F.P(X), m = lerp2(a, b, .5), n = unit2(a, b); rootS(sp, key + "v", m[0] - n[1] * u * .1, m[1] + n[0] * u * .1, d2(p, X), c, { o:w }); } };
+    if(live){
+      const three = near && l.C, C = l.C, a = d2(P0 || M, A), b = d2(P0 || M, B); if(near) reg(1); if(!kq || l.sh){ ln(1); jn(.7); hv(1); if(!L.k && L.m.n !== 0 || L.k || L.m.n === 0) raS(sp, "ra", F, M, B, L.k ? [M[0], M[1] + 1] : [M[0] + 1, M[1] + L.m.v], CG); }
+      if(three){ [[A, C, "b2"], [B, C, "b3"]].forEach(([p, s, n]) => { if(!eqP(p, s)) lineS(sp, n, F, bisOf(p, s), "#64748b", { sw:2.4, dash:"8 6" }); }); const O3 = cirC(A, B, C); if(O3 && inWin(F, O3)){ ringS(sp, "cc", F, O3, dist(O3, A), CG, { o:.8 }); sp.push(dotS("O3", F.P(O3), CG, u * .4, { z:4 })); } }
+      if(P0){ const eqd = Math.abs(a - b) < 1e-6; dl("dA", P0, A, eqd ? CG : CPA, 1, true); dl("dB", P0, B, eqd ? CG : CPB, 1, true); if(kq){ const up = q.up, X = up ? F.X(P0[0]) : F.Y(P0[1]); sp.push(plS("vb", up ? [[X, F.B - 4], [X, F.y + 4]] : [[F.x + 4, X], [F.R - 4, X]], COL.unk, { sw:2, dash:"5 6", z:1, soft:true, o:.8 })); } if(near) bdg("hP", P0, PT(P0), me, eqd ? CG : COL.ink, [0, 1]); else handS(sp, "hP", F, P0, PN("P", P0), eqd ? CG : COL.ink, [0, -1]); }
+      if(near){ bdg("hA", A, PN("A", A), ic, CPA, oA); bdg("hB", B, PN("B", B), ic, CPB, oB); if(C) bdg("hC", C, PN("C", C), ic, CB, [0, -1]); } else if(!kq){ handS(sp, "hA", F, A, PN("A", A), CPA, oA); handS(sp, "hB", F, B, PN("B", B), CPB, oB); if(C) handS(sp, "hC", F, C, PN("C", C), CB, [0, -1]); } else { ptS(sp, "pA", F, A, { h:PN("A", A), c:CPA, r:u * .42, off:oA, pri:8 }); ptS(sp, "pB", F, B, { h:PN("B", B), c:CPB, r:u * .42, off:oB, pri:8 }); }
+      return sp;
+    }
+    if(near){
+      const bd = atS(k, "bdy"); if(bd) reg(id === "bdy" ? seg(e, .2, .8) : id === "mid" || atS(k, "mid") ? .5 : 1);
+      if(id === "wh" && v != null){ const t = rv(k, "wh"); dl("dA", P0, A, CPA, seg(t, 0, .4), t > .3); dl("dB", P0, B, CPB, seg(t, .4, .8), t > .7); }
+      const pts = [M].filter(p => p.every(isInt)).concat(R.on), t = id === "which" ? seg(e, 0, .5) : bd ? 1 : 0; if(id === "find"){ const f = S.votes.find || { got:[] }; f.got.forEach(p => sp.push(dotS("f" + p, F.P(p), CG, u * .4, { z:3 }))); if(f.last && !f.got.some(p => eqP(p, f.last))){ sp.push(...crossMk(F, f.last)); } if(f.last){ const on = d2(f.last, A) === d2(f.last, B); dl("dA", f.last, A, on ? CG : CPA, .9, true); dl("dB", f.last, B, on ? CG : CPB, .9, true); } }
+      if(t > 0 && !atS(k, "mid")) pts.filter(p => inWin(F, p)).forEach((p, i, a) => sp.push(dotS("f" + p, F.P(p), CG, u * .4, { z:3, o:id === "which" ? seg(t, i / a.length * .8, i / a.length * .8 + .2) : .8 })));
+      if(id === "which"){ const r = rv(k, "which"); if(v != null){ ln(r); jn(r * .8); hv(seg(r, .5, 1)); if(r >= 1 && !L.k) raS(sp, "ra", F, M, B, [M[0] + 1, M[1] + L.m.v], CG); } } else if(bd){ ln(1); jn(.8); hv(1); if(!L.k) raS(sp, "ra", F, M, B, [M[0] + 1, M[1] + L.m.v], CG); }
+      if(!atS(k, "mid") && id !== "find" && id !== "which") placeS(sp, "H", F, P0, me, COL.ink, id === "card" || id === "look" ? null : PT(P0), [0, 1]);
+    }
+    if(kq){
+      const up = q.up, X = up ? F.X(P0[0]) : F.Y(P0[1]), t = atS(k, "bis") ? 1 : id === "eq" ? rv(k, "eq") : 0, h = up ? `P(${vs(P0[0])}, ~k~)` : `P(~k~, ${vs(P0[1])})`; if(id !== "card") sp.push(plS("vb", up ? [[X, F.B - 4], [X, F.y + 4]] : [[F.x + 4, X], [F.R - 4, X]], COL.unk, { sw:2.2, dash:"5 6", z:1, soft:true, o:.85 }));
+      if(t >= .3){ dl("dA", P0, A, CPA, seg(t, .3, .7), true); dl("dB", P0, B, CPB, seg(t, .5, 1), true); } if(t >= 1) ptS(sp, "pP", F, P0, { h:PN("P", P0), c:CG, r:u * .42, off:up ? [P0[0] > M[0] ? 1 : -1, 0] : [0, P0[1] > M[1] ? -1 : 1], pri:8 }); else { const w = txW(h, u) / 2 + u * .5; sp.push(txS("Pq", up ? X + w : F.R - w - u * 1.5, up ? F.y + u * 1.5 : X - u * .6, h, { fs:u * 1.02, c:COL.unk, pri:7, alts:up ? [{ x:X - w, y:F.y + u * 1.5 }, { x:X + w, y:F.B - u }, { x:X - w, y:F.B - u }] : [{ x:F.x + w + u * .4, y:X - u * .6 }, { x:F.R - w - u * .4, y:X + u * 1.2 }, { x:F.x + w + u * .4, y:X + u * 1.2 }] })); }
+      if(id === "bis"){ ln(seg(e, .1, .8)); jn(.7); hv(seg(e, .5, .8)); }
+    }
+    /* the equation of the line, a step at a time */
+    if(id !== "card" && (q.kind === "bis" || atS(k, "mid"))){
+      if(q.kind === "bis") jn(1); const tm = id === "mid" ? near ? seg(e, .2, .7) : rv(k, "mid") : 1; if(tm > 0){ ptS(sp, "M", F, M, { h:PN("M", M), c:CB, r:u * .4, off:[d[1], -d[0]], o:tm, pri:7 }); if(!near) hv(tm); }
+      if(id === "grad"){ const [p, r] = A[0] < B[0] ? [A, B] : [B, A]; if(r[1] !== p[1]) triR(sp, "T", F, p, r, { ax:vs(r[0] - p[0]), ay:vs(r[1] - p[1]), mark:false, o:.8 }); const t = rv(k, "grad"); if(!near && v != null) ln(t, CG, { dash:"7 6" }); if(v != null && t >= .6) raS(sp, "ra", F, M, B, [M[0] + 1, M[1] + L.m.v], CG, { o:seg(t, .6, 1) }); }
+      if(!near && (atS(k, "eq"))){ ln(1); raS(sp, "ra", F, M, B, [M[0] + 1, M[1] + L.m.v], CG); } if(id === "eq" && v != null || id === "alg" || near && atS(k, "eq") && v != null) eqLabS(sp, "lab", F, L, eqT(L), CG, { o:id === "eq" ? rv(k, "eq") : 1 });
+      if(id === "chk" && R.on[0]){ const p = R.on[0]; dl("dA", p, A, CPA, seg(e, .1, .5), true); dl("dB", p, B, CPB, seg(e, .4, .8), true); ptS(sp, "pP", F, p, { h:PT(p), c:CG, r:u * .42, off:unit2(F.P(M), F.P(p)), pri:7 }); }
+    }
+    end("pA", A, "A", CPA, oA); end("pB", B, "B", CPB, oB); return sp;
+  }
+  /* the place that is equally far from three points */
+  function cirC(a, b, c){ const D = 2 * crV(subV(b, a), subV(c, a)); if(Math.abs(D) < 1e-9) return null; const B = subV(b, a), C = subV(c, a); return [a[0] + (C[1] * n2(B) - B[1] * n2(C)) / D, a[1] + (B[0] * n2(C) - C[0] * n2(B)) / D]; }
+
+  /* ---------------- going further ---------------- */
+  function sceneFar(k){
+    const q = S.q, R = S.R, K = q.kind, id = idAt(k), sp = [], u = G.u, e = G.e, F = planeNow(k), live = id === "live", P = live ? farP(K, needLive().v) : R.P, L = R.z.L, let1 = atS(k, "wh") && (id !== "wh" || S.votes.wh != null) && !(live && needLive().num), ax = atS(k, "which") && !(id === "which" && S.votes.which == null); planeS(sp, F, { axes:ax, nums:false });
+    const ring = K === "var" || K === "diag" ? ["A", "B", "C", "D"] : K === "hyp" ? ["O", "A", "B"] : ["A", "B", "C"], cz = [ring.reduce((a, n) => a + P[n][0], 0) / ring.length, ring.reduce((a, n) => a + P[n][1], 0) / ring.length], off = p => { const a = F.P(cz), b = F.P(p); return dist(a, b) < 1 ? [0, -1] : unit2(a, b); };
+    sp.push(pgS("sh", ring.map(n => F.P(P[n])), { fill:FILL, c:CA, sw:Math.max(3.2, u * .2), z:1 }));
+    const nm = (n, c, o) => { const w = live && needLive().num ? PN(n, P[n]) : let1 && L[n] ? LB(n, L[n]) : n; return [n, c, w, o]; }, mids = { var:["P", "Q", "R", "S"], diag:["M"], hyp:["M"], mids:["P", "Q"] }[K], sg = (key, a, b, c, o) => sp.push(plS(key, [F.P(P[a]), F.P(P[b])], c, Object.assign({ sw:Math.max(2.6, u * .16), z:2 }, o || {})));
+    if(K === "var"){ sp.push(pgS("in", mids.map(n => F.P(P[n])), { fill:"rgba(109,40,217,.13)", c:CB, sw:Math.max(2.8, u * .18), z:2 })); if(atS(k, "chk")){ sg("pr", "P", "R", CG, { dash:"6 5", o:id === "chk" ? seg(e, .1, .5) : 1 }); sg("qs", "Q", "S", CG, { dash:"6 5", o:id === "chk" ? seg(e, .3, .7) : 1 }); sp.push(dotS("X", F.P(midP(P.P, P.R)), CG, u * .4, { z:4, o:id === "chk" ? seg(e, .7, 1) : 1 })); } }
+    if(K === "diag"){ sg("ac", "A", "C", CB, { dash:"6 5" }); sg("bd", "B", "D", CB, { dash:"6 5" }); }
+    if(K === "hyp"){ sg("mo", "M", "O", CB, {}); if(atS(k, "chk")){ const w = id === "chk" ? seg(e, .2, .9) : 1; [["O", .5], ["A", .5], ["B", .5]].forEach(([n], i) => tickS(sp, "tk" + n, F, P.M, P[n], 1, CG, { o:w, at:.5 })); if(atS(k, "so")) ringS(sp, "cc", F, P.M, dist(P.M, P.A), CG, { o:id === "so" ? seg(e, .2, .8) : 1 }); } raS(sp, "raO", F, P.O, P.A, P.B, CA); }
+    if(K === "mids"){ sg("pq", "P", "Q", CB, { sw:Math.max(3.4, u * .22) }); tickS(sp, "t1", F, P.A, P.P, 1, CS, {}); tickS(sp, "t2", F, P.P, P.C, 1, CS, {}); tickS(sp, "t3", F, P.B, P.Q, 2, CS, {}); tickS(sp, "t4", F, P.Q, P.C, 2, CS, {}); if(atS(k, "chk")){ const w = id === "chk" ? seg(e, .3, .9) : 1; chevS(sp, "c1", F, P.P, P.Q, 1, CO, { o:w }); chevS(sp, "c2", F, P.A, P.B, 1, CO, { o:w }); } }
+    ring.map(n => nm(n, COL.ink)).concat(mids.map(n => nm(n, CB))).forEach(([n, c, h]) => { const lift = mids.includes(n), o = lift ? (K === "var" ? ((a, b) => { const p = F.P(P[a]), q = F.P(P[b]), v = [q[1] - p[1], p[0] - q[0]], c = off(P[n]), g = v[0] * c[0] + v[1] * c[1] < 0 ? -1 : 1; return Math.abs(v[0]) < 1 ? [0, 1] : [g * Math.sign(v[0]), g * Math.sign(v[1]) * .8]; })(...({ P:["A", "B"], Q:["B", "C"], R:["C", "D"], S:["D", "A"] })[n]) : K === "diag" ? [0, 1] : K === "hyp" ? [1, -1] : n === "P" ? [-1, -.2] : [1, -.2]) : off(P[n]), hn = { var:["B", "C", "D"], diag:["B", "D"], hyp:["A", "B"], mids:["B", "C"] }[K]; if(live && hn.includes(n)) handS(sp, "h" + n, F, P[n], h, COL.line, o); else ptS(sp, "p" + n, F, P[n], { h, c:lift && n === "M" && atS(k, "chk") ? CG : c, r:u * (lift ? .32 : .36), off:o, pri:lift ? 7 : 8 }); });
+    return sp;
+  }
+
+  const SCENE = { quad:sceneReal, tri:sceneReal, what:sceneReal, k:sceneKra, plans:scenePlans, enough:sceneEnough, fourth:sceneFour, order:sceneFour, square:sceneSquare, puzzle:scenePuzzle, line:sceneLine, kl:sceneLine, near:sceneBis, bis:sceneBis, kq:sceneBis, var:sceneFar, diag:sceneFar, hyp:sceneFar, mids:sceneFar };
+  /* dragging can send a corner off the plane: what is outside the frame isn't drawn */
+  function clipSeg(F, a, b){ let t0 = 0, t1 = 1; const d = [b[0] - a[0], b[1] - a[1]]; for(const [p, q] of [[-d[0], a[0] - F.x], [d[0], F.R - a[0]], [-d[1], a[1] - F.y], [d[1], F.B - a[1]]]){ if(Math.abs(p) < 1e-9){ if(q < 0) return null; continue; } const r = q / p; if(p < 0) t0 = Math.max(t0, r); else t1 = Math.min(t1, r); } return t0 >= t1 ? null : [lerp2(a, b, t0), lerp2(a, b, t1)]; }
+  function clipPoly(F, P){ [[0, F.x, 1], [0, F.R, -1], [1, F.y, 1], [1, F.B, -1]].forEach(([i, v, s]) => { const o = []; P.forEach((p, j) => { const q = P[(j + 1) % P.length], a = (p[i] - v) * s >= 0, b = (q[i] - v) * s >= 0; if(a) o.push(p); if(a !== b) o.push(lerp2(p, q, (v - p[i]) / (q[i] - p[i]))); }); P = o; }); return P; }
+  function keepIn(sp, F){
+    const out = p => p[0] < F.x - 4 || p[0] > F.R + 4 || p[1] < F.y - 4 || p[1] > F.B + 4, no = new Set(), L = []; sp.forEach(s => { if(s.t === "dot" && out([s.x, s.y])){ no.add(s.k); no.add(s.k + "t"); } });
+    sp.forEach(s => {
+      if(no.has(s.k)) return; if(s.t !== "pg" && s.t !== "pl" || !s.pts.some(out)){ L.push(s); return; }
+      const E = s.pts.map((p, i) => [p, s.pts[(i + 1) % s.pts.length]]).slice(0, s.t === "pg" ? undefined : -1);
+      if(s.t === "pg"){ const P = clipPoly(F, s.pts); if(P.length > 2) L.push(Object.assign({}, s, { pts:P, c:"none" })); if(s.c === "none") return; }
+      E.forEach(([a, b], i) => { const z = clipSeg(F, a, b); if(z) L.push(Object.assign({}, s, { t:"pl", k:s.k + "e" + i, pts:z, fill:"none", soft:true })); });
+    });
+    return L;
+  }
+  function sceneRaw(k){ G.hits = []; const sp = SCENE[S.q.kind](k); return idAt(k) === "live" && S.q.tab !== 6 && S.q.kind !== "puzzle" ? keepIn(sp, planeAt(k)) : sp; }
+
+  /* =====================================================================
+     WHAT CAN BE CLICKED AND DRAGGED, AND THE CARDS BESIDE IT
+     ===================================================================== */
+  const T_DPT = ["Definitions, Properties and Tests", TL("stage-5/measurement-space/definitions-properties-tests"), "where the tests come from"], T_FTC = ["Find the Centre", TL("stage-5/measurement-space/find-the-centre"), "equally far from three points"], T_OTT = ["One Triangle, Three Questions", TL("stage-5/algebra/one-triangle-three-questions"), "the three formulas"], T_APF = ["Any Point, Any Form", TL("stage-5/algebra/any-point-any-form"), "the equation of a line"];
+  const copyZ = z => { const o = {}; Object.keys(z).forEach(n => { o[n] = z[n].slice(); }); return o; };
+  function needLive(){
+    if(S.live) return S.live; const q = S.q, R = S.R, K = q.kind;
+    return S.live = K === "quad" || K === "tri" || K === "what" ? { z:copyZ(R.z), goal:"" } : K === "k" ? { k:R.k } : K === "plans" ? { E:[], ce:"", t:0 } : K === "enough" ? { D:R.g.slice() } : K === "fourth" || K === "order" ? { z:copyZ(R.z), w:K === "fourth" ? 3 : 0, big:false } : K === "square" ? { z:copyZ(R.z), on:[true, true, true] }
+      : K === "puzzle" ? { t:1, st:false, gap:false } : K === "line" || K === "kl" ? { C:R.C.slice() } : K === "near" ? { A:R.A.slice(), B:R.B.slice(), P:R.H.slice(), C:null } : K === "bis" ? { A:R.A.slice(), B:R.B.slice(), P:null, C:null } : K === "kq" ? { A:R.A.slice(), B:R.B.slice(), P:R.P.slice(), sh:false } : { v:Object.assign({}, R.v), num:false };
+  }
+  const gBtnR = () => `<div class="ovBtns">${gBtn}</div>`, bk = t => chip("back0", 1, t || "Back to the question");
+
+  /* ---------------- choosing the checks ---------------- */
+  let TOOL = "g";
+  const TIC = { g:"M3 19H20V7M3 19L20 7", l:"M3 17L20 6M2 14l3 5M18 3l3.500 5", m:"M3 19L20 6M8.200 12l2.600 3.600M13.300 8.200l2.600 3.600M12 12.500h.01" }, KF = { g:"#fff7ed", l:"#eff6ff", m:"#f5f3ff" };
+  /* the steps depend on what has been chosen, so they are made again each time */
+  function setEv(v){ S.votes.ev = v; ["must", "say", "so"].forEach(id => { delete S.votes[id]; }); S.R.pl = null; REST.clear(); buildSteps(); buildWork(); topSig = ""; hintKey = ""; storySig = ""; workFit = ""; }
+  function measure(s){ const v = S.votes.ev || { E:[] }, id = TOOL + s; if(!MEAS(S.R.z).includes(id)) return false; const nu = !v.E.includes(id); setEv({ E:nu ? v.E.concat([id]) : v.E, last:id, wait:nu && S.set.wait }); return true; }
+  function evCard(){
+    const z = S.R.z, Q = isQ(z), v = S.votes.ev || { E:[] }, E = v.E, T = Q ? ["g", "l", "m"] : ["g", "l"], I = TOOL === "m" ? ["AC", "BD"] : INTS(z);
+    const last = v.last ? `<div class="meas">${v.wait ? `${workM(z, v.last, true).replace(/= <b[^>]*>(?:(?!<\/b>).)*<\/b>$/, "= <b class=\"cUnk\">?</b>")}` : workM(z, v.last, S.set.fml)}</div>` : vsay(`${cap(Q ? "pick" : "pick")} a tool, then click a side${Q ? " or a diagonal" : ""} on the board.`, "ask");
+    return `<div class="tl3${Q ? "" : " two"}" role="group" aria-label="Tool">${T.map(t => `<button type="button" data-act="tool" data-v="${t}" aria-pressed="${TOOL === t}" style="--c:${KC[t]};--f:${KF[t]}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${TIC[t]}"/></svg>${cap(MW[t])}</button>`).join("")}</div><div class="ivs" role="group" aria-label="${cap(MW[TOOL])} of" style="--c:${KC[TOOL]};--f:${KF[TOOL]}">${I.map(s => chip("iv", s, s, E.includes(TOOL + s) ? " dn" : "")).join("")}</div>${last}<div class="ovBtns">${v.wait ? chip("show", 1, "Show it", " go") : ""}${chip("undo", 1, "Undo", "", !E.length)}${chip("clr", 1, "Clear", "", !E.length)}</div><div class="met">${E.length ? `${CALC(E.length)} so far` : Q ? "Which ones do you need?" : "Which sides do you need?"}</div>`;
+  }
+
+  /* ---------------- clicking places ---------------- */
+  function findOK(p){ const q = S.q, R = S.R; return q.kind === "near" ? d2(p, R.A) === d2(p, R.B) : R.D.some(d => eqP(d, p)); }
+  function findDCard(){
+    const f = S.votes.find || { got:[] }, { z, t } = S.R, p = f.last, n = f.got.length;
+    return `<div class="vHead">Where could D be?</div><div class="bigN">${n} <small>${n === 1 ? "place" : "places"} found</small></div>${p ? `<div class="evC">${t.E.map(e => { const ok = onLoc(EV[e].L(z), p); return `<div class="${ok ? "y" : "n"}">${ok ? "✓" : "✗"} ${EV[e].h()}</div>`; }).join("")}</div>${t.E.every(e => onLoc(EV[e].L(z), p)) && !findOK(p) ? vsay("The clues are true, but the sides cross or fold flat. A, B, C and D have to go round in order.", "ask") : ""}` : vsay("Click a point on the grid.", "ask")}`;
+  }
+  function find4Card(){
+    const f = S.votes.find || { got:[] }, { z } = S.R, p = f.last, n = f.got.length, ok = p && findOK(p), near = p && !ok && thirds(z).find(d => dist(d, p) < 1.6);
+    return `<div class="vHead">Where could it be?</div><div class="bigN">${n} <small>${n === 1 ? "place" : "places"} found</small></div>${p ? vsay(ok ? `${PB(p)} makes a parallelogram ✓` : `${PB(p)} doesn’t. ${near ? "Close: count the squares from corner to corner." : "Opposite sides have to be parallel and equal."}`, ok ? "good" : "bad") : vsay("Click a point on the grid.", "ask")}${n && n < 3 ? vsay("Is that the only one?", "ask") : ""}`;
+  }
+  function nearCard(){
+    const f = S.votes.find || { got:[] }, R = S.R, p = f.last, n = f.got.length, a = p && d2(p, R.A), b = p && d2(p, R.B);
+    return `<div class="vHead">Just as far from both</div><div class="bigN">${n} <small>${n === 1 ? "place" : "places"} found</small></div>${p ? `<div class="lines"><div>to A: ${BL(lenH(a))}</div><div>to B: ${BL(lenH(b))}</div></div>${vsay(a === b ? "The same ✓" : `Closer to ${a < b ? "A" : "B"}.`, a === b ? "good" : "ask")}` : vsay("Click a place on the grid.", "ask")}${n >= 3 ? vsay("What do you notice?", "ask") : ""}`;
+  }
+
+  /* ---------------- the live cards ---------------- */
+  const crossed = z => { const f = (a, b, c, d) => cross3(a, b, c) * cross3(a, b, d) < 0 && cross3(c, d, a) * cross3(c, d, b) < 0; return f(z.A, z.B, z.C, z.D) || f(z.B, z.C, z.D, z.A); }, turnZ = z => isQ(z) ? { A:z.A, B:z.D, C:z.C, D:z.B } : { A:z.A, B:z.C, C:z.B }, okShape = (z, lo) => goodQ(z, lo) || goodQ(turnZ(z), lo);
+  const GOALQ = ["trapezium", "parallelogram", "kite", "rectangle", "rhombus", "square"];
+  function shapeCard(){
+    const l = needLive(), z = l.z, Q = isQ(z), ok = okShape(z, 0), T = ok ? trueNames(z) : [], sp = special(T), I = ok ? infer(z, MEAS(z)) : { yes:{}, no:{} }, hit = l.goal && T.includes(l.goal), F = ok ? factsShown(z, MEAS(z)).filter(f => f.t) : [];
+    const nm = !ok ? (Q ? (crossed(z) ? "The sides cross. A, B, C and D have to go round in order." : "A corner points in, or lies flat. Drag it out.") : "The corners are in line, so there is no triangle.") : "";
+    const names = Q ? sp ? cap(sp) : "No special name" : T.length ? cap(T.filter(n => n !== "isosceles" || !T.includes("equilateral")).map(n => NW[n]).join(" and ")) : "Scalene, no right angle";
+    return `${l.goal ? `<div class="tryL" style="margin-top:0">Make ${Q ? "a " + l.goal : "it " + NW[l.goal]}</div>` : ""}<div class="bigN sm">${ok ? names : "–"}</div>${nm ? vsay(nm, "bad") : l.goal ? vsay(hit ? "That’s it ✓" : goalHint(z, l.goal), hit ? "good" : "ask") : ""}${Q ? treeH(I.yes, ok ? I.no : {}, l.goal) : namesH(I.yes, I.no) + (ok ? `<div class="lines">${SIDES(z).map(s => `<div>${s} = ${BL(lenH(lOf(z, s)))}, ${m_} = ${O(gHm(gOf(z, s)))}</div>`).join("")}</div>` : "")}<div class="ovBtns">${chip("goal", 1, l.goal ? "Another challenge" : "Set me a challenge", hit || !l.goal ? " go" : "")}${bk()}${gBtn}</div>${met(T_DPT)}`;
+  }
+  function goalHint(z, g){
+    const I = infer(z, MEAS(z)), w = whyNo(z, I, g); return w ? `Not yet: ${w}.` : "Not yet.";
+  }
+  function kraCard(){
+    const l = needLive(), q = S.q, R = S.R, C = [l.k, R.y], g = eqP(C, q.B) ? null : gradP(q.B, C), ok = g && perpG(R.g, g), z = { A:q.A, B:q.B, C }, a = g ? angAt(z, "B") : 0;
+    return `${stepr("kk", k_, vs(l.k), l.k <= -7, l.k >= 7)}<div class="lines"><div>${mS("AB")} = ${O(ratH(R.g))}</div><div>${mS("BC")} = ${g ? O(gHm(g)) : "–"}</div>${g && !g.up ? `<div>product: ${ok ? GR(MINUS + "1") : ratH(mulR(R.g, g))}</div>` : ""}</div>${vsay(!g ? "C is on top of B." : ok ? "A right angle ✓" : `The angle at B is about ${vs(a, 0)}°.`, ok ? "good" : "ask")}${vsay(`${SQ("AB")} + ${SQ("BC")} is ${vs(lOf(z, "AB") + lOf(z, "BC"))}, and ${SQ("AC")} is ${vs(lOf(z, "AC"))}.`)}${gBtnR()}${met(T_OTT)}`;
+  }
+  /* a plan of the class's own: which measurements, whether they are enough, and how the shape can change if they aren't */
+  function holds(z, f){ const e = s => endsOf(z, s), v = s => stp(...e(s)), near = (a, b) => Math.abs(a - b) < 1e-3 * (1 + Math.abs(a)); return f.k === "par" ? Math.abs(crV(v(f.a), v(f.b))) < 1e-3 : f.k === "ra" ? Math.abs(dotV(v(f.a), v(f.b))) < 1e-3 : f.k === "dp" ? Math.abs(dotV(v(f.a), v(f.b))) < 1e-3 : f.k === "bis" ? dist(midP(...e("AC")), midP(...e("BD"))) < 1e-3 : near(n2(v(f.a)), n2(v(f.b))); }
+  /* a way of changing the shape that keeps every one of these facts true, but not the name */
+  function morphFor(z, E, goal){ const F = factsOf(z, E).filter(f => f.t), G2 = factsOf(z, MEAS(z)).filter(f => f.t); return Object.keys(MORPH).find(m => { const w = MORPH[m].at(z, 1), v = MORPH[m].at(z, .5); return F.every(f => holds(w, f) && holds(v, f)) && G2.some(f => ({ rectangle:["ra", "de"], rhombus:["ad", "dp"], square:["ra", "de", "ad", "dp"], parallelogram:["par", "bis", "eq"] })[goal].includes(f.k) && !holds(w, f)); }) || ""; }
+  function planCard(){
+    const l = needLive(), R = S.R, z = R.z, g = S.q.goal, I = infer(z, l.E), ok = !!I.yes[g], n = l.E.length, sf = special(Object.keys(I.yes)), cell = (t, s) => { const id = t + s; return MEAS(z).includes(id) ? `<button type="button" data-act="cell" data-v="${id}" aria-pressed="${l.E.includes(id)}" aria-label="${MW[t]} of ${s}" style="--c:${KC[t]};--f:${KF[t]}">${l.E.includes(id) ? "✓" : ""}</button>` : ""; };
+    return `<table class="plG"><tr><th></th><th>gradient</th><th>length</th><th>midpoint</th></tr>${INTS(z).map(s => `<tr><th>${s}</th>${["g", "l", "m"].map(t => `<td>${cell(t, s)}</td>`).join("")}</tr>`).join("")}</table><div class="bigN sm">${CALC(n)}</div>${vsay(ok ? `Enough ✓ ${cap(WHY[I.yes[g]])}.${n === R.min ? " Nothing smaller would do." : ` It can be done with ${R.min}.`}` : n ? `Not enough yet. ${sf ? `All this proves is ${isN(sf)}.` : ""}${l.t > 0 ? ` ${MORPH[l.ce].t}` : ""}` : `Tick what you would work out to prove it is ${isN(g)}.`, ok ? "good" : "ask")}<div class="ovBtns">${!ok && n ? (l.t > 0 ? chip("mor", 0, "Put it back") : morphFor(z, l.E, g) ? chip("mor", 1, "Show me why not", " go") : "") : ""}${chip("clrP", 1, "Clear", "", !n)}</div>${met(T_DPT)}`;
+  }
+  function enoughCard(){
+    const l = needLive(), { z, t } = S.R, w = Object.assign({}, z, { D:l.D }), ok = okShape(w, 0), T = ok ? trueNames(w) : [], sp = special(T), all = t.E.every(e => onLoc(EV[e].L(z), l.D)), is = T.includes(t.goal);
+    return `<div class="evC" style="margin-top:0">${t.given ? `<div class="y">✓ ${t.given}</div>` : ""}${t.E.map(e => { const y = onLoc(EV[e].L(z), l.D); return `<div class="${y ? "y" : "n"}">${y ? "✓" : "✗"} ${EV[e].h()}</div>`; }).join("")}</div><div class="bigN sm">${ok ? (sp ? cap(sp) : "No special name") : "–"}</div>${vsay(!ok ? "The sides cross, or a corner points in. A, B, C and D have to go round in order." : all && !is ? `Every clue is true, but it isn’t ${isN(t.goal)}. So the clues aren’t enough.` : all ? `Every clue is true, and it is ${isN(t.goal)}.${S.R.ok ? " There is nowhere else D can go." : " Is there anywhere else D could go?"}` : "Drag D until the clues are true.", ok && all ? (is ? "good" : "bad") : "ask")}<div class="ovBtns">${bk()}${gBtn}</div>${met(T_DPT)}`;
+  }
+  function fourCard(){
+    const l = needLive(), z = l.z, D = thirds(z), flat = Math.abs(cross3(z.A, z.B, z.C)) < 1e-9;
+    return `<div class="lines">${D.map((d, i) => l.w === 3 || l.w === i ? `<div style="color:${C3[i]}">${ORD[i]}: ${nw(PB(d))}</div>` : "").join("")}</div>${vsay(flat ? "A, B and C are in line, so every parallelogram is squashed flat." : l.w === 3 ? (l.big ? "A, B and C are the midpoints of the sides of the big triangle." : "Three corners, three places for the fourth.") : `Going round in the order ${ORD[l.w]}, there is only one place.`, flat ? "bad" : "good")}${vsay(`D = A + C ${MINUS} B: ${eq(`${vs(z.A[0])} + ${neg(z.C[0])} ${MINUS} ${neg(z.B[0])} = ${vs(D[0][0])}`)}`, l.w === 3 || l.w === 0 ? "" : "ask").replace("vSay ask", "vSay\" hidden data-x=\"")}<div class="ovBtns" role="group" aria-label="Which ones">${[["0", ORD[0]], ["1", ORD[1]], ["2", ORD[2]], ["3", "All three"]].map(([v, t]) => chip("wh4", v, t, l.w === +v ? " on" : "")).join("")}</div><div class="ovBtns">${l.w === 3 ? chip("big", 1, l.big ? "Hide the big triangle" : "Join the three places") : ""}${bk()}${gBtn}</div>`;
+  }
+  function sqCard(){
+    const l = needLive(), z = l.z, Sq = squaresOf(z), u = subV(z.B, z.A), whole = Sq[2].P[0].every(isInt), a = n2(u);
+    return `<div class="lines"><div>A to B: ${nw(wayW(u))}</div><div>AB = ${BL(lenH(a))}</div></div><div class="ovBtns" role="group" aria-label="Which squares">${["One side", "Other side", "Diagonal"].map((t, i) => tog("sq" + i, l.on[i], t)).join("")}</div>${vsay(l.on[2] ? (whole ? "The square on the diagonal has its corners on the grid points. Are the two steps both odd, both even, or one of each?" : "The square on the diagonal misses the grid points. Are the two steps both odd, both even, or one of each?") : "The run and the rise change places at every corner.", "ask")}${vsay(`Area of a square on the side AB: ${vs(a)}. With AB as a diagonal: ${vs(a / 2)}.`)}<div class="ovBtns">${bk()}${gBtn}</div>`;
+  }
+  function puzCard(){
+    const l = needLive(), on = l.t >= .5; return `<div class="bigN sm">${on ? "A hole of 1 square" : "No hole"}</div><div class="ovBtns">${chip("go", 1, on ? "Move them back" : "Move the pieces", " go")}</div><div class="ovBtns">${tog("st", l.st, "Straight line")}${tog("gap", l.gap, "The thin gap")}</div><div class="lines"><div>small triangle: ${O(FR("2", "5"))} = 0.4</div><div>big triangle: ${O(FR("3", "8"))} = 0.375</div><div>straight line: ${O(FR("5", "13"))} ≈ 0.385</div></div>${vsay("The four pieces have an area of 12 + 5 + 7 + 8 = 32 squares. A real triangle this size has 32.5. One picture is half a square too small, and the other is half a square too big.")}`;
+  }
+  function lineCard(){
+    const l = needLive(), R = S.R, { A, B } = R, C = l.C, kl = S.q.kind === "kl", g = eqP(C, B) ? null : gradP(B, C), on = g && sameG(g, R.g1), z = { A, B, C };
+    return `${kl ? stepr("kc", k_, vs(C[S.q.up ? 1 : 0]), C[S.q.up ? 1 : 0] <= -9, C[S.q.up ? 1 : 0] >= 11) : ""}<div class="lines"><div>${mS("AB")} = ${O(gHm(R.g1))}</div><div>${mS("BC")} = ${g ? (on ? GR(gHm(g)) : PU(gHm(g))) : "–"}</div></div>${vsay(!g ? "C is on top of B. Two points are always in line." : on ? "In line ✓" : "Not in line.", !g ? "ask" : on ? "good" : "bad")}${g ? vsay(on ? (dist(A, B) + dist(B, C) - dist(A, C) < 1e-6 ? "B is between A and C, so AB + BC = AC." : "The line goes on both ways. B isn’t in the middle now.") : `Going by B is longer: AB + BC ≈ ${vs(dist(A, B) + dist(B, C))}, and AC ≈ ${vs(dist(A, C))}.`) : ""}<div class="ovBtns">${bk()}${gBtn}</div>${met(T_OTT)}`;
+  }
+  function farCard(){
+    const l = needLive(), q = S.q, near = q.kind === "near", { A, B, P, C } = l, L = bisOf(A, B), M = midP(A, B), a = P && d2(P, A), b = P && d2(P, B), O3 = C && cirC(A, B, C), oneW = near ? S.R.p.one : "point", lev = A[1] === B[1], up = A[0] === B[0];
+    return `${P ? `<div class="lines"><div>to A: <b style="color:${CPA}">${lenH(a)}</b></div><div>to B: <b style="color:${CPB}">${lenH(b)}</b></div></div>${vsay(a === b ? "The same: it is on the line ✓" : `Closer to ${a < b ? "A" : "B"}.`, a === b ? "good" : "ask")}` : ""}<div class="bigN sm">${eqH(L)}</div>${C ? vsay(!O3 ? `Three ${oneW}s in line: there is no place that is equally far from all of them.` : `The three lines meet at one place: ${O3.every(v => isInt(v * 100)) ? PB(O3) : `about ${PB(O3.map(v => Math.round(v * 10) / 10))}`}. It is equally far from all three.`, O3 ? "good" : "ask") : vsay(lev ? "AB is level, so the line is upright. It has no gradient." : up ? "AB is upright, so the line is level: its gradient is 0." : `Through the midpoint ${M.every(isInt) ? PB(M) : ptH(M)}, and perpendicular to AB.`, lev || up ? "ask" : "")}<div class="ovBtns">${near ? chip("add3", 1, C ? `Take the third ${oneW} away` : `Add another ${oneW}`, C ? "" : " go") : P ? "" : chip("addP", 1, "Add a point to test", " go")}${bk()}${gBtn}</div>${met(T_FTC, T_APF)}`;
+  }
+  function kqCard(){
+    const l = needLive(), q = S.q, { A, B, P } = l, i = q.up ? 1 : 0, a = d2(P, A), b = d2(P, B);
+    return `${stepr("kp", k_, vs(P[i]), P[i] <= -6, P[i] >= 6)}<div class="lines"><div>${SQ("PA")} = <b style="color:${CPA}">${vs(a)}</b></div><div>${SQ("PB")} = <b style="color:${CPB}">${vs(b)}</b></div></div>${vsay(a === b ? "Equally far ✓" : `P is closer to ${a < b ? "A" : "B"}.`, a === b ? "good" : "ask")}<div class="ovBtns">${tog("sh", l.sh, "The perpendicular bisector")}${bk()}${gBtn}</div>${met(T_FTC)}`;
+  }
+  function letCard(){
+    const l = needLive(), K = S.q.kind, z = S.R.z, P = farP(K, l.v), say = K === "var" ? `midpoint of PR: ${ptH(midP(P.P, P.R))}<br>midpoint of QS: ${ptH(midP(P.Q, P.S))}` : K === "diag" ? `midpoint of AC: ${ptH(midP(P.A, P.C))}<br>midpoint of BD: ${ptH(midP(P.B, P.D))}` : K === "hyp" ? `MO = ${lenH(d2(P.M, P.O))}<br>MA = ${lenH(d2(P.M, P.A))}<br>MB = ${lenH(d2(P.M, P.B))}` : `PQ = ${vs(dist(P.P, P.Q))}<br>AB = ${vs(dist(P.A, P.B))}`;
+    return `<div class="vHead">${z.t}</div><div class="lines"><div>${say.replace(/<br>/g, "</div><div>")}</div></div>${vsay(`${cap(z.pr)} ✓`, "good")}<div class="ovBtns">${chip("num", 1, l.num ? "Show the letters" : "Show the numbers")}${bk()}</div>${vsay("Numbers check one shape at a time. The letters did them all at once.")}`;
+  }
+
+  /* ---------------- the grapher beside this ---------------- */
+  function toGrapher(){
+    if(!window.MMTBeside) return; const q = S.q, R = S.R, l = needLive(), K = q.kind, rg = r => r.d === 1 ? String(r.n) : `(${r.n}/${r.d})`, gi = L => L.k ? `x = ${rg(L.k)}` : `y = ${L.m.n === 0 ? rg(L.c) : `${L.m.v === 1 ? "" : L.m.v === -1 ? "-" : (L.m.n < 0 ? "-" : "") + rg(absR(L.m))}x${L.c.n ? ` ${L.c.n < 0 ? "-" : "+"} ${rg(absR(L.c))}` : ""}`}`;
+    const P = (n, p) => ["e", `${n}(${p[0]}, ${p[1]})`, 2, 0], I = (s, c, o) => ["e", s, c || 0, 0, o || {}], E = (t, c) => ["e", t, c || 0, 0, {}]; let rows = [];
+    if(l.z){ const z = l.z; rows = K === "square" ? [P("A", z.A), P("B", z.B), I("AB", 0, { rr:1, le:1 })] : NMS(z).map(n => P(n, z[n])).concat(K === "fourth" || K === "order" ? [P("D", thirds(z)[0])] : [], (isQ(z) ? SIDES(z) : ["AB", "BC", "AC"]).map(s => I(s, 0, { le:1 }))); }
+    else if(K === "k") rows = [P("A", q.A), P("B", q.B), P("C", [l.k, R.y]), I("AB", 0, { rr:1 }), I("BC", 1, { rr:1 })]; else if(K === "enough") rows = [P("A", q.A), P("B", q.B), P("C", q.C), P("D", l.D), I("AB"), I("BC"), I("DC"), I("AD")];
+    else if(K === "line" || K === "kl") rows = [P("A", R.A), P("B", R.B), P("C", l.C), E(gi(thruL(R.g1, R.A)), 1)]; else if(l.A) rows = [P("A", l.A), P("B", l.B)].concat(l.P ? [P("P", l.P)] : [], [E(gi(bisOf(l.A, l.B)), 1)]); else return;
+    const m = Math.max(8, ...rows.map(r => r[1].match(/^[A-Z]\((-?[\d.]+), (-?[\d.]+)\)$/)).filter(Boolean).flatMap(z => [Math.abs(+z[1]), Math.abs(+z[2])])) + 2; window.MMTBeside.open("grapher", rows, { a:m, b:m });
+  }
+
+  /* ---------------- hands on the board ---------------- */
+  const inBox = (F, p) => p[0] >= F.x && p[0] <= F.R && p[1] >= F.y && p[1] <= F.B;
+  function snapG(F, p){ const z = snapP(F, p, 1); return [clamp(z[0], Math.ceil(F.x0 + .3), Math.floor(F.x1 - .3)), clamp(z[1], Math.ceil(F.y0 + .3), Math.floor(F.y1 - .3))]; }
+  const evOn = () => atRest() && curId() === "ev", nearI = p => { const z = S.R.z, F = planeAt(S.step), I = TOOL === "m" ? ["AC", "BD"] : INTS(z), b = I.map(s => { const [a, c] = endsOf(z, s); return { s, d:dSeg(p, F.P(a), F.P(c)) }; }).sort((x, y) => x.d - y.d)[0]; return b && b.d < Math.max(16, G.u * .9) ? b.s : ""; };
+  function handDown(p){
+    if(evOn()){ const s = nearI(p); if(!s) return false; measure(s); S.drag = { k:"none" }; return true; }
+    if(spotOn()){ const F = planeAt(S.step); if(!inBox(F, p)) return false; const z = snapG(F, p), f = S.votes.find || { got:[] }, ok = findOK(z); S.votes.find = { got:ok && !f.got.some(g => eqP(g, z)) ? f.got.concat([z]) : f.got, last:z }; REST.clear(); hintKey = ""; S.drag = { k:"none" }; return true; }
+    if(!liveOn()) return false; const h = hitHandle(p); if(!h) return false; S.drag = { k:h.k }; return true;
+  }
+  function handMove(p){
+    const D = S.drag, k = D && D.k; if(!k || k === "none") return; const F = planeAt(S.step), l = needLive(), q = S.q, R = S.R, K = q.kind, n = k.slice(1), z = snapG(F, p);
+    if(FAR[K]){ farDrag(K, l.v, n, z); return; }
+    if(k === "hK"){ l.k = clamp(z[0], -7, 7); return; } if(K === "kl"){ l.C = q.up ? [R.C[0], z[1]] : [z[0], R.C[1]]; return; } if(K === "line"){ l.C = z; return; } if(K === "enough"){ if(![R.z.A, R.z.B, R.z.C].some(v => eqP(v, z))) l.D = z; return; }
+    if(K === "kq"){ l.P = q.up ? [R.P[0], clamp(z[1], -6, 6)] : [clamp(z[0], -7, 7), R.P[1]]; return; }
+    if(l.z){ if(!Object.keys(l.z).some(m => m !== n && eqP(l.z[m], z))){ l.z[n] = z; if(l.goal && !l.hit && okShape(l.z, 0) && trueNames(l.z).includes(l.goal)) l.hit = true; } return; }
+    if(!["A", "B", "C", "P"].some(m => m !== n && m !== "P" && n !== "P" && l[m] && eqP(l[m], z))) l[n] = z;
+  }
+  /* the letters behind the picture follow the corner, and the picture keeps its conditions */
+  function farDrag(K, v, n, z){
+    const o = Object.assign({}, v), hf = x => Math.round(x / 2), ok = w => { const P = farP(K, w), F = planeAt(S.step); if(!Object.values(P).every(p => inWin(F, p))) return false; return K === "var" ? goodQ({ A:P.A, B:P.B, C:P.C, D:P.D }, 8) : K === "diag" ? w.a >= 1 && w.c >= 1 : K === "hyp" ? w.a >= 1 && w.b >= 1 : w.a >= 1 && w.c >= 1; };
+    if(K === "diag"){ if(n === "B") o.a = z[0]; else { o.b = z[0]; o.c = z[1]; } } else if(K === "hyp"){ if(n === "A") o.a = hf(z[0]); else o.b = hf(z[1]); } else if(n === "B") o.a = hf(z[0]); else if(n === "C"){ o.b = hf(z[0]); o.c = hf(z[1]); } else { o.d = hf(z[0]); o.e = hf(z[1]); }
+    if(ok(o)) Object.assign(v, o);
+  }
+  function handUp(){}
+  function handOver(p){ if(evOn()) return nearI(p) ? "pointer" : ""; if(spotOn()) return inBox(planeAt(S.step), p) ? "cross" : ""; if(!liveOn()) return ""; return hitHandle(p) ? "grab" : ""; }
+  function onAct(act, v){
+    if(!liveOn()) return; const q = S.q, R = S.R, K = q.kind;
+    if(curId() === "ev"){
+      const w = S.votes.ev || { E:[] }; if(act === "tool") TOOL = v; else if(act === "iv") measure(v); else if(act === "show") setEv(Object.assign({}, w, { wait:false })); else if(act === "undo"){ const E = w.E.slice(0, -1); setEv({ E, last:E[E.length - 1] }); } else if(act === "clr") setEv({ E:[] }); draw(); return;
+    }
+    const l = needLive(); if(act === "grapher"){ toGrapher(); return; }
+    if(act === "back0") S.live = null;
+    else if(act === "goal"){ const L = isQ(l.z) ? GOALQ : ["right", "isosceles"], T = okShape(l.z, 0) ? trueNames(l.z) : [], i = L.indexOf(l.goal); let n = L[(i + 1) % L.length]; for(let j = 1; j <= L.length && T.includes(n); j++) n = L[(i + 1 + j) % L.length]; l.goal = n; l.hit = false; }
+    else if(act === "kk") l.k = clamp(l.k + +v, -7, 7); else if(act === "kc"){ const i = q.up ? 1 : 0; const C2 = l.C.slice(); C2[i] += +v; if(inWin(planeAt(S.step), C2)) l.C = C2; } else if(act === "kp"){ const i = q.up ? 1 : 0; l.P[i] = clamp(l.P[i] + +v, -6, 6); } else if(act === "sh") l.sh = !l.sh;
+    else if(act === "cell"){ l.E = l.E.includes(v) ? l.E.filter(e => e !== v) : l.E.concat([v]); l.t = 0; l.ce = ""; } else if(act === "clrP"){ l.E = []; l.t = 0; l.ce = ""; }
+    else if(act === "mor"){ if(v === "1"){ l.ce = morphFor(R.z, l.E, q.goal); l.t = 0; goLive({ t:1 }, 1300); return; } goLive({ t:0 }, 700); return; }
+    else if(act === "wh4") l.w = +v; else if(act === "big") l.big = !l.big; else if(/^sq\d/.test(act)) l.on[+act[2]] = !l.on[+act[2]];
+    else if(act === "go"){ goLive({ t:l.t >= .5 ? 0 : 1 }, 2600); return; } else if(act === "st") l.st = !l.st; else if(act === "gap") l.gap = !l.gap;
+    else if(act === "add3"){ if(l.C) l.C = null; else { const T = [[0, 5], [-5, -4], [5, -4], [-5, 5], [5, 5], [0, -5]].filter(p => Math.abs(cross3(l.A, l.B, p)) > 8 && ![l.A, l.B, l.P].some(z => z && dist(z, p) < 2)), O2 = T.filter(p => { const c = cirC(l.A, l.B, p); return c && Math.abs(c[0]) < 6 && Math.abs(c[1]) < 5; }); l.C = (O2[0] || T[0] || [0, 5]).slice(); } }
+    else if(act === "addP") l.P = (R.on[0] || [0, 0]).slice(); else if(act === "num") l.num = !l.num;
+    draw();
+  }
+  function dynText(){ return null; }
+  /* ↑ and ↓ change the number that matters most */
+  function liveKey(e){
+    if(e.key === "6" && !S.set.far) return true; if(!liveOn()) return false; const d = e.key === "ArrowUp" ? 1 : e.key === "ArrowDown" ? -1 : 0, a = { k:"kk", kl:"kc", kq:"kp" }[S.q.kind]; if(!d || !a) return false; onAct(a, d); return true;
+  }
+
+  /* ---------------- the question card ---------------- */
+  const lvlH = () => `<span class="lvlRow">Level <span class="lvls" role="group" aria-label="Level">${Object.keys(LVN).map(l => `<button type="button" data-lvl="${l}" aria-pressed="${LVL() === l}">${LVN[l]}</button>`).join("")}</span></span>`;
+  $("qVeil").addEventListener("click", e => { const b = e.target.closest("[data-lvl]"); if(!b) return; S.set.lvl = b.dataset.lvl; delete urlKeep.lvl; save(); $("lvlSel").value = S.set.lvl; newQ(); });
+  function cardParts(){
+    const q = S.q, R = S.R, K = q.kind, fig = (H, u) => cardFig(560, Math.round(H * clamp((innerHeight - 560) / 208, .72, 1)), u || 15), N = t => t + (q.tab === 6 ? "" : lvlH()), kP = n => nw(q.up ? `${n}(${vs((R.C || R.P || [0])[0])},\u00a0${k_})` : `${n}(${k_},\u00a0${vs((R.C || R.P || [0, 0])[1])})`);
+    if(K === "quad") return { t:`Is it really ${isN(q.claim)}?`, s:"A quadrilateral on the plane", slot:`ABCD looks like ${isN(q.claim)}. Is it really?`, fig:fig(262), note:N("What would you check? How many checks would you need?") };
+    if(K === "tri") return { t:`Is it really ${isN(q.claim)}?`, s:"A triangle on the plane", slot:`Triangle ABC looks ${isN(q.claim)}. Is it really?`, fig:fig(262), note:N("What would you check? How many checks would you need?") };
+    if(K === "what") return { t:"What is it?", s:"A quadrilateral on the plane", slot:"What is the most special name you can prove for ABCD?", fig:fig(262), note:N("What would you check first?") };
+    if(K === "k") return { t:"Find the missing number", s:"A right angle", slot:`${PNB("A", q.A)}, ${PNB("B", q.B)} and ${nw(`C(${k_},\u00a0${vs(R.y)})`)} are the corners of a triangle with a right angle at B. Find ${k_}.`, fig:fig(240), note:N("What does a right angle say about the gradients?") };
+    if(K === "plans") return { t:"Which plan would you use?", s:`Proving it is ${isN(q.goal)}`, slot:`ABCD looks like ${isN(q.goal)}. What is the least work that would prove it?`, fig:fig(262), note:N("A plan has to be enough. After that, less is better.") };
+    if(K === "enough") return { t:"Is that enough?", s:"Three corners and some clues", slot:`${R.t.given ? `In ABCD, ${R.t.given}. We also know that ` : "In ABCD, "}${listAnd(R.t.E.map(e => nw(EV[e].h())))}. Is that enough to prove it is ${isN(R.t.goal)}?`, fig:fig(236), note:N("Where could D be?") };
+    if(K === "fourth") return { t:"The missing corner", s:"Three corners of a parallelogram", slot:"Here are three corners of a parallelogram. Where is the fourth?", fig:fig(262), note:N("Is there more than one answer?") };
+    if(K === "order") return { t:"The missing corner", s:"Corners in order", slot:`ABCD is a parallelogram with ${PNB("A", q.z.A)}, ${PNB("B", q.z.B)} and ${PNB("C", q.z.C)}. Find D.`, fig:fig(256), note:N("The letters go round the shape in order. Why does that matter?") };
+    if(K === "square") return { t:"Two corners of a square", s:"Find the others", slot:`${PNB("A", q.z.A)} and ${PNB("B", q.z.B)} are two corners of a square. Where are the other two?`, fig:fig(256), note:N("Is there more than one square?") };
+    if(K === "puzzle") return { t:"The missing square", s:"Four pieces, moved around", slot:"Four pieces make this triangle. Can the same four pieces make it again, with a hole in it?", fig:fig(250), note:N("Decide before you move them.") };
+    if(K === "line") return { t:"Are they in line?", s:"Three points", slot:`Are ${PNB("A", q.A)}, ${PNB("B", q.B)} and ${PNB("C", q.C)} in a straight line?`, fig:fig(256), note:N("How could you be sure without a ruler?") };
+    if(K === "kl") return { t:"Find the missing number", s:"Three points in line", slot:`${PNB("A", q.A)}, ${PNB("B", q.B)} and ${kP("C")} are in a straight line. Find ${k_}.`, fig:fig(240), note:N("What do the gradients have to do?") };
+    if(K === "near") return { t:R.p.t, s:R.p.sub, slot:R.p.ask, fig:fig(262), note:N("One square is 1 km across.") };
+    if(K === "bis") return { t:"Equally far from A and B", s:"The perpendicular bisector", slot:`Find the equation of the line whose points are all equally far from ${PNB("A", q.A)} and ${PNB("B", q.B)}.`, fig:fig(256), note:N("Which point on it is the easiest to find?") };
+    if(K === "kq") return { t:"Find the missing number", s:"Equally far from two points", slot:`${kP("P")} is equally far from ${PNB("A", q.A)} and ${PNB("B", q.B)}. Find ${k_}.`, fig:fig(240), note:N("Is there a way to do it without any square roots?") };
+    return { t:R.z.t, s:`${R.z.s}: going further`, slot:R.z.say, fig:fig(262), note:"This one goes further than the syllabus asks. Letters stand for every shape at once." };
+  }
+
+  /* ---------------- your own ---------------- */
+  const OWN = { A:"(−3, −2)", B:"(3, 0)", C:"(1, 6)", D:"(−5, 4)", c1:"rectangle", g:"rectangle", pA:"(−4, −2)", pB:"(2, 0)", pD:"(−5, 1)", c3:"order", tA:"(−2, 1)", tB:"(3, −1)", tC:"(5, 4)", lA:"(−4, −3)", lB:"(0, −1)", lC:"(6, 2)", c5:"near", eA:"(−4, 1)", eB:"(2, 5)", eP:"(3, −2)" };
+  const canOwn = t => t !== 6, sel = (id, opts, v, lab) => `<select id="${id}" aria-label="${lab}">${opts.map(([a, b]) => `<option value="${a}"${a === v ? " selected" : ""}>${b}</option>`).join("")}</select>`, fld = (id, n, v) => `<span class="lab">${n}</span>${inp(id, v, n)}`;
+  function ownForm(t){
+    if(t === 1) return { title:"Your own shape", note:"Whole numbers, such as (3, −2). Go round the shape in order. For a triangle, leave D empty.", html:`<span class="lab">Question</span>${sel("oK", [["parallelogram", "Is it a parallelogram?"], ["rectangle", "Is it a rectangle?"], ["rhombus", "Is it a rhombus?"], ["square", "Is it a square?"], ["kite", "Is it a kite?"], ["trapezium", "Is it a trapezium?"], ["what", "What is it?"], ["right", "Triangle: is it right-angled?"], ["isosceles", "Triangle: is it isosceles?"], ["equilateral", "Triangle: is it equilateral?"]], OWN.c1, "Question")}${fld("oA", "A", OWN.A)}${fld("oB", "B", OWN.B)}${fld("oC", "C", OWN.C)}${fld("oD", "D", OWN.D)}` };
+    if(t === 2) return { title:"Your own shape to prove", note:"Type three corners. C is worked out for you, so that ABCD is a parallelogram at least.", html:`<span class="lab">Prove it is</span>${sel("oK", ["parallelogram", "rectangle", "rhombus", "square"].map(g => [g, "a " + g]), OWN.g, "Shape")}${fld("oA", "A", OWN.pA)}${fld("oB", "B", OWN.pB)}${fld("oD", "D", OWN.pD)}` };
+    if(t === 3) return { title:"Your own corners", note:"For a square, only A and B are used.", html:`<span class="lab">Question</span>${sel("oK", [["order", "Parallelogram ABCD: find D"], ["fourth", "Every parallelogram"], ["square", "Two corners of a square"]], OWN.c3, "Question")}${fld("oA", "A", OWN.tA)}${fld("oB", "B", OWN.tB)}${fld("oC", "C", OWN.tC)}` };
+    if(t === 4) return { title:"Your own three points", note:"To make one to solve, put k in C: (6, k) or (k, 2).", html:`${fld("oA", "A", OWN.lA)}${fld("oB", "B", OWN.lB)}${fld("oC", "C", OWN.lC)}` };
+    return { title:"Your own two places", note:"To make one to solve, put k in P: (3, k) or (k, −2). The equation only needs A and B.", html:`<span class="lab">Question</span>${sel("oK", [["near", "Which school is closer?"], ["bis", "The perpendicular bisector"], ["kq", "Find k"]], OWN.c5, "Question")}${fld("oA", "A", OWN.eA)}${fld("oB", "B", OWN.eB)}${fld("oP", "P", OWN.eP)}` };
+  }
+  function ownWire(){}
+  /* a point typed by hand: (3, −2), 3,-2 or 3 -2. A k stands for the missing number */
+  function readP(id, kk){ const s = $(id).value.trim().replace(/[\u2212\u2013\u2014]/g, "-").replace(/^[A-Za-z]?\s*\(|\)$/g, "").trim(), m = s.match(/^(-?\d+(?:\.\d+)?|k)\s*[,; ]\s*(-?\d+(?:\.\d+)?|k)$/i); if(!m) return null; const v = [m[1], m[2]].map(x => /k/i.test(x) ? "k" : +x); return v.includes("k") && (!kk || v[0] === v[1]) ? null : v; }
+  const badP = n => ({ err:`Type ${n} as two whole numbers, such as (3, −2).` }), wholeP = (p, X, Y) => p.every(v => v === "k" || isInt(v)) && (p[0] === "k" || Math.abs(p[0]) <= X) && (p[1] === "k" || Math.abs(p[1]) <= Y);
+  function ownParse(t){
+    const val = id => $(id).value.trim(), l = LVL(), nz = z => { Object.keys(z).forEach(n => { z[n] = z[n].map(v => v === 0 ? 0 : v); }); return z; };
+    if(t === 1){
+      const c = $("oK").value, z = {}; OWN.c1 = c; const tri = ["right", "isosceles", "equilateral"].includes(c), N = ["A", "B", "C"].concat(tri || !val("oD") ? [] : ["D"]); ["A", "B", "C", "D"].forEach(n => { OWN[n] = val("o" + n); }); if(!tri && N.length < 4) return { err:"That question needs four corners. Type D as well, or choose a question about a triangle." };
+      for(const n of N){ z[n] = readP("o" + n); if(!z[n] || !z[n].every(isInt)) return badP(n); if(!wholeP(z[n], 12, 10)) return { err:"Use numbers from −12 to 12 across, and from −10 to 10 up." }; } nz(z);
+      for(let i = 0; i < N.length; i++) for(let j = 0; j < i; j++) if(eqP(z[N[i]], z[N[j]])) return { err:`${N[j]} and ${N[i]} are the same point.` };
+      if(!okShape(z, 0)) return { err:tri ? "Those three points are in line, so there is no triangle." : crossed(z) ? "The sides cross. Type the corners in order, going round the shape." : "One corner points in or lies flat. Use a shape with every corner pointing out." }; if(!okShape(z, 8)) return { err:"That shape is too thin to see. Try another one." };
+      if(c === "what" && !special(trueNames(z))) return { err:"That one has no special name. Ask “Is it a …?” about it, or move a corner." }; return { q:Object.assign({ tab:1, kind:tri ? "tri" : c === "what" ? "what" : "quad", claim:c === "what" ? "" : c, z, lvl:l }) };
+    }
+    if(t === 2){
+      const g = $("oK").value, z = {}; OWN.g = g; ["A", "B", "D"].forEach(n => { OWN["p" + n] = val("o" + n); }); for(const n of ["A", "B", "D"]){ z[n] = readP("o" + n); if(!z[n] || !z[n].every(isInt)) return badP(n); if(!wholeP(z[n], 9, 8)) return { err:"Use numbers from −9 to 9 across, and from −8 to 8 up." }; } const w = nz({ A:z.A, B:z.B, C:subV(addV(z.B, z.D), z.A), D:z.D });
+      if(!okShape(w, 12)) return { err:"A, B and D are in line, or nearly. Move one of them." }; if(!goodQ(w, 0)) return { err:"Going round, that is A, D, C, B. Swap B and D so that the corners go round the other way." }; const T = trueNames(w); if(!T.includes(g)){ const I = infer(w, MEAS(w)); return { err:`With C at ${PT(w.C)}, that isn’t a ${g}: ${whyNo(w, I, g)}.` }; }
+      const sp = special(T); if(sp !== g) return { err:`With C at ${PT(w.C)}, that is a ${sp}. Choose “a ${sp}” instead, or move a corner.` }; return { q:{ tab:2, kind:"plans", goal:g, z:w, lvl:l } };
+    }
+    if(t === 3){
+      const c = $("oK").value, N = c === "square" ? ["A", "B"] : ["A", "B", "C"], z = {}; OWN.c3 = c; ["A", "B", "C"].forEach(n => { OWN["t" + n] = val("o" + n); }); for(const n of N){ z[n] = readP("o" + n); if(!z[n] || !z[n].every(isInt)) return badP(n); if(!wholeP(z[n], 9, 8)) return { err:"Use numbers from −9 to 9 across, and from −8 to 8 up." }; } nz(z);
+      if(eqP(z.A, z.B)) return { err:"A and B are the same point." }; if(c === "square"){ const u = subV(z.B, z.A); if(n2(u) < 4) return { err:"A and B are too close together to see. Move one of them." }; if(!u[0] || !u[1]) return { err:"With AB level or upright there is nothing to work out. Put AB on a slope." }; if(Math.abs(u[0]) === Math.abs(u[1])) return { err:"On that slope the run and the rise are the same size, so swapping them doesn’t show. Try another one." }; return { q:{ tab:3, kind:"square", z, lvl:l } }; }
+      if(Math.abs(cross3(z.A, z.B, z.C)) < 1e-9) return { err:"Those three points are in line. Move one of them." }; if(!okShape(z, 8)) return { err:"Those three corners are nearly in line. Move one of them." }; return { q:{ tab:3, kind:c, z, lvl:l } };
+    }
+    if(t === 4){
+      ["A", "B", "C"].forEach(n => { OWN["l" + n] = val("o" + n); }); const A = readP("oA"), B = readP("oB"), C = readP("oC", true); if(!A || !A.every(isInt)) return badP("A"); if(!B || !B.every(isInt)) return badP("B"); if(!C) return { err:"Type C as two whole numbers, or with one k, such as (6, k)." };
+      if(![A, B, C].every(p => wholeP(p, 12, 10))) return { err:"Use whole numbers from −12 to 12 across, and from −10 to 10 up." }; if(eqP(A, B)) return { err:"A and B are the same point." }; if(A[0] === B[0] || A[1] === B[1]) return { err:"With AB level or upright you can see it straight away. Put A and B on a slope." };
+      const i = C.indexOf("k"), g = gradP(A, B), L = thruL(g, A); if(i < 0){ if(eqP(B, C) || eqP(A, C)) return { err:"Two of those points are the same." }; if(C[0] === B[0]) return { err:"C is straight above or below B, so BC has no gradient. Move it." }; if(C[1] === B[1]) return { err:"BC is level, so it can’t match AB. Move C." }; return { q:{ tab:4, kind:"line", A, B, C, lvl:l } }; }
+      const o = C[1 - i], k = i ? yOf(L, o) : r6((o - L.c.v) / g.v); if(!isInt(k)) return { err:`There, k is ${vs(k)}. Try one where k is a whole number.` }; if(Math.abs(k) > 12) return { err:`There, k is ${vs(k)}, which is off the plane. Try another one.` }; const P = i ? [o, Math.round(k)] : [Math.round(k), o]; if(eqP(P, A) || eqP(P, B)) return { err:"That puts C on top of A or B. Try another one." }; return { q:{ tab:4, kind:"kl", A, B, C:P.map(v => v === 0 ? 0 : v), up:i === 1, lvl:l } };
+    }
+    const c = $("oK").value; OWN.c5 = c; ["A", "B", "P"].forEach(n => { OWN["e" + n] = val("o" + n); }); const A = readP("oA"), B = readP("oB"), P = c === "bis" ? [0, 0] : readP("oP", c === "kq"); if(!A || !A.every(isInt)) return badP("A"); if(!B || !B.every(isInt)) return badP("B"); if(!P) return c === "kq" ? { err:"Type P with one k in it, such as (3, k)." } : badP("P"); if(![A, B, P].every(p => wholeP(p, 7, 6))) return { err:"Use whole numbers from −7 to 7 across, and from −6 to 6 up." }; if(eqP(A, B)) return { err:"A and B are the same point." };
+    if(c !== "near" && (A[0] === B[0] || A[1] === B[1])) return { err:`AB is ${A[0] === B[0] ? "upright" : "level"}, so the line is just ${A[0] === B[0] ? `y = ${vs((A[1] + B[1]) / 2)}` : `x = ${vs((A[0] + B[0]) / 2)}`}. Put AB on a slope here. You can make that one in Explore.` }; if(c === "near" && (A[0] === B[0] || A[1] === B[1])) return { err:"Put A and B on a slope. You can make them level or upright in Explore." };
+    if(d2(A, B) < 5) return { err:"A and B are too close together. Move one of them." }; if(c === "bis") return { q:{ tab:5, kind:"bis", A, B, lvl:l } };
+    if(c === "near"){ if(eqP(P, A) || eqP(P, B)) return { err:"The house is on top of a school. Move it." }; if(d2(P, A) === d2(P, B)) return { err:"The two distances are equal. Move the house a little." }; return { q:{ tab:5, kind:"near", id:"school", A, B, H:P, lvl:l } }; }
+    const i = P.indexOf("k"); if(i < 0) return { err:"Put a k in P, such as (3, k)." }; const L = bisOf(A, B), o = P[1 - i], k = i ? yOf(L, o) : r6((o - L.c.v) / L.m.v); if(!isInt(k)) return { err:`There, k is ${vs(k)}. Try one where k is a whole number.` }; if(Math.abs(k) > (i ? 6 : 7)) return { err:`There, k is ${vs(k)}, which is off the plane. Try another one.` }; return { q:{ tab:5, kind:"kq", A, B, P:(i ? [o, Math.round(k)] : [Math.round(k), o]).map(v => v === 0 ? 0 : v), up:i === 1, lvl:l } };
+  }
+
+  /* long words on a card beside the board: the card's words get smaller until they fit */
+  function onDraw(){
+    const K = S.q.kind, wt = K === "plans" ? "The plans" : K === "enough" ? "The clues" : S.q.tab === 1 && K !== "k" ? "The evidence" : "The working"; if($("workTitle").textContent !== wt) $("workTitle").textContent = wt;
+    if(!G.wide) return; const base = Math.max(G.u * .92, 13.6);
+    Object.values(OVS).forEach(el => {
+      const c = el.firstElementChild; if(!c || !(el.fitZ > 0)) return;
+      for(let i = 0; i < 12 && el.fitZ > .6; i++){
+        const r = c.getBoundingClientRect(), pad = parseFloat(getComputedStyle(c).paddingRight) || 0, w = r.width - 2 * pad, x = Math.max(0, ...[...c.querySelectorAll(".ovChip, .nw, .eqn, .fr, .rad, .meas > *")].map(n => n.getBoundingClientRect().right)) - r.left - pad;
+        if(x <= w + 1.5 && c.scrollWidth <= c.clientWidth + 1) break; el.fitZ *= clamp(w / Math.max(x, 1), .84, .97); c.style.fontSize = (base * el.fitZ).toFixed(1) + "px";
+      }
+    });
+  }
+  /* ---------------- settings, and the start ---------------- */
+  function paintRows(t){
+    TABS.forEach(i => { $("k" + i + "Row").hidden = i !== t; }); $("mode6").hidden = !S.set.far; $("findRow").hidden = $("fmlRow").hidden = $("waitRow").hidden = t !== 1; $("lvlSel").closest("label").hidden = t === 6;
+  }
+  /* ?tab=3&kind=square&lvl=c opens on that kind of question, at that level: for this visit only. ?tab=6 shows Going further */
+  { const U = new URLSearchParams(location.search), l = U.get("lvl"), k = U.get("kind"), t = urlTab, el = t && $("k" + t + "Sel"); if(LVN[l]) urlSet("lvl", l); if(!LVN[S.set.lvl]) S.set.lvl = "a"; if(t === 6) urlSet("far", true); else if(S.set.tab === 6 && !S.set.far) S.set.tab = 1; if(el && k && k !== "mix" && [...el.options].some(o => o.value === k)){ urlSet("k" + t, k); DEFQ[t] = () => (LVL() === "a" || t === 6) && FIRST(t).kind === S.set["k" + t] ? Object.assign(FIRST(t), { lvl:"a" }) : makeQ(t, S.set); } }
+  wireSet("lvlSel", "lvl", "new"); TABS.forEach(t => wireSet("k" + t + "Sel", "k" + t, "new")); wireSet("formSel", "form"); wireSet("predToggle", "pred"); wireSet("findToggle", "find", () => { S.R.pl = null; ["ev", "must", "say", "so"].forEach(id => { delete S.votes[id]; }); rework(); }); wireSet("fmlToggle", "fml"); wireSet("waitToggle", "wait"); wireSet("farToggle", "far", () => { if(!S.set.far && S.set.tab === 6) setMode(1); else { paintMode(); fitChrome(); draw(); } });
+  startStage({ key:liveKey });
+
+  window.__IIR__ = {
+    S, get ST(){ return ST; }, get IDX(){ return IDX; }, get WL(){ return WL; }, G, REST, vs, rat, ratT, ratH, fracT, LN, UP, yOf, sameL, eqH, eqT, thruL, perpR, gradP, d2, midP, factsOf, infer, trueNames, special, fewest, goodQ, MEAS, SIDES, INTS, angAt, planE, minE, evNow, thirds, squaresOf, spotsD, EV, ENOUGH, MORPH, holds, morphFor, onLoc, bisOf, cirC, PLACES, FAR, farP, BY, REVEAL, WHY, get RV(){ return RV; }, planeAt, readP, okShape,
+    derive, makeQ, okQ, qSig, DEFQ, FIRST, outcomeOf, sceneAt, sceneRaw, frame, ovFor, resFor, boxOf, hitB, txW, needLive, liveOn, onAct, handDown, handMove, handUp, measure, setEv, set tool(t){ TOOL = t; },
+    setQuestion, next, back, again, showAll, newQ, draw, setMode, rework, openOwn, closeOwn, useOwn, setCalc, setLens, vote, get shell(){ return shell; }
+  };
+})();
+</script>
+</body>
+</html>

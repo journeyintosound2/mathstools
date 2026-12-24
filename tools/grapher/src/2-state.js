@@ -2,12 +2,12 @@
    What is on the page.  S is the save, the undo step and the shared link, all in one:
      r rows  { i id, t "e" equation · "t" table · "n" note, s text, c colour, h hidden, o options }
      w the window { x, y centre, a, b half the width and height it must show, q same scale both ways }
-     a the axes { xn, yn names, xs, ys steps (0 = by itself), f fractions, z text size, g grid }
+     a the axes { xn, yn names, xs, ys steps (0 = by itself), f fractions, z text size, g grid, b shade only where every inequality is true }
      k a "Make this graph" task { t targets, i which one, d done, n title }
    ============================================================================ */
 const $ = id => document.getElementById(id), HTML = document.documentElement, EMBED = new URLSearchParams(location.search).has("embed"), KEY = "mmt.grapher.v1" + (EMBED ? ".dock" : ""), { Q, val, esc } = GR, MINUS = GR.MIN;
 const COL = ["#2563eb", "#dc2626", "#0f766e", "#7c3aed", "#db2777", "#0f172a"], CNAME = ["Blue", "Red", "Teal", "Purple", "Pink", "Black"], STEPC = "#c2410c", GREEN = "#15803d", TCOL = "#475569";
-const HOME = () => ({ x:0, y:0, a:10, b:10, q:1 }), AXES = () => ({ xn:"x", yn:"y", xs:0, ys:0, f:0, z:1, g:1 });
+const HOME = () => ({ x:0, y:0, a:10, b:10, q:1 }), AXES = () => ({ xn:"x", yn:"y", xs:0, ys:0, f:0, z:1, g:1, b:0 });
 let uid = 1, S = null, sel = 0, env = {}, PT = {}, FN = {}, R = {}, probe = null;
 const row = (t, s, o, c) => ({ i:uid++, t, s:s || "", c:c == null ? nextCol() : c, h:0, o:o || {} });
 function nextCol(){ const u = S ? S.r.filter(r => r.t !== "n" && !(R[r.i] && R[r.i].k === "num")).map(r => r.c) : []; for(let k = 0; k < 5; k++) if(!u.includes(k)) return k; return u.length % 5; }
@@ -26,7 +26,7 @@ function ev(){
 /* the exact line through two points, if both are exact */
 const through = (a, b) => { if(!a.qx || !a.qy || !b.qx || !b.qy) return null; const dx = GR.sub(b.qx, a.qx), dy = GR.sub(b.qy, a.qy); if(GR.isZ(dx)) return GR.isZ(dy) ? null : { t:"line", up:true, k:a.qx }; const m = GR.div(dy, dx); return { t:"line", m, c:GR.sub(a.qy, GR.mul(m, a.qx)) }; };
 /* the graphs that can be read, crossed and matched */
-function graphs(){ const L = []; S.r.forEach(r => { if(r.h) return; const z = R[r.i]; if(z.k === "graph"){ const lo = r.o.lo ? qOf(r.o.lo) : null, hi = r.o.hi ? qOf(r.o.hi) : null; L.push({ i:r.i, g:z.g, c:r.c, r, lo:lo ? val(lo) : -Infinity, hi:hi ? val(hi) : Infinity }); } else if(z.k === "seg" && r.o.ln){ const g = through(z.a, z.b); if(g) L.push({ i:r.i, g, c:r.c, r, lo:-Infinity, hi:Infinity }); } }); return L; }
+function graphs(){ const L = []; S.r.forEach(r => { if(r.h) return; const z = R[r.i]; if(z.k === "graph"){ const lo = r.o.lo ? qOf(r.o.lo) : null, hi = r.o.hi ? qOf(r.o.hi) : null; L.push({ i:r.i, g:z.g, c:r.c, r, lo:lo ? val(lo) : -Infinity, hi:hi ? val(hi) : Infinity }); } else if(z.k === "reg") z.H.forEach((h, j) => L.push({ i:r.i, g:h.g, c:r.c, r, lo:-Infinity, hi:Infinity, reg:1, j, open:h.open })); else if(z.k === "seg" && r.o.ln){ const g = through(z.a, z.b); if(g) L.push({ i:r.i, g, c:r.c, r, lo:-Infinity, hi:Infinity }); } }); return L; }
 
 /* ---------- save, undo ---------- */
 let past = [], next = [], last = "", lastK = "", lastT = 0;
@@ -47,7 +47,7 @@ function clean(o){
     const i = Math.round(N(r.i, 1, 1e9, 0)) || uid; uid = Math.max(uid, i + 1); return { i, t:r.t, s:T(r.s, r.t === "n" ? 600 : 200), c:Math.round(N(r.c, 0, 5, 0)), h:B(r.h), o:q }; });
   { const u = new Set(); Z.r.forEach(r => { while(u.has(r.i)) r.i = uid++; u.add(r.i); }); }
   if(o.w && typeof o.w === "object") Z.w = { x:N(o.w.x, -1e9, 1e9, 0), y:N(o.w.y, -1e9, 1e9, 0), a:N(o.w.a, 1e-6, 1e9, 10), b:N(o.w.b, 1e-6, 1e9, 10), q:o.w.q === 0 ? 0 : 1 };
-  if(o.a && typeof o.a === "object") Z.a = { xn:T(o.a.xn, 40), yn:T(o.a.yn, 40), xs:N(o.a.xs, 0, 1e9, 0), ys:N(o.a.ys, 0, 1e9, 0), f:B(o.a.f), z:N(o.a.z, 1, 2, 1), g:o.a.g === 0 ? 0 : 1 };
+  if(o.a && typeof o.a === "object") Z.a = { xn:T(o.a.xn, 40), yn:T(o.a.yn, 40), xs:N(o.a.xs, 0, 1e9, 0), ys:N(o.a.ys, 0, 1e9, 0), f:B(o.a.f), z:N(o.a.z, 1, 2, 1), g:o.a.g === 0 ? 0 : 1, b:B(o.a.b) };
   if(o.k && Array.isArray(o.k.t) && o.k.t.length){ const t = o.k.t.slice(0, 20).map(s => T(s, 200)).filter(s => GR.read(s).k === "graph"); if(t.length) Z.k = { t, i:Math.round(N(o.k.i, 0, t.length - 1, 0)), d:t.map((x, i) => Array.isArray(o.k.d) ? Math.round(N(o.k.d[i], 0, 2, 0)) : 0), n:T(o.k.n, 80) }; }
   return Z;
 }

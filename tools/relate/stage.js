@@ -4,7 +4,7 @@
      and supplies these functions (anywhere in the same function):
        derive(q) → R · makeQ(tab, set) · okQ(q) → {ok, msg} · qSig(q)
        stepsFor(add, q, R, set)   adds the steps: add(id, title, tip, { dur, lin, w, ask, say, side, view })
-            ask = { q, opts:[[value, words, svg?]], ok, why:{value: words}, hold, board }   hold: the choice is only judged later; board: G.hits on the board answer it too
+            ask = { q, opts:[[value, words, svg?]], ok, also, why:{value: words}, hold, board }   also: [values] other choices that are right too; hold: the choice is only judged later; board: G.hits on the board answer it too
             w = lines of the working: "html", SENT("a sentence"), { h | sent (or a function), ans, tab, end:show at the end of an even step, gate:"id" show once that question is answered, until:"id" }
             say = "a statement"   side(k, e) → html of a live card   lin: play at an even speed (a walk, a tap)
        sceneRaw(k) → sprites      a pure function of step k and G.e (0 to 1), so Back plays every move in reverse
@@ -272,14 +272,16 @@
   const chip = (act, v, t, st, dis) => `<button type="button" class="ovChip${st || ""}" data-act="${act}" data-v="${v}"${dis ? " disabled" : ""}>${t}</button>`;
   /* something to say: in the column on a wide board, or along the top on a narrow one */
   const sayIt = (key, head, body, cls) => G.wide ? { key, place:"side", html:cardWrap((head ? `<div class="vHead">${head}</div>` : "") + body, cls == null ? "sayC" : cls) } : { key, place:"top", html:`<div class="ovRow">${head ? `<span class="ovAsk">${head}</span>` : ""}${body}</div>` };
+  /* a question can have more than one right answer (also) */
+  const rightA = (a, v) => v === a.ok || !!(a.also && a.also.includes(v));
   function ovFor(k, e){
     const st = ST[k], out = []; if(e == null) e = 1;
     if(!S.q || !st || G.card) return out;
     if(st.ask){
-      const a = st.ask, v = S.votes[st.id], cls = o => v == null ? "" : a.hold ? (o === v ? " pick" : "") : o === v ? (o === a.ok ? " ok" : " no") : o === a.ok ? " ok" : "";
+      const a = st.ask, v = S.votes[st.id], cls = o => v == null ? "" : a.hold ? (o === v ? " pick" : "") : rightA(a, o) ? " ok" : o === v ? " no" : "";
       const gph = a.opts.some(o => o[2]), body = gph ? `<div class="gphs">${a.opts.map(([o, t, svg], i) => `<button type="button" class="ovChip gph${cls(o)}" data-act="vote" data-v="${o}" aria-label="${esc(t || "Graph " + "ABCD"[i])}"><b>${"ABCD"[i]}</b>${svg}</button>`).join("")}</div>` + (a.note ? `<div class="vSay ask">${a.note}</div>` : "")
         : (h => G.wide ? `<div class="askL${a.opts.every(o => o[1].replace(/<[^>]+>/g, "").length < 8) ? " two" : ""}">${h}</div>` : h)(a.opts.map(([o, t]) => chip("vote", o, `<span>${NB(t)}</span>`, cls(o))).join(""));   // one child: a button is a flex box, and its gap would come between x and its subscript
-      const why = !a.hold && v != null && a.why && a.why[v] ? `<div class="vSay${v === a.ok ? " good" : ""}">${NB(a.why[v])}</div>` : "";
+      const why = !a.hold && v != null && a.why && a.why[v] ? `<div class="vSay${rightA(a, v) ? " good" : ""}">${NB(a.why[v])}</div>` : "";
       out.push(sayIt("ask", a.q, body + (G.wide ? why : ""), ""));
     }
     else if(st.side) out.push({ key:st.sideKey || "side", place:"side", live:true, html:cardWrap(st.side(k, e)) });
@@ -413,7 +415,7 @@
   }
   $("qVeil").addEventListener("animationend", e => { if(e.target.classList.contains("qPop")) $("qVeil").classList.remove("pop"); });
   /* on a narrow board there is no room beside the picture: what an answer means is said here, in place of the tip */
-  const whyOf = (s, v) => { const a = s.ask, w = !G.wide && a && !a.hold && v != null && a.why && a.why[v]; return w ? `<span class="hw${v === a.ok ? " good" : ""}">${NB(w)}</span>` : ""; };
+  const whyOf = (s, v) => { const a = s.ask, w = !G.wide && a && !a.hold && v != null && a.why && a.why[v]; return w ? `<span class="hw${rightA(a, v) ? " good" : ""}">${NB(w)}</span>` : ""; };
   const hintHTML = s => `<span><b>${ST.indexOf(s)}. ${s.t}</b> ${whyOf(s, S.votes[s.id]) || tipOf(s)}</span>`;
   function fitHint(hint){
     const key = qKey + "|" + ST.length + "@" + hint.clientWidth + "/" + getComputedStyle(hint).fontSize + G.wide;

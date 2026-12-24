@@ -1141,6 +1141,22 @@ window.MMT_TOOL_LINKS = {
       tags: ["worksheet generator", "printable", "whole topic", "2D shapes", "triangles", "quadrilaterals", "symmetry", "transformations"]
     },
     {
+      title: "Slide, Flip, Turn (Stage 3: squares, no coordinates)",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/algebra/slide-flip-turn/?tab=1&stage=3",
+      ideas: ["dissect-transform", "classify-shapes"],
+      note: "The Stage 3 opening: a grid of squares, no negative numbers and no coordinates. Start with real tracing paper, then the board makes the same move. Slide by counting squares, flip over a mirror line, turn about a pin. Name the move from its result. Fold and turn shapes to find their lines of symmetry and how many times they fit in a full turn. Then cut a shape in two and slide, flip or turn one piece to make a new shape: what changed, and what can’t have? Four levels, from Sweet to Spicy.",
+      tags: ["translation", "reflection", "rotation", "slide flip turn", "transformations", "tracing paper", "mirror line", "quarter-turn", "half-turn", "line symmetry", "rotational symmetry", "dissect", "rearrange", "cut and move", "parallelogram to rectangle", "triangle", "quadrilateral", "compound shapes", "area stays the same", "stage 3"]
+    },
+    {
+      title: "Slide, Flip, Turn: Pages for Tracing Paper (Stage 3)",
+      kind: "Lesson plan",
+      url: "/interactive-tools/stage-5/algebra/slide-flip-turn/tracing-paper.html?stage=3",
+      ideas: ["dissect-transform", "classify-shapes"],
+      note: "Student pages with the tool’s first three questions, a flag and squares big enough to trace, questions about what moved and what stayed the same, and shapes to trace, fold and turn. The teacher page has what to watch for, what to ask and the answers. Four student pages, the last with shapes to cut and rearrange, and a teacher page. Tracing paper or baking paper needed, and scissors.",
+      tags: ["printable", "tracing paper", "hands-on", "translation", "reflection", "rotation", "symmetry", "cut and rearrange", "worksheet", "answers", "stage 3"]
+    },
+    {
       title: "Math Memory — Shapes",
       kind: "Game",
       url: "/games/Maths%20Memory/",
@@ -4668,6 +4684,30 @@ window.MMT_TOOL_LINKS = {
       tags: ["point-gradient form", "gradient-intercept form", "general form", "ax + by + c = 0", "y - y1 = m(x - x1)", "y = mx + c", "equation of a line", "equation from two points", "intercepts", "cover-up method", "change the form", "rearrange", "parallel lines", "perpendicular lines", "m1m2 = -1", "graph a line", "sketch", "find k", "coordinate geometry", "type your own", "stage 5", "path"]
     },
     {
+      title: "Is It Really? Shapes on the Plane",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/algebra/is-it-really/",
+      ideas: ["coordinate-problems"],
+      note: "It looks like a rectangle. Is it really? The class chooses what to check, a gradient, a length or a midpoint, and whether that is enough. Any set of checks that proves it is accepted, and then the tool shows the fewest that would have done. Compare four plans for the same proof, and watch a plan that isn't enough break. Find the fourth corner of a parallelogram (there are three places) or a square. Find where a missing square went. Which school is closer, and where are they equally far? Four levels, from Sweet to Spicy. Drag the corners, or type your own. Going further: proofs with letters for the corners.",
+      tags: ["coordinate geometry", "quadrilateral", "parallelogram", "rectangle", "rhombus", "square", "kite", "right-angled triangle", "isosceles triangle", "prove", "is it a rectangle", "fourth vertex", "missing corner", "collinear", "in line", "missing square puzzle", "perpendicular bisector", "equidistant", "equally far", "midpoint", "gradient", "distance", "find k", "geometrical figures", "coordinate proof", "type your own", "stage 5", "path"]
+    },
+    {
+      title: "Slide, Flip, Turn: Moves and Symmetry",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/algebra/slide-flip-turn/",
+      ideas: ["symmetry", "transformations"],
+      note: "Start with real tracing paper: everyone slides, flips or turns a flag by hand, then the board makes the same move. Record where each point lands, and find the rule that works for every point: translations, reflections in an axis, and rotations through multiples of 90° about the origin. Every turn is named both ways. Then name a move from its result: is one point enough, does the order matter, and is there one move that does the same job as two? Which moves change nothing gives line and rotational symmetry, in 24 shapes and 15 graphs. Four levels, from Sweet to Spicy. Drag the sheet, or type your own. With pages to print.",
+      tags: ["translation", "reflection", "rotation", "transformations", "tracing paper", "slide flip turn", "coordinates", "image", "P dash", "reflect in the x-axis", "reflect in the y-axis", "rotate 90 degrees", "anticlockwise", "clockwise", "half-turn", "describe the transformation", "combined transformations", "glide reflection", "line symmetry", "axis of symmetry", "rotational symmetry", "order of rotational symmetry", "symmetry of graphs", "parabola", "cubic", "hyperbola", "circle", "type your own", "stage 5", "path"]
+    },
+    {
+      title: "Slide, Flip, Turn: Pages for Tracing Paper",
+      kind: "Lesson plan",
+      url: "/interactive-tools/stage-5/algebra/slide-flip-turn/tracing-paper.html",
+      ideas: ["symmetry", "transformations"],
+      note: "Student pages with the tool’s first three questions, a flag and a plane big enough to trace, a table for where each point lands, and shapes to trace, fold and turn. The teacher page has what to watch for, what to ask and the answers. Three student pages and a teacher page. Tracing paper or baking paper needed.",
+      tags: ["printable", "tracing paper", "hands-on", "translation", "reflection", "rotation", "symmetry", "coordinates", "worksheet", "answers", "stage 5", "path"]
+    },
+    {
       title: "Intervals on the Plane — Worksheet Creator (Spicy, with the formulas)",
       kind: "Worksheet maker",
       url: "/worksheet-creators/stage-5/algebra/intervals-on-the-plane.html?levels=spicy&types=D,E,G,K",
@@ -5108,12 +5148,68 @@ window.MMT_TOOL_LINKS = {
       tags: ["transformations", "transformation", "translation", "dilation", "reflection", "shift", "stretch", "squash", "y = f(x) + c", "y = f(x - b)", "y = kf(x)", "y = f(ax)", "y = -f(x)", "y = f(-x)", "function notation", "move a graph", "horizontal shift", "vertical shift", "horizontal stretch", "vertical stretch", "scale factor", "domain", "range", "parabola", "absolute value", "exponential", "square root", "hyperbola", "height time graph", "drone", "match graphs", "predict first", "type your own", "draw your own", "functions and other graphs", "path", "stage 5"]
     },
     {
+      title: "Which Side? Inequalities and Regions",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/algebra/which-side/",
+      ideas: ["inequality-regions"],
+      note: "Path outcome. $24 to spend on $3 pies and $2 drinks: which orders can you buy? Each order is a point. Test one, let the class click its own, predict, then test every one: the ✓ points fill one side of a straight line, 3x + 2y ≤ 24, and its edge is where the cost is exactly $24. Four tabs. Test points: at most, at least, more than and less than in six stories, then any inequality on the whole plane. Draw it: find the edge, solid or dashed, test one point, shade that side, and why 2x − y > 4 is below its edge. Just x or y: at least 120 cm tall (each dot is a person), then x > 2 from a number line to half the plane, x and y swapped, and −1 < x ≤ 3. Read it: from a region to its inequality. Four levels, Sweet to Spicy. Explore: drag the edge, drag a point across it, match a pink region, or send it to the grapher, which shades inequalities. Two at once is a setting. Type your own, with <= and >=.",
+      tags: ["inequality", "inequalities", "linear inequality", "region", "regions", "half plane", "shade", "shading", "boundary", "boundary line", "dashed line", "solid line", "test a point", "ax + by > c", "satisfy", "satisfies", "at most", "at least", "more than", "less than", "number line", "inequalities in one variable", "inequalities in two variables", "number plane", "two inequalities", "simultaneous inequalities", "feasible region", "budget", "canteen", "match a region", "predict first", "type your own", "functions and other graphs", "path", "stage 5"]
+    },
+    {
       title: "Shadows: Domain and Range",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-5/algebra/one-in-one-out/?tab=4",
       ideas: ["domain-range"],
       note: "Path outcome. Opens on Shadows: light goes straight up and down onto the x-axis for the domain, and straight across onto the y-axis for the range. Pieces of graphs with open and filled ends, separate points, graphs that go on for ever (parabolas, lines, absolute value, exponentials, constants) and graphs where some numbers don't work (square roots, hyperbolas, half a circle). Predict from choices built round real mistakes: the heights of the two ends, what you can see on the screen, ≤ and < swapped, domain and range swapped. Explore: drag the ends along the graph, open or fill them, let the graph go on for ever, or match a range.",
       tags: ["domain", "range", "allowable values", "possible values", "inequalities", "open circle", "closed circle", "all real x", "square root", "hyperbola", "parabola", "exponential", "absolute value", "semicircle", "shadow", "predict first", "type your own", "functions and other graphs", "path", "stage 5"]
+    },
+    {
+      title: "Functions: One In, One Out — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/algebra/functions/one-in-one-out.html",
+      ideas: ["relations-functions", "domain-range"],
+      note: "Path outcome. Ten questions, Sweet to Spicy, from the One In, One Out teaching tool: draw the arrows from one set to another, say whether a relation is a function and why, make a function with a given domain and range, slide a vertical line across a graph, find f(3) from a rule, a table or a graph, work backwards from f(x) = 17, drag the two ends of a domain or a range and say whether each end is in, out or goes on, say what can go in when there is a story, and put a claim right. Graphs, arrows, domains and regions are drawn or dragged on a grid. The teaching tool beside the question. Saves to the student dashboard.",
+      tags: ["quiz", "function", "functions", "relation", "ordered pairs", "mapping diagram", "arrow diagram", "vertical line test", "function notation", "f(x)", "domain", "range", "open circle", "closed circle", "all real x", "find the mistake", "stage 5", "path"]
+    },
+    {
+      title: "Functions: Moving Graphs — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/algebra/functions/moving-graphs.html",
+      ideas: ["domain-range"],
+      note: "Path outcome. Ten questions, Sweet to Spicy, from the Move the Graph teaching tool: drag a graph to its new place, plot where its corners go, say which way and how far, choose the graph or the rule, find the missing number, write the new equation of a parabola, |x| or √x, use a table of f to find g(2) when g(x) = f(x − 1), work back to a point on the first graph, say what happens to the domain and the range, and choose the rule for a warmer day, a later tide or a video at double speed. Graphs, arrows, domains and regions are drawn or dragged on a grid. The teaching tool beside the question. Saves to the student dashboard.",
+      tags: ["quiz", "transformations", "transformation", "translation", "dilation", "reflection", "shift", "stretch", "y = f(x) + c", "y = f(x - b)", "y = kf(x)", "y = f(ax)", "function notation", "parabola", "absolute value", "domain", "range", "find the mistake", "stage 5", "path"]
+    },
+    {
+      title: "Functions: Regions — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/algebra/functions/regions.html",
+      ideas: ["inequality-regions"],
+      note: "Path outcome. Ten questions, Sweet to Spicy, from the Which Side? teaching tool: test a point, place points in a region and on its edge, choose solid or dashed, draw the region itself (at Sweet its edge is there already), do the same for only x or only y, write the inequality for a picture or a story, find the biggest number that still fits, say which inequality is the same region after a negative number turns the sign round, choose a point that is worth testing, and put a claim right. Graphs, arrows, domains and regions are drawn or dragged on a grid. The teaching tool beside the question. Saves to the student dashboard.",
+      tags: ["quiz", "inequality", "inequalities", "linear inequality", "region", "regions", "half plane", "shade", "boundary line", "dashed line", "solid line", "test a point", "ax + by > c", "at most", "at least", "find the mistake", "stage 5", "path"]
+    },
+    {
+      title: "Functions: Mixed — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/algebra/functions/mixed.html",
+      ideas: ["relations-functions", "domain-range", "inequality-regions"],
+      note: "Path outcome. Ten questions, Sweet to Spicy, from the other three Functions quizzes, with earlier topics joined in: simple interest as a function, a line that is moved, the biggest garden for a fence, is a region a function, where one graph is higher than another, a parabola and a square root that are moved, and an index law on a graph. Graphs, arrows, domains and regions are drawn or dragged on a grid. The teaching tool beside the question. Saves to the student dashboard.",
+      tags: ["quiz", "mixed", "functions", "domain", "range", "transformations", "inequalities", "regions", "gradient", "parabola", "index laws", "simple interest", "revision", "stage 5", "path"]
+    },
+    {
+      title: "Functions, Domain and Range — Worksheet Creator",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-5/algebra/functions-domain-and-range.html",
+      ideas: ["relations-functions", "domain-range"],
+      note: "Path outcome. Printable, Sweet to Spicy, from the One In, One Out teaching tool, with an answer key that draws every graph: draw the arrows, function or not with a reason, the vertical line test, function machines (forwards, then backwards), f of a number, read f(2) from a graph and then find where f(x) = 2, the domain and the range from a graph, draw a function with a given domain and range, the domain and range from a rule, functions in a story (tickets, a tablet, a tank, a bus, a garden, a ball, a bike), find the mistake, fluency, and Guess my rule, a game for two. Boxes to fill at Sweet and Mild, lines from Medium.",
+      tags: ["worksheet generator", "printable", "function", "functions", "relation", "mapping diagram", "vertical line test", "function machine", "function notation", "f(x)", "domain", "range", "open circle", "find the mistake", "game", "stage 5", "path"]
+    },
+    {
+      title: "Moving Graphs and Regions — Worksheet Creator",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-5/algebra/moving-graphs-and-regions.html",
+      ideas: ["domain-range", "inequality-regions"],
+      note: "Path outcome. Printable, Sweet to Spicy, from the Move the Graph and Which Side? teaching tools, with an answer key that draws every graph. The first graph is printed, dashed, and students draw the new one over it: move the corners, slide it, make it taller, narrower or flipped, write the rule, put it into an equation, the domain and range after a move, moves in real life. Then regions: colour every point that makes an inequality true, shade it, only x or only y, which inequality, a story, find the mistake and fluency. Off until ticked: two inequalities at once (past the syllabus point) and Slide a tracing, a page for tracing paper.",
+      tags: ["worksheet generator", "printable", "transformations", "translation", "reflection", "stretch", "y = f(x) + c", "y = f(x - b)", "y = kf(x)", "y = f(ax)", "inequality", "regions", "half plane", "shade", "test a point", "tracing paper", "hands-on", "find the mistake", "stage 5", "path"]
     },
     {
       title: "Functions and Other Graphs",

@@ -15,7 +15,7 @@ Filed under **MA5-FNC-P-01** (Path), `domain-range` ("Find the domain and range 
 | `tools/tool-shell/src/move-the-graph.html` | The source, with include marks. Edit it, then from `tools/tool-shell/`: `python3 build.py src/move-the-graph.html ../../interactive-tools/stage-5/algebra/move-the-graph/index.html`, then `node tools/build-links.mjs --page` on the built page for its menus |
 | `tools/relate/graphmove.js` | **New, shared: the mover for any graph** (a line, a parabola, corners, or a graph drawn by hand). The notes at the top of the file say what is in it |
 | `tools/relate/rule.js`, `tools/relate/curve.js` | **New, shared**: rules, sets for a domain or a range, and any graph on the plane. They were part of One In, One Out, which now uses them from here |
-| `tools/grapher/src/1-maths.js` | Also included, as `GRM`. If it changes, build this tool and One In, One Out again |
+| `tools/grapher/src/1-maths.js` | Also included, as `GRM`. If it changes, build this tool, One In, One Out and Which Side? again |
 | `interactive-tools/stage-5/algebra/move-the-graph/index.html` | The built page (never edit it) |
 
 localStorage `mmt.moveTheGraph.v1` (settings only). `?tab=1..5` opens a tab and `?level=sweet|mild|med|spicy` a level, for one visit. Test hook `window.__MTG__`. No Firebase.

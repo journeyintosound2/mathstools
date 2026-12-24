@@ -38,7 +38,7 @@
    the types that need their own wording. Types that only make sense on paper
    (draw, sketch, prove in full) are in PAPER_ONLY and left to the worksheets.
 */
-import { OUTCOMES, FN } from "./s5-map.js?v=be8ae2e8";
+import { OUTCOMES, FN } from "./s5-map.js?v=d5faa541";
 export { OUTCOMES };
 
 const C = (typeof window !== "undefined" ? window : globalThis).MMTQCore;
@@ -545,6 +545,9 @@ spec("functions-graphs", "graph-inequality-region", q => {
   const right = `A ${m[1]} boundary line, shaded ${m[2]} the line`;
   return mc(base(q, { prompt: RM(`The region ${r[1]} is graphed on the number plane. Which description is correct?`), noDiagram: true, why: RM(q.answer) }), right, all.filter(x => x !== right), { keepOrder: all });
 });
+/* moving graphs (2026-12-25): an equation in f, or a sentence, is chosen, not typed. The sketch is for paper */
+spec("functions-graphs", "describe-transformation rule-from-moved-graph equation-after-move domain-range-after-move", q => MCQ(q, cleanPrompt(q.prompt), String(q.answer), shuffle(q.mcDistractors)));
+paper("functions-graphs", "sketch-moved-graph");
 spec("functions-graphs", "multiple-inequalities", q => {
   if (!/Write down the three inequalities/.test(q.prompt)) return null;
   const a = plain(q.answer), parts = a.split(/,\s*/); if (parts.length !== 3) return null;

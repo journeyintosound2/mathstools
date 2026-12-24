@@ -98,7 +98,8 @@ window.MMT_SERIES = {
     "name": "Functions and other graphs",
     "tools": [
       "/interactive-tools/stage-5/algebra/one-in-one-out/",
-      "/interactive-tools/stage-5/algebra/move-the-graph/"
+      "/interactive-tools/stage-5/algebra/move-the-graph/",
+      "/interactive-tools/stage-5/algebra/which-side/"
     ]
   },
   "linear": {
@@ -113,7 +114,9 @@ window.MMT_SERIES = {
       "/interactive-tools/stage-5/algebra/growing-steps/",
       "/interactive-tools/stage-5/algebra/outbreak/",
       "/interactive-tools/stage-5/algebra/same-graph-different-story/",
-      "/interactive-tools/stage-5/algebra/any-point-any-form/"
+      "/interactive-tools/stage-5/algebra/any-point-any-form/",
+      "/interactive-tools/stage-5/algebra/is-it-really/",
+      "/interactive-tools/stage-5/algebra/slide-flip-turn/"
     ]
   },
   "area": {
@@ -257,6 +260,20 @@ window.MMT_SERIES = {
 };
 
 window.MMT_TOOL_RELATED = {
+  "/interactive-tools/stage-5/algebra/slide-flip-turn/": {
+    "related": [
+      "/interactive-tools/stage-5/algebra/move-the-graph/",
+      "/interactive-tools/stage-5/measurement-space/cut-it-up/",
+      "/interactive-tools/stage-5/measurement-space/definitions-properties-tests/"
+    ]
+  },
+  "/interactive-tools/stage-5/algebra/is-it-really/": {
+    "related": [
+      "/interactive-tools/stage-5/measurement-space/definitions-properties-tests/",
+      "/interactive-tools/stage-5/measurement-space/prove-it/",
+      "/interactive-tools/stage-5/measurement-space/find-the-centre/"
+    ]
+  },
   "/interactive-tools/stage-5/algebra/any-point-any-form/": {
     "related": [
       "/interactive-tools/stage-5/algebra/two-lines-one-point/",
@@ -277,6 +294,14 @@ window.MMT_TOOL_RELATED = {
       "/interactive-tools/stage-5/statistics-probability/samples-and-surveys/",
       "/interactive-tools/stage-5/number/compound-interest/",
       "/interactive-tools/stage-5/number/powers-ladder/",
+      "/interactive-tools/stage-5/algebra/two-lines-one-point/"
+    ]
+  },
+  "/interactive-tools/stage-5/algebra/which-side/": {
+    "related": [
+      "/interactive-tools/stage-5/algebra/keep-it-true/",
+      "/interactive-tools/stage-5/algebra/where-the-two-sides-meet/",
+      "/interactive-tools/stage-5/algebra/any-point-any-form/",
       "/interactive-tools/stage-5/algebra/two-lines-one-point/"
     ]
   },
@@ -501,7 +526,8 @@ window.MMT_TOOL_RELATED = {
   "/interactive-tools/stage-5/measurement-space/definitions-properties-tests/": {
     "related": [
       "/interactive-tools/stage-4/measurement-space/angles-parallel-lines/",
-      "/interactive-tools/stage-5/measurement-space/enough-to-be-sure/"
+      "/interactive-tools/stage-5/measurement-space/enough-to-be-sure/",
+      "/interactive-tools/stage-5/algebra/is-it-really/"
     ]
   },
   "/interactive-tools/stage-5/measurement-space/prove-it/": {
@@ -1288,6 +1314,62 @@ window.MMT_TOOL_RELATED = {
 };
 
 window.MMT_MENU_TEXT = {
+  "/interactive-tools/stage-5/algebra/slide-flip-turn/": {
+    "label": "Slide, Flip, Turn: Moves and Symmetry",
+    "small": "Tracing paper on the plane: translations, reflections, rotations, and what they leave the same (Path)"
+  },
+  "/interactive-tools/stage-5/algebra/slide-flip-turn/?tab=1&stage=3": {
+    "label": "Slide, Flip, Turn (Stage 3)",
+    "small": "Squares and no coordinates: moves, symmetry, cut and rearrange"
+  },
+  "/interactive-tools/stage-5/algebra/slide-flip-turn/tracing-paper.html": {
+    "label": "Pages for tracing paper",
+    "small": "Print: make each move by hand first, with teacher notes and answers"
+  },
+  "/interactive-tools/stage-5/algebra/slide-flip-turn/tracing-paper.html?stage=3": {
+    "label": "Pages for tracing paper (Stage 3)",
+    "small": "Print: slide, flip and turn on squares, fold and turn, cut and rearrange"
+  },
+  "/online-quizzes/stage-5/algebra/functions/one-in-one-out.html": {
+    "label": "One In, One Out",
+    "small": "Arrows, the vertical line test, f(3), domain and range"
+  },
+  "/online-quizzes/stage-5/algebra/functions/moving-graphs.html": {
+    "label": "Moving Graphs",
+    "small": "Drag a graph to f(x) + c, f(x − b), kf(x) and f(ax)"
+  },
+  "/online-quizzes/stage-5/algebra/functions/regions.html": {
+    "label": "Regions",
+    "small": "Test a point, solid or dashed, shade the side"
+  },
+  "/online-quizzes/stage-5/algebra/functions/mixed.html": {
+    "label": "Mixed",
+    "small": "All three, with gradients, parabolas, index laws and interest"
+  },
+  "/worksheet-creators/stage-5/algebra/functions-domain-and-range.html": {
+    "label": "Functions, Domain and Range",
+    "small": "Arrows, f(x), domain and range, functions in a story"
+  },
+  "/worksheet-creators/stage-5/algebra/moving-graphs-and-regions.html": {
+    "label": "Moving Graphs and Regions",
+    "small": "Draw the new graph over the first one; shade a region"
+  },
+  "/worksheet-creators/stage-5/algebra/functions-domain-and-range.html?types=G,H,I,J": {
+    "label": "Domain and Range",
+    "small": "The four sections on domain and range"
+  },
+  "/worksheet-creators/stage-5/algebra/moving-graphs-and-regions.html?types=A,B,C,D,E,F,G": {
+    "label": "Moving Graphs",
+    "small": "Draw the new graph over the first one"
+  },
+  "/worksheet-creators/stage-5/algebra/moving-graphs-and-regions.html?types=H,I,J,K,L": {
+    "label": "Regions",
+    "small": "Test the points, shade a region, a story"
+  },
+  "/interactive-tools/stage-5/algebra/is-it-really/": {
+    "label": "Is It Really? Shapes on the Plane",
+    "small": "What would you check, and is it enough? Quadrilaterals, missing corners, points in line, equally far (Path)"
+  },
   "/interactive-tools/stage-5/algebra/any-point-any-form/": {
     "label": "Any Point, Any Form: Equations of Lines",
     "small": "From any point, from two points, general form, and parallel or perpendicular (Path)"
@@ -1387,6 +1469,10 @@ window.MMT_MENU_TEXT = {
   "/interactive-tools/stage-5/algebra/outbreak/lesson-plan.html": {
     "label": "A Class Stands Up",
     "small": "A 55-minute lesson to share with Science, with a student sheet and pick cards for your class size"
+  },
+  "/interactive-tools/stage-5/algebra/which-side/": {
+    "label": "Which Side? Inequalities and Regions",
+    "small": "ax + by > c: test every point, the edge, and which side to shade"
   },
   "/interactive-tools/stage-5/algebra/move-the-graph/": {
     "label": "Move the Graph: Transformations",

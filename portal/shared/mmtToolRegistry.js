@@ -2534,6 +2534,38 @@ export const MMT_TOOLS = Object.freeze([
     notes: "Stage 5 whole-topic quiz (MA5-LOG-P-01, Path; Basic and Expected levels), questions from online-quizzes/stage-5/topic-quiz/s5.js on the shared engine online-quizzes/stage-4/topic-quiz/.",
   },
   {
+    toolId: "functions-one-in-one-out-quiz", title: "Functions: One In, One Out — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "functions-one-in-one-out-student-quiz", topics: ["algebra"], stage: "Stage 5",
+    launchUrl: "/online-quizzes/stage-5/algebra/functions/one-in-one-out.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA5-FNC-P-01 (Path). masteryTopic functions-one-in-one-out. Path outcome. Ten questions, Sweet to Spicy, from the One In, One Out teaching tool: draw the arrows from one set to another, say whether a relation is a function and why, make a function with a given domain and range, slide a vertical line across a graph, find f(3) from a rule, a table or a graph, work backwards from f(x) = 17, drag the two ends of a domain or a range and say whether each end is in, out or goes on, say what can go in when there is a story, and put a claim right. One mark a question; first check scores. The board beside a question shows the teaching tool's own picture with other numbers, or stops before the answer: free at Sweet and Mild, on request at Medium (recorded as model:n/total), only after checking at Spicy. Graphs, arrows, domains and regions are drawn or dragged on a grid (mouse, touch or arrow keys); rules and inequalities can be typed any way round and are marked by what they mean. The MMT-100AU calculator docks beside the question (calc:used/unused/off). Nothing typed or drawn is saved."
+  },
+  {
+    toolId: "functions-moving-graphs-quiz", title: "Functions: Moving Graphs — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "functions-moving-graphs-student-quiz", topics: ["algebra"], stage: "Stage 5",
+    launchUrl: "/online-quizzes/stage-5/algebra/functions/moving-graphs.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA5-FNC-P-01 (Path). masteryTopic functions-moving-graphs. Path outcome. Ten questions, Sweet to Spicy, from the Move the Graph teaching tool: drag a graph to its new place, plot where its corners go, say which way and how far, choose the graph or the rule, find the missing number, write the new equation of a parabola, |x| or √x, use a table of f to find g(2) when g(x) = f(x − 1), work back to a point on the first graph, say what happens to the domain and the range, and choose the rule for a warmer day, a later tide or a video at double speed. One mark a question; first check scores. The board beside a question shows the teaching tool's own picture with other numbers, or stops before the answer: free at Sweet and Mild, on request at Medium (recorded as model:n/total), only after checking at Spicy. Graphs, arrows, domains and regions are drawn or dragged on a grid (mouse, touch or arrow keys); rules and inequalities can be typed any way round and are marked by what they mean. The MMT-100AU calculator docks beside the question (calc:used/unused/off). Nothing typed or drawn is saved."
+  },
+  {
+    toolId: "functions-regions-quiz", title: "Functions: Regions — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "functions-regions-student-quiz", topics: ["algebra"], stage: "Stage 5",
+    launchUrl: "/online-quizzes/stage-5/algebra/functions/regions.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA5-FNC-P-01 (Path). masteryTopic functions-regions. Path outcome. Ten questions, Sweet to Spicy, from the Which Side? teaching tool: test a point, place points in a region and on its edge, choose solid or dashed, draw the region itself (at Sweet its edge is there already), do the same for only x or only y, write the inequality for a picture or a story, find the biggest number that still fits, say which inequality is the same region after a negative number turns the sign round, choose a point that is worth testing, and put a claim right. One mark a question; first check scores. The board beside a question shows the teaching tool's own picture with other numbers, or stops before the answer: free at Sweet and Mild, on request at Medium (recorded as model:n/total), only after checking at Spicy. Graphs, arrows, domains and regions are drawn or dragged on a grid (mouse, touch or arrow keys); rules and inequalities can be typed any way round and are marked by what they mean. The MMT-100AU calculator docks beside the question (calc:used/unused/off). Nothing typed or drawn is saved."
+  },
+  {
+    toolId: "functions-mixed-quiz", title: "Functions: Mixed — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "functions-mixed-student-quiz", topics: ["algebra"], stage: "Stage 5",
+    launchUrl: "/online-quizzes/stage-5/algebra/functions/mixed.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA5-FNC-P-01 (Path). masteryTopic functions-mixed. Path outcome. Ten questions, Sweet to Spicy, from the other three Functions quizzes, with earlier topics joined in: simple interest as a function, a line that is moved, the biggest garden for a fence, is a region a function, where one graph is higher than another, a parabola and a square root that are moved, and an index law on a graph. One mark a question; first check scores. The board beside a question shows the teaching tool's own picture with other numbers, or stops before the answer: free at Sweet and Mild, on request at Medium (recorded as model:n/total), only after checking at Spicy. Graphs, arrows, domains and regions are drawn or dragged on a grid (mouse, touch or arrow keys); rules and inequalities can be typed any way round and are marked by what they mean. The MMT-100AU calculator docks beside the question (calc:used/unused/off). Nothing typed or drawn is saved."
+  },
+  {
     toolId: "s5-functions-and-other-graphs-quiz", title: "Functions and Other Graphs — Student Quiz", category: "Quiz",
     enabled: true, resultCollection: "achievements", richCollection: null,
     achievementToolName: "s5-functions-and-other-graphs-student-quiz", topics: ["algebra"], stage: "Stage 5",

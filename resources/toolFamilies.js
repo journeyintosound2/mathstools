@@ -29,6 +29,12 @@
    ========================================================================== */
 
 window.MMT_TOOL_FAMILIES = {
+  "/interactive-tools/stage-5/algebra/slide-flip-turn/": [
+    "/interactive-tools/stage-5/algebra/slide-flip-turn/tracing-paper.html"
+  ],
+  "/interactive-tools/stage-5/algebra/slide-flip-turn/?tab=1&stage=3": [
+    "/interactive-tools/stage-5/algebra/slide-flip-turn/tracing-paper.html?stage=3"
+  ],
   "/interactive-tools/stage-5/algebra/same-graph-different-story/": [
     "/interactive-tools/stage-5/algebra/same-graph-different-story/subject-cards.html",
     "/worksheet-creators/stage-5/algebra/which-relationship.html",
@@ -52,9 +58,25 @@ window.MMT_TOOL_FAMILIES = {
   "/interactive-tools/stage-5/algebra/outbreak/?tab=2": [
     "/online-quizzes/stage-5/algebra/non-linear-relationships/outbreak-missions.html"
   ],
-  "/interactive-tools/stage-5/algebra/one-in-one-out/": [],
-  "/interactive-tools/stage-5/algebra/one-in-one-out/?tab=4": [],
-  "/interactive-tools/stage-5/algebra/move-the-graph/": [],
+  "/interactive-tools/stage-5/algebra/one-in-one-out/": [
+    "/worksheet-creators/stage-5/algebra/functions-domain-and-range.html",
+    "/online-quizzes/stage-5/algebra/functions/one-in-one-out.html",
+    "/online-quizzes/stage-5/algebra/functions/mixed.html"
+  ],
+  "/interactive-tools/stage-5/algebra/one-in-one-out/?tab=4": [
+    "/worksheet-creators/stage-5/algebra/functions-domain-and-range.html?types=G,H,I,J",
+    "/online-quizzes/stage-5/algebra/functions/one-in-one-out.html"
+  ],
+  "/interactive-tools/stage-5/algebra/move-the-graph/": [
+    "/worksheet-creators/stage-5/algebra/moving-graphs-and-regions.html?types=A,B,C,D,E,F,G",
+    "/online-quizzes/stage-5/algebra/functions/moving-graphs.html",
+    "/online-quizzes/stage-5/algebra/functions/mixed.html"
+  ],
+  "/interactive-tools/stage-5/algebra/which-side/": [
+    "/worksheet-creators/stage-5/algebra/moving-graphs-and-regions.html?types=H,I,J,K,L",
+    "/online-quizzes/stage-5/algebra/functions/regions.html",
+    "/online-quizzes/stage-5/algebra/functions/mixed.html"
+  ],
   "/interactive-tools/stage-5/algebra/growing-steps/": [
     "/worksheet-creators/stage-5/algebra/parabolas-and-exponentials.html",
     "/online-quizzes/stage-5/algebra/non-linear-relationships/parabolas.html",

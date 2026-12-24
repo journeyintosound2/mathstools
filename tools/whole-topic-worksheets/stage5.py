@@ -109,7 +109,7 @@ OUT = {
    'laws': 'log-laws-combine log-laws-evaluate exponential-same-base +log-laws-expand +log-laws-in-terms +solve-log-equation +exponential-with-logs +log-growth-decay'}),
  'MA5-FNC-P-01': ('functions-graphs', 'algebra/functions-and-other-graphs', 'Functions and Other Graphs', 'Path', {
    'relations-functions': 'function-ordered-pairs vertical-line-test evaluate-function +substitute-expression +solve-f-equals-k',
-   'domain-range': 'domain-range-graph domain-range-equation +function-multi-part',
+   'domain-range': 'domain-range-graph domain-range-equation move-a-point describe-transformation which-moved-graph +rule-from-moved-graph +sketch-moved-graph +equation-after-move +domain-range-after-move +function-multi-part',
    'inequality-regions': 'test-point-region graph-inequality-region +inequality-from-region +multiple-inequalities'}),
  'MA5-MAG-C-01': ('numbers-of-any-magnitude', 'number/numbers-of-any-magnitude', 'Numbers of Any Magnitude', 'Core', {
    'small-large': 'si-prefixes convert-prefixes +magnitude-contexts',

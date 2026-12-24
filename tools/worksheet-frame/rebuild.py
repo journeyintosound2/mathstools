@@ -81,6 +81,8 @@ MAP = {
   'linear-relationships': ('worksheet-creators/stage-5/algebra/linear-relationships.html', 'lrs'),
   'which-relationship': ('worksheet-creators/stage-5/algebra/which-relationship.html', 'wrs'),
   'parabolas-and-exponentials': ('worksheet-creators/stage-5/algebra/parabolas-and-exponentials.html', 'pae'),
+  'functions-domain-and-range': ('worksheet-creators/stage-5/algebra/functions-domain-and-range.html', 'fdr'),
+  'moving-graphs-and-regions': ('worksheet-creators/stage-5/algebra/moving-graphs-and-regions.html', 'mgr'),
 }
 only = sys.argv[2:] 
 for name, dest in MAP.items():

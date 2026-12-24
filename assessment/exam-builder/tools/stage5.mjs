@@ -62,6 +62,30 @@ const parsePoly = s => {
   const deg = Math.max(...Object.keys(coef).map(Number));
   return Array.from({ length: deg + 1 }, (_, i) => coef[deg - i] || 0);
 };
+/* y = k f(a(x − b)) + c read back from the words of the question, and the answer worked out again from it */
+const half = t => (t === "½" ? 0.5 : t === "−½" ? -0.5 : toNum(t));
+function readMove(t) {
+  const m = t.match(/(−?\d*½?)f\((−?\d*½?)x(?: ([+−]) (\d+))?\)(?: ([+−]) (\d+))?$/); if (!m) return null;
+  const one = v => (v === "" ? 1 : v === "−" ? -1 : half(v));
+  return { k: one(m[1]), a: one(m[2]), h: m[3] ? (m[3] === "+" ? 1 : -1) * Number(m[4]) : 0, c: m[5] ? (m[5] === "+" ? 1 : -1) * Number(m[6]) : 0 };   // y = k f(a x + h) + c
+}
+function checkMove(id, q) {
+  const pts = s => [...String(s).matchAll(/\((−?[\d.]+), (−?[\d.]+)\)/g)].map(m => [toNum(m[1]), toNum(m[2])]);
+  const V = readMove(String(id === "rule-from-moved-graph" ? q.answer : q.prompt).replace(/[.?]$/, "")); if (!V) return "the rule could not be read";
+  const on = (P, Q) => V.a * Q[0] + V.h === P[0] && Math.abs(V.k * P[1] + V.c - Q[1]) < 1e-9;
+  if (id === "move-a-point") { const P = pts(q.prompt)[0], Q = pts(q.answer)[0]; if (!on(P, Q)) return "the point is not on the new graph"; if (q.mcDistractors.length < 2 || q.mcDistractors.some(d => on(P, pts(d)[0]))) return "a distractor is right, or there are too few"; }
+  if (id === "rule-from-moved-graph") { const [S, T] = q.diagram.config.polylines.map(p => p.pts); if (!S.every(P => T.some(Q => on(P, Q)))) return "the rule does not take the dashed graph to the solid one"; for (const d of q.mcDistractors) { const W = readMove(d); if (S.every(P => T.some(Q => W.a * Q[0] + W.h === P[0] && Math.abs(W.k * P[1] + W.c - Q[1]) < 1e-9))) return `the distractor ${d} fits as well`; } }
+  if (id === "sketch-moved-graph") { const S = q.diagram.config.polylines[0].pts, T = pts(q.answer); if (!S.every((P, i) => on(P, T[i]))) return "a corner is in the wrong place"; }
+  if (id === "domain-range-after-move") {
+    const I = s => [...String(s).matchAll(/(−?[\d.½]+) ≤ [xy] ≤ (−?[\d.½]+)/g)].map(m => [half(m[1]), half(m[2])]), [D, R] = I(q.prompt), [E, F] = I(q.answer), so = (a, b) => a < b ? [a, b] : [b, a];
+    const d = so((D[0] - V.h) / V.a, (D[1] - V.h) / V.a), r = so(V.k * R[0] + V.c, V.k * R[1] + V.c); if (d[0] !== E[0] || d[1] !== E[1] || r[0] !== F[0] || r[1] !== F[1]) return `expected ${d} and ${r}`;
+  }
+  if (id === "describe-transformation") {
+    const A = String(q.answer).toLowerCase(), want = []; if (V.h && V.a === 1) want.push(`${Math.abs(V.h)} unit${Math.abs(V.h) === 1 ? "" : "s"} to the ${V.h < 0 ? "right" : "left"}`); if (V.c) want.push(`${Math.abs(V.c)} unit${Math.abs(V.c) === 1 ? "" : "s"} ${V.c > 0 ? "up" : "down"}`); if (V.k !== 1) want.push(V.k === -1 ? "x-axis" : `every y-value is multiplied by ${V.k === 0.5 ? "½" : V.k}`); if (V.a !== 1) want.push(V.a === -1 ? "y-axis" : V.a > 1 ? `every x-value is divided by ${V.a}` : `every x-value is multiplied by ${1 / V.a}`);
+    if (!want.length || want.some(w => !A.includes(w))) return `expected ${want}`; if (q.mcDistractors.length < 2) return "too few distractors";
+  }
+  return "";
+}
 const evalPoly = (c, x) => c.reduce((a, k) => a * x + k, 0);
 
 for (const bank of banks) {
@@ -104,6 +128,9 @@ for (const bank of banks) {
       }
       if ((bank === "area-and-surface-area-b" || bank === "volume-b") && /^[\d\s.]+ /.test(String(q.answer))) {
         if (!(toNum(String(q.answer).split(" ").filter(x => /^[\d.]+$/.test(x)).join("")) > 0)) { fail(bank, t.id, "non-positive measurement", q); break; }
+      }
+      if (bank === "functions-graphs" && /move|transformation/.test(t.id) && !/^which|^equation/.test(t.id)) {
+        const bad = checkMove(t.id, q); if (bad) { fail(bank, t.id, bad, q); break; }
       }
       if (bank === "linear-relationships-c" && t.id === "two-points-general") {
         const pts = [...q.prompt.matchAll(/\((−?\d+), (−?\d+)\)/g)].map(m => [toNum(m[1]), toNum(m[2])]);

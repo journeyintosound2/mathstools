@@ -79,13 +79,16 @@ function stepLabels(A, B, rise, rv, run){
   return h;
 }
 
+const regs = () => S.r.filter(r => !r.h && R[r.i].k === "reg");
 /* ---------- the whole picture ---------- */
 let cornerH = 0, queued = false; const paint = () => { if(!queued){ queued = true; requestAnimationFrame(() => { queued = false; draw(); }); } };
 function draw(){
-  if(!W || !Hh) return; geo(); hits = []; labs = []; ink = [[0, Y(0), W, Y(0)], [X(0), 0, X(0), Hh]]; boxes = [[W - 58, 0, W, cornerH]]; dots = []; const G = grid(), A = [], B = [], CL = [], C = { push:(k, f) => CL.push([k, CL.length, f]) }, leg = (a, b) => ink.push([X(a.x), Y(a.y), X(b.x), Y(a.y), X(b.x), Y(b.y)]), dot = (x, y, c, r, f) => `<circle cx="${f1(X(x))}" cy="${f1(Y(y))}" r="${r || 6}" fill="${f || c}" stroke="${f ? c : "#fff"}" stroke-width="${f ? 3 : 2}"/>`, grab = (x, y, c) => `<circle cx="${f1(X(x))}" cy="${f1(Y(y))}" r="15" fill="${c}" fill-opacity=".16"/><circle cx="${f1(X(x))}" cy="${f1(Y(y))}" r="8" fill="#fff" stroke="${c}" stroke-width="3.4"/>`, hit = (x, y, k, o) => hits.push({ x:X(x), y:Y(y), k, ...o }), shown = (x, y) => X(x) > -8 && X(x) < W + 8 && Y(y) > -8 && Y(y) < Hh + 8, guard = (x, y, r) => { if(shown(x, y)) boxes.push([X(x) - r, Y(y) - r, X(x) + r, Y(y) + r]); };
+  if(!W || !Hh) return; geo(); const F = []; hits = []; labs = []; ink = [[0, Y(0), W, Y(0)], [X(0), 0, X(0), Hh]]; boxes = [[W - 58, 0, W, cornerH]]; dots = []; const G = grid(), A = [], B = [], CL = [], C = { push:(k, f) => CL.push([k, CL.length, f]) }, leg = (a, b) => ink.push([X(a.x), Y(a.y), X(b.x), Y(a.y), X(b.x), Y(b.y)]), dot = (x, y, c, r, f) => `<circle cx="${f1(X(x))}" cy="${f1(Y(y))}" r="${r || 6}" fill="${f || c}" stroke="${f ? c : "#fff"}" stroke-width="${f ? 3 : 2}"/>`, grab = (x, y, c) => `<circle cx="${f1(X(x))}" cy="${f1(Y(y))}" r="15" fill="${c}" fill-opacity=".16"/><circle cx="${f1(X(x))}" cy="${f1(Y(y))}" r="8" fill="#fff" stroke="${c}" stroke-width="3.4"/>`, hit = (x, y, k, o) => hits.push({ x:X(x), y:Y(y), k, ...o }), shown = (x, y) => X(x) > -8 && X(x) < W + 8 && Y(y) > -8 && Y(y) < Hh + 8, guard = (x, y, r) => { if(shown(x, y)) boxes.push([X(x) - r, Y(y) - r, X(x) + r, Y(y) + r]); };
   const L = graphs(), v = win(), T = S.k && GR.read(S.k.t[S.k.i]);
   if(T && T.k === "graph"){ const ok = S.k.d[S.k.i]; A.push(`<path d="${pathOf(T.g)}" fill="none" stroke="${ok ? GREEN : TCOL}" stroke-opacity="${ok ? .35 : 1}" stroke-width="${ok ? 13 : 5}" stroke-linecap="round" ${ok ? "" : 'stroke-dasharray="2 12"'}/>`); }
-  L.forEach(l => { const big = l.i === sel, d = pathOf(l.g, l.lo, l.hi), c = COL[l.c]; if(!l.g.up) inkOf(d); else ink.push([X(val(l.g.k)), 0, X(val(l.g.k)), Hh]); A.push(`<path d="${d}" fill="none" stroke="${c}" stroke-width="${(big ? 4 : 3.1) * (S.a.z > 1 ? 1.25 : 1)}" stroke-linejoin="round" stroke-linecap="round" ${l.r.o.da ? 'stroke-dasharray="11 8"' : ""}/>`);
+  /* what an inequality shades: the points that make it true */
+  const RG = regs(), all1 = S.a.b && RG.length > 1; (all1 ? [RG] : RG.map(r => [r])).forEach(g => { const r = g[0], c = q => Math.max(-9000, Math.min(12000, q)), d = GR.shade(g.flatMap(k => R[k.i].H), { x0:v.x0 - 4 * ux, x1:v.x1 + 4 * ux, y0:v.y0, y1:v.y1 }, Math.min(500, Math.max(200, Math.round(W / 2)))).map(p => "M" + p.map(([x, y]) => `${f1(X(x))} ${f1(c(Y(y)))}`).join("L") + "Z").join(""); if(d) F.push(`<path d="${d}" fill="${all1 ? GREEN : COL[r.c]}" fill-opacity="${all1 || r.i === sel ? .24 : .18}"/>`); });
+  L.forEach(l => { const big = l.i === sel, d = pathOf(l.g, l.lo, l.hi), c = COL[l.c]; if(!l.g.up) inkOf(d); else ink.push([X(val(l.g.k)), 0, X(val(l.g.k)), Hh]); A.push(`<path d="${d}" fill="none" stroke="${c}" stroke-width="${(big ? 4 : 3.1) * (S.a.z > 1 ? 1.25 : 1)}" stroke-linejoin="round" stroke-linecap="round" ${(l.reg ? l.open : l.r.o.da) ? 'stroke-dasharray="11 8"' : ""}/>`);
     if(!l.g.up) [l.lo, l.hi].forEach(e => { if(isFinite(e) && isFinite(GR.at(l.g, e))) B.push(dot(e, GR.at(l.g, e), c, 5.5)); }); });
   /* points, intervals and tables */
   S.r.forEach(r => { if(r.h) return; const z = R[r.i], c = COL[r.c];
@@ -93,6 +96,8 @@ function draw(){
       if(r.o.md){ const m = mid(a, b); B.push(dot(m.x, m.y, STEPC, 6, "#fff")); guard(m.x, m.y, 8); C.push(2, () => [label(around(X(m.x), Y(m.y), 9), pair(m), STEPC, { z:18 })].join("")); } }
     if(z.k === "pt"){ const g = z.free ? grab(z.x, z.y, c) : ""; B.push(g + dot(z.x, z.y, c, 6.5)); guard(z.x, z.y, 9); if(z.free) hit(z.x, z.y, "pt", { i:r.i }); if(shown(z.x, z.y)) C.push(0, () => [label(around(X(z.x), Y(z.y), 11), GR.ptH(numV(z.qx, z.x), numV(z.qy, z.y), z.name).replace(/^(<span.*?<\/span>)?(.*)$/, (m, n, p) => r.o.nc ? n || p : (n || "") + p), c, { z:18 })].join("")); }
     if(z.k === "tab"){ const P = z.p.filter(Boolean); if(r.o.j && P.length > 1) A.push(`<path d="M${P.map(p => `${f1(X(p.x))} ${f1(Y(p.y))}`).join("L")}" fill="none" stroke="${c}" stroke-width="3" stroke-linejoin="round"/>`); P.forEach(p => { if(shown(p.x, p.y)){ B.push(dot(p.x, p.y, c, 6)); guard(p.x, p.y, 7); hit(p.x, p.y, "dot", { p, c }); } }); }
+    if(z.k === "reg"){ if(r.o.in) z.H.forEach(({ g }) => [...GR.xInts(g, v.x0, v.x1), ...GR.yInt(g)].forEach(p => { if(shown(p.x, p.y)){ B.push(dot(p.x, p.y, c, 5.5, "#fff")); guard(p.x, p.y, 8); C.push(3, () => [label(around(X(p.x), Y(p.y), 9), pair(p), c, { z:17, skip:1 })].join("")); } }));
+      if(r.o.lb){ const P = labelSpots(z.g, r); if(P.length) C.push(4, () => [label(P, GR.rowH(z), c, { z:19, skip:1 })].join("")); } }
     if(z.k === "graph"){ const g = z.g;
       if(r.o.tb){ tableOf(r, g).forEach(p => { if(p.qy && shown(p.x, p.y)) B.push(dot(p.x, p.y, c, 5.2)); }); }
       if(r.o.tr && !g.up){ const t = triOf(r, g); if(t){ if(g.t !== "line") A.push(`<path d="M${f1(X(t.A.x))} ${f1(Y(t.A.y))}L${f1(X(t.B.x))} ${f1(Y(t.B.y))}" stroke="${STEPC}" stroke-width="2.4" stroke-dasharray="7 6"/>`); A.push(stepsDrawn(t.A, t.B, STEPC)); leg(t.A, t.B); B.push(grab(t.A.x, t.A.y, STEPC), grab(t.B.x, t.B.y, STEPC)); hit(t.A.x, t.A.y, "trA", { i:r.i }); hit(t.B.x, t.B.y, "trB", { i:r.i }); guard(t.A.x, t.A.y, 13); guard(t.B.x, t.B.y, 13); C.push(1, () => [stepLabels(t.A, t.B, t.rise, t.rv, t.run)].join("")); } }
@@ -106,7 +111,7 @@ function draw(){
   if(probe){ const l = probe.i ? L.find(k => k.i === probe.i) : null, p = probe.p; if((!probe.i || l) && isFinite(p.y)){ const c = probe.c || COL[l.c], x = X(p.x), y = Y(p.y); A.push(`<path d="M${f1(x)} ${f1(y)}V${f1(Math.max(0, Math.min(Hh, Y(0))))}M${f1(x)} ${f1(y)}H${f1(Math.max(0, Math.min(W, X(0))))}" stroke="${c}" stroke-width="1.8" stroke-dasharray="5 5" fill="none"/>`); B.push(`<circle cx="${f1(x)}" cy="${f1(y)}" r="13" fill="${c}" fill-opacity=".2"/>` + dot(p.x, p.y, c, 7)); guard(p.x, p.y, 10); C.push(-1, () => [label(around(x, y, 13), (p.k === "v" ? "vertex " : "") + pair(p), c, { z:21, bd:c })].join("")); } }
   const words = CL.sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(f => f[2]()).join("");
   const free = G.nums.filter(([b]) => !boxes.slice(0).some(q => q[0] < b[2] && q[2] > b[0] && q[1] < b[3] && q[3] > b[1]));
-  board.setAttribute("viewBox", `0 0 ${W} ${Hh}`); board.innerHTML = `<rect width="${W}" height="${Hh}" fill="#fff"/>${G.back}<g>${free.map(n => n[1]).join("")}</g>${A.join("")}${G.names}${B.join("")}${words}`;
+  board.setAttribute("viewBox", `0 0 ${W} ${Hh}`); board.innerHTML = `<rect width="${W}" height="${Hh}" fill="#fff"/>${G.back}<g>${free.map(n => n[1]).join("")}</g>${F.join("")}${A.join("")}${G.names}${B.join("")}${words}`;
 }
 const mid = (a, b) => { const q = a.qx && b.qx && a.qy && b.qy, h = Q(1, 2); return { x:(a.x + b.x) / 2, y:(a.y + b.y) / 2, qx:q && GR.mul(h, GR.add(a.qx, b.qx)), qy:q && GR.mul(h, GR.add(a.qy, b.qy)) }; };
 const moveX = () => { const [sx] = steps(), v = win(), w = (v.x1 - v.x0); let h = Math.max(1, Math.round(w * .2 / sx)) * sx; if(h > v.x1 - w * .06) h = -h; return h; };
@@ -139,10 +144,10 @@ board.addEventListener("pointerdown", e => {
   if(P2.size === 2){ const [a, b] = [...P2.values()]; drag = null; pinch = { d:Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, w:{ ...S.w }, m:[iX((a[0] + b[0]) / 2), iY((a[1] + b[1]) / 2)], u:[ux, uy] }; return; }
   const touch = e.pointerType !== "mouse", h = hitAt(x, y, touch ? 30 : 17);
   if(h && h.k === "dot"){ probe = { i:h.g || 0, p:h.p, c:h.c }; tell(); drag = { k:"tap" }; }
-  else if(h) drag = { ...h, dx:h.x - x, dy:h.y - y }; else { const l = nearG(x, y, touch ? 26 : 13); if(l){ if(sel !== l.i) select(l.i); drag = { k:"read", l:l.i }; readTo(x, y); } else drag = { k:"pan", x, y, w:{ ...S.w }, far:0 }; }
+  else if(h) drag = { ...h, dx:h.x - x, dy:h.y - y }; else { const l = nearG(x, y, touch ? 26 : 13); if(l){ if(sel !== l.i) select(l.i); drag = { k:"read", l:l.i, j:l.j || 0 }; readTo(x, y); } else drag = { k:"pan", x, y, w:{ ...S.w }, far:0 }; }
   board.classList.add("drag"); paint(); e.preventDefault();
 });
-function readTo(px, py){ const l = graphs().find(g => g.i === drag.l); if(!l) return; probe = { i:l.i, p:probeAt(l, l.g.up ? iY(py) : iX(px), true) }; tell(); }
+function readTo(px, py){ const l = graphs().find(g => g.i === drag.l && (g.j || 0) === drag.j); if(!l) return; probe = { i:l.i, p:probeAt(l, l.g.up ? iY(py) : iX(px), true) }; tell(); }
 board.addEventListener("pointermove", e => {
   const [x, y] = pos(e);
   if(P2.has(e.pointerId)) P2.set(e.pointerId, [x, y]);

@@ -67,3 +67,7 @@ twice (`onceOnly` in `ncom.js`): it stops when it has run out of different ones.
 - Worksheets: 126 papers (level sets, spacings, working space, all three stories) with nothing past a page or a card; 10,906 values and features on the
   answer keys worked out again in Python from the words on the paper, all equal; the PDF has the same pages as the preview.
 - Facts used: iodine-131 has a half-life of about 8 days and carbon-14 of about 5700 years; the braking rule y = 0.0064x² is the teaching tool's.
+
+## Fixed on 25 December: dragging with a finger
+
+On an iPad or phone a graph being made stopped after its first small step: the point under the finger was taken away and drawn again, and the browser took the touch to scroll the page. In `f2_answers.js` the points now have a layer of their own and only move (`makeHands`, `makeAt`), and a touch that starts on one doesn't scroll. A mouse never showed it, so test every drag with real touch events. (Found by the Functions family's tests.)

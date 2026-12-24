@@ -42,7 +42,7 @@ All 41 outcomes have a bank and are registered in `STAGE5_TOPICS` (app.js), in s
 | MA5-RAT-P-02 | Variation and rates of change B | Adv | `stage-5/variation-b/` | **new (12 types)** |
 | MA5-POL-P-01 | Polynomials | Adv, Ext | `stage-5/polynomials/` | **new (13 types)** |
 | MA5-LOG-P-01 | Logarithms | Adv | `stage-5/logarithms/` | **new (13 types)** |
-| MA5-FNC-P-01 | Functions and other graphs | Adv | `stage-5/functions-graphs/` | **new (12 types)** |
+| MA5-FNC-P-01 | Functions and other graphs | Adv | `stage-5/functions-graphs/` | **new (19 types; 7 on transformations added 2026-12-25)** |
 | MA5-MAG-C-01 | Numbers of any magnitude | C | `stage-5/numbers-of-any-magnitude/` | **new (14 types)** |
 | MA5-TRG-C-01 | Trigonometry A | C | `stage-5/trigonometry-a/` | existing, gap-filled (10 → 14) |
 | MA5-TRG-C-02 | Trigonometry B | C | `stage-5/trigonometry-b/` | existing (12) |
@@ -171,7 +171,8 @@ reflection of y = aˣ.
 ### Functions and other graphs — MA5-FNC-P-01
 Relations and functions (vertical line test, mapping diagrams) · function
 notation f(x), evaluate and substitute · domain and range (from equations and
-graphs) · graphs of linear inequalities in one variable (number line) and
+graphs) · transformations y = f(x) + c, f(x − b), kf(x) and f(ax): a point, in
+words, from a graph, as an equation, the domain and range, a sketch · graphs of linear inequalities in one variable (number line) and
 two variables (half-planes, dashed vs solid boundaries, test points) ·
 regions satisfying more than one inequality.
 

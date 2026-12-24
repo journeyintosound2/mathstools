@@ -13,6 +13,9 @@
       f(x) = k
     - domain and range from equations and from graphs (open and closed
       endpoints)
+    - transformations: y = f(x) + c, y = f(x − b), y = kf(x) and y = f(ax),
+      from a point, in words, from a graph, as an equation, and what happens
+      to the domain and range (added 2026-12-25)
     - regions: graph linear inequalities in two variables (dashed or solid
       boundary, shading, test points), and regions satisfying more than
       one inequality
@@ -36,6 +39,13 @@ const TYPE_LIST = [
   { id: "solve-f-equals-k", label: "Solve f(x) = k" },
   { id: "domain-range-equation", label: "Domain and range from an equation" },
   { id: "domain-range-graph", label: "Domain and range from a graph" },
+  { id: "move-a-point", label: "Move a point from y = f(x) to y = f(x − 2), 3f(x) …" },
+  { id: "describe-transformation", label: "Describe what y = f(x) + c, f(x − b), kf(x), f(ax) does" },
+  { id: "which-moved-graph", label: "Which graph is y = f(x − 2)?" },
+  { id: "rule-from-moved-graph", label: "Write the rule of a transformed graph" },
+  { id: "equation-after-move", label: "Translate y = x², |x| or √x and write the equation" },
+  { id: "domain-range-after-move", label: "Domain and range after a transformation" },
+  { id: "sketch-moved-graph", label: "Sketch a transformed graph on the grid" },
   { id: "test-point-region", label: "Does the point lie in the region?" },
   { id: "inequality-from-region", label: "Write the inequality for a region" },
   { id: "graph-inequality-region", label: "Graph a region y > mx + c" },
@@ -211,6 +221,165 @@ function domainRangeGraphQuestion() {
   });
 }
 
+/* ---------- transformations: y = k f(a(x − b)) + c, with one or two of the four numbers changed ---------- */
+const HALF = "½", nf = v => (v === 0.5 ? HALF : v === -0.5 ? `${MINUS}${HALF}` : num(v));
+const mvRule = ({ a = 1, b = 0, k = 1, c = 0 }) => {
+  const inner = `${a === 1 ? "x" : a === -1 ? `${MINUS}x` : `${nf(a)}x`}${b ? ` ${b > 0 ? MINUS : "+"} ${Math.abs(b)}` : ""}`;
+  return `${k === 1 ? "" : k === -1 ? MINUS : nf(k)}f(${inner})${c ? ` ${c > 0 ? "+" : MINUS} ${Math.abs(c)}` : ""}`;
+};
+const mvPoint = ({ a = 1, b = 0, k = 1, c = 0 }, [x, y]) => [x / a + b, k * y + c];   // a and b are never changed together
+const units = n => `${Math.abs(n)} unit${Math.abs(n) === 1 ? "" : "s"}`;
+const mvOne = {
+  c: n => `a translation of ${units(n)} ${n > 0 ? "up" : "down"}`,
+  b: n => `a translation of ${units(n)} to the ${n > 0 ? "right" : "left"}`,
+  k: n => (n === -1 ? "a reflection in the x-axis" : `a vertical ${n > 1 ? "stretch" : "compression"}: every y-value is multiplied by ${nf(n)}`),
+  a: n => (n === -1 ? "a reflection in the y-axis" : `a horizontal ${n > 1 ? "compression" : "stretch"}: every x-value is ${n > 1 ? `divided by ${nf(n)}` : `multiplied by ${nf(1 / n)}`}`)
+};
+const mvWords = V => ["a", "b", "k", "c"].filter(m => V[m] !== undefined).map(m => mvOne[m](V[m])).join(", then ");
+const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
+/* the change a slip would give instead: the other way, or on the wrong axis */
+const mvSlips = V => {
+  const m = Object.keys(V)[0], n = V[m];
+  if (m === "c") return [{ c: -n }, { b: -n }, { b: n }];
+  if (m === "b") return [{ b: -n }, { c: -n }, { c: n }];
+  if (m === "k") return n === -1 ? [{ a: -1 }, { c: -1 }, { b: 1 }] : [{ a: n }, { k: 1 / n }, { c: n > 1 ? n : 2 }];
+  return n === -1 ? [{ k: -1 }, { b: 1 }, { c: -1 }] : [{ a: 1 / n }, { k: n }, { b: n > 1 ? -n : -2 }];
+};
+const aMove = hard => {
+  const m = choice(hard ? ["b", "k", "a", "two"] : ["c", "b", "b", "k", "a"]);
+  if (m === "c") return { c: nz(-6, 6) }; if (m === "b") return { b: nz(-6, 6) };
+  if (m === "k") return { k: choice(hard ? [2, 3, 0.5, -1] : [2, 3, 0.5]) }; if (m === "a") return { a: choice(hard ? [2, 0.5, -1] : [2, 0.5]) };
+  return { b: nz(-5, 5), c: nz(-5, 5) };
+};
+const same = (P, Q) => P[0] === Q[0] && P[1] === Q[1];
+
+function moveAPointQuestion() {
+  const V = aMove(false); const P = [2 * nz(-4, 4), 2 * nz(-4, 4)]; const Q = mvPoint(V, P);
+  const wrong = mvSlips(V).map(W => mvPoint(W, P)).concat([P]).filter(w => !same(w, Q) && w.every(Number.isInteger));
+  return q({
+    type: "move-a-point", marks: 1,
+    prompt: `The point ${pt(...P)} lies on the graph of y = f(x). Which point must lie on the graph of y = ${mvRule(V)}?`,
+    answer: pt(...Q),
+    working: [cap(mvWords(V)) + ".", `${pt(...P)} → ${pt(...Q)}`],
+    space: SPACE_SIZES.SMALL,
+    mcDistractors: [...new Set(wrong.map(w => pt(...w)))].slice(0, 3),
+    tags: ["transformations", "point"]
+  });
+}
+
+function describeTransformationQuestion() {
+  const V = Math.random() < 0.25 ? { b: nz(-6, 6), c: nz(-6, 6) } : aMove(false); const both = V.b !== undefined && V.c !== undefined;
+  const wrong = both ? [{ b: -V.b, c: V.c }, { b: V.b, c: -V.c }, { b: -V.b, c: -V.c }] : mvSlips(V);
+  const ans = `${cap(mvWords(V))}.`;
+  return q({
+    type: "describe-transformation", marks: both ? 2 : 1,
+    prompt: `Describe the transformation that takes the graph of y = f(x) to the graph of y = ${mvRule(V)}.`,
+    answer: ans,
+    working: [V.b !== undefined || V.a !== undefined ? "A number inside the brackets changes the input, so it works across the page and the other way round." : "A number outside the brackets changes the output, so it works up and down the page."].concat(both ? ["The number outside changes the output: up or down."] : []),
+    space: SPACE_SIZES.SMALL,
+    mcDistractors: [...new Set(wrong.map(W => `${cap(mvWords(W))}.`))].filter(t => t !== ans).slice(0, 3),
+    tags: ["transformations", "describe"]
+  });
+}
+
+/* graphs with corners on the grid */
+const SHAPES = [[[-4, -2], [-2, 2], [0, 2], [2, 0]], [[-2, 2], [0, -2], [2, 0], [4, 0]], [[-4, 0], [-2, -2], [0, 2], [2, 2]], [[-2, -2], [0, 2], [2, 0], [4, 2]]];
+const moveShape = (S, V) => S.map(p => mvPoint(V, p)).sort((a, b) => a[0] - b[0]);
+const fits = (S, m = 6) => S.every(p => Math.abs(p[0]) <= m && Math.abs(p[1]) <= m);
+const DASH = "#64748b";
+const pairOf = (S, T) => ({ polylines: [{ pts: S, dashed: true, colour: DASH }, { pts: T, colour: "#1d4ed8" }], points: [T[0], T[T.length - 1]].map(p => ({ x: p[0], y: p[1] })) });
+function shapeAndMove(pool) {
+  for (;;) { const S = choice(SHAPES); const V = choice(pool); const T = moveShape(S, V); if (fits(T) && JSON.stringify(T) !== JSON.stringify(S)) return { S, V, T }; }
+}
+const SMALL = [{ c: 2 }, { c: 3 }, { c: -2 }, { c: -3 }, { b: 2 }, { b: 3 }, { b: -2 }, { b: -3 }, { k: 2 }, { k: 0.5 }, { a: 2 }];
+
+function whichMovedGraphQuestion() {
+  for (;;) {
+    const { S, V, T } = shapeAndMove(SMALL); const seen = new Set([JSON.stringify(T), JSON.stringify(S)]); const cards = [{ T, ok: true }];
+    for (const W of [...mvSlips(V), { c: 3 }, { b: -3 }, { k: 2 }]) { const U = moveShape(S, W); const key = JSON.stringify(U); if (cards.length < 4 && fits(U) && !seen.has(key)) { seen.add(key); cards.push({ T: U }); } }
+    if (cards.length < 4) continue;
+    const list = shuffle(cards); const correct = LETTERS[list.findIndex(z => z.ok)];
+    return q({
+      type: "which-moved-graph", marks: 1,
+      prompt: `The dashed graph is y = f(x). Which solid graph is y = ${mvRule(V)}?`,
+      diagram: plane({ diagramType: "options", columns: 2, panels: list.map((z, i) => ({ label: LETTERS[i], xMin: -6, xMax: 6, yMin: -6, yMax: 6, numbers: false, grid: true, ...pairOf(S, z.T) })) }),
+      answer: correct,
+      working: [`y = ${mvRule(V)}: ${mvWords(V)}.`],
+      space: SPACE_SIZES.SMALL,
+      mcDistractors: LETTERS.filter(l => l !== correct),
+      tags: ["transformations", "graph"]
+    });
+  }
+}
+
+function ruleFromMovedGraphQuestion() {
+  const { S, V, T } = shapeAndMove(SMALL.concat([{ k: -1 }, { a: -1 }, { b: 2, c: -2 }, { b: -2, c: 3 }, { b: 2, c: 3 }]));
+  const both = Object.keys(V).length > 1; const P = S.find(p => p[0] && p[1] && !same(mvPoint(V, p), p)) || S.find(p => !same(mvPoint(V, p), p)); const Q = mvPoint(V, P);
+  const ans = `y = ${mvRule(V)}`;
+  return q({
+    type: "rule-from-moved-graph", marks: both ? 2 : 1,
+    prompt: "The dashed graph is y = f(x). Write the equation of the solid graph in terms of f.",
+    diagram: plane({ xMin: -6, xMax: 6, yMin: -6, yMax: 6, ...pairOf(S, T) }),
+    answer: ans,
+    working: [`Follow one corner: ${pt(...P)} goes to ${pt(...Q)}.`, `${cap(mvWords(V))}.`],
+    space: SPACE_SIZES.SMALL,
+    mcDistractors: [...new Set((both ? [{ b: -V.b, c: V.c }, { b: V.c, c: V.b }, { b: V.b, c: -V.c }] : mvSlips(V)).map(W => `y = ${mvRule(W)}`))].filter(t => t !== ans).slice(0, 3),
+    tags: ["transformations", "graph", "equation"]
+  });
+}
+
+const BASES = [
+  { f: "y = x²", at: "(0, 0)", w: ({ b, c }) => `y = ${b ? `(x ${b > 0 ? MINUS : "+"} ${Math.abs(b)})²` : "x²"}${c ? ` ${c > 0 ? "+" : MINUS} ${Math.abs(c)}` : ""}` },
+  { f: "y = |x|", at: "(0, 0)", w: ({ b, c }) => `y = |x${b ? ` ${b > 0 ? MINUS : "+"} ${Math.abs(b)}` : ""}|${c ? ` ${c > 0 ? "+" : MINUS} ${Math.abs(c)}` : ""}` },
+  { f: "y = √x", at: "(0, 0)", w: ({ b, c }) => `y = ${b ? `√(x ${b > 0 ? MINUS : "+"} ${Math.abs(b)})` : "√x"}${c ? ` ${c > 0 ? "+" : MINUS} ${Math.abs(c)}` : ""}` }
+];
+function equationAfterMoveQuestion() {
+  const B = choice(BASES); const V = { b: nz(-5, 5), c: randInt(-5, 5) }; const ans = B.w(V);
+  const how = [`${units(V.b)} to the ${V.b > 0 ? "right" : "left"}`, V.c ? `${units(V.c)} ${V.c > 0 ? "up" : "down"}` : null].filter(Boolean).join(" and ");
+  const wrong = [{ b: -V.b, c: V.c }, V.c ? { b: V.b, c: -V.c } : { b: 0, c: V.b }, { b: V.c || -V.b, c: V.c ? V.b : -V.b }].map(B.w);
+  return q({
+    type: "equation-after-move", marks: V.c ? 2 : 1,
+    prompt: `The graph of ${B.f} is translated ${how}. Write the equation of the new graph.`,
+    answer: ans,
+    working: [`Replace x with x ${V.b > 0 ? MINUS : "+"} ${Math.abs(V.b)}.`, V.c ? `Then ${V.c > 0 ? "add" : "take away"} ${Math.abs(V.c)}.` : "", `Check: ${B.at} goes to ${pt(V.b, V.c)}.`].filter(Boolean),
+    space: SPACE_SIZES.SMALL,
+    mcDistractors: [...new Set(wrong)].filter(t => t !== ans),
+    tags: ["transformations", "equation"]
+  });
+}
+
+function domainRangeAfterMoveQuestion() {
+  const x1 = 2 * randInt(-4, 0); const x2 = x1 + 2 * randInt(2, 5); const y1 = 2 * randInt(-4, 1); const y2 = y1 + 2 * randInt(2, 5);
+  const V = aMove(true); const io = (lo, hi, v) => `${nf(Math.min(lo, hi)) === "½" ? HALF : num(Math.min(lo, hi))} ≤ ${v} ≤ ${num(Math.max(lo, hi))}`;
+  const say = W => { const A = mvPoint(W, [x1, y1]); const Z = mvPoint(W, [x2, y2]); return `Domain: ${io(A[0], Z[0], "x")}; range: ${io(A[1], Z[1], "y")}`; };
+  const both = V.b !== undefined && V.c !== undefined; const ans = say(V);
+  const wrong = (both ? [{ b: -V.b, c: V.c }, { b: V.c, c: V.b }, { b: V.b }] : mvSlips(V)).map(say).concat([`Domain: ${io(x1, x2, "x")}; range: ${io(y1, y2, "y")}`]);
+  return q({
+    type: "domain-range-after-move", marks: 2,
+    prompt: `The function f has domain ${io(x1, x2, "x")} and range ${io(y1, y2, "y")}. State the domain and range of y = ${mvRule(V)}.`,
+    answer: ans,
+    working: [`${cap(mvWords(V))}.`, both ? "Both the domain and the range change." : V.b !== undefined || V.a !== undefined ? "Only the domain changes: the number is inside the brackets." : "Only the range changes: the number is outside the brackets."],
+    space: SPACE_SIZES.SMALL,
+    mcDistractors: [...new Set(wrong)].filter(t => t !== ans).slice(0, 3),
+    tags: ["transformations", "domain", "range"]
+  });
+}
+
+function sketchMovedGraphQuestion() {
+  const { S, V, T } = shapeAndMove(SMALL.concat([{ k: -1 }, { a: -1 }, { b: 2, c: -2 }, { b: -2, c: 3 }]));
+  const Q = S.map(p => mvPoint(V, p));
+  return q({
+    type: "sketch-moved-graph", marks: 2,
+    prompt: `The dashed graph is y = f(x). On the same number plane, sketch y = ${mvRule(V)}.`,
+    diagram: plane({ xMin: -6, xMax: 6, yMin: -6, yMax: 6, polylines: [{ pts: S, dashed: true, colour: DASH }], points: S.map(p => ({ x: p[0], y: p[1] })) }),
+    answer: `The corners go to ${Q.map(p => pt(...p)).join(", ")}.`,
+    working: [`${cap(mvWords(V))}.`],
+    space: "none",
+    mcEligible: false,
+    tags: ["transformations", "graph", "sketch"]
+  });
+}
+
 /* inequalities: y op m x + c  ⇔  m x − y + c  op' 0 */
 const OPS = ["<", "≤", ">", "≥"];
 const OPMAP = { "<": "<", "≤": "<=", ">": ">", "≥": ">=" };
@@ -325,6 +494,13 @@ const GENERATORS = {
   "solve-f-equals-k": solveFEqualsKQuestion,
   "domain-range-equation": domainRangeEquationQuestion,
   "domain-range-graph": domainRangeGraphQuestion,
+  "move-a-point": moveAPointQuestion,
+  "describe-transformation": describeTransformationQuestion,
+  "which-moved-graph": whichMovedGraphQuestion,
+  "rule-from-moved-graph": ruleFromMovedGraphQuestion,
+  "equation-after-move": equationAfterMoveQuestion,
+  "domain-range-after-move": domainRangeAfterMoveQuestion,
+  "sketch-moved-graph": sketchMovedGraphQuestion,
   "test-point-region": testPointRegionQuestion,
   "inequality-from-region": inequalityFromRegionQuestion,
   "graph-inequality-region": graphInequalityRegionQuestion,
