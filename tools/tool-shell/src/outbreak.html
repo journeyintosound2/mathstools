@@ -1,0 +1,753 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Outbreak: Three Ways to Spread | Mills Maths Tools</title>
+  <meta name="description" content="Three made-up towns, one zombie in each. In one town only the first zombie bites, in another they bite everyone next to them, and in the third every zombie bites someone new each day. Vote, then watch a line, a quadratic and an exponential spread through 1024 people. Find the rule from the numbers, see whether the lab can keep up where a line meets a curve, slow it down, and find out why the curve has to bend. Switch the story to a new illness or a viral video, or type in your own class's numbers." />
+  <style>
+/*@SHELL_CSS@*/
+/*@INC relate/stage.css@*/
+/*@INC relate/bits.css@*/
+/*@INC relate/steps.css@*/
+/*@INC relate/quad.css@*/
+
+    /* ================= Outbreak (2026-12-24) ================= */
+    .cA{ color:var(--step); } .cB{ color:var(--teal); } .cC{ color:var(--times); } .lt{ color:var(--muted); }
+    .cmp th.cA, .cmp th.cB, .cmp th.cC{ font-size:.8em; } .cmp th.cA{ color:var(--step); } .cmp th.cB{ color:var(--teal); } .cmp th.cC{ color:var(--times); } .cmp tr.hit td{ background:#dcfce7; } .cmp td.no{ color:var(--red); } .cmp td.yes{ color:var(--green); }
+    .rec td.st.mu > span{ color:#5b21b6; background:#ede9fe; } .rec td.st.mu > span::before{ border-color:#c4b5fd; }
+    /* hands up: one row for each town */
+    .hands{ display:flex; align-items:center; gap:.3em; margin:.3em 0; padding:.26em .42em; border-radius:.9em; border:1.5px solid #fdba74; background:#fff7ed; } .hands.hB{ border-color:#5eead4; background:#f0fdfa; } .hands.hC{ border-color:#c4b5fd; background:#f5f3ff; } .hands > b{ font:900 1.3em/1 var(--uiFont); color:var(--step); width:1em; } .hands.hB > b{ color:var(--teal); } .hands.hC > b{ color:var(--times); }
+    .hands span{ font:700 1.4em/1 var(--mathFont); min-width:1.4em; text-align:center; flex:1 1 auto; } .hands button{ appearance:none; border:1.5px solid var(--border); background:#fff; border-radius:.7em; min-width:2.1em; height:2.1em; padding:0 .3em; font:900 1em/1 var(--uiFont); color:var(--line); cursor:pointer; touch-action:manipulation; } .hands button:hover:not(:disabled){ border-color:var(--acc); background:var(--accF); } .hands button:disabled{ opacity:.4; cursor:not-allowed; } .hands button:focus-visible{ outline:none; box-shadow:0 0 0 3px rgba(37,99,235,.3); }
+    /* the ways to spread, on the question card */
+    .ways{ display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:14px; text-align:left; } .ways.two{ grid-template-columns:1fr 1fr; } .ways > div{ border:2px solid #fdba74; background:#fff7ed; border-radius:18px; padding:11px 15px 13px; display:flex; flex-direction:column; gap:3px; font-size:clamp(.98rem,1.6vw,1.14rem); line-height:1.3; } .ways b{ font-size:1.12em; line-height:1.15; color:var(--step); } .ways .wP{ border-color:#93c5fd; background:#eff6ff; } .ways .wP b{ color:#1d4ed8; } .ways .wB{ border-color:#5eead4; background:#f0fdfa; } .ways .wB b{ color:var(--teal); } .ways .wC{ border-color:#c4b5fd; background:#f5f3ff; } .ways .wC b{ color:var(--times); } .ways .wN{ border-color:#cbd5e1; background:#f8fafc; } .ways .wN b{ color:#334155; }
+    .qSay{ display:block; }
+    .grid2{ border-collapse:collapse; width:100%; font-family:var(--mathFont); font-weight:700; } .grid2 td{ border-top:1px solid #e2e8f0; text-align:center; padding:.24em .3em; }
+    .ovBtns .dayGo{ flex:1 1 auto; }
+    .storyNote{ font-size:.8rem; line-height:1.3; color:var(--muted); font-weight:650; padding:0 12px 8px; }
+    @media (max-width:760px){ .ways, .ways.two{ grid-template-columns:1fr; gap:7px; margin-top:9px; } .ways > div{ padding:8px 12px 9px; border-radius:14px; } .ovCard .mystL{ display:grid; grid-template-columns:1fr 1.2fr 1.2fr; } .ovCard .mystL .ovChip{ font-size:min(.86em,3.5vw); padding:.6em .3em; justify-content:center; text-align:center; } }
+</style>
+<!--@HEAD@-->
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="mmtTopbar">
+      <!--@BRAND@-->
+      <div class="mmtTopTitle">Outbreak: Three Ways to Spread</div>
+      <div class="topActions">
+        <div class="menuWrap">
+          <button class="btn" id="settingsBtn" type="button" aria-haspopup="true" aria-expanded="false">Settings &#9662;</button>
+          <nav class="dropMenu settingsMenu" id="settingsMenu" aria-label="Settings">
+            <div class="settingsHead">The story</div>
+            <label class="selRow" id="storyRow"><span>What is spreading?</span>
+              <select id="storySel" aria-label="What is spreading?"><option value="zom">Zombies</option><option value="ill">A new illness</option><option value="vid">A viral video</option></select></label>
+            <div class="storyNote" id="storyNote">Every town, story and number here is made up.</div>
+            <div class="settingsRule" role="separator"></div>
+            <div class="settingsHead">New questions</div>
+            <label class="selRow" id="k1Row"><span>Questions</span>
+              <select id="k1Sel" aria-label="Questions"><option value="mix">Mixed</option><option value="s3">Town A: 3 a day</option><option value="s10">Town A: 10 a day</option><option value="s50">Town A: 50 a day</option></select></label>
+            <label class="selRow" id="k2Row"><span>Questions</span>
+              <select id="k2Sel" aria-label="Questions"><option value="mix">Mixed</option><option value="line">Only the first one</option><option value="front">Everyone next to them</option><option value="all">Everyone passes it on</option></select></label>
+            <label class="selRow" id="k3Row"><span>Questions</span>
+              <select id="k3Sel" aria-label="Questions"><option value="mix">Mixed</option><option value="easy">100 to start, 60 a day</option><option value="more">Other numbers</option></select></label>
+            <label class="selRow" id="k4Row"><span>Questions</span>
+              <select id="k4Sel" aria-label="Questions"><option value="mix">Mixed</option><option value="slow">Pass it on less often</option><option value="plans">Which plan?</option></select></label>
+            <label class="selRow" id="k5Row"><span>Questions</span>
+              <select id="k5Sel" aria-label="Questions"><option value="mix">Mixed</option><option value="town">The town of 1024</option><option value="class">A class that stood up</option></select></label>
+            <div class="settingsRule" role="separator"></div>
+            <div class="settingsHead">Steps</div>
+            <label class="sw" id="voteRow"><input type="checkbox" id="voteToggle"><span class="track"></span><span>The class votes</span></label>
+            <label class="sw" id="predRow"><input type="checkbox" id="predToggle"><span class="track"></span><span>Predict first</span></label>
+            <div class="settingsRule" role="separator"></div>
+            <div class="settingsHead">On screen</div>
+            <!--@FSZ@-->
+          </nav>
+        </div>
+        <!-- mmt-links -->
+        <!-- /mmt-links -->
+        <button class="btn btn-primary" id="newBtn" type="button" title="New question (Enter)">New question</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="card boardCard" id="boardCard">
+        <div class="boardTop">
+          <div class="modeSwitch" id="modeSw" role="tablist" aria-label="Part">
+            <button class="modeBtn" id="mode1" role="tab" aria-selected="true" type="button" title="Three towns (1)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1.500" y="8" width="6" height="8" rx="1.200"/><rect x="9" y="8" width="6" height="8" rx="1.200"/><rect x="16.500" y="8" width="6" height="8" rx="1.200"/><path d="M4.500 13v.01M11 11h2v2h-2zM18.500 10.500v.01M20.500 11.500v.01M18.500 13.500v.01M20.600 14v.01"/></svg></span>
+              <span class="txt">Three towns<small>vote, then watch</small></span>
+            </button>
+            <button class="modeBtn" id="mode2" role="tab" aria-selected="false" type="button" title="Find the rule (2)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="2.400" fill="currentColor"/><path d="M8.500 10.500L15 6M8.500 12H15M8.500 13.500L15 18"/><circle cx="18.500" cy="5" r="2"/><circle cx="18.500" cy="12" r="2"/><circle cx="18.500" cy="19" r="2"/></svg></span>
+              <span class="txt">Find the rule<small>what stays the same?</small></span>
+            </button>
+            <button class="modeBtn" id="mode3" role="tab" aria-selected="false" type="button" title="Keep up (3)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3.500v17h17"/><path d="M4 14.500L20 8" opacity=".6"/><path d="M4 19.500c8-.5 11-4 13-15.500"/><circle cx="15.600" cy="9.700" r="1.900" fill="currentColor"/></svg></span>
+              <span class="txt">Keep up<small>a line meets a curve</small></span>
+            </button>
+            <button class="modeBtn" id="mode4" role="tab" aria-selected="false" type="button" title="Slow it down (4)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3.500v17h17"/><path d="M4 19c5-.5 6.500-5 7.500-14" opacity=".45"/><path d="M4 19.200c8-.4 12.500-2.500 16-7.200"/><path d="M13 7.500h4.500M15.500 5.300l2.200 2.200-2.200 2.200"/></svg></span>
+              <span class="txt">Slow it down<small>change the multiplier</small></span>
+            </button>
+            <button class="modeBtn" id="mode5" role="tab" aria-selected="false" type="button" title="It has to bend (5)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3.500v17h17"/><path d="M4 6.500h16" stroke-dasharray="2.600 2.400" opacity=".6"/><path d="M4 19.500c7-.4 6-12 16-12.300"/></svg></span>
+              <span class="txt">It has to bend<small>when a model stops</small></span>
+            </button>
+          </div>
+          <!--@INC relate/topright.html@-->
+        </div>
+        <!--@INC relate/boardmain.html@-->
+      </section>
+
+      <!--@INC relate/side.html@-->
+    </main>
+  </div>
+
+  <!--@INC relate/qcard.html@-->
+
+<script>
+/*@SHELL_JS@*/
+</script>
+<script>
+(function(){
+  "use strict";
+/*@INC relate/util.js@*/
+
+/*@INC relate/bits.js@*/
+
+/*@INC relate/grow.js@*/
+  /* =====================================================================
+     THE TOOL: its tabs, settings and questions
+     ===================================================================== */
+  const STORE = "mmt.outbreak.v1";
+  const TABS = [1, 2, 3, 4, 5];
+  const TAG = { 1:"Three towns", 2:"Find the rule", 3:"Keep up", 4:"Slow it down", 5:"It has to bend" };
+  const SET0 = { tab:1, k1:"mix", k2:"mix", k3:"mix", k4:"mix", k5:"mix", story:"zom", vote:true, pred:true };
+  const TL = p => "../../../../interactive-tools/" + p + "/";
+  const x_ = LV("x"), y_ = LV("y"), POP = 1024, SIDE = 32;
+  const cN = (n, a, b) => `${vs(n)} ${n === 1 ? a : b}`, pplW = n => n === 1 ? "person" : "people";
+
+  /* ---------------- three stories, the same mathematics ----------------
+     Every story is made up. Nobody dies, there are no real case counts, and the teacher chooses the story in Settings. */
+  const STORY = {
+    zom:{ t:"Zombies", one:"zombie", many:"zombies", fresh:"new zombies", town:"One zombie walks into each of these three towns.", town1:"One zombie walks into a town.",
+      A:s => `Only the first zombie bites: ${cN(s, "person", "people")} every day.`, B:"Every zombie bites everyone next to it, every day.", C:b => `Every zombie bites ${b === 1 ? "1 new person" : `${vs(b)} new people`} every day.`, nA:"One biter", nB:"A moving front", nC:"Everyone bites",
+      has:"has been bitten", have:"have been bitten", when:"When has everyone been bitten?", each:"each zombie", Each:"Every zombie", first:"the first zombie", next:"the next zombies", pass:"bite", stays:"Each zombie is still there",
+      city:"In a big city there is one zombie. Every zombie bites 1 new person every day.", D:"doses", D1:"dose", sup:(c, r) => `The lab has ${vs(c)} doses of a cure, and makes ${vs(r)} more every day. Every zombie needs one.`, supQ:"Will there always be enough doses?", lab:"The lab", mk:"makes", pA:"Twice as many doses a day", pB:n => `${vs(n)} more doses now`, pC:"Half as many bites", halfW:"half as many bites",
+      base:"Every zombie bites 1 new person every day.", slow:n => `Now everyone stays at home more. Each zombie bites only 1 person every ${vs(n)} days.`, rare:n => `1 bite every ${vs(n)} days`, stop:"Each zombie still bites 1 new person every day. But every night, half of all the zombies are cured.", less:"Nobody is bitten any more, and every day 1 zombie in 10 is cured.", now0:n => `There are ${vs(n)} zombies in town. Every zombie bites 1 new person every day.`, p1:"Catch half of the zombies today, once.", p2:"From today, each zombie bites half as often.", p1n:"Catch half", p2n:"Half the bites", p1e:"What if you caught half of the zombies every day, not only once?",
+      rand:"This time, every zombie bites someone at random. That person may be a zombie already.", wast:"bit someone who was a zombie already", nob:"There is nobody new left to bite", tired:"The zombies bite faster and faster", act:"bitten", most:"When were the most people bitten in one day?", Ny:"Zombies" },
+    ill:{ t:"A new illness", one:"case", many:"cases", fresh:"new cases", town:"One person in each of these three towns catches a new illness.", town1:"One person in a town catches a new illness.",
+      A:s => `Only the first person passes it on: to ${cN(s, "person", "people")} every day.`, B:"Everyone who has it passes it to everyone next to them, every day.", C:b => `Everyone who has it passes it to ${b === 1 ? "1 new person" : `${vs(b)} new people`} every day.`, nA:"One source", nB:"A moving front", nC:"Everyone passes it on",
+      has:"has caught it", have:"have caught it", when:"When has everyone caught it?", each:"each case", Each:"Everyone who has it", first:"the first person", next:"the next people", pass:"pass it on to", stays:"Each person still has it",
+      city:"In a big city, one person has a new illness. Everyone who has it passes it to 1 new person every day.", D:"packs", D1:"pack", sup:(c, r) => `The clinics have ${vs(c)} packs of medicine, and get ${vs(r)} more every day. Everyone who catches it needs one.`, supQ:"Will there always be enough medicine?", lab:"The clinics", mk:"get", pA:"Twice as many packs a day", pB:n => `${vs(n)} more packs now`, pC:"Pass it on half as often", halfW:"passing it on half as often",
+      base:"Everyone who has it passes it to 1 new person every day.", slow:n => `Now people who are ill stay at home. Each one passes it to only 1 person every ${vs(n)} days.`, rare:n => `passed on once every ${vs(n)} days`, stop:"Everyone who has it still passes it to 1 new person every day. But every night, half of the people who have it get better.", less:"Nobody new catches it, and every day 1 in 10 of the people who have it gets better.", now0:n => `${vs(n)} people in town have it. Everyone who has it passes it to 1 new person every day.`, p1:"Treat half of the people who have it today, once.", p2:"From today, everyone passes it on half as often.", p1n:"Treat half", p2n:"Half as often", p1e:"What if half of the people who have it got better every day, not only once?",
+      rand:"This time, everyone who has it meets someone at random. That person may have had it already.", wast:"met someone who had already had it", nob:"There is nobody new left to catch it", tired:"It spreads faster and faster", act:"caught it", most:"When did the most people catch it in one day?", Ny:"Cases" },
+    vid:{ t:"A viral video", one:"viewer", many:"viewers", fresh:"new viewers", town:"One person in each of these three towns finds a funny video.", town1:"One person in a town finds a funny video.",
+      A:s => `Only the first viewer shares it: with ${cN(s, "person", "people")} every day.`, B:"Every viewer shares it with everyone next to them, every day.", C:b => `Every viewer shares it with ${b === 1 ? "1 new person" : `${vs(b)} new people`} every day.`, nA:"One sharer", nB:"A moving front", nC:"Everyone shares",
+      has:"has seen it", have:"have seen it", when:"When has everyone seen it?", each:"each viewer", Each:"Every viewer", first:"the first viewer", next:"the next viewers", pass:"share it with", stays:"Each viewer is still counted",
+      city:"One person posts a video. Every viewer shares it with 1 new person every day.", D:"places", D1:"place", sup:(c, r) => `The website has room for ${vs(c)} viewers, and adds places for ${vs(r)} more every day. Every viewer needs a place.`, supQ:"Will there always be enough places?", lab:"The website", mk:"adds", pA:"Twice as many new places a day", pB:n => `${vs(n)} more places now`, pC:"Share it half as often", halfW:"sharing it half as often",
+      base:"Every viewer shares it with 1 new person every day.", slow:n => `Now the video is old news. Each viewer shares it only once every ${vs(n)} days.`, rare:n => `shared once every ${vs(n)} days`, stop:"Every viewer still shares it with 1 new person every day. But every night, half of the viewers forget it.", less:"Nobody new watches it, and every day 1 viewer in 10 forgets it.", now0:n => `${vs(n)} people in town have seen a video. Every viewer shares it with 1 new person every day.`, p1:"Half of the viewers delete it today, once.", p2:"From today, every viewer shares it half as often.", p1n:"Half delete it", p2n:"Half as often", p1e:"What if half of the viewers deleted it every day, not only once?",
+      rand:"This time, every viewer shares it with someone at random. That person may have seen it already.", wast:"shared it with someone who had already seen it", nob:"There is nobody new left to show", tired:"It is shared faster and faster", act:"seen it", most:"When did the most people see it for the first time in one day?", Ny:"Viewers" }
+  };
+  const W = () => STORY[S.set.story] || STORY.zom;
+
+  /* ---------------- the ways to spread: how many by day x ---------------- */
+  const LINE = s => ({ t:"line", s }), FRONT = c => ({ t:"front", c:c ? 1 : 0 }), ALL = b => ({ t:"all", b });
+  const valW = (r, x) => r.t === "line" ? r6(1 + r.s * x) : r.t === "front" ? Math.pow((r.c ? 1 : 2) * x + 1, 2) : Math.pow(1 + r.b, x);
+  const WC = { line:"cA", front:"cB", all:"cC" };
+  const eqW = (r, col) => r.t === "line" ? eqGH(ADD(1, r.s), { col }) : r.t === "all" ? eqGH(Object.assign(MUL(1, r6(1 + r.b)), { dec:true }), { col }) : EQ(`${y_} = (${col ? `<b class="cB">` : ""}${r.c ? "" : "2"}${x_} + 1${col ? "</b>" : ""})<sup>2</sup>`);
+  const eqWT = r => r.t === "line" ? eqGT(ADD(1, r.s)) : r.t === "all" ? eqGT(Object.assign(MUL(1, r6(1 + r.b)), { dec:true })) : `~y~ = (${r.c ? "" : "2"}~x~ + 1)^{2}`;
+  const fullDay = r => { let d = 0; while(valW(r, d) < POP - 1e-6 && d < 5000) d++; return d; };
+  const ruleW = r => r.t === "line" ? W().A(r.s) : r.t === "front" ? W().B : W().C(r.b);
+  const nameW = r => r.t === "line" ? W().nA : r.t === "front" ? W().nB : W().nC;
+  /* where c + rx = aˣ: the day it runs out */
+  function meetX(c, r, a){ let lo = 0, hi = 400; const f = x => Math.pow(a, x) - c - r * x; if(f(hi) < 0) return Infinity; for(let i = 0; i < 90; i++){ const m = (lo + hi) / 2; if(f(m) > 0) hi = m; else lo = m; } return lo; }
+  const meetBefore = (c, r, a) => { let lo = -c / r - 1, hi = 0; const f = x => Math.pow(a, x) - c - r * x; for(let i = 0; i < 90; i++){ const m = (lo + hi) / 2; if(f(m) > 0) lo = m; else hi = m; } return lo; };
+  const dblT = a => Math.log(2) / Math.abs(Math.log(a)), toPop = (a, c) => Math.log(POP / (c || 1)) / Math.log(a);
+
+  /* ---------------- a class that stood up: a made-up set of numbers, or your own ---------------- */
+  const SAMPLE = [[32, [1, 2, 4, 7, 14, 21, 27, 30, 31, 32]], [32, [1, 2, 4, 8, 13, 19, 24, 28, 31, 32]], [30, [1, 2, 4, 8, 12, 19, 25, 28, 30]], [28, [1, 2, 4, 6, 11, 17, 22, 26, 27, 28]]];
+
+  /* ---------------- a question for each tab ---------------- */
+  function makeQ(t, set){
+    const k = set["k" + t], seed = rnd(1, 900);
+    if(t === 1) return { tab:1, kind:"race", s:k === "s3" ? 3 : k === "s10" ? 10 : k === "s50" ? 50 : pick([3, 3, 5, 10, 50]), seed };
+    if(t === 2){ const z = k === "mix" ? pick(["line", "front", "front", "all", "all"]) : k; return z === "line" ? { tab:2, kind:z, r:LINE(pick([2, 3, 4, 5])), seed } : z === "front" ? { tab:2, kind:z, r:FRONT(Math.random() < .4), seed } : { tab:2, kind:z, r:ALL(pick([1, 1, 2])), seed }; }
+    if(t === 3){ const [c, r] = k === "easy" ? [100, 60] : pick([[100, 50], [200, 60], [200, 50], [150, 60], [150, 50], [100, 30], [50, 60]].concat(k === "mix" ? [[100, 60], [100, 60]] : [])); return { tab:3, kind:"cure", c, r }; }
+    if(t === 4){ const z = k === "mix" ? pick(["slow", "slow", "plans"]) : k; return z === "plans" ? { tab:4, kind:z, c:pick([8, 8, 16, 4]), seed } : { tab:4, kind:"slow", n:pick([2, 2, 4, 5]), seed }; }
+    const z = k === "mix" ? pick(["town", "town", "class"]) : k; if(z === "town"){ let sd = seed; for(let i = 0; i < 60 && !usualT(sd); i++) sd = sd % 900 + 1; return { tab:5, kind:z, seed:sd }; } const [N, ys] = pick(SAMPLE); return { tab:5, kind:"class", N, ys, seed };
+  }
+  const DEFQ = {
+    1:() => ({ tab:1, kind:"race", s:3, seed:5 }), 2:() => ({ tab:2, kind:"front", r:FRONT(0), seed:3 }), 3:() => ({ tab:3, kind:"cure", c:100, r:60 }), 4:() => ({ tab:4, kind:"slow", n:2, seed:4 }), 5:() => ({ tab:5, kind:"town", seed:40 })
+  };
+  /* a run like most runs, for the question itself (Run it again takes whatever comes) */
+  const usualT = seed => { const y = simT(seed).ys; return y[4] === 16 && y[6] >= 56 && Math.abs(y[10] - 570) <= 45; };
+  const okQ = q => q ? { ok:true } : { ok:false, msg:"Try another question." };
+  const qSig = q => JSON.stringify([q.tab, q.kind, q.s, q.r, q.c, q.n, q.N, q.ys]);
+  function outcomeOf(q){
+    const C = "MA5-NLI-C-02";
+    if(q.tab === 4) return [C, "Core: graph and examine exponential relationships"];
+    if(q.tab === 2) return ["MA5-NLI-C-01", "Core: examine the connection between algebraic and graphical representations of quadratics and exponentials"];
+    return [C, "Core: distinguish between linear, quadratic and exponential relationships"];
+  }
+  function derive(q){
+    if(q.tab === 1) return { r:[LINE(q.s), FRONT(0), ALL(1)], fA:fullDay(LINE(q.s)), fB:fullDay(FRONT(0)) };
+    if(q.tab === 2) return { r:q.r, full:fullDay(q.r) };
+    if(q.tab === 3){ const x0 = meetX(q.c, q.r, 2), P = [{ c:q.c, r:2 * q.r, a:2 }, { c:q.c + 10 * q.r, r:q.r, a:2 }, { c:q.c, r:q.r, a:1.5 }]; return { x0, y0:q.c + q.r * x0, D:Math.floor(x0 + 1e-9), xn:meetBefore(q.c, q.r, 2), P:P.map(p => Object.assign(p, { x:meetX(p.c, p.r, p.a) })) }; }
+    if(q.tab === 4) return q.kind === "slow" ? { a:r6(1 + 1 / q.n), y10:Math.pow(1 + 1 / q.n, 10) } : { f0:toPop(2, q.c), f1:toPop(2, q.c / 2), f2:toPop(1.5, q.c) };
+    return {};
+  }
+
+/*@INC relate/stage.js@*/
+
+/*@INC relate/graph.js@*/
+
+/*@INC relate/plane.js@*/
+
+/*@INC relate/bars.js@*/
+
+/*@INC relate/steps.js@*/
+
+/*@INC relate/quad.js@*/
+
+/*@INC relate/town.js@*/
+
+  /* =====================================================================
+     THE STEPS of each question
+     ===================================================================== */
+  const CLS = ["cA", "cB", "cC"], colW = (i, x) => `<b class="${CLS[i]}">${x}</b>`, PUR = x => `<b class="cC">${x}</b>`, TEA = x => `<b class="cB">${x}</b>`, ORA = x => `<b class="cA">${x}</b>`;
+  const ab = v => (isInt(v) ? "" : "about ") + vs(v, 0), dayW = d => `day ${vs(d)}`, DayW = d => `Day ${vs(d)}`;
+  function stepsFor(add0, q, R, set){
+    /* three choices are mixed up, unless they have an order of their own (keep) */
+    const add = (id, t, tip, o) => { if(o && o.ask && o.ask.opts.length > 2 && !o.ask.keep) o.ask.opts = shufBy(q, o.ask.opts, id); add0(id, t, tip, o); };
+    ({ race:stepsRace, line:stepsRule, front:stepsRule, all:stepsRule, cure:stepsCure, slow:stepsSlow, plans:stepsPlans, town:stepsBend, class:stepsClass })[q.kind](add, q, R, set);
+  }
+
+  /* ---------------- tab 1: three towns ---------------- */
+  const raceTab = xs => { const q = S.q, r = S.R.r; return cmpT([["Day"], ["A", "cA"], ["B", "cB"], ["C", "cC"]], xs.map(x => [vs(x)].concat(r.map(w => vs(Math.min(POP, valW(w, x)))))), xs.length - 1); };
+  const lead = d => { const v = S.R.r.map(w => Math.min(POP, valW(w, d))); return "ABC"[v.indexOf(Math.max(...v))]; };
+  function stepsRace(add, q, R, set){
+    const w = W(), V = (i, d) => Math.min(POP, valW(R.r[i], d)), day = d => `A has ${cN(V(0, d), w.one, w.many)}, B has ${vs(V(1, d))} and C has ${vs(V(2, d))}.`;
+    if(set.vote) add("vote", "Vote first", `Look at the three rules. Go with your first idea: no working out yet.`, { dur:900, side:() => voteCard(1), sideKey:"vote" });
+    else if(set.pred) add("p5", "Day 5", `Look at the three rules. Which one gets going the fastest?`, { ask:{ q:`Which town will have the most ${w.many} on day 5?`, hold:true, keep:true, ok:lead(5), opts:[["A", "Town A"], ["B", "Town B"], ["C", "Town C"]] } });
+    add("five", "The first 5 days", "", { dur:4600, lin:.03, tipNow:() => `On day 5, ${day(5)}${set.vote ? "" : verdict("p5", { A:"Town A", B:"Town B", C:"Town C" }, lead(5))}`, say:() => `Day 5:<br>Town ${lead(5)} is worst${handsSay(1)}`, w:[{ h:grows([["", [0, 1, 2]], ["five", [0, 1, 2, 3, 4, 5]], ["nine", [0, 3, 5, 7, 8, 9]], ["ten", [0, 3, 5, 8, 9, 10]]], raceTab), tab:true }] });
+    if(set.vote) add("vote2", "Vote again", "You can change your mind now. What makes you think so?", { dur:700, side:() => voteCard(2), sideKey:"vote" });
+    else if(set.pred) add("p10", "Day 10", `You have seen the first 5 days. What happens in the next 5?`, { ask:{ q:`Which town will have the most ${w.many} on day 10?`, hold:true, keep:true, ok:"C", opts:[["A", "Town A"], ["B", "Town B"], ["C", "Town C"]] } });
+    add("nine", "Day 9", "", { dur:4300, lin:.03, tipNow:() => `On day 8 C had 256 ${w.many}${V(0, 8) < 256 ? ` and B had 289` : ""}. On day 9, ${day(9)}` });
+    add("half", "Half of Town C", `512 is half of the 1024 people in Town C, and it took 9 days to get there.`, { dur:700, ask:{ q:`When will everyone in Town C ${w.have}?`, hold:true, keep:true, ok:"10", opts:[["10", "Day 10"], ["14", "Day 14"], ["18", "Day 18"]] } });
+    add("ten", "Day 10", "", { dur:2600, lin:.05, tipNow:() => `Every one of the 512 ${w.many} made one more in a single day, so all 1024 people ${w.have}.${verdict("half", { 10:"day 10", 14:"day 14", 18:"day 18" }, "10")}`, say:() => `Day 10:<br>all of Town C${handsSay(2)}` });
+    const m = raceMap(q), of = i => String(m.indexOf(i) + 1), ok = of(1), NM = [`Town A. It goes up by the same number, ${vs(q.s)}, every day, so its graph is a straight line.`, "", `Town C. It is nearly flat for days, then it goes up faster and faster: it multiplies.`], why = {}; [0, 1, 2].forEach(i => { why[of(i)] = i === 1 ? `Yes. The square grows on every side, so each day adds more than the day before: 8, 16, 24. It curves, but it never takes off the way doubling does.` : `That is ${NM[i]}`; });
+    add("which", "Draw the graphs", `One point for each day, for all three towns.`, { dur:4200, lin:.04, ask:{ q:`Which graph is Town B, the moving front?`, ok, keep:true, board:true, ms:900, opts:[["1", "Graph 1"], ["2", "Graph 2"], ["3", "Graph 3"]], why }, w:[{ h:`${ORA("A")} &nbsp;${eqW(R.r[0], true)}`, gate:"which" }, { h:`${TEA("B")} &nbsp;${eqW(R.r[1], true)}`, gate:"which" }, { h:`${PUR("C")} &nbsp;${eqW(R.r[2], true)}`, gate:"which" }, SENT(`Linear, quadratic, exponential.`, { gate:"which" })] });
+    const D = R.fA, hf = Math.round(D / 2);
+    add("restA", "And Town A?", `Town A has ${vs(V(0, 10))} on day 10. It goes up by ${vs(q.s)} every day.`, { ask:{ q:`When will everyone in Town A ${w.have}?`, ok:"a", opts:[["a", DayW(D)], ["b", DayW(hf)], ["c", "Never"]], why:{ a:`Yes: ${vs(q.s)} × ${vs(D)} = ${vs(q.s * D)}. Add ${w.first}, and that is everyone.`, b:`On day ${vs(hf)} it is ${vs(V(0, hf))}. That is about half.`, c:`It never stops, so it gets there. Divide 1023 by ${vs(q.s)}.` } }, w:[{ h:cmpT([["Town"], ["everyone by"]], [["A", DayW(D)], ["B", "Day 16"], ["C", "Day 10"]]), tab:true, gate:"restA" }] });
+    add("live", "Explore", `Drag the day marker. Give Town A more a day: can it stay ahead of C? On the × 10 ladder, each line is 10 times the one below it. What happens to C’s curve there?`, { dur:1200, side:raceCard, sideKey:"live" });
+  }
+
+  /* ---------------- tab 2: find the rule ---------------- */
+  const SAMEW = { line:"add", front:"chg", all:"mul" };
+  /* the record: the numbers, and what stays the same once it has been found. show: "" the numbers only, "st" the steps, "chg" and the change in the step, "mu" the multipliers */
+  function recW(r, days, show, hy){
+    const ys = days.map(d => valW(r, d)), st = ys.slice(1).map((y, i) => r6(y - ys[i])), ch = st.slice(1).map((v, i) => r6(v - st[i]));
+    return `<table class="rec${show === "chg" ? " recQ" : ""}"><tr><th>Day</th><th>${hy}</th><th>${show === "mu" ? "multiplier" : show ? "step" : ""}</th>${show === "chg" ? "<th>change</th>" : ""}</tr>` + days.map((d, i) => `<tr><td>${vs(d)}</td><td>${vs(ys[i])}</td><td class="st${show === "mu" ? " mu" : ""}">${i && show ? `<span>${show === "mu" ? `× ${vs(1 + r.b)}` : `+ ${vs(st[i - 1])}`}</span>` : ""}</td>${show === "chg" ? `<td class="ch">${i && i < days.length - 1 ? `<span>+ ${vs(ch[i - 1])}</span>` : ""}</td>` : ""}</tr>`).join("") + "</table>";
+  }
+  const useDay = r => r.t === "line" ? 20 : r.t === "front" ? 10 : r.b === 1 ? 9 : 6;
+  function stepsRule(add, q, R, set){
+    const w = W(), r = q.r, y = d => valW(r, d), k = r.t, b = r.b, s = r.s, sh = { line:"st", front:"chg", all:"mu" }[k], ys = [0, 1, 2, 3, 4, 5].map(y), st = ys.slice(1).map((v, i) => v - ys[i]);
+    if(set.pred && k === "all") add("guess", "Before it starts", ruleW(r), { ask:b === 1 ? { q:`What happens to the number of ${w.many} each day?`, hold:true, keep:true, ok:"b", opts:[["a", "It goes up by 1"], ["b", "It doubles"], ["c", "It goes up by 2"]] } : { q:`What do you multiply by each day?`, hold:true, keep:true, ok:"b", opts:[["a", "2"], ["b", "3"], ["c", "4"]] } });
+    if(set.pred && k === "front") add("guess", "Before it starts", `On day 1, ${w.first} reaches ${vs(st[0])} more people. Think about who is next to them.`, { ask:{ q:`How many ${w.fresh} will there be on day 2?`, hold:true, keep:true, ok:"b", opts:[["a", `${vs(st[0])} again`], ["b", vs(st[1])], ["c", vs(st[0] * st[0])]] } });
+    const G0 = k === "all" ? (b === 1 ? { a:"it goes up by 1", b:"it doubles", c:"it goes up by 2" } : { a:"× 2", b:"× 3", c:"× 4" }) : { a:`${vs(st[0])} again`, b:vs(st[1]), c:vs(st[0] * st[0]) };
+    add("days", "The first 3 days", "", { dur:7200, lin:.03, tipNow:() => (k === "line" ? `Only ${w.first} passes it on. The dark ones are the ${w.fresh}.` : k === "front" ? `The dark ones are the ${w.fresh}: a border that gets longer every day.` : b === 1 ? `The dark ones are the ${w.fresh}: one for every one that was there already.` : `${w.stays}, with 2 new ones: 1 becomes 3.`) + verdict("guess", G0, "b"), say:`${ruleW(r)}`, w:[{ h:() => recW(r, [0, 1, 2, 3].slice(0, doneS("days") ? 4 : 2), told("same") ? sh : "", cap(w.many)), tab:true, until:"next" }] });
+    const why = k === "line" ? { add:`Yes: ${vs(s)} more every day.`, chg:`The step is + ${vs(s)} every day. It is the step itself that stays the same.`, mul:`From 1 to ${vs(ys[1])} is × ${vs(ys[1])}. From ${vs(ys[1])} to ${vs(ys[2])} is less than × 2.` }
+      : k === "front" ? { chg:`Yes: the steps are ${st.slice(0, 3).map(v => vs(v)).join(", ")}, and each one is ${vs(st[1] - st[0])} more than the last.`, add:`The steps are ${st.slice(0, 3).map(v => vs(v)).join(", ")}. They get bigger.`, mul:`From 1 to ${vs(ys[1])} is × ${vs(ys[1])}. From ${vs(ys[1])} to ${vs(ys[2])} is ${isInt(ys[2] / ys[1]) ? "" : "about "}× ${vs(ys[2] / ys[1], 1)}.` }
+      : { mul:b === 1 ? `Yes: × 2 every day. ${w.stays}, and each one makes one more.` : `Yes: × 3 every day. ${w.stays}, and each one makes 2 more.`, add:`The steps are ${st.slice(0, 3).map(v => vs(v)).join(", ")}. They get bigger.`, chg:`The steps are ${st.slice(0, 4).map(v => vs(v)).join(", ")}. They go up by ${vs(st[1] - st[0])}, then ${vs(st[2] - st[1])}, then ${vs(st[3] - st[2])}.` };
+    add("same", "What stays the same?", `Check the step from each day to the next. Then check the multiplier.`, { dur:1000, ask:{ q:"What stays the same from day to day?", keep:true, ok:SAMEW[k], opts:[["add", "The step"], ["chg", "The change in the step"], ["mul", "The multiplier"]], why } });
+    const n4 = y(4), D = k === "line" ? { b:[r6(2 * ys[3]), `That doubles it. The step is + ${vs(s)}.`], c:[y(5), "That is day 5."] } : k === "front" ? { b:[ys[3] + st[2], `That uses the last step, ${vs(st[2])}, again. The next step is ${vs(st[3])}.`], c:[2 * ys[3], `That doubles it. The next step is ${vs(st[3])}.`] } : b === 1 ? { b:[ys[3] + st[2], `That adds ${vs(st[2])} again. This time, all ${vs(ys[3])} of them pass it on.`], c:[ys[3] + 2, "That adds 2. It multiplies by 2."] } : { b:[2 * ys[3], `That is only the ${w.fresh}. ${w.stays}, so it is × 3.`], c:[ys[3] + st[2], `That adds ${vs(st[2])} again. This time, all ${vs(ys[3])} of them pass it on.`] };
+    add("next", "Day 4", `Use what stays the same.`, { dur:900, ask:{ q:`How many ${w.many} on day 4?`, ok:"a", ms:2600, opts:[["a", vs(n4)], ["b", vs(D.b[0])], ["c", vs(D.c[0])]], why:{ a:k === "all" ? `Yes: ${vs(ys[3])} × ${vs(1 + b)} = ${vs(n4)}.` : `Yes: ${vs(ys[3])} + ${vs(st[3])} = ${vs(n4)}.`, b:D.b[1], c:D.c[1] } }, w:[{ h:() => recW(r, told("next") ? [0, 1, 2, 3, 4] : [0, 1, 2, 3], sh, cap(w.many)), tab:true }] });
+    const E = k === "line" ? [[EQ(`${y_} = ${vs(1 + s)}<sup>${x_}</sup>`), `Try ${x_} = 2. This gives ${vs((1 + s) * (1 + s))}, and there are only ${vs(ys[2])}.`], [EQ(`${y_} = ${vs(s)} + ${x_}`), `Try ${x_} = 0. This gives ${vs(s)}, but it starts with 1.`]] : k === "front" ? [[EQ(`${y_} = ${vs(st[0])}${x_} + 1`), `It is right for day 1. On day 2 it gives ${vs(2 * st[0] + 1)}, not ${vs(ys[2])}.`], [EQ(`${y_} = ${vs(ys[1])}<sup>${x_}</sup>`), `It is right for day 1. On day 2 it gives ${vs(ys[1] * ys[1])}, not ${vs(ys[2])}.`]] : b === 1 ? [[EQ(`${y_} = 2${x_}`), `Try ${x_} = 0. This gives 0, but it starts with 1.`], [EQ(`${y_} = ${x_}<sup>2</sup>`), `Try ${x_} = 3. This gives 9, not 8.`]] : [[EQ(`${y_} = 2<sup>${x_}</sup>`), `That is doubling. Each one makes 2 more and is still there, so it is × 3.`], [EQ(`${y_} = 3${x_}`), `Try ${x_} = 0. This gives 0, but it starts with 1.`]];
+    add("rule", "The equation", `Let ${x_} be the day and ${y_} the number of ${w.many}. ${k === "front" ? (r.c ? `On day ${x_} the square is ${x_} + 1 people wide.` : `On day ${x_} the square goes ${x_} people out on each side of ${w.first}, so it is 2${x_} + 1 wide.`) : k === "line" ? "Start with 1, then add the step once for every day." : "Start with 1, then multiply once for every day."}`, { ask:{ q:"Which equation fits?", ok:"a", opts:[["a", eqW(r)], ["b", E[0][0]], ["c", E[1][0]]], why:{ a:k === "line" ? `Yes: start at 1, and add ${vs(s)} for every day.` : k === "front" ? `Yes: a square that is ${r.c ? "" : "2"}${x_} + 1 people wide has (${r.c ? "" : "2"}${x_} + 1)<sup>2</sup> people in it.` : `Yes: start at 1, and multiply by ${vs(1 + b)} once for every day. ${x_} is the index.`, b:E[0][1], c:E[1][1] } }, w:[{ h:eqW(r, true), ans:true, gate:"rule" }] });
+    const X = useDay(r), v = y(X), U = k === "line" ? [[(1 + s) * X, `That is ${vs(1 + s)} × ${X}. ${cap(w.first)} is only counted once.`], [s * X, `Don’t forget ${w.first}: add 1.`]] : k === "front" ? [[r.c ? X + 1 : 2 * X + 1, "That is how wide the square is. How many people are in it?"], [r.c ? X * X + 1 : 4 * X * X + 1, "Work out the brackets first. Then square."]] : [[(1 + b) * X, `That is ${vs(1 + b)} × ${X}. In ${vs(1 + b)}<sup>${X}</sup> there are ${X} ${({ 2:"twos", 3:"threes", 4:"fours" })[1 + b]}, multiplied together.`], [Math.pow(X, 1 + b), `That is ${X}<sup>${1 + b}</sup>. The day is the index: ${1 + b}<sup>${X}</sup>.`]];
+    add("use", `Day ${X}`, `Put ${x_} = ${X} into the equation.`, { ask:{ q:`How many ${w.many} on day ${X}?`, ok:"a", ms:3400, opts:[["a", vs(v)], ["b", vs(U[0][0])], ["c", vs(U[1][0])]], why:{ a:`Yes: ${k === "line" ? `1 + ${vs(s)} × ${X}` : k === "front" ? `${r.c ? X + 1 : 2 * X + 1}<sup>2</sup>` : `${1 + b}<sup>${X}</sup>`} = ${vs(v)}.`, b:U[0][1], c:U[1][1] } }, w:[{ h:`Day ${X}: ${k === "line" ? `1 + ${vs(s)} × ${X}` : k === "front" ? `${r.c ? X + 1 : 2 * X + 1}<sup>2</sup>` : `${1 + b}<sup>${X}</sup>`} = <span class="cG">${vs(v)}</span>`, gate:"use" }] });
+    const F = R.full, Z = k === "line" ? [[Math.round(F / 2), `On day ${vs(Math.round(F / 2))} it is ${vs(y(Math.round(F / 2)))}: about half of the town.`], [POP, `That would be 1 a day. It is ${vs(s)} a day.`]] : k === "front" ? (r.c ? [[16, `On day 16 the square is only 17 wide: about half way across.`], [32, "It starts at 1 wide on day 0, so it is 32 wide one day sooner than that."]] : [[32, "The square gets 2 wider every day, one on each side."], [8, "On day 8 the square is 17 wide: about half way across."]]) : b === 1 ? [[18, `Day 9 is 512, half of the town. Now do one more doubling.`], [512, `Count the doublings. Don’t divide 1024 by 2 only once.`]] : [[10, "That is for doubling: 2<sup>10</sup> = 1024. This is × 3."], [342, `Count how many times you multiply by 3. Don’t divide 1024 by 3 only once.`]];
+    add("full", w.when, `There are 1024 people: 32 rows of 32.`, { ask:{ q:w.when, ok:"a", ms:4200, opts:[["a", DayW(F)], ["b", DayW(Z[0][0])], ["c", DayW(Z[1][0])]], why:{ a:k === "line" ? `Yes: ${vs(s)} × ${vs(F)} = ${vs(s * F)}. Add ${w.first}, and that is everyone.` : k === "front" ? (r.c ? `Yes: on day 31 the square is 32 wide, and 32<sup>2</sup> = 1024.` : `Yes: on day 16 the square would be 33 wide, and the town is only 32 wide.`) : b === 1 ? "Yes: 2<sup>10</sup> = 1024." : "Yes: 3<sup>6</sup> = 729 and 3<sup>7</sup> = 2187, so day 7 takes in everyone.", b:Z[0][1], c:Z[1][1] } } });
+    const MG = { line:miniGraph({ win:[1, 1], lines:[{ f:x => .06 + .84 * x, a:0, b:1, c:COL.line }] }), front:miniGraph({ win:[1, 1], lines:[{ f:x => .03 + .9 * Math.pow((x + .06) / 1.06, 2), a:0, b:1, c:COL.line }] }), all:miniGraph({ win:[1, 1], lines:[{ f:x => .02 + .9 * Math.pow(2, 9 * (x - 1)), a:0, b:1, c:COL.line }] }) }, SW = { line:"a straight line: the same step every day", front:"a curve that gets steeper by the same amount each time: part of a parabola", all:"a curve that is almost flat, then shoots up: it multiplies" };
+    add("shape", "Its graph", `Think about the size of each step, from day to day.`, { ask:{ q:"Which graph shows this town?", ok:k, opts:shufBy(q, ["line", "front", "all"], "shape").map(z => [z, "", MG[z]]), keep:true, ms:1600, why:{ line:k === "line" ? `Yes: ${SW.line}.` : `That is ${SW.line}.`, front:k === "front" ? `Yes: ${SW.front}.` : `That is ${SW.front}.`, all:k === "all" ? `Yes: ${SW.all}.` : `That is ${SW.all}.` } }, w:[SENT(k === "line" ? `A <b>linear</b> relationship: its graph is a line.` : k === "front" ? `A <b>quadratic</b> relationship: its graph is part of a parabola.` : `An <b>exponential</b> relationship: the day is the index.`, { gate:"shape" })] });
+    if(k === "front") add("real", "Does anything spread like this?", `In 1905 five muskrats got away from a farm near Prague, and their young spread across Europe. A scientist drew the <b>square root</b> of the area they had reached against the years. The points made a straight line.`, { ask:{ q:"So what kind of relationship is the area itself?", ok:"q", opts:[["l", "Linear"], ["q", "Quadratic"], ["e", "Exponential"]], why:{ q:"Yes: if the square root goes up in a line, the area is the square of that line. It is a moving front.", l:"It is the square root that makes a line. Square it to get the area.", e:"Then the square root would curve up as well. It makes a straight line." } } });
+    add("live", "Mystery town", `Drag the day marker and watch. Is it adding, growing its steps, or multiplying? Check the numbers.`, { dur:900, side:mystCard, sideKey:"live" });
+  }
+
+  /* ---------------- tab 3: can they keep up? ---------------- */
+  const supT = (q, r, d) => vs(q.c + q.r * d), dose = (n, D) => `${vs(n)} ${D}`;
+  function stepsCure(add, q, R, set){
+    const w = W(), { c, r } = q, D = R.D, L = d => c + r * d, Z = d => Math.pow(2, d), near = vs(R.x0, 1), eL = eqGH(ADD(c, r)), eZ = eqGH(MUL(1, 2)), Dd = cap(w.D);
+    const T = xs => cmpT([["Day"], [Dd, "cA"], [w.Ny, "cC"]], xs.map(d => [vs(d), vs(L(d)), vs(Z(d))]));
+    add("early", "The first 6 days", `On day 6 there are ${dose(L(6), w.D)} and only ${vs(Z(6))} ${w.many}.`, { dur:4200, lin:.03, say:`Day 6<br>${ORA(dose(L(6), w.D))}<br>${PUR(`${vs(Z(6))} ${w.many}`)}`, w:[{ h:grows([["", [0, 1, 2]], ["early", [0, 2, 4, 6]], ["meet", [0, 3, 6, D, D + 1]]], T), tab:true, until:"last" }] });
+    if(set.pred) add("pred", "Can they keep up?", `There are more than ${vs(Math.floor(L(6) / Z(6)))} ${w.D} for every ${w.one}. It looks safe.`, { ask:{ q:w.supQ, hold:true, keep:true, ok:"b", opts:[["a", "Yes, always"], ["b", `No, not after about day ${vs(D)}`], ["c", `No, not after about day ${vs(2 * D + 2)}`]] } });
+    add("meet", "Keep going", "", { dur:4600, lin:.03, tipNow:() => `The line and the curve meet at about ${x_} = ${near}. After that there are more ${w.many} than ${w.D}.${verdict("pred", { a:"yes, always", b:`not after about day ${vs(D)}`, c:`not after about day ${vs(2 * D + 2)}` }, "b")}` });
+    add("mean", "What does the point mean?", `The point is about (${near}, ${vs(R.y0, 0)}).`, { ask:{ q:"What is true at this point?", ok:"a", opts:[["a", `There are as many ${w.many} as ${w.D}`], ["b", `There are no ${w.many} left`], ["c", `Both go up by the same amount that day`]], why:{ a:`Yes: both are about ${vs(R.y0, 0)}. Before this, there is one for everyone. After it, there isn’t.`, b:`The curve is at about ${vs(R.y0, 0)} there, and still going up.`, c:`They are the same <b>height</b> there. The curve is much steeper than the line.` } }, w:[SENT(`At the point, both equations have the same ${x_} and the same ${y_}.`, { gate:"mean" })] });
+    add("last", "The last safe day", `Everyone has to get one on the same day, or it starts all over again.`, { ask:{ q:`What is the last whole day with enough ${w.D} for everyone?`, ok:"a", keep:true, opts:[["z", DayW(D - 1)], ["a", DayW(D)], ["b", DayW(D + 1)]], why:{ a:`Yes: on day ${D} there are ${dose(L(D), w.D)} for ${vs(Z(D))} ${w.many}. On day ${D + 1} there are ${vs(L(D + 1))} for ${vs(Z(D + 1))}.`, b:`On day ${D + 1} there are only ${dose(L(D + 1), w.D)} for ${vs(Z(D + 1))} ${w.many}.`, z:`There are enough on day ${D - 1}, and on day ${D} as well: ${vs(L(D))} for ${vs(Z(D))}.` } }, w:[{ h:() => { const t = told("last"); return cmpT([["Day"], [Dd, "cA"], [w.Ny, "cC"]].concat(t ? [["enough?"]] : []), [D, D + 1].map(d => [vs(d), vs(L(d)), vs(Z(d))].concat(t ? [L(d) >= Z(d) ? "✓" : "✗"] : []))); }, tab:true }] });
+    add("eqs", "Two equations", `Let ${x_} be the day. ${Dd} have a start and a step. The ${w.many} double.`, { ask:{ q:"Which two equations are they?", ok:"a", opts:[["a", `${eL}<br>${eZ}`], ["b", `${EQ(`${y_} = ${vs(c + r)}${x_}`)}<br>${eZ}`], ["c", `${eL}<br>${EQ(`${y_} = 2${x_}`)}`]], why:{ a:`Yes. Together they are <b>simultaneous equations</b>: one line, one curve. There is no neat way to solve them with algebra, so use the graph.`, b:`Try ${x_} = 0. The first one gives 0, but there are ${vs(c)} to begin with.`, c:`2${x_} goes up by 2 every day. The ${w.many} double: ${x_} is the index.` } }, w:[{ h:eqGH(ADD(c, r), { col:true }), gate:"eqs" }, { h:eqGH(MUL(1, 2), { col:true }), gate:"eqs" }, { h:`${x_} ≈ ${near}`, ans:true, gate:"eqs" }] });
+    const P = R.P, gn = i => P[i].x - R.x0, gW = i => gn(i) < 1.75 ? `about ${vs(gn(i), 0)} more day${Math.round(gn(i)) === 1 ? "" : "s"}` : `about ${vs(gn(i), 0)} more days`, CW = { a:`“${w.pA}”`, b:`“${w.pB(10 * r)}”`, c:`“${w.pC}”` };
+    add("choice", "Pay for one thing", `The mayor can pay for only one of these.`, { dur:700, ask:{ q:"Which one buys the most time?", hold:true, keep:true, ok:"c", opts:[["a", w.pA], ["b", w.pB(10 * r)], ["c", w.pC]] } });
+    add("comp", "Try all three", "", { dur:9000, lin:.02, tipNow:() => `${w.lab} can work twice as hard and get only ${gW(0)}. Change the <b>multiplier</b> from 2 to 1.5, and it is ${gW(2)}.${verdict("choice", CW, "c")}`, say:() => `<small>${w.pA}</small><br>+ ${vs(gn(0), 0)} day<br><small>${w.pB(10 * r)}</small><br>+ ${vs(gn(1), 0)} day<br><small>${w.pC}</small><br>${PUR(`+ ${vs(gn(2), 0)} days`)}`, w:[{ h:cmpT([["Change"], ["runs out"]], [["none", near], [`${vs(2 * r)} a day`, vs(P[0].x, 1)], [`start with ${vs(c + 10 * r)}`, vs(P[1].x, 1)], ["× 1.5", vs(P[2].x, 1)]].map(z => [z[0], `day ${z[1]}`])), tab:true }] });
+    add("other", "Another point", `Look to the left of 0. The line and the curve meet there too, at about ${x_} = ${vs(R.xn, 1)}.`, { dur:2400, ask:{ q:"What does this one mean in the story?", ok:"a", opts:[["a", "Nothing: it is before the start"], ["b", `The ${w.D} are ${vs(-R.xn, 1)} days late`], ["c", `There are fewer than 0 ${w.many}`]], why:{ a:`Yes. It is a solution of the equations, but there was no day ${vs(R.xn, 1)}. Always check what a solution means.`, b:`${x_} counts the days after the start. This is before the start.`, c:`Here ${y_} is about ${vs(Math.pow(2, R.xn), 1)}, which is more than 0. It is ${x_} that is less than 0.` } }, w:[SENT(`${x_} ≈ ${vs(R.xn, 1)} solves the equations too. It has no meaning here.`, { gate:"other" })] });
+    add("live", "Explore", `Can you make it last until day 14 without changing the multiplier? What would ${w.lab.toLowerCase()} have to do?`, { dur:900, side:cureCard, sideKey:"live" });
+  }
+
+  /* ---------------- tab 4: slow it down ---------------- */
+  const RATES = [[2, 1], [1.5, 2], [1.2, 5], [1.1, 10]];
+  const rateTab = L => cmpT([["Multiplier", "cC"], ["doubles in"], ["everyone by"]], L.map(a => [`× ${vs(a)}`, a === 2 ? "1 day" : `${vs(dblT(a), 1)} days`, DayW(Math.ceil(toPop(a) - 1e-9))]));
+  function tailSteps(add, q, w, one){
+    if(one) add("one", "What stops it growing?", `Start with 64 ${w.many}. ${w.stop}`, { ask:{ q:"What is the multiplier now?", ok:"a", opts:[["a", "1"], ["b", "1.5"], ["c", "0"]], why:{ a:`Yes: 2 × ½ = 1. The number stays the same, day after day.`, b:`Each day it is × 2, and then × ½.`, c:`× 0 would mean they are all gone tomorrow. Each day it is × 2, and then × ½.` } }, w:[SENT(`More than 1, it grows. Exactly 1, it stays the same. Less than 1, it dies out.`, { gate:"one" })] });
+    add("less", "Less than 1", w.less, { dur:4800, lin:.04, ask:{ q:"What is the multiplier now?", ok:"a", opts:[["a", "0.9"], ["b", "0.1"], ["c", `${MINUS}0.1`]], why:{ a:`Yes: 1 in 10 goes and 9 in 10 are left, so × 0.9 every day. It halves in about 7 days.`, b:`That is what goes: 1 in 10. What is left is 9 in 10.`, c:`Something is taken away, but it is still multiplying: 9 in 10 are left.` } }, w:[{ h:EQ(`${y_} = 1024 × 0.9<sup>${x_}</sup>`), gate:"less" }] });
+    add("live", "Explore", `Drag the purple point left or right along the dotted line. That changes the multiplier. How small does it have to be for everyone to be safe for 100 days?`, { dur:900, side:slowCard, sideKey:"live" });
+  }
+  function stepsSlow(add, q, R, set){
+    const w = W(), n = q.n, a = R.a, ya = R.y10, D2 = Math.ceil(toPop(a) - 1e-9);
+    add("base", "One new person a day", `${w.base} On day 10 all 1024 people ${w.have}.`, { dur:5600, lin:.03, say:`${PUR("× 2")} every day<br>Day 10: ${vs(POP)}` });
+    if(set.pred) add("pred", n === 2 ? "Half as often" : "Less often", w.slow(n), { ask:{ q:`How many ${w.many} on day 10 now?`, hold:true, keep:true, ok:"c", opts:[["a", `${vs(POP / n, 0)}: 1024 ÷ ${n}`], ["b", `More than ${vs(POP / n, 0)}`], ["c", `Far fewer than ${vs(POP / n, 0)}`]] } });
+    add("half", "Watch both towns", "", { dur:6400, lin:.03, tipNow:() => `On day 10 there are only about ${vs(ya, 0)}, not ${vs(POP / n, 0)}. That is ${ya / POP * 100 < 1 ? "less than 1%" : `about ${vs(ya / POP * 100, 0)}%`} of what it was.${verdict("pred", { a:`${vs(POP / n, 0)}`, b:`more than ${vs(POP / n, 0)}`, c:`far fewer than ${vs(POP / n, 0)}` }, "c")}`, say:`Day 10<br>before: ${vs(POP)}<br>now: ${PUR(`about ${vs(ya, 0)}`)}` });
+    add("mult", "Why so few?", `Think about 1 ${w.one}, and how many there are 1 day later.`, { ask:{ q:"What is it multiplied by each day now?", ok:"a", opts:[["a", vs(a)], ["b", vs(2 / n)], ["c", vs(1 / n)]], why:{ a:`Yes: it is still there, with ${n === 2 ? "half" : `1/${n}`} as many new ones: 1 + ${vs(1 / n)} = ${vs(a)}. And ${vs(a)}<sup>10</sup> is about ${vs(ya, 0)}.`, b:n === 2 ? `× 1 would mean no new ones at all. There are still some.` : `That would be fewer than there were before. Nobody stops having it.`, c:`That is only the new ones. ${w.stays}: 1 + ${vs(1 / n)}.` } }, w:[{ h:eqGH(MUL(1, 2), { col:true }), gate:"mult" }, { h:eqGH(Object.assign(MUL(1, a), { dec:true }), { col:true }), gate:"mult" }, SENT(`The change is made again every day, so it is multiplied up too.`, { gate:"mult" })] });
+    add("more", "Slower and slower", `The same curve, stretched out. Every one of them gets to 1024 in the end, but look how much later.`, { dur:7600, lin:.03, w:[{ h:rateTab(RATES.map(z => z[0])), tab:true }], say:() => `Everyone by<br>${PUR("× 2")} &nbsp;day 10<br>${PUR("× 1.1")} &nbsp;day 73` });
+    add("dbl", "How long to double?", `Take the slowest one: ${w.rare(10)}, so × 1.1.`, { ask:{ q:"How long until the number doubles?", ok:"a", opts:[["a", "About 7 days"], ["b", "10 days"], ["c", "20 days"]], why:{ a:`Yes: 1.1<sup>7</sup> is about 1.95. It is sooner than 10 days, because the new ones pass it on too.`, b:`That would be true if only the first ones passed it on. The new ones pass it on too.`, c:`It is sooner than that: 1.1<sup>20</sup> is more than 6.` } } });
+    tailSteps(add, q, w, true);
+  }
+  function stepsPlans(add, q, R, set){
+    const w = W(), c = q.c, f0 = R.f0, f1 = R.f1, d2 = Math.ceil(R.f2 - 1e-9), PW = { a:"Plan 1", b:"Plan 2", c:"no difference" };
+    add("base", "Do nothing", `If nobody does anything, all 1024 people ${w.have} by day ${vs(f0)}.`, { dur:4600, lin:.03, say:`Do nothing<br>${PUR("× 2")} every day<br>Everyone by day ${vs(f0)}`, w:[{ h:eqGH(MUL(c, 2), { col:true }) }] });
+    if(set.pred) add("pred", "Which plan?", `Plan 1: ${w.p1} Plan 2: ${w.p2}`, { ask:{ q:"Which plan buys more time?", hold:true, keep:true, ok:"b", opts:[["a", `Plan 1: ${w.p1n.toLowerCase()} today`], ["b", `Plan 2: ${w.p2n.toLowerCase()} from now on`], ["c", "They are the same"]] } });
+    add("p1", "Plan 1", w.p1, { dur:5200, lin:.03, ask:{ q:`Now it starts from ${vs(c / 2)}, not ${vs(c)}. How much later is everyone reached?`, ok:"a", opts:[["a", "1 day later"], ["b", `${vs(f0)} days later`], ["c", "Never"]], why:{ a:`Yes: ${vs(c / 2)} becomes ${vs(c)} after one day, and then it is just as it was. Halving the number once buys one doubling.`, b:`Half as many doesn’t mean twice as long. It takes 1 day to double back to ${vs(c)}.`, c:`It still doubles every day.` } }, w:[{ h:`Plan 1: ${eqGH(MUL(c / 2, 2), { col:true })}`, gate:"p1" }] });
+    add("p2", "Plan 2", "", { dur:5600, lin:.03, tipNow:() => `Now it is × 1.5 every day, and it takes until day ${vs(d2)}. Plan 1 changed the <b>start</b>. Plan 2 changed the <b>multiplier</b>.${verdict("pred", PW, "b")}`, say:`Everyone by<br><small>Do nothing</small> day ${vs(f0)}<br><small>Plan 1</small> day ${vs(f1)}<br><small>Plan 2</small> ${PUR(`day ${vs(d2)}`)}`, w:[{ h:`Plan 2: ${eqGH(MUL(c, 1.5), { col:true })}`.replace("(1½)", "1.5") }] });
+    add("cmp", "The three graphs", `“Do nothing” is grey. Plan 1 is blue. Plan 2 is purple.`, { dur:3600, lin:.04, ask:{ q:"What did Plan 1 do to the curve?", ok:"a", opts:[["a", "It moved it 1 day to the right"], ["b", "It made it half as steep"], ["c", "It stopped it from curving"]], why:{ a:`Yes: it is the same curve, 1 day later: ${vs(c / 2)} × 2<sup>${x_}</sup>. Plan 2 is a different curve: it bends up more slowly.`, b:`Follow them both up. They climb side by side, 1 day apart.`, c:`It still doubles every day, so it still curves.` } }, w:[SENT(`A new start moves the curve across. A new multiplier changes its shape.`, { gate:"cmp" })] });
+    add("every", "Every day", `${w.p1e}`, { ask:{ q:"What would happen?", ok:"a", opts:[["a", "It would never grow"], ["b", `Everyone, 2 days later`], ["c", "It would be gone in 2 days"]], why:{ a:`Yes: × 2 and then × ½ is × 1. Doing it every day changes the multiplier.`, b:`Doing it once buys 1 day. Doing it every day cancels the doubling, every day.`, c:`Each day it doubles, and then it is halved. It stays the same.` } }, w:[SENT(`Once changes the start. Every day changes the multiplier.`, { gate:"every" })] });
+    add("more", "Slower and slower", `The same curve, stretched out. These all start from 1. Every one of them gets to 1024 in the end, but look how much later.`, { dur:7600, lin:.03, w:[{ h:rateTab(RATES.map(z => z[0])), tab:true }], say:() => `Everyone by<br>${PUR("× 2")} &nbsp;day 10<br>${PUR("× 1.1")} &nbsp;day 73` });
+    tailSteps(add, q, w);
+  }
+
+  /* ---------------- tab 5: it has to bend ---------------- */
+  const simT = seed => wayRand(gridOf(SIDE, SIDE), seed), muN = (a, b) => `× ${vs(b / a, b === 2 * a ? 0 : 2)}`;
+  const recS = (ys, days, hy, mu) => `<table class="rec"><tr><th>${mu && mu.r ? "Round" : "Day"}</th><th>${EQ(`2<sup>${x_}</sup>`)}</th><th>${hy}</th><th>${mu && mu.on ? "multiplier" : ""}</th></tr>${days.map((d, i) => `<tr><td>${vs(d)}</td><td class="lt">${vs(Math.pow(2, d))}</td><td>${vs(ys[d])}</td><td class="st mu">${mu && mu.on && i ? `<span>${muN(ys[d - 1], ys[d])}</span>` : ""}</td></tr>`).join("")}</table>`;
+  const fastDay = ys => { let b = 1; for(let d = 1; d < ys.length; d++) if(ys[d] - ys[d - 1] > ys[b] - ys[b - 1]) b = d; return b; };
+  function stepsBend(add, q, R, set){
+    const w = W(), T = simT(q.seed), ys = T.ys, y10 = ys[10], rd = Math.round(y10 / 10) * 10, fd = fastDay(ys), last = ys.length - 1;
+    add("over", "Day 11", `The rule ${eqGH(MUL(1, 2))} says 1024 on day 10, and 2048 on day 11. But there are only 1024 people in the town.`, { dur:3600, lin:.04, ask:{ q:"What is wrong with the rule?", ok:"a", opts:[["a", w.nob], ["b", w.tired], ["c", "Nothing is wrong"]], why:{ a:`Yes. A rule is only good while it matches the story.`, b:`Even at the same speed, there are only 1024 people.`, c:`2048 is twice as many as there are people in the town.` } } });
+    if(set.pred) add("pred", "At random", w.rand, { ask:{ q:`The rule says 1024 on day 10. How many will there be this time?`, hold:true, keep:true, ok:"b", opts:[["a", "All 1024"], ["b", "About 570"], ["c", "About 100"]] } });
+    add("play", "Watch it spread", "", { dur:8800, lin:.02, tipNow:() => `On day 10 there are ${vs(y10)}. More and more of them ${w.wast}: each × is a wasted turn.${verdict("pred", { a:"all 1024", b:"about 570", c:"about 100" }, "b")}`, say:`Day 10<br>the rule: 1024<br>this town: ${PUR(vs(y10))}`, w:[{ h:() => recS(ys, doneS("rest") ? [0, 2, 4, 6, 8, 10, 12, 14] : doneS("play") ? [0, 5, 6, 7, 8, 9, 10] : [0, 1, 2], cap(w.many)), tab:true, until:"mult" }] });
+    add("mult", "The multiplier", `Divide each day’s number by the number for the day before.`, { ask:{ q:"What happens to the multiplier?", ok:"a", opts:[["a", "It gets smaller, closer to 1"], ["b", "It stays at 2"], ["c", "It goes below 1"]], why:{ a:`Yes: from 2 down to ${vs(ys[10] / ys[9], 1)} by day 10. The fuller the town, the more turns are wasted.`, b:`It does at the start. Look at the last few days.`, c:`Then there would be fewer than the day before. Nobody is taken away here.` } }, w:[{ h:() => recS(ys, told("mult") ? [4, 5, 6, 7, 8, 9, 10] : [4, 5, 6, 7, 8, 9, 10], cap(w.many), { on:told("mult") }), tab:true }] });
+    add("rest", "Until everyone", `It slows down, and levels off when nearly everyone ${w.has}. The curve is shaped like a stretched S.`, { dur:5600, lin:.03, say:`Fast in the middle,<br>slow at both ends` });
+    add("fast", "The fastest day", `Look for the steepest part of the curve.`, { ask:{ q:w.most, ok:"a", opts:[["a", `When about half ${w.have}`], ["b", "On day 1"], ["c", "At the very end"]], why:{ a:`Yes: day ${fd}, with ${vs(ys[fd] - ys[fd - 1])} new in one day. There are plenty to pass it on, and plenty left to reach.`, b:`Only 1 new one on day 1.`, c:`By then nearly everyone ${w.has} already.` } }, w:[SENT(`Steepest on day ${fd}: ${vs(ys[fd] - ys[fd - 1])} new in one day.`, { gate:"fast" })] });
+    add("good", "When is the rule good?", `Compare the two curves.`, { ask:{ q:`When does ${EQ(`2<sup>${x_}</sup>`)} match this town?`, ok:"a", opts:[["a", "At the start"], ["b", "All the way"], ["c", "At the end"]], why:{ a:`Yes: while nearly everyone can still be reached. That is when people have to decide what to do.`, b:`On day 10 the rule says 1024 and the town has ${vs(y10)}.`, c:`At the end the rule keeps on doubling, and the town is full.` } }, w:[SENT(`${EQ(`2<sup>${x_}</sup>`)} is a good model at the start, and a bad one later.`, { gate:"good" })] });
+    add("live", "Explore", `Run it again: the numbers change a little, and the shape doesn’t. To use your own class, stand up, count, and press the pencil.`, { dur:900, side:bendCard, sideKey:"live" });
+  }
+  /* a class that stood up: made up, or the class's own numbers */
+  const lastDbl = ys => { let d = 0; while(d + 1 < ys.length && ys[d + 1] === 2 * ys[d]) d++; return d; };
+  function stepsClass(add, q, R, set){
+    const ys = q.ys, N = q.N, n = ys.length - 1, dd = lastDbl(ys), fd = fastDay(ys), all = [...Array(n + 1).keys()], full = ys[n] >= N;
+    add("dots", "Round by round", `${ys.map(v => vs(v)).join(", ")}. The dark ones have just stood up.`, { dur:Math.max(5200, n * 900), lin:.03, say:`${N} people<br>${n} rounds`, w:[{ h:() => recS(ys, doneS("dots") ? all : [0, 1, 2], "Standing", { r:1, on:told("mult") }), tab:true }] });
+    add("rule", "What the rule says", `If nobody is ever picked twice, the number standing doubles: ${eqGH(MUL(1, 2))}.`, { dur:2600, ask:{ q:"Until which round did it double every time?", ok:"a", keep:true, opts:[dd > 1 ? ["b", `Round ${dd - 1}`] : ["c2", `Round ${dd + 2}`], ["a", dd === 0 ? "It never doubled" : `Round ${dd}`], ["c", `Round ${dd + 1}`]], why:{ a:dd === 0 ? `Right: from ${vs(ys[0])} to ${vs(ys[1])} is not double.` : `Yes: ${ys.slice(0, dd + 1).map(v => vs(v)).join(", ")}. Then ${vs(ys[dd])} became ${vs(ys[dd + 1])}, not ${vs(2 * ys[dd])}.`, b:`It doubled in round ${dd} too: ${vs(ys[dd - 1])} to ${vs(ys[dd])}.`, c:`In round ${dd + 1} it went from ${vs(ys[dd])} to ${vs(ys[dd + 1])}. Double would be ${vs(2 * ys[dd])}.`, c2:`Check round ${dd + 1}: ${vs(ys[dd])} to ${vs(ys[dd + 1])}.` } } });
+    add("mult", "The multiplier", `Divide each number by the one before it.`, { ask:{ q:"What happens to the multiplier?", ok:"a", opts:[["a", "It gets smaller, closer to 1"], ["b", "It stays at 2"], ["c", "It gets bigger"]], why:{ a:`Yes: it starts near 2, and by the last round it is ${muN(ys[n - 1], ys[n]).replace("× ", "")}.`, b:`Only at the start. Look at the last few rounds.`, c:`Look at the last few rounds: ${muN(ys[n - 2], ys[n - 1])}, then ${muN(ys[n - 1], ys[n])}.` } } });
+    add("why", "Why does it bend?", `Think about round ${vs(n)}. Who was picked?`, { ask:{ q:"Why did fewer people stand up near the end?", ok:"a", opts:[["a", "They were picked, but were standing already"], ["b", "Fewer people were picking"], ["c", "They got tired of standing"]], why:{ a:`Yes: in the last round, ${vs(ys[n - 1])} people picked someone, and only ${vs(ys[n] - ys[n - 1])} ${ys[n] - ys[n - 1] === 1 ? "was" : "were"} new.`, b:`More people were picking than ever: ${vs(ys[n - 1])} of them.`, c:`Everyone who stood up stayed up.` } }, w:[SENT(`The fuller the room, the more picks are wasted.`, { gate:"why" })] });
+    add("twice", "Twice as many people", `Think about the early rounds, when it nearly doubles.`, { ask:{ q:`In a group of ${vs(2 * N)}, about how many more rounds would it take?`, ok:"a", opts:[["a", "About 2 more"], ["b", `About ${vs(n)} more`], ["c", "None"]], why:{ a:`Yes: one more doubling at the start, and a little longer at the end to find the last few.`, b:`Twice the people doesn’t mean twice the time. One more doubling nearly does it.`, c:`There are twice as many to reach, so it takes a little longer.` } }, w:[SENT(`Twice the people: only about 2 more rounds.`, { gate:"twice" })] });
+    add("live", "Explore", `Run some more classes of ${vs(N)} on the computer. Is ${q.own ? "your class" : "this class"} like them?`, { dur:900, side:classCard, sideKey:"live" });
+  }
+
+  /* =====================================================================
+     THE PICTURES: towns, and their graphs
+     ===================================================================== */
+  /* questions whose answer moves in on the board */
+  const REVEAL = ["next", "use", "full", "shape", "real", "which", "restA", "mean", "last", "other", "dbl", "one", "every", "p1", "fast", "good", "less", "cmp"];
+  const CA = COL.step, CB = COL.tealD, CC3 = COL.times, CS = COL.start, CWAY = [CA, CB, CC3];
+  const PALS = { line:BAR.add, front:BAR.teal, all:BAR.mul, grey:["#e2e8f0", "#94a3b8", "#475569"], blue:["#dbeafe", "#60a5fa", "#1d4ed8"] };
+  const TOWN = () => gridOf(SIDE, SIDE), townOf = (r, seed, c) => r.t === "line" ? wayLine(TOWN(), r.s) : r.t === "front" ? wayFront(TOWN(), r.c) : wayAll(TOWN(), r.b, seed || 1, c);
+  const eT = (k, a, b) => ease(seg(G.e, a == null ? .05 : a, b == null ? .95 : b)), linS0 = k => k > 0 && !!ST[k].lin;
+  /* words in lines no wider than w */
+  function wrapT(t, w, fs, cls){ const out = []; let l = ""; t.split(" ").forEach(x => { const n = l ? l + " " + x : x; if(l && txW(n, fs, cls || "ui") > w){ out.push(l); l = x; } else l = n; }); if(l) out.push(l); return out; }
+  /* the scoreboard along the top */
+  function boardS(sp, x0, x1, y, items, fs0){
+    const u = G.u, gap = u * 1.5; let fs = fs0 || u * 1.22; const w = () => items.reduce((s, i) => s + txW(i[4] || i[1], fs, i[3] || "mt"), 0) + gap * (items.length - 1); if(w() > x1 - x0) fs *= Math.max(.55, (x1 - x0 - gap * (items.length - 1)) / (w() - gap * (items.length - 1)));
+    let x = x0; items.forEach(i => { sp.push(txS("sb" + i[0], x, y, i[1], { a:"start", fs, c:i[2], cls:i[3] || "mt", fix:true, z:3, own:true, cnt:true, halo:false })); x += Math.max(txW(i[1], fs, i[3] || "mt"), txW(i[4] || i[1], fs, i[3] || "mt")) + gap; });
+  }
+  const tagS = (sp, key, x, y, words, o) => { const u = G.u, fs = (o && o.fs) || u * .92, w = txW(words, fs, "ui") / 2 + u * .4; sp.push(txS(key, clamp(x, (o && o.x0 != null ? o.x0 : 4) + w, (o && o.x1 != null ? o.x1 : G.W - 4) - w), y, words, Object.assign({ cls:"ui", fs, c:"#4c1d95", bg:"#ede9fe", bc:"#c4b5fd", fix:true, own:true, z:4 }, o))); };
+
+  /* ---------------- a graph whose upright axis can turn into a ladder: each line 10 times the one below ---------------- */
+  function ladF(F, lam){ const lt = Math.log10(F.y1), LY = v => F.B - Math.log10(Math.max(v, 1)) / lt * (F.B - F.y); return Object.assign({}, F, { lam:lam || 0, V:v => lam ? lerp(F.Y(v), LY(v), lam) : F.Y(v), LY }); }
+  function axLad(sp, F, o){
+    const lam = F.lam; if(lam < 1) axB(sp, F, Object.assign({}, o, { o:(o.o == null ? 1 : o.o) * (1 - seg(lam, 0, .5)) })); if(lam <= 0) return;
+    const u = G.u, op = seg(lam, .4, 1) * (o.o == null ? 1 : o.o), fs = u * .82, L = []; let h = "", h2 = "";
+    for(let p = 0; Math.pow(10, p) <= F.y1 * 1.0001; p++){ const y = F.LY(Math.pow(10, p)); h += `M${f1(F.x)} ${f1(y)}H${f1(F.R)}`; L.push({ x:F.x - u * .42, y:y + fs * .34, a:"end", h:vs(Math.pow(10, p)), halo:true }); }
+    sp.push(rawS("lgG", `<path d="${h}" stroke="#c7b8f5" stroke-width="1.4" fill="none"/>`, { z:0, o:op }), { t:"nums", k:"lgY", list:L, fs, o:op, z:0 });
+    sp.push(rawS("lgA", `<path d="M${f1(F.x)} ${f1(F.y - u * .3)}V${f1(F.B)}H${f1(F.R + u * .4)}" fill="none" stroke="${COL.line}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`, { z:2 }));
+    if(lam >= .5){ const xs = o.xs || [1, 2, 5, 10, 20, 50], xl = xs.find(s => s * F.sx >= txW("100", fs) + u * .75) || xs[xs.length - 1], xa = []; for(let i = Math.ceil(F.x0 / xl - 1e-9); i * xl <= F.x1 + 1e-9; i++) if(F.X(i * xl) > F.x - 1) xa.push({ x:F.X(i * xl), y:F.B + fs * 1.25, a:"middle", h:vs(i * xl) }); sp.push({ t:"nums", k:"lgX", list:xa, fs, o:op, z:0 }); const ts = Math.min(u * .84, 17); if(o.xt) sp.push(txS("lgT", (F.x + F.R) / 2, F.B + fs * 1.25 + ts * 1.5 + (o.xty || 0), o.xt, { cls:"ui", fs:ts, c:COL.line, o:op, fix:true, z:2 })); if(o.yt) sp.push(txS("lgU", o.ytx, F.y - u * .98, o.yt, { cls:"ui", fs:ts, c:COL.line, a:"start", o:op, fix:true, z:2 })); }
+  }
+  /* a curve on such a graph; it stops at the top of the town, and goes on along it as a dashed line */
+  function runS(sp, key, F, f, n, c, o){
+    o = o || {}; const cap0 = o.cap || Infinity, P = [], m = 90; let full = null; for(let i = 0; i <= m; i++){ const x = lerp(o.a || 0, n, i / m), v = f(x); if(v >= cap0){ if(full == null){ let lo = i ? lerp(o.a || 0, n, (i - 1) / m) : x, hi = x; for(let j = 0; j < 30; j++){ const z = (lo + hi) / 2; if(f(z) >= cap0) hi = z; else lo = z; } full = hi; P.push([F.X(hi), F.V(cap0)]); } break; } if(x > F.x1 + 1e-6 || v > F.y1 * 1.02) break; P.push([F.X(x), F.V(v)]); }
+    if(P.length > 1) sp.push(plS(key, P, c, Object.assign({ sw:lw(), z:2, soft:true }, o.s || {}))); if(full != null && n > full + .02) sp.push(plS(key + "c", [[F.X(full), F.V(cap0)], [F.X(Math.min(n, F.x1)), F.V(cap0)]], c, Object.assign({ sw:lw() * .7, z:2, soft:true, dash:"3 5" }, o.s || {})));
+    return P;
+  }
+  const popL = (sp, F, words, op, right) => { const y = F.V ? F.V(POP) : F.Y(POP), u = G.u; op = op == null ? 1 : op; if(y < F.y - 2) return; sp.push(lnS("popL", [F.x, y], [F.R + u * .3, y], "#475569", { sw:1.8, dash:"2 5", z:1, o:op }), txS("popT", right ? F.R + u * .3 : F.x + u * .5, y - u * (right ? .66 : .4), words, { a:right ? "end" : "start", cls:"ui", fs:Math.min(u * .8, 15), c:"#475569", fix:true, o:op, z:3 })); };
+
+  /* ---------------- towns in a row (tabs 1 and 4) ----------------
+     m = 0: the towns are big, with their rules · m = 1: small, along the top, with the graph under them · m = 2: only the graph */
+  function rowLay(b, runs, m){
+    const u = G.u, n = runs.length, wide = b.w > b.h * 1.05 || b.w > 460, gap = u * (wide ? 1 : .8), fr = clamp(u * .76, 12.5, 19), fn = u * 1.04, dayH = u * 1.9, out = [];
+    let A, s, headH = 0; const big = [];
+    if(wide){
+      const lines = w => runs.map(r => wrapT(r.rule, w, fr)); s = Math.min((b.w - (n - 1) * gap) / n, b.h * .8); let L = 0;
+      for(let i = 0; i < 6; i++){ L = Math.max(...lines(Math.max(s, (b.w - (n - 1) * gap) / n - u * .3)).map(a => a.length)); headH = u * 1.5 + L * fr * 1.26 + u * .55; const z = Math.min((b.w - (n - 1) * gap) / n, b.h - dayH - headH - u * 2); if(Math.abs(z - s) < .5) break; s = z; }
+      s = Math.max(40, s); const cw = (b.w - (n - 1) * gap) / n, H = dayH + headH + s + u * 2, y0 = b.y + Math.max(0, (b.h - H) * .42), LL = lines(Math.max(s, cw - u * .3));
+      runs.forEach((r, i) => { const x = b.x + i * (cw + gap), tw = Math.max(s, cw - u * .3), xc = x + (cw - Math.max(s, 0)) / 2 * (n === 3 ? 0 : 0); big.push({ cw, x:xc, y:y0 + dayH + headH, s, nx:x, ny:y0 + dayH + u * 1, rx:x, ry:y0 + dayH + u * 1 + fr * 1.5, lines:LL[i], vx:x, vy:y0 + dayH + headH + s + u * 1.7, va:"start", vf:u * 1.55 }); });
+      big.dx = b.x; big.dy = y0 + u * 1.2;
+    } else {
+      s = Math.min((b.h - dayH - (n - 1) * gap) / n, b.w * .44); const tx = b.x + s + u * .9, tw = b.x + b.w - tx;
+      runs.forEach((r, i) => { const y = b.y + dayH + i * (s + gap), L = wrapT(r.rule, tw, fr); big.push({ cw:tw, x:b.x, y, s, nx:tx, ny:y + u * 1.05, rx:tx, ry:y + u * 1.05 + fr * 1.4, lines:L, vx:tx, vy:Math.min(y + s - u * .15, Math.max(y + s - u * .15, 0)), va:"start", vf:u * 1.7 }); }); big.dx = b.x; big.dy = b.y + u * 1.2;
+    }
+    const ds = wide ? txW("Day 10", u * 1.22, "ui") + u * 1.4 : 0, y1 = b.y + (wide ? 0 : u * 1.75), cw = (b.w - ds) / n, vw = Math.max(txW("1024", u * 1.24), ...runs.map(r => txW(r.L, fn * 1.12, "ui") * (r.L.length > 6 ? .8 : 1))) + u * .5, s1 = clamp(cw - vw - u * 1.1, u * 2.45, u * 4.9), sm = runs.map((r, i) => { const x = b.x + ds + i * cw; return { x, y:y1 + 2, s:s1, nf:Math.min(fn * 1.12, (cw - s1 - u * 1) / txW(r.L, 1, "ui")), nx:x + s1 + u * .5, ny:y1 + u * 1.15, vx:x + s1 + u * .5, vy:y1 + clamp(s1, u * 2.45, u * 2.9), vf:u * 1.24 }; });
+    const q = ease(clamp(m, 0, 1)), gone = 1 - seg(m, 1, 1.6);
+    big.forEach((g, i) => { const h = sm[i]; out.push({ x:lerp(g.x, h.x, q), y:lerp(g.y, h.y, q), s:lerp(g.s, h.s, q), nx:lerp(g.nx, h.nx, q), ny:lerp(g.ny, h.ny, q), rx:g.rx, ry:g.ry, lines:g.lines, vx:lerp(g.vx, h.vx, q), vy:lerp(g.vy, h.vy, q), vf:lerp(g.vf, h.vf, q), nf:lerp(fn * 1.12, h.nf, q), mw:g.cw - txW(runs[i].L, fn * 1.12, "ui") - u * .8, fr }); });
+    out.day = { x:lerp(big.dx, b.x, q), y:lerp(big.dy, b.y + u * 1.25, q), fs:lerp(u * 1.5, u * 1.22, q) }; out.rule = 1 - seg(m, 0, .35); out.o = gone; out.fn = fn;
+    const top = lerp(0, (wide ? 0 : u * 1.75) + s1 + u * .9, seg(2 - m, 0, 1)); out.gb = { x:b.x, y:b.y + top, w:b.w, h:b.h - top }; return out;
+  }
+  /* runs = [{ T, d, C, c, L letter, name, rule, y(x), o }] */
+  function rowS(sp, L, runs, day){
+    const u = G.u; if(L.o > .003) sp.push(txS("rowD", L.day.x, L.day.y, `Day ${vs(day)}`, { a:"start", cls:"ui", fs:L.day.fs, c:COL.ink, fix:true, own:true, cnt:true, halo:false }));
+    runs.forEach((r, i) => {
+      const g = L[i], op = (r.o == null ? 1 : r.o) * L.o; if(op <= .003) return; townS(sp, "tw" + i, { x:g.x, y:g.y, w:g.s, h:g.s }, r.T, r.d, { C:r.C, o:op, edge:r.C[1] });
+      sp.push(txS("twN" + i, g.nx, g.ny, r.L, { a:"start", cls:"ui", fs:g.nf, c:r.c, fix:true, own:true, o:op, halo:false })); if(L.rule > .003){ sp.push(txS("twM" + i, g.nx + txW(r.L, L.fn * 1.12, "ui") + u * .5, g.ny, r.name, { a:"start", cls:"ui", fs:Math.min(L.fn * .92, g.mw / txW(r.name || "x", 1, "ui")), c:COL.ink, fix:true, own:true, o:op * L.rule, halo:false })); g.lines.forEach((t, j) => sp.push(txS("twR" + i + j, g.rx, g.ry + j * g.fr * 1.26, t, { a:"start", cls:"ui", fs:g.fr, c:"#475569", fix:true, own:true, o:op * L.rule, halo:false }))); }
+      sp.push(txS("twV" + i, g.vx, g.vy, vs(countAt(r.T, r.d)), { a:"start", fs:g.vf, c:r.c, fix:true, own:true, cnt:true, o:op, halo:false }));
+    });
+  }
+
+  /* ---------------- tab 1 ---------------- */
+  const raceMap = q => shufBy(q, [0, 1, 2], "map");
+  function raceSt(k){ const id = idAt(k); return { d:k < IDX.five ? 0 : k < IDX.nine ? 5 : k < IDX.ten ? 9 : id === "restA" ? 10 + 6 * rv(k, "restA") : id === "live" ? 16 : 10, m:atS(k, "which") ? 1 : 0 }; }
+  function raceRuns(d, s){ const q = S.q, R = S.R, w = W(), r = s == null ? R.r : [LINE(s), R.r[1], R.r[2]]; return r.map((x, i) => ({ T:townOf(x, q.seed), d, C:PALS[x.t], c:CWAY[i], L:"ABC"[i], name:nameW(x), rule:ruleW(x), y:t => valW(x, t) })); }
+  function scRace(sp, k){
+    const q = S.q, u = G.u, e = G.e, live = k === S.step && liveOn(), id = idAt(k), b = boxAt(k), B = raceSt(k), A = k > 0 && e < 1 ? raceSt(k - 1) : B, lin = linS0(k), L = live ? needLive() : null;
+    const wh = id === "which" && e < 1, m = live ? 1 : wh ? lerp(A.m, B.m, seg(e, 0, .3)) : lerp(A.m, B.m, e), d = live ? L.d : id === "which" ? 10 : lerp(A.d, B.d, lin ? seg(e, .02, .98) : eT(k)), day = Math.floor(d + 1e-6), runs = raceRuns(d, live ? L.s : null), Y = rowLay(b, runs, m); rowS(sp, Y, runs, day);
+    G.hits = []; if(m < .5) { G.rc = { x0:b.x, x1:b.x + b.w, y0:b.y, y1:b.y + b.h }; return; }
+    const go = seg(m, .6, 1), yf = v => vs(v), l = leftM([1240], yf, "race"), x1 = live ? 17.4 : id === "restA" ? lerp(11.4, 17.4, rv(k, "restA")) : 11.4, gd = wh ? 10 * seg(e, .34, .98) : live ? L.d : d, F = ladF(plotAt(k, { x0:0, x1, y0:0, y1:1240 }, { box:Y.gb, l, top:2.1, bot:live ? 4.6 : 2.9 }), live ? L.lam : 0), lit = id === "which" ? rv(k, "which") : 1, map = raceMap(q);
+    axLad(sp, F, { yf, xt:"Day", yt:W().Ny, ytx:F.x - l + u * .4, xs:[1, 2, 5, 10], o:go, xty:live ? u * 1.7 : 0 }); let side = 0;
+    const ends = [];
+    runs.forEach((r, i) => {
+      const c = mixC("#475569", r.c, lit), f = x => r.y(x); runS(sp, "rg" + i, F, f, gd, c, { cap:POP, s:{ o:go * (live ? .95 : 1) } }); let g = "";
+      for(let j = 0; j <= Math.floor(gd + 1e-6); j++){ const v = Math.min(POP, f(j)); g += `<circle cx="${f1(F.X(j))}" cy="${f1(F.V(v))}" r="${f1(Math.min(u * .26, F.sx * .3))}" fill="${c}" stroke="#fff" stroke-width="1.2"/>`; } sp.push(rawS("rp" + i, g, { z:3, o:go }));
+      const v = Math.min(POP, f(gd)); ends.push({ i, y:F.V(v), x:F.X(gd), c, r }); if(id === "which" && !live) G.hits.push({ v:String(map.indexOf(i) + 1), pts:Array.from({ length:25 }, (_, j) => { const x = 10 * j / 24; return [F.X(x), F.V(Math.min(POP, f(x)))]; }) });
+    });
+    /* a badge at the end of each graph: a number until the class has said which is which, then the town's letter */
+    const bo = go * (wh ? seg(e, .96, 1) : live ? seg(gd, 3.4, 4) : 1); if(bo > .003){
+      const rr = u * .72, Z = ends.map(z => { const f = z.r.y, full = f(gd) >= POP; let xc = gd; if(full){ let lo = 0, hi = gd; for(let j = 0; j < 40; j++){ const mm = (lo + hi) / 2; if(f(mm) >= POP) hi = mm; else lo = mm; } xc = hi; } return { z, full, x:full ? F.X(xc) : F.X(gd) + u * 1.35, y:full ? F.V(POP) - u * 1.15 : Math.min(F.V(f(gd)), F.B - rr - 2) }; });
+      Z.filter(a => a.full).sort((a, c) => a.x - c.x).forEach((a, j, A) => { if(j && a.x - A[j - 1].x < rr * 2.2) a.x = A[j - 1].x + rr * 2.2; }); const N = Z.filter(a => !a.full).sort((a, c) => c.y - a.y); N.forEach((a, j) => { if(j && N[j - 1].y - a.y < rr * 2.2) a.y = N[j - 1].y - rr * 2.2; });
+      if(live){ const w = txW("everyone: 1024", 1, "ui") * Math.min(u * .8, 15), top = Z.filter(a => a.y < F.V(POP) + u * .9), free = (x0, x1) => !top.some(a => a.x + rr > x0 && a.x - rr < x1); side = free(F.x + u * .4, F.x + u * .7 + w) ? 0 : free(F.R + u * .1 - w, F.R + u * .4) ? 1 : 2; }
+      Z.forEach(a => { const c = a.z.c; sp.push(rawS("rn" + a.z.i, `<circle cx="${f1(a.x)}" cy="${f1(a.y)}" r="${f1(rr)}" fill="${lit > .5 ? c : "#fff"}" stroke="${c}" stroke-width="2"/>`, { z:4, o:bo }), txS("rm" + a.z.i, a.x, a.y + u * .36, lit > .5 ? a.z.r.L : String(map.indexOf(a.z.i) + 1), { cls:"ui", fs:u * 1.02, c:lit > .5 ? "#fff" : c, fix:true, own:true, halo:false, o:bo, z:5 })); });
+    }
+    popL(sp, F, side > 1 ? "" : "everyone: 1024", go, side === 1); if(live) pillS(sp, "tm", F.X(L.d), F.B + u * 1.2, dayW(day), "#4338ca"); G.F = F;
+  }
+
+  /* ---------------- tab 2: one town, and a bar for each day ---------------- */
+  function ruleSt(k){
+    const r = S.q.r, X = useDay(r), id = idAt(k), cor = r.t === "front" && r.c, z0 = cor ? 3.4 : 4.7, z1 = cor ? 3.9 : r.t === "all" && r.b === 2 ? 9 : 5.9, zf = 17.3; let d = 3, z = z0;
+    if(k < IDX.days) d = 0; else if(id === "next"){ const v = rv(k, "next"); d = 3 + v; z = lerp(z0, z1, seg(v, 0, .4)); } else if(k > IDX.next && k < IDX.use){ d = 4; z = z1; } else if(id === "use"){ const v = rv(k, "use"); d = lerp(4, X, seg(v, .25, 1)); z = lerp(z1, zf, seg(v, 0, .3)); } else if(id === "full"){ d = lerp(X, S.R.full, rv(k, "full")); z = zf; } else if(k > IDX.full){ d = S.R.full; z = zf; }
+    return { d, z, cv:id === "shape" ? rv(k, "shape") : k > IDX.shape ? 1 : 0 };
+  }
+  function pairBox(b){ const u = G.u, wide = b.w > b.h * 1.12, s = wide ? Math.min(b.w * .48, b.h - u * 2.2) : Math.min(b.w * .72, b.h * .47 - u * 1.6), y = wide ? b.y + u * 2 + Math.max(0, (b.h - u * 2.2 - s) * .3) : b.y + u * 1.9; return { wide, t:{ x:wide ? b.x : b.x + (b.w - s) / 2, y, w:s, h:s }, g:wide ? { x:b.x + s + u * .7, y:b.y, w:b.w - s - u * .7, h:b.h } : { x:b.x, y:y + s + u * .4, w:b.w, h:b.y + b.h - y - s - u * .4 } }; }
+  /* the bars, with what stays the same written under them. o = { n, top, C, cv, show, start, live } */
+  function dayBars(sp, k, gb, y, o){
+    const u = G.u, n = o.n, few = n <= 5.02, W1 = { x0:few ? -.6 : -.6, x1:Math.max(n, 3) + .7, y0:0, y1:1.14 * o.top }, yf = v => vs(v), l = leftM([1.14 * o.top, 60, 1140].filter((v, i) => i !== 1 || o.top < 90).filter((v, i) => i < 2 || o.top > 300), yf, "bars" + Math.round(Math.log2(o.top))), chips = o.show && few ? 1 : 0, tight = !!o.live && gb.h < u * 13.5, F = plotAt(k, W1, { box:gb, l, top:2.4, bot:tight ? 4.3 : (o.live ? 4.6 : 2.9) + (o.chips ? 1.7 : 0) });
+    axB(sp, F, { yf, xt:tight ? "" : "Day", yt:W().Ny, ytx:F.x - l + u * .4, xs:[1, 2, 5, 10, 20, 50, 100], xty:o.live ? u * 1.7 : 0 }); const thin = seg(n, 22, 30);
+    if(thin < 1) barsS(sp, "db", F, Math.min(n, 32), { v:y, w:.64, wm:70, C:o.C, how:"rise", start:o.start !== false, o:1 - thin });
+    if(o.cv > 0 || thin > 0) curveS(sp, "dc", F, y, 0, thin > 0 ? n : n * o.cv, o.c, { o:Math.max(thin, o.cv > 0 ? .95 : 0) });
+    if(few){ const ws = Math.max(...Array.from({ length:Math.floor(n + 1e-6) + 1 }, (_, i) => txW(vs(y(i)), 1))); for(let i = 0; i <= Math.floor(n + 1e-6); i++) sp.push(txS("dv" + i, F.X(i), F.Y(y(i)) - u * .42, vs(y(i)), { fs:Math.min(u * 1.12, F.sx * .94 / ws), c:COL.ink, fix:true, z:3 })); }
+    else { const i = Math.floor(n + 1e-6), v = Math.min(POP, y(i)), wv = txW(vs(v), u * 1.12), px = Math.min(F.X(i), F.R - wv / 2 + u * .6); sp.push(txS("dvL", px, F.Y(v) - u * .5, vs(v), { fs:u * 1.12, c:COL.ink, fix:true, cnt:true, z:4 })); }
+    if(chips) for(let i = 1; i <= Math.floor(n + 1e-6); i++){ const a = y(i - 1), c = y(i), t = o.show === "mu" ? `× ${vs(c / a, 2)}` : `${c < a ? MINUS : "+"} ${vs(Math.abs(c - a))}`, y0 = F.B + u * (tight ? 3.8 : o.live ? 5.3 : 3.75); sp.push(txS("ds" + i, F.X(i - .5), y0, t, { fs:Math.min(u * .98, (F.sx - u * .35) / Math.max(1, txW("+ 54", 1), txW(t, 1) + .3)), c:o.show === "mu" ? CC3 : CA, bg:o.show === "mu" ? "#ede9fe" : "#ffedd5", fix:true, own:true, z:3 })); }
+    G.F = F; return F;
+  }
+  function scRule(sp, k){
+    const q = S.q, r = q.r, u = G.u, e = G.e, id = idAt(k), live = k === S.step && liveOn(), b = boxAt(k), P = pairBox(b), A = k > 0 && e < 1 ? ruleSt(k - 1) : null, B = ruleSt(k);
+    if(live || id === "live"){ scMyst(sp, k, P); return; }
+    if(id === "real"){ scReal(sp, k, b); return; }
+    const d = A ? lerp(A.d, B.d, linS0(k) ? seg(e, .03, .97) : eT(k)) : B.d, z = A ? lerp(A.z, B.z, eT(k)) : B.z, T = townOf(r, q.seed), g = T.g, i0 = T.day.indexOf(0), day = Math.floor(d + 1e-6), C = PALS[r.t], y = x => Math.min(POP, valW(r, x)), top = Math.max(y(Math.max(d, 1.2)), 4);
+    townS(sp, "one", P.t, T, d, { C, view:viewAt(g, g.X[i0], g.Y[i0], z), arrows:z < 10, arms:S.set.story === "zom", edge:C[1] });
+    boardS(sp, P.t.x, P.t.x + P.t.w, P.t.y - u * .7, [["d", `Day ${vs(day)}`, COL.ink, "ui", "Day 10"], ["n", `${vs(countAt(T, d))}`, { line:CA, front:CB, all:CC3 }[r.t], "mt", "1024"]], u * 1.3);
+    const know = told("same") && atS(k, "same"), sh = { line:"st", front:"st", all:"mu" }[r.t];
+    dayBars(sp, k, P.g, y, { n:d, top, C, c:{ line:CA, front:CB, all:CC3 }[r.t], cv:B.cv, show:k > IDX.same || know ? sh : "", chips:k >= IDX.same && k < IDX.use || id === "use" && B.d <= 5 });
+  }
+  /* the muskrats: a sketch, because the source gives no numbers to plot */
+  function scReal(sp, k, b){
+    const u = G.u, wide = b.w > b.h * 1.05, v = rv(k, "real"), gap = u * 1.6, one = (key, bx, words, f, c, op) => { const F = plotF({ x:bx.x + u * 1.2, y:bx.y + u * 2.6, w:bx.w - u * 2.4, h:bx.h - u * 5.4 }, { x0:0, x1:1, y0:0, y1:1.04 }); sp.push(rawS(key + "a", `<path d="M${f1(F.x)} ${f1(F.y - u * .3)}V${f1(F.B)}H${f1(F.R + u * .5)}" fill="none" stroke="${COL.line}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`, { z:1 }), txS(key + "t", F.x - u * .5, F.y - u * 1, words, { a:"start", cls:"ui", fs:Math.min(u * .92, 17), c:COL.line, fix:true }), txS(key + "x", (F.x + F.R) / 2, F.B + u * 1.4, "Years after 1905", { cls:"ui", fs:Math.min(u * .82, 15), c:COL.muted, fix:true })); if(op > 0) curveS(sp, key + "c", F, f, 0, lerp(.02, 1, op), c, { sw:lw() * 1.1 }); else sp.push(txS(key + "q", (F.x + F.R) / 2, (F.y + F.B) / 2 + u, "?", { fs:u * 3, c:COL.unk, fix:true })); };
+    const w = wide ? (b.w - gap) / 2 : b.w, h = wide ? Math.min(b.h, w * .95) : (b.h - u) / 2, y = wide ? b.y + (b.h - h) * .4 : b.y; one("m1", { x:b.x, y, w, h }, "Square root of the area", x => .92 * x, CA, k === S.step && G.e < 1 ? seg(G.e, .2, .95) : 1); one("m2", { x:wide ? b.x + w + gap : b.x, y:wide ? y : y + h + u, w, h }, "Area", x => .92 * x * x, CB, v);
+    if(wide || b.h > 300) sp.push(txS("mS", b.x + u * .4, b.y + b.h - u * .3, "A sketch, not the real measurements", { a:"start", cls:"ui", fs:Math.min(u * .76, 14), c:COL.muted, fix:true, o:wide ? 1 : 0 })); G.rc = { x0:b.x, x1:b.x + b.w, y0:b.y, y1:b.y + b.h };
+  }
+  function scMyst(sp, k, P){
+    const L = needLive(), u = G.u, r = L.r, T = townOf(r, L.seed), g = T.g, i0 = T.day.indexOf(0), got = L.got, C = got ? PALS[r.t] : PALS.grey, d = L.d, day = Math.floor(d + 1e-6), y = x => Math.min(POP, valW(r, x)), z = r.t === "all" && r.b === 2 ? 17.3 : r.c ? 6 : 8.6, cl = got ? { line:CA, front:CB, all:CC3 }[r.t] : "#475569";
+    townS(sp, "one", P.t, T, d, { C, view:viewAt(g, g.X[i0], g.Y[i0], z), arms:S.set.story === "zom", edge:C[1] }); boardS(sp, P.t.x, P.t.x + P.t.w, P.t.y - u * .7, [["d", `Day ${vs(day)}`, COL.ink, "ui", "Day 10"], ["n", vs(countAt(T, d)), cl, "mt", "1024"]], u * 1.3);
+    dayBars(sp, k, P.g, y, { n:d, top:Math.max(y(d), 4), C, c:cl, cv:0, start:false, show:got ? { line:"st", front:"st", all:"mu" }[r.t] : L.show, chips:!!(L.show || got), live:true }); const F = G.F; pillS(sp, "tm", F.X(d), F.B + u * 1.2, dayW(day), "#4338ca");
+  }
+
+  /* ---------------- tab 3: a line meets a curve ---------------- */
+  function cureSt(k){
+    const R = S.R, D = R.D, id = idAt(k); let n = k < IDX.early ? 1.2 : k < IDX.meet ? 6 : D + 1; const base = m => ({ x0:0, x1:m + .7, y0:0, y1:1.13 * Math.max(S.q.c + S.q.r * m, Math.pow(2, m)) });
+    if(id === "comp" || id === "live") return { n:D + 1, w:{ x0:0, x1:20, y0:0, y1:1.16 * Math.max(...R.P.map(p => p.c + p.r * p.x)) }, p:id === "comp" ? 3 : 0 };
+    if(id === "other") return { n:3, w:{ x0:Math.min(-3.4, R.xn - .9), x1:3, y0:-.16 * (S.q.c + S.q.r * 3.2), y1:S.q.c + S.q.r * 3.2 }, p:0, other:1 };
+    return { n, w:base(k === 0 ? 5 : n), p:0 };
+  }
+  function scCure(sp, k){
+    const q = S.q, R = S.R, u = G.u, e = G.e, w = W(), live = k === S.step && liveOn(), id = idAt(k), B = cureSt(k), A = k > 0 && e < 1 ? cureSt(k - 1) : B, lin = linS0(k), t = lin ? seg(e, .02, .98) : eT(k), L = live ? needLive() : null, b = boxAt(k), yf = v => vs(v);
+    const cmp = id === "comp", tw = cmp ? eT(k, 0, .16) : t; let n = lerp(A.n, B.n, tw), wn = mixW(A.w, B.w, tw); if(!cmp && !B.other && !A.other && k > 0) wn = { x0:0, x1:Math.max(n, 5) + .7, y0:0, y1:1.13 * Math.max(q.c + q.r * Math.max(n, 5), Math.pow(2, Math.max(n, 5))) };
+    const c = live ? L.c : q.c, r = live ? L.r : q.r, a = live ? L.a : 2, lx = live ? meetX(c, r, a) : 0; if(live){ const xm = Math.max(12, Math.ceil(Math.min(lx, 60) * 1.18)); wn = { x0:0, x1:xm, y0:0, y1:1.16 * Math.max(c + r * Math.min(lx, 60), 300) }; }
+    const l = leftM([wn.y1, 1200, 2600].filter(v => v <= wn.y1 * 3), yf, "cure" + Math.round(Math.log2(wn.y1))), F = ladF(plotAt(k, wn, { l, top:3.7, bot:live ? 4.6 : 2.9 }), 0), LN = x => c + r * x, CV = x => Math.pow(a, x);
+    axB(sp, F, { yf, xt:"Day", yt:"How many", ytx:F.x - l + u * .4, at0:true, xs:[1, 2, 5, 10, 20], xty:live ? u * 1.7 : 0 });
+    const nn = live || cmp || B.other || id === "live" ? wn.x1 : n, dim = cmp ? 1 - .72 * seg(e, .1, .18) : 1;
+    const line = (key, f, x0, x1, col, o) => { let hi = x1; while(f(x0) < F.y0 * .97 && x0 < hi) x0 += (x1 - x0) / 240; while(f(hi) > F.y1 * 1.03 && hi > x0 + .02) hi -= (x1 - x0) / 240; if(hi > x0) sp.push(lnS(key, [F.X(x0), F.Y(f(x0))], [F.X(hi), F.Y(f(hi))], col, Object.assign({ sw:lw(), z:2 }, o))); };
+    line("sup", LN, B.other || A.other ? lerp(A.w.x0, B.w.x0, t) : 0, nn, CA, { o:dim }); curveS(sp, "zom", F, CV, B.other || A.other ? lerp(A.w.x0, B.w.x0, t) : 0, nn, CC3, { o:dim });
+    const day = Math.floor((live ? L.d : n) + 1e-6), sbY = b.y + u * 1.35; if(!cmp && !B.other) boardS(sp, b.x + u * .2, b.x + b.w - u * .4, sbY, [["t", `Day ${vs(day)}`, COL.ink, "ui", "Day 10"], ["s", `${vs(LN(day))} ${w.D}`, CA, "mt", `${vs(1000)} ${w.D}`], ["z", `${CV(day) >= 1e6 ? "over 1 000 000" : vs(CV(day), 0)} ${w.many}`, CC3, "mt", `${vs(1024)} ${w.many}`]]);
+    /* the dots, one for each day so far */
+    if(!cmp && !B.other && !live){ let g = ""; for(let i = 0; i <= day; i++){ const rr = Math.min(u * .24, F.sx * .3); g += `<circle cx="${f1(F.X(i))}" cy="${f1(F.Y(LN(i)))}" r="${f1(rr)}" fill="${CA}" stroke="#fff" stroke-width="1.2"/><circle cx="${f1(F.X(i))}" cy="${f1(F.Y(CV(i)))}" r="${f1(rr)}" fill="${CC3}" stroke="#fff" stroke-width="1.2"/>`; } sp.push(rawS("cd", g, { z:3 })); }
+    const pin = (key, x, y, words, o) => { const px = F.X(x), py = F.Y(y); sp.push(dotS(key + "d", [px, py], COL.ans, u * .42, { o, z:4 }), lnS(key + "v", [px, py], [px, F.Y(Math.max(0, F.y0))], COL.ans, { sw:2, dash:"5 4", o:o * .9, z:2 })); if(words) tagS(sp, key + "t", px - u * .8 - txW(words, u * .92, "ui") / 2, py - u * .9, words, { c:"#14532d", bg:"#dcfce7", bc:"#86efac", o, x0:F.x + u * .2 }); };
+    if(!live && atS(k, "meet") && !cmp && !B.other){ const o = n >= R.x0 - .02 ? id === "meet" && e < 1 ? seg(n, R.x0, R.x0 + .4) : 1 : 0; if(o > 0) pin("mt", R.x0, R.y0, id === "last" ? "" : `(${vs(R.x0, 1)}, ${vs(R.y0, 0)})`, o); }
+    if(id === "last" && !live){ const v = rv(k, "last"); if(v > 0) [[R.D, "#15803d", "✓"], [R.D + 1, COL.red, "✗"]].forEach(([x, col, m], i) => { const y0 = F.Y(LN(x)), y1 = F.Y(CV(x)); sp.push(lnS("lg" + i, [F.X(x), y0], [F.X(x), y1], col, { sw:4, o:v, z:3 }), txS("lm" + i, F.X(x) + (i ? -u * .9 : -u * .9), (y0 + y1) / 2 + u * .4, m, { cls:"ui", fs:u * 1.5, c:col, fix:true, o:v, z:4 })); }); }
+    if(cmp){   /* one change after another */
+      const Q = R.P, show = [seg(e, .18, .4), seg(e, .44, .64), seg(e, .7, .96)], cl = [CA, CS, CC3], wd = [w.pA, w.pB(10 * q.r), w.pC]; pin("mt", R.x0, R.y0, "", 1);
+      Q.forEach((p, i) => { const s = show[i]; if(s <= 0) return; if(i < 2) line("cs" + i, x => p.c + p.r * x, 0, lerp(0, F.x1, Math.min(1, s * 1.6)), cl[i], { sw:lw() * .85, dash:"8 5" }); else curveS(sp, "cz", F, x => Math.pow(1.5, x), 0, lerp(0, F.x1, Math.min(1, s * 1.3)), CC3, { sw:lw() * .95, dash:"8 5" }); const o = seg(s, .6, .9); if(o > 0) sp.push(dotS("cp" + i, [F.X(p.x), F.Y(p.c + p.r * p.x)], cl[i], u * .42, { o, z:4 }), lnS("cv" + i, [F.X(p.x), F.Y(p.c + p.r * p.x)], [F.X(p.x), F.B], cl[i], { sw:2, dash:"4 4", o:o * .8, z:2 })); });
+      const now = show[2] > 0 ? 2 : show[1] > 0 ? 1 : show[0] > 0 ? 0 : -1, fs = Math.min(u * 1.1, (b.w - u) / Math.max(...wd.map(z => txW(z, 1, "ui")))); if(now >= 0) sp.push(txS("cw", b.x + u * .2, sbY, wd[now], { a:"start", cls:"ui", fs, c:cl[now], fix:true, own:true, cnt:true, halo:false }));
+      const L1 = [[R.x0, COL.ans, 0], [Q[0].x, CA, show[0]], [Q[2].x, CC3, show[2]]]; L1.forEach(([x, col, s], i) => { const o = i ? seg(s, .75, .95) : 1; if(o > 0) tagS(sp, "ct" + i, F.X(x) + (i === 0 ? -u * 1.6 : i === 1 ? u * 1.75 : 0), i === 2 ? F.Y(Q[2].c + Q[2].r * Q[2].x) - u * 1.1 : F.B - u * .55, `day ${vs(x, 1)}`, { c:i ? col : "#14532d", bg:"#ffffff", bc:col, o, fs:u * .84 }); });
+    }
+    if(B.other && !live){ const v = rv(k, "other"), o = e < 1 ? seg(e, .7, 1) : 1; sp.push(dotS("od", [F.X(R.xn), F.Y(LN(R.xn))], COL.unk, u * .44, { o, z:4 })); tagS(sp, "ot", F.X(R.xn), F.Y(0) - u * 1.4, `${"x"} ≈ ${vs(R.xn, 1)}`, { c:"#9d174d", bg:"#fce7f3", bc:"#f9a8d4", o }); if(v > 0) sp.push(rawS("os", `<rect x="${f1(F.x)}" y="${f1(F.y)}" width="${f1(F.X(0) - F.x)}" height="${f1(F.h)}" fill="#64748b" opacity="${(.16 * v).toFixed(3)}"/>`, { z:1 }), txS("oh", (F.x + F.X(0)) / 2, F.y + u * 1.5, "before the start", { cls:"ui", fs:Math.min(u * .9, (F.X(0) - F.x - u) / txW("before the start", 1, "ui")), c:"#475569", fix:true, o:v, z:3 })); }
+    if((id === "mean" || id === "eqs" || id === "choice" || id === "meet" || id === "last") && !live && F.sx > 0){ /* names on the two graphs */ const xx = Math.min(4, n * .45), y = F.Y(LN(xx)); sp.push(txS("nmL", F.X(xx), y - u * .9, cap(w.D), { cls:"ui", fs:u * .95, c:CA, fix:true, o:e < 1 && id === "meet" ? seg(e, .5, .9) : 1, z:3 })); const vz = .27 * F.y1; sp.push(txS("nmZ", F.X(Math.log2(vz)) - u * .7, F.Y(vz) + u * .2, cap(w.many), { a:"end", cls:"ui", fs:u * .95, c:CC3, fix:true, o:e < 1 && id === "meet" ? seg(e, .5, .9) : 1, z:3 })); }
+    if(live){ if(lx <= wn.x1) pin("mt", lx, LN(lx), `day ${vs(lx, 1)}`, 1); pillS(sp, "tm", F.X(L.d), F.B + u * 1.2, dayW(day), "#4338ca"); }
+    G.F = F;
+  }
+
+  /* ---------------- tab 4: slow it down ---------------- */
+  const SLOWC = [[2, "#a78bfa"], [1.5, "#8b5cf6"], [1.2, "#7c3aed"], [1.1, "#4c1d95"]];
+  function slowSt(k){
+    const q = S.q, R = S.R, id = idAt(k);
+    if(q.kind === "slow"){ if(k < IDX.more) return { d:[k < IDX.base ? 0 : 10, k < IDX.half ? 0 : 10], m:id === "mult" ? 1 : 0, o:[1, k < IDX.half ? .32 : 1], g:"two" }; }
+    else if(k < IDX.every) return { d:[k < IDX.base ? 0 : R.f0, k < IDX.p1 ? 0 : id === "p1" ? R.f1 * rv(k, "p1") : R.f1, k < IDX.p2 ? 0 : Math.ceil(R.f2 - 1e-9)], m:id === "cmp" ? 1 : 0, o:[1, k < IDX.p1 ? .32 : 1, k < IDX.p2 ? .32 : 1], g:"three" };
+    return { d:null, m:2, g:{ more:"many", dbl:"many", one:"saw", every:"saw", less:"less", live:"live" }[id] };
+  }
+  function slowRuns(st){
+    const q = S.q, w = W(), T = (b, c) => townOf(ALL(b), q.seed, c);
+    if(q.kind === "slow") return [{ T:T(1), d:st.d[0], C:PALS.grey, c:"#475569", L:"Before", name:"", rule:w.base, y:x => Math.pow(2, x), o:st.o[0] }, { T:T(1 / q.n), d:st.d[1], C:PALS.all, c:CC3, L:"Now", name:"", rule:w.slow(q.n).replace(/^Now /, "").replace(/^./, z => z.toUpperCase()), y:x => Math.pow(S.R.a, x), o:st.o[1] }];
+    const c = q.c; return [{ T:T(1, c), d:st.d[0], C:PALS.grey, c:"#475569", L:"Do nothing", name:"", rule:w.base, y:x => c * Math.pow(2, x), o:st.o[0] }, { T:T(1, c / 2), d:st.d[1], C:PALS.blue, c:CS, L:"Plan 1", name:"", rule:w.p1, y:x => c / 2 * Math.pow(2, x), o:st.o[1] }, { T:T(.5, c), d:st.d[2], C:PALS.all, c:CC3, L:"Plan 2", name:"", rule:w.p2, y:x => c * Math.pow(1.5, x), o:st.o[2] }];
+  }
+  function scSlow(sp, k){
+    const q = S.q, R = S.R, u = G.u, e = G.e, id = idAt(k), live = k === S.step && liveOn(), b = boxAt(k), B = slowSt(k), A = k > 0 && e < 1 ? slowSt(k - 1) : B, lin = linS0(k), t = lin ? seg(e, .02, .98) : eT(k), yf = v => vs(v), Ny = W().Ny;
+    if(B.d){   /* the towns */
+      const st = { d:B.d.map((v, i) => lerp(A.d[i], v, t)), o:B.o.map((v, i) => lerp(A.o[i], v, seg(e, 0, .12))) }, wh = B.m === 1 && A.m === 0, m = lerp(A.m, B.m, wh ? seg(e, 0, .32) : e), runs = slowRuns(st), L = rowLay(b, runs, m), mv = B.d.map((v, i) => v !== A.d[i] ? i : -1).filter(i => i >= 0), j = mv.length ? mv[mv.length - 1] : id === "p1" ? 1 : B.d.reduce((a, v, i) => v > 0 ? i : a, 0); L.rule = 1 - seg(m, 0, .35); rowS(sp, L, runs, Math.floor(st.d[j] + 1e-6));
+      if(m < .5){ G.rc = { x0:b.x, x1:b.x + b.w, y0:b.y, y1:b.y + b.h }; return; }
+      const go = seg(m, .6, 1), l = leftM([1140], yf, "slow"), X1 = q.kind === "slow" ? 10.7 : Math.ceil(R.f2) + .7, F = ladF(plotAt(k, { x0:0, x1:X1, y0:0, y1:1140 }, { box:L.gb, l, top:2.1, bot:2.9 }), 0), gd = (wh ? seg(e, .34, .98) : 1) * (X1 - .7); axB(sp, F, { yf, xt:"Day", yt:Ny, ytx:F.x - l + u * .4, xs:[1, 2, 5, 10], o:go }); popL(sp, F, "everyone: 1024", go);
+      runs.forEach((r, i) => { runS(sp, "sg" + i, F, r.y, gd, r.c, { cap:POP, s:{ o:go } }); if(!wh || e > .97){ const xe = Math.min(gd, i === 0 && q.kind === "plans" ? R.f0 : i === 1 && q.kind === "plans" ? R.f1 : i === 0 ? 10 : i === 2 ? R.f2 : 10), v = Math.min(POP, r.y(xe)); sp.push(dotS("se" + i, [F.X(xe), F.Y(v)], r.c, u * .36, { z:4, o:go })); if(q.kind === "slow") sp.push(txS("sn" + i, F.X(xe) - u * .8, F.Y(v) + (i ? -u * .7 : u * 1.7), i ? `about ${vs(R.y10, 0)}` : vs(POP), { a:"end", fs:u * 1.1, c:r.c, fix:true, z:4 })); else tagS(sp, "sn" + i, F.X(xe) + (i === 0 ? -u * 1.8 : i === 1 ? u * 1.4 : 0), F.Y(POP) + u * (i === 2 ? 1.8 : 1.8), `day ${vs(Math.ceil(xe - 1e-9))}`, { c:r.c, bg:"#fff", bc:r.c, fs:u * .84 }); } });
+      if(id === "cmp"){ const v = Math.min(rv(k, "cmp"), wh ? seg(e, .97, 1) : 1); if(v > 0){ const y0 = q.c * 8, xa = Math.log2(y0 / q.c), yy = F.Y(Math.min(y0, 700)), xb = xa + 1; sp.push(linS("mvA", [F.X(xa) + u * .3, yy], [F.X(xa) + (F.X(xb) - F.X(xa)) * v - 2, yy], CS, { sw:3, z:4, h0:false })); } }
+      return;
+    }
+    const box = { box:b }, fd = B.g !== A.g && e < 1 ? seg(e, .15, .5) : 1;
+    if(B.g === "many"){
+      const v = rv(k, "dbl"), w0 = { x0:0, x1:80, y0:0, y1:1140 }, w1 = { x0:0, x1:32, y0:0, y1:19 }, wn = id === "dbl" ? geoW(w0, w1, v) : w0, l = leftM([1140, 19], yf, "many"), F = ladF(plotAt(k, wn, { l, top:2.4, bot:2.9 }), 0), g = id === "more" && e < 1 ? seg(e, .06, .98) : 1; axB(sp, F, { yf, xt:"Day", yt:Ny, ytx:F.x - l + u * .4, xs:[1, 2, 5, 10, 20] }); if(wn.y1 >= POP) popL(sp, F, "everyone: 1024", 1, true);
+      SLOWC.forEach(([a, c], i) => { const f = x => Math.pow(a, x), D = toPop(a), nn = Math.min(80 * g, D); runS(sp, "mc" + i, F, f, nn, c, { s:{ o:v > 0 && i < 3 ? 1 - .75 * v : 1 } }); if(80 * g >= D && v < .02) sp.push(dotS("md" + i, [F.X(D), F.Y(POP)], c, u * .34, { z:4 })), tagS(sp, "mt" + i, F.X(D), F.Y(POP) + u * (1.9 + (i === 1 ? 2.1 : 0)), `× ${vs(a)}: day ${vs(Math.ceil(D - 1e-9))}`, { c, bg:"#fff", bc:c, fs:u * .82, x1:F.R + u * 1.3, x0:F.x + u * .2 }); });
+      if(v > .5){ const T0 = dblT(1.1), o = seg(v, .6, 1); [0, 1, 2, 3, 4].forEach(j => { const x = j * T0, y = Math.pow(2, j); sp.push(dotS("dd" + j, [F.X(x), F.Y(y)], "#4c1d95", u * .36, { o, z:4 }), txS("dt" + j, F.X(x) + (j ? -u * .5 : u * .4), F.Y(y) - u * (j ? .6 : 1.15), vs(y), { a:j ? "end" : "start", fs:u * 1.05, c:"#4c1d95", fix:true, o, z:4 })); if(j < 4) sp.push(txS("dw" + j, F.X(x + T0 / 2), F.Y(0) - u * .5, "7 days", { cls:"ui", fs:Math.min(u * .82, F.sx * T0 * .8 / txW("7 days", 1, "ui")), c:"#5b21b6", bg:"#ede9fe", fix:true, own:true, o, z:4 })); }); }
+      return;
+    }
+    if(B.g === "saw"){   /* up by day, back down by night */
+      const v = id === "one" || id === "every" ? rv(k, id) : 1, c = q.kind === "plans" ? q.c : 64, F = plotAt(k, { x0:0, x1:6.4, y0:0, y1:2.36 * c }, { l:leftM([150], yf, "saw"), top:2.4, bot:2.9 }), n = lerp(1, 6, v), P = []; axB(sp, F, { yf, xt:"Day", yt:Ny, ytx:F.x - leftM([150], yf, "saw") + u * .4, xs:[1, 2], o:fd }); let dn = "", up = [];
+      for(let i = 0; i < 6; i++){ const x0 = i, xm = i + .92, x1 = i + 1; if(x0 > n - 1e-6) break; const t1 = Math.min(1, (n - x0) / .92), pts = []; for(let j = 0; j <= 14; j++){ const z = j / 14 * t1; pts.push([F.X(x0 + .92 * z), F.Y(c * Math.pow(2, z))]); } up.push(plS("su" + i, pts, CC3, { sw:lw(), z:2, soft:true, o:fd })); if(n >= x1 - 1e-6 && (i > 0 || v > 0)) up.push(linS("sd" + i, [F.X(xm), F.Y(2 * c)], [F.X(x1), F.Y(c)], COL.ans, { sw:3, z:3, o:fd * (i === 0 ? Math.min(1, v * 5) : 1) })); }
+      sp.push(...up); sp.push(txS("sL", F.X(.42), F.Y(c * 1.98), "× 2", { fs:u * 1.15, c:CC3, fix:true, o:fd, z:4 })); if(v > .3){ sp.push(txS("sR", F.X(1) + u * .35, F.Y(c * 1.75) , "× ½", { a:"start", fs:u * 1.15, c:COL.ans, fix:true, o:seg(v, .3, .6), z:4 })); sp.push(lnS("sB", [F.X(0), F.Y(c)], [F.X(n), F.Y(c)], "#475569", { sw:2, dash:"6 5", z:1, o:v })); } else sp.push(txS("sQ", F.X(1) + u * 1.1, F.Y(c * 1.5), "?", { fs:u * 2, c:COL.unk, fix:true, o:fd }));
+      return;
+    }
+    if(B.g === "less"){
+      const g = e < 1 ? seg(e, .15, .98) : 1, v = Math.min(rv(k, "less"), g >= 1 ? 1 : 0), l = leftM([1140], yf, "less"), F = plotAt(k, { x0:0, x1:52, y0:0, y1:1140 }, { l, top:2.4, bot:2.9 }), f = x => POP * Math.pow(.9, x); axB(sp, F, { yf, xt:"Day", yt:Ny, ytx:F.x - l + u * .4, xs:[1, 2, 5, 10, 20] }); curveS(sp, "lc", F, f, 0, 52 * g, CC3);
+      if(v > 0) [0, 1, 2, 3].forEach(j => { const x = j * dblT(.9), y = POP / Math.pow(2, j); sp.push(dotS("ld" + j, [F.X(x), F.Y(y)], "#4c1d95", u * .36, { o:v, z:4 }), txS("lt" + j, F.X(x) + u * .6, F.Y(y) - u * .35, vs(y), { a:"start", fs:u * 1.05, c:"#4c1d95", fix:true, o:v, z:4 })); }); return;
+    }
+    /* Explore: drag the day when everyone has been reached */
+    const L = needLive(), a = L.a, up = a > 1.0005, one = Math.abs(a - 1) <= .0005, l = leftM([1140], yf, "live4"), F = ladF(plotAt(k, { x0:0, x1:125, y0:0, y1:1140 }, { l, top:2.4, bot:2.9 }), live ? L.lam : 0), f = x => up || one ? Math.pow(a, x) : POP * Math.pow(a, x), D = up ? toPop(a) : Infinity;
+    axLad(sp, F, { yf, xt:"Day", yt:Ny, ytx:F.x - l + u * .4, xs:[1, 2, 5, 10, 20, 50] }); popL(sp, F, "everyone: 1024", 1, D <= 62); runS(sp, "g2", F, x => Math.pow(2, x), 10, "#94a3b8", { s:{ dash:"6 5", sw:lw() * .7 } });
+    if(up) runS(sp, "gl", F, f, Math.min(D, 125), CC3, {}); else { const P = []; for(let i = 0; i <= 100; i++){ const v = f(1.25 * i); if(F.lam > 0 && v < 1) break; P.push([F.X(1.25 * i), F.V(v)]); } sp.push(plS("gl", P, CC3, { sw:lw(), z:2, soft:true })); }
+    { const xh = F.X(Math.min(D, 125)); sp.push(hdlS("hD", [xh, F.V(POP)], "#7c3aed", u * .62)); { const wd = D <= 125 ? `day ${vs(Math.ceil(D - 1e-9))}` : up ? `day ${vs(Math.ceil(D - 1e-9))} →` : "never", rt = D <= 62; tagS(sp, "hT", rt ? xh + u * 1.5 + txW(wd, u * .9, "ui") / 2 : xh, rt ? F.V(POP) + u * 1.5 : F.V(POP) - u * 1.35, wd, { fs:u * .9 }); } } G.F = F;
+  }
+
+  /* ---------------- tab 5: it has to bend ---------------- */
+  const roomOf = N => { const c = Math.ceil(Math.sqrt(N * 1.25)); return gridOf(c, Math.ceil(N / c), N, 0); };
+  function classT(ys, N, seed){ return keepS(`C${N}|${ys.join(",")}|${seed}`, () => { const g = roomOf(N), R = RNG(seed + 3), o = g.X.map((_, i) => i); for(let i = N - 1; i > 0; i--){ const j = Math.floor(R() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; } const day = new Array(N).fill(Infinity); o.forEach((p, r) => { const d = ys.findIndex(v => v > r); if(d >= 0) day[p] = d; }); return { g, day, from:new Array(N).fill(-1), ys }; }); }
+  const polyY = ys => x => { const i = clamp(Math.floor(x + 1e-9), 0, ys.length - 1), f = x - i; return i >= ys.length - 1 ? ys[ys.length - 1] : lerp(ys[i], ys[i + 1], f); };
+  function dataS(sp, key, F, ys, n, c, o){ o = o || {}; const f = polyY(ys), m = Math.min(n, ys.length - 1), P = []; for(let i = 0; i <= Math.floor(m + 1e-6); i++) P.push([F.X(i), F.Y(ys[i])]); if(m - Math.floor(m + 1e-6) > .01) P.push([F.X(m), F.Y(f(m))]); if(P.length > 1) sp.push(plS(key, P, c, { sw:o.sw || lw() * .8, z:2, soft:true, o:o.o == null ? 1 : o.o })); if(o.dots !== false) sp.push(rawS(key + "d", P.slice(0, Math.floor(m + 1e-6) + 1).map(p => `<circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="${f1(Math.min(G.u * .3, F.sx * .34))}" fill="${c}" stroke="#fff" stroke-width="1.3"/>`).join(""), { z:3, o:o.o == null ? 1 : o.o })); }
+  function bendSt(k){
+    const q = S.q, id = idAt(k), last = S.q.kind === "town" ? simT(q.seed).ys.length - 1 : q.ys.length - 1;
+    if(q.kind === "class") return { d:k < IDX.dots ? 0 : last, g:1, rule:atS(k, "rule") ? 1 : 0, last };
+    if(k <= IDX.over) return { d:id === "over" ? 10 : 0, r:id === "over" ? 11 : 0, old:1, last, x1:11.6 };
+    return { d:k < IDX.play ? 0 : k < IDX.rest ? 10 : last, r:k < IDX.play ? 11 : 10, old:0, last, x1:k < IDX.rest ? 11.6 : last + .7 };
+  }
+  function scBend(sp, k){
+    const q = S.q, u = G.u, e = G.e, id = idAt(k), live = k === S.step && liveOn(), b = boxAt(k), P = pairBox(b), B = bendSt(k), A = k > 0 && e < 1 ? bendSt(k - 1) : B, lin = linS0(k), t = lin ? seg(e, .02, .98) : eT(k), cl = q.kind === "class", L = live ? needLive() : null, yf = v => vs(v), N = cl ? q.N : POP;
+    const T = cl ? classT(live ? L.runs[L.i] || q.ys : q.ys, N, q.seed) : simT(live ? L.seed : q.seed), ys = T.ys, last = ys.length - 1, d = live ? L.d : lerp(A.old !== B.old ? 0 : A.d, B.d, t), day = Math.floor(d + 1e-6);
+    if(!cl && B.old){ const T0 = wayAll(TOWN(), 1, q.seed + 1); townS(sp, "old", P.t, T0, d, { C:PALS.all, edge:BAR.mul[1] }); }
+    else { if(!cl && A.old && e < 1){ const T0 = wayAll(TOWN(), 1, q.seed + 1); townS(sp, "old", P.t, T0, 10, { C:PALS.all, edge:BAR.mul[1], o:1 - seg(e, 0, .35) }); } const g = T.g, tb = cl ? { x:P.t.x, y:P.t.y, w:P.t.w, h:Math.min(P.t.h, P.t.w * g.H / g.W) } : P.t; townS(sp, "new", tb, T, d, { C:PALS.all, edge:BAR.mul[1], miss:!cl, o:!cl && A.old && e < 1 ? seg(e, .3, .7) : 1 }); }
+    boardS(sp, P.t.x, P.t.x + P.t.w, P.t.y - u * .7, [["d", `${cl ? "Round" : "Day"} ${vs(day)}`, COL.ink, "ui", cl ? "Round 10" : "Day 10"], ["n", vs(B.old ? Math.min(POP, Math.pow(2, day)) : countAt(T, d)), CC3, "mt", "1024"]], u * 1.3);
+    const x1 = cl ? Math.max(last, live ? L.x1 : 0) + .6 : live ? Math.max(20, last) + .7 : lerp(A.x1, B.x1, t), y1 = cl ? N * 1.24 : B.old && !live ? lerp(1.15 * POP, 2.12 * POP, id === "over" ? seg(e, .5, .9) : 0) : lerp(id === "pred" && A.old ? 2.12 * POP : 1.24 * POP, 1.24 * POP, t), l = leftM(cl ? [N * 1.24] : [1270, 2200], yf, "bend"), F = ladF(plotAt(k, { x0:0, x1, y0:0, y1 }, { box:P.g, l, top:2.3, bot:live ? 4.6 : 2.9 }), 0);
+    axB(sp, F, { yf, xt:cl ? "Round" : "Day", yt:cl ? "Standing" : W().Ny, ytx:F.x - l + u * .4, xs:[1, 2, 5, 10], xty:live ? u * 1.7 : 0 });
+    { const y = F.Y(N), wd = `everyone: ${vs(N)}`, w1 = txW(wd, 1, "ui"), xc = F.X(Math.log2(N)), fm = Math.min(u * .8, 15), fl = Math.min(fm, (xc - F.x - u) / w1), fr = Math.min(fm, (F.R - xc - u * .4) / w1), rt = fl < fm * .95 && fr > fl; sp.push(lnS("popL", [F.x, y], [F.R + u * .3, y], "#475569", { sw:1.8, dash:"2 5", z:1 }), txS("popT", rt ? F.R + u * .3 : F.x + u * .5, y - u * (rt ? .66 : .4), wd, { a:rt ? "end" : "start", cls:"ui", fs:rt ? fr : fl, c:"#475569", fix:true, z:3 })); }
+    /* what the rule says */
+    const rn = B.old ? (id === "over" ? 11 * seg(e, .03, .97) : 0) : cl ? (B.rule ? (id === "rule" ? lerp(0, 12, eT(k)) : 12) : 0) : 11; if(rn > 0 && !(live && !L.rule)){ const f = x => Math.pow(2, x); let hi = rn; while(f(hi) > F.y1 * 1.01) hi -= .02; curveS(sp, "rl", F, f, 0, hi, B.old ? CC3 : "#64748b", { dash:B.old ? null : "7 5", sw:B.old ? lw() : lw() * .75 }); if(!B.old && (cl ? id !== "rule" || e >= 1 : true)){ const vz = N * (cl ? .74 : .66); sp.push(txS("rt", F.X(Math.log2(vz)) - u * .7, F.Y(vz) + u * .2, eqGT(MUL(1, 2)), { a:"end", fs:u * 1.02, c:"#475569", fix:true, z:3 })); } if(B.old && id === "over" && (e >= 1 || e > .93)) sp.push(dotS("ov", [F.X(11), F.Y(2048)], COL.red, u * .4, { z:4, o:seg(e, .93, 1) }), txS("ovT", F.X(11) - u * .7, F.Y(2048) + u * .5, "2048?", { a:"end", fs:u * 1.15, c:COL.red, fix:true, z:4, o:seg(e, .93, 1) })); }
+    if(live && cl) L.runs.forEach((r, i) => { if(i !== L.i) dataS(sp, "cr" + i, F, r, 40, "#a78bfa", { sw:lw() * .5, o:.55, dots:false }); }); if(live && !cl) L.was.forEach((sd, i) => dataS(sp, "tr" + i, F, simT(sd).ys, 40, "#a78bfa", { sw:lw() * .5, o:.5, dots:false }));
+    if(!B.old) dataS(sp, "ds", F, ys, d, CC3); if(live && cl && L.i > 0) dataS(sp, "me", F, q.ys, 40, CA, { sw:lw() * .7 });
+    if(id === "fast" && !live){ const v = rv(k, "fast"), fd = fastDay(ys); if(v > 0){ const X0 = F.X(fd - 1), X1 = F.X(fd), Y0 = F.Y(ys[fd - 1]), Y1 = F.Y(ys[fd]); sp.push(lnS("f1", [X0, Y0], [X1, Y0], CA, { sw:2.4, o:v, z:3 }), lnS("f2", [X1, Y0], [X1, Y1], CA, { sw:4, o:v, z:3 }), txS("f3", X1 + u * .5, (Y0 + Y1) / 2 + u * .4, `+ ${vs(ys[fd] - ys[fd - 1])}`, { a:"start", fs:u * 1.15, c:CA, fix:true, o:v, z:4 })); } }
+    if(id === "good" && !live){ const v = rv(k, "good"), g0 = 7; if(v > 0) sp.push(rawS("gd", `<rect x="${f1(F.x)}" y="${f1(F.y)}" width="${f1((F.X(g0) - F.x) * v)}" height="${f1(F.h)}" fill="#22c55e" opacity=".13"/>`, { z:0 }), ...["a good", "match"].map((t, i) => txS("gt" + i, F.X(g0 / 2), F.Y(N * .4) + i * u * 1.15, t, { cls:"ui", fs:Math.min(u * .95, (F.X(g0) - F.x - u * .4) / txW("a good", 1, "ui")), c:"#166534", fix:true, o:seg(v, .4, .9), z:3 }))); }
+    if(live) pillS(sp, "tm", F.X(Math.min(L.d, last)), F.B + u * 1.2, `${cl ? "round" : "day"} ${vs(day)}`, "#4338ca"); G.F = F;
+  }
+
+  /* ---------------- which picture ---------------- */
+  function sceneRaw(k){
+    const sp = [], q = S.q; G.hits = []; if(!q) return sp;
+    ({ 1:scRace, 2:scRule, 3:scCure, 4:scSlow, 5:scBend })[q.tab](sp, k); return sp;
+  }
+
+  /* =====================================================================
+     WHAT CAN BE DRAGGED, AND THE CARDS BESIDE IT
+     ===================================================================== */
+  const COMES = {
+    start:["Start and Step", TL("stage-5/algebra/start-and-step"), ""], grow:["Growing Steps", TL("stage-5/algebra/growing-steps"), ""], add:["Add or Multiply?", TL("stage-5/algebra/add-or-multiply"), ""], lines:["Two Lines, One Point", TL("stage-5/algebra/two-lines-one-point"), ""], pop:["Who Did You Ask?", TL("stage-5/statistics-probability/samples-and-surveys"), ""], ci:["Compound Interest and Depreciation", TL("stage-5/number/compound-interest"), ""], ladder:["Powers Ladder", TL("stage-5/number/powers-ladder"), "× 10, and × 10 again"]
+  };
+  const nearI = (a, v) => a.reduce((b, x, i) => Math.abs(x - v) < Math.abs(a[b] - v) ? i : b, 0), nudge = (a, v, d) => a[clamp(nearI(a, v) + d, 0, a.length - 1)];
+  const SL = [1, 2, 3, 5, 10, 20, 50, 100, 150, 200], RL = [10, 20, 30, 40, 50, 60, 80, 100, 150, 200, 300, 500, 800, 1000, 1200, 1500], CL = [0, 50, 100, 150, 200, 300, 500, 700, 1000, 2000, 5000, 10000, 16000], AL = [1.1, 1.2, 1.3, 1.4, 1.5, 1.75, 2, 2.5, 3], ML = [.5, .7, .8, .9, .95, 1, 1.05, 1.06, 1.07, 1.08, 1.1, 1.15, 1.2, 1.25, 1.3, 1.4, 1.5, 1.75, 2, 2.5, 3, 4];
+
+  /* ---------------- the vote: hands up for each town ---------------- */
+  function voteCard(n){
+    const w = W(), H = S.votes["h" + n] || { A:0, B:0, C:0 }, W1 = S.votes.h1, z = W1 && W1.A + W1.B + W1.C, row = c => `<div class="hands h${c}"><b>${c}</b><button type="button" data-act="hand" data-v="${c}-1" aria-label="Town ${c}: one less"${H[c] ? "" : " disabled"}>−</button><span aria-live="polite">${H[c]}</span><button type="button" data-act="hand" data-v="${c}+1" aria-label="Town ${c}: one more"${H[c] > 39 ? " disabled" : ""}>+</button><button type="button" data-act="hand" data-v="${c}+5" aria-label="Town ${c}: five more"${H[c] > 39 ? " disabled" : ""}>+5</button></div>`;
+    return `<div class="vHead">Which town will have the most ${w.many} on day ${n === 1 ? 5 : 10}?</div>${"ABC".split("").map(row).join("")}${vsay(n === 2 && z ? `First vote: A ${W1.A}, B ${W1.B}, C ${W1.C}` : "Hands up. Count them here.", "ask")}`;
+  }
+  function handsSay(n){ const h = S.votes["h" + n], z = h && h.A + h.B + h.C; return z ? `<br><small>The class said:<br>A ${h.A}, B ${h.B}, C ${h.C}</small>` : ""; }
+
+  /* ---------------- what is on the live step ---------------- */
+  function needLive(){
+    if(S.live) return S.live; const q = S.q, R = S.R;
+    return S.live = q.tab === 1 ? { d:9, s:q.s, lam:0 } : q.tab === 2 ? newMyst(null, { n:0, ok:0 }) : q.tab === 3 ? { d:R.D, c:q.c, r:q.r, a:2 } : q.tab === 4 ? { a:q.kind === "slow" ? R.a : 1.5, lam:0 } : q.kind === "town" ? { d:simT(q.seed).ys.length - 1, seed:q.seed, rule:true, was:[] } : { d:q.ys.length - 1, runs:[q.ys], i:0, rule:true, x1:q.ys.length - 1 };
+  }
+  /* a mystery town: how is it spreading? */
+  const MYS = [() => LINE(pick([2, 3, 4, 5, 6, 8])), () => FRONT(0), () => FRONT(1), () => ALL(1), () => ALL(2)];
+  function newMyst(was, sc){ for(let i = 0; i < 40; i++){ const r = MYS[pick([0, 0, 1, 2, 3, 4])](), key = r.t; if(was && JSON.stringify(was.r) === JSON.stringify(r) || was && was.r.t === key && Math.random() < .6) continue; return { r, seed:rnd(1, 900), d:0, got:"", show:"", n:sc.n, ok:sc.ok }; } return { r:FRONT(1), seed:9, d:0, got:"", show:"", n:sc.n, ok:sc.ok }; }
+
+  /* ---------------- the cards ---------------- */
+  const dayBtn = (on, t) => chip("play", 1, on ? "Start again" : t || "Let it run", " dayGo");
+  function raceCard(){
+    const L = needLive(), w = W(), d = Math.floor(L.d + 1e-6), r = [LINE(L.s), S.R.r[1], S.R.r[2]], V = r.map(x => Math.min(POP, valW(x, d))), mx = Math.max(...V), top = V.map((v, i) => v === mx ? "ABC"[i] : "").join(""), fA = fullDay(r[0]);
+    return `${tiles(V.map((v, i) => tile(`Town ${"ABC"[i]}`, vs(v), CLS[i])))}${vsay(d === 0 ? "One in each town." : top.length > 1 ? `Towns ${listAnd(top.split(""))} are level.` : `Town ${top} has the most.`, d ? "good" : "ask")}${stepr("s", `${ORA("Town A")}, each day`, `+ ${vs(L.s)}`, L.s <= SL[0], L.s >= SL[SL.length - 1])}${vsay(L.lam > .5 ? `C is a straight line here: every day it goes up by the same <b>number of times</b>. A and B bend over.` : `Everyone in Town A by day ${vs(fA)}.`, L.lam > .5 ? "good" : "ask")}<div class="ovBtns">${dayBtn(d >= 16)}${tog("lad", L.lam > .5, "× 10 ladder")}${gBtn}</div>${met(COMES.start, COMES.grow, COMES.add)}`;
+  }
+  function mystCard(){
+    const L = needLive(), w = W(), d = Math.floor(L.d + 1e-6), N = { line:"Adding", front:"Growing steps", all:"Multiplying" }, r = L.r, ys = [0, 1, 2, 3, 4].map(x => valW(r, x)), say = { line:`The step is + ${vs(r.s)} every day.`, front:`The steps are ${vs(ys[1] - 1)}, ${vs(ys[2] - ys[1])}, ${vs(ys[3] - ys[2])}: they go up by ${vs(ys[2] - 2 * ys[1] + 1)} each time.`, all:`It is × ${vs(1 + (r.b || 0))} every day.` }[r.t], can = d >= 3;
+    return `<div class="vHead">How is it spreading?</div><div class="askL mystL">${["line", "front", "all"].map(t => chip("guess", t, `<span>${N[t]}</span>`, L.got ? (t === r.t ? " ok" : t === L.got ? " no" : "") : "", !!L.got || !can)).join("")}</div>${L.got ? vsay(`${L.got === r.t ? "Yes. " : "Not this time. "}${say}<div class="eqLine">${eqW(r, true)}</div>`, L.got === r.t ? "good" : "") : vsay(can ? "Check the numbers before you choose." : "Let at least 3 days go by.", "ask")}<div class="ovBtns">${L.got ? chip("myst", 1, "Another town", " go") : `${chip("one", 1, d >= 5 ? "Back to day 0" : "Next day", " dayGo")}${chip("sh", "st", "Steps", L.show === "st" ? " on" : "")}${chip("sh", "mu", "Multipliers", L.show === "mu" ? " on" : "")}`}</div>${L.n ? `<div class="met">${L.ok} right out of ${L.n}</div>` : ""}`;
+  }
+  function cureCard(){
+    const L = needLive(), w = W(), x = meetX(L.c, L.r, L.a), D = Math.floor(x + 1e-9), d = Math.floor(L.d + 1e-6), have = L.c + L.r * d, need = Math.pow(L.a, d), ok = have >= need, goal = D >= 14;
+    return `${tiles([tile(`${w.D}, day ${vs(d)}`, vs(have), "cA"), tile(`${w.many}, day ${vs(d)}`, need >= 1e6 ? "1 000 000 +" : vs(need, 0), "cC")])}${vsay(ok ? "Enough for everyone on this day." : `${vs(Math.ceil(need - have), 0)} too few on this day.`, ok ? "good" : "")}${stepr("c", `${w.D} at the start`, vs(L.c), L.c <= CL[0], L.c >= CL[CL.length - 1])}${stepr("r", "more each day", vs(L.r), L.r <= RL[0], L.r >= RL[RL.length - 1])}${stepr("a", PUR("multiplier"), `× ${vs(L.a)}`, L.a <= AL[0], L.a >= AL[AL.length - 1])}${vsay(`The last safe day is day ${vs(D)}.${goal && L.a === 2 ? ` You did it, with ${vs(L.r)} a day.` : ""}`, goal ? "good" : "ask")}<div class="ovBtns">${gBtn}</div>${met(COMES.lines, COMES.start)}`;
+  }
+  function slowCard(){
+    const L = needLive(), a = L.a, up = a > 1.0005, one = Math.abs(a - 1) <= .0005, D = up ? Math.ceil(toPop(a) - 1e-9) : 0, T = one ? 0 : dblT(a), z = up ? Math.pow(a, 10) : one ? 1 : POP * Math.pow(a, 10);
+    return `<div class="bigN sm">${EQ(`${y_} = ${up || one ? "" : "1024 × "}${PUR(vs(a, 3))}<sup>${x_}</sup>`)}</div>${tiles([tile(up ? "doubles in" : one ? "each day" : "halves in", one ? "the same" : `${vs(T, T < 10 ? 1 : 0)} days`, "cC"), tile(up ? "everyone by" : "on day 10", up ? DayW(D) : vs(z, 0))])}${stepr("m", PUR("multiplier"), `× ${vs(a, 3)}`, a <= ML[0], a >= ML[ML.length - 1])}${vsay(up ? (D > 100 ? `Safe for ${vs(D - 1)} days. ${vs((a - 1) * 100, 1)}% more a day looks tiny, and it still gets there.` : L.lam > .5 ? `Multiplying makes a straight line on the × 10 ladder. A bigger multiplier is a steeper line.` : `${vs((a - 1) * 100, 1)}% more every day.`) : one ? "× 1: it never grows." : `Less than 1: it dies out. This starts from 1024.`, D > 100 || !up ? "good" : "")}<div class="ovBtns">${tog("lad", L.lam > .5, "× 10 ladder")}${gBtn}</div>${met(COMES.add, COMES.ci)}`;
+  }
+  function bendCard(){
+    const L = needLive(), w = W(), ys = simT(L.seed).ys, d = Math.floor(L.d + 1e-6), v = ys[Math.min(d, ys.length - 1)], p = Math.pow(2, d), m = d ? v / ys[Math.min(d, ys.length - 1) - 1] : 2;
+    return `${tiles([tile(`the rule, day ${vs(d)}`, p > 1e6 ? "1 000 000 +" : vs(p)), tile(`this town`, vs(v), "cC")])}${vsay(d === 0 ? "One to begin with." : d <= 6 ? `Today it was × ${vs(m)}: close to doubling.` : `${m < 1.005 ? "Almost nothing changed today." : `Today it was only × ${vs(m)}.`}${v > 900 ? " There is almost nobody left to reach." : ""}`, d && d <= 6 ? "good" : "ask")}<div class="ovBtns">${chip("again", 1, "Run it again", " dayGo")}${tog("rule", L.rule, "<span>Show 2<sup><i class=\"lv\">x</i></sup></span>")}</div><div class="met">Runs: ${L.was.length + 1}. The numbers change; the shape doesn’t.</div>${met(COMES.pop)}`;
+  }
+  function classCard(){
+    const L = needLive(), q = S.q, n = L.runs.length - 1, me = q.own ? "Your class" : "This class", rs = L.runs.slice(1).map(r => r.length - 1), ys = L.runs[L.i], d = Math.min(Math.floor(L.d + 1e-6), ys.length - 1);
+    return `${tiles([tile(L.i ? `computer class ${L.i}` : me.toLowerCase(), `${vs(ys[d])} standing`, "cC"), tile("rounds to finish", vs(ys.length - 1))])}${vsay(n ? `${me} took ${vs(q.ys.length - 1)} rounds. The computer’s ${n === 1 ? "took" : "classes took"} ${listAnd(rs.map(v => vs(v)))}.` : `Everyone standing picks 1 other person at random, every round.`, n ? "good" : "ask")}<div class="ovBtns">${chip("again", 1, `Run a class of ${vs(q.N)}`, " dayGo")}${tog("rule", L.rule, "<span>Show 2<sup><i class=\"lv\">x</i></sup></span>")}</div>${n ? `<div class="met">${me} is orange. The latest one is purple.</div>` : `<div class="met">Press the pencil to type in your own class’s numbers.</div>`}`;
+  }
+
+  /* ---------------- on the grapher ---------------- */
+  function toGrapher(){
+    if(!window.MMTBeside) return; const q = S.q, L = needLive(), n4 = v => +(+v).toPrecision(6), q1 = (X, Y) => ({ x:X * .46, y:Y * .46, a:X * .62, b:Y * .62, q:0 }), tb = m => ({ tb:{ f:"0", s:"1", n:7, m } }); let rows = [], w;
+    if(q.tab === 1){ rows = [["e", `y = 1 + ${n4(L.s)}x`, 1, 0, tb("+")], ["e", "y = (2x + 1)^2", 2, 0, tb("++")], ["e", "y = 2^x", 3, 0, tb("×")]]; w = q1(11, 1100); }
+    else if(q.tab === 3){ const x = meetX(L.c, L.r, L.a), Y = L.c + L.r * x; rows = [["e", `y = ${n4(L.c)} + ${n4(L.r)}x`, 1, 0, {}], ["e", `y = ${n4(L.a)}^x`, 3, 0, {}]]; w = q1(x * 1.25, Y * 1.4); }
+    else if(q.tab === 4){ const a = L.a; rows = [["e", "y = 2^x", 0, 0, {}], ["e", a < 1 ? `y = 1024 * ${n4(a)}^x` : `y = ${n4(a)}^x`, 3, 0, tb("×")]]; w = q1(a > 1 ? Math.min(120, toPop(a) * 1.15) : 60, 1100); }
+    else return; window.MMTBeside.open("grapher", rows, w);
+  }
+
+  /* ---------------- hands on the board, and the buttons ---------------- */
+  const topDay = () => { const q = S.q, L = needLive(); return q.tab === 1 ? 16 : q.tab === 2 ? 5 : q.tab === 3 ? Math.floor(G.F ? G.F.x1 : 14) : q.kind === "town" ? simT(L.seed).ys.length - 1 : L.runs[L.i].length - 1; };
+  const onStrip = p => { const F = G.F; return F && p[0] > F.x - G.u && p[0] < F.R + G.u * 1.5 && p[1] > F.y - G.u && p[1] < F.B + G.u * 3.6; };
+  function handDown(p){
+    if(!liveOn()) return false; const q = S.q, L = needLive(); if(q.tab === 4){ const h = hitHandle(p); if(!h) return false; S.drag = { k:"a", d:p[0] - h.x }; return true; }
+    if(!onStrip(p)) return false; const mid = G.F.X(L.d), near = Math.abs(p[0] - mid) < 46; S.drag = { k:"d", d:near ? p[0] - mid : 0 }; if(!near) handMove(p); return true;
+  }
+  function handMove(p){
+    const D = S.drag, L = needLive(), F = G.F; if(!D || !F) return; const x = F.ix(p[0] - D.d);
+    if(D.k === "a"){ const day = clamp(Math.round(x), 5, 120); L.a = Math.round(Math.pow(POP, 1 / day) * 1000) / 1000; if(Math.ceil(toPop(L.a) - 1e-9) > day) L.a = r6(L.a + .001); return; }
+    L.d = clamp(Math.round(x), 0, topDay());
+  }
+  function handUp(){}
+  function handOver(p){ if(!liveOn()) return ""; if(S.q.tab === 4) return hitHandle(p) ? "grab" : ""; return onStrip(p) ? "grab" : ""; }
+  const msDay = 520;
+  function onAct(act, v){
+    if(act === "hand"){ const st = ST[S.step]; if(!st || !/^vote/.test(st.id)) return; const n = st.id === "vote2" ? "h2" : "h1", H = Object.assign({ A:0, B:0, C:0 }, S.votes[n]), c = v[0]; H[c] = clamp(H[c] + +v.slice(1), 0, 40); S.votes[n] = H; draw(); return; }
+    if(!liveOn()) return; const L = needLive(), q = S.q, d = +v;
+    if(act === "s") L.s = nudge(SL, L.s, d);
+    else if(act === "lad"){ goLive({ lam:L.lam > .5 ? 0 : 1 }, 1100); return; }
+    else if(act === "play"){ const T = topDay(); if(L.d >= T) L.d = 0; goLive({ d:T }, (T - L.d) * msDay); return; }
+    else if(act === "one"){ if(Math.floor(L.d + 1e-6) >= 5){ L.d = 0; draw(); return; } goLive({ d:Math.floor(L.d + 1e-6) + 1 }, 1100); return; }
+    else if(act === "sh") L.show = L.show === v ? "" : v;
+    else if(act === "guess"){ if(L.got) return; L.got = v; L.n++; if(v === L.r.t) L.ok++; }
+    else if(act === "myst"){ S.go = null; S.live = newMyst(L, L); }
+    else if(act === "c") L.c = nudge(CL, L.c, d); else if(act === "r") L.r = nudge(RL, L.r, d); else if(act === "a") L.a = nudge(AL, L.a, d);
+    else if(act === "m"){ const i = nearI(ML, L.a), z = d > 0 ? ML.find(x => x > L.a + 1e-9) : ML.slice().reverse().find(x => x < L.a - 1e-9); L.a = z == null ? ML[i] : z; }
+    else if(act === "rule") L.rule = !L.rule;
+    else if(act === "again"){
+      S.go = null; if(q.kind === "town"){ L.was = L.was.concat([L.seed]).slice(-5); L.seed = L.seed % 900 + 1 + rnd(0, 5); L.d = 0; const T = topDay(); goLive({ d:T }, T * 330); return; }
+      const ys = wayRand(gridOf(Math.ceil(Math.sqrt(q.N * 1.25)), Math.ceil(q.N / Math.ceil(Math.sqrt(q.N * 1.25))), q.N, 0), rnd(1, 90000), { first:0 }).ys; L.runs = L.runs.length > 6 ? [L.runs[0]].concat(L.runs.slice(2), [ys]) : L.runs.concat([ys]); L.i = L.runs.length - 1; L.x1 = Math.max(...L.runs.map(r => r.length - 1)); L.d = 0; goLive({ d:ys.length - 1 }, (ys.length - 1) * 420); return;
+    }
+    else if(act === "grapher"){ toGrapher(); return; }
+    draw();
+  }
+  function dynText(){ return null; }
+  function liveKey(e){
+    if(!liveOn()) return false; const d = e.key === "ArrowUp" ? 1 : e.key === "ArrowDown" ? -1 : 0; if(!d) return false; const L = needLive();
+    if(S.q.tab === 4){ onAct("m", d); return true; } S.go = null; L.d = clamp(Math.floor(L.d + 1e-6) + d, 0, topDay()); draw(); return true;
+  }
+
+  /* ---------------- the question card ---------------- */
+  const waysH = L => `<div class="ways${L.length === 2 ? " two" : ""}">${L.map(([c, t, s]) => `<div class="${c}"><b>${t}</b><span>${s}</span></div>`).join("")}</div>`;
+  const ICS = { zom:'<circle cx="12" cy="6.500" r="3.600"/><path d="M7 21v-6.500a4 4 0 0 1 4-4h2a4 4 0 0 1 4 4V21"/><path d="M13.500 13h7.500M13.500 16h7.500"/><path d="M10.600 6.200h.01M13.400 6.200h.01"/>', ill:'<circle cx="12" cy="12" r="5"/><path d="M12 2.500V7M12 17v4.500M2.500 12H7M17 12h4.500M5.300 5.300l3.200 3.200M15.500 15.500l3.200 3.200M18.700 5.300l-3.200 3.200M8.500 15.500l-3.200 3.200"/>', vid:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9l5.500 3-5.500 3z" fill="currentColor"/>' };
+  function cardParts(){ const P = cardOf(); P.ic = ICS[S.set.story] || ICS.zom; return P; }
+  function cardOf(){
+    const q = S.q, R = S.R, w = W();
+    if(q.tab === 1) return { t:w.t, s:"Three ways to spread", slot:`<span class="qSay">${w.town} Each town has 1024 people.</span>${waysH([["wA", `Town A: ${w.nA.toLowerCase()}`, w.A(q.s)], ["wB", `Town B: ${w.nB.toLowerCase()}`, w.B], ["wC", `Town C: ${w.nC.toLowerCase()}`, w.C(1)]])}`, note:"Which town is in the most trouble?" };
+    if(q.tab === 2) return { t:nameW(q.r), s:w.t, slot:`<span class="qSay">${q.r.t === "front" && q.r.c ? w.town1.replace("walks into a town", "walks into a corner of a town").replace("in a town", "in a corner of a town") : w.town1} ${ruleW(q.r)}</span>`, note:`How many ${w.many} will there be tomorrow, and the day after?` };
+    if(q.tab === 3) return { t:"Can they keep up?", s:w.t, slot:`<span class="qSay">${w.city}</span>${waysH([["wA", cap(w.D), w.sup(q.c, q.r)], ["wC", cap(w.many), `1, 2, 4, 8 …`]])}`, note:w.supQ };
+    if(q.tab === 4 && q.kind === "slow") return { t:"Slow it down", s:w.t, slot:`${waysH([["wN", "Before", w.base], ["wC", "Now", w.slow(q.n)]])}`, note:q.n === 2 ? "Half as often. Does that mean half as many?" : `${vs(q.n)} times less often. Does that mean ${vs(q.n)} times fewer?` };
+    if(q.tab === 4) return { t:"Which plan?", s:w.t, slot:`<span class="qSay">${w.now0(q.c)} You can do one thing.</span>${waysH([["wA", "Plan 1", w.p1], ["wC", "Plan 2", w.p2]])}`.replace("wA", "wP"), note:"Which plan buys the town more time?" };
+    if(q.kind === "town") return { t:"It has to bend", s:w.t, slot:`<span class="qSay">The number of ${w.many} doubles every day: ${eqGH(MUL(1, 2))}.</span><span class="qSay">There are 1024 people in the town. What happens on day 11?</span>`, note:"" };
+    return { t:q.own ? "Your class" : "A class stands up", s:"Everyone stood up at the end", slot:`<span class="qSay">${vs(q.N)} people sit down, and one stands up. Every round, everyone who is standing picks 1 other person at random. If that person is sitting, they stand up.</span>`, note:q.own ? `Standing after each round: ${q.ys.map(v => vs(v)).join(", ")}` : `Standing after each round: ${q.ys.map(v => vs(v)).join(", ")}. (These numbers are made up. Use your own class’s with the pencil.)` };
+  }
+
+  /* ---------------- your own ---------------- */
+  const OWN = { s:"20", who:"line", n:"3", c:"300", r:"100", N:"30", ys:"1, 2, 4, 7, 13, 20, 26, 29, 30" };
+  const canOwn = t => t !== 4, sel = (id, opts, v, lab) => `<select id="${id}" aria-label="${lab}">${opts.map(([a, b]) => `<option value="${a}"${a === v ? " selected" : ""}>${b}</option>`).join("")}</select>`;
+  function ownForm(t){
+    if(t === 1) return { title:"Your own Town A", note:"How many people a day does the first one reach? From 1 to 100.", html:`<span class="lab">People a day</span>${inp("oS", OWN.s, "People a day")}` };
+    if(t === 2) return { title:"Your own rule", note:"“Everyone” can reach 1, 2 or 3 new people a day. “Only the first one” can reach 1 to 30.", html:`<span class="lab">Who passes it on?</span>${sel("oW", [["line", "Only the first one"], ["all", "Everyone"], ["front", "Everyone, to those next to them"]], OWN.who, "Who passes it on")}<span class="lab">New people a day</span>${inp("oN", OWN.n, "New people a day")}` };
+    if(t === 3) return { title:"Your own supply", note:"The multiplier is 2. You can change it in Explore.", html:`<span class="lab">At the start</span>${inp("oC", OWN.c, "How many at the start")}<span class="lab">More every day</span>${inp("oR", OWN.r, "How many more every day")}` };
+    return { title:"Your class’s numbers", note:"Type how many were standing at the start (1) and after each round.", html:`<span class="lab">People in the class</span>${inp("oP", OWN.N, "People in the class")}<span class="lab">Standing</span>${inp("oY", OWN.ys, "Standing after each round")}` };
+  }
+  function ownWire(t){ if(t === 2){ const f = () => { $("oN").disabled = $("oW").value === "front"; }; $("oW").addEventListener("change", f); f(); } }
+  function ownParse(t){
+    const val = id => $(id).value.trim();
+    if(t === 1){ OWN.s = val("oS"); const s = numV("oS"); if(s == null || !isInt(s)) return { err:"Type a whole number." }; if(s < 1 || s > 100) return { err:"Use 1 to 100 people a day." }; return { q:{ tab:1, kind:"race", s, seed:rnd(1, 900) } }; }
+    if(t === 2){ OWN.who = val("oW"); OWN.n = val("oN"); if(OWN.who === "front") return { q:{ tab:2, kind:"front", r:FRONT(0), seed:rnd(1, 900) } }; const n = numV("oN"); if(n == null || !isInt(n) || n < 1) return { err:"Type a whole number that is 1 or more." }; if(OWN.who === "line"){ if(n > 30) return { err:"Use 1 to 30 people a day." }; if(n === 1) return { err:"With 1 a day it takes 1023 days. Use 2 or more." }; return { q:{ tab:2, kind:"line", r:LINE(n), seed:rnd(1, 900) } }; } if(n > 3) return { err:"Use 1, 2 or 3. With more, the town is full in a few days." }; return { q:{ tab:2, kind:"all", r:ALL(n), seed:rnd(1, 900) } }; }
+    if(t === 3){ OWN.c = val("oC"); OWN.r = val("oR"); const c = numV("oC"), r = numV("oR"); if(c == null || r == null || !isInt(c) || !isInt(r)) return { err:"Type a whole number in both boxes." }; if(c < 10 || c > 5000) return { err:"Start with 10 to 5000." }; if(r < 10 || r > 1000) return { err:"Add 10 to 1000 more every day." }; if(meetX(c, r, 2) < 7.05) return { err:`That runs out by day ${Math.ceil(meetX(c, r, 2))}. Use bigger numbers.` }; return { q:{ tab:3, kind:"cure", c, r } }; }
+    OWN.N = val("oP"); OWN.ys = val("oY"); const N = numV("oP"), ys = OWN.ys.split(/[\s,;]+/).filter(Boolean).map(Number); if(N == null || !isInt(N) || N < 8 || N > 200) return { err:"Use 8 to 200 people." }; if(ys.length < 5 || ys.length > 21) return { err:"Type 5 to 21 numbers, with commas between them." }; if(ys.some(v => !isFinite(v) || !isInt(v) || v < 1)) return { err:"One of those is not a whole number." }; if(ys[0] !== 1) return { err:"Start with 1: one person stands up first." };
+    for(let i = 1; i < ys.length; i++){ if(ys[i] < ys[i - 1]) return { err:`Nobody sits down, so ${ys[i - 1]} can’t become ${ys[i]}.` }; if(ys[i] > 2 * ys[i - 1]) return { err:`${ys[i - 1]} people can pick at most ${ys[i - 1]} more, so the next number is ${2 * ys[i - 1]} or less.` }; if(ys[i] > N) return { err:`There are only ${N} people in the class.` }; }
+    let e = ys.length - 1; while(e > 4 && ys[e] === ys[e - 1]) e--; const cut = ys.slice(0, e + 1); if(cut[e] === cut[e - 1]) return { err:"Leave off the numbers at the end that don’t change." }; if(cut.every((v, i) => !i || v === 2 * cut[i - 1])) return { err:"It doubled every time, so there is no bend to see yet. Play a few more rounds." }; return { q:{ tab:5, kind:"class", N, ys:cut, seed:rnd(1, 900) } };
+  }
+
+  /* ---------------- settings, and the start ---------------- */
+  function paintRows(t){ [1, 2, 3, 4, 5].forEach(i => { $("k" + i + "Row").hidden = i !== t; }); $("voteRow").hidden = t !== 1; $("workTitle").textContent = "The record"; }
+  { const U = new URLSearchParams(location.search), k = U.get("kind"), el = urlTab && $("k" + urlTab + "Sel"), t = urlTab, st = U.get("story"); if(el && k && k !== "mix" && [...el.options].some(o => o.value === k)){ urlSet("k" + t, k); DEFQ[t] = () => makeQ(t, S.set); } if(STORY[st]) urlSet("story", st); }
+  TABS.forEach(t => wireSet("k" + t + "Sel", "k" + t, "new")); wireSet("storySel", "story"); wireSet("voteToggle", "vote"); wireSet("predToggle", "pred");
+  startStage({ key:liveKey });
+
+  window.__OBK__ = {
+    S, get ST(){ return ST; }, get IDX(){ return IDX; }, get WL(){ return WL; }, G, REST, vs, STORY, LINE, FRONT, ALL, valW, fullDay, eqW, meetX, meetBefore, toPop, dblT, countAt, townOf, simT, wayLine, wayFront, wayAll, wayRand, gridOf, classT, raceMap, SAMPLE, newMyst, topDay, get RV(){ return RV; },
+    derive, makeQ, okQ, qSig, DEFQ, outcomeOf, sceneAt, sceneRaw, frame, ovFor, resFor, boxOf, hitB, txW, needLive, onAct, handDown, handMove, handUp, liveOn,
+    setQuestion, next, back, again, showAll, newQ, draw, setMode, rework, openOwn, closeOwn, useOwn, setCalc, setLens, vote, get shell(){ return shell; }
+  };
+})();
+</script>
+</body>
+</html>

@@ -29,6 +29,12 @@
    ========================================================================== */
 
 window.MMT_TOOL_FAMILIES = {
+  "/interactive-tools/stage-5/algebra/outbreak/": [
+    "/interactive-tools/stage-5/algebra/outbreak/lesson-plan.html"
+  ],
+  "/interactive-tools/stage-5/algebra/outbreak/?tab=4": [
+    "/interactive-tools/stage-5/algebra/outbreak/lesson-plan.html"
+  ],
   "/interactive-tools/stage-5/algebra/walk-the-graph/": [
     "/interactive-tools/stage-5/algebra/walk-the-graph/lesson-plan.html",
     "/worksheet-creators/stage-5/algebra/linear-relationships.html?types=A,B",
@@ -629,6 +635,7 @@ window.MMT_TOOL_FAMILIES = {
     "/online-quizzes/stage-4/statistics-probability/data-and-graphs/mixed.html"
   ],
   "/interactive-tools/stage-4/statistics-probability/whats-typical/": [],
+  "/interactive-tools/stage-4/statistics-probability/what-moves/": [],
   "/interactive-tools/stage-4/statistics-probability/what-does-the-graph-say/": [
     "/worksheet-creators/stage-4/statistics-probability/reading-and-questioning-graphs.html",
     "/online-quizzes/stage-4/statistics-probability/data-and-graphs/what-does-the-graph-say.html",

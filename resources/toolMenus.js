@@ -103,7 +103,8 @@ window.MMT_SERIES = {
       "/interactive-tools/stage-5/algebra/one-triangle-three-questions/",
       "/interactive-tools/stage-5/algebra/start-and-step/",
       "/interactive-tools/stage-5/algebra/add-or-multiply/",
-      "/interactive-tools/stage-5/algebra/growing-steps/"
+      "/interactive-tools/stage-5/algebra/growing-steps/",
+      "/interactive-tools/stage-5/algebra/outbreak/"
     ]
   },
   "area": {
@@ -184,6 +185,7 @@ window.MMT_SERIES = {
       "/interactive-tools/stage-4/statistics-probability/build-the-graph/",
       "/interactive-tools/stage-4/statistics-probability/what-does-the-graph-say/",
       "/interactive-tools/stage-4/statistics-probability/whats-typical/",
+      "/interactive-tools/stage-4/statistics-probability/what-moves/",
       "/interactive-tools/stage-5/statistics-probability/standard-deviation/",
       "/interactive-tools/stage-5/statistics-probability/quartiles-box-plots/",
       "/interactive-tools/stage-5/statistics-probability/comparing-datasets/",
@@ -245,6 +247,14 @@ window.MMT_SERIES = {
 };
 
 window.MMT_TOOL_RELATED = {
+  "/interactive-tools/stage-5/algebra/outbreak/": {
+    "related": [
+      "/interactive-tools/stage-5/statistics-probability/samples-and-surveys/",
+      "/interactive-tools/stage-5/number/compound-interest/",
+      "/interactive-tools/stage-5/number/powers-ladder/",
+      "/interactive-tools/stage-5/algebra/two-lines-one-point/"
+    ]
+  },
   "/interactive-tools/stage-5/algebra/growing-steps/": {
     "related": [
       "/interactive-tools/stage-5/algebra/zero-product/",
@@ -602,6 +612,12 @@ window.MMT_TOOL_RELATED = {
     "related": [
       "/interactive-tools/stage-5/statistics-probability/comparing-datasets/",
       "/interactive-tools/stage-4/statistics-probability/bin-toss/"
+    ]
+  },
+  "/interactive-tools/stage-4/statistics-probability/what-moves/": {
+    "related": [
+      "/interactive-tools/stage-5/statistics-probability/quartiles-box-plots/",
+      "/interactive-tools/stage-5/statistics-probability/comparing-datasets/"
     ]
   },
   "/interactive-tools/stage-4/statistics-probability/what-does-the-graph-say/": {
@@ -1224,6 +1240,22 @@ window.MMT_TOOL_RELATED = {
 };
 
 window.MMT_MENU_TEXT = {
+  "/interactive-tools/stage-5/algebra/outbreak/": {
+    "label": "Outbreak: Three Ways to Spread",
+    "small": "Three towns, one zombie each: linear, quadratic and exponential on one graph, and why it has to bend"
+  },
+  "/interactive-tools/stage-5/algebra/outbreak/?tab=2": {
+    "label": "Find the rule",
+    "small": "Opens on that tab: MA5-NLI-C-01"
+  },
+  "/interactive-tools/stage-5/algebra/outbreak/?tab=4": {
+    "label": "Slow it down",
+    "small": "Opens on y = aˣ: a smaller multiplier, doubling time, less than 1, MA5-NLI-C-02"
+  },
+  "/interactive-tools/stage-5/algebra/outbreak/lesson-plan.html": {
+    "label": "A Class Stands Up",
+    "small": "A 55-minute lesson to share with Science, with a student sheet and pick cards for your class size"
+  },
   "/interactive-tools/stage-5/algebra/growing-steps/": {
     "label": "Growing Steps: Quadratics and Parabolas",
     "small": "The steps grow by the same amount: square tiles, both sides of the vertex, y = kx² + c, brakes and bridges"
@@ -1875,6 +1907,10 @@ window.MMT_MENU_TEXT = {
   "/interactive-tools/stage-4/statistics-probability/whats-typical/": {
     "label": "What's Typical? Mean, Median, Mode and Range",
     "small": "Share it out, line them up, stack them, all four, build it"
+  },
+  "/interactive-tools/stage-4/statistics-probability/what-moves/": {
+    "label": "What Moves? Outliers, Clusters and Gaps",
+    "small": "What stands out, add or take away, the far one, which to use"
   },
   "/interactive-tools/stage-4/statistics-probability/what-does-the-graph-say/": {
     "label": "What Does the Graph Say? Reading and Questioning Graphs",

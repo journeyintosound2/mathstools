@@ -2705,6 +2705,14 @@ window.MMT_TOOL_LINKS = {
       tags: ["data analysis", "mean", "average", "median", "mode", "range", "measures of centre", "measure of spread", "typical value", "fair share", "balance point", "unimodal", "bimodal", "multimodal", "uniform", "no mode", "dot plot", "column graph", "stem-and-leaf plot", "frequency table", "spreadsheet", "calculator", "missing value", "digital tools", "stage 4"]
     },
     {
+      title: "What Moves? Outliers, Clusters and Gaps",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-4/statistics-probability/what-moves/",
+      ideas: ["effect-of-points"],
+      note: "Four tabs, with dots on a ruler that balances at the mean. What stands out: mark a cluster, find the biggest gap and the outlier, choose a reason that fits the context, then decide whether it is a mistake (fix it or take it out) or a real value (it stays); some data have two clusters, and some have nothing that stands out. Add or take away: three or four values join or leave at one end; predict up, down or the same for the mean, median, mode and range, watch the ruler tip, then solve puzzles such as moving the mean but not the median. The far one: one value far from the rest pulls the mean and stretches the range but hardly moves the median; move it further away and see which measures follow. Which to use: a question to answer, and the best argument for the mean, the median or the mode. Type your own class data once and use it in every tab (it stays on this computer), and add one made-up far value to see what moves.",
+      tags: ["data analysis", "outlier", "outliers", "cluster", "clusters", "gap", "gaps", "mean", "median", "mode", "range", "measures of centre", "effect of an outlier", "adding values", "removing values", "which measure", "best measure of centre", "typical value", "balance point", "dot plot", "predict", "mistake in data", "stage 4"]
+    },
+    {
       title: "Standard Deviation: How Spread Out? (Balance point tab)",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-5/statistics-probability/standard-deviation/?tab=1",
@@ -4645,6 +4653,14 @@ window.MMT_TOOL_LINKS = {
       tags: ["quadratic", "quadratics", "parabola", "y = x^2", "square numbers", "odd numbers", "growing patterns", "second differences", "first differences", "table of values", "graph a parabola", "vertex", "turning point", "axis of symmetry", "concave up", "concave down", "square tiles", "predict first", "type your own", "stage 5"]
     },
     {
+      title: "Outbreak (Find the rule)",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/algebra/outbreak/?tab=2",
+      ideas: ["connections"],
+      note: "The Find the rule tab of Outbreak. Watch the first 3 days person by person, build the bars, and ask what stays the same: the step, the change in the step, or the multiplier? That picks the equation: y = 1 + 2x, y = (2x + 1)² or y = 2ˣ. Put a day in, find when everyone has been reached, and match the graph. Did anything ever spread like the square? Muskrats in Europe did. Ends with mystery towns: is it adding, growing its steps, or multiplying?",
+      tags: ["quadratic", "exponential", "linear", "table of values", "first differences", "second differences", "common ratio", "equation from a table", "equation from a story", "y = 2^x", "y = 3^x", "y = (2x + 1)^2", "square numbers", "muskrats", "mystery", "predict first", "type your own", "stage 5"]
+    },
+    {
       title: "Add or Multiply? (y = aˣ tab)",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-5/algebra/add-or-multiply/?tab=4",
@@ -4709,6 +4725,30 @@ window.MMT_TOOL_LINKS = {
       ideas: ["distinguish"],
       note: "The Use it tab of Growing Steps. Braking distances from Transport for NSW: twice as fast takes 4 times as far to brake, a wet road makes k bigger, and 10 km/h decides whether you stop before the branch. A falling ball: 5 m, 15 m, 25 m, and why the graph curves when the ball falls straight down. Over the fence: choose where the axes go, find the equation from the landing point, and check the fence. The cable of a bridge: how long is each hanger? Every question starts with the story and ends with the equation answering it.",
       tags: ["quadratic", "parabola", "real-life contexts", "braking distance", "stopping distance", "road safety", "speed", "falling ball", "free fall", "projectile", "throwing a ball", "suspension bridge", "cable", "modelling", "linear quadratic exponential", "non-linear relationships", "other subjects", "science", "PDHPE", "technology", "driving", "predict first", "stage 5"]
+    },
+    {
+      title: "Outbreak: Three Ways to Spread",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/algebra/outbreak/",
+      ideas: ["distinguish"],
+      note: "Three towns of 1024 people, each with one zombie (or one case of an illness, or one viewer of a video). In Town A only the first one bites. In Town B every zombie bites everyone next to it. In Town C every zombie bites 1 new person a day. The class votes twice. On day 5 Town B is worst; on day 9 half of Town C is left; on day 10 nobody is. Linear, quadratic and exponential on one graph. Then find the rule, keep up with a supply line, slow it down, and see why every curve like this has to bend. Type in your own class’s numbers.",
+      tags: ["linear quadratic exponential", "compare graphs", "exponential growth", "exponential curve", "doubling", "y = 2^x", "zombies", "pandemic", "epidemic", "disease", "viral video", "outbreak", "spread", "vote", "predict first", "log scale", "multiplier", "logistic", "S-shaped curve", "real-life contexts", "other subjects", "science", "PDHPE", "geography", "type your own", "stage 5"]
+    },
+    {
+      title: "Outbreak (Keep up, Slow it down, It has to bend)",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/algebra/outbreak/?tab=4",
+      ideas: ["exponential"],
+      note: "Three tabs of Outbreak on y = aˣ. Keep up: 100 doses and 60 more a day against 1, 2, 4, 8: a line meets a curve, and twice the doses buys only about 1 more day. Slow it down: pass it on half as often and day 10 falls from 1024 to about 58, because the change is made again every day. How long to double? What happens when the multiplier is 1, or less than 1? It has to bend: a town where people are picked at random, and a class that stood up.",
+      tags: ["exponential", "exponential growth", "exponential decay", "y = a^x", "multiplier", "growth factor", "doubling time", "halving", "reproduction number", "flatten the curve", "line meets a curve", "simultaneous equations", "solve graphically", "supply and demand", "vaccine", "doses", "random", "simulation", "limits of a model", "modelling", "log scale", "predict first", "stage 5"]
+    },
+    {
+      title: "Outbreak — Lesson Plan: A Class Stands Up",
+      kind: "Lesson plan",
+      url: "/interactive-tools/stage-5/algebra/outbreak/lesson-plan.html",
+      ideas: ["exponential"],
+      note: "55 minutes, to share with Science (Disease, SC5-DIS-01). One person stands. Every round, everyone standing picks one more at random: 1, 2, 4, 7, 13 … Students graph the numbers, draw y = 2ˣ over them, and type them into the tool to see why it has to bend. Then again with a coin: half as many picks, but not half as many people. One-page plan, a student sheet, and pick cards made for your class size, with the answers on the teacher’s card.",
+      tags: ["lesson plan", "printable", "exponential growth", "practical", "whole class", "no devices", "stand up", "random", "simulation", "pick cards", "student sheet", "science", "disease", "epidemic", "limits of a model", "y = 2^x", "coin", "predict first", "stage 5"]
     },
     {
       title: "Grapher",

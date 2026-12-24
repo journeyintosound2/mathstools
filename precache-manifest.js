@@ -1,6 +1,6 @@
 /* Written by tools/build-pwa.mjs — do not edit by hand. */
 self.MMT_PRECACHE = {
- "version": "4d8c596623",
+ "version": "169975d301",
  "files": [
   "./",
   "assessment/exam-builder/app.js",
@@ -908,6 +908,7 @@ self.MMT_PRECACHE = {
   "interactive-tools/stage-4/statistics-probability/build-the-graph/index.html",
   "interactive-tools/stage-4/statistics-probability/what-does-the-graph-say/index.html",
   "interactive-tools/stage-4/statistics-probability/what-kind-of-data/index.html",
+  "interactive-tools/stage-4/statistics-probability/whats-typical/index.html",
   "interactive-tools/stage-5/algebra/add-or-multiply/index.html",
   "interactive-tools/stage-5/algebra/algebraic-fractions/index.html",
   "interactive-tools/stage-5/algebra/complete-the-square/index.html",
@@ -916,6 +917,8 @@ self.MMT_PRECACHE = {
   "interactive-tools/stage-5/algebra/growing-steps/index.html",
   "interactive-tools/stage-5/algebra/keep-it-true/index.html",
   "interactive-tools/stage-5/algebra/one-triangle-three-questions/index.html",
+  "interactive-tools/stage-5/algebra/outbreak/index.html",
+  "interactive-tools/stage-5/algebra/outbreak/lesson-plan.html",
   "interactive-tools/stage-5/algebra/simplifying-algebraic-fractions/index.html",
   "interactive-tools/stage-5/algebra/special-products/index.html",
   "interactive-tools/stage-5/algebra/start-and-step/index.html",
