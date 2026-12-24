@@ -906,6 +906,22 @@ window.MMT_TOOL_LINKS = {
       url: "/worksheet-creators/stage-2/measurement-space/transformations/",
       note: "Printable whole-topic worksheet: Splitting and joining shapes, and slides, flips and turns on a grid. Large print, a picture in most questions and room to write. Part A, or Parts A and B; every content statement, with an answer key and reasons.",
       tags: ["worksheet generator", "printable", "whole topic", "large print", "stage 2", "moving and joining shapes"]
+    },
+    {
+      title: "Slide, Flip, Turn (squares, no coordinates)",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/algebra/slide-flip-turn/?tab=1&stage=3",
+      ideas: ["transform"],
+      note: "A grid of squares, no negative numbers and no coordinates. Start with real tracing paper, then the board makes the same move: slide (translate) by counting squares, flip (reflect) over a mirror line, turn (rotate) about a pin. Then name the move from its result. The same opening is listed for Stage 3, where its last tabs find symmetry and cut a shape into a new one. Four levels, from Sweet to Spicy.",
+      tags: ["translation", "reflection", "rotation", "slide flip turn", "transformations", "tracing paper", "mirror line", "quarter-turn", "half-turn", "grid", "stage 2"]
+    },
+    {
+      title: "Slide, Flip, Turn: Pages for Tracing Paper (squares)",
+      kind: "Lesson plan",
+      url: "/interactive-tools/stage-5/algebra/slide-flip-turn/tracing-paper.html?stage=3",
+      ideas: ["transform"],
+      note: "Student pages with the tool’s first three questions, a flag and squares big enough to trace, and shapes to trace, fold and turn. The teacher page has what to watch for, what to ask and the answers. Tracing paper or baking paper needed. The last page (cut and rearrange) is Stage 3.",
+      tags: ["printable", "tracing paper", "hands-on", "translation", "reflection", "rotation", "worksheet", "answers", "stage 2"]
     }
   ],
   "MA2-2DS-03": [
@@ -4676,6 +4692,14 @@ window.MMT_TOOL_LINKS = {
       tags: ["gradient formula", "midpoint formula", "distance formula", "coordinate geometry formulas", "x1 y1 x2 y2", "subscripts", "which formula", "swap the points", "number plane", "stage 5", "path"]
     },
     {
+      title: "Formulas on the Plane — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/algebra/linear-path/formulas-on-the-plane.html",
+      ideas: ["midpoint-gradient-formulas", "distance-formula"],
+      note: "Ten questions, Sweet to Spicy, on the gradient, midpoint and distance formulas: put the numbers in, keep the two points in the same order, work with negative coordinates, give an exact length with a square root, find the other end from the midpoint, and say which part of the triangle each piece of a formula is. The teaching tool's board beside the question at Sweet and Mild, on request at Medium. Saves to the student dashboard.",
+      tags: ["quiz", "midpoint formula", "gradient formula", "distance formula", "coordinate geometry", "interval", "Cartesian plane", "substitute into a formula", "negative coordinates", "exact length", "surd", "square root", "Pythagoras", "find the other end", "spot the mistake", "stage 5", "path"]
+    },
+    {
       title: "Any Point, Any Form: Equations of Lines",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-5/algebra/any-point-any-form/",
@@ -4684,12 +4708,44 @@ window.MMT_TOOL_LINKS = {
       tags: ["point-gradient form", "gradient-intercept form", "general form", "ax + by + c = 0", "y - y1 = m(x - x1)", "y = mx + c", "equation of a line", "equation from two points", "intercepts", "cover-up method", "change the form", "rearrange", "parallel lines", "perpendicular lines", "m1m2 = -1", "graph a line", "sketch", "find k", "coordinate geometry", "type your own", "stage 5", "path"]
     },
     {
+      title: "Equations of Lines — Worksheet Creator",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-5/algebra/equations-of-lines.html",
+      ideas: ["forms-of-a-line"],
+      note: "Printable, Sweet to Spicy, from the Any Point, Any Form teaching tool, with an answer key that draws every line and gives the working: one moment in a story, from any point, through two points, read it straight from the equation, one line in three forms, where it crosses, draw it from any form, the same line or not, parallel, perpendicular or neither, through a point, find k, spot the mistake, and quick ones. Buttons choose a set of sections.",
+      tags: ["worksheet generator", "printable", "equation of a line", "point-gradient form", "general form", "through two points", "intercepts", "graph a line", "rearrange", "parallel", "perpendicular", "find k", "linear modelling", "spot the mistake", "answer key", "stage 5", "path"]
+    },
+    {
+      title: "Equations of Lines: Any Form — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/algebra/linear-path/any-form.html",
+      ideas: ["forms-of-a-line"],
+      note: "Ten questions, Sweet to Spicy, on the equation of a line: from any point and a gradient, from two points, y − y₁ = m(x − x₁), general form, both intercepts, and drawing the line from whichever form it is in. Students start from one moment in a story (a candle, a taxi, a tank), when nobody saw the start. Any equation of the right line is accepted, with a free nudge if it isn't in the form asked for. The teaching tool's board beside the question at Sweet and Mild, on request at Medium. Saves to the student dashboard.",
+      tags: ["quiz", "equation of a line", "point-gradient form", "general form", "gradient-intercept form", "ax + by + c = 0", "through two points", "x-intercept", "y-intercept", "rearrange", "draw the line", "drag", "parallel lines", "perpendicular lines", "linear modelling", "spot the mistake", "stage 5", "path"]
+    },
+    {
       title: "Is It Really? Shapes on the Plane",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-5/algebra/is-it-really/",
       ideas: ["coordinate-problems"],
       note: "It looks like a rectangle. Is it really? The class chooses what to check, a gradient, a length or a midpoint, and whether that is enough. Any set of checks that proves it is accepted, and then the tool shows the fewest that would have done. Compare four plans for the same proof, and watch a plan that isn't enough break. Find the fourth corner of a parallelogram (there are three places) or a square. Find where a missing square went. Which school is closer, and where are they equally far? Four levels, from Sweet to Spicy. Drag the corners, or type your own. Going further: proofs with letters for the corners.",
       tags: ["coordinate geometry", "quadrilateral", "parallelogram", "rectangle", "rhombus", "square", "kite", "right-angled triangle", "isosceles triangle", "prove", "is it a rectangle", "fourth vertex", "missing corner", "collinear", "in line", "missing square puzzle", "perpendicular bisector", "equidistant", "equally far", "midpoint", "gradient", "distance", "find k", "geometrical figures", "coordinate proof", "type your own", "stage 5", "path"]
+    },
+    {
+      title: "Shapes on the Plane — Worksheet Creator",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-5/algebra/shapes-on-the-plane.html",
+      ideas: ["midpoint-gradient-formulas", "distance-formula", "coordinate-problems"],
+      note: "Printable, Sweet to Spicy, from the Is It Really? and One Triangle, Three Questions teaching tools, with an answer key that shows the proof: gradient, midpoint and distance with the formulas, where the formulas come from, what sort of triangle, is it really a rectangle, finish the proof, plan a proof, is it enough, the missing corner, in line or not, equally far, join the midpoints, spot the mistake, and quick ones. Buttons choose a set of sections.",
+      tags: ["worksheet generator", "printable", "coordinate geometry", "midpoint formula", "gradient formula", "distance formula", "proof", "quadrilaterals", "triangles", "fourth vertex", "collinear points", "perpendicular bisector", "equidistant", "midpoint quadrilateral", "counterexample", "spot the mistake", "answer key", "stage 5", "path"]
+    },
+    {
+      title: "Shapes and Proofs on the Plane — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/algebra/linear-path/shapes-and-proofs.html",
+      ideas: ["coordinate-problems", "forms-of-a-line"],
+      note: "Ten questions, Sweet to Spicy, on proving things with coordinates: are two lines parallel or perpendicular, and why; what a shape really is when it only looks like a rectangle; the fewest checks that prove it; the missing corner of a parallelogram; three points in line; and the places that are just as far from two others. The teaching tool's board beside the question at Sweet and Mild, on request at Medium. Saves to the student dashboard.",
+      tags: ["quiz", "coordinate geometry", "proof", "parallel or perpendicular", "quadrilaterals", "parallelogram", "rectangle", "rhombus", "square", "right-angled triangle", "isosceles triangle", "collinear points", "perpendicular bisector", "equidistant", "fourth vertex", "justify", "counterexample", "spot the mistake", "stage 5", "path"]
     },
     {
       title: "Slide, Flip, Turn: Moves and Symmetry",
@@ -4706,6 +4762,30 @@ window.MMT_TOOL_LINKS = {
       ideas: ["symmetry", "transformations"],
       note: "Student pages with the tool’s first three questions, a flag and a plane big enough to trace, a table for where each point lands, and shapes to trace, fold and turn. The teacher page has what to watch for, what to ask and the answers. Three student pages and a teacher page. Tracing paper or baking paper needed.",
       tags: ["printable", "tracing paper", "hands-on", "translation", "reflection", "rotation", "symmetry", "coordinates", "worksheet", "answers", "stage 5", "path"]
+    },
+    {
+      title: "Moves and Symmetry — Worksheet Creator",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-5/algebra/moves-and-symmetry.html",
+      ideas: ["symmetry", "transformations"],
+      note: "Printable, Sweet to Spicy, from the Slide, Flip, Turn teaching tool, with an answer key that draws every image: slide it, flip it, turn it, one point and every rule, which move was it, where did it start, two moves and one move, fold it and turn it, the symmetry of graphs, finish the graph, does the order matter, spot the mistake, and quick ones. A flag on an arm is a hands-on page: cut it out, slide it, turn it over, and spin it round a pencil. Buttons choose a set of sections.",
+      tags: ["worksheet generator", "printable", "translation", "reflection", "rotation", "transformations", "coordinates", "describe the transformation", "combined transformations", "line symmetry", "rotational symmetry", "symmetry of graphs", "cut out", "hands-on", "spot the mistake", "answer key", "stage 5", "path"]
+    },
+    {
+      title: "Moves and Symmetry — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/algebra/linear-path/moves-and-symmetry.html",
+      ideas: ["symmetry", "transformations"],
+      note: "Ten questions, Sweet to Spicy, on translations, reflections in an axis, rotations about the origin, and symmetry. At Sweet and Mild students drag the whole flag to where it lands; from Medium they give the coordinates of P′. Name the move from its result, work backwards, make two moves into one, and find the line and rotational symmetry of shapes and of graphs. The teaching tool's board beside the question at Sweet and Mild, on request at Medium. Saves to the student dashboard.",
+      tags: ["quiz", "translation", "reflection", "rotation", "transformations", "slide flip turn", "coordinates", "image", "P dash", "reflect in the x-axis", "reflect in the y-axis", "rotate 90 degrees", "half-turn", "describe the transformation", "line symmetry", "rotational symmetry", "order of rotational symmetry", "symmetry of graphs", "drag", "spot the mistake", "stage 5", "path"]
+    },
+    {
+      title: "Linear Path: Mixed — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/algebra/linear-path/mixed.html",
+      ideas: ["midpoint-gradient-formulas", "distance-formula", "forms-of-a-line", "coordinate-problems", "symmetry", "transformations"],
+      note: "Ten questions, Sweet to Spicy, that mix the formulas, equations of lines, shapes and proofs, and moves and symmetry, with questions that need two ideas at once: which idea settles it, a line that is moved, a circle on its diameter, an area from exact lengths, and finding the mirror. The teaching tool's board beside the question at Sweet and Mild, on request at Medium. Saves to the student dashboard.",
+      tags: ["quiz", "coordinate geometry", "mixed revision", "midpoint", "gradient", "distance", "equation of a line", "general form", "proof", "quadrilaterals", "translation", "reflection", "rotation", "symmetry", "circle", "area", "choose a method", "stage 5", "path"]
     },
     {
       title: "Intervals on the Plane — Worksheet Creator (Spicy, with the formulas)",
@@ -5095,6 +5175,14 @@ window.MMT_TOOL_LINKS = {
   ],
 
   "MA5-POL-P-01": [
+    {
+      title: "Any Number for Ten: Polynomials",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/algebra/any-number-for-ten/",
+      ideas: ["define-operate"],
+      note: "Path outcome. 325 is 3 hundreds, 2 tens and 5 ones. Make every ten an 8, then a 100, then any number at all, and it is 3x² + 2x + 5: a polynomial. Five tabs. What counts: polynomial or not, with look-alikes side by side (x/2 and 2/x, √3x and √(3x)). Name the parts: leading term, degree, coefficients, constant term, monic and non-monic. P of 3: what each column is worth when x is 3, −1 or ½; P(0) and P(1); find k. Add, take away: one column at a time, a missing term is 0, nothing is carried. Multiply: a grid whose like terms are on the diagonals. Every answer is checked with x = 10. Four levels, Sweet to Spicy. Explore: slide x, change any number, or take a challenge. Type your own.",
+      tags: ["polynomial", "polynomials", "place value", "base ten", "base ten blocks", "coefficient", "leading coefficient", "leading term", "degree", "constant term", "monic", "non-monic", "function notation", "P(x)", "P(3)", "substitution", "evaluate a polynomial", "add polynomials", "subtract polynomials", "multiply polynomials", "area model", "grid method", "like terms", "expand", "unknown coefficient", "is it a polynomial", "challenge", "predict first", "type your own", "path", "stage 5"]
+    },
     {
       title: "Polynomials",
       kind: "Student quiz",

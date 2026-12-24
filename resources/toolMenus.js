@@ -297,6 +297,14 @@ window.MMT_TOOL_RELATED = {
       "/interactive-tools/stage-5/algebra/two-lines-one-point/"
     ]
   },
+  "/interactive-tools/stage-5/algebra/any-number-for-ten/": {
+    "related": [
+      "/interactive-tools/stage-5/algebra/expanding-brackets/",
+      "/interactive-tools/stage-5/algebra/factorising/",
+      "/interactive-tools/stage-5/algebra/one-in-one-out/",
+      "/interactive-tools/stage-5/number/index-laws/"
+    ]
+  },
   "/interactive-tools/stage-5/algebra/which-side/": {
     "related": [
       "/interactive-tools/stage-5/algebra/keep-it-true/",
@@ -1314,6 +1322,38 @@ window.MMT_TOOL_RELATED = {
 };
 
 window.MMT_MENU_TEXT = {
+  "/online-quizzes/stage-5/algebra/linear-path/formulas-on-the-plane.html": {
+    "label": "Formulas on the Plane",
+    "small": "Gradient, midpoint and distance with x₁, y₁, x₂ and y₂, and where each formula comes from"
+  },
+  "/online-quizzes/stage-5/algebra/linear-path/any-form.html": {
+    "label": "Equations of Lines: Any Form",
+    "small": "From a point, from two points, every form, both intercepts, and draw it"
+  },
+  "/online-quizzes/stage-5/algebra/linear-path/shapes-and-proofs.html": {
+    "label": "Shapes and Proofs on the Plane",
+    "small": "Parallel or perpendicular and why, what a shape really is, a missing corner, points in line"
+  },
+  "/online-quizzes/stage-5/algebra/linear-path/moves-and-symmetry.html": {
+    "label": "Moves and Symmetry",
+    "small": "Put the image where it lands, find P′, name the move, and symmetry in shapes and graphs"
+  },
+  "/online-quizzes/stage-5/algebra/linear-path/mixed.html": {
+    "label": "Linear Path: Mixed",
+    "small": "Formulas, lines, proofs and moves mixed, and questions that need two ideas at once"
+  },
+  "/worksheet-creators/stage-5/algebra/equations-of-lines.html": {
+    "label": "Equations of Lines",
+    "small": "Printable: from any point, two points, every form, both intercepts, parallel and perpendicular, with an answer key"
+  },
+  "/worksheet-creators/stage-5/algebra/shapes-on-the-plane.html": {
+    "label": "Shapes on the Plane",
+    "small": "Printable: the formulas, what a shape really is, plan a proof, missing corners, points in line, with an answer key"
+  },
+  "/worksheet-creators/stage-5/algebra/moves-and-symmetry.html": {
+    "label": "Moves and Symmetry",
+    "small": "Printable: slide, flip, turn, name the move, symmetry of shapes and graphs, and a flag to cut out, with an answer key"
+  },
   "/interactive-tools/stage-5/algebra/slide-flip-turn/": {
     "label": "Slide, Flip, Turn: Moves and Symmetry",
     "small": "Tracing paper on the plane: translations, reflections, rotations, and what they leave the same (Path)"
@@ -1469,6 +1509,10 @@ window.MMT_MENU_TEXT = {
   "/interactive-tools/stage-5/algebra/outbreak/lesson-plan.html": {
     "label": "A Class Stands Up",
     "small": "A 55-minute lesson to share with Science, with a student sheet and pick cards for your class size"
+  },
+  "/interactive-tools/stage-5/algebra/any-number-for-ten/": {
+    "label": "Any Number for Ten: Polynomials",
+    "small": "Place value with x for ten: what counts, the parts, P(3), add, take away, multiply"
   },
   "/interactive-tools/stage-5/algebra/which-side/": {
     "label": "Which Side? Inequalities and Regions",

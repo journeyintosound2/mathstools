@@ -15,7 +15,9 @@
     - coordinate geometry problems: collinear points, the perpendicular
       bisector, proving a triangle right-angled or isosceles, proving a
       quadrilateral is a parallelogram
-    - line and rotational symmetry
+    - drawing a line from any form of its equation, both intercepts, and
+      lines parallel or perpendicular to a line in any form
+    - line and rotational symmetry, in shapes and in graphs
     - translations, reflections in an axis and rotations through multiples
       of 90° on the Cartesian plane, using coordinates
 
@@ -33,13 +35,18 @@ const TOPIC = "Linear Relationships C";
 const TYPE_LIST = [
   { id: "point-gradient-form", label: "Point–gradient form" },
   { id: "general-form", label: "General form ax + by + c = 0" },
+  { id: "graph-any-form", label: "Graph a line from any form of its equation" },
+  { id: "both-intercepts", label: "Both intercepts, from any form" },
   { id: "two-points-general", label: "Line through two points in general form" },
   { id: "unknown-coordinate", label: "Find an unknown coordinate" },
   { id: "collinear-points", label: "Are the points collinear?" },
+  { id: "compare-lines-any-form", label: "Parallel, perpendicular or neither, from any form" },
+  { id: "line-from-a-line", label: "A line parallel or perpendicular to another line" },
   { id: "perpendicular-bisector", label: "The perpendicular bisector of an interval" },
   { id: "triangle-proof", label: "Prove a triangle is right-angled or isosceles" },
   { id: "parallelogram-proof", label: "Prove a quadrilateral is a parallelogram" },
   { id: "rotational-symmetry", label: "Line and rotational symmetry" },
+  { id: "graph-symmetry", label: "Symmetry of graphs" },
   { id: "translate-coordinates", label: "Translations with coordinates" },
   { id: "reflect-in-axis", label: "Reflections in the axes" },
   { id: "rotate-about-origin", label: "Rotations about the origin" },
@@ -254,6 +261,141 @@ function rotationalSymmetryQuestion() {
   return q({ type: "rotational-symmetry", marks: 2, prompt: `How many lines of symmetry does ${S.s} have, and what is its order of rotational symmetry?`, answer: `${S.lines} line${S.lines === 1 ? "" : "s"}; order ${S.rot}`, working: [`Lines: ${S.lines}. Rotational order: ${S.rot}.`], space: SPACE_SIZES.SMALL, mcEligible: false, tags: ["symmetry"] });
 }
 
+/* ── lines in any form ───────────────────────────────────── */
+
+const br = v => (v < 0 ? `(${num(v)})` : num(v));
+const slopeText = (m, tail) => `${m.n < 0 ? MINUS : ""}${m.d === 1 ? (Math.abs(m.n) === 1 ? "" : Math.abs(m.n)) : rat(Math.abs(m.n), m.d)}${tail}`;
+const plus = v => `${v < 0 ? MINUS : "+"} ${Math.abs(v)}`;
+/* The line through (0, b) with gradient m = n/d, written in one of the three forms.
+   `p` is a point on it, for point–gradient form. */
+function lineIn(form, m, b, p) {
+  if (form === "general") return generalForm(m.n, -m.d, m.d * b);
+  if (form === "point") return `y ${p[1] < 0 ? "+" : MINUS} ${Math.abs(p[1])} = ${slopeText(m, `(x ${p[0] < 0 ? "+" : MINUS} ${Math.abs(p[0])})`)}`;
+  return `y = ${slopeText(m, "x")}${b ? ` ${plus(b)}` : ""}`;
+}
+/* A line with whole-number intercepts, neither of them 0. */
+function interceptLine(max) {
+  for (;;) {
+    const a = nz(-max, max); const b = nz(-max, max); const m = new Q(-b, a);
+    if (Math.abs(m.n) > 4 || m.d > 4 || (Math.abs(a) === Math.abs(b) && Math.random() < 0.85)) continue;
+    const ks = shuffle([-3, -2, -1, 1, 2, 3]).map(k => [m.d * k, b + m.n * k]).filter(p => p[1] !== 0 && Math.abs(p[0]) <= 6 && Math.abs(p[1]) <= 6);
+    return { a, b, m, p: ks[0] || null };
+  }
+}
+const formOf = (L, list) => choice(list.filter(f => f !== "point" || L.p));
+
+function graphAnyFormQuestion() {
+  const L = interceptLine(5); const f = formOf(L, ["general", "general", "point", "gradient"]); const eq = lineIn(f, L.m, L.b, L.p);
+  return q({
+    type: "graph-any-form", marks: 2,
+    prompt: `Draw the graph of ${eq} on the number plane. Label the points where it crosses the axes.`,
+    diagram: plane({ xMin: -6, xMax: 6, yMin: -6, yMax: 6 }),
+    answer: `A straight line through ${pt(L.a, 0)} and ${pt(0, L.b)}`,
+    working: [`When y = 0, x = ${num(L.a)}: plot ${pt(L.a, 0)}`, `When x = 0, y = ${num(L.b)}: plot ${pt(0, L.b)}`, f === "point" ? `Check: ${pt(...L.p)} is on the line, and the gradient is ${L.m.text()}.` : `Check: the gradient is ${L.m.text()}.`],
+    space: "none",
+    mcEligible: false,
+    tags: ["graphing", "forms of a line"]
+  });
+}
+
+function bothInterceptsQuestion() {
+  const L = interceptLine(8); const f = formOf(L, ["general", "general", "point", "gradient"]); const eq = lineIn(f, L.m, L.b, L.p);
+  return q({
+    type: "both-intercepts", marks: 2,
+    prompt: `Find the x-intercept and the y-intercept of the line ${eq}.`,
+    answer: `x-intercept ${num(L.a)}, y-intercept ${num(L.b)}`,
+    working: [`On the x-axis y = 0, and that gives x = ${num(L.a)}`, `On the y-axis x = 0, and that gives y = ${num(L.b)}`],
+    space: SPACE_SIZES.MEDIUM,
+    mcDistractors: [`x-intercept ${num(L.b)}, y-intercept ${num(L.a)}`, `x-intercept ${num(-L.a)}, y-intercept ${num(-L.b)}`, `x-intercept ${num(L.a)}, y-intercept ${num(-L.b)}`].filter((t, i, A) => A.indexOf(t) === i && t !== `x-intercept ${num(L.a)}, y-intercept ${num(L.b)}`),
+    tags: ["intercepts", "forms of a line"]
+  });
+}
+
+function compareLinesAnyFormQuestion() {
+  for (;;) {
+    const kind = choice(["parallel", "perpendicular", "neither"]);
+    const n = nz(-4, 4); const d = choice([1, 1, 2, 3]);
+    if (gcd(Math.abs(n), d) !== 1 || (d === 1 && Math.abs(n) === 1 && kind === "neither")) continue;
+    const m1 = new Q(n, d);
+    // the two usual slips: the same number with the other sign, and the fraction turned over without a sign change
+    const m2 = kind === "parallel" ? m1 : kind === "perpendicular" ? new Q(-d, n) : choice([new Q(-n, d), new Q(d, n)]);
+    const mk = (m, f) => { const x = m.d * nz(-2, 2); const y = nz(-5, 5); const b = y - m.n * (x / m.d); return { b, t: lineIn(f, m, b, [x, y]) }; };
+    const fs = sample(["general", "general", "point", "gradient"], 2);
+    const one = mk(m1, fs[0]); const two = mk(m2, fs[1]);
+    if (kind === "parallel" && one.b === two.b) continue;
+    if (Math.abs(one.b) > 12 || Math.abs(two.b) > 12) continue;
+    const prod = m1.mul(m2);
+    return q({
+      type: "compare-lines-any-form", marks: 2,
+      prompt: `Are the lines ${one.t} and ${two.t} parallel, perpendicular or neither? Give a reason.`,
+      answer: kind === "parallel" ? `Parallel: both gradients are ${m1.toString()}.` : kind === "perpendicular" ? `Perpendicular: the gradients are ${m1.toString()} and ${m2.toString()}, and they multiply to −1.` : `Neither: the gradients are ${m1.toString()} and ${m2.toString()}. They aren’t equal, and they multiply to ${prod.toString()}, not −1.`,
+      working: [`Gradients ${m1.text()} and ${m2.text()}`, kind === "parallel" ? "Equal gradients, and different y-intercepts." : `Product ${prod.text()}`],
+      space: SPACE_SIZES.MEDIUM,
+      mcEligible: false,
+      tags: ["parallel", "perpendicular", "forms of a line"]
+    });
+  }
+}
+
+function lineFromALineQuestion() {
+  for (;;) {
+    const perp = Math.random() < 0.6; const n = nz(-4, 4); const d = choice([1, 2, 3]);
+    if (gcd(Math.abs(n), d) !== 1) continue;
+    const m = new Q(n, d); const x0 = d * nz(-2, 2); const y0 = nz(-5, 5); const b = y0 - n * (x0 / d);
+    const given = lineIn(choice(["general", "general", "point", "gradient"]), m, b, [x0, y0]);
+    const w = perp ? new Q(-d, n) : m; const P = [randInt(-5, 5), randInt(-5, 5)];
+    if (P[0] === 0 || Math.abs(b) > 12 || P[1] * d === n * P[0] + b * d) continue;
+    const ans = generalForm(w.n, -w.d, w.d * P[1] - w.n * P[0]); const other = perp ? m : new Q(-d, n);
+    return q({
+      type: "line-from-a-line", marks: 3,
+      prompt: `Find the equation of the line through ${pt(...P)} that is ${perp ? "perpendicular" : "parallel"} to ${given}. Give your answer in general form.`,
+      answer: ans,
+      working: [`Gradient of the given line: ${m.text()}${perp ? `. Perpendicular gradient: ${w.text()}` : ". The parallel line has the same gradient."}`, `y − ${br(P[1])} = ${w.text()}(x − ${br(P[0])})`, ans],
+      space: SPACE_SIZES.LARGE,
+      mcDistractors: [generalForm(other.n, -other.d, other.d * P[1] - other.n * P[0]), generalForm(-w.n, -w.d, w.d * P[1] + w.n * P[0]), generalForm(w.n, -w.d, w.d * P[0] - w.n * P[1])].filter((t, i, A) => t !== ans && A.indexOf(t) === i),
+      tags: ["parallel", "perpendicular", "general form"]
+    });
+  }
+}
+
+/* The symmetry of a graph: a fold in an axis (or in a line x = h), or a half-turn. */
+const FOLD_Y = "Line symmetry in the y-axis"; const HALF = "Half-turn symmetry about the origin"; const NO_SYM = "Neither: no fold line, and no half-turn symmetry";
+const GRAPH_SYMS = [
+  () => { const c = randInt(-5, 3); return { e: `y = x²${c ? ` ${plus(c)}` : ""}`, c: { kind: "quadratic", a: 1, b: 0, c }, a: FOLD_Y, w: `(−x)²${c ? ` ${plus(c)}` : ""} = x²${c ? ` ${plus(c)}` : ""}, so x and −x give the same height.` }; },
+  () => { const c = randInt(1, 6); return { e: `y = ${c} − x²`, c: { kind: "quadratic", a: -1, b: 0, c }, a: FOLD_Y, w: `${c} − (−x)² = ${c} − x², so x and −x give the same height.` }; },
+  () => { const h = nz(-3, 3); return { e: `y = (x ${h < 0 ? "+" : MINUS} ${Math.abs(h)})²`, c: { kind: "quadratic", a: 1, h, k: 0 }, a: `Line symmetry in the line x = ${num(h)}`, w: `The parabola turns at ${pt(h, 0)}, so it folds in x = ${num(h)}.` }; },
+  () => ({ e: "y = x³", c: { kind: "poly", coeffs: [1, 0, 0, 0] }, a: HALF, w: "(−x)³ = −x³, so when x changes sign, y changes sign as well." }),
+  () => ({ e: "y = x³ − 4x", c: { kind: "poly", coeffs: [1, 0, -4, 0] }, a: HALF, w: "When x changes sign, y changes sign as well." }),
+  () => { const k = choice([1, 2, 4, 6]); return { e: `y = [[frac:${k}:x]]`, c: { kind: "hyperbola", k, h: 0, v: 0 }, a: HALF, w: "When x changes sign, y changes sign as well." }; },
+  () => { const b = choice([2, 3]); return { e: `y = ${b}[[sup:x]]`, c: { kind: "exp", a: 1, base: b, h: 0, k: 0 }, a: NO_SYM, w: `${pt(1, b)} is on the graph, but ${pt(-1, b)} and ${pt(-1, -b)} aren’t.` }; }
+];
+
+function graphSymmetryQuestion() {
+  if (Math.random() < 0.35) {
+    const p = [nz(-6, 6), nz(-6, 6)]; const fold = Math.random() < 0.5; const r = fold ? [-p[0], p[1]] : [-p[0], -p[1]];
+    return q({
+      type: "graph-symmetry", marks: 1,
+      prompt: `A graph goes through ${pt(...p)} and has ${fold ? "line symmetry in the y-axis" : "half-turn symmetry about the origin"}. Which other point must be on it?`,
+      answer: pt(...r),
+      working: [fold ? "A fold in the y-axis keeps the height and changes the sign of x." : "A half-turn about the origin changes both signs."],
+      space: SPACE_SIZES.SMALL,
+      mcDistractors: [fold ? pt(-p[0], -p[1]) : pt(-p[0], p[1]), pt(p[0], -p[1]), pt(p[1], p[0])].filter((t, i, A) => t !== pt(...r) && t !== pt(...p) && A.indexOf(t) === i),
+      tags: ["symmetry", "graphs"]
+    });
+  }
+  const G = choice(GRAPH_SYMS)();
+  return q({
+    type: "graph-symmetry", marks: 1,
+    prompt: `Describe the symmetry of the graph of ${G.e}.`,
+    diagram: plane({ xMin: -6, xMax: 6, yMin: -6, yMax: 6, curves: [G.c] }),
+    answer: G.a,
+    working: [G.w],
+    space: SPACE_SIZES.SMALL,
+    mcDistractors: [FOLD_Y, HALF, "Line symmetry in the x-axis", NO_SYM].filter(t => t !== G.a).slice(0, 3),
+    tags: ["symmetry", "graphs"]
+  });
+}
+
 /* ── transformations ─────────────────────────────────────── */
 
 const TRI = () => { for (;;) { const P = [[randInt(1, 5), randInt(1, 5)], [randInt(1, 5), randInt(1, 5)], [randInt(1, 5), randInt(1, 5)]]; const area = Math.abs((P[1][0] - P[0][0]) * (P[2][1] - P[0][1]) - (P[2][0] - P[0][0]) * (P[1][1] - P[0][1])); if (area >= 3) return P; } };
@@ -361,13 +503,18 @@ function multiPartCoordinateQuestion() {
 const GENERATORS = {
   "point-gradient-form": pointGradientFormQuestion,
   "general-form": generalFormQuestion,
+  "graph-any-form": graphAnyFormQuestion,
+  "both-intercepts": bothInterceptsQuestion,
   "two-points-general": twoPointsGeneralQuestion,
   "unknown-coordinate": unknownCoordinateQuestion,
   "collinear-points": collinearPointsQuestion,
+  "compare-lines-any-form": compareLinesAnyFormQuestion,
+  "line-from-a-line": lineFromALineQuestion,
   "perpendicular-bisector": perpendicularBisectorQuestion,
   "triangle-proof": triangleProofQuestion,
   "parallelogram-proof": parallelogramProofQuestion,
   "rotational-symmetry": rotationalSymmetryQuestion,
+  "graph-symmetry": graphSymmetryQuestion,
   "translate-coordinates": translateCoordinatesQuestion,
   "reflect-in-axis": reflectInAxisQuestion,
   "rotate-about-origin": rotateAboutOriginQuestion,

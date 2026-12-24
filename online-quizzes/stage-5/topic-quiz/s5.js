@@ -38,7 +38,7 @@
    the types that need their own wording. Types that only make sense on paper
    (draw, sketch, prove in full) are in PAPER_ONLY and left to the worksheets.
 */
-import { OUTCOMES, FN } from "./s5-map.js?v=d5faa541";
+import { OUTCOMES, FN } from "./s5-map.js?v=df404229";
 export { OUTCOMES };
 
 const C = (typeof window !== "undefined" ? window : globalThis).MMTQCore;
@@ -484,6 +484,17 @@ spec("linear-relationships-c", "translate-coordinates reflect-in-axis", q => {
   return MULTI(q, `${P} Find the coordinates of the image.`, pts.map(p => ({ name: "", q: Object.assign(COORD(p[1], p[2]), { pre: `${p[0]}′` }) })), q.answer);
 });
 paper("linear-relationships-c", "triangle-proof parallelogram-proof");
+/* lines in any form (2026-12-25) */
+spec("linear-relationships-c", "graph-any-form", q => {
+  const e = /graph of (.+?) on the number plane/.exec(String(q.prompt)), m = /through \((−?\d+), 0\) and \(0, (−?\d+)\)/.exec(plain(q.answer)); if (!e || !m) return null;
+  const a = nn(m[1]), b = nn(m[2]);
+  return Math.random() < 0.6 ? PLOT(q, `The line ${e[1]} is to be drawn on the number plane. Click the point where it crosses the x-axis.`, a, 0, `On the x-axis y = 0, and that gives x = ${fmt(a)}: the point is (${fmt(a)}, 0).`)
+    : PLOT(q, `The line ${e[1]} is to be drawn on the number plane. Click the point where it crosses the y-axis.`, 0, b, `On the y-axis x = 0, and that gives y = ${fmt(b)}: the point is (0, ${fmt(b)}).`);
+});
+spec("linear-relationships-c", "compare-lines-any-form", q => {
+  const a = String(q.answer), k = /^Parallel/.test(a) ? 0 : /^Perp/.test(a) ? 1 : 2, all = ["Parallel: the gradients are equal", "Perpendicular: the gradients multiply to −1", "Neither: the gradients aren’t equal, and they don’t multiply to −1", k === 2 ? "Perpendicular: one gradient is the other with its sign changed or turned over" : "Neither: the equations are in different forms"];
+  return mc(base(q, { prompt: RM(cleanPrompt(q.prompt).replace(/\s*Give a reason\.?$/, "").replace(/parallel, perpendicular or neither\?/, "parallel, perpendicular or neither? Choose the answer and its reason.")), why: RM(a) }), all[k], all.filter((x, i) => i !== k), { keepOrder: all });
+});
 
 /* --- Non-linear relationships, polynomials, functions --- */
 const upDown = up => ({ mode: "mc", options: ["Concave up (opens upwards)", "Concave down (opens downwards)"], correct: up ? 0 : 1, answerHTML: up ? "Concave up (opens upwards)" : "Concave down (opens downwards)" });

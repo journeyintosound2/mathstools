@@ -2366,6 +2366,46 @@ export const MMT_TOOLS = Object.freeze([
     notes: "MA5-NLI-C-01 and MA5-NLI-C-02. masteryTopic nonlinear-mixed. Ten questions, Sweet to Spicy, that mix which relationship, exponential graphs, parabolas and outbreak missions, and add earlier topics seen again: compound interest, the area of a square and a circle, the chance of heads again and again, a cube, an index law, a pizza twice as wide, a car that loses value, and two graphs that meet. The teaching tool's own board for THIS question beside it at Sweet and Mild; its steps on request at Medium (recorded as model:n/total) and only after checking at Spicy. It stops before the answer, and a wrong first answer plays it to the end. First check scores; free nudges for an answer in another form; each known slip gets its own message. The MMT-100AU calculator docks beside the question (a switch in the top bar). Saves types[] in the object shape + level, scope, model and calc tags. No typed answer is saved."
   },
   {
+    toolId: "linear-path-formulas-quiz", title: "Coordinate Geometry: Formulas on the Plane — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "linear-path-formulas-student-quiz", topics: ["algebra"], stage: "Stage 5",
+    launchUrl: "/online-quizzes/stage-5/algebra/linear-path/formulas-on-the-plane.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA5-LIN-P-01 (Path): midpoint-gradient-formulas, distance-formula. masteryTopic linear-path-formulas. Ten questions, Sweet to Spicy, on the gradient, midpoint and distance formulas: put the numbers in, keep the two points in the same order, work with negative coordinates, give an exact length with a square root, find the other end from the midpoint, and say which part of the triangle each piece of a formula is. The teaching tool's own board for THIS question beside it at Sweet and Mild; its steps on request at Medium (recorded as model:n/total) and only after checking at Spicy. It stops before the answer, and a wrong first answer plays it to the end. First check scores; free nudges for an answer in another form; each known slip gets its own message. The MMT-100AU calculator docks beside the question (a switch in the top bar). Saves types[] in the object shape + level, scope, model and calc tags. No typed answer is saved."
+  },
+  {
+    toolId: "linear-path-any-form-quiz", title: "Coordinate Geometry: Equations of Lines: Any Form — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "linear-path-any-form-student-quiz", topics: ["algebra"], stage: "Stage 5",
+    launchUrl: "/online-quizzes/stage-5/algebra/linear-path/any-form.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA5-LIN-P-01 (Path): forms-of-a-line. masteryTopic linear-path-any-form. Ten questions, Sweet to Spicy, on the equation of a line: from any point and a gradient, from two points, y − y₁ = m(x − x₁), general form, both intercepts, and drawing the line from whichever form it is in. Students start from one moment in a story (a candle, a taxi, a tank), when nobody saw the start. Any equation of the right line is accepted, with a free nudge if it isn't in the form asked for. The teaching tool's own board for THIS question beside it at Sweet and Mild; its steps on request at Medium (recorded as model:n/total) and only after checking at Spicy. It stops before the answer, and a wrong first answer plays it to the end. First check scores; free nudges for an answer in another form; each known slip gets its own message. The MMT-100AU calculator docks beside the question (a switch in the top bar). Saves types[] in the object shape + level, scope, model and calc tags. No typed answer is saved."
+  },
+  {
+    toolId: "linear-path-shapes-and-proofs-quiz", title: "Coordinate Geometry: Shapes and Proofs on the Plane — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "linear-path-shapes-and-proofs-student-quiz", topics: ["algebra"], stage: "Stage 5",
+    launchUrl: "/online-quizzes/stage-5/algebra/linear-path/shapes-and-proofs.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA5-LIN-P-01 (Path): coordinate-problems, forms-of-a-line. masteryTopic linear-path-shapes-and-proofs. Ten questions, Sweet to Spicy, on proving things with coordinates: are two lines parallel or perpendicular, and why; what a shape really is when it only looks like a rectangle; the fewest checks that prove it; the missing corner of a parallelogram; three points in line; and the places that are just as far from two others. The teaching tool's own board for THIS question beside it at Sweet and Mild; its steps on request at Medium (recorded as model:n/total) and only after checking at Spicy. It stops before the answer, and a wrong first answer plays it to the end. First check scores; free nudges for an answer in another form; each known slip gets its own message. The MMT-100AU calculator docks beside the question (a switch in the top bar). Saves types[] in the object shape + level, scope, model and calc tags. No typed answer is saved."
+  },
+  {
+    toolId: "linear-path-moves-and-symmetry-quiz", title: "Coordinate Geometry: Moves and Symmetry — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "linear-path-moves-and-symmetry-student-quiz", topics: ["algebra"], stage: "Stage 5",
+    launchUrl: "/online-quizzes/stage-5/algebra/linear-path/moves-and-symmetry.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA5-LIN-P-01 (Path): symmetry, transformations. masteryTopic linear-path-moves-and-symmetry. Ten questions, Sweet to Spicy, on translations, reflections in an axis, rotations about the origin, and symmetry. At Sweet and Mild students drag the whole flag to where it lands; from Medium they give the coordinates of P′. Name the move from its result, work backwards, make two moves into one, and find the line and rotational symmetry of shapes and of graphs. The teaching tool's own board for THIS question beside it at Sweet and Mild; its steps on request at Medium (recorded as model:n/total) and only after checking at Spicy. It stops before the answer, and a wrong first answer plays it to the end. First check scores; free nudges for an answer in another form; each known slip gets its own message. The MMT-100AU calculator docks beside the question (a switch in the top bar). Saves types[] in the object shape + level, scope, model and calc tags. No typed answer is saved."
+  },
+  {
+    toolId: "linear-path-mixed-quiz", title: "Coordinate Geometry and Moves: Mixed — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "linear-path-mixed-student-quiz", topics: ["algebra"], stage: "Stage 5",
+    launchUrl: "/online-quizzes/stage-5/algebra/linear-path/mixed.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA5-LIN-P-01 (Path): midpoint-gradient-formulas, distance-formula, forms-of-a-line, coordinate-problems, symmetry, transformations. masteryTopic linear-path-mixed. Ten questions, Sweet to Spicy, that mix the formulas, equations of lines, shapes and proofs, and moves and symmetry, with questions that need two ideas at once: which idea settles it, a line that is moved, a circle on its diameter, an area from exact lengths, and finding the mirror. The teaching tool's own board for THIS question beside it at Sweet and Mild; its steps on request at Medium (recorded as model:n/total) and only after checking at Spicy. It stops before the answer, and a wrong first answer plays it to the end. First check scores; free nudges for an answer in another form; each known slip gets its own message. The MMT-100AU calculator docks beside the question (a switch in the top bar). Saves types[] in the object shape + level, scope, model and calc tags. No typed answer is saved."
+  },
+  {
     toolId: "s5-financial-mathematics-a-quiz", title: "Financial Mathematics A: Earning, Spending and Simple Interest — Student Quiz", category: "Quiz",
     enabled: true, resultCollection: "achievements", richCollection: null,
     achievementToolName: "s5-financial-mathematics-a-student-quiz", topics: ["number"], stage: "Stage 5",

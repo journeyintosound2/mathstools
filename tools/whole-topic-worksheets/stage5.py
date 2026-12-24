@@ -74,9 +74,9 @@ OUT = {
  'MA5-LIN-P-01': ('linear-relationships-c', 'algebra/linear-relationships-c', 'Linear Relationships C: Coordinate Geometry and Transformations', 'Path', {
    'midpoint-gradient-formulas': 'linear-relationships-a:midpoint-coordinates linear-relationships-a:gradient-two-points +collinear-points',
    'distance-formula': 'linear-relationships-a:distance-coordinates',
-   'forms-of-a-line': 'point-gradient-form general-form +two-points-general +perpendicular-bisector',
+   'forms-of-a-line': 'graph-any-form both-intercepts point-gradient-form general-form +two-points-general +compare-lines-any-form +line-from-a-line +perpendicular-bisector',
    'coordinate-problems': 'unknown-coordinate +triangle-proof +parallelogram-proof +multi-part-coordinate',
-   'symmetry': 'rotational-symmetry',
+   'symmetry': 'rotational-symmetry graph-symmetry',
    'transformations': 'translate-coordinates reflect-in-axis rotate-about-origin +describe-transformation'}),
  'MA5-NLI-C-01': ('non-linear-relationships-a', 'algebra/non-linear-relationships-a', 'Non-Linear Relationships A: Tables and Graphs', 'Core', {
    'connections': 'nonlinear-quadratic-table-values nonlinear-exponential-table-values nonlinear-identify-graph-type nonlinear-real-life-contexts +nonlinear-graph-quadratic-from-table +nonlinear-graph-exponential-from-table +nonlinear-match-equation-to-graph +nonlinear-table-patterns'}),

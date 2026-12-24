@@ -29,8 +29,21 @@
    ========================================================================== */
 
 window.MMT_TOOL_FAMILIES = {
+  "/interactive-tools/stage-5/algebra/is-it-really/": [
+    "/worksheet-creators/stage-5/algebra/shapes-on-the-plane.html",
+    "/online-quizzes/stage-5/algebra/linear-path/shapes-and-proofs.html",
+    "/online-quizzes/stage-5/algebra/linear-path/mixed.html"
+  ],
+  "/interactive-tools/stage-5/algebra/any-point-any-form/": [
+    "/worksheet-creators/stage-5/algebra/equations-of-lines.html",
+    "/online-quizzes/stage-5/algebra/linear-path/any-form.html",
+    "/online-quizzes/stage-5/algebra/linear-path/mixed.html"
+  ],
   "/interactive-tools/stage-5/algebra/slide-flip-turn/": [
-    "/interactive-tools/stage-5/algebra/slide-flip-turn/tracing-paper.html"
+    "/interactive-tools/stage-5/algebra/slide-flip-turn/tracing-paper.html",
+    "/worksheet-creators/stage-5/algebra/moves-and-symmetry.html",
+    "/online-quizzes/stage-5/algebra/linear-path/moves-and-symmetry.html",
+    "/online-quizzes/stage-5/algebra/linear-path/mixed.html"
   ],
   "/interactive-tools/stage-5/algebra/slide-flip-turn/?tab=1&stage=3": [
     "/interactive-tools/stage-5/algebra/slide-flip-turn/tracing-paper.html?stage=3"
@@ -72,6 +85,7 @@ window.MMT_TOOL_FAMILIES = {
     "/online-quizzes/stage-5/algebra/functions/moving-graphs.html",
     "/online-quizzes/stage-5/algebra/functions/mixed.html"
   ],
+  "/interactive-tools/stage-5/algebra/any-number-for-ten/": [],
   "/interactive-tools/stage-5/algebra/which-side/": [
     "/worksheet-creators/stage-5/algebra/moving-graphs-and-regions.html?types=H,I,J,K,L",
     "/online-quizzes/stage-5/algebra/functions/regions.html",
@@ -118,14 +132,16 @@ window.MMT_TOOL_FAMILIES = {
   ],
   "/interactive-tools/stage-5/algebra/one-triangle-three-questions/": [
     "/worksheet-creators/stage-5/algebra/intervals-on-the-plane.html",
-    "/online-quizzes/stage-5/algebra/linear-relationships/intervals-on-the-plane.html"
+    "/online-quizzes/stage-5/algebra/linear-relationships/intervals-on-the-plane.html",
+    "/online-quizzes/stage-5/algebra/linear-path/formulas-on-the-plane.html"
   ],
   "/interactive-tools/stage-5/algebra/one-triangle-three-questions/?tab=3": [
     "/worksheet-creators/stage-5/algebra/intervals-on-the-plane.html",
     "/online-quizzes/stage-5/algebra/linear-relationships/intervals-on-the-plane.html"
   ],
   "/interactive-tools/stage-5/algebra/one-triangle-three-questions/?tab=4": [
-    "/worksheet-creators/stage-5/algebra/intervals-on-the-plane.html?levels=spicy&types=D,E,G,K"
+    "/worksheet-creators/stage-5/algebra/intervals-on-the-plane.html?levels=spicy&types=D,E,G,K",
+    "/online-quizzes/stage-5/algebra/linear-path/formulas-on-the-plane.html"
   ],
   "/interactive-tools/stage-5/algebra/start-and-step/": [
     "/worksheet-creators/stage-5/algebra/linear-relationships.html",
