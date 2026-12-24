@@ -186,6 +186,7 @@ window.MMT_SERIES = {
       "/interactive-tools/stage-4/statistics-probability/what-does-the-graph-say/",
       "/interactive-tools/stage-4/statistics-probability/whats-typical/",
       "/interactive-tools/stage-4/statistics-probability/what-moves/",
+      "/interactive-tools/stage-4/statistics-probability/what-can-we-conclude/",
       "/interactive-tools/stage-5/statistics-probability/standard-deviation/",
       "/interactive-tools/stage-5/statistics-probability/quartiles-box-plots/",
       "/interactive-tools/stage-5/statistics-probability/comparing-datasets/",
@@ -618,6 +619,12 @@ window.MMT_TOOL_RELATED = {
     "related": [
       "/interactive-tools/stage-5/statistics-probability/quartiles-box-plots/",
       "/interactive-tools/stage-5/statistics-probability/comparing-datasets/"
+    ]
+  },
+  "/interactive-tools/stage-4/statistics-probability/what-can-we-conclude/": {
+    "related": [
+      "/interactive-tools/stage-5/statistics-probability/comparing-datasets/",
+      "/interactive-tools/stage-5/statistics-probability/samples-and-surveys/"
     ]
   },
   "/interactive-tools/stage-4/statistics-probability/what-does-the-graph-say/": {
@@ -1912,6 +1919,10 @@ window.MMT_MENU_TEXT = {
     "label": "What Moves? Outliers, Clusters and Gaps",
     "small": "What stands out, add or take away, the far one, which to use"
   },
+  "/interactive-tools/stage-4/statistics-probability/what-can-we-conclude/": {
+    "label": "What Can We Conclude? Shape, Comparing and Samples",
+    "small": "What shape, compare two, everyone or some, decide"
+  },
   "/interactive-tools/stage-4/statistics-probability/what-does-the-graph-say/": {
     "label": "What Does the Graph Say? Reading and Questioning Graphs",
     "small": "Read it, true or can't tell, what comes next, is it fair"
@@ -1932,17 +1943,9 @@ window.MMT_MENU_TEXT = {
     "label": "Quartiles and Box Plots: The Middle Half",
     "small": "Order, halve, halve again; range or IQR; shape"
   },
-  "/interactive-tools/stage-5/statistics-probability/quartiles-box-plots/?tab=4": {
-    "label": "Shape",
-    "small": "Opens on the Shape tab: MA4-DAT-C-02"
-  },
   "/interactive-tools/stage-5/statistics-probability/standard-deviation/": {
     "label": "Standard Deviation: How Spread Out?",
     "small": "The mean as a balance point; σ as a typical distance"
-  },
-  "/interactive-tools/stage-5/statistics-probability/standard-deviation/?tab=1": {
-    "label": "Balance point",
-    "small": "Opens on the Balance point tab: MA4-DAT-C-02"
   },
   "/interactive-tools/stage-5/measurement-space/absolute-percentage-error/": {
     "label": "Absolute and Percentage Error",

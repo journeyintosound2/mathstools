@@ -446,9 +446,7 @@ window.MMT_TOOL_FAMILIES = {
     "/online-quizzes/stage-5/algebra/where-the-two-sides-meet/squares-and-cubes.html"
   ],
   "/interactive-tools/stage-5/statistics-probability/standard-deviation/": ["/online-quizzes/stage-5/statistics-probability/data-analysis/standard-deviation.html", "/worksheet-creators/stage-5/statistics-probability/standard-deviation.html"],
-  "/interactive-tools/stage-5/statistics-probability/standard-deviation/?tab=1": [],
   "/interactive-tools/stage-5/statistics-probability/quartiles-box-plots/": ["/online-quizzes/stage-5/statistics-probability/data-analysis/quartiles-box-plots.html", "/worksheet-creators/stage-5/statistics-probability/quartiles-box-plots.html"],
-  "/interactive-tools/stage-5/statistics-probability/quartiles-box-plots/?tab=4": [],
   "/interactive-tools/stage-5/statistics-probability/comparing-datasets/": ["/online-quizzes/stage-5/statistics-probability/data-analysis/comparing-datasets.html", "/worksheet-creators/stage-5/statistics-probability/comparing-datasets.html", "/online-quizzes/stage-5/statistics-probability/data-analysis/data-a-mixed.html"],
   "/interactive-tools/stage-5/measurement-space/look-up-look-down/": [
     "/worksheet-creators/stage-5/measurement-space/angles-of-elevation-and-depression.html",
@@ -636,6 +634,7 @@ window.MMT_TOOL_FAMILIES = {
   ],
   "/interactive-tools/stage-4/statistics-probability/whats-typical/": [],
   "/interactive-tools/stage-4/statistics-probability/what-moves/": [],
+  "/interactive-tools/stage-4/statistics-probability/what-can-we-conclude/": [],
   "/interactive-tools/stage-4/statistics-probability/what-does-the-graph-say/": [
     "/worksheet-creators/stage-4/statistics-probability/reading-and-questioning-graphs.html",
     "/online-quizzes/stage-4/statistics-probability/data-and-graphs/what-does-the-graph-say.html",

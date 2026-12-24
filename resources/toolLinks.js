@@ -2713,20 +2713,12 @@ window.MMT_TOOL_LINKS = {
       tags: ["data analysis", "outlier", "outliers", "cluster", "clusters", "gap", "gaps", "mean", "median", "mode", "range", "measures of centre", "effect of an outlier", "adding values", "removing values", "which measure", "best measure of centre", "typical value", "balance point", "dot plot", "predict", "mistake in data", "stage 4"]
     },
     {
-      title: "Standard Deviation: How Spread Out? (Balance point tab)",
+      title: "What Can We Conclude? Shape, Comparing and Samples",
       kind: "Teacher tool",
-      url: "/interactive-tools/stage-5/statistics-probability/standard-deviation/?tab=1",
-      ideas: ["measures-of-centre", "effect-of-points"],
-      note: "For Stage 4, open on the Balance point tab: the mean as where a number line with the dots on it balances. Predict where, let go and watch the beam tip towards the heavier side, then the distances left and right of the mean add to the same. Change one value to a far one: the mean moves, the median stays. Drag any dot and the balance point follows. The standard deviation (Stage 5) is in the next tabs.",
-      tags: ["mean", "median", "balance point", "measures of centre", "outlier", "effect of a data point", "dot plot", "stage 4"]
-    },
-    {
-      title: "Quartiles and Box Plots: The Middle Half (Shape tab)",
-      kind: "Teacher tool",
-      url: "/interactive-tools/stage-5/statistics-probability/quartiles-box-plots/?tab=4",
-      ideas: ["analyse"],
-      note: "For Stage 4, open on the Shape tab: one dataset as a dot plot, a histogram and a box plot. Is it symmetric, or skewed with a tail to one side? Skew is named for its tail. The mean is pulled towards the tail and the median is not. Give the data a tail to the right or left, or drag the dots, and watch all three pictures change together.",
-      tags: ["shape", "symmetric", "skewed", "positively skewed", "negatively skewed", "dot plot", "histogram", "mean", "median", "stage 4"]
+      url: "/interactive-tools/stage-4/statistics-probability/what-can-we-conclude/",
+      ideas: ["analyse", "measures-of-centre"],
+      note: "Four tabs. What shape: fold a dot plot or a column graph to see whether the two sides match, or turn a stem-and-leaf plot on its side, then name it symmetrical, positively skewed or negatively skewed by its tail, and choose a reason that fits. Compare two: two dot plots on one scale or a back-to-back stem-and-leaf plot; centre first, then spread, then the mean, median, mode and range side by side, then which one you would choose and why. Everyone or some: a made-up school of 120 students, a census for the true mean, then sample after sample of 10 to watch their means gather around it, and what goes wrong when only one group is asked; then census or sample for real situations. Decide: a short report with a graph and a table, statements that are true, false or can't be told from the data, and a decision built as a sentence. Type your own class data, and a second list to compare it with (it stays on this computer).",
+      tags: ["data analysis", "shape", "symmetrical", "skewed", "positively skewed", "negatively skewed", "tail", "compare datasets", "back-to-back stem-and-leaf plot", "dot plot", "column graph", "stem-and-leaf plot", "mean", "median", "mode", "range", "centre", "spread", "census", "sample", "population", "random sample", "estimate", "conclusions", "decisions", "true false can't tell", "stage 4"]
     },
     {
       title: "Data Analysis — Whole Topic Worksheet",
