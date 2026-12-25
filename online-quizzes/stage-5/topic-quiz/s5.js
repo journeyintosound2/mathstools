@@ -38,7 +38,7 @@
    the types that need their own wording. Types that only make sense on paper
    (draw, sketch, prove in full) are in PAPER_ONLY and left to the worksheets.
 */
-import { OUTCOMES, FN } from "./s5-map.js?v=df404229";
+import { OUTCOMES, FN } from "./s5-map.js?v=6d835f28";
 export { OUTCOMES };
 
 const C = (typeof window !== "undefined" ? window : globalThis).MMTQCore;
@@ -531,6 +531,39 @@ spec("polynomials", "polynomial-graph-features", q => {
   if (k === 2 && en) { const r = en[1] === "rises" ? (en[2] === "falls" ? 0 : 2) : (en[2] === "rises" ? 1 : 3); return Object.assign(base(q, { prompt: RM(`How does the graph of ${eq} behave at its ends?`), noDiagram: true, why: W }), { mode: "mc", options: ENDS, correct: r, answerHTML: ENDS[r] }); }
   return null;
 });
+/* polynomials (2026-12-25): what a polynomial is, division in words, zeroes and roots, quartics, P(−x) and so on */
+const zSet = list => { const z = xInts(list); return z && Object.assign(z, { sub: (String(list).match(/,/g) || []).length ? "Type every one, with commas between them." : "" }); };
+spec("polynomials", "is-it-a-polynomial", q => MCQ(q, cleanPrompt(q.prompt).replace("Give a reason.", "Choose the answer and its reason."), String(q.answer), q.mcDistractors));
+spec("polynomials", "end-behaviour", q => MCQ(q, cleanPrompt(q.prompt), String(q.answer), q.mcDistractors, { keepOrder: ["Up on the left, up on the right", "Down on the left, down on the right", "Down on the left, up on the right", "Up on the left, down on the right"] }));
+spec("polynomials", "parts-of-a-division", q => {
+  const m = /^(\d+) = (\d+) × (\d+) \+ (\d+)$/.exec(String(q.answer));
+  if (m) return MULTI(q, `Divide ${m[1]} by ${m[2]}. What are the quotient and the remainder?`, [{ name: "Quotient", q: NUM(+m[3]) }, { name: "Remainder", q: NUM(+m[4]) }], q.answer);
+  const sp = pick(q.subparts); return MCQ(q, cleanPrompt(q.prompt).replace(/, state:$/, `, what is ${sp.prompt}?`), String(sp.answer), sp.mcDistractors, { why: RM((q.working || [])[0] || "") });
+});
+spec("polynomials", "number-of-zeroes", (q, ctx) => {
+  const m = /^Degree (\d), (\d) different/.exec(String(q.answer)); if (!m) return re(q, ctx, cleanPrompt(q.prompt), String(q.answer));
+  return MULTI(q, cleanPrompt(q.prompt), [{ name: "Degree", q: NUM(+m[1]) }, { name: "Different zeroes", q: NUM(+m[2]) }], q.answer);
+});
+spec("polynomials", "zeroes-and-roots", (q, ctx) => {
+  const [a, b] = q.subparts, roots = String(a.answer).replace("x = ", "");
+  if (Math.random() < 0.5) { const s = zSet(roots); if (s) return Object.assign(base(q, { prompt: RM(`${b.answer}. What are the roots of the equation P(x) = 0?`), why: RM(`Each root makes one factor 0. The roots of P(x) = 0 are the zeroes of P(x).`) }), s); }
+  return re(q, ctx, `${cleanPrompt(q.prompt)} Write P(x) in factored form.`, String(b.answer), { d: b.mcDistractors, why: RM(b.working[0]) });
+});
+spec("polynomials", "root-multiplicity", q => {
+  const sp = pick(q.subparts), F = /^P\(x\) = (.*?)\. Is/.exec(q.prompt); if (!F) return undefined;
+  return MCQ(q, `P(x) = ${F[1]}. What kind of root of P(x) = 0 is ${sp.prompt}, and what does the graph do there?`, String(sp.answer), sp.mcDistractors, { why: RM(sp.working[0]), keepOrder: ["A single root: the graph crosses the x-axis", "A double root: the graph touches the x-axis and turns back", "A triple root: the graph bends as it crosses the x-axis"] });
+});
+spec("polynomials", "sketch-by-factorising", (q, ctx) => {
+  const a = /^P\(x\) = (.*?); x-intercepts ([^;(]*?)(?: \(.*?\))?; y-intercept (−?\d+); (.*)\.$/.exec(String(q.answer)), e = /^Factorise P\(x\) = (.*?)\. Then/.exec(q.prompt), W = RM(q.answer), k = ri(0, 2); if (!a || !e) return undefined;
+  if (k === 0) return re(Object.assign({}, q, { diagram: null }), ctx, `Factorise P(x) = ${e[1]} fully.`, `P(x) = ${a[1]}`, { noDiagram: true, why: RM(q.working[0]) });
+  if (k === 1) { const s = zSet(a[2]); if (s) return Object.assign(base(q, { prompt: RM(`P(x) = ${e[1]}. Find every x-intercept of the graph of y = P(x).`), noDiagram: true, why: W }), s); }
+  return MCQ(q, `P(x) = ${e[1]}. What do the two ends of its graph do?`, cap1(a[4]), ["Up on the left, up on the right", "Down on the left, down on the right", "Down on the left, up on the right", "Up on the left, down on the right"].filter(t => t !== cap1(a[4])), { noDiagram: true, why: W });
+});
+spec("polynomials", "zeroes-after-change", q => {
+  const sp = pick(q.subparts), P = cleanPrompt(q.prompt); if (/^No/.test(sp.answer)) return MCQ(q, `${P} ${sp.prompt.replace("Are they", "Are these").replace("Give a reason.", "Choose the answer and its reason.")}`, String(sp.answer), ["Yes: the graph keeps its shape, so its zeroes stay where they are.", "Yes: the zeroes only change when x is changed.", "No: each zero moves by the same amount along the x-axis."], { why: RM(sp.working[0]) });
+  const s = zSet(String(sp.answer).replace("x = ", "")); return s ? Object.assign(base(q, { prompt: RM(`${P} ${sp.prompt}`), why: RM(sp.working[0]) }), s) : null;
+});
+paper("polynomials", "sketch-changed-polynomial");
 spec("non-linear-relationships-c", "cubic-graphs", (q, ctx) => {
   const a = plain(q.answer), P = plain(q.prompt), W = RM(a); let e;
   if ((e = /cubic (.+?), find/.exec(P))) {
@@ -704,7 +737,7 @@ spec("non-linear-relationships-c", "circle-complete-square", q => {
   const r = read(m[4], ""); if (!r) return null;
   return MULTI(q, cleanPrompt(q.prompt), [{ name: "Centre", q: COORD(nn(m[2]), nn(m[3])) }, { name: "Radius", q: r }], q.answer, { why: RM(m[1]) + (why(q) ? " &nbsp;·&nbsp; " + why(q) : "") });
 });
-spec("polynomials", "divide-polynomial", q => {
+spec("polynomials", "divide-polynomial divide-by-ax-b", q => {
   const m = /^Q\(x\) = (.+?), R = (−?\d+):/.exec(plain(q.answer)); if (!m) return undefined;
   return MULTI(q, cleanPrompt(q.prompt).replace(/Write P\(x\) in the form .+$/, "Find the quotient Q(x) and the remainder R."), [{ name: "", q: { mode: "expr", expr: toExpr(m[1]), form: "expand", pre: "Q(<i>x</i>) =", keys: ["^", "−"], answerHTML: RM(m[1]) } }, { name: "", q: NUM(nn(m[2]), { pre: "R =" }) }], q.answer);
 });

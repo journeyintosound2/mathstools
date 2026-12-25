@@ -5113,6 +5113,22 @@ window.MMT_TOOL_LINKS = {
       tags: ["parabola", "quadratic", "axis of symmetry", "x = -b/2a", "vertex", "turning point", "x-intercepts", "y-intercept", "roots", "zeros", "factorised form", "expanded form", "general form", "vertex form", "completing the square", "y = a(x - h)^2 + k", "y = ax^2 + bx + c", "y = a(x - p)(x - q)", "sketch a parabola", "graph a quadratic", "concave up", "concave down", "minimum", "maximum", "discriminant", "how many x-intercepts", "product of two lines", "maximum area", "projectile", "profit", "quadratic modelling", "predict first", "type your own", "stage 5", "path"]
     },
     {
+      title: "Does It Fit? Circles, Powers and Crossings",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/algebra/does-it-fit/",
+      ideas: ["circles", "distinguish", "polynomial-curves"],
+      note: "A phone tower reaches 5 km. Which places are exactly 5 km away? Students click them, find that x² + y² = 25 is what they share, and see why the circle has twelve whole-number points. The one idea in all five tabs: an equation is a test, and a graph is every point that passes it. Then circles that have been moved, their equations from a centre and a point or from a diameter, and completing two squares to see whether there is a circle at all. Powers are plotted by hand at −1, 0 and 1 before any graph appears, so that an odd or an even power explains the left side. Students decide between four equations by testing points, or picture a graph from its intercepts and what happens far away. Last, where a line meets a circle, a parabola or a hyperbola: sketch it and say how many times first, then solve. Four levels, and you can type your own.",
+      tags: ["circle", "equation of a circle", "x^2 + y^2 = r^2", "(x - a)^2 + (y - b)^2 = r^2", "centre and radius", "diameter", "complete the square", "general form of a circle", "distance formula", "Pythagoras", "powers", "odd and even powers", "y = x^3", "y = x^4", "y = x^5", "y = kx^n", "cubic", "polynomial curves", "y = k(x - b)^n + c", "which equation", "match equations to graphs", "distinguish graphs", "asymptote", "intercepts", "hyperbola", "exponential", "parabola", "line and circle", "line and parabola", "line and hyperbola", "points of intersection", "simultaneous equations", "tangent", "discriminant", "phone tower", "radar", "predict first", "type your own", "stage 5", "path"]
+    },
+    {
+      title: "Grapher",
+      kind: "Teacher tool",
+      url: "/grapher/",
+      ideas: ["parabolas", "exponentials", "hyperbolas", "circles", "distinguish", "polynomial-curves"],
+      note: "Our own graphing app, for the parts of this outcome that ask for one. Type x² + y² = 25, or x² + y² − 4x + 6y − 12 = 0, and see the circle, its centre and its radius. Put letters in an equation for sliders: y = k(x − b)² + c, y = k/(x − b), y = kx⁵. Touch two graphs where they cross to read the point. Make this graph has sets for parabolas, exponentials and circles.",
+      tags: ["grapher", "graphing calculator", "graph a circle", "centre and radius", "parabola", "hyperbola", "exponential curve", "y = kx^n", "sliders", "points of intersection", "match the graph", "stage 5", "path"]
+    },
+    {
       title: "Move the Graph: Transformations",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-5/algebra/move-the-graph/?level=med",
@@ -5206,6 +5222,78 @@ window.MMT_TOOL_LINKS = {
       ideas: ["divide", "factor-remainder"],
       note: "Path outcome. 159 squares in columns of 12: 13 columns, and 3 left over. Put x in place of ten and it is a polynomial division. Five tabs. A number first: dividend, divisor, quotient, remainder. Divide: one side and the area are known, so fill the grid, with long division written beside it line by line. Make a side 0: slide x to −2 and only the remainder is left, so P(−2) is the remainder; find k. Is it a factor: choose which numbers to test, then factorise. Every zero: solve P(x) = 0 up to degree 4, with double zeroes, exact surds, and why degree n has at most n. Four levels, Sweet to Spicy (2x − 1, two unknowns). Explore: slide x, make nothing left over, build a polynomial from its zeroes. Type your own.",
       tags: ["polynomial division", "divide polynomials", "long division", "dividend", "divisor", "quotient", "remainder", "remainder theorem", "factor theorem", "factorise a cubic", "solve a cubic", "cubic equation", "quartic", "zeroes", "zeros", "double zero", "unknown coefficient", "find k", "area model", "grid method", "P(x) = D(x)Q(x) + R(x)", "surds", "quadratic formula", "test a factor", "challenge", "predict first", "type your own", "path", "stage 5"]
+    },
+    {
+      title: "Cross, Touch, Bend: Graphs of Polynomials",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/algebra/cross-touch-bend/",
+      ideas: ["graph"],
+      note: "Path outcome. The factors tell you where the graph is before you draw it. Five tabs. From the factors: read the zeroes, find the sign of each part, shade where the graph must be, then draw. One, two, three: slide zeroes together and see why a single zero crosses, a double zero touches and a triple zero bends. Both ends: put in 100 and see why only the leading term matters. Sketch it: the class chooses the zeroes, how the graph meets each one and the ends; their own graph is drawn, right or wrong, then checked. Which zeroes move: −P(x), P(−x), P(x) + c and kP(x). Four levels, Sweet to Spicy. Challenges, type your own, and send any graph to the grapher.",
+      tags: ["graphs of polynomials", "sketch a polynomial", "cubic graph", "quartic graph", "zeroes", "zeros", "roots", "single zero", "double zero", "triple zero", "multiplicity", "sign diagram", "leading term", "leading coefficient", "end behaviour", "degree odd or even", "factored form", "y-intercept", "reflect a graph", "P(-x)", "-P(x)", "P(x) + c", "kP(x)", "translate a graph", "dilate a graph", "predict first", "challenge", "type your own", "path", "stage 5"]
+    },
+    {
+      title: "Grapher",
+      kind: "Teacher tool",
+      url: "/grapher/",
+      ideas: ["graph"],
+      note: "Our own graphing app. Type P(x) = x³ − 4x and see its zeroes, or compare it with −P(x), P(−x), P(x) + c and kP(x). Kinds of zero (off until ticked) says which zeroes are single, double or triple. Sliders for any number, and a link or QR code to share.",
+      tags: ["grapher", "graphing calculator", "graph a polynomial", "cubic", "quartic", "zeroes", "double zero", "triple zero", "transformations of a polynomial", "sliders", "stage 5"]
+    },
+    {
+      title: "Polynomials: Parts and Operations — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/algebra/polynomials/parts-and-operations.html",
+      ideas: ["define-operate"],
+      note: "Path outcome. Ten questions, Sweet to Spicy, from the Any Number for Ten teaching tool: put any number in place of ten, choose what is a polynomial and why, name the degree, the leading coefficient and the constant term with the terms in any order, make a polynomial of your own, find P(3) and P(−2), find a missing coefficient, add and take away in columns, multiply in a grid, and put a mistake right. A sketch is worth three marks, one for each feature, so a nearly right sketch earns part of them. The teaching tool beside the question. Saves to the student dashboard.",
+      tags: ["quiz", "polynomial", "polynomials", "degree", "leading term", "leading coefficient", "constant term", "monic", "P(x)", "P(3)", "evaluate a polynomial", "substitution", "add polynomials", "subtract polynomials", "multiply polynomials", "grid method", "unknown coefficient", "find the mistake", "stage 5", "path"]
+    },
+    {
+      title: "Polynomials: Division — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/algebra/polynomials/division.html",
+      ideas: ["divide"],
+      note: "Path outcome. Ten questions, Sweet to Spicy, from the What’s Left Over? teaching tool: divide a number first and name the dividend, the divisor, the quotient and the remainder, work out what goes on top and how much is still to make, divide a polynomial in a grid (from Medium the student chooses the grid or long division), read a long division, write P(x) as D(x)Q(x) + R, put a 0 in for a missing term, check with x = 10, divide by 2x − 1, and find what was divided. A sketch is worth three marks, one for each feature, so a nearly right sketch earns part of them. The teaching tool beside the question. Saves to the student dashboard.",
+      tags: ["quiz", "polynomial division", "divide polynomials", "long division", "grid method", "dividend", "divisor", "quotient", "remainder", "P(x) = D(x)Q(x) + R(x)", "missing term", "find the mistake", "stage 5", "path"]
+    },
+    {
+      title: "Polynomials: Factors and Zeroes — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/algebra/polynomials/factors-and-zeroes.html",
+      ideas: ["factor-remainder"],
+      note: "Path outcome. Ten questions, Sweet to Spicy, from the What’s Left Over? teaching tool: find a remainder without dividing, read the factors from a table of values, choose which numbers are worth testing, find k, factorise completely, solve P(x) = 0 up to degree 4 (exact answers with roots at Spicy), say the most zeroes a polynomial can have, count single, double and triple zeroes, build a polynomial from its zeroes, and put a mistake right. A sketch is worth three marks, one for each feature, so a nearly right sketch earns part of them. The teaching tool beside the question. Saves to the student dashboard.",
+      tags: ["quiz", "remainder theorem", "factor theorem", "factorise a cubic", "solve a cubic", "cubic equation", "quartic", "zeroes", "zeros", "roots", "double zero", "triple zero", "unknown coefficient", "find k", "surds", "find the mistake", "stage 5", "path"]
+    },
+    {
+      title: "Polynomials: Graphs — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/algebra/polynomials/polynomial-graphs.html",
+      ideas: ["graph"],
+      note: "Path outcome. Ten questions, Sweet to Spicy, from the Cross, Touch, Bend teaching tool: read the zeroes from the factors, tell a zero from a root, fill in the signs between the zeroes, say if the graph crosses, touches or bends, say what its two ends do, sketch it on the screen, go from a graph to its equation, find which zeroes move in −P(x), P(−x), P(x) + c and kP(x), and put a mistake right. A sketch is worth three marks, one for each feature, so a nearly right sketch earns part of them. The teaching tool beside the question. Saves to the student dashboard.",
+      tags: ["quiz", "graphs of polynomials", "sketch a polynomial", "cubic graph", "quartic graph", "zeroes", "roots", "single root", "double root", "triple root", "multiplicity", "sign diagram", "leading term", "end behaviour", "y-intercept", "-P(x)", "P(-x)", "P(x) + c", "kP(x)", "find the mistake", "stage 5", "path"]
+    },
+    {
+      title: "Polynomials: Mixed — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/algebra/polynomials/mixed.html",
+      ideas: ["define-operate", "divide", "factor-remainder", "graph"],
+      note: "Path outcome. Ten questions, Sweet to Spicy, from the other four Polynomials quizzes, with earlier topics joined in: the area of a rectangle, the volume of a box, 11³ and (x + 1)³, where two graphs meet, an open box cut from a sheet, and a quadratic factor with no zeroes. A sketch is worth three marks, one for each feature, so a nearly right sketch earns part of them. The teaching tool beside the question. Saves to the student dashboard.",
+      tags: ["quiz", "mixed", "polynomials", "division", "remainder theorem", "factor theorem", "zeroes", "graphs of polynomials", "area", "volume", "open box", "revision", "stage 5", "path"]
+    },
+    {
+      title: "Polynomials: Operations and Division — Worksheet Creator",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-5/algebra/polynomials-operations-and-division.html",
+      ideas: ["define-operate", "divide"],
+      note: "Path outcome. Printable, Sweet to Spicy, from the Any Number for Ten and What’s Left Over? teaching tools, with an answer key that fills in every grid: polynomial or not with a reason, name the parts, put a number in, add and take away in columns, multiply in a grid, divide a number and name its four parts, divide in a grid, put it back together, find the missing number and spot the mistake. Off until ticked: long division, fluency, and Roll and place, a dice game for two. Columns and frames at Sweet and Mild, lines from Medium.",
+      tags: ["worksheet generator", "printable", "polynomial", "polynomials", "degree", "leading coefficient", "constant term", "monic", "P(x)", "evaluate a polynomial", "add polynomials", "subtract polynomials", "multiply polynomials", "polynomial division", "long division", "grid method", "dividend", "divisor", "quotient", "remainder", "dice game", "hands-on", "find the mistake", "stage 5", "path"]
+    },
+    {
+      title: "Polynomials: Factors, Zeroes and Graphs — Worksheet Creator",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-5/algebra/polynomials-factors-and-graphs.html",
+      ideas: ["factor-remainder", "graph"],
+      note: "Path outcome. Printable, Sweet to Spicy, from the What’s Left Over? and Cross, Touch, Bend teaching tools, with an answer key that draws every graph: a remainder without dividing, factors from a table of values, factorise completely, solve P(x) = 0, how many zeroes, the signs between the zeroes, crosses, touches or bends, the two ends, sketch it, from a graph to its equation, which zeroes move, and spot the mistake. Off until ticked: fluency, and An open box from A4, a page to do with card, scissors, tape and a ruler: which cut makes the biggest box?",
+      tags: ["worksheet generator", "printable", "remainder theorem", "factor theorem", "factorise a cubic", "solve a cubic", "quartic", "zeroes", "zeros", "roots", "multiplicity", "double root", "triple root", "sign diagram", "end behaviour", "sketch a polynomial", "cubic graph", "P(-x)", "-P(x)", "open box", "maximum volume", "hands-on", "find the mistake", "stage 5", "path"]
     },
     {
       title: "Polynomials",

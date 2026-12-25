@@ -29,6 +29,7 @@
    ========================================================================== */
 
 window.MMT_TOOL_FAMILIES = {
+  "/interactive-tools/stage-5/algebra/does-it-fit/": [],
   "/interactive-tools/stage-5/algebra/read-it-sketch-it/": [],
   "/interactive-tools/stage-5/algebra/is-it-really/": [
     "/worksheet-creators/stage-5/algebra/shapes-on-the-plane.html",
@@ -86,8 +87,23 @@ window.MMT_TOOL_FAMILIES = {
     "/online-quizzes/stage-5/algebra/functions/moving-graphs.html",
     "/online-quizzes/stage-5/algebra/functions/mixed.html"
   ],
-  "/interactive-tools/stage-5/algebra/any-number-for-ten/": [],
-  "/interactive-tools/stage-5/algebra/whats-left-over/": [],
+  "/interactive-tools/stage-5/algebra/any-number-for-ten/": [
+    "/worksheet-creators/stage-5/algebra/polynomials-operations-and-division.html?types=A,B,C,D,E",
+    "/online-quizzes/stage-5/algebra/polynomials/parts-and-operations.html",
+    "/online-quizzes/stage-5/algebra/polynomials/mixed.html"
+  ],
+  "/interactive-tools/stage-5/algebra/whats-left-over/": [
+    "/worksheet-creators/stage-5/algebra/polynomials-operations-and-division.html?types=F,G,I,J",
+    "/worksheet-creators/stage-5/algebra/polynomials-factors-and-graphs.html?types=A,B,C,D",
+    "/online-quizzes/stage-5/algebra/polynomials/division.html",
+    "/online-quizzes/stage-5/algebra/polynomials/factors-and-zeroes.html",
+    "/online-quizzes/stage-5/algebra/polynomials/mixed.html"
+  ],
+  "/interactive-tools/stage-5/algebra/cross-touch-bend/": [
+    "/worksheet-creators/stage-5/algebra/polynomials-factors-and-graphs.html?types=E,F,G,H,I,J,K",
+    "/online-quizzes/stage-5/algebra/polynomials/polynomial-graphs.html",
+    "/online-quizzes/stage-5/algebra/polynomials/mixed.html"
+  ],
   "/interactive-tools/stage-5/algebra/which-side/": [
     "/worksheet-creators/stage-5/algebra/moving-graphs-and-regions.html?types=H,I,J,K,L",
     "/online-quizzes/stage-5/algebra/functions/regions.html",

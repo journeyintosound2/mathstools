@@ -1,0 +1,717 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Cross, Touch, Bend: Graphs of Polynomials | Mills Maths Tools</title>
+  <meta name="description" content="Why the graph of a polynomial crosses the axis at one zero, touches it at another and flattens at a third. Multiply the signs of the factors, slide two zeroes together, zoom out to the ends, sketch a graph from its factors, and see which zeroes move." />
+  <style>
+/*@SHELL_CSS@*/
+/*@INC relate/stage.css@*/
+/*@INC relate/bits.css@*/
+/*@INC relate/steps.css@*/
+
+/*@INC relate/poly.css@*/
+
+    /* ================= Cross, Touch, Bend (2026-12-25) ================= */
+    .vHead .eqn{ white-space:normal; } .vHead .eqn.sn{ display:inline-block; max-width:100%; }
+    .kI{ width:2.7em; height:1.58em; display:block; } .gphs.three{ grid-template-columns:repeat(3,minmax(0,1fr)); } .ovCard .gphs .ovChip.gph .kI{ width:100%; height:auto; padding:.5em .3em .2em; }
+    .kRow{ display:grid; grid-template-columns:minmax(2.1em,auto) repeat(3,minmax(0,1fr)); gap:.3em; align-items:center; margin-top:.4em; } .kRow > b{ font-family:var(--mathFont); font-size:1.1em; text-align:right; padding-right:.25em; white-space:nowrap; } .kRow.two{ grid-template-columns:minmax(3.2em,auto) repeat(2,minmax(0,1fr)); } .kRow.two > b{ font-family:var(--uiFont); font-weight:850; font-size:.92em; }
+    .ovCard .kRow .ovChip{ display:grid; justify-items:center; gap:0; padding:.42em .1em .26em; min-height:0; font-size:.66em; line-height:1.15; } .ovCard .kRow .ovChip.on{ background:#ede9fe; border-color:#7c3aed; color:#5b21b6; } #app[data-fsz="l"] .ovCard .kRow .ovChip{ font-size:.55em; border-radius:.9em; } #app[data-fsz="l"] .kRow{ grid-template-columns:minmax(1.95em,auto) repeat(3,minmax(0,1fr)); } .kRow .ovChip .kI{ width:100%; max-width:3.4em; height:auto; overflow:visible; }
+    .mk{ list-style:none; margin:.15em 0 0; padding:0; display:grid; gap:.34em; } .mk li{ display:grid; grid-template-columns:1.3em 1fr; font-weight:750; line-height:1.36; color:var(--line); font-size:.94em; } .mk li > b{ font-weight:950; } .mk .y > b{ color:var(--ans); } .mk .n > b{ color:#be185d; } .mk .eqn{ white-space:normal; } .mk .eqn.sn{ display:inline-block; }
+    .kL{ font-weight:750; color:var(--line); font-size:.94em; line-height:1.4; margin:.35em 0 .1em; } .kL b{ font-family:var(--mathFont); font-size:1.08em; } .mvB{ display:grid; grid-template-columns:1fr 1fr; gap:.35em; margin:0 0 .5em; } .ovCard .mvB .ovChip{ justify-content:center; }
+    .pur{ color:#6d28d9; } .sgP{ color:var(--start); font-weight:900; } .sgN{ color:var(--step); font-weight:900; }
+</style>
+<!--@HEAD@-->
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="mmtTopbar">
+      <!--@BRAND@-->
+      <div class="mmtTopTitle">Cross, Touch, Bend</div>
+      <div class="topActions">
+        <div class="menuWrap">
+          <button class="btn" id="settingsBtn" type="button" aria-haspopup="true" aria-expanded="false">Settings &#9662;</button>
+          <nav class="dropMenu settingsMenu" id="settingsMenu" aria-label="Settings">
+            <div class="settingsHead">New questions</div>
+            <label class="selRow" id="levRow"><span>Level</span>
+              <select id="levSel" aria-label="Level"><option value="mix">Mixed</option><option value="sweet">Sweet: two or three factors</option><option value="mild">Mild: double and triple zeroes</option><option value="med">Medium: a negative in front, factorise first</option><option value="spicy">Spicy: 2x − 1, x⁴, work backwards</option></select></label>
+            <div class="settingsRule" role="separator"></div>
+            <div class="settingsHead">Steps</div>
+            <label class="sw" id="whatRow"><input type="checkbox" id="whatToggle"><span class="track"></span><span>The extra questions</span></label>
+            <div class="settingsRule" role="separator"></div>
+            <div class="settingsHead">On screen</div>
+            <!--@FSZ@-->
+          </nav>
+        </div>
+        <!-- mmt-links -->
+        <!-- /mmt-links -->
+        <button class="btn btn-primary" id="newBtn" type="button" title="New question (Enter)">New question</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="card boardCard" id="boardCard">
+        <div class="boardTop">
+          <div class="modeSwitch" id="modeSw" role="tablist" aria-label="Part">
+            <button class="modeBtn" id="mode1" role="tab" aria-selected="true" type="button" title="From the factors (1)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13h18"/><path d="M4 21C7 3 11 3 13 13S18 20 21 4"/></svg></span>
+              <span class="txt">From the factors<small>signs, zeroes</small></span>
+            </button>
+            <button class="modeBtn" id="mode2" role="tab" aria-selected="false" type="button" title="One, two, three (2)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 15h20"/><path d="M3 21l5-12"/><path d="M10 8c1 9 5 9 6 0"/><path d="M18 21c.5-6 3.500-5 4-12"/></svg></span>
+              <span class="txt">One, two, three<small>single, double, triple</small></span>
+            </button>
+            <button class="modeBtn" id="mode3" role="tab" aria-selected="false" type="button" title="Both ends (3)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16" stroke-dasharray="1.500 3.500"/><path d="M4 12v8M2 17.500l2 2.500 2-2.500M20 12V4M18 6.500L20 4l2 2.500"/></svg></span>
+              <span class="txt">Both ends<small>the leading term</small></span>
+            </button>
+            <button class="modeBtn" id="mode4" role="tab" aria-selected="false" type="button" title="Sketch it (4)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17h18"/><path d="M15.500 3.500l3 3L10 15l-3.800.8L7 12z"/></svg></span>
+              <span class="txt">Sketch it<small>from its features</small></span>
+            </button>
+            <button class="modeBtn" id="mode5" role="tab" aria-selected="false" type="button" title="Which zeroes move? (5)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 14h20"/><path d="M3 20C6 2 9 6 11 12s5 6 9-8"/><path d="M12 3v5M10 5l2-2 2 2"/></svg></span>
+              <span class="txt">Which zeroes move?<small>−P(x), P(−x), P(x) + c</small></span>
+            </button>
+          </div>
+          <!--@INC relate/topright.html@-->
+        </div>
+        <!--@INC relate/boardmain.html@-->
+      </section>
+
+      <!--@INC relate/side.html@-->
+    </main>
+  </div>
+
+  <!--@INC relate/qcard.html@-->
+
+<script>
+/*@SHELL_JS@*/
+</script>
+<script>
+/* the grapher's maths: it reads what is typed */
+/*@INC grapher/src/1-maths.js@*/
+window.GRM = GR;
+</script>
+<script>
+(function(){
+  "use strict";
+/*@INC relate/util.js@*/
+
+/*@INC relate/bits.js@*/
+
+/*@INC relate/rule.js@*/
+
+/*@INC relate/poly.js@*/
+
+  /* =====================================================================
+     CROSS, TOUCH, BEND: settings and questions
+     A polynomial is kept by its zeroes (relate/polygraph.js): −(x + 1)²(x − 2) is { k:−1, Z:[[−1, 2], [2, 1]] }
+     ===================================================================== */
+  const STORE = "mmt.crossTouchBend.v1";
+  const TABS = [1, 2, 3, 4, 5];
+  const TAG = { 1:"From the factors", 2:"One, two, three", 3:"Both ends", 4:"Sketch it", 5:"Which zeroes move?" };
+  const SET0 = { tab:1, lev:"mix", what:true };
+
+  /* ---------------- the questions, by level ---------------- */
+  const QS = {   // tab 1.  Z: zeroes, in the order the factors are written · k in front · [a, 1, −1] a factor written the other way round · q:1 one more factor, x² + 1
+    sweet:[{ Z:[[-1, 1], [3, 1]] }, { Z:[[1, 1], [-4, 1]] }, { Z:[[-2, 1], [1, 1], [3, 1]] }, { Z:[[0, 1], [4, 1]] }],
+    mild:[{ Z:[[-2, 1], [1, 1], [3, 1]] }, { Z:[[0, 1], [2, 1], [-3, 1]] }, { Z:[[1, 1], [4, 1], [-1, 1]] }, { Z:[[-3, 1], [-1, 1], [2, 1]] }],
+    med:[{ k:-1, Z:[[-2, 1], [1, 1], [3, 1]] }, { k:2, Z:[[-3, 1], [0, 1], [1, 1]] }, { Z:[[-1, 1], [4, 1, -1], [1, 1]] }, { k:-2, Z:[[-1, 1], [2, 1]] }],
+    spicy:[{ Z:[[.5, 1], [3, 1], [-2, 1]] }, { Z:[[-2, 1], [-1, 1], [1, 1], [3, 1]] }, { Z:[[2, 1], [-1, 1]], q:1 }, { k:-1, Z:[[-3, 1], [0, 1], [1, 1], [2, 1]] }]
+  };
+  const QK = {   // tab 2.  s stays, r slides to p (and with three, s follows) · u a graph to choose at the end · k, Z: say what it does at each zero · read: from the graph to the equation
+    sweet:[{ s:-2, p:1, r:3, u:{ Z:[[-1, 2], [2, 1]] } }, { s:3, p:-1, r:1, u:{ Z:[[-2, 1], [1, 2]] } }, { s:-3, p:2, r:0, u:{ Z:[[0, 2], [3, 1]] } }, { s:4, p:1, r:-1, u:{ Z:[[-3, 1], [0, 2]] } }],
+    mild:[{ s:-2, p:1, r:3, three:1, u:{ Z:[[-1, 3], [2, 1]] } }, { s:3, p:0, r:-2, three:1, u:{ Z:[[-2, 1], [1, 3]] } }, { s:-3, p:-1, r:2, three:1, u:{ Z:[[1, 2], [-2, 2]] } }],
+    med:[{ k:-1, Z:[[-2, 1], [1, 2]] }, { k:-1, Z:[[-1, 3], [2, 1]] }, { k:2, Z:[[0, 2], [2, 1]] }, { Z:[[-2, 2], [1, 2]] }, { k:-1, Z:[[0, 1], [-3, 2]] }],
+    spicy:[{ read:1, k:2, Z:[[-2, 1], [1, 2]] }, { read:1, k:-1, Z:[[-1, 2], [2, 2]] }, { read:1, k:.5, Z:[[-2, 3], [1, 1]] }, { read:1, k:-2, Z:[[-1, 2], [1, 1]] }]
+  };
+  const QE = {   // tab 3.  P: its coefficients · nx: another leading term to try · or k, Z in factored form · bk: which way both ends go, work backwards
+    sweet:[{ P:[24, -2, -5, 1], nx:[1, 2] }, { P:[-8, -6, 1], nx:[1, 3] }, { P:[9, 4, -10, 0, 1], nx:[1, 3] }, { P:[-6, 11, -6, 1], nx:[1, 4] }],
+    mild:[{ P:[20, 3, 6, -1], nx:[-1, 4] }, { P:[7, 0, 9, 0, -2], nx:[-3, 3] }, { P:[-30, 11, 4, 2], nx:[-2, 2] }, { P:[16, 0, -20, 0, 0, 1], nx:[-1, 5] }],
+    med:[{ k:-2, Z:[[1, 2], [-3, 1]], nx:[-2, 4] }, { k:3, Z:[[0, 2], [2, 2]], nx:[-3, 3] }, { Z:[[-1, 3], [4, 1]], nx:[-1, 4] }, { k:-1, Z:[[-2, 1], [0, 1], [5, 1]], nx:[-1, 2] }],
+    spicy:[{ Z:[[3, 1, -1], [-1, 2]], bk:[-1, -1] }, { Z:[[.5, 1], [4, 1, -1], [-2, 1]], bk:[1, -1] }, { k:-1, Z:[[2, 3, -1], [-1, 1]], bk:[-1, 1] }, { Z:[[1, 2, -1], [-2, 2]], bk:[-1, -1] }]
+  };
+  const QG = {   // tab 4.  ex: it is multiplied out, so factorise first
+    sweet:[{ Z:[[-2, 1], [1, 2]] }, { Z:[[-1, 1], [1, 1], [3, 1]] }, { Z:[[2, 1], [-1, 2]] }, { Z:[[-3, 1], [0, 2]] }],
+    mild:[{ k:-1, Z:[[-1, 2], [2, 1]] }, { Z:[[0, 2], [3, 1]] }, { k:-1, Z:[[-2, 1], [0, 1], [2, 1]] }, { Z:[[-2, 1], [1, 3]] }, { Z:[[-2, 2], [1, 2]] }],
+    med:[{ ex:1, Z:[[1, 1], [-1, 1], [3, 1]] }, { ex:1, Z:[[1, 2], [-2, 1]] }, { ex:1, k:-1, Z:[[0, 1], [-2, 1], [3, 1]] }, { ex:1, Z:[[2, 2], [-1, 1]] }],
+    spicy:[{ ex:1, Z:[[-2, 1], [-1, 1], [1, 1], [2, 1]] }, { ex:1, Z:[[0, 2], [-1, 1], [3, 1]] }, { ex:1, k:-1, Z:[[1, 3], [-2, 1]] }, { ex:1, Z:[[.5, 1], [2, 1], [-1, 1]] }, { ex:1, k:-1, Z:[[-1, 2], [2, 2]] }]
+  };
+  const QM = {   // tab 5.  L: the moves, in order: neg −P(x) · k kP(x) · ref P(−x) · both −P(−x) · up P(x) + c · two: which c gives exactly two zeroes?
+    sweet:[{ Z:[[-2, 1], [1, 1], [3, 1]], L:["neg", "k"], K:2 }, { Z:[[-1, 2], [2, 1]], L:["neg", "k"], K:3 }, { Z:[[0, 1], [3, 1], [-1, 1]], L:["k", "neg"], K:2 }],
+    mild:[{ Z:[[-2, 1], [1, 1], [3, 1]], L:["neg", "ref"] }, { Z:[[-1, 1], [2, 2]], L:["ref", "neg"] }, { Z:[[1, 1], [4, 1], [0, 1]], L:["neg", "ref"] }],
+    med:[{ Z:[[-1, 2], [2, 1]], L:["ref", "up"], c:2 }, { Z:[[0, 2], [3, 1]], L:["k", "up"], K:-2, c:-2 }, { Z:[[0, 1], [3, 2]], L:["ref", "up"], c:-2 }, { Z:[[1, 2], [-2, 1]], L:["k", "up"], K:-1.5, c:3 }],
+    spicy:[{ Z:[[-1, 2], [2, 1]], L:["both", "two"], c:4 }, { Z:[[0, 1], [3, 2]], L:["both", "two"], c:-4 }, { Z:[[1, 2], [-2, 1]], L:["both", "two"], c:-4 }, { k:-1, Z:[[0, 2], [3, 1]], L:["both", "two"], c:-4 }]
+  };
+  const BANK = { 1:QS, 2:QK, 3:QE, 4:QG, 5:QM }, LMIX = ["sweet", "mild", "mild", "med", "med", "spicy"], LEVS = ["sweet", "mild", "med", "spicy"];
+  /* which steps a question gets */
+  const kindOf = q => q.tab === 1 ? "fs" : q.tab === 2 ? q.read ? "read" : q.Z ? "say" : "meet" : q.tab === 3 ? "ends" : q.tab === 4 ? "sk" : "mv";
+  let lastL = "";
+  const fullQ = q => { if(q.Z && q.k == null) q.k = 1; if(q.u && q.u.k == null) q.u.k = 1; q.kind = kindOf(q); return q; };
+  function atLev(t, l, i){ const z = i == null ? pick(BANK[t][l]) : BANK[t][l][i]; return fullQ(Object.assign({ tab:t, l }, JSON.parse(JSON.stringify(z)))); }
+  function makeQ(t, set){ let l = set.lev; if(l === "mix"){ do l = pick(LMIX); while(l === lastL && Math.random() < .8); } lastL = l; return atLev(t, l); }
+  const DEFQ = {}; TABS.forEach(t => { DEFQ[t] = () => atLev(t, S.set.lev === "mix" ? "sweet" : S.set.lev, 0); });
+  const okQ = q => q ? { ok:true } : { ok:false, msg:"Try another question." };
+  const qSig = q => JSON.stringify([q.tab, q.kind, q.k, q.Z, q.q, q.P, q.s, q.p, q.r, q.three, q.L, q.K, q.c, q.ex, q.read]);
+  const outcomeOf = () => ["MA5-POL-P-01", "Path: graph polynomials", true];
+
+  /* ---------------- everything the steps and the pictures need ---------------- */
+  /* the moves of a graph: y = K P(x ÷ s) + C. s = −1 is P(−x) */
+  const MVS = { neg:() => ({ K:-1, s:1, C:0 }), k:q => ({ K:q.K, s:1, C:0 }), ref:() => ({ K:1, s:-1, C:0 }), both:() => ({ K:-1, s:-1, C:0 }), up:q => ({ K:1, s:1, C:q.c }), two:q => ({ K:1, s:1, C:q.c }) };
+  const moveC = (c, m) => trimP(c.map((v, n) => m.K * v * (m.s < 0 && n % 2 ? -1 : 1) + (n ? 0 : m.C)));
+  function derive(q){
+    const K = q.kind, F = q.Z ? { k:q.k, Z:q.Z, q:q.q } : null, c = F ? cOfF(F) : q.P;
+    const base = c ? { F, c, G:F ? gather(F) : null, zs:F ? gather(F).map(z => z[0]) : null, deg:degP(c), lead:c[c.length - 1], e:endsOf(c), y0:cfAt(c, 0), T:turnsP(c) } : {};
+    if(K === "fs") return Object.assign(base, { SR:signRow(F), W:winP(c, { sym:true, bal:.6, r:.2 }) });
+    if(K === "meet"){ const { s, p, r } = q, F0 = { k:1, Z:[[s, 1], [p, 1], [r, 1]] }, F1 = { k:1, Z:[[s, 1], [p, 2]] }, F2 = { k:1, Z:[[p, 3]] }, c0 = cOfF(F0), W = winP(c0, { also:[cOfF(F1)] }); return { F0, F1, F2, c:c0, F:F0, c1:cOfF(F1), W, near:p - s, uc:cOfF(q.u) }; }
+    if(K === "say" || K === "read"){ const multi = base.G.filter(z => z[1] > 1).pop() || base.G[0], a = multi[0], rest = r6(q.Z.reduce((s, z) => z[0] === a ? s : s * Math.pow(valP(facC(z), a), z[1]), q.k)); return Object.assign(base, { W:K === "read" ? winP(c) : winP(c, { sym:true, bal:.6, r:.2 }), a, m:multi[1], rest }); }
+    if(K === "ends"){ const x0 = Math.max(3, ...realZ(c).map(Math.abs)); return Object.assign(base, { w0:x0 * 1.25, W:null }); }
+    if(K === "sk") return Object.assign(base, { W:winP(c, { sym:true, bal:.8, r:.16 }), half:q.Z.some(z => !isInt(z[0])) });
+    const M = q.L.map(n => { const m = MVS[n](q), d = moveC(c, m); return { n, m, c:d, z:realZ(d) }; }); return Object.assign(base, { M, W:winP(c, { also:M.map(m => m.c), r:.16 }) });
+  }
+
+/*@INC relate/stage.js@*/
+
+/*@INC relate/graph.js@*/
+
+/*@INC relate/plane.js@*/
+
+/*@INC relate/steps.js@*/
+
+/*@INC relate/polypic.js@*/
+
+/*@INC relate/polygraph.js@*/
+
+  /* =====================================================================
+     THE STEPS of each question
+     ===================================================================== */
+  const REVEAL = ["z1", "z2", "s1", "s2", "s3", "alt", "y", "name", "why", "why3", "near", "zoom", "pick", "how0", "how1", "how2", "how3", "k", "lead", "size", "far", "out", "right", "left", "fac", "yint", "neg", "kk", "ref", "both", "up", "upn", "two"];
+  const pg = (k, id, a, b) => { const i = IDX[id]; return i == null || k < i ? 0 : k > i ? 1 : seg(G.e, a || 0, b == null ? 1 : b); };
+  function stepsFor(add0, q, R, set){ ({ fs:stepsFs, meet:stepsMeet, say:stepsSay, read:stepsRead, ends:stepsEnds, sk:stepsSk, mv:stepsMv }[q.kind])(polyAdd(add0, q), q, R, set); }
+  const liveD = o => Object.assign({ dur:900, side:liveCard, sideKey:"live" }, o || {});
+  const P_ = f => EQ0(PX(f || "P")), PA = a => EQ0(PX("P", nu(a))), nN = v => v < 0 ? `(${nu(v)})` : nu(v), numW = n => ["no", "one", "two", "three", "four", "five", "six"][n] || String(n), minusL = a => a === 0 ? X_ : `${X_} ${a > 0 ? MINUS : "+"} ${nu(Math.abs(a))}`;
+  const facOneH = z => sideH(facC(z)), listZ = a => listAnd(a.map(nu)), recL = (n, v, g, o) => Object.assign({ h:`<span class="nmL">${n}</span> ${v}`, gate:g }, o || {}), sortN = a => a.slice().sort((p, q) => p - q);
+  const eqB = (l, r) => EQ0(`${l.replace(/ × /g, " ×&nbsp;")} =&nbsp;${r}`), Y_ = LV("y"), yEq = h => EQ0(`${Y_} = ${h}`), yF = (F, e) => `<span class="nw eqn sn">${Y_} = ${partsF(F, 1).join("")}${e || ""}</span>`, timesN = (n, w) => n === 1 ? "once" : n === 2 ? "twice" : `${numW(n)} times`;
+  /* two or three choices that are pictures */
+  const askP = (q, L, ok, o) => Object.assign({ q, ms:1300, opts:L.map((z, i) => ["abcd"[i], z[0], z[1]]), ok:"abcd"[ok || 0], why:Object.fromEntries(L.map((z, i) => ["abcd"[i], z[2] || ""])) }, o || {});
+  const KASK = (q, ok, why, o) => askP(q, [["It crosses", kindI(1, "", 1), why[0]], ["It touches and turns back", kindI(2, "", 1), why[1]], ["It bends", kindI(3, "", 1), why[2]]], ok - 1, o);
+
+  /* the zeroes of a product: the right list, every sign swapped, one left out, 0 put in */
+  function zerL(F, zs, q){
+    const w = F.Z.find(z => z[0] !== 0) || F.Z[0], D = facOneH(w), nz = zs.filter(a => a !== 0), h0 = F.Z.map(z => z[0]);
+    return [[listZ(zs), Yes(`each factor is 0 at one number.${F.q ? ` And ${EQ0(`${powH(2)} + 1`)} is never 0.` : ""}`)], [listZ(sortN(zs.map(a => z0(-a)))), `Look again: ${D} is 0 when x is ${nu(w[0])}.`],
+      F.q ? [listZ(sortN(zs.concat([1, -1].filter(a => !zs.includes(a)).slice(0, 1)))), `${EQ0(`${powH(2)} + 1`)} is never 0: a square is never negative.`] : nz.length < zs.length ? [listZ(nz), `x is a factor too, and it is 0 when x is 0.`] : zs.length > 1 ? [listZ(zs.slice(0, -1)), `There is another factor: ${facOneH(F.Z.find(z => z[0] === zs[zs.length - 1]))}.`] : null,
+      !zs.includes(0) ? [listZ(sortN(zs.concat([0]))), `At 0, ${P_()} is ${nu(valP(cOfF(F), 0))}, not 0.`] : null, zs.length > 1 ? [listZ(zs.slice(0, -1)), `There is another factor: ${facOneH(F.Z.find(z => z[0] === zs[zs.length - 1]))}.`] : null, [nu(zs.length > 1 ? r6(zs[0] - 1) : r6(zs[0] + 1)), "Put it in and check."]];
+  }
+
+  /* ---------------- tab 1: from the factors ---------------- */
+  function stepsFs(add, q, R, set){
+    const { F, c, SR, zs, y0 } = R, z = q.Z.find(v => v[0] !== 0) || q.Z[0], a = z[0], D = facC(z), Dh = sideH(D), n = zs.length, right = D[1] > 0, ex = right ? a - 1 : a + 1, tr = [r6(a / 2), -1, -2, a - 1].find(t => t < 0 && valP(D, t) > 0);
+    add("z1", "Start with one factor", `${P_()} is 0 when any factor is 0.`, { ask:askD(`Which x makes ${Dh} equal to 0?`, [[nu(a), Yes(`${EQ0(`${putParts(D, a, true)} = 0`)}.`)], [nu(-a), `Then ${Dh} is ${nu(valP(D, -a))}.`], ["0", `Then ${Dh} is ${nu(cfAt(D, 0))}.`]]) });
+    add("z2", "Every zero", "Make each factor 0 in turn.", { ask:askD(`What are the zeroes of ${P_()}?`, zerL(F, zs, q)), w:[recL("zeroes", listZ(zs), "z2")] });
+    if(set.what) add("word", "Zeroes or roots?", "The numbers are the same. The words are different.", { ask:askD(`The function ${P_()} has zeroes ${listZ(zs)}. What are they called for the equation ${EQ0(`${PX("P")} = 0`)}?`, [["Its roots", Yes(`a function has zeroes, and an equation has roots.`)], ["Its factors", `A factor is a part of the product, such as ${Dh}.`], ["Its coefficients", "A coefficient is a number in front of a power of x."]]), w:[SENT(`The function has zeroes. The equation ${EQ0(`${PX("P")} = 0`)} has roots.`, { gate:"word" })] });
+    add("s1", "The sign of one factor", "Try a number on each side.", { ask:askD(`Where is ${Dh} negative?`, [[`To the ${right ? "left" : "right"} of ${nu(a)}`, Yes(`at ${nu(ex)}, ${EQ0(`${putParts(D, ex, true)} = ${nu(valP(D, ex))}`)}.`)], [`To the ${right ? "right" : "left"} of ${nu(a)}`, `Try ${nu(right ? a + 1 : a - 1)}: ${EQ0(`${putParts(D, right ? a + 1 : a - 1, true)} = ${nu(valP(D, right ? a + 1 : a - 1))}`)}, which is positive.`], ["Where x is negative", tr != null ? `At ${nu(tr)}, ${Dh} is ${nu(valP(D, tr))}, which is positive.` : `Not only there: at 0, ${Dh} is ${nu(cfAt(D, 0))}.`]]) });
+    const mid = n > 1 ? 1 : 0, sg = j => SR.rows.map(r => r.s[j]), nw = j => sg(j).filter(s => s < 0).length, W2 = j => SR.prod[j] > 0 ? "Above the axis" : "Below the axis", N2 = j => SR.prod[j] > 0 ? "Below the axis" : "Above the axis", cnt = j => { const m = nw(j); return m === 0 ? "every sign is +, so the product is positive" : `${numW(m)} negative sign${m > 1 ? "s" : ""}, so the product is ${SR.prod[j] > 0 ? "positive" : "negative"}`; };
+    if(n > 1) add("s2", "Multiply the signs", "Read down one part of the number line.", { ask:askD(`Between ${nu(zs[0])} and ${nu(zs[1])}, where is the graph?`, [[W2(mid), Yes(`${cnt(mid)}.`)], [N2(mid), `Count the negative signs: ${nw(mid)}.`], ["On the axis", "It is on the axis only where a factor is 0."]]) });
+    add("s3", "Every part", "Do the same in each part.", { ask:askD(`To the left of ${nu(zs[0])}, where is the graph?`, [[W2(0), Yes(`${cnt(0)}.`)], [N2(0), `Count the negative signs: ${nw(0)}.`], ["You can’t tell", "The signs of the factors tell you."]]), w:[{ h:() => told("s3") ? `<span class="nmL">signs</span> ${SR.prod.map(s => `<span class="${s > 0 ? "sgP" : "sgN"}">${sgT(s)}</span>`).join(" ")}` : "", gate:"s3" }] });
+    if(set.what && n > 1) add("alt", "Why does it change sides?", "Look at the rows of signs.", { ask:askD(`What happens at ${nu(zs[1])}?`, [["One factor changes sign", Yes("so the product changes sign, and the graph goes to the other side of the axis.")], ["Every factor changes sign", `Only ${facOneH(F.Z.find(v => v[0] === zs[1]))} is 0 there.`], ["The signs all stay the same", "Look on both sides of the line."]]) });
+    const cs = F.Z.map(v => cfAt(facC(v), 0)).concat(F.q ? [1] : []), all = (F.k === 1 ? [] : [F.k]).concat(cs), sum = r6(cs.reduce((s, v) => s + v, 0));
+    add("y", "Where does it cross the y-axis?", "Put 0 in for x.", { ask:askD(`What is ${PA(0)}?`, [[nu(y0), Yes(`${eqB(all.map((v, i) => i ? nN(v) : nu(v)).join(" × "), nu(y0))}.`)], y0 ? [nu(-y0), "Check the sign: count the negative numbers."] : [nu(r6(cs.filter(v => v).reduce((s, v) => s * v, F.k))), "x is a factor, and it is 0 here."], [nu(sum) === nu(y0) || nu(sum) === nu(-y0) ? nu(r6(y0 + 1)) : nu(sum), nu(sum) === nu(y0) || nu(sum) === nu(-y0) ? "Multiply them again." : "Multiply the numbers. Don’t add them."], [nu(valP(c, 1)), `That is ${PA(1)}. Put in 0, not 1.`], [nu(valP(c, -1)), `That is ${PA(-1)}. Put in 0, not ${MINUS}1.`]]), w:[{ h:EQ0(`${PX("P", 0)} = ${nu(y0)}`), gate:"y" }] });
+    add("draw", "Draw the graph", "The graph stays in the shading.", { dur:2600, lin:true, say:`It meets the axis at ${listZ(zs)}${n > 1 ? ", and changes sides each time" : ""}.` });
+    add("live", "Explore", "Drag a zero along the axis.", liveD());
+  }
+
+  /* ---------------- tab 2: single, double and triple zeroes ---------------- */
+  const VERD = { a:"it would cross", b:"it would touch and turn back", c:"it would bend" };
+  function stepsMeet(add, q, R, set){
+    const { s, p, r } = q, pH = nu(p), lo = Math.min(p, r), hi = Math.max(p, r), Dp = facOneH([p]), Ds = facOneH([s]), n = R.near;
+    add("two", "Slide two zeroes together", `The zero at ${nu(r)} is going to slide to ${pH}.`, { ask:KASK(`What will the graph do at ${pH} then?`, 2, [], { hold:true }) });
+    add("slide", "Slide it", "", { dur:2800, lin:.3, tipNow:() => `The part between ${nu(lo)} and ${nu(hi)} gets shorter and flatter until it has gone.${verdict("two", VERD, "b")}`, w:[SENT(`Two zeroes at ${pH}: the graph <b>touches</b> the axis and turns back.`, { end:true })] });
+    add("name", "Write it", `Now two factors are 0 at ${pH}.`, { ask:askD(`How do we write ${P_()} now?`, [[facH(R.F1), Yes(`${Dp} is there twice. ${pH} is a <b>double zero</b>.`)], [facH({ k:1, Z:[[s, 1], [p, 1]] }), `${Dp} is there twice, once for each zero.`], [facH({ k:1, Z:[[s, 2], [p, 1]] }), `${Ds} is there once. Which one is there twice?`]]), w:[{ h:PfH(R.F1), gate:"name" }] });
+    if(set.what) add("why", "Why doesn’t it cross?", `Look just before ${pH} and just after it.`, { ask:askD(`How many factors change sign at ${pH}?`, [["Two", Yes(`they change together, so the product keeps its sign. The graph stays on the same side.`)], ["One", `${Dp} is there twice.`], ["None", `${Dp} is negative before ${pH} and positive after it.`]]) });
+    if(q.three){
+      const near = F => yF(F);
+      add("zoom", `Zoom in on ${pH}`, `Close to ${pH}, ${Ds} is about ${nu(n)}.`, { ask:askD("Which simple graph does it look like there?", [[near({ k:n, Z:[[p, 2]] }), Yes(`${Ds} is nearly ${nu(n)} all the way, so it looks like a parabola.`)], [near({ k:n, Z:[[p, 1]] }), `${Dp} is there twice.`], [near({ k:1, Z:[[p, 2]] }), `The other factor is about ${nu(n)}, not 1.`]], { ms:2600 }), w:[SENT(`Close to ${pH} it looks like ${near({ k:n, Z:[[p, 2]] })}.`, { gate:"zoom" })] });
+      add("three", "Bring in the third one", `Now the zero at ${nu(s)} is going to slide to ${pH} as well.`, { ask:KASK(`What will the graph do at ${pH} then?`, 3, [], { hold:true }) });
+      add("slide3", "Slide it", "", { dur:2800, lin:.3, tipNow:() => `It crosses again, and it is flat for a moment as it does.${S.votes.three === "a" ? " You said it would cross. It does, and it bends on the way." : verdict("three", VERD, "c")}`, w:[SENT(`Three zeroes at ${pH}: the graph <b>bends</b>. It flattens out as it crosses. ${pH} is a <b>triple zero</b>.`, { end:true }), { h:PfH(R.F2), end:true }] });
+      if(set.what) add("why3", "Why does it cross again?", `Look just before ${pH} and just after it.`, { ask:askD(`How many factors change sign at ${pH} now?`, [["Three", Yes(`an odd number of sign changes, so the product changes sign.`)], ["Two", `${Dp} is there three times now.`], ["One", `${Dp} is there three times now.`]]) });
+    }
+    const m4 = q.three ? 4 : 1, F4 = { k:1, Z:[[p, 4]] };
+    add("rule", q.three ? "One, two, three" : "One or two", q.three ? "Odd: it changes sides. Even: it stays on the same side." : "Once: it crosses. Twice: it touches.", q.three ? { ask:askD(`What does ${yF(F4)} do at ${pH}?`, [["It touches and turns back", Yes("four factors change sign together, so the sign stays the same. It is even flatter than a double zero.")], ["It crosses", "Four sign changes: is the product + or − on the other side?"], ["It doesn’t reach the axis", `At ${pH} every factor is 0.`]]), w:[SENT("<b>Single</b> zero: crosses. <b>Double</b>: touches. <b>Triple</b>: bends, and flattens as it crosses.")] } : { dur:900, say:"A <b>single</b> zero crosses the axis. A <b>double</b> zero touches it and turns back.", w:[SENT("<b>Single</b> zero: crosses. <b>Double</b> zero: touches.")] });
+    pickStep(add, "use", q.u, "Which graph is it?", "Look at each zero, one at a time."); add("live", "Explore", "Drag the zeroes. Put two or three together.", liveD());
+  }
+  /* choose the graph: the right one, how it meets the axis swapped, and upside down */
+  function pickStep(add, id, F, t, tip){
+    const G2 = gather(F), c = cOfF(F), i = G2.findIndex(z => z[1] > 1), Gm = G2.map(z => z.slice()); let dW;
+    if(G2.length > 1 && new Set(G2.map(z => z[1])).size > 1){ const ms = Gm.map(z => z[1]); ms.push(ms.shift()); Gm.forEach((z, j) => { z[1] = ms[j]; }); dW = `At ${nu(G2[0][0])} it should ${G2[0][1] === 1 ? "cross" : G2[0][1] === 2 ? "touch" : "flatten as it crosses"}: ${facOneH([G2[0][0]])} is there ${timesN(G2[0][1])}.`; } else { Gm[0][1] = Gm[0][1] === 2 ? 1 : 2; dW = `At ${nu(G2[0][0])}, ${facOneH([G2[0][0]])} is there ${timesN(G2[0][1])}.`; }
+    const F2 = { k:F.k, Z:Gm }, dots = G2.map(z => z[0]), mk1 = f => { const d = cOfF(f), w = winP(d, { x:[Math.min(-1, ...dots) - 1.5, Math.max(1, ...dots) + 1.5], r:.3 }); return miniP({ win:w, L:[{ f:x => hornP(d, x) }], dots }); }, L = leadF(F);
+    add(id, t, tip, { ask:askP(`Which is ${yF(F, "?")}`, [["Graph", mk1(F), Yes(`${G2.map(z => `${z[1] === 1 ? "crosses" : z[1] === 2 ? "touches" : "flattens"} at ${nu(z[0])}`).join(", ")}. ${terH(L[0], L[1])} is ${L[0] > 0 ? "positive" : "negative"} for big x, so the right-hand end goes ${L[0] > 0 ? "up" : "down"}.`)], ["Graph", mk1(F2), dW], ["Graph", mk1({ k:-F.k, Z:F.Z }), `Try a big x: ${terH(L[0], L[1])} is ${L[0] > 0 ? "positive" : "negative"}, so the right-hand end goes ${L[0] > 0 ? "up" : "down"}.`]], 0) });
+  }
+
+  /* what does it do at each zero? */
+  function stepsSay(add, q, R, set){
+    const { F, G:G2, zs, a, m, rest } = R, aH = nu(a), Dh = facOneH([a]), oth = { k:F.k, Z:F.Z.filter(z => z[0] !== a) };
+    add("z2", "Every zero", "Make each factor 0 in turn.", { ask:askD(`What are the zeroes of ${P_()}?`, zerL(F, zs, q)), w:[recL("zeroes", listZ(zs), "z2")] });
+    G2.forEach((z, i) => { const D = facOneH([z[0]]), t = `${D} is there ${timesN(z[1])}`; add("how" + i, `At ${nu(z[0])}`, `How many times is ${D} there?`, { ask:KASK(`What does the graph do at ${nu(z[0])}?`, z[1], [1, 2, 3].map(j => j === z[1] ? Yes(`${t}. ${j === 1 ? "One factor changes sign." : j === 2 ? "Two factors change sign together, so it stays on the same side." : "Three factors change sign together, so it changes sides, and it is flat for a moment."}`) : j === 1 && z[1] === 3 ? `It does cross, but ${t}. So it flattens on the way through.` : `${t}, so ${z[1] === 1 ? "one factor changes" : `${numW(z[1])} factors change`} sign.`)), w:[recL(`at ${nu(z[0])}`, `<span class="ui">${KINDW[z[1]]}</span>`, "how" + i)] }); });
+    if(m > 1){ const L = [[nu(rest), Yes(`so close to ${aH} the graph looks like ${yF({ k:rest, Z:[[a, m]] })}.`)], [nu(-rest), "Check the sign."], [nu(Math.abs(rest) === 1 ? 2 * rest : F.k === 1 ? r6(rest + 1) : r6(rest / F.k)), F.k === 1 || Math.abs(rest) === 1 ? "Work it out again." : `The ${kT(F.k)} in front counts too.`], ["0", `Leave out ${EQ0(`${a === 0 ? "" : "("}${polH(sideAt(a))}${a === 0 ? "" : ")"}${upH(m)}`)}: that is the part that is 0.`]]; add("near", `Zoom in on ${aH}`, `Everything except ${EQ0(`${a === 0 ? "" : "("}${polH(sideAt(a))}${a === 0 ? "" : ")"}${upH(m)}`)} is nearly the same number there.`, { ask:askD(`Put ${aH} into ${facH(oth)}. What is it?`, L, { ms:2600 }), w:[SENT(`Close to ${aH} it looks like ${yF({ k:rest, Z:[[a, m]] })}.`, { gate:"near" })] }); }
+    pickStep(add, "pick", F, "Which graph is it?", "Use what it does at each zero.");
+    add("draw", "Here it is", `It crosses the y-axis at ${nu(R.y0)}.`, { dur:2400, lin:true, say:`${G2.map(z => cap(`${KINDW[z[1]] === "bends" ? "flattens as it crosses" : KINDW[z[1]]} at ${nu(z[0])}.`)).join(" ")}`, w:[{ h:EQ0(`${PX("P", 0)} = ${nu(R.y0)}`) }] });
+    add("live", "Explore", "Drag the zeroes. Put two or three together.", liveD());
+  }
+
+  /* from the graph to its equation */
+  function stepsRead(add, q, R, set){
+    const { F, G:G2, zs, y0 } = R, F1 = { k:1, Z:G2.map(z => [z[0], z[1]]) }, v1 = valP(cOfF(F1), 0), K_ = LV("k"), eqH = `${K_}${facH(F1)}`;
+    add("z2", "Read the zeroes", "Where does it meet the x-axis?", { ask:askD(`What are the zeroes of ${P_()}?`, [[listZ(zs), Yes("the graph meets the axis at each of them.")], [listZ(sortN(zs.map(a => z0(-a)))), "Read them off the x-axis."], [listZ(sortN(zs.concat([0]))), `At 0 the height is ${nu(y0)}, not 0.`], zs.length > 1 ? [listZ(zs.slice(1)), `It meets the axis at ${nu(zs[0])} as well.`] : null]), w:[recL("zeroes", listZ(zs), "z2")] });
+    G2.forEach((z, i) => { const [a, m] = z, f = j => EQ0(`(${stay(polH(sideAt(a)))})${upH(j)}`), nz = EQ0(`(${stay(polH(sideAt(-a)))})${upH(m)}`); add("how" + i, `At ${nu(a)}`, `It ${KINDL(m)}.`, { ask:askD(`Which factor is there for ${nu(a)}?`, [[f(m), Yes(`${m === 1 ? "it crosses, so the factor is there once" : m === 2 ? "it touches, so the factor is there twice" : "it flattens as it crosses, so the factor is there three times"}.`)], [f(m === 1 ? 2 : m === 2 ? 1 : 2), m === 1 ? "Then it would touch and turn back." : m === 2 ? "Then it would cross." : "Then it would touch and turn back."], [nz, `That is 0 at ${nu(-a)}.`]]), w:[recL(`at ${nu(a)}`, f(m), "how" + i)] }); });
+    const wr = r6(v1 / y0);
+    add("k", "The number in front", `${P_()} is ${eqH}, and ${EQ0(`${PX("P", 0)} = ${nu(y0)}`)}.`, { ask:askD(`What is ${K_}?`, [[cfT(q.k), Yes(`at 0 the factors make ${nu(v1)}, and ${EQ0(`${K_} × ${nN(v1)} = ${nu(y0)}`)}.`)], [cfT(-q.k), "Check the sign."], [nu(y0), `That is ${PA(0)}. The factors are not all 1 there.`], [cfT(wr), "Divide the other way round."], [cfT(q.k + 1), "Put 0 into the factors again."]]), w:[{ h:EQ0(`${K_} × ${nN(v1)} = ${nu(y0)}`), gate:"k" }, { h:PfH(F), ans:true, gate:"k" }] });
+    if(set.what){ const i = G2.findIndex(z => z[1] > 1), up = (j, d) => facH({ k:F.k, Z:G2.map((z, n) => [z[0], z[1] + (n === j ? d : 0)]) }), at = nu(G2[i][0]); add("deg", "Is it the only one?", "We used the lowest degree that fits.", { ask:askD(`Which of these also ${listAnd(G2.map(z => `${z[1] === 1 ? "crosses" : z[1] === 2 ? "touches" : "flattens as it crosses"} at ${nu(z[0])}`))}?`, [[up(i, 2), Yes(`${G2[i][1] + 2} factors change sign together there. It would be flatter near ${at}.`)], [up(i, 1), `${numW(G2[i][1] + 1)} factors: then it would ${G2[i][1] % 2 ? "touch" : "cross"} at ${at}.`.replace(/^./, s => s.toUpperCase())], G2.length > 1 ? [up(G2.findIndex((z, n) => n !== i), 1), `Then ${nu(G2.find((z, n) => n !== i)[0])} would change too.`] : null]) }); }
+    add("live", "Explore", "Drag the zeroes. Put two or three together.", liveD());
+  }
+
+  /* ---------------- tab 3: both ends ---------------- */
+  const upW = s => s > 0 ? "It goes up" : "It goes down", endsT = e => e[0] === e[1] ? (e[0] > 0 ? "both ends go up" : "both ends go down") : (e[0] > 0 ? "up on the left, down on the right" : "down on the left, up on the right");
+  const powN = (x, n) => EQ0(`${nN(x)}<sup>${n}</sup>`);
+  function stepsEnds(add, q, R, set){
+    const { c, deg:n, lead:v, e } = R, lt = terH(v, n), T = terms(c), fac = !!q.Z, big1 = x => T.map(([a, m]) => [Math.abs(a * Math.pow(x, m)), a, m]).sort((p, r) => r[0] - p[0]);
+    if(fac){
+      const w1 = q.Z.reduce((s, z) => s * Math.pow(facC(z)[1], z[1]), q.k), dW = q.Z.length, abs1 = Math.abs(v);
+      add("lead", "Find the leading term", "Take the x from every bracket, as many times as the bracket is there.", { ask:askD("Multiply them. What is the leading term?", [[lt, Yes(`${EQ0(q.Z.map(z => { const k = facC(z)[1]; return `${k < 0 || Math.abs(k) !== 1 ? "(" : ""}${terB(k, 1, 1).replace(/^/, k < 0 ? MINUS : "")}${k < 0 || Math.abs(k) !== 1 ? ")" : ""}${upH(z[1])}`; }).reduce((L, h) => L.concat(h), q.k === 1 ? [] : [nu(q.k)]).join(" × "))}.`)], [terH(-v, n), "Count the negative signs."], dW < n ? [terH(v, dW), "A bracket with a power gives that many factors of x."] : [terH(v, n + 1), "Count the brackets."], abs1 !== 1 ? [terH(Math.sign(v), n), "The numbers in front are multiplied too."] : [terH(2 * v, n), "Multiply the numbers in front of each x."]]), w:[recL("leading term", lt, "lead")] });
+    } else {
+      const B = big1(1), H = big1(100), sz = (o, x) => { const a = Math.abs(o[1]), m = o[2], w = m ? `${x}${m > 1 ? `<sup>${m}</sup>` : ""}` : ""; return !m ? `The constant term is always ${cfT(a)}.` : a === 1 && m === 1 ? `Its size is ${vs(o[0])}.` : `${EQ0(`${a === 1 ? w : `${cfT(a)} × ${w}`} = ${vs(o[0])}`)}.`; }, third = B.slice(1).find(o => o[2] !== n) || B[1];
+      add("size", "When x is 1", "Compare the sizes. Leave the signs for later.", { ask:askD("Which term is the biggest?", [[terH(B[0][1], B[0][2]), Yes(`its size is ${vs(B[0][0])}. The leading term is only ${vs(Math.abs(v))}.`)], [lt, `It has the highest power, but its size at 1 is only ${vs(Math.abs(v))}.`], [terH(third[1], third[2]), `Its size is ${vs(third[0])}. There is a bigger one.`]]) });
+      add("far", "When x is 100", "A long way to the right.", { ask:askD("Which term is the biggest now?", [[lt, Yes(`${sz(H[0], 100)} The next one is ${vs(H[1][0])}.`)]].concat(H.slice(1, 3).map(o => [terH(o[1], o[2]), `${sz(o, 100)} ${lt} is ${vs(H[0][0])}.`])), { ms:1800 }), w:[SENT(`A long way out, ${lt} is much bigger than all the others.`, { gate:"far" })] });
+      const nxt = H[1], cst = cfAt(c, 0);
+      add("out", "Zoom out", "Look at the graph from a long way away.", { ask:askD("Which graph will it look like?", [[yEq(lt) + "\u200b".repeat(6), Yes("the other terms are too small to see from there.")], [yEq(terH(nxt[1], nxt[2])), `At 100 the size of that term is ${vs(nxt[0])}. The size of ${lt} is ${vs(H[0][0])}.`], [yEq(nu(cst)), "The constant term is the smallest one out there."]], { ms:3200 }), w:[recL("leading term", lt, "out")] });
+    }
+    const R1 = r6(v * Math.pow(100, n)), L1 = r6(v * Math.pow(-100, n));
+    add("right", "The right-hand end", "Put in a big number, such as 100.", { ask:askD(`${lt} at 100: what does the right-hand end do?`, [[upW(e[1]), Yes(`${eqB(`${Math.abs(v) === 1 ? (v < 0 ? MINUS : "") : nu(v) + " × "}100<sup>${n}</sup>`, vs(R1))}.`)], [upW(-e[1]), v < 0 ? "The number in front is negative." : "A positive number to any power is positive."], ["It flattens out", `The bigger x gets, the further ${lt} is from 0.`]], { ms:1500 }) });
+    add("left", "The left-hand end", `Put in ${MINUS}100.`, { ask:askD(`${lt} at ${MINUS}100: what does the left-hand end do?`, [[upW(e[0]), Yes(`${powN(-100, n)} is ${n % 2 ? "negative: an odd number of negatives" : "positive: an even number of negatives"}. ${eqB(`${Math.abs(v) === 1 ? (v < 0 ? MINUS : "") : nu(v) + " × "}(${MINUS}100)<sup>${n}</sup>`, vs(L1))}.`)], [upW(-e[0]), `${powN(-100, n)} is ${n % 2 ? "negative" : "positive"}. Count the negatives.`], ["It flattens out", `${lt} gets further and further from 0 that way too.`]], { ms:1500 }), w:[SENT(`${cap(endsT(e))}.`, { gate:"left" })] });
+    const E4 = [[1, 1], [-1, 1], [-1, -1], [1, -1]], pics = (ok, why) => { const L = E4.map(z => [cap(endsT(z)), endI(z[0], z[1]), z[0] === ok[0] && z[1] === ok[1] ? why(z, 1) : why(z, 0)]).sort((p, r) => /^Yes/.test(r[2]) - /^Yes/.test(p[2])); return askP("", L, 0); };
+    if(q.nx){ const [a, m] = q.nx, h = terH(a, m), ok = [m % 2 ? -Math.sign(a) : Math.sign(a), Math.sign(a)]; add("next", "Another one", "Odd degree: the ends go opposite ways. Even degree: they go the same way.", { ask:Object.assign(pics(ok, (z, y) => y ? Yes(`degree ${m} is ${m % 2 ? "odd, so the ends are opposite" : "even, so the ends match"}, and the ${nu(a) === "1" ? "leading coefficient is positive" : `${nu(a)} makes the right-hand end go ${a > 0 ? "up" : "down"}`}.`) : (z[0] === z[1]) !== (m % 2 === 0) ? `Degree ${m} is ${m % 2 ? "odd" : "even"}: the ends go ${m % 2 ? "opposite ways" : "the same way"}.` : `Put in 100: ${h} is ${a > 0 ? "positive" : "negative"}, so the right-hand end goes ${a > 0 ? "up" : "down"}.`), { q:`The leading term is ${h}. What do the ends do?` }), w:[SENT("<b>Odd</b> degree: the ends go opposite ways. <b>Even</b> degree: they go the same way.")] }); }
+    if(q.bk){ const [l, r] = q.bk, same = l === r, m = same ? 4 : 3, a = r * 2, mk = (k, d) => terH(k, d); add("back", "Work backwards", same ? "Both ends go the same way." : "The ends go opposite ways.", { ask:askD(`${cap(endsT([l, r]))}. Which could be the leading term?`, [[mk(a, m), Yes(`degree ${m} is ${same ? "even, so the ends match" : "odd, so the ends are opposite"}. At 100 it is ${a > 0 ? "positive" : "negative"}.`)], [mk(-a, m), `At 100 it is ${a > 0 ? "negative" : "positive"}, so the right-hand end goes ${a > 0 ? "down" : "up"}.`], [mk(a, m === 4 ? 3 : 4), `Degree ${m === 4 ? "3 is odd: the ends go opposite ways" : "4 is even: the ends go the same way"}.`]]), w:[SENT("<b>Odd</b> degree: the ends go opposite ways. <b>Even</b> degree: they go the same way.")] }); }
+    if(set.what && q.l !== "sweet") add("must", "Must it have a zero?", "Think about where the ends are.", { ask:askD("Can a polynomial of degree 3 miss the x-axis completely?", [["No, never", Yes("one end is above the axis and the other is below, so it has to cross somewhere.")], ["Yes, if it is moved up far enough", "However far up it goes, one end still goes down for ever."], ["Yes, some have no zeroes", `That can happen with an even degree, such as ${EQ0(`${powH(2)} + 1`)}.`]]), w:[SENT("An odd degree has at least one zero. An even degree may have none.", { gate:"must" })] });
+    add("live", "Explore", "Change the degree. Zoom out.", liveD());
+  }
+
+  /* ---------------- tab 4: the class makes a sketch out of its features. Nothing is marked until it is finished ----------------
+     S.mk = { z:{ zero: how many times, or 0 if that isn't chosen yet }, L, R the ends: 1 up, −1 down, 0 not chosen }.  What the class leaves out is filled in with the right answer on the next step */
+  function mk(){ if(!S.mk || S.mk.key !== qKey) S.mk = { key:qKey, z:{}, L:0, R:0 }; return S.mk; }
+  const mkZ = M => Object.keys(M.z).map(Number).sort((a, b) => a - b);
+  /* the sketch as it stands on step k */
+  function skAt(k){
+    const M = mk(), R = S.R, T = new Map(R.G), i = n => IDX[n], own = mkZ(M), late = n => k > i(n), zs = own.length ? own : late("zer") ? R.zs : [];
+    return { z:k < i("zer") ? [] : zs.map(a => [a, k < i("how") ? 0 : M.z[a] || (late("how") ? T.get(a) || 1 : 0)]), L:k < i("ends") ? 0 : M.L || (late("ends") ? R.e[0] : 0), R:k < i("ends") ? 0 : M.R || (late("ends") ? R.e[1] : 0), own:own.length > 0 };
+  }
+  const degS = s => s.z.reduce((t, z) => t + z[1], 0), endS_ = s => s.L * (degS(s) % 2 ? -1 : 1), fitR = s => !s.R || !s.L || endS_(s) === s.R;
+  const sameZ = (s, R) => s.z.length === R.zs.length && s.z.every((z, i) => z[0] === R.zs[i]), sameH = (s, R) => s.z.every(z => { const t = R.G.find(g => g[0] === z[0]); return !t || t[1] === z[1]; }), sameE = (s, R) => s.L === R.e[0] && s.R === R.e[1], sameS = (s, R) => sameZ(s, R) && sameH(s, R) && sameE(s, R);
+  /* the curve those features make: the real one if they are all right, else one of the same shape that fits the plane */
+  function skF(s, R, W){
+    if(!s.z.length || !s.L || s.z.some(z => !z[1])) return null; const e = endS_(s); if(sameZ(s, R) && sameH(s, R) && s.L === R.e[0] && e === R.e[1]) return x => hornP(R.c, x);
+    const c = cOfF({ k:e, Z:s.z.map(z => [z[0], z[1]]) }), T = turnsP(c).filter(t => Math.abs(t[1]) > 1e-6), zs = s.z.map(z => z[0]), h0 = hornP(c, 0); let f = 1e9; T.forEach(t => { f = Math.min(f, (t[1] > 0 ? W.y1 : -W.y0) * .72 / Math.abs(t[1])); }); if(!T.length) f = Math.min(W.y1, -W.y0) * .8 / Math.max(1e-6, Math.abs(hornP(c, Math.max(...zs) + 1.1))); if(h0 * R.y0 > 0){ const g = R.y0 / h0; if(T.every(t => g * t[1] < W.y1 * .95 && g * t[1] > W.y0 * .95)) f = g; } return x => f * hornP(c, x);   /* through the y-intercept when it can be */
+  }
+  const sayE = (l, r) => l === r ? (l > 0 ? "both up" : "both down") : (l > 0 ? "up, then down" : "down, then up");
+  function stepsSk(add, q, R, set){
+    const { F, c, G:G2, zs, lead:v, deg:n, e, y0 } = R;
+    if(q.ex){
+      const h = PfH(F), Z = q.Z.filter(z => z[0] !== 0 && isInt(z[0])), g = Z[0][0], F2 = { k:F.k, Z:F.Z.map(z => [z0(-z[0]), z[1], z[2]]) }, i = F.Z.findIndex(z => z[1] > 1), F3 = i >= 0 ? { k:F.k, Z:F.Z.map((z, j) => j === i ? [z[0], z[1] - 1, z[2]] : z) } : F.k !== 1 ? { k:-F.k, Z:F.Z } : { k:1, Z:F.Z.map((z, j) => j === 1 ? [z0(-z[0]), z[1]] : z) };
+      const why3 = i >= 0 ? `That has degree ${n - 1}. ${P_()} has degree ${n}.` : F.k !== 1 ? `Then the leading term would be ${terH(-v, n)}.` : sameP(cOfF(F3), c) ? "" : `Put 0 in: that gives ${nu(cfAt(cOfF(F3), 0))}, and ${PA(0)} is ${nu(y0)}.`;
+      add("fac", "Factorise it first", q.Z.some(z => z[0] === 0) ? "Every term has an x in it." : `${EQ0(`${PX("P", nu(g))} = 0`)}, so ${facOneH([g])} is a factor.`, { ask:askD(`Which product is ${P_()}?`, [[facH(F), Yes(y0 ? `the constant terms multiply to make ${nu(y0)}, and the leading term is ${terH(v, n)}.` : `the leading term is ${terH(v, n)}, and every term has an x in it.`)], !sameP(cOfF(F2), c) ? [facH(F2), y0 !== cfAt(cOfF(F2), 0) ? `Put 0 in: that gives ${nu(cfAt(cOfF(F2), 0))}, and ${PA(0)} is ${nu(y0)}.` : `Put ${nu(g)} in: that gives ${nu(valP(cOfF(F2), g))}, not 0.`] : null, !sameP(cOfF(F3), c) ? [facH(F3), why3] : null, [facH({ k:-F.k, Z:F.Z }), `Then the leading term would be ${terH(-v, n)}.`], [facH({ k:F.k, Z:F.Z.slice(1) }), `That has degree ${n - F.Z[0][1]}. ${P_()} has degree ${n}.`]]), w:[{ h, gate:"fac" }] });
+    }
+    const M = () => skAt(S.step), has = a => S.step >= IDX[a];
+    const line = (n, id, f) => ({ h:() => has(id) ? recL(n, `<span class="pur">${f(M())}</span>`).h : "", live:true });
+    add("zer", "Where does it meet the axis?", "Click every zero on the x-axis.", { dur:700, hands:true, sideKey:"zer", side:() => skCard("zer"), w:[Object.assign(SENT("<b>Your sketch</b>")), line("zeroes", "zer", s => s.z.length ? listZ(s.z.map(z => z[0])) : "?")] });
+    add("how", "How does it meet it?", "How many times is each factor there?", { dur:700, hands:true, sideKey:"how", side:() => skCard("how"), w:[line("how", "how", s => s.z.length ? s.z.map(z => `${nu(z[0])} ${z[1] ? KINDW[z[1]] : "?"}`).join(", ") : "?")] });
+    add("ends", "Which way do the ends go?", `The leading term is ${q.ex ? terH(v, n) : "the x from every bracket, multiplied"}.`, { dur:700, hands:true, sideKey:"ends", side:() => skCard("ends"), w:[line("ends", "ends", s => s.L || s.R ? s.L && s.R ? sayE(s.L, s.R) : "?" : "?")] });
+    const cs = F.Z.flatMap(z => Array(z[1]).fill(cfAt(facC(z), 0))), all = (F.k === 1 ? [] : [F.k]).concat(cs);
+    add("yint", "The y-intercept", "Put 0 in for x.", { ask:askD(`What is ${PA(0)}?`, [[nu(y0), Yes(!y0 ? "every term has an x in it, so every term is 0." : q.ex ? "only the constant term is left." : `${eqB(all.map((w, i) => i ? nN(w) : nu(w)).join(" × "), nu(y0))}.`)], y0 ? [nu(-y0), "Check the sign."] : [nu(v), "Every term with an x in it is 0."], [nu(y0 ? 0 : 1), y0 ? "0 goes in. What comes out?" : "Every term with an x in it is 0."], [nu(r6(y0 + v)), "Every term with an x in it is 0."], [nu(valP(c, 1)), `That is ${PA(1)}. Put in 0, not 1.`], [nu(valP(c, -1)), `That is ${PA(-1)}. Put in 0, not ${MINUS}1.`]]), w:[{ h:EQ0(`${PX("P", 0)} = ${nu(y0)}`), gate:"yint" }] });
+    add("sketch", "Your sketch", "This is the graph that your choices make.", { dur:2600, lin:.25, hands:true, sideKey:"sketch", side:() => skCard("sketch") });
+    add("real", "Check it", `Here is the graph of ${P_()}.`, { dur:2200, side:() => skCard("real"), w:[Object.assign(SENT(`<b>The graph of ${P_()}</b>`)), recL("zeroes", listZ(zs)), recL("how", `<span class="ui">${G2.map(z => `${nu(z[0])} ${KINDW[z[1]]}`).join(", ")}</span>`), recL("leading term", terH(v, n)), recL("ends", `<span class="ui">${sayE(e[0], e[1])}</span>`)] });
+    add("live", "Explore", "Make any sketch, and see an equation for it.", liveD());
+  }
+  /* does the sketch hold together, and does it pass the y-axis on the right side? */
+  function skSay(s, R){
+    const L = []; if(!s.z.length) return ["Mark at least one zero."]; const w = s.z.map(z => `${KINDW[z[1]] === "bends" ? "crosses" : KINDW[z[1]]} at ${nu(z[0])}`), f = skF(s, R, R.W);
+    if(!fitR(s)) L.push(`It starts ${s.L > 0 ? "above" : "below"} the axis on the left. It ${listAnd(w)}. So it has to finish ${endS_(s) > 0 ? "above" : "below"} it, but your right-hand end goes ${s.R > 0 ? "up" : "down"}.`);
+    if(f && !s.z.some(z => z[0] === 0)){ const h = f(0); if(R.y0 === 0) L.push(`${PA(0)} is 0, but your sketch doesn’t go through (0, 0).`); else if(h * R.y0 < 0) L.push(`${PA(0)} is ${nu(R.y0)}, but your sketch is ${h > 0 ? "above" : "below"} the axis there.`); } else if(f && R.y0 !== 0) L.push(`${PA(0)} is ${nu(R.y0)}, but your sketch goes through (0, 0).`);
+    return L;
+  }
+  /* the sketch against the graph, a feature at a time: [right?, words] */
+  function skMark(s, R){
+    const L = [], T = R.zs, own = s.z.map(z => z[0]), miss = T.filter(a => !own.includes(a)), extra = own.filter(a => !T.includes(a)), { lead:v, deg:n, e } = R;
+    L.push([!miss.length && !extra.length, !miss.length && !extra.length ? `The zeroes are ${listZ(T)}.` : [extra.length ? extra.slice(0, 2).map(a => `${EQ0(`${PX("P", nu(a))} = ${nu(valP(R.c, a))}`)}, so ${nu(a)} isn’t a zero.`).join(" ") : "", miss.length ? `${listZ(miss)} ${miss.length > 1 ? "are" : "is"} missing.` : ""].join(" ").trim()]);
+    s.z.forEach(z => { const t = R.G.find(g => g[0] === z[0]); if(!t) return; const D = `<span class="nw eqn sn">${stay(facOneH([t[0]]))}</span>`; L.push([t[1] === z[1], `At ${nu(t[0])} it ${KINDL(t[1])}${t[1] === z[1] ? "." : `: ${D} is there ${timesN(t[1])}.`}`]); });
+    L.push([sameE(s, R), `${cap(endsT(e))}${sameE(s, R) ? "." : `: the leading term is ${terH(v, n)}.`}`]); return L;
+  }
+  function skCard(id){
+    const s = skAt(S.step), R = S.R, M = mk(), own = s.own, btn = (a, v, on, h, l) => `<button type="button" class="ovChip${on ? " on" : ""}" data-act="${a}" data-v="${v}" aria-pressed="${!!on}"${l ? ` aria-label="${l}"` : ""}>${h}</button>`, zs = s.z.length ? s.z : id === "zer" ? [] : R.zs.map(a => [a, 0]);
+    const rows = zs.map(z => `<div class="kRow"><b>${nu(z[0])}</b>${[1, 2, 3].map(m => btn("kd", `${z[0]}|${m}`, z[1] === m, `${kindI(m)}${KINDW[m]}`, `At ${nu(z[0])} it ${KINDW[m]}`)).join("")}</div>`).join("");
+    const endR = [["L", "Left"], ["R", "Right"]].map(([k, w]) => `<div class="kRow two"><b>${w}</b>${[1, -1].map(d => btn("en", `${k}|${d}`, s[k] === d, `<span>${d > 0 ? "↑ up" : "↓ down"}</span>`, `${w}-hand end ${d > 0 ? "up" : "down"}`)).join("")}</div>`).join("");
+    if(id === "zer") return `<div class="vHead">Click every zero on the axis.</div>${zs.length ? vsay(`Marked: ${listZ(zs.map(z => z[0]))}`, "ask") : ""}<div class="ovBtns">${zs.length ? chip("clr", 1, "Clear") : ""}${chip("shw", id, "Show me")}</div>`;
+    if(id === "how") return `<div class="vHead">What does it do at each zero?</div>${rows}<div class="ovBtns">${chip("shw", id, "Show me")}</div>`;
+    if(id === "ends") return `<div class="vHead">What do the two ends do?</div>${endR}<div class="ovBtns">${chip("shw", id, "Show me")}</div>`;
+    if(id === "sketch"){ const L = skSay(s, R); return `${L.length ? `<div class="vHead">Something doesn’t fit.</div>${L.map(t => vsay(t, "ask")).join("")}` : `<div class="vHead">It all fits together.</div>${vsay(`It passes the y-axis ${R.y0 ? `on the same side as ${EQ0(`${PX("P", 0)} = ${nu(R.y0)}`)}` : "at 0"}.`, "good")}`}<div class="bHint">Click a zero or an arrow to change it.</div>`; }
+    const L = skMark(s, R), ok = L.every(z => z[0]); return `<div class="vHead">${ok ? "Every feature is right." : `${L.filter(z => z[0]).length} of ${L.length} features right`}</div><ul class="mk">${L.map(z => `<li class="${z[0] ? "y" : "n"}"><b>${z[0] ? "✓" : "✗"}</b><span>${z[1]}</span></li>`).join("")}</ul>`;
+  }
+
+  /* ---------------- tab 5: which zeroes move? ---------------- */
+  const x_m = `${MINUS}${X_}`, mvN = (n, q) => ({ neg:`${MINUS}${PX("P")}`, k:`${cfT(q.K)}${PX("P")}`, ref:PX("P", x_m), both:`${MINUS}${PX("P", x_m)}`, up:`${PX("P")} ${q.c < 0 ? MINUS : "+"} ${nu(Math.abs(q.c))}`, two:`${PX("P")} ${q.c < 0 ? MINUS : "+"} ${nu(Math.abs(q.c))}` }[n]);
+  const MID = { neg:"neg", k:"kk", ref:"ref", both:"both", up:"up", two:"two" };
+  function stepsMv(add, q, R, set){
+    const { zs, c, T } = R, neg1 = sortN(zs.map(a => z0(-a))), a = zs.find(v => v !== 0 && valP(c, -v) !== 0) || zs.find(v => v !== 0), a0 = nu(a), rec = (n, h) => ({ h:`${EQ0(mvN(n, q))}: ${h}`, gate:n === "up" ? "upn" : MID[n] }), zl = `<span class="nmL">zeroes</span> `;
+    const low = T.filter(t => Math.abs(t[1]) > 1e-9)[0];
+    R.M.forEach(({ n, z }) => {
+      const h = EQ0(mvN(n, q));
+      if(n === "neg" || n === "k") add(MID[n], n === "neg" ? "Change every sign" : `Multiply by ${cfT(q.K)}`, n === "neg" ? "Every height changes sign." : `Every height is multiplied by ${cfT(q.K)}.`, { ask:askD(`${yEq(mvN(n, q))}: what happens to the zeroes?`, [["They stay where they are", Yes(n === "neg" ? `the opposite of 0 is still 0. The graph flips over the x-axis.` : `${EQ0(`${nu(q.K)} × 0 = 0`)}.${q.K < 0 ? " The graph flips over the x-axis as well." : ""}`)], ["They change sign", `Then ${nu(z0(-a))} would be a zero. ${PA(z0(-a))} is ${nu(valP(c, -a))}${valP(c, -a) === 0 ? ", but look at the others too" : ", not 0"}.`], [n === "neg" ? "They all disappear" : `They are multiplied by ${cfT(q.K)}`, n === "neg" ? `At ${a0}, ${P_()} is 0. What is its opposite?` : `The heights are multiplied, not the x values.`]], { ms:2200 }), w:[rec(n, `${zl}${listZ(zs)}, the same`)] });
+      if(n === "ref" || n === "both") add(MID[n], n === "ref" ? "Change the sign of x" : "Change both signs", n === "ref" ? `${EQ0(mvN(n, q))} is 0 when ${EQ0(x_m)} is a zero of ${P_()}.` : "One sign is on the height. The other is on x.", { ask:askD(`What are the zeroes of ${h}?`, [[listZ(neg1), Yes(`${EQ0(x_m)} is ${a0} when x is ${nu(z0(-a))}. ${n === "ref" ? "The graph flips over the y-axis." : `The ${MINUS} in front doesn’t move them.`}`)], [listZ(zs), `At ${a0}, ${EQ0(mvN(n, q))} is ${n === "both" ? MINUS : ""}${PA(z0(-a))}${valP(c, -a) ? `, which is ${nu(z0((n === "both" ? -1 : 1) * valP(c, -a)))}` : ". Check the others"}.`], [listZ(sortN(zs.map(Math.abs)).filter((v, i, L) => !i || v !== L[i - 1])), "Each one changes sign."], ["There are none", `Try x = ${nu(z0(-a))}.`]], { ms:2200 }), w:[rec(n, `${zl}${listZ(neg1)}`)] });
+      if(n === "up"){
+        const dn = q.c < 0, C = nu(Math.abs(q.c)), K = z.length;
+        add("up", dn ? `Move it down ${C}` : `Move it up ${C}`, `Every height goes ${dn ? "down" : "up"} by ${C}.`, { ask:askD(`${a0} is a zero of ${P_()}. Is it a zero of ${h}?`, [[`No: the height there is now ${nu(q.c)}`, Yes(`${EQ0(`0 ${dn ? MINUS : "+"} ${C} = ${nu(q.c)}`)}. So none of the old zeroes is a zero now.`)], ["Yes: zeroes never move", `At ${a0} the height was 0. ${dn ? `Take away ${C}` : `Add ${C}`}.`], [`Yes, but ${C} further ${dn ? "left" : "right"}`, "The graph moves up or down, not across."]], { ms:2200 }) });
+        add("upn", "How many zeroes now?", `The turning points were ${T.map(t => PT(t)).join(" and ")}. Move each one ${dn ? "down" : "up"} ${C}.`, { ask:askD(`How many zeroes does ${h} have?`, [[cap(numW(K)), Yes(`the turning points are now ${T.map(t => PT([t[0], r6(t[1] + q.c)])).join(" and ")}${K === 1 ? ", on the same side of the axis, so the graph crosses only once" : K === 3 ? ", one on each side of the axis, so the graph crosses three times" : ", and one is on the axis"}.`)], [cap(numW(K === 3 ? 1 : 3)), "Are the turning points on the same side of the axis?"], ["Two", "That happens only when a turning point is on the axis."]]), w:[rec(n, `${numW(K)} zero${K === 1 ? "" : "es"}, all new`)] });
+      }
+      if(n === "two"){ const cs = [q.c, -q.c, r6(q.c / 2)], w = v => EQ0(`${PX("P")} ${v < 0 ? MINUS : "+"} ${nu(Math.abs(v))}`), nz = v => realZ(moveC(c, { K:1, s:1, C:v })).length; add("two", "Exactly two zeroes", `The turning points of ${P_()} are ${T.map(t => PT(t)).join(" and ")}.`, { ask:askD(`${P_()} has two zeroes, because it touches the axis. Which of these has exactly two zeroes as well?`, cs.map((v, i) => [w(v), i ? `Move ${PT(low)} ${v > 0 ? "up" : "down"} ${nu(Math.abs(v))}. Is it on the axis? This one has ${numW(nz(v))} zero${nz(v) === 1 ? "" : "es"}.` : Yes(`${PT(low)} moves to ${PT([low[0], 0])}, so the graph touches the axis there.`)]), { ms:2200 }), w:[rec(n, `${zl}${listZ(z)}`)] }); }
+    });
+    if(set.what) add("sum", "What moves a zero?", "0 times anything is 0. 0 plus something isn’t.", { dur:900, say:`${EQ0(`${MINUS}${PX("P")}`)} and ${EQ0(`${LV("k")}${PX("P")}`)} keep every zero. ${EQ0(PX("P", x_m))} changes their signs. ${EQ0(`${PX("P")} + ${LV("c")}`)} moves them all, and can lose them.`, w:[SENT(`<b>Multiplying</b> keeps every zero. <b>${EQ0(PX("P", x_m))}</b> changes their signs. <b>Adding</b> moves them all.`)] });
+    add("live", "Explore", "Choose a move. Change its number.", liveD());
+  }
+
+  /* =====================================================================
+     THE PICTURES
+     The graph is teal · a zero that has been found is green · what the class chooses or drags is purple · + is blue, − is orange
+     ===================================================================== */
+  const CG = COL.tealD, CZ = COL.ans, CU = COL.times;
+  function sceneRaw(k){
+    if(!S.q || !S.R) return []; G.cells = []; G.sl = null; const sp = [], K = S.q.kind;
+    ({ fs:scFs, meet:scMeet, say:scGraph, read:scGraph, ends:scEnds, sk:scSk, mv:scMv }[K])(sp, k); return sp;
+  }
+  /* the room for the picture on step k, a little in from the edges */
+  const roomK = k => { const b = boxNow(k), u = G.u, m = u * .2; G.rc = { x0:b.x - m, x1:b.x + b.w + m, y0:b.y - m, y1:b.y + b.h + m }; return b; };
+  const mixU = (A, B, t) => ({ x0:lerp(A.x0, B.x0, t), x1:lerp(A.x1, B.x1, t), y0:lerp(A.y0, B.y0, t), y1:lerp(A.y1, B.y1, t) });
+  const planeD = (sp, F, o) => { const w = F.x1 - F.x0; planeS(sp, F, Object.assign({ uneq:true, min:w < 2.6 ? .1 : w < 5 ? .5 : 1 }, o || {})); if(w < 2.6) sp.filter(s => s.t === "nums").forEach(s => { s.list = s.list.filter(n => n.a !== "end"); }); };   // zoomed in: the heights are not what matters
+  const dotY = (sp, F, y, o) => { o = o || {}; ptS(sp, "yi", F, [0, y], { h:o.h || `(0, ${nu(y)})`, c:o.c || CZ, off:[1, y >= 0 ? -1 : 1], o:o.o == null ? 1 : o.o, z:4, r:G.u * .38 }); };
+  const liveAt = k => S.live && ST[k].sideKey === "live" && !G.card ? S.live : null;
+
+  /* ---------------- tab 1: the signs, in rows, above the plane ---------------- */
+  function scFs(sp, k){
+    const L = liveAt(k), R = S.R, u = G.u, b = roomK(k), F0 = L ? liveF(L) : R.F, c = L ? cOfF(F0) : R.c, SR = L ? signRow(F0) : R.SR, W = L ? liveW(L, c) : R.W, n = SR.rows.length, zs = SR.cuts;
+    const on = L ? 1 : pg(k, "s1", 0, .7), lab = Math.min(b.w * .2, Math.max(...SR.rows.map(r => txW(r.num ? cfT(r.c[0]) : sideT(r.c), u * 1.02))) + u * 1.1) * 1, rh = Math.min(u * 1.75, b.h * .46 / (n + 1.22)), H = (n + 1.22) * rh + u * .5, F = planeU({ x:b.x + lab, y:b.y + H * on, w:b.w - lab, h:b.h - H * on }, W);
+    const s1 = L ? 1 : rv(k, "s1"), all = L ? 1 : seg(rv(k, "s1"), .4, 1), i1 = SR.rows.findIndex(r => !r.num && cfAt(r.c, 0) !== 0), f1a = i1 >= 0 ? SR.rows[i1].a : 0, s2 = L ? 1 : rv(k, "s2"), s3 = L ? 1 : rv(k, "s3"), mid = zs.length > 1 ? 1 : 0;
+    const part = j => L ? 1 : j === mid && zs.length > 1 ? Math.max(s2, s3) : s3; sp.push(rawS("pap", rect(F.x, F.y, F.w, F.h, u * .5, "#fff"), { z:0 }));
+    sideS(sp, F, SR, part, { o:lerp(.85, .6, L ? 1 : pg(k, "draw")) }); planeD(sp, F, { paper:"none" });
+    if(on > .02){
+      /* the lines that cut the number line, from the signs down to the axis */
+      let h = ""; zs.forEach(a => { h += `M${f1(F.X(a))} ${f1(b.y)}V${f1(F.Y(0))}`; }); sp.push(rawS("cut", `<path d="${h}" stroke="${COL.soft}" stroke-width="1.8" stroke-dasharray="5 5" fill="none"/>`, { z:1, o:seg(on, .5, 1) }));
+      stripsS(sp, F, SR, b.y, rh, lab, { show:i => i === n ? Math.max(s2 > 0 || s3 > 0 ? 1 : 0, 0) : i === i1 ? s1 : all, part:i => i === n && !L ? SR.prod.map((_, j) => part(j) > .5) : null });
+      /* what is being asked about */
+      const hot = !L && isS(k, "s2") && !told("s2") ? mid : !L && isS(k, "s3") && !told("s3") ? 0 : -1; if(hot >= 0){ const E = [F.x0, ...zs, F.x1], x0 = F.X(E[hot]), x1 = F.X(E[hot + 1]); ringB(sp, "hot", x0 + 1, b.y - 1, x1 - x0 - 2, (n + 1.2) * rh + 3, COL.unk, { o:seg(G.e, .5, 1) }); }
+      if(!L && k >= IDX.s1 && s1 < 1){ const y1 = b.y + i1 * rh, t = seg(on, .6, 1) * (1 - s1); sp.push(rawS("sq", rect(F.x + 1, y1 + 1.5, F.w - 2, rh - 3, Math.min(6, rh * .22), "#f1f5f9", COL.unk, 1.8, ' stroke-dasharray="6 5"'), { z:1, o:t })); [...Array(zs.length ? 2 : 0).keys()].forEach(j => unkQ(sp, "sq" + j, (j ? F.X(f1a) + F.R : F.X(f1a) + F.x) / 2, y1 + rh / 2, t)); txc(sp, "sql", F.x - u * .45, y1 + rh / 2, sideT(SR.rows[i1].c), fitF(sideT(SR.rows[i1].c), lab - u * .5, Math.min(u * 1.02, rh * .72)), { a:"end", c:COL.line, o:t }); }
+    }
+    if(L){ L.zs.forEach((a, i) => { const m = L.zs.slice(0, i).filter(v => v === a).length; sp.push(hdlS("h" + i, [F.X(a), F.Y(0) - m * u * 1.25], CU, u * .5)); if(!m) zLab(sp, "zc" + i, F, a, CU, u * .82); }); }
+    else { const f = SR.rows.find(r => !r.num && cfAt(r.c, 0) !== 0), a1 = f.a, z1 = rv(k, "z1"), z2 = rv(k, "z2"); zs.forEach((a, i) => { const o = a === a1 ? z1 : z2; if(o > 0) zeroS(sp, "z" + i, F, a, CZ, { o }); }); }
+    const y = L ? 1 : rv(k, "y"), y0 = cfAt(c, 0); if(y > 0 && y0 !== 0) dotY(sp, F, y0, { o:y });
+    const d = L ? 1 : pg(k, "draw"); if(d > 0) polyS(sp, "p", F, x => hornP(c, x), { d, c:CG });
+  }
+
+  /* ---------------- tab 2: zeroes that slide together ---------------- */
+  /* what is written for a curve near one zero: y = 3(x − 1)² */
+  const eqAt = (sp, key, F, x, y, h, c, o) => sp.push(txS(key, F.X(x), F.Y(y), h, Object.assign({ fs:G.u * 1.08, c, z:4, pri:6, bg:"#fff", alts:[[0, 2.2], [0, -2.2], [-4, 0], [4, 0], [-5, 2.5], [5, 2.5], [-5, -2.5], [5, -2.5]].map(d => ({ x:F.X(x) + d[0] * G.u, y:F.Y(y) + d[1] * G.u, pen:2 })) }, o || {})));
+  function zoomW(a, m, rest, w){ const y = Math.abs(rest) * Math.pow(w, m) * 1.05, t = m % 2 ? [-y, y] : rest > 0 ? [-y * .35, y] : [-y, y * .35]; return { x0:a - w, x1:a + w, y0:t[0], y1:t[1] }; }
+  const geoW = (A, B, t) => { const g = (p, q) => Math.exp(lerp(Math.log(Math.max(1e-6, p)), Math.log(Math.max(1e-6, q)), t)), w = g(A.x1 - A.x0, B.x1 - B.x0), h = g(A.y1 - A.y0, B.y1 - B.y0), f = (A.x1 - A.x0) === (B.x1 - B.x0) ? t : (A.x1 - A.x0 - w) / ((A.x1 - A.x0) - (B.x1 - B.x0)), v = (A.y1 - A.y0) === (B.y1 - B.y0) ? t : (A.y1 - A.y0 - h) / ((A.y1 - A.y0) - (B.y1 - B.y0)), x0 = lerp(A.x0, B.x0, f), y0 = lerp(A.y0, B.y0, v); return { x0, x1:x0 + w, y0, y1:y0 + h }; };
+  function scMeet(sp, k){
+    const L = liveAt(k), q = S.q, R = S.R, u = G.u, b = roomK(k), { s, p, r } = q; if(L){ scZeroes(sp, b, L); return; }
+    const ru = pg(k, "rule", 0, .6); if(ru < 1){
+      const t2 = pg(k, "slide"), t3 = pg(k, "slide3"), zo = q.three ? rv(k, "zoom") * (1 - pg(k, "three", 0, .8)) : 0, op = 1 - ru, Z = [lerp(s, p, t3), p, lerp(r, p, t2)], c = cOfF({ k:1, Z:[[s, 1], [p, 1], [r, 1]] }), f = x => (x - Z[0]) * (x - Z[1]) * (x - Z[2]), W1 = q.three ? mixU(R.W, winP(cOfF(R.F2), { x:[R.W.x0, R.W.x1], also:[R.c1] }), 0) : R.W, W = zo > 0 ? geoW(W1, zoomW(p, 2, R.near, .45), zo) : W1, F = planeU(b, W);
+      planeD(sp, F, { o:op }); polyS(sp, "p", F, f, { c:CG, o:op });
+      if(zo > 0) polyS(sp, "n", F, x => R.near * (x - p) * (x - p), { c:CU, o:op * seg(zo, .3, .8), dash:"9 7", go:false }), eqAt(sp, "ne", F, p - .28, R.near * .28 * .28, `~y~ = ${facT({ k:R.near, Z:[[p, 2]] })}`, CU, { o:op * seg(zo, .7, 1) });
+      const mv3 = t3 > 0 && t3 < 1, two = t2 >= 1, D = (key, a, c1, o) => zeroS(sp, key, F, a, c1, Object.assign({ o:op }, o || {}));
+      /* two zeroes at one place are drawn one above the other */
+      D("zp", p, CZ); if(t2 < 1) D("zr", Z[2], CU, { chip:t2 === 0 }); else sp.push(dotS("zr", [F.X(p), F.Y(0) - u * 1.15 * (1 - zo)], CU, u * .4, { z:4, o:op * (1 - zo) }));
+      if(t3 < 1) D("zs", Z[0], q.three && atS(k, "three") ? CU : CZ, { chip:t3 === 0 && zo < .3, o:op * (1 - seg(zo, .1, .4)) }); else sp.push(dotS("zs", [F.X(p), F.Y(0) - u * 2.3], CU, u * .4, { z:4, o:op }));
+      if((isS(k, "two") && S.pr >= 1 || isS(k, "two") && G.e >= 1) && t2 === 0) arrowS(sp, "ar", F, r, p, COL.unk); if(isS(k, "three")) arrowS(sp, "ar", F, s, p, COL.unk);
+      const w1 = rv(k, "why") * (isS(k, "why") ? 1 : 0), w3 = rv(k, "why3") * (isS(k, "why3") ? 1 : 0); if(w1 > 0) signChip(sp, F, [[s, 1], [p, 2]], p, w1); if(w3 > 0) signChip(sp, F, [[p, 3]], p, w3);
+    }
+    if(ru > 0) ruleS(sp, b, p, q.three ? 3 : 2, seg(ru, .3, 1));
+  }
+  const arrowS = (sp, key, F, a, b, c) => { const u = G.u, y = F.Y(0) - u * 1.5; sp.push(linS(key, [F.X(a), y], [F.X(b), y], c, { sw:Math.max(3, u * .2), z:4, o:seg(G.e, .5, 1) })); };
+  /* the sign of each factor just before a zero and just after it */
+  function signChip(sp, F, Z, p, o){
+    const u = G.u, L = Z.flatMap(z => Array(z[1]).fill(z[0])), row = d => { const s = L.map(a => a === p ? d : Math.sign(p - a)), t = s.reduce((x, y) => x * y, 1), g = v => `[${v > 0 ? "b" : "o"}]${sgT(v)}[/]`; return `${s.map(g).join(" × ")} = ${g(t)}`; }, X = F.X(p), tw = Math.max(txW(row(-1), 1, "ui"), txW(row(1), 1, "ui")), side = Math.min(X - F.x, F.R - X) - u * 1.5, f1r = Math.min(u * 1.12, side / tw), one = f1r > u * .78, fs = one ? f1r : u * 1.05, w = tw * fs / 2 + u * .8, y = F.y + u * 2.7;
+    sp.push(rawS("sgL", `<path d="M${f1(X)} ${f1(F.y + 4)}V${f1(F.Y(0))}" stroke="${COL.soft}" stroke-width="1.8" stroke-dasharray="5 5"/>`, { z:1, o })); [-1, 1].forEach(d => sp.push(txS("sc" + d, clamp(X + d * w, F.x + w, F.R - w), y + (one || d < 0 ? 0 : u * 2), row(d), { fs, cls:"ui", bg:"#fff", bc:COL.faint, o, fix:true, z:4 })));
+  }
+  /* once, twice, three times: three small graphs side by side */
+  function ruleS(sp, b, a, n, o){
+    const u = G.u, col = b.w > b.h * .9, g = u * .6, N = n, w = col ? (b.w - g * (N - 1)) / N : b.w, h = Math.min(col ? b.h - u * 3.4 : (b.h - g * (N - 1)) / N - u * 1.7, w * (col ? 1.05 : .5)), y0 = col ? b.y + (b.h - h - u * 3.2) / 2 : b.y;
+    [1, 2, 3].slice(0, N).forEach((m, i) => { const x = b.x + (col ? i * (w + g) : 0), y = y0 + (col ? 0 : i * (h + u * 1.7 + g)), W = { x0:a - 1.25, x1:a + 1.25, y0:-1.25, y1:1.25 }, F = planeU({ x, y, w, h }, W), key = "r" + m; sp.push(rawS(key + "b", `${rect(x, y, w, h, u * .5, "#fff", "#dbe3ee", 1.6)}<path d="M${f1(x + 6)} ${f1(F.Y(0))}H${f1(x + w - 6)}" stroke="${COL.line}" stroke-width="2"/>`, { z:1, o })); polyS(sp, key, F, t => Math.pow(t - a, m) * (m === 2 ? 1.05 : 1), { o, c:CG }); sp.push(dotS(key + "d", F.P([a, 0]), CZ, u * .4, { z:4, o }));
+      const t = facT({ k:1, Z:[[a, m]] }), cap1 = `${KINDN[m]}: ${KINDW[m]}`; txc(sp, key + "t", x + w / 2, y + h + u * .95, t, fitF(t, w * .9, u * 1.15), { o }); txc(sp, key + "w", x + w / 2, y + h + u * (col ? 2.35 : .95), cap1, fitF(cap1, w * .94, u * .98, "ui"), { cls:"ui", c:COL.line, o:col ? o : 0 }); });
+  }
+  /* Explore on tabs 1 and 2: zeroes to drag. Two or three at one place are stacked */
+  function scZeroes(sp, b, L){
+    const u = G.u, F0 = liveF(L), c = cOfF(F0), F = planeU(b, liveW(L, c)); planeD(sp, F); polyS(sp, "p", F, x => hornP(c, x), { c:CG });
+    L.zs.forEach((a, i) => { const m = L.zs.slice(0, i).filter(v => v === a).length; if(!m) zLab(sp, "zc" + i, F, a, CU, u * .82); sp.push(hdlS("h" + i, [F.X(a), F.Y(0) - m * u * 1.25], CU, u * .5)); });
+    const y0 = cfAt(c, 0); if(y0) dotY(sp, F, y0);
+  }
+  /* a graph and its zeroes: what does it do at each one? */
+  function scGraph(sp, k){
+    const L = liveAt(k), q = S.q, R = S.R, u = G.u, b = roomK(k); if(L){ scZeroes(sp, b, L); return; } const rd = q.kind === "read", fig = k === 0, f = x => hornP(R.c, x);
+    const zo = rv(k, "near") * (1 - pg(k, "pick", 0, .7)), W = zo > 0 ? geoW(R.W, zoomW(R.a, R.m, R.rest, .4), zo) : R.W, F = planeU(b, W), dr = rd ? 1 : pg(k, "draw"); planeD(sp, F);
+    if(dr > 0) polyS(sp, "p", F, f, { d:dr, c:CG });
+    if(zo > 0){ polyS(sp, "n", F, x => R.rest * Math.pow(x - R.a, R.m), { c:CU, o:seg(zo, .35, .85), sw:u * .26 }); const hx = R.a - .25, hy = R.rest * Math.pow(-.25, R.m); eqAt(sp, "ne", F, hx, hy, `~y~ = ${facT({ k:R.rest, Z:[[R.a, R.m]] })}`, CU, { o:seg(zo, .7, 1) }); }
+    if(!fig || rd) R.G.forEach(([a, m], i) => { const z = rv(k, "z2"), h = rv(k, "how" + i), out = a < W.x0 || a > W.x1; if(z <= 0 || out) return; zeroS(sp, "z" + i, F, a, CZ, { o:z }); if(!rd && h > 0 && dr < 1) glyphS(sp, "g" + i, F, a, m, sideOf(R, a), CG, h * (1 - dr) * (1 - seg(zo, 0, .4))); });
+    if(rd && (atS(k, "k")) || !rd && dr >= 1) dotY(sp, F, R.y0, { o:rd ? 1 : 1, c:CZ }); else if(!rd && R.y0 === 0 && dr >= 1) dotY(sp, F, 0);
+  }
+  /* the sign of P(x) just to the right of a zero */
+  const sideOf = (R, a) => Math.sign(R.lead) * (R.G.filter(z => z[0] > a).reduce((s, z) => s + z[1], 0) % 2 ? -1 : 1);
+  /* how a graph meets the axis at one zero: a short piece of it. sd: above (1) or below (−1) on the right-hand side */
+  function glyphS(sp, key, F, a, m, sd, c, o, sel){
+    if(o <= .01) return; const u = G.u, X = F.X(a), Y = F.Y(0), w = u * 1.15, h = u * 1.7, P = []; for(let i = -12; i <= 12; i++){ const t = i / 12; P.push([X + t * w, Y - sd * h * (m === 2 ? t * t : m === 3 ? t * t * t : t)]); }
+    sp.push(plS(key, P, c, { sw:Math.max(4, u * .28), z:3, o, soft:true }));
+  }
+
+  /* ---------------- tab 3: the size of each term, then the ends ---------------- */
+  const nice3 = [1, 2, 5, 10, 20, 50, 100, 200, 500];
+  function scEnds(sp, k){
+    const L = liveAt(k), q = S.q, R = S.R, u = G.u, b = roomK(k), fac = !!q.Z, c = L ? L.c : R.c, n = degP(c), v = c[n];
+    if(!fac && !L){ const z = pg(k, "out", 0, .5); if(z < 1) barsS_(sp, b, k, 1 - z); if(z <= 0) return; }
+    const far = 100, w0 = L ? L.w : R.w0, wz = fac ? R.w0 * 1.5 : L ? L.w : Math.exp(lerp(Math.log(w0), Math.log(far), k > IDX.out ? 1 : rv(k, "out"))), op = fac || L ? 1 : pg(k, "out", .4, 1), hx = w => { let m = 0; for(let i = -20; i <= 20; i++) m = Math.max(m, Math.abs(hornP(c, w * i / 20))); return m * 1.06; }, H = hx(wz), F = planeU(b, { x0:-wz, x1:wz, y0:-H, y1:H });
+    if(fac && !atS(k, "right") && !(k === 0)){ blankAx(sp, F, op); return; }
+    farAx(sp, F, wz, op);
+    if(fac && !L){ const r = Math.max(rv(k, "right"), atS(k, "left") ? 1 : 0), l = rv(k, "left"), cut = R.w0 * .8, m = atS(k, "next") || atS(k, "back") || atS(k, "must") ? pg(k, atS(k, "next") ? "next" : atS(k, "back") ? "back" : "must", 0, .7) : 0, f = x => hornP(c, x); if(m >= 1){ polyS(sp, "p", F, f, { c:CG }); return; }
+      if(r > 0) polyS(sp, "pr", F, f, { c:CG, a:cut, o:r }); if(l > 0) polyS(sp, "pl", F, f, { c:CG, b:-cut, o:l }); if(m > 0) polyS(sp, "pm", F, f, { c:CG, a:-cut, b:cut, go:false, o:m }); else if(r > 0 || atS(k, "right")) txc(sp, "mid", F.X(0), F.Y(0) - u * 1.6, "?", u * 1.8, { c:COL.soft }); return; }
+    polyS(sp, "p", F, x => hornP(c, x), { c:CG, o:op });
+    const lt = `~y~ = ${terT(v, n)}`, so = L ? 1 : atS(k, "right") ? 1 : rv(k, "out"); if(so > .4){ polyS(sp, "ld", F, x => v * Math.pow(x, n), { c:CU, o:op * seg(so, .4, .8), dash:"10 8", go:false, soft:true, sw:Math.max(2.6, u * .17) }); nameS(sp, F, Array(n).fill(0).concat(v), lt, CU, "le", op * seg(so, .6, 1), null, c); }
+    if(!L && isS(k, "right") || !L && isS(k, "left")){ const rt = isS(k, "right"), s = R.e[rt ? 1 : 0], t = rt ? rv(k, "right") : rv(k, "left"), X = F.X((rt ? 1 : -1) * wz * .78); if(t > 0) sp.push(txS("ew", X, s > 0 ? F.y + u * 4 : F.B - u * 3.2, s > 0 ? "up" : "down", { cls:"ui", fs:u * 1.15, c:"#fff", bg:CZ, o:t, z:4, pri:4, alts:[{ x:X + (rt ? -u * 5 : u * 5), y:s > 0 ? F.y + u * 4 : F.B - u * 3.2 }] })); }
+  }
+  const blankAx = (sp, F, o) => sp.push(rawS("fx", `${rect(F.x, F.y, F.w, F.h, G.u * .5, "#fff", "#dbe3ee", 1.6)}<path d="M${f1(F.x + 6)} ${f1(F.Y(0))}H${f1(F.R - 6)}M${f1(F.X(0))} ${f1(F.y + 6)}V${f1(F.B - 6)}" stroke="${COL.line}" stroke-width="2" fill="none"/>`, { z:0, o }));
+  /* axes with only a few marks along the bottom one, which move in as the picture zooms out */
+  function farAx(sp, F, w, o){
+    blankAx(sp, F, o); const u = G.u, fs = clamp(u * .82, 10.5, 20); let h = ""; nice3.forEach(v => { if(v > w * .93) return; const px = v * F.sx, z = seg(px, u * 1.6, u * 3.2) * o; if(z <= 0) return; [-1, 1].forEach(s => { h += `<path d="M${f1(F.X(s * v))} ${f1(F.Y(0) - 5)}v10" stroke="${COL.line}" stroke-width="2" opacity="${z.toFixed(2)}"/>`; }); });
+    const V = nice3.filter(v => v <= w * .93 && v * F.sx > u * 2.4), T = V.length > 2 && V[V.length - 1] / V[V.length - 2] <= 2.01 && (V[V.length - 1] - V[V.length - 2]) * F.sx < u * 3 ? V.filter((_, i) => i !== V.length - 2) : V; sp.push(rawS("fm", h, { z:1 })); const list = []; T.forEach((v, i) => { if(i && (v - T[i - 1]) * F.sx < u * 2.6) return; [-1, 1].forEach(s => list.push({ x:F.X(s * v), y:F.Y(0) + fs * 1.45, a:"middle", h:vs(s * v), halo:true })); }); sp.push({ t:"nums", k:"fn", list, fs, o, z:0 }, txS("axx", F.R - u * .6, F.Y(0) - u * .5, "x", { fs:fs * 1.15, c:COL.line, cls:"mt it", o, fix:true, z:2 }), txS("axy", F.X(0) + u * .62, F.y + u * .95, "y", { fs:fs * 1.15, c:COL.line, cls:"mt it", o, fix:true, z:2 }));
+  }
+  /* the size of each term when x is 1, and when x is 100 */
+  function barsS_(sp, b, k, op){
+    const u = G.u, c = S.R.c, P = powsOf(degP(c)).filter(n => cfAt(c, n)), t = rv(k, "far"), gr = rv(k, "size"), X = Math.exp(lerp(0, Math.log(100), t)), sz = n => Math.abs(c[n] * Math.pow(X, n)), m = Math.max(...P.map(sz)), hh = u * 2.2, F = chartF(b, P, { y:b.y, hh, max:9 }), base = b.y + b.h - u * 2.2, top = b.y + hh + u * 2.3, seen = k > 0;
+    P.forEach(n => { const x = F.cx(n) - F.cw / 2 + 3, w = F.cw - 6, h = Math.max(1.5, (base - top) * sz(n) / m * gr), T = terT(c[n], n); sp.push(rawS("hd" + n, rect(x, F.y, w, hh, u * .5, PF[n], PC[n], 1.6), { z:1, o:op })); txc(sp, "hm" + n, F.cx(n), F.y + hh * .5, T, fitF(T, w * .9, u * 1.35), { c:PC[n], o:op }); if(!seen) return; sp.push(rawS("br" + n, rect(x + w * .12, base - h, w * .76, h, Math.min(6, h / 2), PC[n], null), { z:1, o:op * .82 }));
+      const tv = t > 0 && t < 1 || gr < 1 && gr > 0 ? "" : gr ? vs(sz(n)) : "?"; if(tv) txc(sp, "bv" + n, F.cx(n), base - h - u * .95, tv, fitF(tv, F.cw * .98, u * 1.12), { c:gr ? COL.ink : COL.unk, o:op, cnt:true }); });
+    if(seen){ sp.push(rawS("bl", `<path d="M${f1(F.L)} ${f1(base)}H${f1(F.R)}" stroke="${COL.line}" stroke-width="2.4" stroke-linecap="round"/>`, { z:2, o:op })); txc(sp, "bx", (F.L + F.R) / 2, base + u * 1.25, `size of each term when ~x~ = ${t > .5 ? 100 : 1}`, Math.min(u * 1.02, b.w / 17), { cls:"ui", c:COL.line, o:op, cnt:true }); }
+  }
+
+  /* ---------------- tab 4: the sketch ---------------- */
+  /* a plain plane: the numbers along the bottom axis only, because a sketch shows features, not heights */
+  function sketchAx(sp, F, o){
+    const u = G.u, fs = clamp(u * .84, 10.5, 21), Y = F.Y(0), list = []; let h = rect(F.x, F.y, F.w, F.h, u * .5, "#fffdf5", "#e7e2cf", 1.6) + `<path d="M${f1(F.x + 6)} ${f1(Y)}H${f1(F.R - 6)}M${f1(F.X(0))} ${f1(F.y + 6)}V${f1(F.B - 6)}" stroke="${COL.line}" stroke-width="2.2" fill="none"/>`;
+    ticks(F.x0, F.x1, 1).forEach(v => { const x = F.X(v); if(x < F.x + u * .7 || x > F.R - u * .7) return; h += `<path d="M${f1(x)} ${f1(Y - 5)}v10" stroke="${COL.line}" stroke-width="2"/>`; if(v || true) list.push({ x:v ? x : x - u * .5, y:Y + fs * 1.5, a:"middle", h:vs(v), halo:true }); });
+    sp.push(rawS("sax", h, { z:0, lines:[{ x1:F.x, y1:Y, x2:F.R, y2:Y }, { x1:F.X(0), y1:F.y, x2:F.X(0), y2:F.B }] }), { t:"nums", k:"san", list, fs, o:1, z:0 }, txS("axx", F.R - u * .6, Y - u * .5, "x", { fs:fs * 1.15, c:COL.line, cls:"mt it", fix:true, z:2 }), txS("axy", F.X(0) + u * .62, F.y + u * .95, "y", { fs:fs * 1.15, c:COL.line, cls:"mt it", fix:true, z:2 }));
+  }
+  /* an end: an arrow to press, up or down */
+  function endB(sp, key, F, side, d, on, o, cell, c){
+    if(o <= .01) return; const u = G.u, r = u * 1.02, x = side < 0 ? F.x + r + u * .4 : F.R - r - u * .4, y = d > 0 ? F.y + r + u * .45 : F.B - r - u * .45, a = u * .55, col = c || CU;
+    sp.push(rawS(key, `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r)}" fill="${on ? col : "#fff"}" stroke="${on ? col : COL.soft}" stroke-width="2"/><path d="M${f1(x - side * a * .55)} ${f1(y + d * a)}L${f1(x + side * a * .55)} ${f1(y - d * a)}M${f1(x + side * a * .55)} ${f1(y - d * a)}l${f1(-side * a * .95)} ${f1(d * a * .18)}M${f1(x + side * a * .55)} ${f1(y - d * a)}l${f1(side * a * .12)} ${f1(d * a * .95)}" stroke="${on ? "#fff" : COL.muted}" stroke-width="${f1(Math.max(2.6, u * .17))}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`, { z:4, o, keep:{ x0:x - r, x1:x + r, y0:y - r, y1:y + r, dot:true } })); if(cell) cellAt(cell, x - r - 5, y - r - 5, x + r + 5, y + r + 5);
+  }
+  const unkQ = (sp, key, x, y, o) => txc(sp, key, x, y, "?", G.u * 1.25, { c:COL.unk, cls:"ui", o });
+  function scSk(sp, k){
+    const L = liveAt(k), R = S.R, u = G.u, b = roomK(k); if(L){ scSkLive(sp, b, L); return; }
+    const F = planeU(b, R.W), s = skAt(k), id = idAt(k), now = isLive(k), step = R.half ? .5 : 1, real = pg(k, "real"), sk = pg(k, "sketch"), ok = sameS(s, R); if(k === 0 && G.card) return; sketchAx(sp, F);
+    if(now && id === "zer") ticks(F.x0, F.x1, step).forEach(v => { const x = F.X(v); if(x > F.x + u * .7 && x < F.R - u * .7) cellAt("z" + v, x - F.sx * step / 2, F.Y(0) - u * 2.2, x + F.sx * step / 2, F.Y(0) + u * 2.2); });
+    if(id === "zer" && !s.z.length) sp.push(rawS("zq", ticks(F.x0, F.x1, 1).map(v => F.X(v)).filter(x => x > F.x + u * .7 && x < F.R - u * .7).map(x => `<circle cx="${f1(x)}" cy="${f1(F.Y(0))}" r="${f1(u * .42)}" fill="#fff" stroke="${COL.unk}" stroke-width="2.2" stroke-dasharray="4 3"/>`).join(""), { z:2, o:.85 }));
+    /* above or below, just right of a zero: known once the left-hand end and every kind before it are */
+    const allM = s.z.every(z => z[1]), sd = i => s.L && allM ? s.L * (s.z.slice(0, i + 1).reduce((t, z) => t + z[1], 0) % 2 ? -1 : 1) : s.z[i][1] === 2 ? 1 : 1, col = real > 0 && !ok ? CU : CU;
+    s.z.forEach((z, i) => { const right = R.zs.includes(z[0]); zeroS(sp, "z" + z[0], F, z[0], real > .5 ? (right ? CZ : COL.unk) : CU); if(atS(k, "how") && sk < 1){ if(z[1]) glyphS(sp, "g" + z[0], F, z[0], z[1], sd(i), CU, 1 - sk); else unkQ(sp, "q" + z[0], F.X(z[0]), F.Y(0) - u * 1.5, 1); } if(now && (id === "how" || id === "sketch")) cellAt("k" + z[0], F.X(z[0]) - Math.min(u * 1.4, F.sx * .48), F.Y(0) - u * 1.9, F.X(z[0]) + Math.min(u * 1.4, F.sx * .48), F.Y(0) + u * 1.9); });
+    if(real > .5) R.zs.filter(a => !s.z.some(z => z[0] === a)).forEach(a => zeroS(sp, "zm" + a, F, a, CZ, { o:seg(real, .5, 1) }));
+    if(atS(k, "ends") && real < 1){ const bad = sk >= 1 && !fitR(s); [["L", -1], ["R", 1]].forEach(([w, side]) => [1, -1].forEach(d => { const on = s[w] === d; if(!on && atS(k, "yint") && !(id === "sketch")) return; endB(sp, "e" + w + d, F, side, d, on, (1 - real) * (on || !atS(k, "sketch") ? 1 : .55), now && (id === "ends" || id === "sketch") ? `e${w}${d}` : null, on && bad && w === "R" ? COL.unk : null); })); }
+    const f = skF(s, R, R.W); if(f && sk > 0){ const fit = fitR(s); polyS(sp, "s", F, f, { c:CU, d:sk, o:real > 0 ? ok ? 1 - real : lerp(1, .5, real) : 1, dash:real > .5 && !ok ? "10 8" : null, sw:Math.max(3, u * (real > .5 && !ok ? .17 : .22)), soft:real > 0 }); if(!fit && sk >= 1 && real <= 0) unkQ(sp, "fq", F.R - u * 1.4, F.Y(0) - u * 1.4, 1); }
+    const y = rv(k, "yint"); if(y > 0){ const g = f ? f(0) : 0, off = sk >= 1 && f && Math.sign(Math.abs(g) < 1e-9 ? 0 : g) !== Math.sign(R.y0); dotY(sp, F, R.y0, { o:y, c:off && real <= 0 ? COL.unk : CZ }); }
+    if(real > 0) polyS(sp, "p", F, x => hornP(R.c, x), { c:CZ, d:ok ? 1 : real, o:ok ? real : 1 });
+  }
+
+  /* ---------------- tab 5: a graph and its moves ---------------- */
+  function scMv(sp, k){
+    const L = liveAt(k), q = S.q, R = S.R, u = G.u, b = roomK(k); if(L){ scMvLive(sp, b, L); return; } const F = planeU(b, R.W); planeD(sp, F); const c = R.c, f = x => hornP(c, x), id = idAt(k), sum = id === "sum";
+    const cur = R.M.find(m => MID[m.n] === id || m.n === "up" && id === "upn"), t = !cur || id === "up" ? 0 : cur.n === "up" ? rv(k, "upn") : rv(k, MID[cur.n]), show = t > 0;
+    polyS(sp, "p", F, f, { c:CG, o:show ? lerp(1, .5, t) : 1, sw:Math.max(3, u * (show ? lerp(.22, .17, t) : .22)) });
+    if(show){ const m = cur.m, K = lerp(1, m.K, t), C = m.C * t; let s = lerp(1, m.s, t); if(Math.abs(s) < .02) s = s < 0 ? -.02 : .02; polyS(sp, "m", F, x => K * f(x / s) + C, { c:CU }); }
+    const nz = show && t >= 1 ? cur.z : [], keep = a => nz.some(z => Math.abs(z - a) < 1e-6), gone = show && t >= 1 && cur.m.C; R.zs.forEach((a, i) => { zeroS(sp, "z" + i, F, a, CZ, { o:gone && !keep(a) ? .45 : 1, chip:!gone || keep(a) }); });
+    nz.forEach((a, i) => { if(!R.zs.some(z => Math.abs(z - a) < 1e-6)) zeroS(sp, "n" + i, F, a, CU, { chip:isInt(a * 2) }); });
+    /* moved up: first what happens to each old zero, and only then the whole graph */
+    const up1 = id === "up" ? rv(k, "up") : 0; if(up1 > 0) R.zs.forEach((a, i) => { const y = cur.m.C, P0 = F.P([a, 0]), P1 = F.P([a, y * up1]); if(Math.abs(P1[1] - P0[1]) > u) sp.push(linS("ua" + i, [P0[0], P0[1]], [P1[0], P1[1] + Math.sign(y) * u * .3], CU, { sw:Math.max(2.8, u * .18), z:3 })); if(up1 >= 1) ptS(sp, "up" + i, F, [a, y], { h:PT([a, y]), c:CU, off:[1, y > 0 ? -1 : 1], r:u * .36 }); });
+    if(id === "upn" || id === "two"){ const mC = t >= 1 ? cur.m.C : 0, top = Math.max(...R.T.map(z => z[1])); if(t <= 0 || t >= 1) R.T.forEach((p, i) => { const P1 = [p[0], r6(p[1] + mC)], z = Math.abs(P1[1]) < 1e-9; if(P1[1] < F.y0 || P1[1] > F.y1) return; ptS(sp, "tp" + i + (mC ? "m" : ""), F, P1, { h:z ? null : PT(P1), c:z && !mC ? CZ : mC ? CU : COL.ink, off:[p[1] === top ? 1 : -1, p[1] === top ? -1 : 1], r:u * .36 }); }); }
+    nameS(sp, F, c, "~y~ = ~P~(~x~)", CG, "np", show ? .75 : 1, show ? cur : null); if(show && t >= 1) nameS(sp, F, cur.c, `~y~ = ${mvT(cur.n, q)}`, CU, "nm", 1, null, c);
+  }
+  const mvT = (n, q) => ({ neg:`${MINUS}~P~(~x~)`, k:`${cfT(q.K)}~P~(~x~)`, ref:`~P~(${MINUS}~x~)`, both:`${MINUS}~P~(${MINUS}~x~)`, up:`~P~(~x~) ${q.c < 0 ? MINUS : "+"} ${nu(Math.abs(q.c))}`, two:`~P~(~x~) ${q.c < 0 ? MINUS : "+"} ${nu(Math.abs(q.c))}` }[n]);
+  /* the name of a graph, near one of its ends and clear of the other graph */
+  function nameS(sp, F, c, h, col, key, o, cur, oth){
+    const u = G.u, fs = u * 1.05, w = txW(h, fs), C = [], O = cur ? cur.c : oth, near = (x, y) => { let s = 0; [[c, 60], [O, 50]].forEach(([p, pen]) => { if(!p) return; for(let i = -6; i <= 6; i++){ const X = x + i / 6 * (w / 2 + u * .3), Y = F.Y(hornP(p, F.ix(X))); if(Y > y - fs * 1.05 && Y < y + fs * .4) s += pen / 6; } }); if(Math.abs(y - fs * .3 - F.Y(0)) < u * 1.7) s += 25; return s; };
+    for(let i = 0; i <= 44; i++){ const x = lerp(F.x0, F.x1, i / 44), y = hornP(c, x); if(y < F.y0 || y > F.y1) continue; [1, -1].forEach(d => [0, 1].forEach(e => { const X = clamp(F.X(x) + d * (w / 2 + u * .7), F.x + w / 2 + 4, F.R - w / 2 - 4), Y = clamp(F.Y(y) + (e ? u * 1.2 : 0), F.y + fs * 1.1, F.B - u * .4); C.push({ x:X, y:Y, pen:near(X, Y) + Math.min(i, 44 - i) * .18 }); })); } if(!C.length) return; C.sort((a, z) => a.pen - z.pen); const B = C[0]; sp.push(txS(key, B.x, B.y, h, { fs, c:col, z:4, pri:4, o, alts:C.slice(1, 16) }));
+  }
+
+  /* =====================================================================
+     EXPLORE
+     ===================================================================== */
+  function needLive(){ if(S.live && S.live.key === qKey) return S.live; S.live = Object.assign({ key:qKey, T:null }, firstLive()); return S.live; }
+  const expand = Z => Z.flatMap(z => Array(z[1]).fill(z[0]));
+  function firstLive(){
+    const q = S.q, R = S.R, t = q.tab, F = q.Z ? { k:q.k, Z:q.Z } : { k:1, Z:[[q.s, 1], [q.p, 1], [q.r, 1]] }, fit = z => clamp(isInt(z * 2) ? z : Math.round(z), -5, 5);
+    if(t <= 2 || t === 4){ const zs = expand(F.Z).map(fit).slice(0, 5), k = Math.sign(F.Z.reduce((s, z) => z[2] === -1 && z[1] % 2 ? -s : s, F.k)) * (Math.abs(F.k) > 1 && Math.abs(F.k) <= 3 && isInt(F.k) && t < 4 ? Math.abs(F.k) : 1); if(t < 4) return { zs, k, st:zs.some(z => !isInt(z)) ? .5 : 1 }; const z = {}; zs.forEach(a => { z[a] = Math.min(3, (z[a] || 0) + 1); }); return { z, k:Math.sign(k), st:zs.some(v => !isInt(v)) ? .5 : 1 }; }
+    if(t === 3){ const n = Math.min(R.deg, 6), o = R.c.slice(0, n); while(o.length < 6) o.push([3, -4, -2, 1, 0, 0][o.length]); return fixC({ n, v:clamp(Math.round(R.lead) || 1, -5, 5), o, w:20 }); }
+    const m = q.L[q.L.length - 1]; return { m:{ neg:"n", k:"k", ref:"r", both:"r", up:"c", two:"c" }[m], K:q.K || 2, C:1, cm:cMax(R) };
+  }
+  const fixC = L => { L.c = trimP(L.o.slice(0, L.n).concat([L.v])); return L; }, cMax = R => clamp(Math.ceil(Math.max(3, ...R.T.map(t => Math.abs(t[1]))) + 2), 5, 14);
+  const liveF = L => ({ k:L.k, Z:L.z ? Object.keys(L.z).map(Number).sort((a, b) => a - b).map(a => [a, L.z[a]]) : L.grp ? gather({ Z:L.zs.map(a => [a, 1]) }) : L.zs.map(a => [a, 1]) }), liveW = (L, c) => winP(c, { x:[-6.2, 6.2], r:.2 });
+  /* the move that is chosen on tab 5: K, s, C */
+  const moveL = L => L.m === "n" ? { K:-1, s:1, C:0 } : L.m === "r" ? { K:1, s:-1, C:0 } : L.m === "k" ? { K:L.K, s:1, C:0 } : { K:1, s:1, C:L.C }, KS = [-3, -2, -1, -.5, .5, 1, 2, 3];
+  const liveZ = L => { const c = S.q.tab === 5 ? moveC(S.R.c, moveL(L)) : S.q.tab === 3 ? L.c : cOfF(liveF(L)); return { c, z:realZ(c), e:endsOf(c), G:S.q.tab === 5 || S.q.tab === 3 ? null : gather(liveF(L)) }; };
+
+  /* ---------------- challenges ---------------- */
+  const chalH = L => L.T ? `<div class="chal${hitT(L) ? " done" : ""}">${hitT(L) ? "Done ✓" : L.T.h}</div>` : "", chalB = L => L.T ? chip("chal", 1, hitT(L) ? "Another one" : "Skip this one", hitT(L) ? " go" : "") + chip("chal", 0, "Stop") : chip("chal", 1, "Give me a challenge"), grB = chip("gr", 1, "On the grapher");
+  const sameG = (A, B) => A.length === B.length && A.every((z, i) => z[0] === B[i][0] && z[1] === B[i][1]);
+  function hitT(L){
+    const T = L.T; if(!T) return false; const Q = liveZ(L), at = x => Math.sign(z0(r6(hornP(Q.c, x))));
+    switch(T.w){
+      case "btw": for(let x = -6; x <= 6; x += .25) if((at(x) > 0) !== (x > T.a && x < T.b)) return false; return true;
+      case "y0": return Q.c[0] === T.v; case "z": return sameG(Q.G, T.G) && Q.e[1] === T.s; case "kinds": return T.G.every(z => Q.G.some(g => g[0] === z[0] && g[1] === z[1])) && Q.G.length === T.G.length;
+      case "never": return Q.G.length > 1 && Q.G.every(z => z[1] % 2 === 0) && Q.e[1] === T.s; case "one": return Q.G.length === 1 && Q.G[0][1] === T.m;
+      case "ends": return Q.e[0] === T.e[0] && Q.e[1] === T.e[1] && (!T.n || Q.z.length === T.n); case "degz": return degP(Q.c) === T.d && Q.z.length === T.n;
+      case "nz": return Q.z.length === T.n; case "flip": return Q.z.length === S.R.zs.length && Q.z.every((z, i) => Math.abs(z - S.R.zs[i]) < 1e-6) && Q.c[Q.c.length - 1] * S.R.lead < 0; case "neg": return S.q.tab === 5 && L.m === "r";
+    }
+    return false;
+  }
+  function newT(L){
+    const t = S.q.tab, was = L.T ? L.T.h : "", sgn = s => s > 0 ? "above" : "below", z2 = () => { const a = rnd(-4, 3); return [a, rnd(a + 1, 4)]; };
+    for(let i = 0; i < 90; i++){ let T = null;
+      if(t === 1){ const r = Math.random(); if(r < .4){ const [a, b] = z2(); T = { w:"btw", a, b, h:`Put the graph above the axis between ${nu(a)} and ${nu(b)}, and nowhere else.` }; } else if(r < .7){ const v = pick([4, 6, -6, 8, -8, 12, -12]); T = { w:"y0", v, h:`Make ${EQ0(`${PX("P", 0)} = ${nu(v)}`)}.` }; } else { const Z = sortN(shuffle([-4, -3, -2, -1, 0, 1, 2, 3, 4]).slice(0, 3)), l = pick([1, -1]); T = { w:"z", G:Z.map(a => [a, 1]), s:-l, h:`Cross at ${listZ(Z)}, starting ${sgn(l)} the axis on the left.` }; } }
+      else if(t === 2){ const r = Math.random(), [a, b] = z2(); if(r < .45){ const m = pick([[2, 1], [1, 2], [2, 2]]); T = { w:"kinds", G:[[a, m[0]], [b, m[1]]], h:m[0] === m[1] ? `Touch at ${nu(a)} and at ${nu(b)}.` : `${m[0] === 2 ? "Touch" : "Cross"} at ${nu(a)} and ${m[1] === 2 ? "touch" : "cross"} at ${nu(b)}.` }; } else if(r < .65) T = { w:"one", m:3, h:"Make a graph that meets the axis once, with a triple zero." }; else if(r < .85){ const s = pick([1, -1]); T = { w:"never", s, h:`Use at least two zeroes, and never go ${s > 0 ? "below" : "above"} the axis.` }; } else T = { w:"kinds", G:[[a, 3], [b, 1]], h:`Make a triple zero at ${nu(a)}, and cross at ${nu(b)}.` }; }
+      else if(t === 3){ const e = pick([[1, 1], [-1, -1], [1, -1], [-1, 1]]); T = { w:"ends", e, h:e[0] === e[1] ? `Make both ends go ${e[0] > 0 ? "up" : "down"}.` : `Make the left-hand end go ${e[0] > 0 ? "up" : "down"} and the right-hand end go ${e[1] > 0 ? "up" : "down"}.` }; }
+      else if(t === 4){ const r = Math.random(); if(r < .5){ const q = pick([].concat(...LEVS.map(l => QG[l]))), F = { k:Math.sign(q.k || 1), Z:q.Z.filter(z => isInt(z[0])) }; if(F.Z.length !== q.Z.length) continue; T = { w:"z", G:gather(F), s:leadF(F)[0] > 0 ? 1 : -1, h:`Sketch ${EQ0(`${Y_} =`)} ${facH(F)}.` }; } else if(r < .75){ const [d, n] = pick([[3, 2], [4, 2], [4, 3], [3, 1], [5, 3], [4, 1]]); if(d === 4 && n === 1) continue; T = { w:"degz", d, n, h:`Make a sketch with degree ${d} and ${n === 1 ? "only one zero" : `exactly ${numW(n)} zeroes`}.` }; } else { const e = pick([1, -1]), n = pick([2, 3]); T = { w:"ends", e:[e, e], n, h:`Make both ends go ${e > 0 ? "up" : "down"}, with exactly ${numW(n)} zeroes.` }; } }
+      else { const r = Math.random(), M = [1, 2, 3, 4].filter(n => { for(let c = -L.cm; c <= L.cm; c++) if(c && realZ(moveC(S.R.c, { K:1, s:1, C:c })).length === n) return true; return false; }).filter(n => n !== S.R.zs.length); T = r < .25 ? { w:"flip", h:"Turn the graph upside down, and keep every zero." } : r < .5 ? { w:"neg", h:"Change the sign of every zero." } : M.length ? (n => ({ w:"nz", n, h:`Make a graph with ${n === 1 ? "only one zero" : `exactly ${numW(n)} zeroes`}.` }))(pick(M)) : null; }
+      if(!T || T.h === was) continue; const o = L.T; L.T = T; const h = hitT(L); L.T = o; if(!h) return T; } return null;
+  }
+
+  /* ---------------- the cards ---------------- */
+  function topN(h, n){ const m = n || 0; return `<div class="bigN sm"${m > 20 ? ` style="font-size:${(1.3 * 20 / m).toFixed(2)}em"` : ""}>${h}</div>`; }
+  const plainN = F => facT(F).replace(/\^\{|\}|~/g, "").length;
+  const kindsH = G2 => `<div class="kL">${G2.map(z => `<b>${nu(z[0])}</b> ${z[1] > 3 ? (z[1] % 2 ? "bends" : "touches") : KINDW[z[1]]}`).join(", ")}</div>`;
+  function liveCard(){
+    const L = needLive(), t = S.q.tab;
+    if(t <= 2){ if(t === 2) L.grp = 1; const F = liveF(L), Q = liveZ(L), n = L.zs.length; return `${topN(PfH(F), plainN(F) + 7)}${t === 1 ? `<div class="eqLine">${EQ0(`${PX("P", 0)} = ${nu(cfAt(Q.c, 0))}`)}</div>` : kindsH(Q.G)}<div class="ovBtns">${tog("sgn", L.k < 0, `<span>${MINUS} in front</span>`)}${chip("add", 1, "+ a zero", "", n >= 5)}${chip("add", -1, `${MINUS} a zero`, "", n <= 1)}</div>${chalH(L)}<div class="ovBtns">${chalB(L)}${grB}</div>`; }
+    if(t === 3){ const e = endsOf(L.c), Zm = [5, 10, 20, 50, 100, 200, 500], i = Zm.indexOf(L.w); return `${topN(defH("P", polH(L.c)), polT(L.c).replace(/\^\{|\}|~/g, "").length + 7)}${stepr("n", "Degree", String(L.n), L.n <= 1, L.n >= 6)}${stepr("v", "Leading coefficient", nu(L.v), L.v <= -5, L.v >= 5)}${stepr("w", "See out to", nu(L.w), i <= 0, i >= Zm.length - 1)}${vsay(`${cap(endsT(e))}: ${terH(L.v, L.n)}.`)}${chalH(L)}<div class="ovBtns">${chalB(L)}${chip("oth", 1, "Other terms")}${grB}</div>`; }
+    if(t === 4){ const F = liveF(L), G2 = gather(F), d = degF(F); return `${G2.length ? topN(yF(F), plainN(F) + 4) : vsay("Click the axis to put in a zero. Click it again to change it.", "ask")}${tiles([tile("degree", G2.length ? d : "–"), tile("zeroes", G2.length || "–")])}${G2.length ? kindsH(G2) : ""}${d >= 6 ? vsay("Degree 6 is as far as this goes.", "ask") : ""}${chalH(L)}<div class="ovBtns">${chip("clr", 1, "Clear")}${chalB(L)}${grB}</div>`; }
+    const Q = liveZ(L), mv = (k, h) => tog("mv", L.m === k, `<span>${EQ0(h)}</span>`).replace('data-act="mv"', `data-act="mv" data-v="${k}"`), nm = L.m === "n" ? `${MINUS}${PX("P")}` : L.m === "r" ? PX("P", x_m) : L.m === "k" ? `${kT(L.K)}${PX("P")}` : `${PX("P")}${L.C ? ` ${L.C < 0 ? MINUS : "+"} ${nu(Math.abs(L.C))}` : ""}`, n = Q.z.length;
+    return `<div class="ovBtns mvB">${mv("n", `${MINUS}${PX("P")}`)}${mv("r", PX("P", x_m))}${mv("k", `${LV("k")}${PX("P")}`)}${mv("c", `${PX("P")} + ${LV("c")}`)}</div>${topN(yEq(nm))}${L.m === "k" ? stepr("K", LV("k"), cfT(L.K), L.K <= KS[0], L.K >= KS[KS.length - 1]) : L.m === "c" ? stepr("C", LV("c"), nu(L.C), L.C <= -L.cm, L.C >= L.cm) : ""}${vsay(`${n === 0 ? "No zeroes" : n === 1 ? "One zero" : `${cap(numW(n))} zeroes`}${n ? `: ${Q.z.every(z => isInt(r6(z * 2))) ? listZ(Q.z) : `about ${listAnd(Q.z.map(z => vs(z, 1)))}`}` : ""}`, "ask")}${chalH(L)}<div class="ovBtns">${chalB(L)}${grB}</div>`;
+  }
+  function scSkLive(sp, b, L){
+    const u = G.u, F0 = liveF(L), c = cOfF(F0), any = F0.Z.length > 0, W = any ? winP(c, { x:[-5.7, 5.7], r:.3 }) : { x0:-5.7, x1:5.7, y0:-3, y1:3 }, F = planeU(b, W), e = endsOf(c); sketchAx(sp, F);
+    ticks(-5, 5, L.st).forEach(v => { const x = F.X(v); cellAt("z" + v, x - F.sx * L.st / 2, F.Y(0) - u * 2, x + F.sx * L.st / 2, F.Y(0) + u * 2); });
+    if(any) polyS(sp, "s", F, x => hornP(c, x), { c:CU }); F0.Z.forEach(z => zeroS(sp, "z" + z[0], F, z[0], CU)); if(any) [["L", -1, e[0]], ["R", 1, e[1]]].forEach(([w, side, s]) => [1, -1].forEach(d => endB(sp, "e" + w + d, F, side, d, s === d, s === d ? 1 : .75, `e${w}${d}`)));
+  }
+  function scMvLive(sp, b, L){
+    const u = G.u, R = S.R, m = moveL(L), c = R.c, d = moveC(c, m), hi = L.cm, W = winP(c, { also:[moveC(c, { K:-1, s:1, C:0 }), moveC(c, { K:1, s:-1, C:0 })].concat(L.m === "c" ? [moveC(c, { K:1, s:1, C:Math.min(hi, 5) }), moveC(c, { K:1, s:1, C:-Math.min(hi, 5) })] : []), r:.12 }), F = planeU(b, W), z = realZ(d); planeD(sp, F);
+    polyS(sp, "p", F, x => hornP(c, x), { c:CG, o:.5, sw:Math.max(3, u * .17) }); polyS(sp, "m", F, x => hornP(d, x), { c:CU });
+    R.zs.forEach((a, i) => sp.push(dotS("z" + i, F.P([a, 0]), CZ, u * .4, { z:3, o:z.some(v => Math.abs(v - a) < 1e-6) ? 1 : .4 }))); z.forEach((a, i) => { if(R.zs.some(v => Math.abs(v - a) < 1e-6)) zLab(sp, "nc" + i, F, a, CZ, u * .4); else zeroS(sp, "n" + i, F, a, CU, { chip:isInt(r6(a * 2)) }); });
+    if(L.m === "c"){ const y = clamp(cfAt(d, 0), F.y0, F.y1); sp.push(hdlS("c", [F.X(0), F.Y(y)], CU, u * .5)); G.sl = { F }; }
+  }
+
+  /* ---------------- hands on the board ---------------- */
+  const cellHit = p => (G.cells || []).filter(c => p[0] >= c.x0 && p[0] <= c.x1 && p[1] >= c.y0 && p[1] <= c.y1).sort((a, b) => (/^z/.test(a.v) ? 1 : 0) - (/^z/.test(b.v) ? 1 : 0) || Math.abs((a.x0 + a.x1) / 2 - p[0]) - Math.abs((b.x0 + b.x1) / 2 - p[0]))[0];
+  const endOn = () => liveOn() && ST[S.step].sideKey === "live";
+  const planeB = () => { const b = LASTB && LASTB.b || boxAt(S.step), L = needLive(), c = cOfF(liveF(L)), t1 = S.q.tab === 1; if(!t1) return planeU(b, liveW(L, c)); const SR = signRow(liveF(L)), u = G.u, lab = Math.min(b.w * .2, Math.max(...SR.rows.map(r => txW(r.num ? cfT(r.c[0]) : sideT(r.c), u * 1.02))) + u * 1.1); return planeU({ x:b.x + lab, y:b.y, w:b.w - lab, h:b.h }, liveW(L, c)); };
+  function handDown(p){
+    if(!liveOn()) return false; const h = endOn() ? hitHandle(p) : null; if(h){ S.drag = { k:h.k, last:p }; return true; }
+    const c = cellHit(p); if(!c) return false; press(c.v); return false;
+  }
+  const ZORD = [0, 1, 2, 3];
+  function press(v){
+    if(endOn()){ const L = needLive(); if(S.q.tab !== 4) return; if(v[0] === "z"){ const a = +v.slice(1), m = L.z[a] || 0, d = degF(liveF(L)) - m; let n = (m + 1) % 4; if(d + n > 6) n = 0; if(n) L.z[a] = n; else delete L.z[a]; } else if(v[0] === "e"){ const s = +v.slice(2), e = endsOf(cOfF(liveF(L))); if(e[v[1] === "L" ? 0 : 1] !== s) L.k = -L.k; } draw(); return; }
+    const M = mk(), s = skAt(S.step); if(!mkZ(M).length && v[0] !== "z") s.z.forEach(z => { M.z[z[0]] = 0; });
+    if(v[0] === "z"){ const a = +v.slice(1); if(a in M.z) delete M.z[a]; else if(mkZ(M).length < 5) M.z[a] = 0; }
+    else if(v[0] === "k"){ const a = +v.slice(1), cur = (s.z.find(z => z[0] === a) || [])[1] || 0; M.z[a] = cur % 3 + 1; }
+    else if(v[0] === "e") M[v[1]] = +v.slice(2);
+    changed();
+  }
+  function changed(){ REST.clear(); workFit = ""; draw(); }
+  function handMove(p){
+    if(!S.drag) return; const L = needLive();
+    if(S.drag.k === "c"){ const F = G.sl && G.sl.F; if(!F) return; const y0 = cfAt(S.R.c, 0); L.C = z0(clamp(Math.round(F.iy(p[1]) - y0), -L.cm, L.cm)); return; }
+    const i = +S.drag.k.slice(1), F = planeB(); L.zs[i] = z0(clamp(Math.round(F.ix(p[0]) / L.st) * L.st, -5, 5));
+  }
+  function handUp(){}
+  function handOver(p){ if(!liveOn()) return ""; if(endOn() && hitHandle(p)) return "grab"; return cellHit(p) ? "pointer" : ""; }
+  function onAct(act, v){
+    if(!liveOn()) return; const st = ST[S.step];
+    if(!endOn()){
+      const M = mk(), R = S.R, s = skAt(S.step); if(act === "clr") M.z = {}; else if(!mkZ(M).length && act !== "shw" && act !== "clr") s.z.concat(st.id === "how" && !s.z.length ? R.zs.map(a => [a, 0]) : []).forEach(z => { M.z[z[0]] = 0; });
+      if(act === "kd"){ const [a, m] = v.split("|").map(Number); M.z[a] = m; } else if(act === "en"){ const [w, d] = v.split("|"); M[w] = +d; }
+      else if(act === "shw"){ if(v === "zer"){ const o = M.z; M.z = {}; R.zs.forEach(a => { M.z[a] = o[a] || 0; }); } else if(v === "how") s.z.forEach(z => { const t = R.G.find(g => g[0] === z[0]); M.z[z[0]] = t ? t[1] : 1; }); else { M.L = R.e[0]; M.R = R.e[1]; } }
+      changed(); return;
+    }
+    const L = needLive(), d = +v, t = S.q.tab;
+    if(act === "sgn") L.k = -L.k; else if(act === "add"){ if(d > 0 && L.zs.length < 5) L.zs.push([0, 2, -2, 4, -4, 1, -1, 3, -3, 5].find(a => !L.zs.includes(a)) || 0); else if(d < 0 && L.zs.length > 1) L.zs.pop(); }
+    else if(act === "n"){ L.n = clamp(L.n + d, 1, 6); fixC(L); } else if(act === "v"){ L.v = L.v + d === 0 ? d : clamp(L.v + d, -5, 5); fixC(L); } else if(act === "w"){ const Z = [5, 10, 20, 50, 100, 200, 500]; L.w = Z[clamp(Z.indexOf(L.w) + d, 0, Z.length - 1)]; }
+    else if(act === "oth"){ L.o = L.o.map((_, i) => i > 3 ? rnd(-2, 2) : rnd(-9, 9) || 4); fixC(L); } else if(act === "clr"){ L.z = {}; L.k = 1; }
+    else if(act === "mv") L.m = v; else if(act === "K") L.K = KS[clamp(KS.indexOf(L.K) + d, 0, KS.length - 1)] ?? 2; else if(act === "C") L.C = clamp(L.C + d, -L.cm, L.cm);
+    else if(act === "chal") L.T = d ? newT(L) : null; else if(act === "gr"){ toGrapher(); return; }
+    draw();
+  }
+  /* on the grapher: P(x), and on tab 5 its move on the next row */
+  function toGrapher(){
+    if(!window.MMTBeside) return; const L = needLive(), t = S.q.tab, c = t === 5 ? S.R.c : liveZ(L).c, tx = F => partsF(F).join("").replace(/~/g, "").replace(/\^\{(\d)\}/g, (m, n) => "⁰¹²³⁴⁵⁶"[n]), w = winP(c, t === 5 ? { also:[moveC(c, moveL(L))] } : t === 3 ? {} : { x:[-6, 6] });
+    const P = t === 3 ? polT(c).replace(/~|\u2009/g, "").replace(/\^\{(\d)\}/g, (m, n) => "⁰¹²³⁴⁵⁶"[n]) : tx(t === 5 ? S.R.F : liveF(L)), sl = (n, v, a) => ["e", `${n} = ${String(v).replace("-", MINUS)}`, 0, 0, { sl:{ lo:String(-a), hi:String(a), st:n === "k" ? "0.5" : "1" } }], rows = [["e", `P(x) = ${P}`, 2, 0, {}]];
+    if(t === 5) rows.push(["e", L.m === "n" ? `y = ${MINUS}P(x)` : L.m === "r" ? `y = P(${MINUS}x)` : L.m === "k" ? "y = kP(x)" : "y = P(x) + c", 3, 0, {}], ...(L.m === "k" ? [sl("k", L.K, 3)] : L.m === "c" ? [sl("c", L.C, L.cm)] : []));
+    window.MMTBeside.open("grapher", rows, { x:(w.x0 + w.x1) / 2, y:(w.y0 + w.y1) / 2, a:(w.x1 - w.x0) / 2 * 1.1, b:(w.y1 - w.y0) / 2 * 1.05, q:0 });
+  }
+  function dynText(){ return null; }
+  /* up and down change the number that matters most on the card */
+  function liveKey(e){ if(!endOn()) return false; const t = S.q.tab, u = e.key === "ArrowUp" ? 1 : e.key === "ArrowDown" ? -1 : 0; if(!u) return false; const L = needLive(); if(t === 3){ onAct("n", u); return true; } if(t === 5 && (L.m === "c" || L.m === "k")){ onAct(L.m === "c" ? "C" : "K", u); return true; } return false; }
+
+  /* ---------------- the question card ---------------- */
+  function cardParts(){
+    const q = S.q, R = S.R, K = q.kind, fig = (w, h, u) => cardFig(w, h, u), PF_ = R.F ? PfH(R.F) : "";
+    if(K === "fs") return { t:"From the factors", s:"Zeroes and signs", slot:PF_, note:"Where is the graph above the axis? Where is it below? You don’t need a table of values." };
+    if(K === "meet") return { t:"One, two, three", s:"When zeroes meet", slot:PfH(R.F0), fig:fig(470, 190, 11), note:`Slide the zero at ${nu(q.r)} to ${nu(q.p)}. What will the graph do there?` };
+    if(K === "say") return { t:"Cross, touch or bend?", s:"Read the powers", slot:PF_, note:"What does the graph do at each of its zeroes?" };
+    if(K === "read") return { t:"Find the equation", s:"Work backwards", fig:fig(470, 230, 11), slot:EQ0(`${PX("P")} = ?`), note:"Where does it cross? Where does it touch? Which factors does that give?" };
+    if(K === "ends") return { t:"Both ends", s:q.Z ? "Find the leading term" : "Which term wins?", slot:q.Z ? PF_ : defH("P", polH(R.c)), note:"What does the graph do a long way to the right? What does it do a long way to the left?" };
+    if(K === "sk") return { t:"Sketch it", s:q.ex ? "Factorise it first" : "From its factors", slot:q.ex ? defH("P", polH(R.c)) : PF_, note:"Where does it meet the axis, and how? What do the ends do? Choose each feature, and see the graph your choices make." };
+    return { t:"Which zeroes move?", s:"Graphs and their moves", slot:PF_, fig:fig(470, 190, 11), note:`Its zeroes are ${listZ(R.zs)}. What happens to them in ${listAnd(R.M.map(m => EQ0(mvN(m.n, q))))}?`.replace(/, and |(?<!,) and (?=<span)/, " and ") };
+  }
+
+  /* ---------------- your own ---------------- */
+  const OWN = { 1:["(x + 2)(x − 1)(x − 4)"], 2:["−(x + 1)²(x − 3)"], 3:["−2x³ + 5x² + 9"], 4:["x³ − 3x² + 4"], 5:["(x + 1)²(x − 2)"] }, canOwn = () => true;
+  function ownForm(t){
+    const inp = (id, v, w) => `<input id="${id}" value="${esc(v)}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="${w}">`;
+    return { title:t === 3 ? "Your own polynomial" : "Your own graph", html:`<span class="lab">${EQ0(`${PX("P")} =`)}</span>${inp("oA", OWN[t][0], "The polynomial")}`, note:t === 3 ? "Degree 2 to 5. Type x^3 for x³." : "Degree 2 to 5, with zeroes that are whole numbers or halves from −6 to 6. In factors, or multiplied out. Type ^2 for a square." };
+  }
+  function ownWire(){}
+  const NOT_P = "That isn’t a polynomial. The powers of x have to be 0, 1, 2, 3 and so on.";
+  /* take a polynomial apart: { k, Z, q } in the form this tool can draw, or null */
+  function apart(c){
+    let P = trimP(c); const Z = [], n0 = degP(P); for(let i = -24; i <= 24; i++){ const a = i / 2; let m = 0; while(degP(P) > 0 && Math.abs(valP(P, a)) < 1e-7 && m < 6){ P = divP(P, sideAt(a)).q; m++; } if(m) Z.push([a, m]); }
+    if(degP(P) === 0) return { k:P[0], Z }; if(degP(P) === 2 && sameP(P, IRR.map(v => v * P[2]))) return { k:P[2], Z, q:1 }; return { left:P, n0, Z };
+  }
+  function ownParse(t){
+    const e = $("oA"), v = e ? e.value : OWN[t][0]; OWN[t] = [v]; const p = readP("oA", t === 3 ? { max:5 } : { max:5, lim:2000 }); if(p.err) return p; if(p.d < 2) return { err:"Use degree 2 or more." };
+    if(t === 3){ const T = terms(p.c); if(T.length < 3) return { err:"Use at least three terms, with a constant term." }; if(Math.max(...p.c.slice(0, -1).map(Math.abs)) <= Math.abs(p.c[p.d])) return { err:"Give one of the other terms a bigger number than the leading term has." }; if(!cfAt(p.c, 0)) return { err:"Put in a constant term as well." }; if(Math.abs(p.c[p.d]) * Math.pow(100, p.d) < 2 * Math.max(...p.c.slice(0, -1).map((v, i) => Math.abs(v) * Math.pow(100, i)))) return { err:"Use smaller numbers in the other terms." }; return { q:fullQ({ tab:3, l:"own", P:p.c, nx:[p.c[p.d] > 0 ? -1 : 1, p.d % 2 ? 4 : 3] }) }; }
+    const F = apart(p.c); if(F.left) return { err:F.Z.length ? "Some of its zeroes aren’t whole numbers or halves. Try another one." : "It has no zero that is a whole number or a half. Try another one." }; if(!F.Z.length) return { err:"It has no zeroes. Try another one." }; if(F.Z.some(z => Math.abs(z[0]) > 6)) return { err:"Use zeroes from −6 to 6." }; if(F.Z.length > 4) return { err:"Use up to four different zeroes." }; if(F.Z.some(z => z[1] > 3)) return { err:"Use a zero up to three times." }; if(Math.abs(F.k) > 9 || !isInt(F.k * 4)) return { err:"Use a smaller number in front." };
+    if(F.q && t !== 1) return { err:`Leave out ${"x² + 1"} on this tab: it is never 0.` }; const typed = /[()]/.test(p.s);
+    if(t === 1){ if(F.Z.some(z => z[1] > 1)) return { err:"Use each zero once here. Zeroes that are there twice are on the next tab." }; if(F.Z.length === 1 && F.Z[0][0] === 0) return { err:"Use a zero that isn’t 0." }; return { q:fullQ({ tab:1, l:"own", ...F }) }; }
+    if(t === 2) return F.Z.length < 2 ? { err:"Use at least two different zeroes." } : { q:fullQ({ tab:2, l:"own", ...F }) };
+    if(t === 4) return !typed && !F.Z.some(z => z[0] !== 0 && isInt(z[0])) ? { err:"Use at least one zero that is a whole number, and not 0." } : { q:fullQ({ tab:4, l:"own", ...F, ...(typed ? {} : { ex:1 }) }) };
+    if(F.Z.every(z => z[0] === 0)) return { err:"Use at least one zero that isn’t 0." }; const c = cOfF(F), T = turnsP(c), nice = T.every(z => isInt(r6(z[0] * 4)) && isInt(r6(z[1] * 4))); return { q:fullQ({ tab:5, l:"own", ...F, L:nice && T.length === 2 ? ["neg", "ref", "up"] : ["neg", "k", "ref"], K:2, c:2 }) };
+  }
+
+  /* ---------------- settings, and the start ---------------- */
+  function paintRows(){ $("workTitle").textContent = "The working"; }
+  { const l = new URLSearchParams(location.search).get("level"), el = $("levSel"); if(l && [...el.options].some(o => o.value === l)) urlSet("lev", l); }
+  wireSet("levSel", "lev", "new"); wireSet("whatToggle", "what");
+  startStage({ key:liveKey });
+
+  window.__CTB__ = {
+    S, get ST(){ return ST; }, get IDX(){ return IDX; }, get WL(){ return WL; }, G, REST, REVEAL, BANK, LEVS, valP, linP, mulP, divP, degP, terms, polH, polT, cfT, nu, cOfF, gather, realZ, turnsP, endsOf, signRow, facT, facH, moveC, apart, mk, skAt, skF, skMark, skSay, fitR, liveF, liveZ, hitT, newT, press, get RV(){ return RV; }, setRV(id, t){ RV = { id, key:qKey, t }; },
+    derive, makeQ, okQ, qSig, DEFQ, outcomeOf, sceneAt, sceneRaw, frame, ovFor, resFor, boxOf, hitB, txW, needLive, onAct, handDown, handMove, handUp, handOver, liveOn, boxAt, rowHTML, tipOf, atLev, ownParse,
+    setQuestion, next, back, again, showAll, newQ, draw, setMode, rework, openOwn, closeOwn, useOwn, setCalc, setLens, vote, get shell(){ return shell; }
+  };
+})();
+</script>
+</body>
+</html>

@@ -490,7 +490,7 @@ window.GRM = GR;
     const W = ux * sw, H = uy * sh, x0 = B.x + (B.w - W - lab - right) / 2 + lab, y0 = B.y + top + Math.max(0, (B.h - top - strip - H) / 2), cx = {}; let z = x0; cols.forEach(n => { cx[n] = [z, uw(n) * ux]; z += uw(n) * ux; }); const cy = { 1:[y0, uh(1) * uy], 0:[y0 + uh(1) * uy, uh(0) * uy] };
     const lines = (x, y, w, h, c, a, e) => { if(!real) return ""; let p = ""; if(a) for(let i = 1; i < a; i++) p += `M${f1(x + w * i / a)} ${f1(y)}v${f1(h)}`; if(e) for(let i = 1; i < e; i++) p += `M${f1(x)} ${f1(y + h * i / e)}h${f1(w)}`; return p ? `<path d="${p}" stroke="${c}" stroke-width="1" stroke-opacity=".5" fill="none"/>` : ""; };
     /* the side that is known */
-    [1, 0].forEach(p => { const c = cfAt(D, p), t = terT(c, p), sel = live && o.sel === "d" + p; if(!c && !live) return; txc(sp, "ld" + p, x0 - lab * .48, cy[p][0] + cy[p][1] / 2, t, fitF(t, lab * .84, u * 1.45), { c:c ? COL.ink : COL.soft }); if(live && p === 0){ cellAt("d0", x0 - lab, cy[0][0], x0 - 2, cy[0][0] + cy[0][1]); if(sel) ringS(sp, "sel", x0 - lab + 3, cy[0][0] + 3, lab - 8, cy[0][1] - 6, COL.live); } });
+    [1, 0].forEach(p => { const c = cfAt(D, p), t = terT(c, p), sel = live && o.sel === "d" + p; if(!c && !live) return; txc(sp, "ld" + p, x0 - lab * .48, cy[p][0] + cy[p][1] / 2, t, fitF(t, lab * .84, u * 1.45), { c:c ? COL.ink : COL.soft }); if(live && p === 0){ cellAt("d0", x0 - lab, cy[0][0], x0 - 2, cy[0][0] + cy[0][1]); if(sel) ringB(sp, "sel", x0 - lab + 3, cy[0][0] + 3, lab - 8, cy[0][1] - 6, COL.live); } });
     cols.forEach(n => {
       const [x, w] = cx[n], rd = v.rounds.find(i => i.n === n), q = live ? 1 : rd ? on(n, "q") : 0, act = !live && !!o.act && o.act === "q" + n, t = rd ? rd.t : 0, lc = rd ? cfAt(rd.was, n + 1) : 0;
       [1, 0].forEach(p => { const pw = n + p, c = p ? lc : b * t, [y, h] = cy[p], show = p ? Math.max(q, act && lc ? 1 : 0) : q, pk = act && p === 1 && q < 1; sp.push(rawS("g" + p + n, rect(x, y, w, h, 0, show > 0 && c ? mixC("#ffffff", PF[pw], show) : "#fff", pk ? CB : show > 0 ? PC[pw] : COL.faint, pk ? 3 : show > 0 ? 1.8 : 1.4, show > 0 ? "" : ` stroke-dasharray="6 5"`) + (show > .5 && c ? lines(x, y, w, h, PC[pw], n ? cfAt(Q, 1) : cfAt(Q, 0), p ? 0 : b) : ""), { z:pk ? 2 : show > 0 ? 1 : 0 })); if(show > 0){ const tt = terT(c, pw); txc(sp, "v" + p + n, x + w / 2, y + h / 2, tt, fitF(tt, w * .84, Math.min(u * 1.5, h * .5)), { c:c ? PC[pw] : COL.soft, o:show, halo:real }); } });
@@ -508,7 +508,7 @@ window.GRM = GR;
       sp.push(rawS("st" + p, rect(x, yS, tw, hs, u * .4, ask ? "#fdf2f8" : done ? "#f0fdf4" : PF[p], ask || lead && !done ? CB : done ? "#86efac" : PC[p], ask || lead && !done ? 3 : 1.7), { z:1 }));
       txc(sp, "sv" + p + (done ? "d" : ask ? "q" : ts > .5 ? "l" : ""), x + tw / 2, yS + hs / 2, h, fitF(h, tw * .86, u * 1.35), { c:done ? COL.ans : ask ? CB : val ? PC[p] : COL.soft, cls:done ? "ui" : "mt" });
       if(ask && rd){ const hv = `${terT(cfAt(P, p), p)} ${MINUS} ${b * rd.t < 0 ? `(${terT(b * rd.t, p)})` : terT(b * rd.t, p)}`; txc(sp, "sw" + p, clamp(x + tw / 2, txW(hv, u * .95) / 2 + 4, G.W - txW(hv, u * .95) / 2 - 4), yS - u * .75, hv, u * .95, { c:CB, o:1 - ts, halo:true }); }
-      if(live){ cellAt("p" + p, x, yS, x + tw, yS + hs); if(sel) ringS(sp, "sel", x - 3, yS - 3, tw + 6, hs + 6, COL.live); }
+      if(live){ cellAt("p" + p, x, yS, x + tw, yS + hs); if(sel) ringB(sp, "sel", x - 3, yS - 3, tw + 6, hs + 6, COL.live); }
     });
   }
   function scDiv(sp, k){
@@ -595,7 +595,7 @@ window.GRM = GR;
   /* Explore, tab 4: change the polynomial, test any number */
   function scTest(sp, k){
     const u = G.u, L = needLive(), B = boxNow(k), P = L.P, D = sideAt(L.a), v = divP(P, D), r = cfAt(v.r, 0), n = powsOf(P.length - 1), hh = u * 2.3, rh = u * 2.6, F = chartF(B, n, { y:B.y, hh, lab:u * 4, max:6.4 }); headS(sp, F, { main:powT, yb:B.y + hh + rh }); txc(sp, "lP", F.L - u * 2, B.y + hh + rh / 2, "~P~(~x~)", u * 1.2, {});
-    n.forEach(i => { const t = cfT(cfAt(P, i)); txc(sp, "c" + i, F.cx(i), B.y + hh + rh / 2, t, fitF(t, F.cw * .84, u * 1.6), { c:cfAt(P, i) ? PC[i] : COL.soft }); cellAt("c" + i, F.cx(i) - F.cw / 2, B.y + hh, F.cx(i) + F.cw / 2, B.y + hh + rh); if(L.sel === i) ringS(sp, "sel", F.cx(i) - F.cw / 2 + 3, B.y + hh + 3, F.cw - 6, rh - 6, COL.live); });
+    n.forEach(i => { const t = cfT(cfAt(P, i)); txc(sp, "c" + i, F.cx(i), B.y + hh + rh / 2, t, fitF(t, F.cw * .84, u * 1.6), { c:cfAt(P, i) ? PC[i] : COL.soft }); cellAt("c" + i, F.cx(i) - F.cw / 2, B.y + hh, F.cx(i) + F.cw / 2, B.y + hh + rh); if(L.sel === i) ringB(sp, "sel", F.cx(i) - F.cw / 2 + 3, B.y + hh + 3, F.cw - 6, rh - 6, COL.live); });
     const m = B.w < u * 34 ? 4 : 6, C = []; for(let a = -m; a <= m; a++) C.push(a); const y = stripS(sp, "s", B, B.y + hh + rh + u * 1.4, P, C, () => 1, { hot:L.a, click:"h" }); const left = B.y + B.h - y; trainS(sp, B, y + Math.min(u * 2.4, Math.max(u * .9, (left - u * 3) / 2)), [{ p:D, k:"a" }, { p:v.q, k:"Q" }]); if(r){ const t = `${r < 0 ? MINUS : "+"} ${nu(Math.abs(r))} left over`; uiT(sp, "lo", B.x + B.w / 2, Math.min(B.y + B.h - u * .4, y + Math.min(u * 2.4, Math.max(u * .9, (left - u * 3) / 2)) + u * 4), t, u * 1.05, { c:PC[0] }); }
   }
   /* Explore, tab 5: build a polynomial from its zeroes */

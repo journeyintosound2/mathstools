@@ -19,14 +19,14 @@ function ev(){
   /* f(x) = … on one row can be used on any other: y = f(x) + 2, y = f(x − 3), (2, f(2)) */
   E.forEach(r => { const d = GR.defOf(r.s); if(d){ if(FN[d.n]) R[r.i] = { k:"bad", err:`${d.n}(x) is already used in another row.` }; else FN[d.n] = d.a; } });
   E.forEach(r => { if(R[r.i]) return; const z = GR.read(r.s, null, null, FN); if(z.k === "num"){ if(FN[z.n]){ R[r.i] = { k:"bad", err:`${z.n} is already a function in another row.` }; return; } if(env[z.n]) R[r.i] = { k:"bad", err:`${z.n} is already set in another row.` }; else { env[z.n] = z.q; R[r.i] = z; } } });
-  E.forEach(r => { if(R[r.i]) return; const z = GR.read(r.s, env, null, FN); if(z.k === "pt" && z.name){ if(PT[z.name]) R[r.i] = { k:"bad", err:`${z.name} is already used for another point.` }; else PT[z.name] = z; } });
+  E.forEach(r => { if(R[r.i]) return; const z = GR.read(r.s, env, null, FN); if(z.k === "pt" && z.name){ if(FN[z.name]) R[r.i] = { k:"bad", err:`${z.name} is already a function in another row.` }; else if(PT[z.name]) R[r.i] = { k:"bad", err:`${z.name} is already used for another point.` }; else PT[z.name] = z; } });
   E.forEach(r => { if(!R[r.i]) R[r.i] = GR.read(r.s, env, PT, FN); });
   S.r.forEach(r => { if(r.t === "t") R[r.i] = { k:"tab", p:(r.o.d || []).map(d => { const x = qOf(d[0]), y = qOf(d[1]); return x && y ? { x:val(x), y:val(y), qx:x, qy:y } : null; }) }; if(r.t === "n") R[r.i] = { k:"note" }; });
 }
 /* the exact line through two points, if both are exact */
 const through = (a, b) => { if(!a.qx || !a.qy || !b.qx || !b.qy) return null; const dx = GR.sub(b.qx, a.qx), dy = GR.sub(b.qy, a.qy); if(GR.isZ(dx)) return GR.isZ(dy) ? null : { t:"line", up:true, k:a.qx }; const m = GR.div(dy, dx); return { t:"line", m, c:GR.sub(a.qy, GR.mul(m, a.qx)) }; };
 /* the graphs that can be read, crossed and matched */
-function graphs(){ const L = []; S.r.forEach(r => { if(r.h) return; const z = R[r.i]; if(z.k === "graph"){ const lo = r.o.lo ? qOf(r.o.lo) : null, hi = r.o.hi ? qOf(r.o.hi) : null; L.push({ i:r.i, g:z.g, c:r.c, r, lo:lo ? val(lo) : -Infinity, hi:hi ? val(hi) : Infinity }); } else if(z.k === "reg") z.H.forEach((h, j) => L.push({ i:r.i, g:h.g, c:r.c, r, lo:-Infinity, hi:Infinity, reg:1, j, open:h.open })); else if(z.k === "seg" && r.o.ln){ const g = through(z.a, z.b); if(g) L.push({ i:r.i, g, c:r.c, r, lo:-Infinity, hi:Infinity }); } }); return L; }
+function graphs(){ const L = []; S.r.forEach(r => { if(r.h) return; const z = R[r.i]; if(z.k === "graph"){ const cut = z.g.t !== "circ", lo = cut && r.o.lo ? qOf(r.o.lo) : null, hi = cut && r.o.hi ? qOf(r.o.hi) : null; L.push({ i:r.i, g:z.g, c:r.c, r, lo:lo ? val(lo) : -Infinity, hi:hi ? val(hi) : Infinity }); } else if(z.k === "reg") z.H.forEach((h, j) => L.push({ i:r.i, g:h.g, c:r.c, r, lo:-Infinity, hi:Infinity, reg:1, j, open:h.open })); else if(z.k === "seg" && r.o.ln){ const g = through(z.a, z.b); if(g) L.push({ i:r.i, g, c:r.c, r, lo:-Infinity, hi:Infinity }); } }); return L; }
 
 /* ---------- save, undo ---------- */
 let past = [], next = [], last = "", lastK = "", lastT = 0;
@@ -41,7 +41,7 @@ function buttons(){ $("undoBtn").disabled = !past.length; $("redoBtn").disabled 
 function clean(o){
   const Z = blank(), T = (s, n) => typeof s === "string" ? s.slice(0, n) : "", N = (v, a, b, d) => typeof v === "number" && isFinite(v) ? Math.min(b, Math.max(a, v)) : d, B = v => v ? 1 : 0;
   if(!o || typeof o !== "object") return Z;
-  if(Array.isArray(o.r)) Z.r = o.r.slice(0, 40).filter(r => r && ["e", "t", "n"].includes(r.t)).map(r => { const p = r.o && typeof r.o === "object" ? r.o : {}, q = {}; ["in", "vx", "mv", "lb", "da", "nc", "rr", "md", "ln", "le", "j"].forEach(k => { if(p[k]) q[k] = 1; }); ["lo", "hi"].forEach(k => { if(p[k]) q[k] = T(String(p[k]), 20); });
+  if(Array.isArray(o.r)) Z.r = o.r.slice(0, 40).filter(r => r && ["e", "t", "n"].includes(r.t)).map(r => { const p = r.o && typeof r.o === "object" ? r.o : {}, q = {}; ["in", "vx", "zk", "mv", "lb", "da", "nc", "rr", "md", "ln", "le", "j"].forEach(k => { if(p[k]) q[k] = 1; }); ["lo", "hi"].forEach(k => { if(p[k]) q[k] = T(String(p[k]), 20); });
     if(p.tb && typeof p.tb === "object") q.tb = { f:T(String(p.tb.f), 12), s:T(String(p.tb.s), 12), n:Math.round(N(p.tb.n, 2, 30, 6)), m:["+", "++", "×", ""].includes(p.tb.m) ? p.tb.m : "+" }; if(p.tr && typeof p.tr === "object") q.tr = { x:T(String(p.tr.x), 20), r:T(String(p.tr.r), 20) }; if(p.sl && typeof p.sl === "object") q.sl = { lo:T(String(p.sl.lo), 12), hi:T(String(p.sl.hi), 12), st:T(String(p.sl.st), 12) };
     if(r.t === "t"){ q.d = (Array.isArray(p.d) ? p.d : []).slice(0, 200).map(d => [T(String(d && d[0] != null ? d[0] : ""), 20), T(String(d && d[1] != null ? d[1] : ""), 20)]); if(["+", "++", "×"].includes(p.m)) q.m = p.m; }
     const i = Math.round(N(r.i, 1, 1e9, 0)) || uid; uid = Math.max(uid, i + 1); return { i, t:r.t, s:T(r.s, r.t === "n" ? 600 : 200), c:Math.round(N(r.c, 0, 5, 0)), h:B(r.h), o:q }; });

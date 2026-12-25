@@ -40,7 +40,7 @@ All 41 outcomes have a bank and are registered in `STAGE5_TOPICS` (app.js), in s
 | MA5-NLI-P-01 | Non-linear relationships C | Adv | `stage-5/non-linear-relationships-c/` | **new (15 types)** |
 | MA5-RAT-P-01 | Variation and rates of change A | Stn, Adv | `stage-5/variation-a/` | **new (12 types)** |
 | MA5-RAT-P-02 | Variation and rates of change B | Adv | `stage-5/variation-b/` | **new (12 types)** |
-| MA5-POL-P-01 | Polynomials | Adv, Ext | `stage-5/polynomials/` | **new (13 types)** |
+| MA5-POL-P-01 | Polynomials | Adv, Ext | `stage-5/polynomials/` | **new (27 types; 14 added 2026-12-25)** |
 | MA5-LOG-P-01 | Logarithms | Adv | `stage-5/logarithms/` | **new (13 types)** |
 | MA5-FNC-P-01 | Functions and other graphs | Adv | `stage-5/functions-graphs/` | **new (19 types; 7 on transformations added 2026-12-25)** |
 | MA5-MAG-C-01 | Numbers of any magnitude | C | `stage-5/numbers-of-any-magnitude/` | **new (14 types)** |
@@ -160,7 +160,12 @@ Vocabulary (degree, leading coefficient, constant term, monic) · P(x)
 notation and evaluation · add, subtract, multiply polynomials · long division
 P(x) = A(x)Q(x) + R(x) · remainder theorem · factor theorem · factorise and
 solve cubic equations · graph polynomials from factored form (roots, double
-roots, end behaviour).
+roots, end behaviour) · (2026-12-25) what is and isn't a
+polynomial · dividend = divisor × quotient + remainder, in numbers and in x ·
+division by (2x − 1) · the most zeroes a degree allows · zeroes of P(x) and
+roots of P(x) = 0 · single, double and triple roots · the two ends · quartics:
+factorise, solve, sketch · −P(x), P(−x), P(x) + c, kP(x). No synthetic
+division in any working.
 
 ### Logarithms — MA5-LOG-P-01
 Definition y = aˣ ⇔ x = logₐ y · evaluate logs · log laws (product, quotient,

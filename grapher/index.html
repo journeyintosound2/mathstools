@@ -56,6 +56,7 @@ button,input,select{ font:inherit; color:inherit; } button{ cursor:pointer; touc
 .tbl td.st{ position:relative; width:78px; padding:0; border:none; } .tbl td.st span{ position:absolute; left:20px; top:-11px; height:22px; line-height:22px; color:var(--step); font-size:1.02rem; font-weight:600; white-space:nowrap; } .tbl td.st::before{ content:""; position:absolute; left:3px; top:-15px; width:11px; height:30px; border:2px solid var(--step); border-left:none; border-radius:0 10px 10px 0; opacity:.75; } .tbl td.st.none::before{ display:none; } .tbl td.ch{ border:none; padding:0; min-width:56px; text-align:left; } .tbl td.ch span:not(:empty){ display:inline-block; padding:1px 7px; border-radius:7px; background:#fef08a; color:#713f12; font-size:1rem; font-weight:600; white-space:nowrap; }
 .tbl .ctl{ display:flex; flex-wrap:wrap; align-items:center; gap:6px; font-size:.84rem; font-weight:700; color:var(--muted); margin-bottom:6px; } .num{ width:58px; height:34px; border:1.5px solid var(--border); border-radius:9px; text-align:center; font-family:var(--mathFont); font-size:1.06rem; background:#fff; color:var(--ink); padding:0; } .num:focus{ outline:none; border-color:var(--blue); }
 .note textarea{ width:100%; border:none; background:#fffbeb; border-radius:10px; font:650 .98rem/1.4 var(--uiFont); padding:8px 10px; resize:none; color:var(--ink); } .note textarea:focus{ outline:2px solid #fcd34d; }
+.cmpF{ align-items:center; } .cmpF b{ font-size:.8rem; font-weight:800; color:var(--muted); padding-right:2px; } .cmpF .m{ font-family:var(--mathFont); font-size:1.02rem; font-weight:500; }
 .start{ padding:10px 6px 4px; } .start h2{ font-size:.95rem; margin:0 0 7px; font-weight:850; } .start .chip{ font-family:var(--mathFont); font-size:1.08rem; font-weight:500; min-height:40px; padding:0 14px; } .start .chip.u{ font-family:var(--uiFont); font-size:.86rem; font-weight:850; }
 /* the keys */
 .keys{ flex:0 0 auto; border-top:1px solid var(--border); padding:8px; display:grid; grid-template-columns:repeat(8,minmax(0,1fr)); gap:5px; background:#f1f5f9; border-radius:0 0 17px 17px; } .key{ appearance:none; border:1px solid #cbd5e1; border-bottom-width:2px; background:#fff; border-radius:10px; height:43px; font-family:var(--mathFont); font-size:1.18rem; padding:0; display:grid; place-items:center; } .key:active{ background:#dbeafe; } .key.d{ background:#f8fafc; font-weight:600; } .key.g{ background:#e2e8f0; font-family:var(--uiFont); font-size:.86rem; font-weight:850; } .key.e{ background:var(--blue); color:#fff; border-color:var(--blue-dark); } .key .v{ font-size:1.12em; } .key .fr{ font-size:.66em; }
@@ -128,8 +129,11 @@ button,input,select{ font:inherit; color:inherit; } button{ cursor:pointer; touc
    GR.read(text, env, points, F)  what a row says: a line, a curve, a point, an interval, a slider…
       "2x + 3y > 6" → { k:"reg", H:[its edge and side, …], T, sg }: GR.inside(H, x, y) is a point in it? · GR.shade(H, window) its shape
       env: letters with a number, { m:fraction } · F: functions another row defines, { f:its parts }: then f(x) + 2, f(x − 3), 2f(x), f(2x) and f(3) can be read
-   GR.defOf(text)  "f(x) = x²" → { n:"f", a:its parts }, or null
+   GR.defOf(text)  "f(x) = x²" or "P(x) = x³ − x" → { n:"f", a:its parts }, or null
+   GR.zeros(g, from, to)  the zeros of a polynomial, each with m: 1 single, 2 double, 3 triple …
    Lines are exact (whole-number fractions, BigInt). Curves are y = f(x).
+   A circle is { t:"circ", a, b centre, r2 radius squared (all exact), r }: it has two heights for most x, so at() has no answer for it.
+      cross() works for circles too: with a line and with another circle exactly, with a curve through (x − a)² + (f(x) − b)² − r². GR.ringY(g, x, up), GR.circH(g)
    ============================================================================ */
 const GR = (() => {
   "use strict";
@@ -215,10 +219,12 @@ const GR = (() => {
   function put(a, X){ return a[0] === "v" ? (a[1] === "x" ? ["()", X] : a) : a.map((b, i) => i && Array.isArray(b) ? put(b, X) : b); }
   function open(a, F, on){ on = on || []; if(a[0] === "call"){ const n = a[1]; if(on.includes(n)) oops(`${n} is written using itself.`); return ["()", put(open(F[n], F, on.concat(n)), open(a[2], F, on))]; } return a.map((b, i) => i && Array.isArray(b) ? open(b, F, on) : b); }
   const calls = a => a[0] === "call" || a.some((b, i) => i && Array.isArray(b) && calls(b));
-  const DEF = /^\s*([a-wz])\s*\(\s*x\s*\)\s*=(?!=)(.+)$/;
+  const DEF = /^\s*([a-wzA-WZ])\s*\(\s*x\s*\)\s*=(?!=)(.+)$/;
   function defOf(text){ const m = DEF.exec(norm(text || "")); if(!m) return null; try { return { n:m[1], a:parseDef(m[2]) }; } catch(x){ if(x instanceof Oops) return null; throw x; } }
+  /* letters that are a function when a bracket follows them, even before a row says what they are. Any other letter has to be defined first */
+  const FNL = l => "fghPQ".includes(l), egF = n => `What is ${n}? Add a row that says, such as ${n}(x) = ${/[PQ]/.test(n) ? "x³ − 4x" : "x²"}.`;
   /* inside a definition any other letter that is followed by a bracket may be a function too: g(x) = f(x) + 1 */
-  const parseDef = t => { const T = lex(t), F = {}; T.forEach((k, i) => { if(k.t === "v" && "fgh".includes(k.s) && T[i + 1] && T[i + 1].t === "(") F[k.s] = 1; }); return parseExpr(T, F); };
+  const parseDef = t => { const T = lex(t), F = {}; T.forEach((k, i) => { if(k.t === "v" && FNL(k.s) && T[i + 1] && T[i + 1].t === "(") F[k.s] = 1; }); return parseExpr(T, F); };
 
   /* ---------- polynomials in x and y with exact coefficients: Map "i,j" → fraction ---------- */
   const pAdd = (A, B, s) => { const M = new Map(A); B.forEach((q, k) => { const o = M.get(k), r = o ? add(o, s < 0 ? neg(q) : q) : s < 0 ? neg(q) : q; if(isZ(r)) M.delete(k); else M.set(k, r); }); return M; };
@@ -288,7 +294,7 @@ const GR = (() => {
         if(isZ(a) && isZ(b)) return { err:isZ(c) ? "Both sides are always equal, so every point works." : "The two sides are never equal, so there is no graph." };
         return lineOf(a, b, c);
       }
-      if(ks.some(k => +k.split(",")[1] > 1)) return { err:"Circles and other curves with y² come later." };
+      if(ks.some(k => +k.split(",")[1] > 1)) return circOf(ks, g);
       const By = ks.filter(k => k.endsWith(",1"));
       if(By.length === 1 && By[0] === "0,1"){ const b = g("0,1"), q = []; ks.forEach(k => { const [i, j] = k.split(","); if(j === "0") q[+i] = neg(div(P.get(k), b)); }); for(let i = 0; i < q.length; i++) q[i] = q[i] || ZERO; const cs = q.map(val); return { t:"fn", q, f:x => { let v = 0; for(let i = cs.length - 1; i >= 0; i--) v = v * x + cs[i]; return v; } }; }
       if(!By.length) return { err:"There is no y in it. Is it an equation to solve? Draw y = each side and see where they cross." };
@@ -297,10 +303,21 @@ const GR = (() => {
     const r = inY(D); if(!r || !r[1]) return { err:"I can only draw it if y can be on its own: y = …" };
     const f = fnOf(["/", ["neg", r[0]], r[1]], env); return { t:"fn", f:x => { const v = f(x, 0); return typeof v === "number" ? v : NaN; } };
   }
+  /* x² + y² with the same number in front of both is a circle: complete the two squares, exactly */
+  function circOf(ks, g){
+    const A = g("2,0"), B = g("0,2"); if(isZ(A) || isZ(B) || !ks.every(k => ["2,0", "0,2", "1,0", "0,1", "0,0"].includes(k))) return { err:"With y² in it, this curve has two heights for some x. Circles are the only curves like that here so far." };
+    if(!eqQ(A, B)) return { err:"For a circle, x² and y² need the same number in front. Other curves with both aren’t here yet." };
+    const h = q => neg(div(q, mul(Q(2), A))), a = h(g("1,0")), b = h(g("0,1")), r2 = sub(add(mul(a, a), mul(b, b)), div(g("0,0"), A));
+    if(r2.n < 0n) return { err:`Two squares can’t add up to ${txt(r2)}, so no point fits and there is no graph.` }; if(isZ(r2)) return { err:`Only one point fits: (${txt(a)}, ${txt(b)}). The radius is 0.` };
+    return { t:"circ", a, b, r2, r:Math.sqrt(val(r2)) };
+  }
+  /* its height at x (an exact number), up or down from the centre: { x, y, qx, qy }, or null when x is past its edge. flip: the other way about, x from a y */
+  function ringY(g, q, up, flip){ const [a, b] = flip ? [g.b, g.a] : [g.a, g.b], d = sub(g.r2, mul(sub(q, a), sub(q, a))); if(d.n < 0n) return null; const s = sqrtQ(d), w = s ? (up ? add(b, s) : sub(b, s)) : null, v = w ? val(w) : val(b) + (up ? 1 : -1) * Math.sqrt(val(d)); return flip ? { x:v, y:val(q), qx:w, qy:q } : { x:val(q), y:v, qx:q, qy:w }; }
+
   /* ---------- a region: L < R, L ≤ R, L > R or L ≥ R ----------
      { g its edge, open: is the edge left out?, side(x) → 1 above the edge, -1 below it (for an upright edge: 1 right, -1 left), f(x, y) → L − R, s the sign } */
   function halfOf(L, R, s, env){
-    const g = graphOf(L, R, env); if(g.err) return { err:/never equal|always equal/.test(g.err) ? "There is no x or y left in it, so there is nothing to shade." : /There is no y in it/.test(g.err) ? "There is no y in it. Draw y = each side, and see where one is above the other." : g.err };
+    const g = graphOf(L, R, env); if(g.err) return { err:/never equal|always equal/.test(g.err) ? "There is no x or y left in it, so there is nothing to shade." : /There is no y in it/.test(g.err) ? "There is no y in it. Draw y = each side, and see where one is above the other." : g.err }; if(g.t === "circ") return { err:"The inside of a circle can’t be shaded here yet." };
     const D = ["-", L, R], P = poly(D, env), w = s === ">" || s === "≥" ? 1 : -1, F = fnOf(D, env); let side;
     if(g.t === "line"){ const q = P.get(g.up ? "1,0" : "0,1"), d = w * (q.n < 0n ? -1 : 1); side = () => d; } else { const B = fnOf(inY(D)[1], env); side = x => w * Math.sign(B(x, 0)); }
     return { g, s, open:s === "<" || s === ">", side, f:F };
@@ -321,8 +338,8 @@ const GR = (() => {
     }
     return out.map(c => c.map(p => [p[0], p[2]]).concat(c.slice().reverse().map(p => [p[0], p[1]])));
   }
-  const at = (g, x) => g.t === "line" ? (g.up ? NaN : lineAt(g, x)) : g.f(x);
-  const exactAt = (g, x) => { if(g.t === "line") return g.up ? null : add(mul(g.m, x), g.c); if(g.q){ let v = ZERO; for(let i = g.q.length - 1; i >= 0; i--) v = add(mul(v, x), g.q[i]); return v; } return near(g.f(val(x)), 1000); };
+  const at = (g, x) => g.t === "line" ? (g.up ? NaN : lineAt(g, x)) : g.t === "circ" ? NaN : g.f(x);
+  const exactAt = (g, x) => { if(g.t === "circ") return null; if(g.t === "line") return g.up ? null : add(mul(g.m, x), g.c); if(g.q){ let v = ZERO; for(let i = g.q.length - 1; i >= 0; i--) v = add(mul(v, x), g.q[i]); return v; } return near(g.f(val(x)), 1000); };
 
   /* is there a gap in the graph between two places? A steep part settles down when you look closer; a break doesn't */
   function broken(f, a, b){
@@ -347,7 +364,23 @@ const GR = (() => {
 
   /* ---------- where two graphs meet, between x0 and x1: [{ x, y numbers, qx, qy exact or null }] ---------- */
   const mk = (qx, qy, x, y) => ({ qx, qy, x:qx ? val(qx) : x, y:qy ? val(qy) : y });
+  /* ax² + bx + c = 0: [[exact or null, number], …], smaller first */
+  const quad = (c, b, a) => { const disc = sub(mul(b, b), mul(Q(4), mul(a, c))); if(disc.n < 0n) return []; const s = sqrtQ(disc), a2 = mul(Q(2), a); if(s){ const r = [div(sub(neg(b), s), a2), div(add(neg(b), s), a2)]; if(eqQ(r[0], r[1])) r.pop(); return r.sort((p, q) => val(p) - val(q)).map(x => [x, val(x)]); } const S = Math.sqrt(val(disc)), bv = val(b), t = -(bv + (bv < 0 ? -S : S)) / 2; return [t / val(a), val(c) / t].sort((p, q) => p - q).map(x => [null, x]); };
+  function crossC(g, h, x0, x1){
+    const { a, b, r2 } = g, sq = q => mul(q, q), two = Q(2);
+    /* two circles: take one equation from the other and the squares go, which leaves the line through both crossings */
+    if(h.t === "circ"){ const x = mul(two, sub(h.a, a)), y = mul(two, sub(h.b, b)); return isZ(x) && isZ(y) ? [] : crossC(g, lineOf(x, y, add(sub(r2, h.r2), sub(add(sq(h.a), sq(h.b)), add(sq(a), sq(b))))), x0, x1); }
+    if(h.up) return quad(sub(add(sq(b), sq(sub(h.k, a))), r2), neg(mul(two, b)), ONE).map(([q, y]) => mk(h.k, q, 0, y));
+    if(h.t === "line"){ const d = sub(h.c, b); return quad(sub(add(sq(a), sq(d)), r2), mul(two, sub(mul(h.m, d), a)), add(ONE, sq(h.m))).map(([q, x]) => mk(q, q ? exactAt(h, q) : isZ(h.m) ? h.c : null, x, at(h, x))); }
+    const A = val(a), B = val(b), R2 = val(r2), e = g.r * 1e-6, lo = Math.max(x0, A - g.r - e), hi = Math.min(x1, A + g.r + e); if(!(hi > lo)) return []; let Z;
+    if(h.q){ const p = h.q.slice(); p[0] = sub(p[0] || ZERO, b); const F = Array(Math.max(3, p.length * 2 - 1)).fill(ZERO); p.forEach((u, i) => p.forEach((v, j) => { F[i + j] = add(F[i + j], mul(u || ZERO, v || ZERO)); })); [sub(sq(a), r2), neg(mul(two, a)), ONE].forEach((q, i) => { F[i] = add(F[i], q); }); Z = zeros(fnQ(cut(F)), lo, hi); }
+    else { const f = x => { const y = h.f(x); return (x - A) * (x - A) + (y - B) * (y - B) - R2; };
+      /* where they only touch, x comes out a hair off: 2, not 2.00000001 */
+      Z = cross({ t:"fn", f }, XAX, lo, hi).map(p => { const q = p.qx ? null : near(+p.x.toFixed(6), 60); return q && Math.abs(f(val(q))) < 1e-12 * (1 + R2) ? { qx:q, x:val(q) } : p; }); }
+    return Z.map(p => mk(p.qx, p.qx ? exactAt(h, p.qx) : null, p.x, at(h, p.x))).filter(p => isFinite(p.y));
+  }
   function cross(g, h, x0, x1){
+    if(g.t === "circ") return crossC(g, h, x0, x1); if(h.t === "circ") return crossC(h, g, x0, x1);
     if(g.t === "line" && h.t === "line"){
       if(g.up && h.up) return []; if(g.up) return [mk(g.k, exactAt(h, g.k))]; if(h.up) return [mk(h.k, exactAt(g, h.k))];
       if(eqQ(g.m, h.m)) return []; const x = div(sub(h.c, g.c), sub(g.m, h.m)); return [mk(x, exactAt(g, x))];
@@ -356,7 +389,7 @@ const GR = (() => {
     const lev = [g, h].find(z => z.t === "line" && isZ(z.m)), qs = z => z.t === "line" ? [z.c, z.m] : z.q, A = qs(g), B = qs(h);
     if(A && B){ const n = Math.max(A.length, B.length), D = []; for(let i = 0; i < n; i++) D.push(sub(A[i] || ZERO, B[i] || ZERO)); while(D.length && isZ(D[D.length - 1])) D.pop();
       if(D.length <= 1) return []; if(D.length === 2){ const x = neg(div(D[0], D[1])); return [mk(x, exactAt(g, x))]; }
-      if(D.length === 3){ const [c, b, a] = D, disc = sub(mul(b, b), mul(Q(4), mul(a, c))); if(disc.n < 0n) return []; const s = sqrtQ(disc), a2 = mul(Q(2), a); if(s){ const r = [div(sub(neg(b), s), a2), div(add(neg(b), s), a2)]; if(eqQ(r[0], r[1])) r.pop(); return r.sort((p, q) => val(p) - val(q)).map(x => mk(x, exactAt(g, x))); } const S = Math.sqrt(val(disc)), bv = val(b), t = -(bv + (bv < 0 ? -S : S)) / 2, r = [t / val(a), val(c) / t].sort((p, q) => p - q); return r.map(x => mk(null, lev ? lev.c : null, x, at(g, x))); } }
+      if(D.length === 3) return quad(...D).map(([q, x]) => q ? mk(q, exactAt(g, q)) : mk(null, lev ? lev.c : null, x, at(g, x))); }
     const f = x => at(g, x) - at(h, x), out = [], N = 800, add1 = x => { const q = near(x, 60), ok = q && Math.abs(f(val(q))) < 1e-9 * (1 + Math.abs(at(g, x))), X = ok ? val(q) : x, Y = at(g, X); if(!isFinite(Y) || out.some(o => Math.abs(o.x - X) < (x1 - x0) * 1e-6)) return; out.push(mk(ok ? q : null, lev ? lev.c : ok ? near(Y, 60) : null, X, Y)); };
     let a = x0, fa = f(a), pb = null, fb = null;
     for(let i = 1; i <= N; i++){ const b = x0 + (x1 - x0) * i / N, v = f(b);
@@ -372,13 +405,26 @@ const GR = (() => {
   /* the vertex of a parabola, exact: halfway between any two points at the same height */
   const vertex = g => { if(g.t !== "fn" || !g.q || g.q.length !== 3 || isZ(g.q[2])) return null; const x = neg(div(g.q[1], mul(Q(2), g.q[2]))); return mk(x, exactAt(g, x)); };
 
+  /* the zeros of a polynomial and how many times each one is there. Exact: the polynomial is split into parts whose zeros are
+     all single, all double, all triple … (Yun's method, with fractions), so a double zero is never a guess from the picture */
+  const cut = a => { a = a.slice(); while(a.length > 1 && isZ(a[a.length - 1])) a.pop(); return a; }, der = a => cut(a.length < 2 ? [ZERO] : a.slice(1).map((q, i) => mul(q, Q(i + 1)))), nil = a => a.length === 1 && isZ(a[0]);
+  function dvm(a, b){ let r = cut(a); const q = [], d = b.length - 1, k = b[d]; if(!d) return [r.map(v => div(v, k)), [ZERO]]; while(r.length > d && !nil(r)){ const n = r.length - 1 - d, t = div(r[r.length - 1], k); q[n] = t; r = r.map((v, i) => i >= n ? sub(v, mul(t, b[i - n])) : v); r = r.length > 1 ? cut(r.slice(0, -1)) : [ZERO]; } for(let i = 0; i < q.length; i++) q[i] = q[i] || ZERO; return [q.length ? q : [ZERO], r]; }
+  const one_ = a => { const k = a[a.length - 1]; return a.map(q => div(q, k)); }, gcdP = (a, b) => { while(!nil(b)) [a, b] = [b, dvm(a, b)[1]]; return one_(a); }, minus = (a, b) => cut([...Array(Math.max(a.length, b.length)).keys()].map(i => sub(a[i] || ZERO, b[i] || ZERO)));
+  const fnQ = q => { const c = q.map(val); return { t:"fn", q, f:x => c.reduceRight((s, v) => s * x + v, 0) }; };
+  function zeros(g, x0, x1){
+    if(g.t === "line") return g.up || isZ(g.m) ? [] : cross(g, XAX, x0, x1).map(p => ({ ...p, m:1 })).filter(p => p.x >= x0 && p.x <= x1); if(!g.q) return null;
+    const f = cut(g.q); if(f.length < 2) return []; const d = der(f), a0 = gcdP(f, d); let b = dvm(f, a0)[0], c = minus(dvm(d, a0)[0], der(b)); const out = [];
+    for(let m = 1; b.length > 1 && m < 20; m++){ const a = nil(c) ? one_(b) : gcdP(b, c); if(a.length > 1) cross(a.length === 2 ? lineOf(neg(a[1]), ONE, a[0]) : fnQ(a), XAX, x0, x1).forEach(p => out.push({ ...p, y:0, qy:ZERO, m })); b = dvm(b, a)[0]; c = minus(dvm(c, a)[0], der(b)); }
+    return out.filter(p => p.x >= x0 - 1e-9 && p.x <= x1 + 1e-9).sort((p, q) => p.x - q.x);
+  }
+
   /* ---------- what a row says ---------- */
   const NAME = "[A-Z]['’]?", PT = new RegExp(`^(?:(${NAME})\\s*=?\\s*)?\\((.*)\\)$`), PAIR = new RegExp(`^(${NAME})\\s*(${NAME})$`);
   const top = (s, ch) => { let d = 0; for(let i = 0; i < s.length; i++){ if(s[i] === "(") d++; else if(s[i] === ")") d--; else if(d === 0 && s.startsWith(ch, i)) return i; } return -1; };
   /* what f(x) = … says. It may use other functions, once they are defined */
-  const fxP = (t, F, oops1) => { const T = lex(t), G = {}; T.forEach((k, i) => { if(k.t === "v" && "fgh".includes(k.s) && T[i + 1] && T[i + 1].t === "("){ if(!F[k.s]) oops1(k.s); G[k.s] = 1; } }); return parseExpr(T, { ...F, ...G }); };
+  const fxP = (t, F, oops1) => { const T = lex(t), G = {}; T.forEach((k, i) => { if(k.t === "v" && FNL(k.s) && T[i + 1] && T[i + 1].t === "("){ if(!F[k.s]) oops1(k.s); G[k.s] = 1; } }); return parseExpr(T, { ...F, ...G }); };
   function read(text, env, pts, F){
-    env = env || {}; F = F || {}; const s = norm(text), P = t => { const T = lex(t); T.forEach((k, i) => { if(k.t === "v" && "fgh".includes(k.s) && !F[k.s] && !env[k.s] && T[i + 1] && T[i + 1].t === "(") oops1(k.s); }); const a = parseExpr(T, F), X = calls(a) ? open(a, F) : a; return [a, X]; }, oops1 = n => { throw new Wait(`What is ${n}? Add a row that says, such as ${n}(x) = x².`); }; if(!s) return { k:"empty" };
+    env = env || {}; F = F || {}; const s = norm(text), P = t => { const T = lex(t); T.forEach((k, i) => { if(k.t === "v" && FNL(k.s) && !F[k.s] && !env[k.s] && T[i + 1] && T[i + 1].t === "(") oops1(k.s); }); const a = parseExpr(T, F), X = calls(a) ? open(a, F) : a; return [a, X]; }, oops1 = n => { throw new Wait(egF(n)); }; if(!s) return { k:"empty" };
     try {
       const need = (...A) => { const S = new Set(); A.forEach(a => letters(a, S)); S.delete("x"); S.delete("y"); const up = [...S].find(l => /[A-Z]/.test(l)); if(up) oops(`${up} is a name for a point. Use a small letter for a number.`); return [...S].filter(l => !env[l]); };
       let m = PAIR.exec(s); if(m){ const A = m[1].replace("’", "'"), B = m[2].replace("’", "'"), P = pts || {}; const gone = [A, B].filter(n => !P[n]); if(gone.length) return { k:"wait", err:`Where is ${gone.join(" and ")}? Add a point such as ${gone[0]}(2, 3).` }; if(A === B) oops("An interval needs two different points."); return { k:"seg", A, B, a:P[A], b:P[B] }; }
@@ -387,7 +433,7 @@ const GR = (() => {
       if(m){ const c = top(m[2], ","); let d = 0, ok = true; for(const ch of m[2]){ if(ch === "(") d++; if(ch === ")" && --d < 0) ok = false; }
         if(ok && c >= 0){ if(top(m[2].slice(c + 1), ",") >= 0) oops("A point has two numbers: (across, up)."); const [AX, X] = P(m[2].slice(0, c)), [AY, Y] = P(m[2].slice(c + 1)), n = need(X, Y); if(letters(X).has("x") || letters(X).has("y") || letters(Y).has("x") || letters(Y).has("y")) oops("A point needs numbers, not x or y."); if(n.length) return { k:"wait", need:n };
           const qx = constOf(X, env), qy = constOf(Y, env), x = qx ? val(qx) : fnOf(X, env)(0, 0), y = qy ? val(qy) : fnOf(Y, env)(0, 0); if(!isFinite(x) || !isFinite(y)) oops("That point isn’t a real place."); return { k:"pt", name:m[1] ? m[1].replace("’", "'") : "", x, y, qx, qy, free:!letters(X).size && !letters(Y).size && AX === X && AY === Y, ax:AX, ay:AY }; }
-        if(m[1] && c < 0 && ok) oops("A point has two numbers: (across, up)."); }
+        if(m[1] && c < 0 && ok && !F[m[1]] && !FNL(m[1])) oops("A point has two numbers: (across, up)."); }
       const iq = s.replace(/<\s*=|=\s*</g, "≤").replace(/>\s*=|=\s*>/g, "≥"), sg = iq.match(/[<>≤≥]/g);
       if(sg){
         if(iq.includes("=")) oops("Use one sign: =, <, >, ≤ or ≥."); if(sg.length > 2) oops("There are too many signs."); const B = iq.split(/[<>≤≥]/); if(B.some(b => !b.trim())) return { k:"wait", err:"Something goes on each side of the sign." }; if(sg.length === 2 && (/[<≤]/.test(sg[0]) !== /[<≤]/.test(sg[1]))) oops("Both signs should point the same way, as in 1 < x < 4.");
@@ -397,7 +443,7 @@ const GR = (() => {
       const e = s.split("="); if(e.length > 2) oops("There is more than one =.");
       if(e.length === 2){
         if(!e[0].trim() || !e[1].trim()) return { k:"wait", err:"Something goes on each side of the =." };
-        const fx = /^\s*([a-z])\s*\(\s*x\s*\)\s*$/.exec(e[0]), one = /^\s*([a-z])\s*$/.exec(e[0]);
+        const fx = /^\s*([a-zA-Z])\s*\(\s*x\s*\)\s*$/.exec(e[0]), one = /^\s*([a-z])\s*$/.exec(e[0]);
         const [RA, R] = fx ? (d => [d, calls(d) ? open(d, { ...F, [fx[1]]:d }) : d])(fxP(e[1], F, oops1)) : P(e[1]), show = RA !== R ? { X:R } : {};
         if(one && !"xy".includes(one[1])){ const S = letters(R); if(!S.has("x") && !S.has("y")){ const q = S.size ? null : constOf(R, {}); if(!q) oops(`Give ${one[1]} a number, such as ${one[1]} = 2.`); return { k:"num", n:one[1], q }; } }
         const [LA, L] = fx ? [["v", "y"], ["v", "y"]] : P(e[0]), n = need(L, R).filter(l => !(fx && l === fx[1])), fxn = fx && fx[1]; if(n.length) return { k:"wait", need:n, L:LA, R:RA, fx:fxn };
@@ -443,10 +489,13 @@ const GR = (() => {
   function lineT(L, fr){ if(L.up) return `x = ${txt(L.k, fr)}`; if(isZ(L.m)) return `y = ${txt(L.c, fr)}`; return `y = ${coef(L.m, "x", fr)}` + (isZ(L.c) ? "" : ` ${L.c.n < 0n ? MIN : "+"} ${wr(L.c, fr)}`); }
   function lineH(L, fr){ if(L.up) return `${it("x")} = ${qH(L.k, fr)}`; if(isZ(L.m)) return `${it("y")} = ${qH(L.c, fr)}`; const o = babs(L.m.n) === 1n && L.m.d === 1n; return `${it("y")} = ${L.m.n < 0n ? MIN : ""}${o ? "" : wrH(L.m, fr)}${it("x")}` + (isZ(L.c) ? "" : ` ${L.c.n < 0n ? MIN : "+"} ${wrH(L.c, fr)}`); }
 
+  /* a circle from its centre and radius: (x − 2)² + (y + 3)² = 25 */
+  const circH = (g, fr) => { const f = (l, q) => isZ(q) ? it(l) : `(${it(l)} ${q.n < 0n ? "+" : MIN} ${wrH(q, fr)})`; return `${f("x", g.a)}<sup>2</sup> + ${f("y", g.b)}<sup>2</sup> = ${qH(g.r2, fr)}`; };
+
   /* nice steps for an axis */
   function step(range, px, min){ const raw = range / Math.max(1, px / (min || 56)), p = 10 ** Math.floor(Math.log10(raw)), f = raw / p; const s = f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10; return s * p; }
 
-  return { Q, add, sub, mul, div, neg, val, dec, near, eqQ, isZ, ZERO, ONE, sqrtQ, parts, txt, isAbout, round, norm, lex, parseExpr, letters, poly, constOf, fnOf, graphOf, at, exactAt, broken, pieces, cross, xInts, yInt, vertex, read, defOf, plain, halfOf, inside, shade, tex, rowH, qH, ptH, it, frac, esc, lineT, lineH, step, MIN, XAX, YAX };
+  return { Q, add, sub, mul, div, neg, val, dec, near, eqQ, isZ, ZERO, ONE, sqrtQ, parts, txt, isAbout, round, norm, lex, parseExpr, letters, poly, constOf, fnOf, graphOf, at, exactAt, broken, pieces, cross, xInts, yInt, zeros, vertex, read, defOf, plain, halfOf, inside, shade, tex, rowH, qH, ptH, it, frac, esc, lineT, lineH, circH, ringY, step, MIN, XAX, YAX };
 })();
 /* ============================================================================
    What is on the page.  S is the save, the undo step and the shared link, all in one:
@@ -469,14 +518,14 @@ function ev(){
   /* f(x) = … on one row can be used on any other: y = f(x) + 2, y = f(x − 3), (2, f(2)) */
   E.forEach(r => { const d = GR.defOf(r.s); if(d){ if(FN[d.n]) R[r.i] = { k:"bad", err:`${d.n}(x) is already used in another row.` }; else FN[d.n] = d.a; } });
   E.forEach(r => { if(R[r.i]) return; const z = GR.read(r.s, null, null, FN); if(z.k === "num"){ if(FN[z.n]){ R[r.i] = { k:"bad", err:`${z.n} is already a function in another row.` }; return; } if(env[z.n]) R[r.i] = { k:"bad", err:`${z.n} is already set in another row.` }; else { env[z.n] = z.q; R[r.i] = z; } } });
-  E.forEach(r => { if(R[r.i]) return; const z = GR.read(r.s, env, null, FN); if(z.k === "pt" && z.name){ if(PT[z.name]) R[r.i] = { k:"bad", err:`${z.name} is already used for another point.` }; else PT[z.name] = z; } });
+  E.forEach(r => { if(R[r.i]) return; const z = GR.read(r.s, env, null, FN); if(z.k === "pt" && z.name){ if(FN[z.name]) R[r.i] = { k:"bad", err:`${z.name} is already a function in another row.` }; else if(PT[z.name]) R[r.i] = { k:"bad", err:`${z.name} is already used for another point.` }; else PT[z.name] = z; } });
   E.forEach(r => { if(!R[r.i]) R[r.i] = GR.read(r.s, env, PT, FN); });
   S.r.forEach(r => { if(r.t === "t") R[r.i] = { k:"tab", p:(r.o.d || []).map(d => { const x = qOf(d[0]), y = qOf(d[1]); return x && y ? { x:val(x), y:val(y), qx:x, qy:y } : null; }) }; if(r.t === "n") R[r.i] = { k:"note" }; });
 }
 /* the exact line through two points, if both are exact */
 const through = (a, b) => { if(!a.qx || !a.qy || !b.qx || !b.qy) return null; const dx = GR.sub(b.qx, a.qx), dy = GR.sub(b.qy, a.qy); if(GR.isZ(dx)) return GR.isZ(dy) ? null : { t:"line", up:true, k:a.qx }; const m = GR.div(dy, dx); return { t:"line", m, c:GR.sub(a.qy, GR.mul(m, a.qx)) }; };
 /* the graphs that can be read, crossed and matched */
-function graphs(){ const L = []; S.r.forEach(r => { if(r.h) return; const z = R[r.i]; if(z.k === "graph"){ const lo = r.o.lo ? qOf(r.o.lo) : null, hi = r.o.hi ? qOf(r.o.hi) : null; L.push({ i:r.i, g:z.g, c:r.c, r, lo:lo ? val(lo) : -Infinity, hi:hi ? val(hi) : Infinity }); } else if(z.k === "reg") z.H.forEach((h, j) => L.push({ i:r.i, g:h.g, c:r.c, r, lo:-Infinity, hi:Infinity, reg:1, j, open:h.open })); else if(z.k === "seg" && r.o.ln){ const g = through(z.a, z.b); if(g) L.push({ i:r.i, g, c:r.c, r, lo:-Infinity, hi:Infinity }); } }); return L; }
+function graphs(){ const L = []; S.r.forEach(r => { if(r.h) return; const z = R[r.i]; if(z.k === "graph"){ const cut = z.g.t !== "circ", lo = cut && r.o.lo ? qOf(r.o.lo) : null, hi = cut && r.o.hi ? qOf(r.o.hi) : null; L.push({ i:r.i, g:z.g, c:r.c, r, lo:lo ? val(lo) : -Infinity, hi:hi ? val(hi) : Infinity }); } else if(z.k === "reg") z.H.forEach((h, j) => L.push({ i:r.i, g:h.g, c:r.c, r, lo:-Infinity, hi:Infinity, reg:1, j, open:h.open })); else if(z.k === "seg" && r.o.ln){ const g = through(z.a, z.b); if(g) L.push({ i:r.i, g, c:r.c, r, lo:-Infinity, hi:Infinity }); } }); return L; }
 
 /* ---------- save, undo ---------- */
 let past = [], next = [], last = "", lastK = "", lastT = 0;
@@ -491,7 +540,7 @@ function buttons(){ $("undoBtn").disabled = !past.length; $("redoBtn").disabled 
 function clean(o){
   const Z = blank(), T = (s, n) => typeof s === "string" ? s.slice(0, n) : "", N = (v, a, b, d) => typeof v === "number" && isFinite(v) ? Math.min(b, Math.max(a, v)) : d, B = v => v ? 1 : 0;
   if(!o || typeof o !== "object") return Z;
-  if(Array.isArray(o.r)) Z.r = o.r.slice(0, 40).filter(r => r && ["e", "t", "n"].includes(r.t)).map(r => { const p = r.o && typeof r.o === "object" ? r.o : {}, q = {}; ["in", "vx", "mv", "lb", "da", "nc", "rr", "md", "ln", "le", "j"].forEach(k => { if(p[k]) q[k] = 1; }); ["lo", "hi"].forEach(k => { if(p[k]) q[k] = T(String(p[k]), 20); });
+  if(Array.isArray(o.r)) Z.r = o.r.slice(0, 40).filter(r => r && ["e", "t", "n"].includes(r.t)).map(r => { const p = r.o && typeof r.o === "object" ? r.o : {}, q = {}; ["in", "vx", "zk", "mv", "lb", "da", "nc", "rr", "md", "ln", "le", "j"].forEach(k => { if(p[k]) q[k] = 1; }); ["lo", "hi"].forEach(k => { if(p[k]) q[k] = T(String(p[k]), 20); });
     if(p.tb && typeof p.tb === "object") q.tb = { f:T(String(p.tb.f), 12), s:T(String(p.tb.s), 12), n:Math.round(N(p.tb.n, 2, 30, 6)), m:["+", "++", "×", ""].includes(p.tb.m) ? p.tb.m : "+" }; if(p.tr && typeof p.tr === "object") q.tr = { x:T(String(p.tr.x), 20), r:T(String(p.tr.r), 20) }; if(p.sl && typeof p.sl === "object") q.sl = { lo:T(String(p.sl.lo), 12), hi:T(String(p.sl.hi), 12), st:T(String(p.sl.st), 12) };
     if(r.t === "t"){ q.d = (Array.isArray(p.d) ? p.d : []).slice(0, 200).map(d => [T(String(d && d[0] != null ? d[0] : ""), 20), T(String(d && d[1] != null ? d[1] : ""), 20)]); if(["+", "++", "×"].includes(p.m)) q.m = p.m; }
     const i = Math.round(N(r.i, 1, 1e9, 0)) || uid; uid = Math.max(uid, i + 1); return { i, t:r.t, s:T(r.s, r.t === "n" ? 600 : 200), c:Math.round(N(r.c, 0, 5, 0)), h:B(r.h), o:q }; });
@@ -541,7 +590,7 @@ const inkOf = d => d.split("M").slice(1).forEach(q => { const n = q.match(/-?\d+
 const covered = (x, y, w, t) => labs.reduce((s, b) => s + Math.max(0, Math.min(x + w, b[2]) - Math.max(x, b[0])) * Math.max(0, Math.min(y + t, b[3]) - Math.max(y, b[1])), 0);
 /* a label in the first of these places that is free. at: [[x, y, "l|r|c", "t|m|b"], …] */
 function label(at, h, c, o){
-  o = o || {}; const z = (o.z || 19) * S.a.z, u = o.ui, m = u ? { w:wide(h, z, "normal", 1, 800), a:z * .76, d:z * .22 } : maths(h, z), px = o.bare ? 3 : 8, py = o.bare ? 1 : 4, w = m.w + px * 2, t = m.a + m.d + py * 2; let best = null, bs = 1e9;
+  o = o || {}; const z = (o.z || 19) * S.a.z, u = o.ui, m = u ? { w:wide(h, z, "normal", 1, 800), a:z * .76, d:z * .22 } : maths(h, z), px = o.bare ? 3 : 8, py = o.bare ? 1 : 4, w = m.w + px * 2, t = m.a + m.d + py * 2; let best = null, bs = Infinity;
   at.forEach((p, i) => { let x = p[2] === "l" ? p[0] : p[2] === "r" ? p[0] - w : p[0] - w / 2, y = p[3] === "t" ? p[1] : p[3] === "b" ? p[1] - t : p[1] - t / 2; const cx = Math.min(W - w - 4, Math.max(4, x)), cy = Math.min(Hh - t - 4, Math.max(4, y)); let s = (Math.abs(cx - x) + Math.abs(cy - y)) * 30 + i; x = cx; y = cy; boxes.forEach(b => { const ox = Math.min(x + w, b[2]) - Math.max(x, b[0]), oy = Math.min(y + t, b[3]) - Math.max(y, b[1]); if(ox > 0 && oy > 0) s += 200 + ox * oy; }); ink.forEach(L => { if(crossesBox(L, x + 2, y + 2, x + w - 2, y + t - 2)) s += 24; }); if(s < bs){ bs = s; best = [x, y]; } });
   const [x, y] = best; if(o.skip && covered(best[0], best[1], w, t) > w * t * .12) return ""; boxes.push([x, y, x + w, y + t]); labs.push([x, y, x + w, y + t, h]);
   return (!o.bd ? "" : `<rect x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(t)}" rx="9" fill="#fff" fill-opacity=".93" ${o.bd ? `stroke="${o.bd}" stroke-width="1.6"` : ""}/>`) + (u ? `<text x="${f1(x + px)}" y="${f1(y + py + m.a)}" font-size="${f1(z)}" font-family='${UF}' font-weight="800" fill="${c}" ${o.bd ? "" : HALO}>${esc(h)}</text>` : o.bd ? m.f(x + px, y + py + m.a, c) : `<g ${HALO}>${m.f(x + px, y + py + m.a, c)}</g>`);
@@ -572,13 +621,29 @@ function grid(){
 }
 
 /* ---------- a graph as a path ---------- */
+/* a circle: straight pieces so short that they can't be seen, and only the ones near the screen */
+function ringOf(g){
+  const a = val(g.a), b = val(g.b), px = Math.max(g.r / ux, g.r / uy), n = Math.min(60000, Math.max(48, Math.ceil(Math.PI / Math.acos(Math.max(0, 1 - .1 / px))))), near = p => p[0] > -80 && p[0] < W + 80 && p[1] > -80 && p[1] < Hh + 80; let d = "", was = null, on = false;
+  for(let i = 0; i <= n; i++){ const t = 2 * Math.PI * i / n, p = [X(a + g.r * Math.cos(t)), Y(b + g.r * Math.sin(t))], ok = near(p); if(ok || on){ if(!on) d += was ? `M${f1(was[0])} ${f1(was[1])}L${f1(p[0])} ${f1(p[1])}` : `M${f1(p[0])} ${f1(p[1])}`; else d += `L${f1(p[0])} ${f1(p[1])}`; } on = ok; was = p; } return d;
+}
+/* the place on a circle nearest to (x, y).  snap: a crossing that is close, or a whole step across (up, near its sides) */
+function ringAt(g, x, y, snap){
+  const a = val(g.a), b = val(g.b), t = Math.atan2(y - b, x - a), p = { x:a + g.r * Math.cos(t), y:b + g.r * Math.sin(t) }; if(!snap) return p; let q = null, best = 9; dots.forEach(d => { if(d.k === "c") return; const e = Math.hypot(X(d.x) - X(p.x), Y(d.y) - Y(p.y)); if(e < best){ best = e; q = d; } }); if(q) return q;
+  const side = Math.abs(Math.sin(t)) < .7, u = side ? uy : ux, G = steps()[side ? 1 : 0], v = side ? p.y : p.x, n = Math.round(v / G) * G, k = Math.abs(n - v) < 7 * u ? snapQ(n, G) : snapQ(v, GR.step((side ? Hh : W) * u, side ? Hh : W, 9)); return GR.ringY(g, k, side ? p.x >= a : p.y >= b, side) || p;
+}
+/* one step round a circle, clockwise for d = 1: the next whole step across, and the far left and far right on the way */
+function ringNext(g, p, d, s){
+  const a = val(g.a), b = val(g.b), r = GR.sqrtQ(g.r2), end = k => ({ x:a + k * g.r, y:b, qx:r ? (k > 0 ? GR.add(g.a, r) : GR.sub(g.a, r)) : null, qy:g.b }), e = 1e-9 * (1 + g.r), up = Math.abs(p.y - b) > e ? p.y > b : p.x > a ? d < 0 : d > 0, k = up ? d : -d;
+  const n = (k > 0 ? Math.floor(p.x / s + 1e-6) + 1 : Math.ceil(p.x / s - 1e-6) - 1) * s; return (k > 0 ? n < a + g.r - e : n > a - g.r + e) && GR.ringY(g, snapQ(n, s), up) || end(k);
+}
 function pathOf(g, lo, hi){
+  if(g.t === "circ") return ringOf(g);
   const v = win(), w = { x0:Math.max(v.x0, lo == null ? -Infinity : lo), x1:Math.min(v.x1, hi == null ? Infinity : hi), y0:v.y0, y1:v.y1 }, c = q => Math.max(-4000, Math.min(6000, q));
   if(g.t === "line" && g.up){ const x = f1(X(val(g.k))); return `M${x} -5V${Hh + 5}`; } if(w.x1 <= w.x0) return "";
   if(g.t === "line"){ const a = w.x0 === v.x0 ? w.x0 - 5 * ux : w.x0, b = w.x1 === v.x1 ? w.x1 + 5 * ux : w.x1, ya = GR.at(g, a), yb = GR.at(g, b), y = q => Hh / 2 - (q - S.w.y) / uy; let x0 = X(a), x1 = X(b), p = y(ya), q = y(yb); const m = (q - p) / (x1 - x0); [[-3000, p, q], [4000, p, q]].forEach(([L]) => { if((p - L) * (q - L) < 0){ const xs = x0 + (L - p) / m; if((L < 0) === (p < q)){ x0 = xs; p = L; } else { x1 = xs; q = L; } } }); return `M${f1(x0)} ${f1(p)}L${f1(x1)} ${f1(q)}`; }
   return GR.pieces(g, w, Math.min(700, Math.max(200, Math.round(W / 2)))).map(p => "M" + p.map(([x, y]) => `${f1(X(x))} ${f1(c(Y(y)))}`).join("L")).join("");
 }
-const sees = g => { const v = win(); if(g.t === "line") return g.up ? val(g.k) >= v.x0 && val(g.k) <= v.x1 : !(Math.max(GR.at(g, v.x0), GR.at(g, v.x1)) < v.y0 || Math.min(GR.at(g, v.x0), GR.at(g, v.x1)) > v.y1); for(let i = 0; i <= 240; i++){ const y = GR.at(g, v.x0 + (v.x1 - v.x0) * i / 240); if(y >= v.y0 && y <= v.y1) return true; } return false; };
+const sees = g => { const v = win(); if(g.t === "circ"){ const a = val(g.a), b = val(g.b), n = Math.hypot(Math.max(v.x0 - a, 0, a - v.x1), Math.max(v.y0 - b, 0, b - v.y1)), f = Math.hypot(Math.max(a - v.x0, v.x1 - a), Math.max(b - v.y0, v.y1 - b)); return n <= g.r && f >= g.r; } if(g.t === "line") return g.up ? val(g.k) >= v.x0 && val(g.k) <= v.x1 : !(Math.max(GR.at(g, v.x0), GR.at(g, v.x1)) < v.y0 || Math.min(GR.at(g, v.x0), GR.at(g, v.x1)) > v.y1); for(let i = 0; i <= 240; i++){ const y = GR.at(g, v.x0 + (v.x1 - v.x0) * i / 240); if(y >= v.y0 && y <= v.y1) return true; } return false; };
 const place = (g, x) => { const qx = GR.near(x, 1000), y = GR.at(g, x), qy = qx ? GR.exactAt(g, qx) : null; return { x, y, qx, qy:qy && Math.abs(val(qy) - y) < 1e-9 * (1 + Math.abs(y)) ? qy : GR.near(y, 60) }; };
 /* the two ends of a rise-and-run triangle */
 function triOf(r, g){ const x = qOf(r.o.tr.x), n = qOf(r.o.tr.r); if(!x || !n || GR.isZ(n)) return null; const A = place(g, val(x)), B = place(g, val(GR.add(x, n))); A.qx = x; B.qx = GR.add(x, n); return isFinite(A.y) && isFinite(B.y) ? { A, B, run:n, rise:A.qy && B.qy ? GR.sub(B.qy, A.qy) : null, rv:B.y - A.y } : null; }
@@ -591,6 +656,7 @@ function stepLabels(A, B, rise, rv, run){
   return h;
 }
 
+const DOTW = { v:"vertex ", c:"centre " }, radW = g => { const e = GR.sqrtQ(g.r2); return e ? num(e) : GR.tex(["sqrt", ["n", g.r2]]); };
 const regs = () => S.r.filter(r => !r.h && R[r.i].k === "reg");
 /* ---------- the whole picture ---------- */
 let cornerH = 0, queued = false; const paint = () => { if(!queued){ queued = true; requestAnimationFrame(() => { queued = false; draw(); }); } };
@@ -614,20 +680,22 @@ function draw(){
       if(r.o.tb){ tableOf(r, g).forEach(p => { if(p.qy && shown(p.x, p.y)) B.push(dot(p.x, p.y, c, 5.2)); }); }
       if(r.o.tr && !g.up){ const t = triOf(r, g); if(t){ if(g.t !== "line") A.push(`<path d="M${f1(X(t.A.x))} ${f1(Y(t.A.y))}L${f1(X(t.B.x))} ${f1(Y(t.B.y))}" stroke="${STEPC}" stroke-width="2.4" stroke-dasharray="7 6"/>`); A.push(stepsDrawn(t.A, t.B, STEPC)); leg(t.A, t.B); B.push(grab(t.A.x, t.A.y, STEPC), grab(t.B.x, t.B.y, STEPC)); hit(t.A.x, t.A.y, "trA", { i:r.i }); hit(t.B.x, t.B.y, "trB", { i:r.i }); guard(t.A.x, t.A.y, 13); guard(t.B.x, t.B.y, 13); C.push(1, () => [stepLabels(t.A, t.B, t.rise, t.rv, t.run)].join("")); } }
       if(r.o.mv && g.t === "line"){ if(g.up){ const y = iY(Hh / 2); B.push(grab(val(g.k), y, c)); hit(val(g.k), y, "mvk", { i:r.i }); } else { const h = moveX(), y = GR.at(g, h); B.push(grab(0, val(g.c), "#2563eb"), grab(h, y, STEPC)); hit(0, val(g.c), "mvc", { i:r.i }); hit(h, y, "mvm", { i:r.i, h }); guard(0, val(g.c), 13); guard(h, y, 13); C.push(1, () => [shown(0, val(g.c)) ? label([[X(0) + 15, Y(val(g.c)), "l", "m"], [X(0) - 15, Y(val(g.c)), "r", "m"], [X(0) + 15, Y(val(g.c)) - 14, "l", "b"], [X(0) + 15, Y(val(g.c)) + 14, "l", "t"], [X(0) - 15, Y(val(g.c)) - 14, "r", "b"], [X(0) - 15, Y(val(g.c)) + 14, "r", "t"]], "up and down", "#2563eb", { z:13, ui:1, skip:1 }) : "", shown(h, y) ? label([[X(h) + 15, Y(y), "l", "m"], [X(h) - 15, Y(y), "r", "m"], [X(h) + 15, Y(y) - 14, "l", "b"], [X(h) + 15, Y(y) + 14, "l", "t"], [X(h) - 15, Y(y) - 14, "r", "b"], [X(h) - 15, Y(y) + 14, "r", "t"]], "steepness", STEPC, { z:13, ui:1, skip:1 }) : ""].join("")); } }
+      if(r.o.vx && g.t === "circ"){ const o = { x:val(g.a), y:val(g.b), qx:g.a, qy:g.b }, e = { x:o.x + g.r, y:o.y }; A.push(`<path d="M${f1(X(o.x))} ${f1(Y(o.y))}H${f1(X(e.x))}" stroke="${STEPC}" stroke-width="3" fill="none"/>`); ink.push([X(o.x), Y(o.y), X(e.x), Y(e.y)]); B.push(dot(e.x, e.y, STEPC, 5)); if(shown(o.x, o.y)){ B.push(dot(o.x, o.y, c, 6.5)); guard(o.x, o.y, 9); C.push(2, () => [label(around(X(o.x), Y(o.y), 11), `centre ${pair(o)}`, c, { z:17.5, skip:1 })].join("")); } const x0 = Math.max(8, X(o.x)), x1 = Math.min(W - 8, X(e.x)), y = Y(o.y); if(x1 - x0 > 30 && y > 8 && y < Hh - 8) C.push(2, () => [label([[(x0 + x1) / 2, y - 7, "c", "b"], [(x0 + x1) / 2, y + 7, "c", "t"], [x0 * .3 + x1 * .7, y - 7, "c", "b"], [x0 * .3 + x1 * .7, y + 7, "c", "t"], [x1 + 12, y, "l", "m"], [x1 + 10, y + 14, "l", "t"], [x1 + 10, y - 14, "l", "b"]], `radius ${radW(g)}`, STEPC, { z:17, skip:1 })].join("")); }
       if(r.o.vx){ const p = GR.vertex(g); if(p && p.x > v.x0 && p.x < v.x1){ const px = X(p.x); A.push(`<path d="M${f1(px)} 0V${Hh}" stroke="${c}" stroke-width="2.2" stroke-dasharray="9 7" fill="none" opacity=".75"/>`); if(shown(p.x, p.y)){ B.push(dot(p.x, p.y, c, 6.5)); guard(p.x, p.y, 9); C.push(2, () => [label(around(px, Y(p.y), 11), `vertex ${pair(p)}`, c, { z:17.5, skip:1 })].join("")); } } }
-      if(r.o.in){ const V = r.o.vx && GR.vertex(g); [...GR.xInts(g, v.x0, v.x1), ...GR.yInt(g)].forEach(p => { if(V && Math.abs(V.x - p.x) < 1e-9 && Math.abs(V.y - p.y) < 1e-9) return; if(shown(p.x, p.y)){ B.push(dot(p.x, p.y, c, 5.5, "#fff")); guard(p.x, p.y, 8); C.push(3, () => [label(around(X(p.x), Y(p.y), 9), pair(p), c, { z:17, skip:1 })].join("")); } }); }
+      const ZK = r.o.zk && g.t === "fn" ? GR.zeros(g, v.x0, v.x1) : null; if(ZK) ZK.forEach(p => { if(shown(p.x, 0)){ B.push(dot(p.x, 0, c, 6.5)); guard(p.x, 0, 9); C.push(2, () => [label(around(X(p.x), Y(0), 11), `${GR.it("x")} = ${numV(p.qx, p.x)}, ${zeroW(p.m)}`, c, { z:17, skip:1 })].join("")); } });
+      if(r.o.in){ const V = r.o.vx && GR.vertex(g); [...(ZK ? [] : GR.xInts(g, v.x0, v.x1)), ...GR.yInt(g)].forEach(p => { if(V && Math.abs(V.x - p.x) < 1e-9 && Math.abs(V.y - p.y) < 1e-9) return; if(shown(p.x, p.y)){ B.push(dot(p.x, p.y, c, 5.5, "#fff")); guard(p.x, p.y, 8); C.push(3, () => [label(around(X(p.x), Y(p.y), 9), pair(p), c, { z:17, skip:1 })].join("")); } }); }
       if(r.o.lb){ const q = GR.rowH(z), P = labelSpots(g, r); if(P.length) C.push(4, () => [label(P, q, c, { z:19, skip:1 })].join("")); } } });
   /* where the chosen graph meets the axes and the others: small dots to tap */
-  const me = L.find(l => l.i === sel) || (L.length === 1 ? L[0] : null); if(me && !(drag && drag.k === "pan")){ const add = (p, k) => { if(p.x < me.lo || p.x > me.hi || !shown(p.x, p.y) || dots.some(d => Math.hypot(X(d.x) - X(p.x), Y(d.y) - Y(p.y)) < 6)) return; dots.push({ ...p, k }); }; L.forEach(l => { if(l !== me) GR.cross(me.g, l.g, v.x0, v.x1).forEach(p => { if(p.x >= l.lo && p.x <= l.hi) add(p, "x"); }); }); { const p = GR.vertex(me.g); if(p && !me.r.o.vx) add(p, "v"); } GR.xInts(me.g, v.x0, v.x1).forEach(p => add(p, "i")); GR.yInt(me.g).forEach(p => add(p, "i")); dots.slice(0, 40).forEach(p => { B.unshift(`<circle cx="${f1(X(p.x))}" cy="${f1(Y(p.y))}" r="5" fill="#94a3b8" stroke="#fff" stroke-width="1.6"/>`); hit(p.x, p.y, "dot", { p, c:COL[me.c], g:me.i }); guard(p.x, p.y, 6); }); }
+  const me = L.find(l => l.i === sel) || (L.length === 1 ? L[0] : null); if(me && !(drag && drag.k === "pan")){ const add = (p, k) => { if(p.x < me.lo || p.x > me.hi || !shown(p.x, p.y) || dots.some(d => Math.hypot(X(d.x) - X(p.x), Y(d.y) - Y(p.y)) < 6)) return; dots.push({ ...p, k }); }; L.forEach(l => { if(l !== me) GR.cross(me.g, l.g, v.x0, v.x1).forEach(p => { if(p.x >= l.lo && p.x <= l.hi) add(p, "x"); }); }); { const p = me.g.t === "circ" ? { x:val(me.g.a), y:val(me.g.b), qx:me.g.a, qy:me.g.b } : GR.vertex(me.g); if(p && !me.r.o.vx) add(p, me.g.t === "circ" ? "c" : "v"); } GR.xInts(me.g, v.x0, v.x1).forEach(p => add(p, "i")); GR.yInt(me.g).forEach(p => add(p, "i")); dots.slice(0, 40).forEach(p => { B.unshift(`<circle cx="${f1(X(p.x))}" cy="${f1(Y(p.y))}" r="5" fill="#94a3b8" stroke="#fff" stroke-width="1.6"/>`); hit(p.x, p.y, "dot", { p, c:COL[me.c], g:me.i }); guard(p.x, p.y, 6); }); }
   /* reading a graph */
-  if(probe){ const l = probe.i ? L.find(k => k.i === probe.i) : null, p = probe.p; if((!probe.i || l) && isFinite(p.y)){ const c = probe.c || COL[l.c], x = X(p.x), y = Y(p.y); A.push(`<path d="M${f1(x)} ${f1(y)}V${f1(Math.max(0, Math.min(Hh, Y(0))))}M${f1(x)} ${f1(y)}H${f1(Math.max(0, Math.min(W, X(0))))}" stroke="${c}" stroke-width="1.8" stroke-dasharray="5 5" fill="none"/>`); B.push(`<circle cx="${f1(x)}" cy="${f1(y)}" r="13" fill="${c}" fill-opacity=".2"/>` + dot(p.x, p.y, c, 7)); guard(p.x, p.y, 10); C.push(-1, () => [label(around(x, y, 13), (p.k === "v" ? "vertex " : "") + pair(p), c, { z:21, bd:c })].join("")); } }
+  if(probe){ const l = probe.i ? L.find(k => k.i === probe.i) : null, p = probe.p; if((!probe.i || l) && isFinite(p.y)){ const c = probe.c || COL[l.c], x = X(p.x), y = Y(p.y); A.push(`<path d="M${f1(x)} ${f1(y)}V${f1(Math.max(0, Math.min(Hh, Y(0))))}M${f1(x)} ${f1(y)}H${f1(Math.max(0, Math.min(W, X(0))))}" stroke="${c}" stroke-width="1.8" stroke-dasharray="5 5" fill="none"/>`); B.push(`<circle cx="${f1(x)}" cy="${f1(y)}" r="13" fill="${c}" fill-opacity=".2"/>` + dot(p.x, p.y, c, 7)); guard(p.x, p.y, 10); C.push(-1, () => [label(around(x, y, 13), (DOTW[p.k] || "") + pair(p), c, { z:21, bd:c })].join("")); } }
   const words = CL.sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(f => f[2]()).join("");
   const free = G.nums.filter(([b]) => !boxes.slice(0).some(q => q[0] < b[2] && q[2] > b[0] && q[1] < b[3] && q[3] > b[1]));
   board.setAttribute("viewBox", `0 0 ${W} ${Hh}`); board.innerHTML = `<rect width="${W}" height="${Hh}" fill="#fff"/>${G.back}<g>${free.map(n => n[1]).join("")}</g>${F.join("")}${A.join("")}${G.names}${B.join("")}${words}`;
 }
 const mid = (a, b) => { const q = a.qx && b.qx && a.qy && b.qy, h = Q(1, 2); return { x:(a.x + b.x) / 2, y:(a.y + b.y) / 2, qx:q && GR.mul(h, GR.add(a.qx, b.qx)), qy:q && GR.mul(h, GR.add(a.qy, b.qy)) }; };
 const moveX = () => { const [sx] = steps(), v = win(), w = (v.x1 - v.x0); let h = Math.max(1, Math.round(w * .2 / sx)) * sx; if(h > v.x1 - w * .06) h = -h; return h; };
-function labelSpots(g, r){ const P = []; for(let i = 9; i >= 1; i--){ const px = W * (i % 2 ? .5 + i * .046 : .5 - i * .046), x = iX(px); if(g.up){ const y = Hh * i / 10; P.push([X(val(g.k)) + 10, y, "l", "m"], [X(val(g.k)) - 10, y, "r", "m"]); continue; } const y = Y(GR.at(g, x)); if(isFinite(y) && y > 26 && y < Hh - 26){ const s = (Y(GR.at(g, x + 10 * ux)) - y) / 10; P.push(s < 0 ? [px - 8, y - 6, "r", "b"] : [px + 8, y - 6, "l", "b"], s < 0 ? [px + 8, y + 6, "l", "t"] : [px - 8, y + 6, "r", "t"]); } } return P; }
+function labelSpots(g, r){ const P = []; if(g.t === "circ"){ [40, 140, 320, 220, 60, 120, 300, 240, 20, 160, 340, 200].forEach(d => { const c = Math.cos(d * Math.PI / 180), s = Math.sin(d * Math.PI / 180), x = X(val(g.a) + g.r * c), y = Y(val(g.b) + g.r * s); if(x > 10 && x < W - 10 && y > 20 && y < Hh - 20) P.push([x + 7 * c, y - 7 * s, c > 0 ? "l" : "r", s > 0 ? "b" : "t"]); }); return P; } for(let i = 9; i >= 1; i--){ const px = W * (i % 2 ? .5 + i * .046 : .5 - i * .046), x = iX(px); if(g.up){ const y = Hh * i / 10; P.push([X(val(g.k)) + 10, y, "l", "m"], [X(val(g.k)) - 10, y, "r", "m"]); continue; } const y = Y(GR.at(g, x)); if(isFinite(y) && y > 26 && y < Hh - 26){ const s = (Y(GR.at(g, x + 10 * ux)) - y) / 10; P.push(s < 0 ? [px - 8, y - 6, "r", "b"] : [px + 8, y - 6, "l", "b"], s < 0 ? [px + 8, y + 6, "l", "t"] : [px - 8, y + 6, "r", "t"]); } } return P; }
 /* the table a graph makes: from, step, how many */
 function tableOf(r, g){ const t = r.o.tb, f = qOf(t.f) || Q(0), s = qOf(t.s) || Q(1), L = []; for(let i = 0; i < t.n; i++){ const x = GR.add(f, GR.mul(Q(i), s)), y = g.t === "line" && g.up ? null : GR.exactAt(g, x), v = GR.at(g, val(x)); L.push({ qx:x, qy:isFinite(v) ? y || { about:1 } : null, x:val(x), y:v }); } return L; }
 
@@ -636,7 +704,7 @@ function setW(w, quick){ cancelAnimationFrame(tween); if(quick || matchMedia("(p
 function zoom(k, px, py, quick){ const v = S.w, x = px == null ? v.x : iX(px), y = py == null ? v.y : iY(py), a = Math.min(1e8, Math.max(1e-5, v.a * k)), r = a / v.a, w = { ...v, x:x + (v.x - x) * r, y:y + (v.y - y) * r, a, b:v.b * r }; setW(w, quick); saved("zoom"); }
 function fit(){
   const P = [], L = graphs(); S.r.forEach(r => { if(r.h) return; const z = R[r.i]; if(z.k === "pt") P.push(z); if(z.k === "seg") P.push(z.a, z.b); if(z.k === "tab") P.push(...z.p.filter(Boolean)); });
-  L.forEach(l => { const ok = p => isFinite(p.x) && isFinite(p.y) && P.push(p); GR.yInt(l.g).forEach(ok); GR.xInts(l.g, -2000, 2000).forEach(ok); if(l.g.up) ok({ x:val(l.g.k), y:0 }); if(l.g.q && l.g.q.length === 3){ const x = -val(l.g.q[1]) / 2 / val(l.g.q[2]); ok({ x, y:l.g.f(x) }); } L.forEach(m => { if(m !== l) GR.cross(l.g, m.g, -200, 200).forEach(ok); }); });
+  L.forEach(l => { const ok = p => isFinite(p.x) && isFinite(p.y) && P.push(p); GR.yInt(l.g).forEach(ok); GR.xInts(l.g, -2000, 2000).forEach(ok); if(l.g.t === "circ"){ const a = val(l.g.a), b = val(l.g.b); ok({ x:a - l.g.r, y:b - l.g.r }); ok({ x:a + l.g.r, y:b + l.g.r }); } if(l.g.up) ok({ x:val(l.g.k), y:0 }); if(l.g.q && l.g.q.length === 3){ const x = -val(l.g.q[1]) / 2 / val(l.g.q[2]); ok({ x, y:l.g.f(x) }); } L.forEach(m => { if(m !== l) GR.cross(l.g, m.g, -200, 200).forEach(ok); }); });
   if(S.k){ const g = GR.read(S.k.t[S.k.i]).g; GR.yInt(g).forEach(p => P.push(p)); }
   let w = HOME(); if(P.length){ const xs = [0, ...P.map(p => p.x)], ys = [0, ...P.map(p => p.y)], x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys); if(x0 < -9.5 || x1 > 9.5 || y0 < -9.5 || y1 > 9.5 || !S.w.q){ const X0 = Math.max(x1 - x0, 1e-3) , Y0 = Math.max(y1 - y0, 1e-3), far = Y0 / X0 > 6 || X0 / Y0 > 6, a = far && X0 < 10 && !P.some(p => p.x) ? 10 : X0 * .59, b = Y0 * .59; w = { x:(x0 + x1) / 2, y:(y0 + y1) / 2, a, b, q:far || !S.w.q ? 0 : 1 }; if(x0 === x1) { w.x = 0; w.a = 10; } if(y0 === y1){ w.y = 0; w.b = Math.max(10, w.b); } } }
   setW(w); saved();
@@ -646,8 +714,8 @@ function fit(){
 const snapStep = (range, px) => GR.step(range, px, 17), qSnap = (v, s) => { const p = Math.round(1 / s), q = s < 1 ? Q(Math.round(v / s), p) : Q(BigInt(Math.round(v / s)) * BigInt(Math.round(s))); return q; };
 const snapQ = (v, s) => { if(s >= 1 || Number.isInteger(+(1 / s).toFixed(6))) return qSnap(v, s); const k = Math.round(v / s); return GR.mul(Q(k), GR.dec(String(+s.toPrecision(3)))) || Q(0); };
 const sX = () => snapStep(W * ux, W), sY = () => snapStep(Hh * uy, Hh);
-function probeAt(l, x, snap){ const s = GR.step(W * ux, W, 9); let q = null, best = 8 * ux; if(snap){ if(l.g.up){ const y = snapQ(x, sY()); return { x:val(l.g.k), y:val(y), qx:l.g.k, qy:y }; } dots.forEach(d => { if(Math.abs(d.x - x) < best){ best = Math.abs(d.x - x); q = d; } }); if(q) return q; const [gx] = steps(), n = Math.round(x / gx) * gx; x = Math.abs(n - x) < 7 * ux ? n : x; q = snapQ(x, Math.abs(n - x) < 1e-12 ? gx : s); } x = Math.max(l.lo, Math.min(l.hi, q ? val(q) : x)); const p = place(l.g, x); if(q && val(q) === x) p.qx = q; return p; }
-const nearG = (px, py, max) => { let b = null, bd = max; graphs().forEach(l => { let d; if(l.g.up) d = Math.abs(X(val(l.g.k)) - px); else { d = Infinity; for(let k = -max; k <= max; k += 4){ const x = iX(px + k); if(x < l.lo || x > l.hi) continue; const y = Y(GR.at(l.g, x)); if(isFinite(y)) d = Math.min(d, Math.hypot(k, y - py)); } } if(d < bd - (l.i === sel ? -4 : 0)){ bd = d; b = l; } }); return b; };
+function probeAt(l, x, snap, y){ if(l.g.t === "circ") return ringAt(l.g, x, y, snap); const s = GR.step(W * ux, W, 9); let q = null, best = 8 * ux; if(snap){ if(l.g.up){ const y = snapQ(x, sY()); return { x:val(l.g.k), y:val(y), qx:l.g.k, qy:y }; } dots.forEach(d => { if(Math.abs(d.x - x) < best){ best = Math.abs(d.x - x); q = d; } }); if(q) return q; const [gx] = steps(), n = Math.round(x / gx) * gx; x = Math.abs(n - x) < 7 * ux ? n : x; q = snapQ(x, Math.abs(n - x) < 1e-12 ? gx : s); } x = Math.max(l.lo, Math.min(l.hi, q ? val(q) : x)); const p = place(l.g, x); if(q && val(q) === x) p.qx = q; return p; }
+const nearG = (px, py, max) => { let b = null, bd = max; graphs().forEach(l => { let d; if(l.g.up) d = Math.abs(X(val(l.g.k)) - px); else if(l.g.t === "circ"){ const p = ringAt(l.g, iX(px), iY(py)); d = Math.hypot(X(p.x) - px, Y(p.y) - py); } else { d = Infinity; for(let k = -max; k <= max; k += 4){ const x = iX(px + k); if(x < l.lo || x > l.hi) continue; const y = Y(GR.at(l.g, x)); if(isFinite(y)) d = Math.min(d, Math.hypot(k, y - py)); } } if(d < bd - (l.i === sel ? -4 : 0)){ bd = d; b = l; } }); return b; };
 const hitAt = (px, py, r) => { let b = null, bd = r; hits.forEach(h => { const d = Math.hypot(h.x - px, h.y - py) - (h.k === "dot" ? -6 : 0); if(d < bd){ bd = d; b = h; } }); return b; };
 const P2 = new Map(); let pinch = null;
 const pos = e => { const b = board.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
@@ -659,7 +727,7 @@ board.addEventListener("pointerdown", e => {
   else if(h) drag = { ...h, dx:h.x - x, dy:h.y - y }; else { const l = nearG(x, y, touch ? 26 : 13); if(l){ if(sel !== l.i) select(l.i); drag = { k:"read", l:l.i, j:l.j || 0 }; readTo(x, y); } else drag = { k:"pan", x, y, w:{ ...S.w }, far:0 }; }
   board.classList.add("drag"); paint(); e.preventDefault();
 });
-function readTo(px, py){ const l = graphs().find(g => g.i === drag.l && (g.j || 0) === drag.j); if(!l) return; probe = { i:l.i, p:probeAt(l, l.g.up ? iY(py) : iX(px), true) }; tell(); }
+function readTo(px, py){ const l = graphs().find(g => g.i === drag.l && (g.j || 0) === drag.j); if(!l) return; probe = { i:l.i, p:probeAt(l, l.g.up ? iY(py) : iX(px), true, iY(py)) }; tell(); }
 board.addEventListener("pointermove", e => {
   const [x, y] = pos(e);
   if(P2.has(e.pointerId)) P2.set(e.pointerId, [x, y]);
@@ -691,20 +759,20 @@ board.addEventListener("wheel", e => { e.preventDefault(); const [x, y] = pos(e)
 ["gesturestart", "gesturechange"].forEach(t => document.addEventListener(t, e => e.preventDefault()));
 board.addEventListener("keydown", e => {
   if(e.ctrlKey || e.metaKey || e.altKey) return; const L = graphs(), k = e.key, i = L.findIndex(l => l.i === (probe && probe.i || sel));
-  if(k === "ArrowLeft" || k === "ArrowRight"){ e.preventDefault(); const d = k === "ArrowRight" ? 1 : -1; if(!L.length){ S.w = { ...S.w, x:S.w.x + d * steps()[0] }; paint(); saved("pan"); return; } const l = L[Math.max(0, i)], s = steps()[0] / (e.shiftKey ? 10 : 1); if(l.g.up){ probe = { i:l.i, p:probeAt(l, (probe ? probe.p.y : 0) + d * steps()[1], true) }; } else { let x = probe && probe.i === l.i ? probe.p.x + d * s : Math.round(S.w.x / s) * s; const q = snapQ(x, s); x = val(q); const p = place(l.g, x); p.qx = q; probe = { i:l.i, p }; } if(sel !== l.i) select(l.i); const px = X(probe.p.x); if(px < 20 || px > W - 20) S.w = { ...S.w, x:probe.p.x }; tell(); paint(); }
+  if(k === "ArrowLeft" || k === "ArrowRight"){ e.preventDefault(); const d = k === "ArrowRight" ? 1 : -1; if(!L.length){ S.w = { ...S.w, x:S.w.x + d * steps()[0] }; paint(); saved("pan"); return; } const l = L[Math.max(0, i)], s = steps()[0] / (e.shiftKey ? 10 : 1); if(l.g.up){ probe = { i:l.i, p:probeAt(l, (probe ? probe.p.y : 0) + d * steps()[1], true) }; } else if(l.g.t === "circ"){ const p = probe && probe.i === l.i && probe.p.k !== "c" ? probe.p : null; probe = { i:l.i, p:p ? ringNext(l.g, p, d, s) : GR.ringY(l.g, l.g.a, true) }; } else { let x = probe && probe.i === l.i ? probe.p.x + d * s : Math.round(S.w.x / s) * s; const q = snapQ(x, s); x = val(q); const p = place(l.g, x); p.qx = q; probe = { i:l.i, p }; } if(sel !== l.i) select(l.i); const px = X(probe.p.x); if(px < 20 || px > W - 20) S.w = { ...S.w, x:probe.p.x }; tell(); paint(); }
   else if((k === "ArrowUp" || k === "ArrowDown") && L.length > 1){ e.preventDefault(); const l = L[(Math.max(0, i) + (k === "ArrowDown" ? 1 : L.length - 1)) % L.length], was = probe; select(l.i); if(was){ probe = { i:l.i, p:l.g.up ? probeAt(l, 0, true) : place(l.g, was.p.x) }; tell(); } paint(); }
 });
 const plain = h => { const t = document.createElement("template"); t.innerHTML = h.replace(/<span class="fr"><span>(.*?)<\/span><span>(.*?)<\/span><\/span>/g, "$1/$2").replace(/<sup>/g, " to the power "); return t.content.textContent; };
-let toldT = 0; function tell(){ clearTimeout(toldT); toldT = setTimeout(() => { if(probe) $("live").textContent = (probe.p.k === "v" ? "vertex " : "") + plain(pair(probe.p)); }, 250); }
+let toldT = 0; function tell(){ clearTimeout(toldT); toldT = setTimeout(() => { if(probe) $("live").textContent = (DOTW[probe.p.k] || "") + plain(pair(probe.p)); }, 250); }
 /* ============================================================================
    The list beside the graph.  A row is built once; paintRow() only repaints what it says underneath,
    so the box being typed in is never replaced.
    ============================================================================ */
 const list = $("rows"), rEl = i => list.querySelector(`.row[data-i="${i}"]`), IC = (d, o) => `<svg class="ic" viewBox="0 0 24 24" ${o || ""} aria-hidden="true">${d}</svg>`, DOTS = IC('<circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/>', 'style="fill:currentColor"');
-const STARTERS = ["y = 2x + 1", "2x + 3y = 6", "x + 2y ≤ 6", "y = x^2", "y = 2^x", "y = 12/x", "A(2, 3)"];
+const STARTERS = ["y = 2x + 1", "2x + 3y = 6", "x + 2y ≤ 6", "y = x^2", "P(x) = x³ − 4x", "y = 2^x", "y = 12/x", "x^2 + y^2 = 25", "A(2, 3)"];
 
 function rebuild(){
-  list.innerHTML = ""; S.r.forEach(r => list.appendChild(build(r)));
+  list.innerHTML = ""; S.r.forEach(r => { const d = build(r); list.appendChild(d); const q = d.querySelector(".eq.show"); if(q) fitEq(q); });
   if(!S.r.length && !S.k){ const d = document.createElement("div"); d.className = "start"; d.innerHTML = `<h2>Type an equation, or start with one of these</h2><div class="chips">${STARTERS.map(s => `<button class="chip" type="button" data-s="${s}"><span>${GR.rowH(GR.read(s))}</span></button>`).join("")}<button class="chip u" type="button" data-s="table">A table</button><button class="chip u" type="button" data-s="moves">Move a graph</button></div>`; list.prepend(d); }
   if(!S.r.length || S.r[S.r.length - 1].s || S.r[S.r.length - 1].t !== "e"){ const n = document.createElement("div"); n.className = "row new"; n.innerHTML = `<span class="dot none"><i></i></span><div class="eq"><input type="text" data-new="1" placeholder="${S.r.length ? "" : "y = "}" aria-label="New equation, point or slider" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" ${keysOn ? 'inputmode="none"' : ""}></div>`; list.appendChild(n); }
 }
@@ -715,16 +783,20 @@ function build(r){
   else d.innerHTML = `<button class="dot" type="button" data-a="hide"><i></i></button><div class="eq"><input type="text" value="${esc(r.s)}" aria-label="Equation, point or slider" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="200" ${keysOn ? 'inputmode="none"' : ""}><div class="tex"><span></span></div></div><div class="rEnd"><button class="xBtn" type="button" data-a="menu" title="More for this row" aria-label="More for this row">${DOTS}</button></div><div class="sub"></div>`;
   paintRow(r, d); return d;
 }
+/* a long equation is made smaller until it fits its row (it has to be on the page to be measured) */
+const fitEq = eq => { const tx = eq.querySelector(".tex > span"); if(!tx) return; tx.style.transform = ""; const w = tx.scrollWidth, m = eq.clientWidth - 10; if(w > m && m > 40) tx.style.transform = `scale(${Math.max(.55, m / w)})`; };
 function paintRow(r, d){
   d = d || rEl(r.i); if(!d) return; const z = R[r.i]; d.classList.toggle("sel", r.i === sel); d.classList.toggle("off", !!r.h); d.style.setProperty("--c", COL[r.c]);
   const b = d.querySelector(".dot[data-a]"), draws = ["graph", "reg", "pt", "seg", "tab"].includes(z.k); if(b){ b.classList.toggle("none", !draws); b.title = !draws ? "" : r.h ? "Show it" : "Hide it"; b.setAttribute("aria-label", r.h ? "Show it on the graph" : "Hide it on the graph"); b.setAttribute("aria-pressed", String(!r.h)); b.tabIndex = draws ? 0 : -1; }
   if(r.t === "n") return; const sub = d.querySelector(".sub"), act = document.activeElement;
   if(r.t === "t"){ if(sub.contains(act) && act.dataset.y != null) paintSteps(r, sub); else sub.innerHTML = ownTable(r); return; }
   const inp = d.querySelector("input"), eq = d.querySelector(".eq"), h = GR.rowH(z), on = act === inp; if(!on && inp.value !== r.s) inp.value = r.s; else if(on && inp.value !== r.s && !typing) inp.value = r.s;
-  const H1 = z.k === "num" ? `${GR.it(z.n)} = ${GR.qH(z.q)}` : h; eq.classList.toggle("show", !on && !!H1); const tx = d.querySelector(".tex > span"); if(tx.innerHTML !== H1) tx.innerHTML = H1; if(!on){ tx.style.transform = ""; const w = tx.scrollWidth, m = eq.clientWidth - 10; if(w > m && m > 40) tx.style.transform = `scale(${Math.max(.55, m / w)})`; }
+  const H1 = z.k === "num" ? `${GR.it(z.n)} = ${GR.qH(z.q)}` : h; eq.classList.toggle("show", !on && !!H1); const tx = d.querySelector(".tex > span"); if(tx.innerHTML !== H1) tx.innerHTML = H1; if(!on) fitEq(eq);
   if(z.k === "num" && sub.contains(act) && act.type === "range"){ return; } if(sub.contains(act) && act.classList.contains("num") && act.tagName === "INPUT"){ const s = sub.querySelector(".says"); if(z.k === "graph" && r.o.tb) fillT(r, z, sub); return; }
   sub.innerHTML = subH(r, z, on, H1);
 }
+/* a zero, by how many times its factor is there */
+const zeroW = m => m > 3 ? `zero × ${m}` : ["", "single", "double", "triple"][m], zeroD = m => m === 1 ? "crosses" : m === 2 ? "touches" : m === 3 ? "crosses, and is flat there" : m % 2 ? "crosses, and is flat there" : "touches, and is flat there", polyG = g => g.t === "fn" && g.q && g.q.length > 2;
 const mn = s => esc(s).replace(/-/g, MINUS);
 /* what sits under a row */
 const chip = (a, t, on, o) => `<button class="chip" type="button" data-a="${a}" ${on == null ? "" : `aria-pressed="${!!on}"`} ${o || ""}>${t}</button>`;
@@ -740,15 +812,24 @@ function subH(r, z, on, h){
   if(z.k === "reg"){ if(me) s += `<div class="chips">${chip("in", "Where the edge crosses the axes", r.o.in)}${regs().length > 1 ? chip("allT", "Shade only where they are all true", S.a.b) : ""}</div>`;
     const o = z.H.map(k => k.open), P = S.r.filter(k => !k.h && R[k.i] && R[k.i].k === "pt").map(k => R[k.i]).slice(0, 8); if(me) s += `<div class="says" style="font-size:.86rem;color:#475569">${o.length > 1 && o[0] !== o[1] ? "A point on the solid edge counts. A point on the dashed edge doesn’t." : o[0] ? `The edge${o.length > 1 ? "s are" : " is"} dashed: a point on ${o.length > 1 ? "them" : "it"} doesn’t count.` : `The edge${o.length > 1 ? "s are" : " is"} solid: a point on ${o.length > 1 ? "them" : "it"} counts.`}${P.length ? "" : " Add a point to test it."}</div>`;
     if(P.length) s += `<div class="says">${P.map(p => { const k = GR.inside(z.H, p.x, p.y) > 0; return `<span class="m">${GR.ptH(numV(p.qx, p.x), numV(p.qy, p.y), p.name)}</span> <b style="color:${k ? GREEN : "#b91c1c"}">${k ? "✓ true" : "✗ not true"}</b>`; }).join("<br>")}</div>`; }
-  if(z.k === "graph"){ const g = z.g, up = g.up, ln = g.t === "line";
-    if(me) s += `<div class="chips">${up ? "" : chip("tb", "Table", r.o.tb)}${up ? "" : chip("tr", "Rise and run", r.o.tr)}${chip("in", "Crosses the axes", r.o.in)}${GR.vertex(g) ? chip("vx", "Vertex", r.o.vx) : ""}${ln && !z.X ? chip("mv", "Move it", r.o.mv) : ""}</div>`;
+  if(z.k === "graph"){ const g = z.g, ring = g.t === "circ", up = g.up, ln = g.t === "line";
+    if(me) s += `<div class="chips">${ring ? chip("vx", "Centre and radius", r.o.vx) : ""}${up || ring ? "" : chip("tb", "Table", r.o.tb)}${up || ring ? "" : chip("tr", "Rise and run", r.o.tr)}${chip("in", "Crosses the axes", r.o.in)}${GR.vertex(g) ? chip("vx", "Vertex", r.o.vx) : ""}${polyG(g) ? chip("zk", "Kinds of zero", r.o.zk) : ""}${ln && !z.X ? chip("mv", "Move it", r.o.mv) : ""}</div>`;
+    if(me && z.fx) s += `<div class="chips cmpF"><b>Compare with</b>${MOVF.map(([k, h]) => chip(k, `<span class="m">${h(GR.it(z.fx))}</span>`)).join("")}</div>`;
     if(!r.h && !sees(g)) s += `<div class="msg soft">It’s off the screen. <button type="button" data-a="fit">Show me</button></div>`;
-    if(r.o.lo || r.o.hi || me && r.o.rg) s += `<div class="tbl"><div class="ctl">only from ${GR.it("x")} = <input class="num" data-o="lo" value="${mn(r.o.lo || "")}" aria-label="Start at x">to <input class="num" data-o="hi" value="${mn(r.o.hi || "")}" aria-label="End at x"></div></div>`;
+    if(!ring && (r.o.lo || r.o.hi || me && r.o.rg)) s += `<div class="tbl"><div class="ctl">only from ${GR.it("x")} = <input class="num" data-o="lo" value="${mn(r.o.lo || "")}" aria-label="Start at x">to <input class="num" data-o="hi" value="${mn(r.o.hi || "")}" aria-label="End at x"></div></div>`;
     if(r.o.tr && !up){ const t = triOf(r, g); if(t){ const m = t.rise ? GR.div(t.rise, t.run) : null, br = q => q.n < 0n ? `(${num(q)})` : num(q); s += `<div class="says">${g.t === "line" ? "" : "On average, "}<span class="cS">rise ÷ run</span> <span class="m">= ${numV(t.rise, t.rv)} ÷ ${br(t.run)} = ${m ? GR.qH(m, true) : numV(null, t.rv / val(t.run))}</span></div>`; } }
     if(r.o.mv && ln && !z.X) s += `<div class="says" style="font-size:.86rem;color:#475569">${up ? "Drag the circle on the graph sideways." : `Drag the <b style="color:#2563eb">blue</b> circle to move it up and down, the <b class="cS">orange</b> one to change how steep it is.`}</div>`;
     if(r.o.vx){ const p = GR.vertex(g); if(p) s += `<div class="says">vertex <span class="m">${pair(p)}</span>, the ${g.q[2].n > 0n ? "lowest" : "highest"} point<br>axis of symmetry <span class="m">${GR.it("x")} = ${numV(p.qx, p.x)}</span></div>`; }
-    if(r.o.tb && !up) s += eqTable(r, z); }
+    if(r.o.zk && polyG(g)){ const Z = GR.zeros(g, -1e4, 1e4); s += `<div class="says">${Z.length ? Z.map(p => `<span class="m">${GR.it("x")} = ${numV(p.qx, p.x)}</span> ${zeroW(p.m)}: ${zeroD(p.m)}`).join("<br>") : "It has no zeroes."}</div>`; }
+    if(r.o.tb && !up && !ring) s += eqTable(r, z);
+    if(ring && r.o.vx){ const e = GR.sqrtQ(g.r2), q = GR.circH(g, S.a.f); s += `<div class="says">centre <span class="m">${GR.ptH(num(g.a), num(g.b))}</span><br>radius <span class="m">${radW(g)}${e ? "" : ` ≈ ${GR.round(g.r)}`}</span>${q === GR.rowH(z) ? "" : `<br><span class="m" style="white-space:nowrap">${q}</span>`}</div>`; } }
   return s;
+}
+/* a function can be compared with its moves: each one is a new row, with a slider for its number */
+const MOVF = [["cn", f => `${MINUS}${f}(${GR.it("x")})`], ["cr", f => `${f}(${MINUS}${GR.it("x")})`], ["cu", f => `${f}(${GR.it("x")}) + ${GR.it("c")}`], ["ck", f => `${GR.it("k")}${f}(${GR.it("x")})`]];
+function compare(a, r, f){
+  const t = { cn:`y = ${MINUS}${f}(x)`, cr:`y = ${f}(${MINUS}x)`, cu:`y = ${f}(x) + c`, ck:`y = k${f}(x)` }[a], n = { cu:"c", ck:"k" }[a], old = S.r.find(q => q.t === "e" && q.s === t); if(old){ old.h = 0; sel = old.i; all(); saved(); return; }
+  sel = addRow("e", t).i; if(n && !env[n]) S.r.push(row("e", `${n} = 2`, { sl:slider(Q(2)) }, 0)); all(); saved(); matched();
 }
 const slider = q => { const v = val(q), a = Math.abs(v), m = a <= 10 ? 10 : 10 ** Math.ceil(Math.log10(a)) , t = GR.terminates; return { lo:String(-m), hi:String(m), st:a > 10 ? String(m / 20) : q.d === 1n || q.d === 2n ? "0.5" : q.d % 10n === 0n || q.d === 5n ? "0.1" : "0.25" }; };
 function segSays(r, z){ const [a, b] = z.a.x <= z.b.x ? [z.a, z.b] : [z.b, z.a], L = [], ok = a.qx && b.qx && a.qy && b.qy, run = ok ? GR.sub(b.qx, a.qx) : null, rise = ok ? GR.sub(b.qy, a.qy) : null, same = Math.abs(b.x - a.x) < 1e-12;
@@ -783,7 +864,7 @@ function addRow(t, s, o, after, c){ const r = row(t, s, o, c); const k = after ?
 function focusRow(i, end){ const e = rEl(i), n = e && e.querySelector("input,textarea"); if(n){ n.focus(); if(end !== false && n.setSelectionRange) n.setSelectionRange(n.value.length, n.value.length); e.scrollIntoView({ block:"nearest" }); } }
 const focusNew = () => { const n = list.querySelector("[data-new]"); if(n) n.focus(); else { const r = S.r[S.r.length - 1]; if(r) focusRow(r.i); } };
 function remove(i){ const k = S.r.findIndex(r => r.i === i); if(k < 0) return; S.r.splice(k, 1); if(sel === i) sel = 0; if(probe && probe.i === i) probe = null; if(playing === i) stopPlay(); all(); saved(); matched(); }
-function makeSliders(r){ const z = R[r.i]; if(!z.need) return false; const k = S.r.indexOf(r); z.need.slice(0, 6).forEach((n, j) => { const q = n === "m" || n === "a" || n === "k" ? Q(1) : n === "c" || n === "b" ? Q(2) : Q(1); S.r.splice(k + 1 + j, 0, row("e", `${n} = ${qtx(q)}`, { sl:slider(q) }, 0)); }); all(); saved(); matched(); return true; }
+function makeSliders(r){ const z = R[r.i]; if(!z.need) return false; const k = S.r.indexOf(r); z.need.slice(0, 6).forEach((n, j) => { const q = n === "m" || n === "a" || n === "k" ? Q(1) : n === "c" || n === "b" ? Q(2) : n === "r" ? Q(5) : Q(1); S.r.splice(k + 1 + j, 0, row("e", `${n} = ${qtx(q)}`, { sl:slider(q) }, 0)); }); all(); saved(); matched(); return true; }
 
 list.addEventListener("focusin", e => {
   const t = e.target; HTML.classList.toggle("editing", t.matches("input[type=text],textarea,.num,td input"));
@@ -841,6 +922,7 @@ function act(a, r, b){
   const o = r.o, z = R[r.i], was = sel; if(a !== "menu" && sel !== r.i) select(r.i);
   if(a === "hide"){ if(!["graph", "reg", "pt", "seg", "tab"].includes(z.k)) return; r.h = r.h ? 0 : 1; if(probe && probe.i === r.i) probe = null; }
   else if(a === "menu"){ rowMenu(r, b); return; } else if(a === "sliders"){ makeSliders(r); return; } else if(a === "play"){ play(r); return; } else if(a === "fit"){ fit(); return; }
+  else if(/^c[nruk]$/.test(a)){ compare(a, r, z.fx); return; }
   else if(a === "allT") S.a.b = S.a.b ? 0 : 1; else if(a === "tb") tog(o, "tb", { f:"0", s:"1", n:6, m:"+" }); else if(a === "tr"){ if(o.tr) delete o.tr; else o.tr = firstTri(z.g); }
   else if(a === "stp" || a === "stt" || a === "stc"){ const m = { stp:"+", stt:"×", stc:"++" }[a], t = o.tb || o; t.m = a === "stc" ? (t.m === "++" ? "+" : "++") : a === "stp" && t.m === "++" || t.m === m ? "" : m; if(t === o && !t.m) delete o.m; }
   else if(a === "more") o.tb.n = Math.min(30, o.tb.n + 1); else if(a === "less") o.tb.n = Math.max(2, o.tb.n - 1); else tog(o, a);
@@ -866,7 +948,7 @@ document.addEventListener("pointerdown", e => { if(popEl && !popEl.contains(e.ta
 const mi = (k, t, c) => `<button class="mi ${c || ""}" type="button" data-m="${k}">${t}</button>`;
 function rowMenu(r, b){
   if(sel !== r.i) select(r.i); const z = R[r.i], g = z.k === "graph", w = z.k === "reg", dr = g || ["reg", "pt", "seg", "tab"].includes(z.k);
-  pop(b, `${dr ? `<h4>Colour</h4><div class="cols">${COL.map((c, i) => `<button type="button" data-m="c${i}" style="--c:${c}" aria-label="${CNAME[i]}" aria-pressed="${r.c === i}"></button>`).join("")}</div>` : ""}<div>${g ? mi("lb", r.o.lb ? "Take the equation off the graph" : "Write the equation on the graph") + mi("da", r.o.da ? "Solid line" : "Dashed line") + (z.g.up ? "" : mi("rg", "Only draw part of it")) : w ? mi("lb", r.o.lb ? "Take the inequality off the graph" : "Write the inequality on the graph") : ""}${g ? mi("tab", "Copy its table to a new table") : ""}${r.t !== "n" ? mi("dup", "Copy this row") : ""}${mi("up", "Move up")}${mi("del", "Delete", "red")}</div>`, k => {
+  pop(b, `${dr ? `<h4>Colour</h4><div class="cols">${COL.map((c, i) => `<button type="button" data-m="c${i}" style="--c:${c}" aria-label="${CNAME[i]}" aria-pressed="${r.c === i}"></button>`).join("")}</div>` : ""}<div>${g ? mi("lb", r.o.lb ? "Take the equation off the graph" : "Write the equation on the graph") + mi("da", r.o.da ? "Solid line" : "Dashed line") + (z.g.up || z.g.t === "circ" ? "" : mi("rg", "Only draw part of it")) : w ? mi("lb", r.o.lb ? "Take the inequality off the graph" : "Write the inequality on the graph") : ""}${g && z.g.t !== "circ" ? mi("tab", "Copy its table to a new table") : ""}${r.t !== "n" ? mi("dup", "Copy this row") : ""}${mi("up", "Move up")}${mi("del", "Delete", "red")}</div>`, k => {
     if(k[0] === "c" && k.length === 2){ r.c = +k[1]; changed(r); return; } if(k === "lb" || k === "da") tog(r.o, k); if(k === "rg"){ const v = win(); r.o.lo = r.o.lo || "0"; r.o.hi = r.o.hi || qtx(snapQ(v.x0 + (v.x1 - v.x0) * .75, steps()[0])); }
     if(k === "del"){ remove(r.i); return; } if(k === "dup"){ const q = addRow(r.t, r.s, JSON.parse(JSON.stringify(r.o)), r.i); sel = q.i; } if(k === "up"){ const n = S.r.indexOf(r); if(n > 0){ S.r.splice(n, 1); S.r.splice(n - 1, 0, r); } }
     if(k === "tab"){ const t = r.o.tb || { f:"0", s:"1", n:6, m:"+" }, q = addRow("t", "", { d:tableOf({ o:{ tb:t } }, z.g).filter(p => p.qy && !p.qy.about).map(p => [qtx(p.qx), qtx(p.qy)]), m:t.m }, r.i); sel = q.i; } all(); saved(); matched(); });
@@ -935,19 +1017,22 @@ const SETS = [
   ["zero", "Through (0, 0)", n => ln(pk([Q(1), Q(2), Q(3), Q(4), Q(1, 2), Q(1, 4)].slice(0, n < 2 ? 4 : 6).concat(n > 2 ? [Q(-1), Q(-2), Q(-3), Q(-1, 2)] : [])), Q(0))],
   ["mc", "Moved up or down", n => ln(Q(n < 2 ? pk([1, 2, 3]) : nz(-3, 3)), Q(nz(-6, 6)))], ["down", "Going down", () => ln(pk([Q(-1), Q(-2), Q(-3), Q(-4), Q(-1, 2)]), Q(ri(-3, 8)))],
   ["frac", "Fraction gradients", n => { const d = pk([2, 3, 4]); let a; do a = nz(n < 2 ? 1 : -5, 5); while(a % d === 0 || d === 4 && a % 2 === 0); return ln(Q(a, d), Q(ri(-5, 5))); }], ["flat", "Flat or upright", n => n % 2 ? `x = ${GR.txt(Q(nz(-7, 7)))}` : `y = ${GR.txt(Q(nz(-7, 7)))}`],
-  ["para", "Parabolas", n => n < 1 ? sq(1, 0, nz(-6, 5)) : n < 2 ? sq(-1, 0, nz(-4, 7)) : n < 3 ? sq(1, nz(-5, 5), 0) : sq(pk([1, -1, 2, .5]), nz(-4, 4), nz(-5, 4))], ["exp", "Exponentials", n => n < 1 ? `y = ${pk([2, 3, 4])}^x` : n < 2 ? `y = ${pk([2, 3])}^x ${pk(["+", MINUS])} ${ri(1, 4)}` : n < 3 ? `y = ${MINUS}${pk([2, 3])}^x` : `y = ${pk([2, 3])}^(${MINUS}x)`] ];
+  ["para", "Parabolas", n => n < 1 ? sq(1, 0, nz(-6, 5)) : n < 2 ? sq(-1, 0, nz(-4, 7)) : n < 3 ? sq(1, nz(-5, 5), 0) : sq(pk([1, -1, 2, .5]), nz(-4, 4), nz(-5, 4))], ["exp", "Exponentials", n => n < 1 ? `y = ${pk([2, 3, 4])}^x` : n < 2 ? `y = ${pk([2, 3])}^x ${pk(["+", MINUS])} ${ri(1, 4)}` : n < 3 ? `y = ${MINUS}${pk([2, 3])}^x` : `y = ${pk([2, 3])}^(${MINUS}x)`],
+  ["ring", "Circles", n => { const b = (l, v) => v ? `(${l} ${v < 0 ? "+" : MINUS} ${Math.abs(v)})` : l, c = (a, d, r) => `${b("x", a)}^2 + ${b("y", d)}^2 = ${r}`, r = ri(2, 6) ** 2; return n < 1 ? c(0, 0, r) : n < 2 ? n % 2 && Math.random() < .5 ? c(nz(-4, 4), 0, r) : c(0, nz(-4, 4), r) : n < 3 ? c(nz(-5, 5), nz(-4, 4), r) : c(0, 0, pk([5, 10, 13, 20, 29])); }] ];
 let own = null;        // what was on the page before the task started
 function begin(k, quiet){ if(!S.k) own = JSON.parse(JSON.stringify({ r:S.r, w:S.w, a:S.a })); S.k = k; S.r = S.r.filter(r => r.t === "n" && !quiet); if(!quiet){ S.w = HOME(); S.a = { ...AXES(), z:S.a.z, f:S.a.f, b:S.a.b }; } sel = 0; probe = null; tClue = ""; stopPlay(); if($("app").classList.contains("solo")) solo(false); all(); saved(); if(quiet) return; }
 function newSet(id){ const s = SETS.find(q => q[0] === id), t = []; for(let i = 0, g = 0; i < 4 && g < 200; g++){ const e = s[2](i); if(!t.includes(e)){ t.push(e); i++; } } begin({ t, i:0, d:[0, 0, 0, 0], n:"", id }); }
 $("taskBtn").onclick = pickTask;
 function pickTask(){ const n = usable().length, d = sheet(`<h2>Make this graph</h2><p>You see a graph without its equation. Type an equation that makes it. Four in each set.</p><h3>Lines</h3><div class="chips">${SETS.slice(0, 5).map(s => chip("", s[1], null, `data-g="${s[0]}"`)).join("")}</div><h3>Curves</h3><div class="chips">${SETS.slice(5).map(s => chip("", s[1], null, `data-g="${s[0]}"`)).join("")}</div><h3>Your own</h3><p>${n ? `Turn ${n === 1 ? "the graph" : `the ${n} graphs`} you’ve drawn into a challenge and share the link.` : "Draw your own graphs first, then come back here to turn them into a challenge you can share."}</p>${n ? '<div><button class="act" type="button" data-g="own">Use my graphs</button></div>' : ""}`, "Make this graph"); d.querySelectorAll("[data-g]").forEach(b => b.onclick = () => { const g = b.dataset.g; if(g === "own"){ share("task"); return; } closeSheet(); newSet(g); }); }
-const same = (g, h) => { if(g.t === "line" && h.t === "line") return !!g.up === !!h.up && (g.up ? GR.eqQ(g.k, h.k) : GR.eqQ(g.m, h.m) && GR.eqQ(g.c, h.c)); if(g.up || h.up) return false; let n = 0; for(let i = 0; i <= 60; i++){ const x = -7.13 + i * .2411, a = GR.at(g, x), b = GR.at(h, x), p = isFinite(a), q = isFinite(b); if(p !== q) return false; if(p){ n++; if(Math.abs(a - b) > 1e-7 * (1 + Math.abs(a))) return false; } } return n > 3; };
+const same = (g, h) => { if(g.t === "circ" || h.t === "circ") return g.t === h.t && ["a", "b", "r2"].every(k => GR.eqQ(g[k], h[k])); if(g.t === "line" && h.t === "line") return !!g.up === !!h.up && (g.up ? GR.eqQ(g.k, h.k) : GR.eqQ(g.m, h.m) && GR.eqQ(g.c, h.c)); if(g.up || h.up) return false; let n = 0; for(let i = 0; i <= 60; i++){ const x = -7.13 + i * .2411, a = GR.at(g, x), b = GR.at(h, x), p = isFinite(a), q = isFinite(b); if(p !== q) return false; if(p){ n++; if(Math.abs(a - b) > 1e-7 * (1 + Math.abs(a))) return false; } } return n > 3; };
 const goal = () => S.k && GR.read(S.k.t[S.k.i]); let tClue = "";
 function matched(){ if(!S.k || S.k.d[S.k.i]) return; const T = goal(); if(T.k !== "graph") return; if(graphs().some(l => !l.reg && same(l.g, T.g))){ S.k.d[S.k.i] = 1; tClue = ""; taskPaint(); paint(); $("live").textContent = "That’s it. The graphs match."; } }
 /* a clue about one thing at a time, from the graph the student has now */
 function clue(){
   const T = goal().g, L = graphs().filter(q => !q.reg), l = L.find(k => k.i === sel) || L[L.length - 1], g = l && l.g, F = v => tick(+(+v).toPrecision(3), .001).replace(/\.?0+$/, m => m.includes(".") ? "" : m); let c;
   if(T.t === "line" && T.up) c = !g ? "It goes straight up and down. Look at a few points on it: which number is the same in every one?" : g.up ? `Right kind of line. It should be further ${val(T.k) > val(g.k) ? "right" : "left"}.` : "It goes straight up and down, so <i class='v'>x</i> is the same all the way along it. The equation is about <i class='v'>x</i>.";
+  else if(T.t === "circ"){ const d = g && g.t === "circ", w = (p, q, a, b) => { const v = val(p) - val(q); return v ? `further ${v > 0 ? a : b}` : ""; }, m = d && [w(T.a, g.a, "right", "left"), w(T.b, g.b, "up", "down")].filter(Boolean); c = !g ? "Every point on it is the same distance from one place, its centre. Where is the centre, and how far is it to the edge?" : !d ? "This one is a circle. Its equation has <i class='v'>x</i>² and <i class='v'>y</i>² in it, added together." : m.length ? `Yours is a circle too. Its centre should be ${m.join(" and ")}.` : `The centre is right. Yours is too ${val(T.r2) > val(g.r2) ? "small" : "big"}. Find a corner of the grid that the circle goes through: how far is it from the centre?`; }
+  else if(g && g.t === "circ") c = "Yours is a circle. The one to make has only one height for each <i class='v'>x</i>.";
   else if(T.t === "line" && !g) c = GR.isZ(T.m) ? "It is flat: it never goes up or down. Which number is the same all the way along it?" : "Look at two things: where it crosses the <i class='v'>y</i>-axis, and how far it goes up or down for each 1 across.";
   else if(T.t === "line" && g.t === "line"){ if(g.up) c = "Yours goes straight up and down. The one to make doesn’t."; else { const a = val(T.m), b = val(g.m), y = val(T.c) - val(g.c), S1 = Math.sign(a), S2 = Math.sign(b), w = s => s > 0 ? "goes up from left to right" : s < 0 ? "goes down from left to right" : "is flat"; c = S1 !== S2 ? `The one to make ${w(S1)}. Yours ${w(S2)}.` : a !== b ? `Right direction. The one to make is ${Math.abs(a) > Math.abs(b) ? "steeper" : "less steep"}.${y ? "" : " Yours crosses the <i class='v'>y</i>-axis in the right place."}` : `The steepness is right. Yours crosses the <i class='v'>y</i>-axis too ${y > 0 ? "low" : "high"}.`; } }
   else if(!g) c = T.q ? "Find the turning point first. Then ask: does it open up or down?" : "Read some points: what is <i class='v'>y</i> when <i class='v'>x</i> is 0, 1 and 2?";

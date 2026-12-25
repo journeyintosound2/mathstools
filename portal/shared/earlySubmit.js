@@ -158,7 +158,7 @@ function confirmSubmit(){
           'marked as a part-finished attempt.</p>' +
         '<p style="color:#6b7280;font-weight:600;font-size:15px;line-height:1.45;margin:0 0 16px;">' +
           'You won\'t be able to go back to the remaining ' + esc(left) +
-          ' question' + (left === 1 ? "" : "s") + ' in this attempt.</p>' +
+          ' ' + (cfg.unit || "question") + (left === 1 ? "" : "s") + ' in this attempt.</p>' +
         '<div style="display:flex;gap:10px;flex-wrap:wrap;">' +
           '<button type="button" id="mmtSubmitYes" style="flex:1;min-width:130px;border:none;border-radius:14px;' +
             'padding:13px 18px;font-family:inherit;font-weight:1000;font-size:16px;cursor:pointer;background:#2563eb;color:#fff;">Submit now</button>' +

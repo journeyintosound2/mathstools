@@ -183,7 +183,13 @@
     holder.querySelectorAll("svg").forEach((svg, k) => {
       if (svg.closest("svg") !== svg && svg.parentElement.closest("svg")) return;
       try {
-        const bb = svg.getBBox();
+        // the ink, not counting clipped shapes: a steep curve runs far past the plane and is clipped to it,
+        // and getBBox ignores the clip, so it would shrink the whole picture to a corner
+        const clipped = [...svg.querySelectorAll("[clip-path]")], disp = clipped.map(e => e.style.display);
+        clipped.forEach(e => { e.style.display = "none"; });
+        let bb = svg.getBBox();
+        clipped.forEach((e, i) => { e.style.display = disp[i]; });
+        if (!(bb.width > 4 && bb.height > 4)) bb = svg.getBBox();
         if (bb.width > 4 && bb.height > 4) {
           const p = 10;
           svg.setAttribute("viewBox", `${bb.x - p} ${bb.y - p} ${bb.width + 2 * p} ${bb.height + 2 * p}`);

@@ -2558,6 +2558,46 @@ export const MMT_TOOLS = Object.freeze([
     notes: "Stage 5 whole-topic quiz (MA5-RAT-P-02, Path; Basic and Expected levels), questions from online-quizzes/stage-5/topic-quiz/s5.js on the shared engine online-quizzes/stage-4/topic-quiz/.",
   },
   {
+    toolId: "polynomials-parts-and-operations-quiz", title: "Polynomials: Parts and Operations — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "polynomials-parts-and-operations-student-quiz", topics: ["algebra"], stage: "Stage 5",
+    launchUrl: "/online-quizzes/stage-5/algebra/polynomials/parts-and-operations.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA5-POL-P-01 (Path). masteryTopic polynomials-parts-and-operations. Path outcome. Ten questions, Sweet to Spicy, from the Any Number for Ten teaching tool: put any number in place of ten, choose what is a polynomial and why, name the degree, the leading coefficient and the constant term with the terms in any order, make a polynomial of your own, find P(3) and P(−2), find a missing coefficient, add and take away in columns, multiply in a grid, and put a mistake right. One mark a question, and three for a sketch (the zeroes, what happens at each one, the two ends); first check scores. The board beside a question shows the teaching tool's own steps with another polynomial, or stops before the answer: free at Sweet and Mild, on request at Medium (recorded as model:n/total), only after checking at Spicy. Polynomials can be typed in any order and any right form, and are marked by what they mean. The MMT-100AU calculator docks beside the question (calc:used/unused/off). Nothing typed or drawn is saved."
+  },
+  {
+    toolId: "polynomials-division-quiz", title: "Polynomials: Division — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "polynomials-division-student-quiz", topics: ["algebra"], stage: "Stage 5",
+    launchUrl: "/online-quizzes/stage-5/algebra/polynomials/division.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA5-POL-P-01 (Path). masteryTopic polynomials-division. Path outcome. Ten questions, Sweet to Spicy, from the What’s Left Over? teaching tool: divide a number first and name the dividend, the divisor, the quotient and the remainder, work out what goes on top and how much is still to make, divide a polynomial in a grid (from Medium the student chooses the grid or long division), read a long division, write P(x) as D(x)Q(x) + R, put a 0 in for a missing term, check with x = 10, divide by 2x − 1, and find what was divided. One mark a question, and three for a sketch (the zeroes, what happens at each one, the two ends); first check scores. The board beside a question shows the teaching tool's own steps with another polynomial, or stops before the answer: free at Sweet and Mild, on request at Medium (recorded as model:n/total), only after checking at Spicy. Polynomials can be typed in any order and any right form, and are marked by what they mean. The MMT-100AU calculator docks beside the question (calc:used/unused/off). Nothing typed or drawn is saved."
+  },
+  {
+    toolId: "polynomials-factors-and-zeroes-quiz", title: "Polynomials: Factors and Zeroes — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "polynomials-factors-and-zeroes-student-quiz", topics: ["algebra"], stage: "Stage 5",
+    launchUrl: "/online-quizzes/stage-5/algebra/polynomials/factors-and-zeroes.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA5-POL-P-01 (Path). masteryTopic polynomials-factors-and-zeroes. Path outcome. Ten questions, Sweet to Spicy, from the What’s Left Over? teaching tool: find a remainder without dividing, read the factors from a table of values, choose which numbers are worth testing, find k, factorise completely, solve P(x) = 0 up to degree 4 (exact answers with roots at Spicy), say the most zeroes a polynomial can have, count single, double and triple zeroes, build a polynomial from its zeroes, and put a mistake right. One mark a question, and three for a sketch (the zeroes, what happens at each one, the two ends); first check scores. The board beside a question shows the teaching tool's own steps with another polynomial, or stops before the answer: free at Sweet and Mild, on request at Medium (recorded as model:n/total), only after checking at Spicy. Polynomials can be typed in any order and any right form, and are marked by what they mean. The MMT-100AU calculator docks beside the question (calc:used/unused/off). Nothing typed or drawn is saved."
+  },
+  {
+    toolId: "polynomials-graphs-quiz", title: "Polynomials: Graphs — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "polynomials-graphs-student-quiz", topics: ["algebra"], stage: "Stage 5",
+    launchUrl: "/online-quizzes/stage-5/algebra/polynomials/polynomial-graphs.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA5-POL-P-01 (Path). masteryTopic polynomials-graphs. Path outcome. Ten questions, Sweet to Spicy, from the Cross, Touch, Bend teaching tool: read the zeroes from the factors, tell a zero from a root, fill in the signs between the zeroes, say if the graph crosses, touches or bends, say what its two ends do, sketch it on the screen, go from a graph to its equation, find which zeroes move in −P(x), P(−x), P(x) + c and kP(x), and put a mistake right. One mark a question, and three for a sketch (the zeroes, what happens at each one, the two ends); first check scores. The board beside a question shows the teaching tool's own steps with another polynomial, or stops before the answer: free at Sweet and Mild, on request at Medium (recorded as model:n/total), only after checking at Spicy. Polynomials can be typed in any order and any right form, and are marked by what they mean. The MMT-100AU calculator docks beside the question (calc:used/unused/off). Nothing typed or drawn is saved."
+  },
+  {
+    toolId: "polynomials-mixed-quiz", title: "Polynomials: Mixed — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "polynomials-mixed-student-quiz", topics: ["algebra"], stage: "Stage 5",
+    launchUrl: "/online-quizzes/stage-5/algebra/polynomials/mixed.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA5-POL-P-01 (Path). masteryTopic polynomials-mixed. Path outcome. Ten questions, Sweet to Spicy, from the other four Polynomials quizzes, with earlier topics joined in: the area of a rectangle, the volume of a box, 11³ and (x + 1)³, where two graphs meet, an open box cut from a sheet, and a quadratic factor with no zeroes. One mark a question, and three for a sketch (the zeroes, what happens at each one, the two ends); first check scores. The board beside a question shows the teaching tool's own steps with another polynomial, or stops before the answer: free at Sweet and Mild, on request at Medium (recorded as model:n/total), only after checking at Spicy. Polynomials can be typed in any order and any right form, and are marked by what they mean. The MMT-100AU calculator docks beside the question (calc:used/unused/off). Nothing typed or drawn is saved."
+  },
+  {
     toolId: "s5-polynomials-quiz", title: "Polynomials — Student Quiz", category: "Quiz",
     enabled: true, resultCollection: "achievements", richCollection: null,
     achievementToolName: "s5-polynomials-student-quiz", topics: ["algebra"], stage: "Stage 5",

@@ -53,7 +53,7 @@
   const G = { W:800, H:500, u:16, e:1, card:false, wide:true, cw:280, hits:[], handles:[] };
   const COL = { ink:"#0f172a", muted:"#64748b", soft:"#94a3b8", faint:"#cbd5e1", line:"#334155", grid:"#e2e8f0", gridS:"#eef2f7",
     ans:"#15803d", unk:"#db2777", red:"#dc2626", start:"#1d4ed8", step:"#c2410c", stepF:"rgba(249,115,22,.16)", times:"#6d28d9", teal:"#0d9488", tealD:"#0f766e", water:"#0284c7", waterD:"#0369a1", live:"#7c3aed", hi:"#fef08a" };
-  /* colours inside a label: [b] start blue, [o] step orange, [p] purple, [e] pink, [g] green, [m] muted, [k] ink, [t] teal, [r] red, [w] water; ^{2} an index; ~x~ italic */
+  /* colours inside a label: [b] start blue, [o] step orange, [p] purple, [e] pink, [g] green, [m] muted, [k] ink, [t] teal, [r] red, [w] water; ^{2} an index; ~x~ italic; √{21} a root */
   const CC = { b:COL.start, o:COL.step, p:COL.times, e:COL.unk, g:COL.ans, m:COL.muted, k:COL.ink, t:COL.tealD, r:COL.red, w:COL.waterD };
   function layoutBoard(){
     const w = $("boardWrap"), W = Math.max(280, w.clientWidth), H = Math.max(240, w.clientHeight);
@@ -78,13 +78,14 @@
       if(c === "[" && CODE.test(src.slice(i, i + 3))){ emit(buf, false); buf = ""; col = src[i + 1]; i += 3; continue; }
       if(c === "[" && src.slice(i, i + 3) === "[/]"){ emit(buf, false); buf = ""; col = null; i += 3; continue; }
       if(c === "~"){ emit(buf, false); buf = ""; it = !it; i++; continue; }
+      if(c === "√" && src[i + 1] === "{"){ emit(buf, false); buf = ""; const j = src.indexOf("}", i), f = col ? ` fill="${CC[col]}"` : ""; out += `<tspan${up ? ` dy=".317em"` : ""}${f} style="font-family:var(--uiFont)">√</tspan><tspan${f} style="text-decoration:overline">${esc(src.slice(i + 2, j))}</tspan>`; up = false; i = j + 1; continue; }
       buf += c; i++;
     }
     emit(buf, false);
     if(up) out += `<tspan dy=".317em"></tspan>`;
     return out;
   }
-  const plain = s => String(s).replace(/\[[bopegmktrw/]\]|~/g, "");
+  const plain = s => String(s).replace(/\[[bopegmktrw/]\]|~/g, "").replace(/√\{([^}]*)\}/g, "√$1");
   const MC = document.createElement("canvas").getContext("2d"), TW = new Map();
   let FONTS = null;
   function txW(s, fs, cls){
@@ -113,7 +114,8 @@
 
   /* ---------------- labels never collide ----------------
      A label may have other places to go (alts); the first free one is taken. While a step plays, a label glides from the
-     place it had to the place it will have. A label with fix:true stays where it is (axis numbers) and others keep off it. */
+     place it had to the place it will have. A label with fix:true stays where it is (axis numbers) and others keep off it.
+     One with drop:true is left out when every place it could go is taken: for a label the page says somewhere else too. */
   const HOLD = new Map();
   const cand = (s, i) => i > 0 && s.alts && s.alts[i - 1] ? s.alts[i - 1] : { x:s.x0 == null ? s.x : s.x0, y:s.y0 == null ? s.y : s.y0 };
   function boxOf(s){
@@ -161,7 +163,7 @@
         if(score < 1) break;
       }
       const c = cand(s, best), b = boxOf({ x:c.x, y:c.y, h:s.h, fs:s.fs, cls:s.cls, bg:s.bg, a:s.a });
-      s.ci = best; s.x = b.x; s.y = b.y; placed.push(b); s.bad = bs >= 1000;
+      s.ci = best; s.x = b.x; s.y = b.y; placed.push(b); s.bad = bs >= 1000; if(s.bad && s.drop) s.o = 0;
       if(live) HOLD.set(s.k, best);
     });
     return sp;

@@ -106,7 +106,8 @@ window.MMT_SERIES = {
     "name": "Polynomials",
     "tools": [
       "/interactive-tools/stage-5/algebra/any-number-for-ten/",
-      "/interactive-tools/stage-5/algebra/whats-left-over/"
+      "/interactive-tools/stage-5/algebra/whats-left-over/",
+      "/interactive-tools/stage-5/algebra/cross-touch-bend/"
     ]
   },
   "linear": {
@@ -124,7 +125,8 @@ window.MMT_SERIES = {
       "/interactive-tools/stage-5/algebra/any-point-any-form/",
       "/interactive-tools/stage-5/algebra/is-it-really/",
       "/interactive-tools/stage-5/algebra/slide-flip-turn/",
-      "/interactive-tools/stage-5/algebra/read-it-sketch-it/"
+      "/interactive-tools/stage-5/algebra/read-it-sketch-it/",
+      "/interactive-tools/stage-5/algebra/does-it-fit/"
     ]
   },
   "area": {
@@ -268,6 +270,15 @@ window.MMT_SERIES = {
 };
 
 window.MMT_TOOL_RELATED = {
+  "/interactive-tools/stage-5/algebra/does-it-fit/": {
+    "related": [
+      "/interactive-tools/stage-5/algebra/move-the-graph/",
+      "/interactive-tools/stage-5/algebra/one-triangle-three-questions/",
+      "/interactive-tools/stage-5/algebra/complete-the-square/",
+      "/interactive-tools/stage-5/algebra/where-the-two-sides-meet/",
+      "/interactive-tools/stage-5/measurement-space/prove-it-in-circles/"
+    ]
+  },
   "/interactive-tools/stage-5/algebra/read-it-sketch-it/": {
     "related": [
       "/interactive-tools/stage-5/algebra/zero-product/",
@@ -314,6 +325,14 @@ window.MMT_TOOL_RELATED = {
       "/interactive-tools/stage-5/algebra/two-lines-one-point/"
     ]
   },
+  "/interactive-tools/stage-5/algebra/cross-touch-bend/": {
+    "related": [
+      "/interactive-tools/stage-5/algebra/move-the-graph/",
+      "/interactive-tools/stage-5/algebra/zero-product/",
+      "/interactive-tools/stage-5/algebra/factorising/",
+      "/interactive-tools/stage-5/algebra/growing-steps/"
+    ]
+  },
   "/interactive-tools/stage-5/algebra/whats-left-over/": {
     "related": [
       "/interactive-tools/stage-5/algebra/factorising/",
@@ -343,7 +362,8 @@ window.MMT_TOOL_RELATED = {
       "/interactive-tools/stage-5/algebra/growing-steps/",
       "/interactive-tools/stage-5/algebra/complete-the-square/",
       "/interactive-tools/stage-5/algebra/add-or-multiply/",
-      "/interactive-tools/stage-5/algebra/where-the-two-sides-meet/"
+      "/interactive-tools/stage-5/algebra/where-the-two-sides-meet/",
+      "/interactive-tools/stage-5/algebra/does-it-fit/"
     ]
   },
   "/interactive-tools/stage-5/algebra/one-in-one-out/": {
@@ -1142,7 +1162,8 @@ window.MMT_TOOL_RELATED = {
       "/interactive-tools/stage-5/algebra/zero-product/",
       "/interactive-tools/stage-4/measurement-space/perimeter-area-rectangle/",
       "/interactive-tools/stage-4/algebra/multi-step-double-numberline/",
-      "/interactive-tools/stage-5/algebra/read-it-sketch-it/"
+      "/interactive-tools/stage-5/algebra/read-it-sketch-it/",
+      "/interactive-tools/stage-5/algebra/does-it-fit/"
     ]
   },
   "/interactive-tools/stage-5/algebra/expanding-brackets/": {
@@ -1348,6 +1369,54 @@ window.MMT_TOOL_RELATED = {
 };
 
 window.MMT_MENU_TEXT = {
+  "/interactive-tools/stage-5/algebra/does-it-fit/": {
+    "label": "Does It Fit? Circles, Powers and Crossings",
+    "small": "An equation is a test: circles, odd and even powers, which equation, and where a line meets a curve (Path)"
+  },
+  "/online-quizzes/stage-5/algebra/polynomials/parts-and-operations.html": {
+    "label": "Parts and Operations",
+    "small": "Polynomial or not, the parts, P(3), add, take away, multiply"
+  },
+  "/online-quizzes/stage-5/algebra/polynomials/division.html": {
+    "label": "Division",
+    "small": "The grid or long division, and what is left over"
+  },
+  "/online-quizzes/stage-5/algebra/polynomials/factors-and-zeroes.html": {
+    "label": "Factors and Zeroes",
+    "small": "The remainder and factor theorems, and solving P(x) = 0"
+  },
+  "/online-quizzes/stage-5/algebra/polynomials/polynomial-graphs.html": {
+    "label": "Graphs",
+    "small": "Zeroes, signs, ends, and a sketch marked feature by feature"
+  },
+  "/online-quizzes/stage-5/algebra/polynomials/mixed.html": {
+    "label": "Mixed",
+    "small": "All four, with area, volume, powers of 11 and where graphs meet"
+  },
+  "/worksheet-creators/stage-5/algebra/polynomials-operations-and-division.html": {
+    "label": "Polynomials: Operations and Division",
+    "small": "Parts, P(3), columns, grids, long division, a dice game"
+  },
+  "/worksheet-creators/stage-5/algebra/polynomials-factors-and-graphs.html": {
+    "label": "Polynomials: Factors, Zeroes and Graphs",
+    "small": "The two theorems, solving, sign strips, sketching, a box from A4"
+  },
+  "/worksheet-creators/stage-5/algebra/polynomials-operations-and-division.html?types=A,B,C,D,E": {
+    "label": "Parts and Operations",
+    "small": "Polynomial or not, the parts, P(3), columns and grids"
+  },
+  "/worksheet-creators/stage-5/algebra/polynomials-operations-and-division.html?types=F,G,I,J": {
+    "label": "Division",
+    "small": "Numbers first, then the grid"
+  },
+  "/worksheet-creators/stage-5/algebra/polynomials-factors-and-graphs.html?types=A,B,C,D": {
+    "label": "Factors and Zeroes",
+    "small": "The two theorems, factorise, solve"
+  },
+  "/worksheet-creators/stage-5/algebra/polynomials-factors-and-graphs.html?types=E,F,G,H,I,J,K": {
+    "label": "Graphs of Polynomials",
+    "small": "Signs, ends, sketches, equations"
+  },
   "/interactive-tools/stage-5/algebra/read-it-sketch-it/": {
     "label": "Read It, Sketch It: Parabolas",
     "small": "Two lines multiplied, the axis, the vertex, and a sketch from any form (Path)"
@@ -1539,6 +1608,10 @@ window.MMT_MENU_TEXT = {
   "/interactive-tools/stage-5/algebra/outbreak/lesson-plan.html": {
     "label": "A Class Stands Up",
     "small": "A 55-minute lesson to share with Science, with a student sheet and pick cards for your class size"
+  },
+  "/interactive-tools/stage-5/algebra/cross-touch-bend/": {
+    "label": "Cross, Touch, Bend: Graphs of Polynomials",
+    "small": "Zeroes, signs and ends from the factors; sketch it, check it, then see which zeroes move"
   },
   "/interactive-tools/stage-5/algebra/whats-left-over/": {
     "label": "What’s Left Over? Division, Remainders and Factors",

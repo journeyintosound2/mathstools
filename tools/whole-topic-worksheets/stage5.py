@@ -100,10 +100,10 @@ OUT = {
    'variable-rates': 'describe-variable-rate average-rate-table container-filling +average-rate-curve',
    'construct-graphs': 'story-to-graph sketch-from-story +rates-multi-part'}),
  'MA5-POL-P-01': ('polynomials', 'algebra/polynomials', 'Polynomials', 'Path', {
-   'define-operate': 'polynomial-vocabulary evaluate-polynomial add-subtract-polynomials +multiply-polynomials',
-   'divide': 'divide-polynomial',
-   'factor-remainder': 'remainder-theorem factor-theorem +find-unknown-coefficient +factorise-cubic +solve-cubic',
-   'graph': 'polynomial-graph-features which-polynomial-graph +polynomial-from-graph'}),
+   'define-operate': 'is-it-a-polynomial polynomial-vocabulary evaluate-polynomial add-subtract-polynomials +multiply-polynomials',
+   'divide': 'parts-of-a-division divide-polynomial +divide-by-ax-b',
+   'factor-remainder': 'remainder-theorem factor-theorem number-of-zeroes zeroes-and-roots +find-unknown-coefficient +factorise-cubic +solve-cubic +factorise-quartic +solve-quartic',
+   'graph': 'polynomial-graph-features which-polynomial-graph root-multiplicity end-behaviour zeroes-after-change which-changed-polynomial +polynomial-from-graph +polynomial-from-touching-graph +sketch-by-factorising +sketch-changed-polynomial'}),
  'MA5-LOG-P-01': ('logarithms', 'algebra/logarithms', 'Logarithms', 'Path', {
    'examine': 'index-to-log log-to-index evaluate-log +log-graph +log-true-false',
    'laws': 'log-laws-combine log-laws-evaluate exponential-same-base +log-laws-expand +log-laws-in-terms +solve-log-equation +exponential-with-logs +log-growth-decay'}),
