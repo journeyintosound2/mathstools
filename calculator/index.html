@@ -118,6 +118,9 @@ button{ font:inherit; color:inherit; }
 .t{ display:inline-block; }
 .t.op{ padding:0 .14em; }
 .t.fname{ padding-right:.03em; }
+.lgb{ white-space:nowrap; } .lgb>.lb{ display:inline-block; font-size:.66em; vertical-align:-.36em; margin:0 .06em 0 .04em; }
+.lgb>.lb.on{ outline:1.5px solid #2563eb; outline-offset:.06em; border-radius:.12em; min-width:.62em; margin:0 .16em 0 .12em; line-height:1.15; }
+sub.lbx{ display:inline-block; width:.42em; height:.42em; border:.09em solid currentColor; border-radius:.08em; vertical-align:-.14em; margin-left:.08em; }
 .caret{ display:inline-block; width:.09em; min-width:1.5px; height:1.05em; background:#1d4ed8;
   border-radius:1px; margin:0 .02em; animation:blink 1.06s steps(1) infinite; vertical-align:-.18em; }
 @keyframes blink{ 50%{ opacity:0; } }
@@ -379,7 +382,7 @@ html.embed #statOvl .resTable td:first-child{ width:auto; white-space:nowrap; }
         <button class="k kf" data-k="pi" data-s="econst" title="pi (SHIFT: Euler's e)"><span class="sh mth">e</span><span class="kl mth">π</span></button>
         <button class="k kf" data-k="mplus" data-s="mminus" title="Add the answer to memory (SHIFT: subtract it)"><span class="sh mth">M−</span><span class="kl">M+</span></button>
         <button class="k kf" data-k="mr" data-s="mc" title="Recall memory (SHIFT: clear memory)"><span class="sh">MC</span><span class="kl">MR</span></button>
-        <button class="k kf" data-k="xvar" id="kX" title="The variable x, for Table mode"><span class="kl mth"><i>x</i></span></button>
+        <button class="k kf" data-k="logb" id="kX" title="log with any base: type the base, press ▶, then the number"><span class="sh" hidden>log<sub>▫</sub></span><span class="kl">log<sub class="lbx"></sub></span></button>
       </div>
 
       <div class="ngrid">
@@ -540,15 +543,20 @@ const FNS = {
   'cos⁻¹(': (v,deg)=>{ const f=toF(v); if(f<-1||f>1) throw ERR.math; const r=Math.acos(f); return chk(Flt(deg? r*180/PI : r)); },
   'tan⁻¹(': (v,deg)=>{ const r=Math.atan(toF(v)); return chk(Flt(deg? r*180/PI : r)); },
   'log(': (v)=>{ const f=toF(v); if(f<=0) throw ERR.math; return chk(Flt(Math.log10(f))); },
+  /* a log with its base in the box: exact when it is a simple fraction (log₈ 4 = 2/3) */
+  'logb': (v,deg,b)=>{ const f=toF(v), g=toF(b); if(f<=0||g<=0||g===1) throw ERR.math; const r=Math.log(f)/Math.log(g);
+    if(v.q&&b.q) for(let d=1n; d<=24n; d++){ const n=BigInt(Math.round(r*Number(d))), a=n<0n?-n:n; if(Math.abs(Number(n)/Number(d)-r)>1e-9*(1+Math.abs(r)) || a>400n) continue;
+      const B=n<0n? {n:b.d,d:b.n}:b; if(B.n**a===v.n**d && B.d**a===v.d**d) return Rat(n,d); }
+    return chk(Flt(r)); },
   'ln(': (v)=>{ const f=toF(v); if(f<=0) throw ERR.math; return chk(Flt(Math.log(f))); },
 };
 
 /* ------------------------------ tokens ------------------------------ */
-const SLOTS = { frac:['num','den'], mix:['whole','num','den'], sqrt:['arg'], root:['idx','arg'], sup:['exp'] };
+const SLOTS = { frac:['num','den'], mix:['whole','num','den'], sqrt:['arg'], root:['idx','arg'], sup:['exp'], lgb:['base'] };
 const ch  = (c)=>({t:'ch', c});
 const mk = {
   frac:()=>({t:'frac',num:[],den:[]}), mix:()=>({t:'mix',whole:[],num:[],den:[]}),
-  sqrt:()=>({t:'sqrt',arg:[]}), root:()=>({t:'root',idx:[],arg:[]}), sup:()=>({t:'sup',exp:[]}),
+  sqrt:()=>({t:'sqrt',arg:[]}), root:()=>({t:'root',idx:[],arg:[]}), sup:()=>({t:'sup',exp:[]}), lgb:()=>({t:'lgb',base:[]}),
   fn:(c)=>({t:'fn',c}), ans:()=>({t:'ans'}), mem:()=>({t:'mem'}), x:()=>({t:'x'}),
 };
 const isDigit = (c)=> c>='0'&&c<='9';
@@ -574,6 +582,7 @@ function evalList(list, env){
     else if(t.t==='ch' && t.c==='e') items.push({v:Flt(E)});
     else if(t.t==='ch') items.push({op:t.c});
     else if(t.t==='fn') items.push({fn:t.c});
+    else if(t.t==='lgb') items.push({fn:'logb', base:evalList(t.base,env)});
     else if(t.t==='ans') items.push({v:S.ans});
     else if(t.t==='mem') items.push({v:S.mem});
     else if(t.t==='x'){ if(!env || env.x===undefined) throw ERR.syn; items.push({v:env.x}); }
@@ -633,7 +642,7 @@ function evalList(list, env){
     if(!it) throw ERR.syn;
     if('v' in it){ p++; return it.v; }
     if(it.op==='('){ p++; const v=expr(); if(peek()&&peek().op===')') p++; return v; }
-    if(it.fn){ p++; const v=expr(); if(peek()&&peek().op===')') p++; return FNS[it.fn](v, S.deg); }
+    if(it.fn){ p++; const v=expr(); if(peek()&&peek().op===')') p++; return FNS[it.fn](v, S.deg, it.base); }
     throw ERR.syn;
   }
   const v=expr();
@@ -864,6 +873,7 @@ function renderList(list, curRef, frag){
       if(t.c==='P'||t.c==='C'){ e.classList.add('op'); e.style.fontSize='.75em'; e.style.fontStyle='italic'; }
     }
     else if(t.t==='fn'){ e=document.createElement('span'); e.className='t fname'; e.textContent=t.c; }
+    else if(t.t==='lgb'){ e=document.createElement('span'); e.className='t fname lgb'; const b=document.createElement('span'); b.className='lb'+(curRef&&curRef.list===t.base?' on':''); renderList(t.base,curRef,b); e.append('log',b,'('); }
     else if(t.t==='ans'){ e=document.createElement('span'); e.className='ans'; e.textContent='Ans'; }
     else if(t.t==='mem'){ e=document.createElement('span'); e.className='memv'; e.textContent='M'; }
     else if(t.t==='x'){ e=document.createElement('span'); e.className='xvar'; e.textContent='x'; }
@@ -910,6 +920,13 @@ function drawInto(elm, list, curRef){
   renderList(list, curRef, w);
   elm.append(w);
 }
+/* one key, two jobs: in Table mode it types x (SHIFT: log with a base), and everywhere else log with a base */
+function keyX(){
+  const t=S.mode==='table', k=el.kX, want=t?'xvar':'logb'; if(k.dataset.k===want) return;
+  k.dataset.k=want; if(t) k.dataset.s='logb'; else delete k.dataset.s;
+  const [sh,kl]=k.children; sh.hidden=!t; kl.className=t?'kl mth':'kl'; kl.innerHTML=t?'<i>x</i>':'log<sub class="lbx"></sub>';
+  k.title=t?'The variable x (SHIFT: log with any base)':'log with any base: type the base, press ▶, then the number';
+}
 function render(){
   el.stShift.hidden=!S.shift; el.calc.classList.toggle('shift',S.shift);
   el.stMem.hidden = S.mem.q && S.mem.n===0n;
@@ -918,7 +935,7 @@ function render(){
   el.scrCalc.hidden = S.mode!=='calc';
   el.scrStat.hidden = S.mode!=='stat';
   el.scrTable.hidden = S.mode!=='table';
-  el.kX.disabled = S.mode!=='table';
+  keyX();
   if(S.mode==='calc'){
     drawInto(el.expr, S.root, S.result||S.err? null : S.cur);
     el.res.textContent='';
@@ -1231,6 +1248,7 @@ const ACTIONS={
   recip(){ resultGuard('post'); freshEdit(); const t=mk.sup(); t.exp=[ch('−'),ch('1')]; insertTok(t); reindex(edState().root); render(); },
   fact(){ resultGuard('post'); insChars('!'); },
   pct(){ resultGuard('post'); insChars('%'); },
+  logb(){ resultGuard('func'); freshEdit(); const t=mk.lgb(); insertTok(t); setCur({list:t.base,i:0}); reindex(edState().root); render(); flashHint('Type the base, then ▶'); },
   log(){ resultGuard('func'); insTok1(mk.fn('log(')); },
   ln(){ resultGuard('func'); insTok1(mk.fn('ln(')); },
   tenx(){ resultGuard('digit'); insChars('10',{thenSup:true}); },
@@ -1238,7 +1256,10 @@ const ACTIONS={
   sin(){ resultGuard('func'); insTok1(mk.fn('sin(')); }, cos(){ resultGuard('func'); insTok1(mk.fn('cos(')); }, tan(){ resultGuard('func'); insTok1(mk.fn('tan(')); },
   asin(){ resultGuard('func'); insTok1(mk.fn('sin⁻¹(')); }, acos(){ resultGuard('func'); insTok1(mk.fn('cos⁻¹(')); }, atan(){ resultGuard('func'); insTok1(mk.fn('tan⁻¹(')); },
   pi(){ resultGuard('digit'); insChars('π'); }, econst(){ resultGuard('digit'); insChars('e'); },
-  po(){ resultGuard('digit'); insChars('('); }, pc(){ resultGuard('post'); insChars(')'); },
+  po(){ resultGuard('digit');
+    /* log₂( has its bracket already: pressing ( after the base just steps out of the box */
+    const c=edState().cur, par=c&&PAR.get(c.list); if(par && par.node.t==='lgb' && c.i && c.i===c.list.length){ moveRight(); return; }
+    insChars('('); }, pc(){ resultGuard('post'); insChars(')'); },
   add(){ resultGuard('op'); insChars('+'); }, sub(){ resultGuard('op'); insChars('−'); },
   mul(){ resultGuard('op'); insChars('×'); }, div(){ resultGuard('op'); insChars('÷'); },
   neg(){ resultGuard('digit'); insChars('−'); },
@@ -1282,7 +1303,7 @@ el.lcd.addEventListener('click',()=>{ if(S.asleep) wake(); });
 /* keyboard */
 const KMAP={ '+':'add','-':'sub','*':'mul','/':'frac','^':'pow','(':'po',')':'pc','%':'pct','!':'fact','.':'dot',
   'Enter':'eq','=':'eq','Backspace':'del','Delete':'del','Escape':'ac',
-  'ArrowLeft':'left','ArrowRight':'right','ArrowUp':'up','ArrowDown':'down', 'p':'pi', "'":'dms', 'd':'dms' };
+  'ArrowLeft':'left','ArrowRight':'right','ArrowUp':'up','ArrowDown':'down', 'p':'pi', "'":'dms', 'd':'dms', 'l':'logb' };
 document.addEventListener('keydown',(e)=>{
   if(e.metaKey||e.ctrlKey||e.altKey) return;
   let a=null;

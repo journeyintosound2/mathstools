@@ -38,7 +38,7 @@
    the types that need their own wording. Types that only make sense on paper
    (draw, sketch, prove in full) are in PAPER_ONLY and left to the worksheets.
 */
-import { OUTCOMES, FN } from "./s5-map.js?v=6d835f28";
+import { OUTCOMES, FN } from "./s5-map.js?v=8bf8fe22";
 export { OUTCOMES };
 
 const C = (typeof window !== "undefined" ? window : globalThis).MMTQCore;
@@ -828,6 +828,9 @@ spec("non-linear-relationships-c", "line-curve-intersection", q => {
   const ds = [`(${m[2]}, ${m[1]}) and (${m[4]}, ${m[3]})`, `(${neg(m[1])}, ${m[2]}) and (${neg(m[3])}, ${m[4]})`, `(${m[1]}, ${neg(m[2])}) and (${m[3]}, ${neg(m[4])})`, `(${m[3]}, ${m[4]}) only`].filter(d => normW(d) !== normW(a));
   return MCQ(q, cleanPrompt(q.prompt), a, shuffle([...new Set(ds)]).slice(0, 3));
 });
+/* powers, and a line with a hyperbola (2026-12-25: MA5-NLI-P-01) */
+spec("non-linear-relationships-c", "power-curve-ends", q => MCQ(q, cleanPrompt(q.prompt).replace(/\s*Give a reason\.$/, ""), String(q.answer), shuffle(q.mcDistractors)));
+spec("non-linear-relationships-c", "line-and-hyperbola", q => MCQ(q, cleanPrompt(q.prompt), String(q.answer), shuffle(q.mcDistractors).slice(0, 3)));
 spec("logarithms", "log-laws-expand", q => {
   const m = /^Expand (log\S*) √(\w) using the log laws\.$/.exec(plain(q.prompt)); if (!m) return undefined;
   return mc(base(q), String(q.answer), shuffle([`2${m[1]} ${m[2]}`, `${m[1]} ${m[2]} − 2`, `${m[1]} [[frac:${m[2]}:2]]`]));

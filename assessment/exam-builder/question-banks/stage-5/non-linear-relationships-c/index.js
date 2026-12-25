@@ -16,7 +16,8 @@
     - hyperbolas: asymptotes, branches and intercepts
     - circles: (x − h)² + (y − k)² = r², completing the square, points
       inside/on/outside
-    - intersections of a line with a parabola or circle, algebraically
+    - powers y = kxⁿ: which way the ends go (odd and even), and comparing two
+    - intersections of a line with a parabola, circle or hyperbola, algebraically
     - identifying graphs from equations (A–D option cards)
 
   Every graph is drawn by the plane engine from the same parameters used to
@@ -44,8 +45,11 @@ const TYPE_LIST = [
   { id: "circle-from-graph", label: "Write the equation of a circle from its graph" },
   { id: "point-and-circle", label: "Is a point inside, on or outside a circle?" },
   { id: "cubic-graphs", label: "Cubic curves: y = ax³ + d and factored cubics" },
+  { id: "power-curve-ends", label: "Powers, odd and even: which way do the ends go?" },
+  { id: "compare-power-curves", label: "Compare two powers, such as y = x³ and y = x⁵" },
   { id: "which-graph", label: "Which graph matches the equation? (A–D)" },
-  { id: "line-curve-intersection", label: "Intersection of a line and a curve" }
+  { id: "line-curve-intersection", label: "Intersection of a line and a curve" },
+  { id: "line-and-hyperbola", label: "Intersection of a line and a hyperbola" }
 ];
 
 const q = spec => makeQuestion(TOPIC, { ...spec, tags: ["stage5", "non-linear", ...(spec.tags || [])] });
@@ -343,6 +347,46 @@ function cubicGraphsQuestion() {
   });
 }
 
+/* ── powers y = kxⁿ, odd and even ───────────────────────── */
+const SUPS = { 2: "²", 3: "³", 4: "⁴", 5: "⁵", 6: "⁶", 7: "⁷", 8: "⁸" };
+const ENDS = (l, r) => `${l === r ? "Both ends go" : `The left end goes ${l} and the right end goes`} ${r}`;
+
+function powerCurveEndsQuestion() {
+  const n = choice([3, 4, 5, 6, 7, 8]); const k = choice([1, 1, -1, -1, 2, -2, 3, -3]); const c = Math.random() < 0.35 ? nz(-6, 6) : 0;
+  const right = k > 0 ? "up" : "down"; const left = (n % 2 ? -k : k) > 0 ? "up" : "down"; const other = d => (d === "up" ? "down" : "up");
+  return q({
+    type: "power-curve-ends", marks: 2,
+    prompt: `Which way does each end of the graph of y = ${coefStr(k)}x${SUPS[n]}${addK(c)} go? Give a reason.`,
+    answer: ENDS(left, right),
+    working: [
+      n % 2 ? `${n} is odd, and a negative number to an odd power is negative, so the two ends go opposite ways` : `${n} is even, and a negative number to an even power is positive, so both ends go the same way`,
+      `The number in front of x${SUPS[n]} is ${k > 0 ? "positive" : "negative"}, so the right end goes ${right}`,
+      ...(c ? [`Adding ${num(c)} moves the graph and doesn’t change which way the ends go`.replace(/^Adding −(\d+)/, "Subtracting $1")] : [])
+    ],
+    space: SPACE_SIZES.MEDIUM,
+    mcDistractors: [ENDS(other(left), other(right)), ENDS(left, other(right)), ENDS(other(left), right)],
+    tags: ["powers", "odd and even"]
+  });
+}
+
+function comparePowerCurvesQuestion() {
+  const m = choice([2, 3, 4]); const n = m + choice([1, 2, 2]); const d = choice([2, 3]); const X = choice([2, 3]);
+  const A = `y = x${SUPS[m]}`; const B = `y = x${SUPS[n]}`; const swap = Math.random() < 0.5; const half = `[[frac:1:${d}]]`;
+  return q({
+    type: "compare-power-curves", marks: 2,
+    prompt: `The graphs of ${swap ? B : A} and ${swap ? A : B} both go through (0, 0) and (1, 1). Which graph is higher at x = ${half}, and which is higher at x = ${X}?`,
+    answer: `${A} is higher at x = ${half}, and ${B} is higher at x = ${X}`,
+    working: [
+      `At x = ${half}: x${SUPS[m]} = [[frac:1:${d ** m}]] and x${SUPS[n]} = [[frac:1:${d ** n}]]`,
+      `At x = ${X}: x${SUPS[m]} = ${X ** m} and x${SUPS[n]} = ${X ** n}`,
+      "Multiplying by a number less than 1 makes it smaller, and by a number more than 1 makes it bigger"
+    ],
+    space: SPACE_SIZES.MEDIUM,
+    mcDistractors: [`${B} is higher at x = ${half}, and ${A} is higher at x = ${X}`, `${B} is higher at both`, `${A} is higher at both`],
+    tags: ["powers", "compare graphs"]
+  });
+}
+
 /* which-graph: four option cards */
 const FAMILY = {
   parabola: () => { const a = choice([1, -1]); const k = randInt(-3, 3); return { eq: `y = ${a < 0 ? MINUS : ""}x²${addK(k)}`, curve: { kind: "quadratic", a, h: 0, k }, alt: [{ kind: "quadratic", a: -a, h: 0, k }, { kind: "quadratic", a, h: 0, k: -k || 2 }, { kind: "quadratic", a, h: k || 2, k: 0 }] }; },
@@ -403,6 +447,22 @@ function lineCurveIntersectionQuestion() {
   });
 }
 
+function lineAndHyperbolaQuestion() {
+  /* k/x = mx + c, so mx² + cx − k = 0 with solutions x1 and x2 */
+  const m = choice([1, 1, -1, 2]); let x1; let x2; do { x1 = nz(-6, 5); x2 = nz(-5, 6); } while (x1 >= x2 || (x1 + x2 === 0 && Math.random() < 0.7));
+  const c = -m * (x1 + x2); const k = -m * x1 * x2; const y1 = k / x1; const y2 = k / x2;
+  const line = poly([m, c]); const good = `${pt(x1, y1)} and ${pt(x2, y2)}`;
+  return q({
+    type: "line-and-hyperbola", marks: 3,
+    prompt: `Find the points where the line y = ${line} meets the hyperbola ${hypStr(k, 0, 0)}.`,
+    answer: good,
+    working: [`${line} = ${k < 0 ? MINUS : ""}[[algfrac:${Math.abs(k)}:x]]`, `Multiply both sides by x: ${poly([m, c, 0])} = ${num(k)}`, `${poly([m, c, -k])} = 0`, `x = ${num(x1)} or x = ${num(x2)}`, `Put each into the line: ${good}`],
+    space: SPACE_SIZES.LARGE,
+    mcDistractors: [`${pt(-x1, -y1)} and ${pt(-x2, -y2)}`, `${pt(y1, x1)} and ${pt(y2, x2)}`, `${pt(x1, y2)} and ${pt(x2, y1)}`, `${pt(x1, -y1)} and ${pt(x2, -y2)}`, `${pt(x1, y1)} only`].filter((t, i, L) => { const same = z => z.split(" and ").sort().join(" and "); return same(t) !== same(good) && L.findIndex(z => same(z) === same(t)) === i; }),
+    tags: ["simultaneous", "hyperbola"]
+  });
+}
+
 const GENERATORS = {
   "parabola-features": parabolaFeaturesQuestion,
   "complete-square-vertex": completeSquareVertexQuestion,
@@ -417,8 +477,11 @@ const GENERATORS = {
   "circle-from-graph": circleFromGraphQuestion,
   "point-and-circle": pointAndCircleQuestion,
   "cubic-graphs": cubicGraphsQuestion,
+  "power-curve-ends": powerCurveEndsQuestion,
+  "compare-power-curves": comparePowerCurvesQuestion,
   "which-graph": whichGraphQuestion,
-  "line-curve-intersection": lineCurveIntersectionQuestion
+  "line-curve-intersection": lineCurveIntersectionQuestion,
+  "line-and-hyperbola": lineAndHyperbolaQuestion
 };
 
 export function getNonLinearRelationshipsCQuestionTypes() { return TYPE_LIST; }

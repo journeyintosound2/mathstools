@@ -42,7 +42,7 @@ button,input,select{ font:inherit; color:inherit; } button{ cursor:pointer; touc
 .dot{ width:36px; height:36px; border:none; background:none; padding:0; display:grid; place-items:center; border-radius:50%; } .dot i{ width:21px; height:21px; border-radius:50%; background:var(--c); border:3px solid var(--c); display:block; } .row.off .dot i{ background:#fff; } .dot.none i{ background:#e2e8f0; border-color:#e2e8f0; } .dot.none{ cursor:default; }
 .eq{ position:relative; min-height:44px; display:flex; align-items:center; min-width:0; } .eq input{ width:100%; border:none; background:none; font-family:"MMT Root",var(--mathFont); font-size:1.32rem; padding:6px 4px; min-width:0; border-radius:8px; } .eq input:focus{ outline:none; box-shadow:none; background:#fff; } .eq input::placeholder{ color:#a7b3c5; }
 .tex{ position:absolute; inset:0; display:flex; align-items:center; padding:0 5px; font-family:var(--mathFont); font-size:1.36rem; white-space:nowrap; overflow:hidden; cursor:text; } .tex > span{ transform-origin:left center; } .eq.show input{ color:transparent; caret-color:transparent; } .eq:not(.show) .tex{ display:none; }
-.v,.pn{ font-style:italic; } .pn{ font-style:normal; } i.v{ margin-right:.045em; } sup{ font-size:.68em; line-height:0; vertical-align:.52em; } .fr{ display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle; font-size:.8em; line-height:1.08; margin:0 .1em; } .fr > span:first-child{ border-bottom:1.5px solid currentColor; padding:0 .18em .03em; } .fr > span:last-child{ padding:.05em .18em 0; }
+.v,.pn{ font-style:italic; } .pn{ font-style:normal; } i.v{ margin-right:.045em; } sup{ font-size:.68em; line-height:0; vertical-align:.52em; } sub{ font-size:.68em; line-height:0; vertical-align:-.28em; } .fr{ display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle; font-size:.8em; line-height:1.08; margin:0 .1em; } .fr > span:first-child{ border-bottom:1.5px solid currentColor; padding:0 .18em .03em; } .fr > span:last-child{ padding:.05em .18em 0; }
 .rad{ display:inline-block; position:relative; padding-left:.62em; } .rad svg{ position:absolute; left:0; top:0; width:.62em; height:100%; } .rad > span{ display:inline-block; border-top:1.6px solid currentColor; padding:.06em .1em 0; line-height:1.1; }
 .rEnd{ display:flex; } .xBtn{ width:34px; height:40px; border:none; background:none; border-radius:10px; color:#94a3b8; display:grid; place-items:center; } .xBtn:hover{ background:#eef2ff; color:var(--blue-dark); } .xBtn svg{ width:18px; height:18px; }
 .sub{ grid-column:2 / 4; min-width:0; } .msg{ font-size:.86rem; font-weight:700; color:#9a3412; line-height:1.35; padding:0 5px 4px; } .msg.soft{ color:var(--muted); } .msg button{ appearance:none; border:1.5px solid #c7d2fe; background:#eef2ff; color:var(--blue-dark); font-weight:850; border-radius:999px; padding:5px 12px; margin:3px 4px 0 0; min-height:34px; }
@@ -129,6 +129,9 @@ button,input,select{ font:inherit; color:inherit; } button{ cursor:pointer; touc
    GR.read(text, env, points, F)  what a row says: a line, a curve, a point, an interval, a slider…
       "2x + 3y > 6" → { k:"reg", H:[its edge and side, …], T, sg }: GR.inside(H, x, y) is a point in it? · GR.shade(H, window) its shape
       env: letters with a number, { m:fraction } · F: functions another row defines, { f:its parts }: then f(x) + 2, f(x − 3), 2f(x), f(2x) and f(3) can be read
+      a logarithm is ["log", its base, what it is of, 1 when no base was typed (then it is 10)]: "log_2(x)", "log₂ x", "log_a(x)", "log_(1/2)(x)", "log(x)"; "x = 2^y" is read as y = log₂ x
+      Only the grapher reads them. A tool that uses this reader gets “Logarithms can’t be used here” until it calls GR.logs(true)
+   GR.logQ(b, n)  the logarithm as an exact fraction, or null
    GR.defOf(text)  "f(x) = x²" or "P(x) = x³ − x" → { n:"f", a:its parts }, or null
    GR.zeros(g, from, to)  the zeros of a polynomial, each with m: 1 single, 2 double, 3 triple …
    Lines are exact (whole-number fractions, BigInt). Curves are y = f(x).
@@ -166,13 +169,14 @@ const GR = (() => {
 
   /* ---------- reading ---------- */
   const SUP = { "⁰":"0", "¹":"1", "²":"2", "³":"3", "⁴":"4", "⁵":"5", "⁶":"6", "⁷":"7", "⁸":"8", "⁹":"9", "⁻":"-", "⁺":"" }, VUL = { "½":[1, 2], "⅓":[1, 3], "⅔":[2, 3], "¼":[1, 4], "¾":[3, 4], "⅕":[1, 5], "⅖":[2, 5], "⅗":[3, 5], "⅘":[4, 5], "⅙":[1, 6], "⅚":[5, 6], "⅛":[1, 8], "⅜":[3, 8], "⅝":[5, 8], "⅞":[7, 8] };
-  const LATER = { sin:"sin", cos:"cos", tan:"tan", log:"log", ln:"ln" };
+  const LATER = { sin:"sin", cos:"cos", tan:"tan", ln:"ln" };
   class Oops extends Error {}
   class Wait extends Error {}
   const oops = m => { throw new Oops(m); };
   function norm(s){
-    return String(s).replace(/[\u2212\u2013\u2014]/g, "-").replace(/[×·∙⋅]/g, "*").replace(/÷/g, "/").replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺]+/g, m => "^(" + [...m].map(c => SUP[c]).join("") + ")").replace(/\u00a0/g, " ").replace(/≤|<=/g, "≤").replace(/≥|>=/g, "≥").trim();
+    return String(s).replace(/[\u2212\u2013\u2014]/g, "-").replace(/[×·∙⋅]/g, "*").replace(/÷/g, "/").replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺]+/g, m => "^(" + [...m].map(c => SUP[c]).join("") + ")").replace(/_\{([^{}]*)\}/g, "_($1)").replace(/[₀₁₂₃₄₅₆₇₈₉]+/g, m => "_(" + [...m].map(c => c.charCodeAt(0) - 0x2080).join("") + ")").replace(/ₐ/g, "_a").replace(/\u00a0/g, " ").replace(/≤|<=/g, "≤").replace(/≥|>=/g, "≥").trim();
   }
+  let LOGS = false; const logs = on => { LOGS = !!on; };
   function lex(s){
     const T = []; let i = 0;
     while(i < s.length){
@@ -180,12 +184,15 @@ const GR = (() => {
       if(/\s/.test(c)){ i++; continue; }
       if(/[\d.]/.test(c)){ const m = /^(\d+\.?\d*|\.\d+)/.exec(s.slice(i)); if(!m) oops("A dot needs a number beside it."); T.push({ t:"n", q:dec(m[0]), s:m[0] }); i += m[0].length; if(s[i] === ".") oops("That number has two decimal points."); continue; }
       if(VUL[c]){ const q = Q(...VUL[c]), p = T[T.length - 1]; if(p && p.t === "n" && p.q.d === 1n) p.q = add(p.q, q), p.s += c; else T.push({ t:"n", q, s:c }); i++; continue; }
-      const w = /^(sqrt|abs|pi|sin|cos|tan|log|ln)\b|^(sqrt|abs|pi|sin|cos|tan|log|ln)(?=[\s(\dxy])/i.exec(s.slice(i));
-      if(w){ const n = w[0].toLowerCase(); if(LATER[n]) oops(`${LATER[n]} isn’t in the grapher yet.`); T.push({ t:n === "pi" ? "pi" : "f", s:n }); i += w[0].length; continue; }
+      const w = /^(sqrt|abs|pi|sin|cos|tan|log|ln)\b|^(sqrt|abs|pi|sin|cos|tan|log|ln)(?=[\s(\dxy_½⅓¼|√])/i.exec(s.slice(i));
+      if(w){ const n = w[0].toLowerCase(); if(LATER[n]) oops(`${LATER[n]} isn’t in the grapher yet.`);
+        if(n === "log"){ if(!LOGS) oops("Logarithms can’t be used here."); i += 3; T.push({ t:"f", s:"log" }); const d = /^(\d+\.?\d*)\s*(\(?)/.exec(s.slice(i)); if(d){ if(!d[2]) oops(`Is ${d[1]} the base? Type log_${d[1]}(x), or log(${d[1]}x) for base 10.`); T.push({ t:"_" }, { t:"n", q:dec(d[1]), s:d[1] }); i += d[1].length; } continue; }
+        T.push({ t:n === "pi" ? "pi" : "f", s:n }); i += w[0].length; continue; }
       if(c === "√"){ T.push({ t:"f", s:"sqrt" }); i++; continue; }
       if(c === "π"){ T.push({ t:"pi" }); i++; continue; }
       if(/[a-zA-Z]/.test(c)){ T.push({ t:"v", s:c }); i++; continue; }
       if("+-*/^()|,=".includes(c)){ T.push({ t:c }); i++; continue; }
+      if(c === "_"){ if(!T.length || T[T.length - 1].s !== "log") oops("The low line _ goes after log, as in log_2(x)."); T.push({ t:"_" }); i++; continue; }
       if("<>≤≥".includes(c)) oops("Inequalities aren’t in the grapher yet.");
       oops(`I can’t read “${c}”.`);
     }
@@ -205,13 +212,21 @@ const GR = (() => {
       const k = T[i]; if(!k) oops("It stops too soon.");
       i++;
       if(k.t === "n") return ["n", k.q, k.s]; if(k.t === "v"){ if(F[k.s] && at("(")){ i++; if(at(")")) oops(`${k.s} of what? Put something in the brackets.`); const a = sum(); if(!eat(")") && T[i]) oops("I can’t read that part."); return ["call", k.s, a]; } return ["v", k.s]; } if(k.t === "pi") return ["pi"];
+      if(k.t === "f" && k.s === "log") return logN();
       if(k.t === "f"){ if(eat("(")){ const a = sum(); eat(")"); return [k.s, a]; } if(!T[i]) oops(`${k.s === "sqrt" ? "√" : "abs"} of what?`); return [k.s, atom()]; }
       if(k.t === "("){ if(at(")")) oops("There is nothing in the brackets."); const a = within(false); if(!eat(")")){ if(T[i]) oops("I can’t read that part."); } return ["()", a]; }
       if(k.t === "|"){ const a = within(true); if(!eat("|")) oops("Close the | bars."); return ["abs", a]; }
       if(k.t === ")") oops("There is a bracket too many."); if(k.t === "=") oops("There is more than one =.");
       oops("Something is missing before “" + (k.t === "*" ? "×" : k.t === "-" ? MIN : k.t) + "”.");
     }
-    const a = sum(); if(i < T.length) oops(T[i].t === ")" ? "There is a bracket too many." : T[i].t === "," ? "A comma belongs in a point, like (2, 3)." : "I can’t read that part."); return a;
+    /* log_2(x), log_2 8x: with no brackets it takes everything up to the next +, −, × or ÷ */
+    function logN(){
+      let b = ["n", Q(10), "10"], none = 1; if(eat("_")){ none = 0; const k = T[i]; if(!k) oops("Which base? Type it after the low line, as in log_2(x)."); if(k.t === "n"){ i++; b = ["n", k.q, k.s]; } else if(k.t === "v" && k.s !== "x" && k.s !== "y"){ i++; b = ["v", k.s]; } else if(eat("(")){ b = within(false); if(!eat(")")) oops("Close the brackets round the base."); } else oops("Which base? Type a number or a letter after the low line, as in log_2(x)."); }
+      const L = letters(b); if(L.has("x") || L.has("y")) oops("The base has to be a number."); if(!T[i]) oops("The logarithm of what? Put it in brackets, as in log_2(x)."); let a;
+      if(eat("(")){ if(at(")")) oops("There is nothing in the brackets."); a = within(false); if(!eat(")") && T[i]) oops("I can’t read that part."); } else { a = power(); while(starts() && !(T[i].t === "f" && T[i].s === "log")){ if(at("n") && last(a) === "n") oops("Two numbers are side by side. Put × between them."); a = ["*", a, power()]; } }
+      return ["log", b, a, none];
+    }
+    const a = sum(); if(i < T.length) oops(T[i].t === ")" ? "There is a bracket too many." : T[i].t === "," ? "A comma belongs in a point, like (2, 3)." : T[i].t === "_" ? "There is a low line _ too many." : "I can’t read that part."); return a;
   }
   const letters = (a, S) => { S = S || new Set(); if(a[0] === "v") S.add(a[1]); else a.slice(1).forEach(b => { if(Array.isArray(b)) letters(b, S); }); return S; };
 
@@ -241,12 +256,18 @@ const GR = (() => {
       case "/": { const p = poly(a[1], env), q = p && poly(a[2], env), c = q && pConst(q); return c && !isZ(c) ? pMul(p, pC(div(ONE, c))) : null; }
       case "^": { const p = poly(a[1], env), q = p && poly(a[2], env), c = q && pConst(q); if(!c || c.d !== 1n) return null; let n = Number(c.n); const k = pConst(p); if(k){ if(Math.abs(n) > 40 || n < 0 && isZ(k)) return null; let r = ONE; for(let i = 0; i < Math.abs(n); i++) r = mul(r, k); return pC(n < 0 ? div(ONE, r) : r); } if(n < 0 || n > 9) return null; let r = pC(ONE); while(n--) r = pMul(r, p); return r; }
       case "sqrt": { const p = poly(a[1], env), c = p && pConst(p), r = c && sqrtQ(c); return r ? pC(r) : null; }
+      case "log": { const p = poly(a[1], env), q = p && poly(a[2], env), b = p && pConst(p), c = q && pConst(q), r = b && c && logQ(b, c); return r ? pC(r) : null; }
       case "abs": { const p = poly(a[1], env), c = p && pConst(p); return c ? pC(c.n < 0n ? neg(c) : c) : null; }
     }
     return null;
   }
+  /* the logarithm of n to the base b, exactly, when it is a simple fraction: log₈ 4 = 2/3 */
+  const qPow = (q, k) => { const f = k < 0n ? Q(q.d, q.n) : q; k = babs(k); return Q(f.n ** k, f.d ** k); };
+  function logQ(b, n){ if(b.n <= 0n || n.n <= 0n || eqQ(b, ONE)) return null; const r = near(Math.log(val(n)) / Math.log(val(b)), 24); return r && babs(r.n) < 400n && eqQ(qPow(b, r.n), qPow(n, r.d)) ? r : null; }
+  const badBase = q => q.n <= 0n || eqQ(q, ONE);
   const constOf = (a, env) => { const p = poly(a, env); return p && pConst(p); };
 
+  const BASE = "The base of a logarithm has to be more than 0, and it can’t be 1.";
   /* ---------- to a function of x (and y) ---------- */
   function fnOf(a, env){
     switch(a[0]){
@@ -262,6 +283,7 @@ const GR = (() => {
       case "^": { const f = fnOf(a[1], env), c = constOf(a[2], env); if(c && c.d !== 1n && c.d % 2n === 1n){ const e = val(c), odd = babs(c.n) % 2n === 1n; return (x, y) => { const b = f(x, y); return b < 0 ? (odd ? -1 : 1) * Math.pow(-b, e) : Math.pow(b, e); }; } const g = fnOf(a[2], env); return (x, y) => { const b = f(x, y), e = g(x, y); return b === 0 && e < 0 ? NaN : Math.pow(b, e); }; }
       case "sqrt": { const f = fnOf(a[1], env); return (x, y) => Math.sqrt(f(x, y)); }
       case "abs": { const f = fnOf(a[1], env); return (x, y) => Math.abs(f(x, y)); }
+      case "log": { const c = constOf(a[1], env); if(c && badBase(c)) oops(BASE); const b = fnOf(a[1], env), f = fnOf(a[2], env), B = b(0, 0), k = B === 2 ? Math.log2 : B === 10 ? Math.log10 : (l => v => Math.log(v) / l)(Math.log(B)); if(!(B > 0) || B === 1) oops(BASE); return (x, y) => { const v = f(x, y); if(!(v > 0)) return NaN; const r = k(v), n = Math.round(r); return Math.abs(r - n) < 1e-13 * (1 + Math.abs(n)) ? n : r; }; }
     }
   }
   /* a = A + B·y with no y inside A or B, or null */
@@ -285,7 +307,12 @@ const GR = (() => {
     const m = neg(div(a, b)), k = div(c, b); return { t:"line", m, c:k };
   }
   const lineAt = (L, x) => val(L.m) * x + val(L.c);
+  /* x = 2^y is the same as y = log₂ x */
+  const isXY = (a, v) => a[0] === "v" ? a[1] === v : a[0] === "()" && isXY(a[1], v), unB = a => a[0] === "()" ? unB(a[1]) : a;
   function graphOf(L, R, env){
+    for(const [u, w] of [[L, R], [R, L]]) if(isXY(u, "x") && unB(w)[0] === "^" && isXY(unB(w)[2], "y") && !letters(unB(w)[1]).has("x") && !letters(unB(w)[1]).has("y")){ const p = unB(w); if(!(constOf(p[1], env) && badBase(constOf(p[1], env)))) { const e = ["log", p[1][0] === "()" ? p[1][1] : p[1], ["v", "x"], 0], g = graphOf(["v", "y"], e, env); if(!g.err) g.as = e; return g; } }
+    /* and log₂ y = x is the same as y = 2^x */
+    for(const [u, w] of [[L, R], [R, L]]){ const p = unB(u); if(p[0] === "log" && isXY(p[2], "y") && !letters(w).has("y")){ const c = constOf(p[1], env); if(c && badBase(c)) oops(BASE); const e = ["^", p[1][0] === "n" || p[1][0] === "v" ? p[1] : ["()", p[1]], w], g = graphOf(["v", "y"], e, env); if(!g.err) g.as = e; return g; } }
     const D = ["-", L, R], P = poly(D, env);
     if(P){
       const ks = [...P.keys()], g = k => P.get(k) || ZERO;
@@ -328,6 +355,8 @@ const GR = (() => {
   function shade(H, w, n){
     const X = new Set([w.x0, w.x1]), far = (w.y1 - w.y0) * 40, bot = w.y0 - far, top = w.y1 + far; n = n || 400; let curve = false;
     H.forEach(h => { if(h.g.t === "line"){ if(h.g.up) X.add(val(h.g.k)); } else curve = true; }); if(curve) for(let i = 1; i < n; i++) X.add(w.x0 + (w.x1 - w.x0) * i / n);
+    /* a curve that stops or starts between two of them, such as y = log₂ x at 0: closer and closer to the place it stops */
+    H.forEach(h => { if(h.g.t === "line" || h.g.q) return; let a = w.x0, fa = isFinite(at(h.g, a)); for(let i = 1; i <= n; i++){ const b = w.x0 + (w.x1 - w.x0) * i / n, v = isFinite(at(h.g, b)); if(v !== fa){ let p = v ? b : a, q = v ? a : b; for(let j = 0; j < 50; j++){ const m = (p + q) / 2; if(isFinite(at(h.g, m))) p = m; else q = m; } X.add(q); for(let j = -24; j < 120; j++) X.add(p + (v ? 1 : -1) * (w.x1 - w.x0) / n * 2 ** (-j / 4)); } a = b; fa = v; } });
     H.forEach((h, i) => H.slice(i + 1).forEach(k => cross(h.g, k.g, w.x0, w.x1).forEach(p => X.add(p.x))));
     /* where a straight edge leaves the tall strip round the window, so its corner is kept */
     H.forEach(h => { if(h.g.t === "line" && !h.g.up && !isZ(h.g.m)) [bot, top].forEach(y => X.add((y - val(h.g.c)) / val(h.g.m))); });
@@ -355,8 +384,8 @@ const GR = (() => {
     for(let i = 0; i <= n; i++){
       const x = w.x0 + (w.x1 - w.x0) * i / n, y = f(x), ok = isFinite(y), pk = py != null && isFinite(py);
       if(ok && pk){ if(!g.q && Math.abs(y - py) > h * .02 && broken(f, px, x)){ [[px, x, 1], [x, px, 0]].forEach(([a, b, l]) => { let p = a, q = b; for(let j = 0; j < 40; j++){ const m = (p + q) / 2, v = f(m); if(isFinite(v) && (v - f(a)) * (f(a) > f(b) ? 1 : -1) >= 0 && !(Math.abs(v) > 1e12)) p = m; else q = m; } if(l){ put(p, f(p)); end(); } else { put(p, f(p)); put(x, y); } }); } else refine(px, py, x, y, 0); }
-      else if(ok){ if(i > 0){ let p = x, q = px; for(let j = 0; j < 40; j++){ const m = (p + q) / 2; if(isFinite(f(m))) p = m; else q = m; } if(p !== x) put(p, f(p)); } put(x, y); }
-      else if(pk){ let p = px, q = x; for(let j = 0; j < 40; j++){ const m = (p + q) / 2; if(isFinite(f(m))) p = m; else q = m; } if(p !== px) put(p, f(p)); end(); }
+      else if(ok){ if(i > 0){ let p = x, q = px; for(let j = 0; j < 40; j++){ const m = (p + q) / 2; if(isFinite(f(m))) p = m; else q = m; } if(p !== x){ put(p, f(p)); refine(p, f(p), x, y, -5); } else put(x, y); } else put(x, y); }
+      else if(pk){ let p = px, q = x; for(let j = 0; j < 40; j++){ const m = (p + q) / 2; if(isFinite(f(m))) p = m; else q = m; } if(p !== px) refine(px, py, p, f(p), -5); end(); }
       px = x; py = y;
     }
     return out.filter(p => p.length > 1);
@@ -393,6 +422,8 @@ const GR = (() => {
     const f = x => at(g, x) - at(h, x), out = [], N = 800, add1 = x => { const q = near(x, 60), ok = q && Math.abs(f(val(q))) < 1e-9 * (1 + Math.abs(at(g, x))), X = ok ? val(q) : x, Y = at(g, X); if(!isFinite(Y) || out.some(o => Math.abs(o.x - X) < (x1 - x0) * 1e-6)) return; out.push(mk(ok ? q : null, lev ? lev.c : ok ? near(Y, 60) : null, X, Y)); };
     let a = x0, fa = f(a), pb = null, fb = null;
     for(let i = 1; i <= N; i++){ const b = x0 + (x1 - x0) * i / N, v = f(b);
+      /* a graph that stops or starts in here, such as y = log₂ x at 0: it may cross before the first place looked at */
+      if(isFinite(fa) !== isFinite(v)){ let p = isFinite(v) ? b : a, q = isFinite(v) ? a : b; const e = p, fe = f(e); for(let j = 0; j < 60; j++){ const m = (p + q) / 2; if(isFinite(f(m))) p = m; else q = m; } const fp = f(p); if(isFinite(fp) && fp * fe < 0){ let u = p, w = e; for(let j = 0; j < 90; j++){ const m = (u + w) / 2, fm = f(m); if(fm === 0){ u = w = m; break; } if(fp * fm < 0) w = m; else u = m; } if(Math.abs(f((u + w) / 2)) < 1e-6 * (1 + Math.abs(fe))) add1((u + w) / 2); } }
       if(fa === 0) add1(a);
       if(isFinite(fa) && isFinite(v) && fa * v < 0 && !broken(f, a, b)){ let p = a, q = b, fp = fa; for(let j = 0; j < 80; j++){ const m = (p + q) / 2, fm = f(m); if(fm === 0){ p = q = m; break; } if(fp * fm < 0) q = m; else { p = m; fp = fm; } } add1((p + q) / 2); }
       else if(pb != null && isFinite(fb) && isFinite(fa) && isFinite(v) && fb * v > 0 && Math.abs(fa) <= Math.abs(fb) && Math.abs(fa) <= Math.abs(v)){ let p = pb, q = b; for(let j = 0; j < 100; j++){ const m1 = p + (q - p) * .382, m2 = p + (q - p) * .618; if(Math.abs(f(m1)) < Math.abs(f(m2))) q = m2; else p = m1; } const m = (p + q) / 2; if(Math.abs(f(m)) < 1e-10) add1(near(m, 60) ? val(near(m, 60)) : m); }
@@ -462,20 +493,21 @@ const GR = (() => {
   const RAD = h => `<span class="rad"><svg viewBox="0 0 10 20" preserveAspectRatio="none" aria-hidden="true"><path d="M.6 12.2 2.6 11 5.4 18.6 9.6.8" fill="none" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg><span>${h}</span></span>`;
   const qH = (q, fr) => { const p = parts(q, fr); return (p.about ? "≈ " : "") + p.s + (p.w != null ? p.w.replace(/\^(-?\d+)/, (m, e) => `<sup>${e.replace("-", MIN)}</sup>`) : frac(p.n, p.d)); };
   function tex(a, o){
-    const pr = b => ["+", "-", "neg"].includes(b[0]) ? `(${tex(b)})` : tex(b);
+    const pr = b => ["+", "-", "neg"].includes(b[0]) ? `(${tex(b)})` : tex(b), endL = z => z[0] === "log" && ["n", "v"].includes(z[2][0]) || z[0] === "*" && endL(z[2]);   // (log₂ x)x: brackets, or it reads as the log of x times x
     switch(a[0]){
       case "n": return esc(a[2] != null ? a[2] : txt(a[1])).replace(/^\./, "0."); case "v": return it(a[1]); case "pi": return "π";
       case "()": return `(${tex(a[1])})`; case "neg": return MIN + pr(a[1]);
       case "+": case "-": return `${tex(a[1])} ${a[0] === "-" ? MIN : "+"} ${a[2][0] === "neg" ? `(${tex(a[2])})` : tex(a[2])}`;
-      case "*": { const h = pr(a[2]), l = pr(a[1]), dig = /^(<span class="fr">)?[<span>]*\d/.test(h.replace(/<span class="fr"><span>/, "")) || a[2][0] === "neg", first = z => z[0] === "*" || z[0] === "^" ? first(z[1]) : z[0] === "/" ? "n" : z[0]; return first(a[2]) === "n" || a[2][0] === "neg" ? `${l} × ${h}` : l + h; }
+      case "*": { const h = pr(a[2]), l = endL(a[1]) ? `(${tex(a[1])})` : pr(a[1]), dig = /^(<span class="fr">)?[<span>]*\d/.test(h.replace(/<span class="fr"><span>/, "")) || a[2][0] === "neg", first = z => z[0] === "*" || z[0] === "^" ? first(z[1]) : z[0] === "/" ? "n" : z[0]; return first(a[2]) === "n" || a[2][0] === "neg" ? `${l} × ${h}` : l + (first(a[2]) === "log" ? "\u2009" : "") + h; }
       case "/": { const u = b => b[0] === "()" ? tex(b[1]) : tex(b); return frac(u(a[1]), u(a[2])); }
       case "^": { const b = a[1][0] === "n" && a[1][1].d === 1n || ["v", "()", "pi", "call"].includes(a[1][0]) ? tex(a[1]) : `(${tex(a[1])})`; return `${b}<sup>${a[2][0] === "()" ? tex(a[2][1]) : tex(a[2])}</sup>`; }
+      case "log": return `<span class="lg">log</span>${a[3] ? "" : `<sub>${tex(a[1][0] === "()" ? a[1][1] : a[1])}</sub>`}${["n", "v", "()", "pi"].includes(a[2][0]) ? "\u2009" + tex(a[2]) : `(${tex(a[2])})`}`;
       case "sqrt": return RAD(tex(a[1])); case "abs": return `|${tex(a[1])}|`; case "call": return `${it(a[1])}(${tex(a[2])})`;
     }
     return "";
   }
   /* back to text that can be read again (a shared graph can’t send f, so f(x − 3) is written out) */
-  function plain(a){ const B = b => b[0] === "()" ? plain(b) : `(${plain(b)})`; switch(a[0]){ case "n": return txt(a[1], true); case "pi": return "π"; case "v": return a[1]; case "()": return a[1][0] === "()" ? plain(a[1]) : ["n", "v"].includes(a[1][0]) && !/[\/\u2212-]/.test(plain(a[1])) ? plain(a[1]) : `(${plain(a[1])})`; case "neg": return `${MIN}${["n", "v", "^", "()"].includes(a[1][0]) ? plain(a[1]) : B(a[1])}`; case "+": case "-": return `${plain(a[1])} ${a[0] === "-" ? MIN : "+"} ${["+", "-", "neg"].includes(a[2][0]) ? B(a[2]) : plain(a[2])}`; case "*": case "/": return `${["+", "-", "neg"].includes(a[1][0]) ? B(a[1]) : plain(a[1])}${a[0] === "*" ? " × " : "/"}${["+", "-", "neg", "*", "/"].includes(a[2][0]) || a[2][0] === "n" && /\//.test(plain(a[2])) ? B(a[2]) : plain(a[2])}`; case "^": return `${B(a[1])}^${B(a[2])}`; case "sqrt": return `√${B(a[1])}`; case "abs": return `abs(${plain(a[1])})`; case "call": return `${a[1]}(${plain(a[2])})`; } return ""; }
+  function plain(a){ const B = b => b[0] === "()" ? plain(b) : `(${plain(b)})`; switch(a[0]){ case "n": return txt(a[1], true); case "pi": return "π"; case "v": return a[1]; case "()": return a[1][0] === "()" ? plain(a[1]) : ["n", "v"].includes(a[1][0]) && !/[\/\u2212-]/.test(plain(a[1])) ? plain(a[1]) : `(${plain(a[1])})`; case "neg": return `${MIN}${["n", "v", "^", "()"].includes(a[1][0]) ? plain(a[1]) : B(a[1])}`; case "+": case "-": return `${plain(a[1])} ${a[0] === "-" ? MIN : "+"} ${["+", "-", "neg"].includes(a[2][0]) ? B(a[2]) : plain(a[2])}`; case "*": case "/": return `${["+", "-", "neg"].includes(a[1][0]) ? B(a[1]) : plain(a[1])}${a[0] === "*" ? " × " : "/"}${["+", "-", "neg", "*", "/"].includes(a[2][0]) || a[2][0] === "n" && /\//.test(plain(a[2])) ? B(a[2]) : plain(a[2])}`; case "^": return `${B(a[1])}^${B(a[2])}`; case "log": return `log${a[3] ? "" : `_${["n", "v"].includes(a[1][0]) && !/[\/.]/.test(plain(a[1])) ? plain(a[1]) : B(a[1])}`}${B(a[2])}`; case "sqrt": return `√${B(a[1])}`; case "abs": return `abs(${plain(a[1])})`; case "call": return `${a[1]}(${plain(a[2])})`; } return ""; }
   const ptH = (x, y, name) => `${name ? `<span class="pn">${esc(name)}</span>` : ""}(${x}, ${y})`;
   function rowH(r){
     if(r.T) return r.T.map((a, i) => (i ? ` ${esc(r.sg[i - 1])} ` : "") + tex(a)).join("");
@@ -495,7 +527,13 @@ const GR = (() => {
   /* nice steps for an axis */
   function step(range, px, min){ const raw = range / Math.max(1, px / (min || 56)), p = 10 ** Math.floor(Math.log10(raw)), f = raw / p; const s = f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10; return s * p; }
 
-  return { Q, add, sub, mul, div, neg, val, dec, near, eqQ, isZ, ZERO, ONE, sqrtQ, parts, txt, isAbout, round, norm, lex, parseExpr, letters, poly, constOf, fnOf, graphOf, at, exactAt, broken, pieces, cross, xInts, yInt, zeros, vertex, read, defOf, plain, halfOf, inside, shade, tex, rowH, qH, ptH, it, frac, esc, lineT, lineH, circH, ringY, step, MIN, XAX, YAX };
+  /* the same graph with x and y the other way about: "y = 2^x" → "x = 2^y". Null when it can’t be drawn that way */
+  const turn = a => a[0] === "v" ? (a[1] === "x" ? ["v", "y"] : a[1] === "y" ? ["v", "x"] : a) : a.map((b, i) => i && Array.isArray(b) ? turn(b) : b);
+  const swap = (r, env) => { if(r.k !== "graph" || !r.R) return null; const t = `${plain(turn(r.L))} = ${plain(turn(r.X || r.R))}`, z = read(t, env); return z.k === "graph" ? t : null; };
+  /* the letters that are the base of a logarithm, or of a power with x in it: they start at 2, and can’t be 1 */
+  const bases = a => { const S = new Set(), go = b => { if(b[0] === "log" || b[0] === "^" && letters(b[2]).has("x")) letters(b[1]).forEach(l => S.add(l)); b.forEach((c, i) => { if(i && Array.isArray(c)) go(c); }); }; if(a) go(a); return S; };
+
+  return { logs, swap, bases, Q, add, sub, mul, div, neg, val, dec, near, eqQ, isZ, ZERO, ONE, sqrtQ, parts, txt, isAbout, round, norm, lex, parseExpr, letters, poly, constOf, logQ, fnOf, graphOf, at, exactAt, broken, pieces, cross, xInts, yInt, zeros, vertex, read, defOf, plain, halfOf, inside, shade, tex, rowH, qH, ptH, it, frac, esc, lineT, lineH, circH, ringY, step, MIN, XAX, YAX };
 })();
 /* ============================================================================
    What is on the page.  S is the save, the undo step and the shared link, all in one:
@@ -504,6 +542,7 @@ const GR = (() => {
      a the axes { xn, yn names, xs, ys steps (0 = by itself), f fractions, z text size, g grid, b shade only where every inequality is true }
      k a "Make this graph" task { t targets, i which one, d done, n title }
    ============================================================================ */
+GR.logs(true);
 const $ = id => document.getElementById(id), HTML = document.documentElement, EMBED = new URLSearchParams(location.search).has("embed"), KEY = "mmt.grapher.v1" + (EMBED ? ".dock" : ""), { Q, val, esc } = GR, MINUS = GR.MIN;
 const COL = ["#2563eb", "#dc2626", "#0f766e", "#7c3aed", "#db2777", "#0f172a"], CNAME = ["Blue", "Red", "Teal", "Purple", "Pink", "Black"], STEPC = "#c2410c", GREEN = "#15803d", TCOL = "#475569";
 const HOME = () => ({ x:0, y:0, a:10, b:10, q:1 }), AXES = () => ({ xn:"x", yn:"y", xs:0, ys:0, f:0, z:1, g:1, b:0 });
@@ -541,7 +580,7 @@ function clean(o){
   const Z = blank(), T = (s, n) => typeof s === "string" ? s.slice(0, n) : "", N = (v, a, b, d) => typeof v === "number" && isFinite(v) ? Math.min(b, Math.max(a, v)) : d, B = v => v ? 1 : 0;
   if(!o || typeof o !== "object") return Z;
   if(Array.isArray(o.r)) Z.r = o.r.slice(0, 40).filter(r => r && ["e", "t", "n"].includes(r.t)).map(r => { const p = r.o && typeof r.o === "object" ? r.o : {}, q = {}; ["in", "vx", "zk", "mv", "lb", "da", "nc", "rr", "md", "ln", "le", "j"].forEach(k => { if(p[k]) q[k] = 1; }); ["lo", "hi"].forEach(k => { if(p[k]) q[k] = T(String(p[k]), 20); });
-    if(p.tb && typeof p.tb === "object") q.tb = { f:T(String(p.tb.f), 12), s:T(String(p.tb.s), 12), n:Math.round(N(p.tb.n, 2, 30, 6)), m:["+", "++", "×", ""].includes(p.tb.m) ? p.tb.m : "+" }; if(p.tr && typeof p.tr === "object") q.tr = { x:T(String(p.tr.x), 20), r:T(String(p.tr.r), 20) }; if(p.sl && typeof p.sl === "object") q.sl = { lo:T(String(p.sl.lo), 12), hi:T(String(p.sl.hi), 12), st:T(String(p.sl.st), 12) };
+    if(p.tb && typeof p.tb === "object") q.tb = { f:T(String(p.tb.f), 12), s:T(String(p.tb.s), 12), n:Math.round(N(p.tb.n, 2, 30, 6)), m:["+", "++", "×", ""].includes(p.tb.m) ? p.tb.m : "+", ...(p.tb.g ? { g:1 } : {}) }; if(p.tr && typeof p.tr === "object") q.tr = { x:T(String(p.tr.x), 20), r:T(String(p.tr.r), 20) }; if(p.sl && typeof p.sl === "object") q.sl = { lo:T(String(p.sl.lo), 12), hi:T(String(p.sl.hi), 12), st:T(String(p.sl.st), 12) };
     if(r.t === "t"){ q.d = (Array.isArray(p.d) ? p.d : []).slice(0, 200).map(d => [T(String(d && d[0] != null ? d[0] : ""), 20), T(String(d && d[1] != null ? d[1] : ""), 20)]); if(["+", "++", "×"].includes(p.m)) q.m = p.m; }
     const i = Math.round(N(r.i, 1, 1e9, 0)) || uid; uid = Math.max(uid, i + 1); return { i, t:r.t, s:T(r.s, r.t === "n" ? 600 : 200), c:Math.round(N(r.c, 0, 5, 0)), h:B(r.h), o:q }; });
   { const u = new Set(); Z.r.forEach(r => { while(u.has(r.i)) r.i = uid++; u.add(r.i); }); }
@@ -577,6 +616,7 @@ function lay(n, z, st){
   const cl = n.classList || { contains:() => false }, seq = (L) => ({ w:L.reduce((s, k) => s + k.w, 0), a:Math.max(z * .74, ...L.map(k => k.a)), d:Math.max(z * .2, ...L.map(k => k.d)), f:(x, y, c) => L.map(k => { const h = k.f(x, y, c); x += k.w; return h; }).join("") }), kids = (zz, s) => seq([...n.childNodes].map(k => lay(k, zz || z, s || st)));
   if(n.nodeName === "I"){ const k = kids(z, "italic"); return { ...k, w:k.w + z * .05 }; }
   if(n.nodeName === "SUP"){ const k = kids(z * .7), u = z * .4; return { w:k.w + z * .04, a:k.a + u, d:0, f:(x, y, c) => k.f(x + z * .02, y - u, c) }; }
+  if(n.nodeName === "SUB"){ const k = kids(z * .7), u = z * .2; return { w:k.w + z * .04, a:z * .5, d:Math.max(z * .2, k.d + u), f:(x, y, c) => k.f(x + z * .02, y + u, c) }; }
   if(cl.contains("fr")){ const p = lay(n.childNodes[0], z * .78, st), q = lay(n.childNodes[1], z * .78, st), w = Math.max(p.w, q.w) + z * .26, b = z * .27; return { w:w + z * .12, a:b + z * .1 + p.a + p.d, d:q.a + q.d + z * .1 - b, f:(x, y, c) => p.f(x + z * .06 + (w - p.w) / 2, y - b - z * .09 - p.d, c) + q.f(x + z * .06 + (w - q.w) / 2, y - b + z * .09 + q.a, c) + `<path d="M${f1(x + z * .06)} ${f1(y - b)}h${f1(w)}" stroke="${c}" stroke-width="${f1(z * .065)}" fill="none"/>` }; }
   if(cl.contains("rad")){ const k = lay(n.lastChild, z, st), g = z * .55; return { w:g + k.w + z * .12, a:k.a + z * .16, d:k.d, f:(x, y, c) => `<path d="M${f1(x + g * .05)} ${f1(y - z * .3)}l${f1(g * .22)} ${f1(-z * .08)}l${f1(g * .3)} ${f1(z * .42)}L${f1(x + g)} ${f1(y - k.a - z * .1)}h${f1(k.w + z * .1)}" stroke="${c}" stroke-width="${f1(z * .062)}" fill="none" stroke-linejoin="round"/>` + k.f(x + g + z * .04, y, c) }; }
   return kids();
@@ -697,7 +737,7 @@ const mid = (a, b) => { const q = a.qx && b.qx && a.qy && b.qy, h = Q(1, 2); ret
 const moveX = () => { const [sx] = steps(), v = win(), w = (v.x1 - v.x0); let h = Math.max(1, Math.round(w * .2 / sx)) * sx; if(h > v.x1 - w * .06) h = -h; return h; };
 function labelSpots(g, r){ const P = []; if(g.t === "circ"){ [40, 140, 320, 220, 60, 120, 300, 240, 20, 160, 340, 200].forEach(d => { const c = Math.cos(d * Math.PI / 180), s = Math.sin(d * Math.PI / 180), x = X(val(g.a) + g.r * c), y = Y(val(g.b) + g.r * s); if(x > 10 && x < W - 10 && y > 20 && y < Hh - 20) P.push([x + 7 * c, y - 7 * s, c > 0 ? "l" : "r", s > 0 ? "b" : "t"]); }); return P; } for(let i = 9; i >= 1; i--){ const px = W * (i % 2 ? .5 + i * .046 : .5 - i * .046), x = iX(px); if(g.up){ const y = Hh * i / 10; P.push([X(val(g.k)) + 10, y, "l", "m"], [X(val(g.k)) - 10, y, "r", "m"]); continue; } const y = Y(GR.at(g, x)); if(isFinite(y) && y > 26 && y < Hh - 26){ const s = (Y(GR.at(g, x + 10 * ux)) - y) / 10; P.push(s < 0 ? [px - 8, y - 6, "r", "b"] : [px + 8, y - 6, "l", "b"], s < 0 ? [px + 8, y + 6, "l", "t"] : [px - 8, y + 6, "r", "t"]); } } return P; }
 /* the table a graph makes: from, step, how many */
-function tableOf(r, g){ const t = r.o.tb, f = qOf(t.f) || Q(0), s = qOf(t.s) || Q(1), L = []; for(let i = 0; i < t.n; i++){ const x = GR.add(f, GR.mul(Q(i), s)), y = g.t === "line" && g.up ? null : GR.exactAt(g, x), v = GR.at(g, val(x)); L.push({ qx:x, qy:isFinite(v) ? y || { about:1 } : null, x:val(x), y:v }); } return L; }
+function tableOf(r, g){ const t = r.o.tb, f = qOf(t.f) || Q(0), s = qOf(t.s) || Q(1), L = []; let u = f; for(let i = 0; i < t.n; i++){ const x = t.g ? u : GR.add(f, GR.mul(Q(i), s)); if(t.g){ u = GR.mul(u, s); if(String(u.n).length + String(u.d).length > 24) u = x; } const y = g.t === "line" && g.up ? null : GR.exactAt(g, x), v = GR.at(g, val(x)); L.push({ qx:x, qy:isFinite(v) ? y || { about:1 } : null, x:val(x), y:v }); } return L; }
 
 /* ---------- moving the window ---------- */
 function setW(w, quick){ cancelAnimationFrame(tween); if(quick || matchMedia("(prefers-reduced-motion:reduce)").matches){ S.w = w; paint(); subs(); return; } const a = { ...S.w, a:S.w.q ? ux * W / 2 : S.w.a, b:S.w.q ? uy * Hh / 2 : S.w.b }, t0 = performance.now(), q = w.q, za = q ? Math.max(2 * w.a / W, 2 * w.b / Hh) * W / 2 : w.a, zb = q ? za * Hh / W : w.b; const go = t => { const k = Math.min(1, (t - t0) / 260), e = 1 - (1 - k) ** 3, m = (p, r) => p + (r - p) * e, g = (p, r) => p * (r / p) ** e; if(k < 1){ S.w = { x:m(a.x, w.x), y:m(a.y, w.y), a:g(a.a, za), b:g(a.b, zb), q:0 }; draw(); tween = requestAnimationFrame(go); } else { S.w = w; draw(); subs(); } }; tween = requestAnimationFrame(go); }
@@ -762,14 +802,14 @@ board.addEventListener("keydown", e => {
   if(k === "ArrowLeft" || k === "ArrowRight"){ e.preventDefault(); const d = k === "ArrowRight" ? 1 : -1; if(!L.length){ S.w = { ...S.w, x:S.w.x + d * steps()[0] }; paint(); saved("pan"); return; } const l = L[Math.max(0, i)], s = steps()[0] / (e.shiftKey ? 10 : 1); if(l.g.up){ probe = { i:l.i, p:probeAt(l, (probe ? probe.p.y : 0) + d * steps()[1], true) }; } else if(l.g.t === "circ"){ const p = probe && probe.i === l.i && probe.p.k !== "c" ? probe.p : null; probe = { i:l.i, p:p ? ringNext(l.g, p, d, s) : GR.ringY(l.g, l.g.a, true) }; } else { let x = probe && probe.i === l.i ? probe.p.x + d * s : Math.round(S.w.x / s) * s; const q = snapQ(x, s); x = val(q); const p = place(l.g, x); p.qx = q; probe = { i:l.i, p }; } if(sel !== l.i) select(l.i); const px = X(probe.p.x); if(px < 20 || px > W - 20) S.w = { ...S.w, x:probe.p.x }; tell(); paint(); }
   else if((k === "ArrowUp" || k === "ArrowDown") && L.length > 1){ e.preventDefault(); const l = L[(Math.max(0, i) + (k === "ArrowDown" ? 1 : L.length - 1)) % L.length], was = probe; select(l.i); if(was){ probe = { i:l.i, p:l.g.up ? probeAt(l, 0, true) : place(l.g, was.p.x) }; tell(); } paint(); }
 });
-const plain = h => { const t = document.createElement("template"); t.innerHTML = h.replace(/<span class="fr"><span>(.*?)<\/span><span>(.*?)<\/span><\/span>/g, "$1/$2").replace(/<sup>/g, " to the power "); return t.content.textContent; };
+const plain = h => { const t = document.createElement("template"); t.innerHTML = h.replace(/<span class="fr"><span>(.*?)<\/span><span>(.*?)<\/span><\/span>/g, "$1/$2").replace(/<sup>/g, " to the power ").replace(/<sub>(.*?)<\/sub>/g, " base $1 of "); return t.content.textContent; };
 let toldT = 0; function tell(){ clearTimeout(toldT); toldT = setTimeout(() => { if(probe) $("live").textContent = (DOTW[probe.p.k] || "") + plain(pair(probe.p)); }, 250); }
 /* ============================================================================
    The list beside the graph.  A row is built once; paintRow() only repaints what it says underneath,
    so the box being typed in is never replaced.
    ============================================================================ */
 const list = $("rows"), rEl = i => list.querySelector(`.row[data-i="${i}"]`), IC = (d, o) => `<svg class="ic" viewBox="0 0 24 24" ${o || ""} aria-hidden="true">${d}</svg>`, DOTS = IC('<circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/>', 'style="fill:currentColor"');
-const STARTERS = ["y = 2x + 1", "2x + 3y = 6", "x + 2y ≤ 6", "y = x^2", "P(x) = x³ − 4x", "y = 2^x", "y = 12/x", "x^2 + y^2 = 25", "A(2, 3)"];
+const STARTERS = ["y = 2x + 1", "2x + 3y = 6", "x + 2y ≤ 6", "y = x^2", "P(x) = x³ − 4x", "y = 2^x", "y = log_2(x)", "y = 12/x", "x^2 + y^2 = 25", "A(2, 3)"];
 
 function rebuild(){
   list.innerHTML = ""; S.r.forEach(r => { const d = build(r); list.appendChild(d); const q = d.querySelector(".eq.show"); if(q) fitEq(q); });
@@ -802,18 +842,19 @@ const mn = s => esc(s).replace(/-/g, MINUS);
 const chip = (a, t, on, o) => `<button class="chip" type="button" data-a="${a}" ${on == null ? "" : `aria-pressed="${!!on}"`} ${o || ""}>${t}</button>`;
 function subH(r, z, on, h){
   let s = ""; const me = r.i === sel;
-  if(on && h && /[\/^√|]|sqrt|pi|\d\s*[a-z(]/i.test(r.s)) s += `<div class="pre"><b>Reads as</b>${h}</div>`;
+  if(on && h && /[\/^√|_]|sqrt|pi|log|\d\s*[a-z(]/i.test(r.s)) s += `<div class="pre"><b>Reads as</b>${h}</div>`;
   if(z.err && !(on && z.k === "bad" && /[=<>≤≥+\-*\/^(,]\s*$/.test(GR.norm(r.s)))) s += `<div class="msg${z.k === "wait" ? " soft" : ""}">${esc(z.err)}</div>`;
   if(z.need && z.need.length) s += `<div class="msg soft">${z.need.length === 1 ? `What is <i class="v">${esc(z.need[0])}</i>?` : `What are ${z.need.map(GR.it).join(" and ")}?`}<br><button type="button" data-a="sliders"><span>Add ${z.need.length === 1 ? "a slider" : "sliders"} for ${z.need.map(GR.it).join(" and ")}</span></button></div>`;
   if(z.k === "val"){ const q = z.q ? GR.qH(z.q, S.a.f) : "≈ " + GR.round(z.v).replace("-", MINUS); s += `<div class="says"><span class="m">= ${q}</span></div>`; }
-  if(z.k === "num"){ const l = r.o.sl || (r.o.sl = slider(z.q)), lo = val(qOf(l.lo) || Q(-10)), hi = val(qOf(l.hi) || Q(10)), st = Math.abs(val(qOf(l.st) || Q(1, 2))) || .5; s += `<div class="slide"><button class="play" type="button" data-a="play" title="Play" aria-label="Play">${IC(playing === r.i ? '<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>' : '<path d="M7 4.5v15l12-7.5z"/>')}</button><span class="end">${tick(lo, 1)}</span><input type="range" min="${lo}" max="${hi}" step="${st}" value="${val(z.q)}" aria-label="${esc(z.n)}"><span class="end">${tick(hi, 1)}</span></div>`; if(me) s += `<div class="tbl"><div class="ctl">from <input class="num" data-sl="lo" value="${mn(l.lo)}" aria-label="Slider from">to <input class="num" data-sl="hi" value="${mn(l.hi)}" aria-label="Slider to">steps of <input class="num" data-sl="st" value="${mn(l.st)}" aria-label="Slider steps"></div></div>`; }
+  if(z.k === "num"){ const l = r.o.sl || (r.o.sl = slider(z.q)), lo = val(qOf(l.lo) || Q(-10)), hi = val(qOf(l.hi) || Q(10)), st = Math.abs(val(qOf(l.st) || Q(1, 2))) || .5; s += `<div class="slide"><button class="play" type="button" data-a="play" title="Play" aria-label="Play">${IC(playing === r.i ? '<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>' : '<path d="M7 4.5v15l12-7.5z"/>')}</button><span class="end">${endT(lo)}</span><input type="range" min="${lo}" max="${hi}" step="${st}" value="${val(z.q)}" aria-label="${esc(z.n)}"><span class="end">${endT(hi)}</span></div>`; if(me) s += `<div class="tbl"><div class="ctl">from <input class="num" data-sl="lo" value="${mn(l.lo)}" aria-label="Slider from">to <input class="num" data-sl="hi" value="${mn(l.hi)}" aria-label="Slider to">steps of <input class="num" data-sl="st" value="${mn(l.st)}" aria-label="Slider steps"></div></div>`; }
   if(z.k === "pt" && me) s += `<div class="chips">${chip("nc", "Coordinates", !r.o.nc)}</div>`;
   if(z.k === "seg"){ if(me) s += `<div class="chips">${chip("rr", "Rise and run", r.o.rr)}${chip("md", "Midpoint", r.o.md)}${chip("le", "Length", r.o.le)}${chip("ln", "Line through them", r.o.ln)}</div>`; s += segSays(r, z); }
   if(z.k === "reg"){ if(me) s += `<div class="chips">${chip("in", "Where the edge crosses the axes", r.o.in)}${regs().length > 1 ? chip("allT", "Shade only where they are all true", S.a.b) : ""}</div>`;
     const o = z.H.map(k => k.open), P = S.r.filter(k => !k.h && R[k.i] && R[k.i].k === "pt").map(k => R[k.i]).slice(0, 8); if(me) s += `<div class="says" style="font-size:.86rem;color:#475569">${o.length > 1 && o[0] !== o[1] ? "A point on the solid edge counts. A point on the dashed edge doesn’t." : o[0] ? `The edge${o.length > 1 ? "s are" : " is"} dashed: a point on ${o.length > 1 ? "them" : "it"} doesn’t count.` : `The edge${o.length > 1 ? "s are" : " is"} solid: a point on ${o.length > 1 ? "them" : "it"} counts.`}${P.length ? "" : " Add a point to test it."}</div>`;
     if(P.length) s += `<div class="says">${P.map(p => { const k = GR.inside(z.H, p.x, p.y) > 0; return `<span class="m">${GR.ptH(numV(p.qx, p.x), numV(p.qy, p.y), p.name)}</span> <b style="color:${k ? GREEN : "#b91c1c"}">${k ? "✓ true" : "✗ not true"}</b>`; }).join("<br>")}</div>`; }
   if(z.k === "graph"){ const g = z.g, ring = g.t === "circ", up = g.up, ln = g.t === "line";
-    if(me) s += `<div class="chips">${ring ? chip("vx", "Centre and radius", r.o.vx) : ""}${up || ring ? "" : chip("tb", "Table", r.o.tb)}${up || ring ? "" : chip("tr", "Rise and run", r.o.tr)}${chip("in", "Crosses the axes", r.o.in)}${GR.vertex(g) ? chip("vx", "Vertex", r.o.vx) : ""}${polyG(g) ? chip("zk", "Kinds of zero", r.o.zk) : ""}${ln && !z.X ? chip("mv", "Move it", r.o.mv) : ""}</div>`;
+    if(me) s += `<div class="chips">${ring ? chip("vx", "Centre and radius", r.o.vx) : ""}${up || ring ? "" : chip("tb", "Table", r.o.tb)}${up || ring ? "" : chip("tr", "Rise and run", r.o.tr)}${chip("in", "Crosses the axes", r.o.in)}${GR.vertex(g) ? chip("vx", "Vertex", r.o.vx) : ""}${polyG(g) ? chip("zk", "Kinds of zero", r.o.zk) : ""}${ln && !z.X ? chip("mv", "Move it", r.o.mv) : ""}${!ln && !ring && !g.q && GR.swap(z, env) ? chip("xy", `Swap ${GR.it("x")} and ${GR.it("y")}`) : ""}</div>`;
+    if(g.as) s += `<div class="says">The same as <span class="m">${GR.it("y")} = ${GR.tex(g.as)}</span></div>`;
     if(me && z.fx) s += `<div class="chips cmpF"><b>Compare with</b>${MOVF.map(([k, h]) => chip(k, `<span class="m">${h(GR.it(z.fx))}</span>`)).join("")}</div>`;
     if(!r.h && !sees(g)) s += `<div class="msg soft">It’s off the screen. <button type="button" data-a="fit">Show me</button></div>`;
     if(!ring && (r.o.lo || r.o.hi || me && r.o.rg)) s += `<div class="tbl"><div class="ctl">only from ${GR.it("x")} = <input class="num" data-o="lo" value="${mn(r.o.lo || "")}" aria-label="Start at x">to <input class="num" data-o="hi" value="${mn(r.o.hi || "")}" aria-label="End at x"></div></div>`;
@@ -831,6 +872,11 @@ function compare(a, r, f){
   const t = { cn:`y = ${MINUS}${f}(x)`, cr:`y = ${f}(${MINUS}x)`, cu:`y = ${f}(x) + c`, ck:`y = k${f}(x)` }[a], n = { cu:"c", ck:"k" }[a], old = S.r.find(q => q.t === "e" && q.s === t); if(old){ old.h = 0; sel = old.i; all(); saved(); return; }
   sel = addRow("e", t).i; if(n && !env[n]) S.r.push(row("e", `${n} = 2`, { sl:slider(Q(2)) }, 0)); all(); saved(); matched();
 }
+/* the same graph with x and y the other way about, and the line y = x that one is the mirror image of the other in */
+function swapXY(r, z){
+  const t = GR.swap(z, env); if(!t) return; const has = u => S.r.find(q => q.t === "e" && q.s.replace(/\s/g, "") === u.replace(/\s/g, "")); let m = has("y = x"); if(m) m.h = 0; else m = addRow("e", "y = x", { da:1 }, r.i, 5); const o = has(t); if(o){ o.h = 0; sel = o.i; } else sel = addRow("e", t, {}, m.i).i; all(); saved(); matched(); const d = rEl(sel); if(d) d.scrollIntoView({ block:"nearest" });
+}
+const endT = v => tick(v, Number.isInteger(v) ? 1 : .001);
 const slider = q => { const v = val(q), a = Math.abs(v), m = a <= 10 ? 10 : 10 ** Math.ceil(Math.log10(a)) , t = GR.terminates; return { lo:String(-m), hi:String(m), st:a > 10 ? String(m / 20) : q.d === 1n || q.d === 2n ? "0.5" : q.d % 10n === 0n || q.d === 5n ? "0.1" : "0.25" }; };
 function segSays(r, z){ const [a, b] = z.a.x <= z.b.x ? [z.a, z.b] : [z.b, z.a], L = [], ok = a.qx && b.qx && a.qy && b.qy, run = ok ? GR.sub(b.qx, a.qx) : null, rise = ok ? GR.sub(b.qy, a.qy) : null, same = Math.abs(b.x - a.x) < 1e-12;
   if(r.o.rr) L.push(same ? `The run is 0, so there is no gradient.` : `<span class="cS">rise ÷ run</span> <span class="m">= ${numV(rise, b.y - a.y)} ÷ ${numV(run, b.x - a.x)} = ${ok ? GR.qH(GR.div(rise, run), true) : numV(null, (b.y - a.y) / (b.x - a.x))}</span>`);
@@ -847,7 +893,7 @@ const gridH = (H0, rows, m, cell) => `<table><thead><tr><th>${H0[0]}</th><th>${H
 const heads = () => ["xn", "yn"].map(k => { const n = S.a[k] || k[0]; return n.length === 1 ? GR.it(n) : `<span style="font-family:var(--uiFont);font-size:.8rem;font-weight:800">${esc(n)}</span>`; });
 const modeB = m => `${chip("stp", "+ step", m === "+" || m === "++")}${chip("stt", "× step", m === "×")}${chip("stc", "Change in the step", m === "++")}`;
 const eqT = (r, z) => gridH(heads(), tableOf(r, z.g), r.o.tb.m, p => `<td class="n">${GR.qH(p.qx, S.a.f)}</td><td class="n">${!p.qy ? "–" : p.qy.about ? "≈ " + GR.round(p.y).replace("-", MINUS) : (GR.isAbout(p.qy) ? "" : "") + GR.qH(p.qy, S.a.f)}</td>`);
-function eqTable(r, z){ const t = r.o.tb; return `<div class="tbl"><div class="ctl">start at <input class="num" data-t="f" value="${mn(t.f)}" aria-label="First x">go up by <input class="num" data-t="s" value="${mn(t.s)}" aria-label="Step in x"></div><div class="chips" style="padding:0 0 7px">${modeB(t.m)}${chip("less", MINUS + " row", null, 'aria-label="One row fewer"')}${chip("more", "+ row", null, 'aria-label="One row more"')}</div><div class="tb">${eqT(r, z)}</div></div>`; }
+function eqTable(r, z){ const t = r.o.tb; return `<div class="tbl"><div class="ctl">start at <input class="num" data-t="f" value="${mn(t.f)}" aria-label="First x"><button class="chip tg" type="button" data-a="tg" title="Swap between adding and multiplying">${t.g ? "then ×" : "go up by"}</button><input class="num" data-t="s" value="${mn(t.s)}" aria-label="${t.g ? "Multiply x by" : "Step in x"}"></div><div class="chips" style="padding:0 0 7px">${modeB(t.m)}${chip("less", MINUS + " row", null, 'aria-label="One row fewer"')}${chip("more", "+ row", null, 'aria-label="One row more"')}</div><div class="tb">${eqT(r, z)}</div></div>`; }
 const fillT = (r, z, sub) => { const b = sub.querySelector(".tb"); if(b) b.innerHTML = eqT(r, z); };
 /* a table the student fills */
 function ownTable(r){ const d = r.o.d, P = R[r.i].p, m = r.o.m, me = r.i === sel; const L = [...d.map((x, i) => P[i]), null];
@@ -864,7 +910,7 @@ function addRow(t, s, o, after, c){ const r = row(t, s, o, c); const k = after ?
 function focusRow(i, end){ const e = rEl(i), n = e && e.querySelector("input,textarea"); if(n){ n.focus(); if(end !== false && n.setSelectionRange) n.setSelectionRange(n.value.length, n.value.length); e.scrollIntoView({ block:"nearest" }); } }
 const focusNew = () => { const n = list.querySelector("[data-new]"); if(n) n.focus(); else { const r = S.r[S.r.length - 1]; if(r) focusRow(r.i); } };
 function remove(i){ const k = S.r.findIndex(r => r.i === i); if(k < 0) return; S.r.splice(k, 1); if(sel === i) sel = 0; if(probe && probe.i === i) probe = null; if(playing === i) stopPlay(); all(); saved(); matched(); }
-function makeSliders(r){ const z = R[r.i]; if(!z.need) return false; const k = S.r.indexOf(r); z.need.slice(0, 6).forEach((n, j) => { const q = n === "m" || n === "a" || n === "k" ? Q(1) : n === "c" || n === "b" ? Q(2) : n === "r" ? Q(5) : Q(1); S.r.splice(k + 1 + j, 0, row("e", `${n} = ${qtx(q)}`, { sl:slider(q) }, 0)); }); all(); saved(); matched(); return true; }
+function makeSliders(r){ const z = R[r.i]; if(!z.need) return false; const k = S.r.indexOf(r), BS = new Set([...GR.bases(z.R), ...GR.bases(z.L), ...(z.T || []).flatMap(q => [...GR.bases(q)])]); z.need.slice(0, 6).forEach((n, j) => { if(BS.has(n)){ S.r.splice(k + 1 + j, 0, row("e", `${n} = 2`, { sl:{ lo:"0.25", hi:"5", st:"0.25" } }, 0)); return; } const q = n === "m" || n === "a" || n === "k" ? Q(1) : n === "c" || n === "b" ? Q(2) : n === "r" ? Q(5) : Q(1); S.r.splice(k + 1 + j, 0, row("e", `${n} = ${qtx(q)}`, { sl:slider(q) }, 0)); }); all(); saved(); matched(); return true; }
 
 list.addEventListener("focusin", e => {
   const t = e.target; HTML.classList.toggle("editing", t.matches("input[type=text],textarea,.num,td input"));
@@ -879,7 +925,7 @@ list.addEventListener("input", e => {
   else if(t.type === "range"){ const q = GR.near(+t.value, 1000) || Q(0); r.s = `${R[r.i].n} = ${qtx(q)}`; stopPlay(); const x = d.querySelector(".tex > span"); x.innerHTML = `${GR.it(R[r.i].n)} = ${GR.qH(q)}`; d.querySelector(".eq input").value = r.s; changed(r, "s" + r.i); }
   else if(t.dataset.y != null){ const n = +t.dataset.n; while(r.o.d.length <= n) r.o.d.push(["", ""]); r.o.d[n][+t.dataset.y] = t.value; while(r.o.d.length && !r.o.d[r.o.d.length - 1].join("").trim() && r.o.d.length - 1 > n) r.o.d.pop(); changed(r, "t" + r.i); }
   else if(t.dataset.t){ if(qOf(t.value) && !(t.dataset.t === "s" && GR.isZ(qOf(t.value)))){ r.o.tb[t.dataset.t] = t.value; changed(r, "t" + r.i); } }
-  else if(t.dataset.sl){ if(qOf(t.value)){ r.o.sl[t.dataset.sl] = t.value; const g = d.querySelector("input[type=range]"), l = r.o.sl, a = val(qOf(l.lo)), b = val(qOf(l.hi)); if(b > a){ g.min = a; g.max = b; g.step = Math.abs(val(qOf(l.st))) || .5; const e2 = d.querySelectorAll(".end"); e2[0].textContent = plain(tick(a, 1)); e2[1].textContent = plain(tick(b, 1)); } saved("t" + r.i); } }
+  else if(t.dataset.sl){ if(qOf(t.value)){ r.o.sl[t.dataset.sl] = t.value; const g = d.querySelector("input[type=range]"), l = r.o.sl, a = val(qOf(l.lo)), b = val(qOf(l.hi)); if(b > a){ g.min = a; g.max = b; g.step = Math.abs(val(qOf(l.st))) || .5; const e2 = d.querySelectorAll(".end"); e2[0].textContent = plain(endT(a)); e2[1].textContent = plain(endT(b)); } saved("t" + r.i); } }
   else if(t.dataset.o){ if(!t.value.trim() || qOf(t.value)){ if(t.value.trim()) r.o[t.dataset.o] = t.value; else { delete r.o[t.dataset.o]; r.o.rg = 1; } changed(r, "t" + r.i); } }
   else { tidyIn(t, r); changed(r, "t" + r.i); }
   typing = false;
@@ -918,12 +964,15 @@ list.addEventListener("click", e => { if(e.detail) return;      // from the keyb
 });
 function newTable(){ const r = addRow("t", "", { d:[["0", ""], ["1", ""], ["2", ""], ["3", ""]], m:"+" }); sel = r.i; all(); saved(); const q = rEl(r.i).querySelector('input[data-n="0"][data-y="1"]'); if(q) q.focus(); rEl(r.i).scrollIntoView({ block:"nearest" }); }
 const tog = (o, k, v) => { if(o[k]) delete o[k]; else o[k] = v || 1; };
+/* a logarithm's table multiplies x by its base each time, so y goes up by 1 */
+const tb0 = z => { let b = null; const go = a => { if(a[0] === "log" && !b) b = GR.constOf(a[1], env); a.forEach((c, i) => { if(i && Array.isArray(c)) go(c); }); }; if(z.g && z.g.t === "fn" && !z.g.q) go(z.g.as || z.X || z.R); return b ? { f:"1", s:qtx(b), n:6, m:"+", g:1 } : { f:"0", s:"1", n:6, m:"+" }; };
 function act(a, r, b){
   const o = r.o, z = R[r.i], was = sel; if(a !== "menu" && sel !== r.i) select(r.i);
   if(a === "hide"){ if(!["graph", "reg", "pt", "seg", "tab"].includes(z.k)) return; r.h = r.h ? 0 : 1; if(probe && probe.i === r.i) probe = null; }
   else if(a === "menu"){ rowMenu(r, b); return; } else if(a === "sliders"){ makeSliders(r); return; } else if(a === "play"){ play(r); return; } else if(a === "fit"){ fit(); return; }
+  else if(a === "xy"){ swapXY(r, z); return; }
   else if(/^c[nruk]$/.test(a)){ compare(a, r, z.fx); return; }
-  else if(a === "allT") S.a.b = S.a.b ? 0 : 1; else if(a === "tb") tog(o, "tb", { f:"0", s:"1", n:6, m:"+" }); else if(a === "tr"){ if(o.tr) delete o.tr; else o.tr = firstTri(z.g); }
+  else if(a === "allT") S.a.b = S.a.b ? 0 : 1; else if(a === "tb") tog(o, "tb", tb0(z)); else if(a === "tg"){ const t = o.tb; if(t.g){ delete t.g; if(t.s === "2") t.s = "1"; } else { t.g = 1; if(!qOf(t.f) || GR.isZ(qOf(t.f))) t.f = "1"; if(["1", "0"].includes(t.s)) t.s = "2"; } } else if(a === "tr"){ if(o.tr) delete o.tr; else o.tr = firstTri(z.g); }
   else if(a === "stp" || a === "stt" || a === "stc"){ const m = { stp:"+", stt:"×", stc:"++" }[a], t = o.tb || o; t.m = a === "stc" ? (t.m === "++" ? "+" : "++") : a === "stp" && t.m === "++" || t.m === m ? "" : m; if(t === o && !t.m) delete o.m; }
   else if(a === "more") o.tb.n = Math.min(30, o.tb.n + 1); else if(a === "less") o.tb.n = Math.max(2, o.tb.n - 1); else tog(o, a);
   changed(r); const e = rEl(r.i); if(e) e.scrollIntoView({ block:"nearest" });
@@ -951,7 +1000,7 @@ function rowMenu(r, b){
   pop(b, `${dr ? `<h4>Colour</h4><div class="cols">${COL.map((c, i) => `<button type="button" data-m="c${i}" style="--c:${c}" aria-label="${CNAME[i]}" aria-pressed="${r.c === i}"></button>`).join("")}</div>` : ""}<div>${g ? mi("lb", r.o.lb ? "Take the equation off the graph" : "Write the equation on the graph") + mi("da", r.o.da ? "Solid line" : "Dashed line") + (z.g.up || z.g.t === "circ" ? "" : mi("rg", "Only draw part of it")) : w ? mi("lb", r.o.lb ? "Take the inequality off the graph" : "Write the inequality on the graph") : ""}${g && z.g.t !== "circ" ? mi("tab", "Copy its table to a new table") : ""}${r.t !== "n" ? mi("dup", "Copy this row") : ""}${mi("up", "Move up")}${mi("del", "Delete", "red")}</div>`, k => {
     if(k[0] === "c" && k.length === 2){ r.c = +k[1]; changed(r); return; } if(k === "lb" || k === "da") tog(r.o, k); if(k === "rg"){ const v = win(); r.o.lo = r.o.lo || "0"; r.o.hi = r.o.hi || qtx(snapQ(v.x0 + (v.x1 - v.x0) * .75, steps()[0])); }
     if(k === "del"){ remove(r.i); return; } if(k === "dup"){ const q = addRow(r.t, r.s, JSON.parse(JSON.stringify(r.o)), r.i); sel = q.i; } if(k === "up"){ const n = S.r.indexOf(r); if(n > 0){ S.r.splice(n, 1); S.r.splice(n - 1, 0, r); } }
-    if(k === "tab"){ const t = r.o.tb || { f:"0", s:"1", n:6, m:"+" }, q = addRow("t", "", { d:tableOf({ o:{ tb:t } }, z.g).filter(p => p.qy && !p.qy.about).map(p => [qtx(p.qx), qtx(p.qy)]), m:t.m }, r.i); sel = q.i; } all(); saved(); matched(); });
+    if(k === "tab"){ const t = r.o.tb || tb0(z), q = addRow("t", "", { d:tableOf({ o:{ tb:t } }, z.g).filter(p => p.qy && !p.qy.about).map(p => [qtx(p.qx), qtx(p.qy)]), m:t.m }, r.i); sel = q.i; } all(); saved(); matched(); });
 }
 $("addBtn").onclick = e => pop(e.currentTarget, `<div>${mi("e", "Equation")}${mi("p", "Point")}${mi("t", "Table")}${mi("s", "Two points, and the interval between them")}${mi("m", "y = mx + c with sliders")}${mi("n", "Note")}</div>`, k => {
   closePop(); if(k === "e"){ focusNew(); return; } if(k === "t"){ newTable(); return; } const nm = () => "ABCDPQRSTUV".split("").find(l => !PT[l]) || "";
@@ -965,7 +1014,7 @@ $("undoBtn").onclick = undo; $("redoBtn").onclick = redo;
 /* ---------- maths keys, for a touch screen ---------- */
 let keysOn = false, abc = false; const COARSE = matchMedia("(pointer:coarse)").matches && !matchMedia("(any-pointer:fine)").matches;
 const K1 = [["x", GR.it("x")], ["y", GR.it("y")], ["(", "("], [")", ")"], ["7"], ["8"], ["9"], ["/", "÷"], ["²", `${GR.it("x")}<sup>2</sup>`, "x squared"], ["^", `${GR.it("x")}<sup>${GR.it("n")}</sup>`, "power"], ["√", '<span style="font-family:var(--uiFont)">√</span>', "square root"], [",", ","], ["4"], ["5"], ["6"], ["×"], ["=", "="], ["<", "&lt;", "less than"], [">", "&gt;", "greater than"], ["#abc", "abc", "letters"], ["1"], ["2"], ["3"], [MINUS], ["#l", "◀", "left"], ["#r", "▶", "right"], ["#del", "⌫", "delete"], ["#kb", IC('<rect x="2.5" y="5.5" width="19" height="13" rx="2.5"/><path d="M6.5 9.5h.01M10 9.5h.01M14 9.5h.01M17.5 9.5h.01M8 14.5h8"/>'), "use the device keyboard"], ["0"], ["."], ["#go", "↵", "done"], ["+"]];
-const K2 = [..."mcabkhnt"].map(l => [l, GR.it(l)]).concat([..."defpqr"].map(l => [l, GR.it(l)]), [["π", "π"], ["|", "|"]], [..."ABCDPQMO"].map(l => [l]), [["#l", "◀", "left"], ["#r", "▶", "right"], ["#del", "⌫", "delete"], ["#abc", "123", "numbers"], [" ", "space", "space"], ["′", "′"], ["#go", "↵", "done"], ["=", "="]]);
+const K2 = [..."mcabkhnt"].map(l => [l, GR.it(l)]).concat([["log_", `log<sub style="font-size:.62em">□</sub>`, "log, then its base"], ...[..."dfpqr"].map(l => [l, GR.it(l)])], [["π", "π"], ["|", "|"]], [..."ABCDPQMO"].map(l => [l]), [["#l", "◀", "left"], ["#r", "▶", "right"], ["#del", "⌫", "delete"], ["#abc", "123", "numbers"], [" ", "space", "space"], ["′", "′"], ["#go", "↵", "done"], ["=", "="]]);
 function keysPaint(){ const k = $("keys"); $("keysBtn").setAttribute("aria-pressed", String(keysOn)); if(keysOn) k.innerHTML = (abc ? K2 : K1).map(([v, h, n]) => `<button class="key${/^[\d.]$/.test(v) ? " d" : v === "#go" ? " g e" : v[0] === "#" || v === " " ? " g" : ""}" type="button" tabindex="-1" data-k="${esc(v)}" aria-label="${esc(n || v)}"><span>${h || v}</span></button>`).join(""); document.querySelectorAll(".rows input[type=text],.rows td input,.rows .num").forEach(i => keysOn ? i.setAttribute("inputmode", "none") : i.removeAttribute("inputmode")); size(); }
 $("keysBtn").onclick = () => { keysOn = !keysOn; try { localStorage.setItem("mmt.grapher.keys", keysOn ? "1" : "0"); } catch(e){} keysPaint(); };
 $("keys").addEventListener("pointerdown", e => e.preventDefault());
@@ -994,7 +1043,7 @@ const page = () => (location.protocol === "file:" ? "https://millsmathstools.au/
 const usable = () => S.r.filter(r => r.t === "e" && !r.h && R[r.i].k === "graph").map(r => solid(r));
 /* the equation with its sliders' numbers put in */
 function solid(r){ const z = R[r.i], t = z.X ? "y = " + GR.plain(z.X) : r.s; return z.g.t === "line" ? GR.lineT(z.g, true) : z.use.length ? sub1(t, z.use) : t; }
-const sub1 = (s, L) => s.replace(/sqrt|abs|pi|[a-zA-Z]/g, m => L.includes(m) ? `(${qtx(env[m])})` : m);
+const sub1 = (s, L) => s.replace(/sqrt|abs|log|pi|[a-zA-Z]/g, m => L.includes(m) ? `(${qtx(env[m])})` : m);
 const linkOf = kind => page() + "#g=" + toLink(kind === "task" ? { r:S.r.filter(r => r.t === "n"), w:S.w, a:S.a, k:{ t:usable(), n:tName } } : kind === "k" ? { r:S.r, w:S.w, a:S.a, k:S.k } : { r:S.r, w:S.w, a:S.a, k:null });
 let tName = "";
 async function share(kind){
@@ -1018,6 +1067,7 @@ const SETS = [
   ["mc", "Moved up or down", n => ln(Q(n < 2 ? pk([1, 2, 3]) : nz(-3, 3)), Q(nz(-6, 6)))], ["down", "Going down", () => ln(pk([Q(-1), Q(-2), Q(-3), Q(-4), Q(-1, 2)]), Q(ri(-3, 8)))],
   ["frac", "Fraction gradients", n => { const d = pk([2, 3, 4]); let a; do a = nz(n < 2 ? 1 : -5, 5); while(a % d === 0 || d === 4 && a % 2 === 0); return ln(Q(a, d), Q(ri(-5, 5))); }], ["flat", "Flat or upright", n => n % 2 ? `x = ${GR.txt(Q(nz(-7, 7)))}` : `y = ${GR.txt(Q(nz(-7, 7)))}`],
   ["para", "Parabolas", n => n < 1 ? sq(1, 0, nz(-6, 5)) : n < 2 ? sq(-1, 0, nz(-4, 7)) : n < 3 ? sq(1, nz(-5, 5), 0) : sq(pk([1, -1, 2, .5]), nz(-4, 4), nz(-5, 4))], ["exp", "Exponentials", n => n < 1 ? `y = ${pk([2, 3, 4])}^x` : n < 2 ? `y = ${pk([2, 3])}^x ${pk(["+", MINUS])} ${ri(1, 4)}` : n < 3 ? `y = ${MINUS}${pk([2, 3])}^x` : `y = ${pk([2, 3])}^(${MINUS}x)`],
+  ["log", "Logarithms", n => { const b = pk([2, 3, 4]); return n < 1 ? `y = log_${b}(x)` : n < 2 ? `y = log_${b}(x) ${pk(["+", MINUS])} ${ri(1, 4)}` : n < 3 ? `y = ${MINUS}log_${b}(x)` : `y = log_${b}(x ${pk(["+", MINUS])} ${ri(1, 4)})`; }],
   ["ring", "Circles", n => { const b = (l, v) => v ? `(${l} ${v < 0 ? "+" : MINUS} ${Math.abs(v)})` : l, c = (a, d, r) => `${b("x", a)}^2 + ${b("y", d)}^2 = ${r}`, r = ri(2, 6) ** 2; return n < 1 ? c(0, 0, r) : n < 2 ? n % 2 && Math.random() < .5 ? c(nz(-4, 4), 0, r) : c(0, nz(-4, 4), r) : n < 3 ? c(nz(-5, 5), nz(-4, 4), r) : c(0, 0, pk([5, 10, 13, 20, 29])); }] ];
 let own = null;        // what was on the page before the task started
 function begin(k, quiet){ if(!S.k) own = JSON.parse(JSON.stringify({ r:S.r, w:S.w, a:S.a })); S.k = k; S.r = S.r.filter(r => r.t === "n" && !quiet); if(!quiet){ S.w = HOME(); S.a = { ...AXES(), z:S.a.z, f:S.a.f, b:S.a.b }; } sel = 0; probe = null; tClue = ""; stopPlay(); if($("app").classList.contains("solo")) solo(false); all(); saved(); if(quiet) return; }

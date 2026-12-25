@@ -110,6 +110,13 @@ window.MMT_SERIES = {
       "/interactive-tools/stage-5/algebra/cross-touch-bend/"
     ]
   },
+  "logarithms": {
+    "name": "Logarithms",
+    "tools": [
+      "/interactive-tools/stage-5/algebra/what-power/",
+      "/interactive-tools/stage-5/algebra/add-the-steps/"
+    ]
+  },
   "linear": {
     "name": "Linear and non-linear relationships",
     "tools": [
@@ -323,6 +330,22 @@ window.MMT_TOOL_RELATED = {
       "/interactive-tools/stage-5/number/compound-interest/",
       "/interactive-tools/stage-5/number/powers-ladder/",
       "/interactive-tools/stage-5/algebra/two-lines-one-point/"
+    ]
+  },
+  "/interactive-tools/stage-5/algebra/add-the-steps/": {
+    "related": [
+      "/interactive-tools/stage-5/number/index-laws/",
+      "/interactive-tools/stage-5/algebra/keep-it-true/",
+      "/interactive-tools/stage-5/number/compound-interest/",
+      "/interactive-tools/stage-5/algebra/outbreak/"
+    ]
+  },
+  "/interactive-tools/stage-5/algebra/what-power/": {
+    "related": [
+      "/interactive-tools/stage-5/number/powers-ladder/",
+      "/interactive-tools/stage-5/measurement-space/scientific-notation/",
+      "/interactive-tools/stage-5/algebra/add-or-multiply/",
+      "/interactive-tools/stage-5/algebra/one-in-one-out/"
     ]
   },
   "/interactive-tools/stage-5/algebra/cross-touch-bend/": {
@@ -1369,6 +1392,50 @@ window.MMT_TOOL_RELATED = {
 };
 
 window.MMT_MENU_TEXT = {
+  "/online-quizzes/stage-5/algebra/non-linear-path/exponentials-and-hyperbolas.html": {
+    "label": "Exponentials and Hyperbolas",
+    "small": "Asymptotes, intercepts, how each curve has moved, and curves to draw"
+  },
+  "/online-quizzes/stage-5/ratios-rates/direct-and-inverse-variation/direct-inverse-or-neither.html": {
+    "label": "Direct, Inverse or Neither?",
+    "small": "Double one: what happens to the other? Tables, graphs, and stories that are neither"
+  },
+  "/online-quizzes/stage-5/ratios-rates/direct-and-inverse-variation/find-k-then-use-it.html": {
+    "label": "Find k, Then Use It",
+    "small": "One pair of values gives k: solve problems, write the equation, make the graph"
+  },
+  "/worksheet-creators/stage-5/algebra/exponentials-and-hyperbolas.html": {
+    "label": "Exponentials and Hyperbolas",
+    "small": "Printable: asymptotes first, curves to draw, equations from graphs, stories, with an answer key"
+  },
+  "/worksheet-creators/stage-5/ratios-rates/direct-and-inverse-variation.html": {
+    "label": "Direct and Inverse Variation",
+    "small": "Printable: test a table, sort with reasons, find k, draw the graph, work backwards, with an answer key"
+  },
+  "/online-quizzes/stage-5/algebra/non-linear-path/sketch-a-parabola.html": {
+    "label": "Sketch a Parabola",
+    "small": "The points that matter, what each form shows, and a sketch through the points you place"
+  },
+  "/online-quizzes/stage-5/algebra/non-linear-path/circles-and-other-curves.html": {
+    "label": "Circles and Other Curves",
+    "small": "Centre and radius, complete the square twice, odd and even powers, which graph is it?"
+  },
+  "/online-quizzes/stage-5/algebra/non-linear-path/lines-meet-curves.html": {
+    "label": "Lines Meet Curves",
+    "small": "How many times do they meet? Then where: parabolas, circles and hyperbolas"
+  },
+  "/online-quizzes/stage-5/algebra/non-linear-path/mixed.html": {
+    "label": "Non-linear Path: Mixed",
+    "small": "Parabolas, circles, powers and meetings mixed, and questions that need two ideas at once"
+  },
+  "/worksheet-creators/stage-5/algebra/parabolas-from-equations.html": {
+    "label": "Parabolas from Their Equations",
+    "small": "Printable: x-intercepts, the axis, the vertex, a sketch on a grid, how many x-intercepts, with an answer key"
+  },
+  "/worksheet-creators/stage-5/algebra/circles-and-other-curves.html": {
+    "label": "Circles and Other Curves",
+    "small": "Printable: circles to draw with compasses, their equations, powers, and a line with a curve, with an answer key"
+  },
   "/interactive-tools/stage-5/algebra/does-it-fit/": {
     "label": "Does It Fit? Circles, Powers and Crossings",
     "small": "An equation is a test: circles, odd and even powers, which equation, and where a line meets a curve (Path)"
@@ -1526,8 +1593,8 @@ window.MMT_MENU_TEXT = {
     "small": "Opens on that tab: MA5-NLI-C-01"
   },
   "/interactive-tools/stage-5/algebra/same-graph-different-story/?tab=4": {
-    "label": "Share: y = k ÷ x",
-    "small": "Direct and inverse variation: MA5-RAT-P-01"
+    "label": "Direct and inverse variation",
+    "small": "Test every pair, find k, use it: MA5-RAT-P-01"
   },
   "/interactive-tools/stage-5/algebra/same-graph-different-story/subject-cards.html": {
     "label": "Cards for Science and Geography",
@@ -1608,6 +1675,14 @@ window.MMT_MENU_TEXT = {
   "/interactive-tools/stage-5/algebra/outbreak/lesson-plan.html": {
     "label": "A Class Stands Up",
     "small": "A 55-minute lesson to share with Science, with a student sheet and pick cards for your class size"
+  },
+  "/interactive-tools/stage-5/algebra/add-the-steps/": {
+    "label": "Add the Steps: Log Laws, Equations and Scales",
+    "small": "Slide two rulers to find the laws, then solve equations and read earthquake, sound and pH scales"
+  },
+  "/interactive-tools/stage-5/algebra/what-power/": {
+    "label": "What Power? Logarithms and Their Graphs",
+    "small": "A ruler where every step multiplies: count the steps, say it both ways, zoom in, then flip the graph"
   },
   "/interactive-tools/stage-5/algebra/cross-touch-bend/": {
     "label": "Cross, Touch, Bend: Graphs of Polynomials",

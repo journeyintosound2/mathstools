@@ -2542,6 +2542,62 @@ export const MMT_TOOLS = Object.freeze([
     notes: "Stage 5 whole-topic quiz (MA5-NLI-P-01, Path; Basic and Expected levels), questions from online-quizzes/stage-5/topic-quiz/s5.js on the shared engine online-quizzes/stage-4/topic-quiz/.",
   },
   {
+    toolId: "nonlinear-path-sketch-a-parabola-quiz", title: "Sketch a Parabola — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "nonlinear-path-sketch-a-parabola-student-quiz", topics: ["algebra"], stage: "Stage 5",
+    launchUrl: "/online-quizzes/stage-5/algebra/non-linear-path/sketch-a-parabola.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA5-NLI-P-01 (Path): parabolas. masteryTopic nonlinear-path-sketch-a-parabola. Ten questions, Sweet to Spicy, on parabolas from their equations: two lines multiplied, x-intercepts, the axis of symmetry halfway between them, the vertex, what each form shows, how many x-intercepts and why, the equation from a graph, and stories. To sketch one, students choose the points that matter and put them on the grid; the curve goes through whatever points they place, so a wrong point shows. The teaching tool's own board for THIS question beside it at Sweet and Mild; its steps on request at Medium (recorded as model:n/total) and only after checking at Spicy. It stops before the answer, and a wrong first answer plays it to the end. First check scores; free nudges for an answer in another form; each known slip gets its own message. The MMT-100AU calculator docks beside the question (a switch in the top bar). Saves types[] in the object shape + level, scope, model and calc tags. No typed answer is saved."
+  },
+  {
+    toolId: "nonlinear-path-circles-and-curves-quiz", title: "Circles and Other Curves — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "nonlinear-path-circles-and-curves-student-quiz", topics: ["algebra"], stage: "Stage 5",
+    launchUrl: "/online-quizzes/stage-5/algebra/non-linear-path/circles-and-other-curves.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA5-NLI-P-01 (Path): circles, polynomial-curves, distinguish. masteryTopic nonlinear-path-circles-and-curves. Ten questions, Sweet to Spicy, on circles, powers and telling graphs apart: every place the same distance from a point, is a point inside, on or outside a circle, centre and radius, put a circle in place on the grid, write its equation, complete the square twice, equations that aren't circles, draw y = kxⁿ from three points, which way the ends go, and which equation a graph could have. The teaching tool's own board for THIS question beside it at Sweet and Mild; its steps on request at Medium (recorded as model:n/total) and only after checking at Spicy. It stops before the answer, and a wrong first answer plays it to the end. First check scores; free nudges for an answer in another form; each known slip gets its own message. The MMT-100AU calculator docks beside the question (a switch in the top bar). Saves types[] in the object shape + level, scope, model and calc tags. No typed answer is saved."
+  },
+  {
+    toolId: "nonlinear-path-lines-meet-curves-quiz", title: "Lines Meet Curves — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "nonlinear-path-lines-meet-curves-student-quiz", topics: ["algebra"], stage: "Stage 5",
+    launchUrl: "/online-quizzes/stage-5/algebra/non-linear-path/lines-meet-curves.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA5-NLI-P-01 (Path): distinguish. masteryTopic nonlinear-path-lines-meet-curves. Ten questions, Sweet to Spicy, on where a line meets a parabola, a circle or a hyperbola. At every level students say how many times they meet, and that is marked, before any algebra. Then read where from the graph, put one equation into the other, solve it, check that a point fits both, find the other meeting point, and find the line that only just touches. The teaching tool's own board for THIS question beside it at Sweet and Mild; its steps on request at Medium (recorded as model:n/total) and only after checking at Spicy. It stops before the answer, and a wrong first answer plays it to the end. First check scores; free nudges for an answer in another form; each known slip gets its own message. The MMT-100AU calculator docks beside the question (a switch in the top bar). Saves types[] in the object shape + level, scope, model and calc tags. No typed answer is saved."
+  },
+  {
+    toolId: "nonlinear-path-mixed-quiz", title: "Parabolas, Circles and Other Curves: Mixed — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "nonlinear-path-mixed-student-quiz", topics: ["algebra"], stage: "Stage 5",
+    launchUrl: "/online-quizzes/stage-5/algebra/non-linear-path/mixed.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA5-NLI-P-01 (Path): parabolas, circles, distinguish, polynomial-curves. masteryTopic nonlinear-path-mixed. Ten questions, Sweet to Spicy, that mix parabolas, circles, powers and lines that meet curves, with questions that need two ideas at once: one point on many curves, a curve that has moved, a circle centred on a vertex, a triangle in a parabola, lines that touch a circle, and Who am I? The teaching tool's own board for THIS question beside it at Sweet and Mild; its steps on request at Medium (recorded as model:n/total) and only after checking at Spicy. It stops before the answer, and a wrong first answer plays it to the end. First check scores; free nudges for an answer in another form; each known slip gets its own message. The MMT-100AU calculator docks beside the question (a switch in the top bar). Saves types[] in the object shape + level, scope, model and calc tags. No typed answer is saved."
+  },
+  {
+    toolId: "nonlinear-path-exponentials-and-hyperbolas-quiz", title: "Exponentials and Hyperbolas — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "nonlinear-path-exponentials-and-hyperbolas-student-quiz", topics: ["algebra"], stage: "Stage 5",
+    launchUrl: "/online-quizzes/stage-5/algebra/non-linear-path/exponentials-and-hyperbolas.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA5-NLI-P-01 (Path): exponentials, hyperbolas. masteryTopic nonlinear-path-exponentials-and-hyperbolas. Ten questions, Sweet to Spicy, on the two curves with asymptotes: values of an exponential and of a hyperbola, the line each one gets closer and closer to, where it crosses an axis and why it sometimes can't, up or down, which two corners, how a graph has moved, its equation from its graph, and cooling and sharing in stories. Students also draw the curves: put the asymptote in place, then the points, and the curve goes through whatever they place. The teaching tool's own board for THIS question beside it at Sweet and Mild; its steps on request at Medium (recorded as model:n/total) and only after checking at Spicy. It stops before the answer, and a wrong first answer plays it to the end. First check scores; free nudges for an answer in another form; each known slip gets its own message. The MMT-100AU calculator docks beside the question (a switch in the top bar). Saves types[] in the object shape + level, scope, model and calc tags. No typed answer is saved."
+  },
+  {
+    toolId: "variation-direct-inverse-or-neither-quiz", title: "Direct, Inverse or Neither? — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "variation-direct-inverse-or-neither-student-quiz", topics: ["ratios-rates"], stage: "Stage 5",
+    launchUrl: "/online-quizzes/stage-5/ratios-rates/direct-and-inverse-variation/direct-inverse-or-neither.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA5-RAT-P-01 (Path): variation-problems, variation-graphs. masteryTopic variation-direct-inverse-or-neither. Ten questions, Sweet to Spicy, on telling direct and inverse variation apart. Double one amount: what happens to the other? Test every pair in a table, choose the graph that shows a story, test the points on a graph, say what stays the same and what it means, match words and the symbol for proportional to with equations, find the value that doesn't fit, and spot the mistake. From Mild some are neither: a taxi with a start fee, a candle burning down. Spicy has near misses, where the first two pairs fit and the third doesn't. The teaching tool's own board for THIS question beside it at Sweet and Mild; its steps on request at Medium (recorded as model:n/total) and only after checking at Spicy. It stops before the answer, and a wrong first answer plays it to the end. First check scores; free nudges for an answer in another form; each known slip gets its own message. The MMT-100AU calculator docks beside the question (a switch in the top bar). Saves types[] in the object shape + level, scope, model and calc tags. No typed answer is saved."
+  },
+  {
+    toolId: "variation-find-k-then-use-it-quiz", title: "Find k, Then Use It — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "variation-find-k-then-use-it-student-quiz", topics: ["ratios-rates"], stage: "Stage 5",
+    launchUrl: "/online-quizzes/stage-5/ratios-rates/direct-and-inverse-variation/find-k-then-use-it.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA5-RAT-P-01 (Path): solve-variation. masteryTopic variation-find-k-then-use-it. Ten questions, Sweet to Spicy, on solving problems with direct and inverse variation. One pair of values gives k, and k gives every other pair: painters, taps, trips, recipes, gears and maps. Finish a table, write the equation (typed any way round), work backwards, read k from a graph, compare two graphs, choose a line or a curve and drag it into place, and say what happens to y when x is multiplied, without finding k. Spicy has fractions for k and variation with a square: light, falling, braking. The teaching tool's own board for THIS question beside it at Sweet and Mild; its steps on request at Medium (recorded as model:n/total) and only after checking at Spicy. It stops before the answer, and a wrong first answer plays it to the end. First check scores; free nudges for an answer in another form; each known slip gets its own message. The MMT-100AU calculator docks beside the question (a switch in the top bar). Saves types[] in the object shape + level, scope, model and calc tags. No typed answer is saved."
+  },
+  {
     toolId: "s5-variation-and-rates-a-quiz", title: "Variation and Rates of Change A: Direct and Inverse Variation — Student Quiz", category: "Quiz",
     enabled: true, resultCollection: "achievements", richCollection: null,
     achievementToolName: "s5-variation-and-rates-a-student-quiz", topics: ["ratios-rates"], stage: "Stage 5",

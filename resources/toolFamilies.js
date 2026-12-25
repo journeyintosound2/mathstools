@@ -29,8 +29,19 @@
    ========================================================================== */
 
 window.MMT_TOOL_FAMILIES = {
-  "/interactive-tools/stage-5/algebra/does-it-fit/": [],
-  "/interactive-tools/stage-5/algebra/read-it-sketch-it/": [],
+  "/interactive-tools/stage-5/algebra/does-it-fit/": [
+    "/worksheet-creators/stage-5/algebra/circles-and-other-curves.html",
+    "/online-quizzes/stage-5/algebra/non-linear-path/circles-and-other-curves.html",
+    "/online-quizzes/stage-5/algebra/non-linear-path/lines-meet-curves.html",
+    "/online-quizzes/stage-5/algebra/non-linear-path/mixed.html",
+    "/worksheet-creators/stage-5/algebra/exponentials-and-hyperbolas.html",
+    "/online-quizzes/stage-5/algebra/non-linear-path/exponentials-and-hyperbolas.html"
+  ],
+  "/interactive-tools/stage-5/algebra/read-it-sketch-it/": [
+    "/worksheet-creators/stage-5/algebra/parabolas-from-equations.html",
+    "/online-quizzes/stage-5/algebra/non-linear-path/sketch-a-parabola.html",
+    "/online-quizzes/stage-5/algebra/non-linear-path/mixed.html"
+  ],
   "/interactive-tools/stage-5/algebra/is-it-really/": [
     "/worksheet-creators/stage-5/algebra/shapes-on-the-plane.html",
     "/online-quizzes/stage-5/algebra/linear-path/shapes-and-proofs.html",
@@ -54,6 +65,11 @@ window.MMT_TOOL_FAMILIES = {
     "/interactive-tools/stage-5/algebra/same-graph-different-story/subject-cards.html",
     "/worksheet-creators/stage-5/algebra/which-relationship.html",
     "/online-quizzes/stage-5/algebra/non-linear-relationships/which-relationship.html"
+  ],
+  "/interactive-tools/stage-5/algebra/same-graph-different-story/?tab=4": [
+    "/worksheet-creators/stage-5/ratios-rates/direct-and-inverse-variation.html",
+    "/online-quizzes/stage-5/ratios-rates/direct-and-inverse-variation/direct-inverse-or-neither.html",
+    "/online-quizzes/stage-5/ratios-rates/direct-and-inverse-variation/find-k-then-use-it.html"
   ],
   "/interactive-tools/stage-5/algebra/same-graph-different-story/?tab=1&kind=start": [
     "/worksheet-creators/stage-5/algebra/linear-relationships.html",
@@ -85,7 +101,9 @@ window.MMT_TOOL_FAMILIES = {
   "/interactive-tools/stage-5/algebra/move-the-graph/": [
     "/worksheet-creators/stage-5/algebra/moving-graphs-and-regions.html?types=A,B,C,D,E,F,G",
     "/online-quizzes/stage-5/algebra/functions/moving-graphs.html",
-    "/online-quizzes/stage-5/algebra/functions/mixed.html"
+    "/online-quizzes/stage-5/algebra/functions/mixed.html",
+    "/worksheet-creators/stage-5/algebra/exponentials-and-hyperbolas.html",
+    "/online-quizzes/stage-5/algebra/non-linear-path/exponentials-and-hyperbolas.html"
   ],
   "/interactive-tools/stage-5/algebra/any-number-for-ten/": [
     "/worksheet-creators/stage-5/algebra/polynomials-operations-and-division.html?types=A,B,C,D,E",
@@ -104,6 +122,8 @@ window.MMT_TOOL_FAMILIES = {
     "/online-quizzes/stage-5/algebra/polynomials/polynomial-graphs.html",
     "/online-quizzes/stage-5/algebra/polynomials/mixed.html"
   ],
+  "/interactive-tools/stage-5/algebra/add-the-steps/": [],
+  "/interactive-tools/stage-5/algebra/what-power/": [],
   "/interactive-tools/stage-5/algebra/which-side/": [
     "/worksheet-creators/stage-5/algebra/moving-graphs-and-regions.html?types=H,I,J,K,L",
     "/online-quizzes/stage-5/algebra/functions/regions.html",

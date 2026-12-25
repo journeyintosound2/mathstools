@@ -1,5 +1,5 @@
 /* MA5-VOL-P-01 Volume B: Pyramids, Cones and Spheres — Stage 5 whole-topic quiz (Path). The questions are made in ../s5.js from the
    Revision Generator's Stage 5 bank imported here; the engine is ../../../stage-4/topic-quiz/engine.js. */
-import { stage5Bank } from "../s5.js?v=b69b4405";
+import { stage5Bank } from "../s5.js?v=fd863b81";
 import * as b0 from "/assessment/exam-builder/question-banks/stage-5/volume-b/index.js?v=3d9ca917";
 window.MMTQ.run(stage5Bank("MA5-VOL-P-01", { "volume-b": b0 }, { related: [{"href": "/worksheet-creators/stage-5/measurement-space/volume-b/", "label": "Whole-topic worksheet", "small": "Print the same topic on paper, with answers"}] }));

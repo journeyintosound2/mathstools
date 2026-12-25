@@ -1,0 +1,782 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>What Power? Logarithms and Their Graphs | Mills Maths Tools</title>
+  <meta name="description" content="Things too big for an ordinary number line go on a ruler where every step multiplies, and a logarithm is how many steps a number is from 1. Count the steps, write 2⁵ = 32 as log₂ 32 = 5, zoom in on log₂ 10, and flip y = 2ˣ to get y = log₂ x." />
+  <style>
+/*@SHELL_CSS@*/
+/*@INC relate/stage.css@*/
+/*@INC relate/bits.css@*/
+/*@INC relate/steps.css@*/
+
+/*@INC relate/poly.css@*/
+
+/*@INC relate/logs.css@*/
+
+    /* ================= What Power? (2026-12-25) ================= */
+    .bsB{ gap:.3em; margin:.1em 0 .35em; } .ovCard .bsB .ovChip{ min-width:2.3em; justify-content:center; font-size:.9em; padding:.36em .5em; } .ovCard .tryL{ margin:.55em 0 .1em; } .bsB .ovChip .fr{ font-size:.82em; line-height:1; }
+    .stepr b .fr{ font-size:.72em; } .cmp .lab{ text-align:left; font-weight:800; font-size:.88em; color:var(--muted); } .cmp td.lab{ color:var(--line); } .and{ font-family:var(--uiFont); font-size:.8em; font-weight:800; color:var(--muted); }
+</style>
+<!--@HEAD@-->
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="mmtTopbar">
+      <!--@BRAND@-->
+      <div class="mmtTopTitle">What Power?</div>
+      <div class="topActions">
+        <div class="menuWrap">
+          <button class="btn" id="settingsBtn" type="button" aria-haspopup="true" aria-expanded="false">Settings &#9662;</button>
+          <nav class="dropMenu settingsMenu" id="settingsMenu" aria-label="Settings">
+            <div class="settingsHead">New questions</div>
+            <label class="selRow" id="levRow"><span>Level</span>
+              <select id="levSel" aria-label="Level"><option value="mix">Mixed</option><option value="sweet">Sweet: whole steps, powers of 2, 3, 5 and 10</option><option value="mild">Mild: 1, and numbers less than 1</option><option value="med">Medium: parts of a step, find x</option><option value="spicy">Spicy: a base less than 1, letters, work backwards</option></select></label>
+            <div class="settingsRule" role="separator"></div>
+            <div class="settingsHead">Steps</div>
+            <label class="sw" id="whatRow"><input type="checkbox" id="whatToggle"><span class="track"></span><span>The extra questions</span></label>
+            <div class="settingsRule" role="separator"></div>
+            <div class="settingsHead">On screen</div>
+            <!--@FSZ@-->
+          </nav>
+        </div>
+        <!-- mmt-links -->
+        <!-- /mmt-links -->
+        <button class="btn btn-primary" id="newBtn" type="button" title="New question (Enter)">New question</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="card boardCard" id="boardCard">
+        <div class="boardTop">
+          <div class="modeSwitch" id="modeSw" role="tablist" aria-label="Part">
+            <button class="modeBtn" id="mode1" role="tab" aria-selected="true" type="button" title="Too big for the ruler (1)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17h18"/><path d="M4 14v6M8 15v4M12 14v6M16 15v4M20 14v6"/><path d="M4 9c1-5 7-5 8 0M12 9c1-5 7-5 8 0"/></svg></span>
+              <span class="txt">Too big<small>every step × 10</small></span>
+            </button>
+            <button class="modeBtn" id="mode2" role="tab" aria-selected="false" type="button" title="What power? (2)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.500 13c0-4.500 7.500-4.500 7.500 0 0 3-7.500 4-7.500 8H11"/><path d="M15 6c0-3.300 5.500-3.300 5.500 0 0 2.200-2.700 2.200-2.700 4.500M17.800 14v.01"/></svg></span>
+              <span class="txt">What power?<small>count the steps</small></span>
+            </button>
+            <button class="modeBtn" id="mode3" role="tab" aria-selected="false" type="button" title="Say it both ways (3)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h15M16 5l3 3-3 3"/><path d="M20 16H5M8 13l-3 3 3 3"/></svg></span>
+              <span class="txt">Say it both ways<small>2⁵ = 32, log₂ 32 = 5</small></span>
+            </button>
+            <button class="modeBtn" id="mode4" role="tab" aria-selected="false" type="button" title="Between the marks (4)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="6.500"/><path d="M15 15l6 6"/><path d="M7 10h6M10 7v6"/></svg></span>
+              <span class="txt">Between the marks<small>zoom in</small></span>
+            </button>
+            <button class="modeBtn" id="mode5" role="tab" aria-selected="false" type="button" title="Swap x and y (5)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16"/><path d="M4 14c6 0 9-3 10-10" /><path d="M10 20c0-6 3-9 10-10"/></svg></span>
+              <span class="txt">Swap x and y<small>y = log₂ x</small></span>
+            </button>
+          </div>
+          <!--@INC relate/topright.html@-->
+        </div>
+        <!--@INC relate/boardmain.html@-->
+      </section>
+
+      <!--@INC relate/side.html@-->
+    </main>
+  </div>
+
+  <!--@INC relate/qcard.html@-->
+
+<script>
+/*@SHELL_JS@*/
+</script>
+<script>
+(function(){
+  "use strict";
+/*@INC relate/util.js@*/
+
+/*@INC relate/bits.js@*/
+
+  /* =====================================================================
+     WHAT POWER?: settings and questions
+     Numbers are kept as fractions (relate/logs.js): a base, a power and a number, and b^e = n
+     ===================================================================== */
+  const STORE = "mmt.whatPower.v1";
+  const TABS = [1, 2, 3, 4, 5];
+  const TAG = { 1:"Too big for the ruler", 2:"What power?", 3:"Say it both ways", 4:"Between the marks", 5:"Swap x and y" };
+  const SET0 = { tab:1, lev:"mix", what:true };
+
+  /* ---------------- things to put on a line. Every value is rounded ----------------
+     [name on the card, value, picture, how it is said in a sentence] · u the unit · w what the line measures
+     Checked 25 Dec 2026: magpie 212 to 335 g (Australian Bird Study Association) · red kangaroo up to 92 kg (Australian Museum) · Olympic pool 2 500 000 L, Sydney Harbour about 500 billion L (Bureau of Meteorology)
+     snail 0.05 km/h · space station 28 000 km/h. The others are everyday sizes, rounded to a power of 10 or to one figure ---------------- */
+  const SETS = {
+    mass:{ u:"g", w:"mass in grams", it:[["paper clip", 1, "clip"], ["apple", 100, "apple"], ["bag of rice", 1e4, "bag"], ["small car", 1e6, "car"], ["blue whale", 1e8, "whale"]] },
+    dist:{ u:"m", w:"distance in metres", it:[["guitar", 1, "guitar"], ["100 m race", 100, "run"], ["10 km run", 1e4, "shoe"], ["1000 km drive", 1e6, "road"]] },
+    money:{ u:"$", w:"price in dollars", it:[["pencil", 1, "pencil"], ["pair of shoes", 100, "shoe"], ["laptop", 1000, "laptop"], ["house", 1e6, "home"]] },
+    ppl:{ u:"people", w:"number of people", it:[["one person", 1, "user"], ["basketball game", 10, "ball"], ["school", 1000, "school"], ["full MCG", 1e5, "stad"]] },
+    water:{ u:"L", w:"water in litres", it:[["bottle", 1, "bottle"], ["bucket", 10, "bucket"], ["water tank", 1e4, "barrel"], ["Olympic pool", 2.5e6, "pool"], ["Sydney Harbour", 5e11, "bridge"]] },
+    anim:{ u:"g", w:"mass in grams", it:[["mouse", 20, "mouse"], ["magpie", 300, "feather"], ["kangaroo", 9e4, "roo"], ["elephant", 5e6, "ele"], ["blue whale", 1e8, "whale"]] },
+    crowd:{ u:"people", w:"number of people", it:[["class", 30, "users"], ["school", 1000, "school"], ["full stadium", 8e4, "stad"], ["Sydney", 5e6, "bridge"], ["the world", 8e9, "world"]] },
+    tiny:{ u:"g", w:"mass in grams", it:[["ant", .001, "bug"], ["bee", .1, "bee"], ["paper clip", 1, "clip"], ["apple", 100, "apple"], ["small car", 1e6, "car"]] },
+    speed:{ u:"km/h", w:"speed in km/h", it:[["snail", .05, "snail"], ["walking", 5, "walk"], ["car on a motorway", 100, "car"], ["jet", 900, "plane"], ["space station", 28000, "sat"]] }
+  };
+  /* ---------------- the questions, by level ---------------- */
+  const QB = {   // tab 1.  p: which one to place on the ordinary line · h: count the steps to it · r: read another · cmp: how many times as big is the second as the first? · mid: one between two marks · up: n steps past one · neg: one below 1 · bk: from a logarithm to a number
+    sweet:[{ c:"mass", p:3, h:2, r:3 }, { c:"dist", p:2, h:2, r:3 }, { c:"money", p:2, h:2, r:1 }, { c:"ppl", p:2, h:2, r:3 }],
+    mild:[{ c:"mass", p:3, h:2, r:4, cmp:[1, 3] }, { c:"ppl", p:2, h:3, r:2, cmp:[1, 2] }, { c:"dist", p:2, h:3, r:1, cmp:[1, 2] }, { c:"money", p:2, h:3, r:2, cmp:[2, 3] }],
+    med:[{ c:"anim", p:2, h:4, mid:1, up:[1, 2] }, { c:"crowd", p:3, h:1, mid:2, up:[1, 3] }, { c:"water", p:3, h:2, mid:3, up:[1, 4] }],
+    spicy:[{ c:"tiny", p:3, h:3, neg:0, cmp:[0, 3] }, { c:"speed", p:3, h:2, neg:0, bk:["a cheetah’s top speed", 2, "km/h"] }, { c:"tiny", p:3, h:4, neg:1, cmp:[1, 4] }]
+  };
+  const QP = {   // tab 2.  b the base, n the number
+    sweet:[{ b:"2", n:"32" }, { b:"3", n:"27" }, { b:"10", n:"1000" }, { b:"5", n:"25" }, { b:"2", n:"64" }, { b:"3", n:"81" }],
+    mild:[{ b:"2", n:"1/8" }, { b:"5", n:"1" }, { b:"3", n:"1/9" }, { b:"10", n:"0.01" }, { b:"7", n:"1" }, { b:"4", n:"1/16" }],
+    med:[{ b:"8", n:"4" }, { b:"9", n:"3" }, { b:"4", n:"8" }, { b:"8", n:"2" }, { b:"27", n:"9" }, { b:"16", n:"8" }],
+    spicy:[{ b:"1/2", n:"8" }, { b:"2", n:"-8" }, { b:"9", n:"1/3" }, { b:"1/3", n:"9" }, { b:"3", n:"0" }, { b:"8", n:"1/4" }]
+  };
+  const QW = {   // tab 3.  b^e = n, given as a power ("pow") or as a logarithm ("log") · nx: the next one, given the other way · un: the one that is not known · letters are allowed
+    sweet:[{ b:"3", e:"4", n:"81", from:"pow", nx:["5", "2", "25"] }, { b:"2", e:"5", n:"32", from:"pow", nx:["10", "3", "1000"] }, { b:"5", e:"3", n:"125", from:"log", nx:["2", "4", "16"] }, { b:"10", e:"4", n:"10000", from:"log", nx:["6", "2", "36"] }],
+    mild:[{ b:"2", e:"-3", n:"1/8", from:"pow", nx:["7", "0", "1"] }, { b:"9", e:"1/2", n:"3", from:"pow", nx:["2", "-2", "1/4"] }, { b:"4", e:"-2", n:"1/16", from:"log", nx:["25", "1/2", "5"] }, { b:"8", e:"0", n:"1", from:"log", nx:["10", "-1", "1/10"] }],
+    med:[{ b:"2", e:"5", n:"32", from:"log", un:"n" }, { b:"7", e:"2", n:"49", from:"log", un:"b" }, { b:"3", e:"-2", n:"1/9", from:"log", un:"n" }, { b:"5", e:"3", n:"125", from:"log", un:"b" }, { b:"16", e:"1/2", n:"4", from:"log", un:"n" }],
+    spicy:[{ b:"m", e:"p", n:"q", from:"pow", nx:["c", "k", "h"] }, { b:"1/2", e:"-3", n:"8", from:"log", un:"b" }, { b:"r", e:"s", n:"t", from:"log", nx:["w", "u", "v"] }, { b:"4", e:"3/2", n:"8", from:"log", un:"n" }, { b:"1/3", e:"-2", n:"9", from:"log", un:"b" }]
+  };
+  const QN = {   // tab 4.  log_b n is not a whole number · or lv: a logarithm, and the number is not known
+    sweet:[{ b:"2", n:"10" }, { b:"10", n:"50" }, { b:"3", n:"20" }, { b:"10", n:"300" }],
+    mild:[{ b:"2", n:"12" }, { b:"10", n:"55" }, { b:"5", n:"60" }, { b:"2", n:"50" }],
+    med:[{ b:"2", n:"10" }, { b:"3", n:"50" }, { b:"10", n:"700" }, { b:"5", n:"15" }],
+    spicy:[{ b:"2", n:"0.3" }, { b:"2", lv:4.6 }, { b:"10", n:"0.05" }, { b:"10", lv:2.3 }, { b:"3", n:"0.2" }]
+  };
+  const QX = {   // tab 5.  a: the base · pt: a point on y = log_a x, and a is not known
+    sweet:[{ a:"2" }, { a:"3" }],
+    mild:[{ a:"2", more:1 }, { a:"3", more:1 }],
+    med:[{ a:"3", pt:["9", "2"] }, { a:"2", pt:["8", "3"] }, { a:"4", pt:["2", "1/2"] }, { a:"5", pt:["1/5", "-1"] }],
+    spicy:[{ a:"1/2" }, { a:"1/3" }, { a:"1/2", pt:["4", "-2"] }]
+  };
+  const BANK = { 1:QB, 2:QP, 3:QW, 4:QN, 5:QX }, LMIX = ["sweet", "mild", "mild", "med", "med", "spicy"], LEVS = ["sweet", "mild", "med", "spicy"];
+  const isLet = v => typeof v === "string" && /^[a-z]$/i.test(v);
+  /* which steps a question gets */
+  function kindOf(q){
+    if(q.tab === 1) return "big";
+    if(q.tab === 2){ const b = toQ(q.b), n = toQ(q.n); if(n.n <= 0) return "none"; const e = exLog(b, n); return !e ? "none" : e.d > 1 ? "part" : e.n === 0 ? "one" : qv(b) < 1 ? "low" : e.n > 0 ? "cnt" : "back"; }
+    if(q.tab === 3) return q.un ? "sol" : isLet(q.b) ? "let" : "sw";
+    if(q.tab === 4) return q.lv != null ? "inv" : "btw";
+    return q.pt ? "pt" : qv(toQ(q.a)) < 1 ? "dec" : "mir";
+  }
+  let lastL = "";
+  const fullQ = q => { q.kind = kindOf(q); return q; };
+  function atLev(t, l, i){ const z = i == null ? pick(BANK[t][l]) : BANK[t][l][i]; return fullQ(Object.assign({ tab:t, l }, JSON.parse(JSON.stringify(z)))); }
+  function makeQ(t, set){ let l = set.lev; if(l === "mix"){ do l = pick(LMIX); while(l === lastL && Math.random() < .8); } lastL = l; return atLev(t, l); }
+  const DEFQ = {}; TABS.forEach(t => { DEFQ[t] = () => atLev(t, S.set.lev === "mix" ? "sweet" : S.set.lev, 0); });
+  const okQ = q => q ? { ok:true } : { ok:false, msg:"Try another question." };
+  const qSig = q => JSON.stringify([q.tab, q.kind, q.c, q.p, q.h, q.r, q.cmp, q.mid, q.up, q.neg, q.bk, q.own, q.it, q.b, q.n, q.e, q.from, q.un, q.nx, q.lv, q.half, q.a, q.pt, q.more]);
+  const outcomeOf = () => ["MA5-LOG-P-01", "Path: establish logarithms", true];
+
+  /* ---------------- everything the steps and the pictures need ---------------- */
+  const T10 = { n:10, d:1 };
+  function derive(q){
+    if(q.tab === 1){ const D = q.it ? { u:q.u || "", w:q.w || "size", it:q.it } : SETS[q.c], it = D.it.map(z => ({ nm:z[0], v:z[1], q:toQ(z[1]), ic:z[2], lg:Math.log10(z[1]), e:exLog(T10, toQ(z[1])) })), L = it.map(z => z.lg); return { D, it, max:Math.max(...it.map(z => z.v)), v0:Math.min(0, Math.floor(Math.min(...L) + 1e-9)), v1:Math.ceil(Math.max(...L) - 1e-9) }; }
+    if(q.tab === 2){ const b = toQ(q.b), n = toQ(q.n), dec = decOf(b); if(q.kind === "none") return { b, n, dec, v0:-5, v1:2 }; const e = exLog(b, n), v = qv(e), R = { b, n, e, v, dec, v0:Math.min(0, Math.floor(v)), v1:Math.max(0, Math.ceil(v)) }; if(q.kind === "part"){ R.r = rootQ(b, e.d); R.v0 = Math.min(v < 0 ? Math.floor(v) : 0, 0); R.v1 = Math.max(1, Math.ceil(v)); } return R; }
+    if(q.tab === 3){ const z = v => isLet(v) ? v : toQ(v), b = z(q.b), e = z(q.e), n = z(q.n); return { b, e, n, dec:!isLet(q.b) && decOf(b), nx:q.nx ? q.nx.map(z) : null }; }
+    if(q.tab === 4){ const b = toQ(q.b), n = q.n != null ? toQ(q.n) : null, v = n ? logV(b, n) : q.lv, lo = Math.floor(v), t0 = Math.floor(v * 10 + 1e-9) / 10, h0 = Math.floor(v * 100 + 1e-9) / 100; return { b, n, nv:n ? qv(n) : Math.pow(qv(b), q.lv), v, lo, hi:lo + 1, t0:r6(t0), t1:r6(t0 + .1), h0:r6(h0), h1:r6(h0 + .01), r2:r6(Math.round(v * 100) / 100), dec:decOf(b), half:Math.pow(qv(b), lo + .5) }; }
+    const a = toQ(q.a), av = qv(a), xs = av >= 5 ? [-1, 0, 1] : av >= 3 ? [-2, -1, 0, 1, 2] : av >= 1 ? [-2, -1, 0, 1, 2, 3] : av <= .3 ? [-2, -1, 0, 1, 2] : [-3, -2, -1, 0, 1, 2], P = xs.map(x => ({ x:Q(x), y:powQ(a, x) }));
+    return { a, av, P, W:{ x0:-3.6, x1:9.6, y0:-3.6, y1:9.6 }, pt:q.pt ? q.pt.map(toQ) : null };
+  }
+
+/*@INC relate/stage.js@*/
+
+/*@INC relate/graph.js@*/
+
+/*@INC relate/plane.js@*/
+
+/*@INC relate/steps.js@*/
+
+/*@INC relate/polypic.js@*/
+
+/*@INC relate/logs.js@*/
+
+  /* =====================================================================
+     THE STEPS of each question
+     ===================================================================== */
+  const REVEAL = ["pile", "hop", "read", "cmp", "mid", "up", "neg", "bk", "one", "back", "small", "part", "nx", "base", "pow", "wr", "x", "btw", "tenth", "hund", "swap", "sub", "a", "dom", "asy"];
+  const pg = (k, id, a, b) => { const i = IDX[id]; return i == null || k < i ? 0 : k > i ? 1 : seg(G.e, a || 0, b == null ? 1 : b); };
+  function stepsFor(add0, q, R, set){ ({ big:stepsBig, cnt:stepsCnt, one:stepsOne, back:stepsBack, low:stepsBack, part:stepsPart, none:stepsNone, sw:stepsSw, let:stepsSw, sol:stepsSol, btw:stepsBtw, inv:stepsInv, mir:stepsMir, dec:stepsMir, pt:stepsPt }[q.kind])(logAdd(add0, q), q, R, set); }
+  const liveD = o => Object.assign({ dur:900, side:liveCard, sideKey:"live" }, o || {});
+  const C1 = { c:1 }, isL = v => typeof v === "string", X_ = LV("x"), Y_ = LV("y"), nStep = n => `${n} ${n === "1" || n === "½" ? "step" : "steps"}`, W10 = n => ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"][n] || String(n);
+  const LINE = (h, o) => Object.assign({ h }, o || {});
+
+  /* ---------------- tab 1: too big for the ruler ---------------- */
+  const TT = { b:T10, dec:true, c:1 }, lg10 = (n, o) => LG(T10, n, { dec:true, ...(o || {}) }), eq10 = (e, n, o) => eqLG(T10, e, n, Object.assign({ dec:true }, o || {})), pw10 = (e, n, o) => eqPW(T10, e, n, Object.assign({ dec:true }, o || {}));
+  const unitH = (v, u) => u === "$" ? `$${vs(v)}` : u ? `${v < 1 ? decQ(toQ(v)) : vs(v)} ${u}` : v < 1 ? decQ(toQ(v)) : vs(v), theN = z => /^(one person|walking|Sydney|the )/.test(z.nm) || z.own ? z.nm : `the ${z.nm}`, TheN = z => cap(theN(z)), upTo = v => Math.max(1, v);
+  const farT = cm => cm >= 1e5 ? `${vs(+(cm / 1e5).toPrecision(2))} km` : cm >= 100 ? `${vs(+(cm / 100).toPrecision(2))} m` : `${vs(+cm.toPrecision(2))} cm`;
+  function stepsBig(add, q, R, set){
+    const { D, it, max } = R, u = D.u, P = it[q.p], big = it.find(z => z.v === max), sm = it.filter(z => z !== big).sort((a, b) => a.v - b.v), s1 = sm.find(z => z.lg > 0) || sm[0], ratio = max / P.v, near = it.filter(z => z.v / max < .06).length, H = it[q.h], eH_ = H.e;
+    add("pile", "An ordinary number line", `It goes from 0 to ${unitH(max, u)}, and every step adds the same amount.`, { ask:askD(`Where does ${theN(P)} go? It is ${unitH(P.v, u)}.`, [["Almost at 0", Yes(`${vs(max)} is ${isInt(ratio) ? "" : "about "}${vs(isInt(ratio) ? ratio : +ratio.toPrecision(2))} times as far. It is only 1 part in ${vs(isInt(ratio) ? ratio : +ratio.toPrecision(2))} of the way along.`)], ["About halfway", `Halfway is ${unitH(max / 2, u)}.`], ["Three quarters of the way", `That is ${unitH(max * .75, u)}.`]], { ms:1500 }) });
+    add("all", "Put them all on", "", { dur:1800, lin:.3, tipNow:() => `${cap(W10(near))} of the ${W10(it.length)} are in one heap at 0.`, say:`You can’t tell ${theN(sm[0])} from ${theN(sm[1])}.` });
+    add("fix", "What could we change?", "We want to see all of them on one line.", { ask:askD("How could one line show them all?", [["Make every step × 10", Yes("equal steps would multiply. Let’s see what happens.")], ["Make the line longer", `If ${theN(s1)} is 1 cm from 0, ${theN(big)} is ${farT(max / s1.v)} away.`], ["Zoom in on the small ones", `Then ${theN(big)} is off the end of the line.`]]) });
+    add("times", "Every step is × 10", `The marks 1, 10, 100 and 1000 were all in the heap. Watch them spread out.`, { dur:3000, lin:.2, say:"Equal steps along. Equal <b>multiplying</b>." });
+    add("hop", "Count the steps", "Start at 1.", { ask:askD(`How many steps from 1 to ${vs(H.v)}?`, [[tT(eH_), Yes(`${eH_.n < 7 ? [...Array(eH_.n + 1).keys()].map(i => vs(Math.pow(10, i))).join(", ") : pw10(eH_, H.q)}.`)], [vs(eH_.n + 1), "Count the jumps, not the marks."], [vs(H.v / 10), `That is ${vs(H.v)} ÷ 10. It is one step back.`]]), w:[LINE(pw10(eH_, H.q, C1), { gate:"hop" })] });
+    add("name", "It has a name", "The number of steps from 1.", { say:`The number of steps from 1 is called the <b>logarithm</b>. The logarithm of ${vs(H.v)} is ${tT(eH_)}.`, dur:900, w:[LINE(eq10(eH_, H.q, C1)), SENT("The <b>logarithm</b> is the number of steps from 1.")] });
+    if(q.r != null){ const r = it[q.r], e = r.e; add("read", "Read another one", "Look under the ruler.", { ask:askD(`What is ${lg10(r.q)}?`, [[tT(e), Yes(`${pw10(e, r.q)}.`)], [vs(e.n + 1), "Count the jumps from 1, not the marks."], [vs(r.v / 10), "The logarithm is the number of steps, not a number on the ruler."], ["10", "10 is what each step multiplies by."]]), w:[LINE(eq10(e, r.q, C1), { gate:"read" })] }); }
+    if(q.neg != null){ const z = it[q.neg], fl = Math.floor(z.lg + 1e-9), ex = z.e; add("neg", "Less than 1", `${TheN(z)} is ${unitH(z.v, u)}. That is less than 1, so step back: ÷ 10 each time.`, { ask:ex ? askD(`What is ${lg10(z.q)}?`, [[tT(ex), Yes(`${W10(-ex.n)} ${ex.n === -1 ? "step" : "steps"} <b>back</b> from 1. ${pw10(ex, z.q)}.`)], [vs(-ex.n), `${W10(-ex.n)} ${ex.n === -1 ? "step" : "steps"} forward is ${vs(Math.pow(10, -ex.n))}.`.replace(/^./, c => c.toUpperCase())], ["0", "0 steps is 1."], ["There isn’t one", "Keep dividing by 10: 1, 0.1, 0.01 …"]]) : askD(`Where is ${lg10(z.q)}?`, [[`Between ${vs(fl)} and ${vs(fl + 1)}`, Yes(`${vs(z.v)} is between ${decQ(powQ(T10, fl))} and ${decQ(powQ(T10, fl + 1))}.`)], [`Between ${vs(-fl - 1)} and ${vs(-fl)}`, `Those numbers are bigger than 1.`], ["There isn’t one", "Keep dividing by 10: 1, 0.1, 0.01 …"]]), w:[ex ? LINE(eq10(ex, z.q, C1), { gate:"neg" }) : SENT(`${lg10(z.q, C1)} is between ${vs(fl)} and ${vs(fl + 1)}.`, { gate:"neg" })] }); }
+    if(q.mid != null){ const z = it[q.mid], f = Math.floor(z.lg); add("mid", "Not on a mark", `${TheN(z)}: ${unitH(z.v, u)}.`, { ask:askD(`Where is ${lg10(z.q)}?`, [[`Between ${f} and ${f + 1}`, Yes(`${vs(z.v)} is between ${vs(Math.pow(10, f))} and ${vs(Math.pow(10, f + 1))}.`)], [`Between ${f + 1} and ${f + 2}`, `${vs(Math.pow(10, f + 1))} is ${f + 1} steps. That is already past ${vs(z.v)}.`], [`It is ${vs(z.v / 10)}`, `That is ${vs(z.v)} ÷ 10.`]]), w:[SENT(`${lg10(z.q, C1)} is between ${f} and ${f + 1}.`, { gate:"mid" })] }); }
+    if(q.cmp){ const [i, j] = q.cmp, A = it[i], B = it[j], n = r6(B.lg - A.lg), t = Math.pow(10, n); add("cmp", "How many times as big?", `${TheN(B)} is ${n} steps past ${theN(A)}.`, { ask:askD(`${unitH(B.v, u)} is how many times ${unitH(A.v, u)}?`, [[vs(t), Yes(`${W10(n)} steps of × 10 ${n === 1 ? "is" : "make"} × ${t >= 1e8 ? bigW(t) : vs(t)}.`)], [vs(n), "Every step multiplies by 10. It doesn’t add 1."], [vs(10 * n), `× 10, then × 10 again is × 100, not × 20.`]]), w:[SENT(`${n} steps apart is × ${vs(t)}, not × ${n}.`, { gate:"cmp" })] }); }
+    if(q.up){ const [i, n] = q.up, A = it[i], t = Math.pow(10, n), x = A.v * t; add("up", "Keep stepping", `Start at ${theN(A)}: ${unitH(A.v, u)}.`, { ask:askD(`What is ${n} steps past it?`, [[unitH(x, u), Yes(n > 3 ? `${W10(n)} steps multiply by 10 ${W10(n)} times. That is × ${vs(t)}.` : `${n} steps is ${Array(n).fill("× 10").join(" ")}, and that is × ${vs(t)}.`)], [unitH(A.v * 10 * n, u), `That is × ${10 * n}. ${cap(W10(n))} steps multiply by 10 ${W10(n)} times.`], [unitH(A.v + 10 * n, u), "Each step multiplies by 10. It doesn’t add 10."]]), w:[SENT(`${n} steps past ${vs(A.v)} is ${vs(x)}.`, { gate:"up" })] }); }
+    if(q.bk){ const [nm, l, un] = q.bk, v = Math.pow(10, l); add("bk", "Work backwards", `The logarithm of ${nm} is about ${l}.`, { ask:askD(`About how fast is that?`, [[`${vs(v)} ${un}`, Yes(`${l} steps from 1: ${pw10(Q(l), Q(v))}.`)], [`${l} ${un}`, `${l} is the number of steps, not the speed.`], [`${10 * l} ${un}`, `${l} steps multiply by 10 twice.`]]), w:[LINE(pw10(Q(l), Q(v), C1), { gate:"bk" })] }); }
+    if(set.what) add("zero", "No steps at all", "Look at where the counting starts.", { ask:askD("Which number has a logarithm of 0?", [["1", Yes(`no steps from 1 is 1. ${pw10(Q(0), Q1)}.`)], ["0", "0 isn’t on this ruler. Dividing by 10 never gets to 0."], ["10", "10 is one step along."]]), w:[LINE(eq10(Q(0), Q1, C1), { gate:"zero" })] });
+    add("live", "Explore", "Drag the mark along the ruler.", liveD());
+  }
+
+  /* ---------------- tab 2: what power? ---------------- */
+  const bN = (R, v) => tH(v, R.dec), chain = (R, a, b) => { const L = [], d = Math.sign(b - a) || 1; for(let i = a; i !== b + d; i += d) L.push(tH(powQ(R.b, i), R.dec)); return L.join(", "); };
+  const o2 = (R, c) => ({ dec:R.dec, c });
+  function askSay(add, q, R, w3){
+    const { b, n } = R, B = bN(R, b), N = bN(R, n), prod = mulQ(b, n), dv = mulQ(n, Q(b.d, b.n)); if(b.n < 0) return;
+    add("say", "What is it asking?", "Read the small number first. It is the base.", { ask:askD(`What does ${LG(b, n, o2(R))} ask?`, [[`What power of ${B} is ${N}?`, Yes("a logarithm is a power.")], [`What is ${N} ÷ ${B}?`, `That is ${tH(dv, R.dec)}. A power counts how many times you multiply.`], [tT(b, R.dec).length + tT(n, R.dec).length > 6 && !/fr/.test(N) ? `What is log times ${B} times ${N}?` : `What is log × ${B} × ${N}?`, `log isn’t a number you can multiply by. ${LG(b, n, o2(R))} is one number.`]]), w:[LINE(eqPW(b, null, n, o2(R, 1)), { gate:"say", until:w3 })] });
+  }
+  const oneStep = (R) => `Each step along this ruler is × ${bN(R, R.b)}.`;
+  function stepsCnt(add, q, R, set){
+    const { b, n, e } = R, B = bN(R, b), N = bN(R, n), E = e.n, nx = mulQ(n, b);
+    askSay(add, q, R, "hop");
+    add("start", "Where does the counting start?", oneStep(R), { ask:askD("Which number has no steps?", [["1", Yes(`${eqPW(b, Q(0), Q1, o2(R))}.`)], ["0", `0 × ${B} is still 0. You would never get away from 0.`], [B, `${B} is one step along already: ${eqPW(b, Q1, b, o2(R))}.`]]) });
+    add("hop", "Count the steps", "Start at 1.", { ask:askD(`How many steps of × ${B} from 1 to ${N}?`, [[vs(E), Yes(`${chain(R, 0, E)}.`)], [vs(E + 1), "Count the jumps, not the numbers you land on."], [tH(Q(n.n, b.n)), `That is ${N} ÷ ${B}. Count how many times you multiply by ${B}.`], [B, `${B} is the base. It is what each step multiplies by.`], [N, `${N} is where you land.`], ["0", "0 steps is 1."]], { ms:Math.min(2600, 700 + E * 300) }), w:[LINE(eqPW(b, e, n, o2(R, 1)), { gate:"hop" }), LINE(eqLG(b, e, n, o2(R, 1)), { ans:true, gate:"hop" })] });
+    add("nx", "Go further", `${bN(R, nx)} is ${W10(b.n)} times ${N}.`.replace("two times", "twice"), { ask:askD(`What is ${LG(b, nx, o2(R))}?`, [[vs(E + 1), Yes(`multiplying by ${B} is just one more step.`)], [vs(E * b.n), `The number is ${b.n === 2 ? "twice" : `${W10(b.n)} times`} as big. The number of steps only goes up by 1.`], [vs(E + b.n), `One more step, not ${W10(b.n)} more.`], [vs(E), `That is ${LG(b, n, o2(R))}.`]]), w:[LINE(eqLG(b, Q(E + 1), nx, o2(R, 1)), { gate:"nx" })] });
+    if(set.what) add("zero", "No steps, one step", "This works for every base.", { ask:askD(`What is ${LG(b, Q1, o2(R))}, and what is ${LG(b, b, o2(R))}?`, [["0 and 1", Yes(`${eqPW(b, Q(0), Q1, o2(R))} and ${eqPW(b, Q1, b, o2(R))}.`)], [`1 and ${B}`, "Those are the numbers on the ruler. Read the steps under them."], ["1 and 0", "The other way round: 1 is where the counting starts."]]), w:[LINE(`${eqLG(b, Q(0), Q1, o2(R, 1))} <span class="and">and</span> ${eqLG(b, Q1, b, o2(R, 1))}`, { gate:"zero" })] });
+    add("live", "Explore", "Take steps along the ruler.", liveD());
+  }
+  function stepsOne(add, q, R, set){
+    const { b, n } = R, B = bN(R, b), o = b.n === 6 ? 9 : 6;
+    askSay(add, q, R, "hop");
+    add("hop", "Count the steps", oneStep(R), { ask:askD(`How many steps from 1 to 1?`, [["0", Yes(`you are there already. ${eqPW(b, Q(0), Q1, o2(R))}.`)], ["1", `One step along is ${B}.`], [B, `${B} is the base. It is what each step multiplies by.`]]), w:[LINE(eqPW(b, Q(0), n, o2(R, 1)), { gate:"hop" }), LINE(eqLG(b, Q(0), n, o2(R, 1)), { ans:true, gate:"hop" })] });
+    add("nx", "Another base", "Change what each step multiplies by.", { ask:askD(`What is ${LG(Q(o), Q1)}?`, [["0", Yes("no steps from 1 is 1, whatever the base is.")], ["1", `${eqPW(Q(o), Q1, Q(o))}.`], [vs(o), `${o} is the base.`]]), w:[SENT(`For any base: ${eqLG("a", Q(0), Q1, C1)}.`, { gate:"nx" })] });
+    if(set.what) add("self", "One step", "Now go one step along.", { ask:askD(`What is ${LG(b, b)}?`, [["1", Yes(`${eqPW(b, Q1, b)}.`)], ["0", "0 steps is 1."], [B, `${B} is where you land, after one step.`]]), w:[SENT(`For any base: ${eqLG("a", Q1, "a", C1)}.`, { gate:"self" })] });
+    add("live", "Explore", "Change the base. Which number stays where it is?", liveD());
+  }
+  /* less than 1, or a base less than 1: the steps go back */
+  function stepsBack(add, q, R, set){
+    const { b, n, e } = R, low = q.kind === "low", B = bN(R, b), N = bN(R, n), E = e.n, inv = Q(b.d, b.n), IB = tH(inv, R.dec), nx = mulQ(n, inv), a = -E;
+    askSay(add, q, R, "hop");
+    if(E < 0) add("dir", "Which way?", low ? `Each step along this ruler is × ${B}. The numbers get smaller.` : oneStep(R), { ask:askD(`Which way is ${N} from 1?`, [[`Back: ÷ ${B} each time`, Yes(low ? `÷ ${B} is the same as × ${IB}, so going back makes the numbers bigger.` : `${N} is less than 1.`)], [`Forward: × ${B} each time`, low ? `Forward gives ${chain(R, 0, 3)}. The numbers get smaller.` : `Forward gives ${chain(R, 0, 3)}. The numbers get bigger.`], ["It can’t be reached", `Try ÷ ${B}: what is one step back from 1?`]]) });
+    else add("dir", "Which way?", `Each step along this ruler is × ${B}.`, { ask:askD(`What is one step along from 1?`, [[B, Yes(`1 × ${B}. The numbers get smaller.`)], [IB, `That is 1 ÷ ${B}: one step back.`], ["0", "Multiplying never gets to 0."]]) });
+    add("hop", "Count the steps", E < 0 ? "A step back counts as −1." : "Start at 1.", { ask:askD(`How many steps from 1 to ${N}?`, [[vs(E), Yes(`${chain(R, 0, E)}.`)], [vs(-E), E < 0 ? `${cap(W10(a))} steps <b>forward</b> is ${tH(powQ(b, a), R.dec)}.` : "Those steps go back."], [E < 0 ? `${MINUS}${tH(Q(1, a))}`: vs(E + 1), E < 0 ? `Each step back counts as ${MINUS}1.` : "Count the jumps, not the numbers you land on."], [low ? vs(n.n) : N, "That is the number you land on."]], { ms:700 + Math.abs(E) * 350 }), w:[LINE(eqPW(b, e, n, o2(R, 1)), { gate:"hop" }), LINE(eqLG(b, e, n, o2(R, 1)), { ans:true, gate:"hop" })] });
+    if(E < 0) add("nx", "One more step back", `Now ÷ ${B} again.`, { ask:askD(`What is ${LG(b, nx, o2(R))}?`, [[vs(E - 1), Yes(`${eqPW(b, Q(E - 1), nx, o2(R))}.`)], [vs(E + 1), `That is a step forward, towards 1.`], [tH(Q(E, b.d > 1 ? b.d : b.n)), "Don’t divide the number of steps. Take one more step."], [vs(E * 2), "Only one more step."]]), w:[LINE(eqLG(b, Q(E - 1), nx, o2(R, 1)), { gate:"nx" })] });
+    if(set.what) add("sign", "Is it negative?", "You don’t need to work it out.", { ask:low ? askD("Which of these is negative?", [[LG(b, Q(5)), Yes("5 is more than 1, and with this base that is back from 1.")], [LG(b, Q(1, 5)), `${tH(Q(1, 5))} is less than 1. With this base that is forward.`], [LG(b, Q1), "No steps: it is 0."]]) : askD("Which of these is negative too?", [[LG(b, toQ(.9), { dec:true }), Yes("0.9 is less than 1, so it is back from 1.")], [LG(b, Q1), "No steps: it is 0."], [LG(b, toQ(1.1), { dec:true }), "1.1 is more than 1, so it is forward from 1."]]) });
+    add("live", "Explore", low ? "Compare this base with its reciprocal." : "Step back as far as you like. Do you ever reach 0?", liveD());
+  }
+  /* part of a step: the base and the number are both powers of a smaller number r */
+  const eF = (n, d) => tH(Q(n, d));
+  function stepsPart(add, q, R, set){
+    const { b, n, e, r } = R, B = bN(R, b), N = bN(R, n), m = e.d, j = e.n, a = Math.abs(j), RT = bN(R, r), v = qv(n), up = qv(n) > 1;
+    askSay(add, q, R, "part");
+    const half = v === qv(b) / 2;
+    if(j > 0) add("big", "Is it a whole step?", oneStep(R), { ask:j < m ? askD(`One step from 1 is ${B}. How far is ${N}?`, [["Part of a step", Yes(`${N} is between 1 and ${B}.`)], half ? ["Half a step", `${N} is half of ${B}. But two steps of × ${N} make × ${tH(mulQ(n, n))}, not × ${B}.`] : ["More than a step", `One step is already ${B}.`], ["It can’t be reached", "You can take part of a step."]]) : askD(`One step from 1 is ${B}. How far is ${N}?`, [["Between one step and two", Yes(`${N} is between ${B} and ${tH(mulQ(b, b))}.`)], ["Two steps", `Two steps is ${B} × ${B} = ${tH(mulQ(b, b))}.`], ["Less than a step", `One step is only ${B}.`]]) });
+    else add("big", "Which way?", oneStep(R), { ask:askD(`Which way is ${N} from 1?`, [a > m ? ["Back, more than one whole step", Yes(`one whole step back is only ${tH(Q(b.d, b.n))}.`)] : ["Back, but not a whole step", Yes(`one whole step back is ${tH(Q(b.d, b.n))}.`)], ["Back one whole step", `That is ${tH(Q(b.d, b.n))}.`], ["Forward", `${N} is less than 1.`]]) });
+    add("small", "Smaller steps", `Cut each step into equal smaller steps. Each one still multiplies.`, { ask:askD(`${cap(W10(m))} equal steps make × ${B}. What is each one?`, [[`× ${RT}`, Yes(m > 3 ? `${eqPW(r, Q(m), b)}.` : `${Array(m).fill(RT).join(" × ")} = ${B}.`)], [`× ${tH(Q(b.n, m))}`, m > 3 ? `Steps multiply. ${B} ÷ ${m} is how you would share it by adding.` : `${Array(m).fill(tH(Q(b.n, m))).join(" × ")} = ${tH(powQ(Q(b.n, m), m))}, not ${B}.`], [`+ ${tH(Q(b.n - 1, m))}`, "Steps on this ruler multiply. They don’t add."], [`× ${vs(b.n - 1)}`, `That is too big a step.`]]) });
+    stepsPartEnd(add, q, R, set);
+  }
+  function stepsPartEnd(add, q, R, set){
+    const { b, n, e, r } = R, B = bN(R, b), N = bN(R, n), m = e.d, j = e.n, a = Math.abs(j), RT = bN(R, r), sg = j < 0 ? MINUS : "";
+    add("part", "Count the small steps", `Each small step is ${eF(1, m)} of a whole step.`, { ask:askD(`So what is ${LG(b, n, o2(R))}?`, [[tH(e), Yes(`${N} is ${W10(a)} small ${a === 1 ? "step" : "steps"} ${j < 0 ? "back" : "along"}, and each one is ${eF(1, m)}.`)], [a === 1 ? vs(j * m) : sg + tH(Q(m, a)), a === 1 ? `${cap(W10(m))} whole steps${j < 0 ? " back" : ""} is ${tH(powQ(b, j * m))}.` : `${cap(W10(m))} small steps make one whole step, so each small step is ${eF(1, m)}.`], [vs(j), `That counts small steps. ${cap(W10(m))} of them make one whole step.`], [tH(Q(n.n * b.d, n.d * b.n)), `That is ${N} ÷ ${B}.`], ["0", "0 steps is 1."]]), w:[LINE(eqPW(b, e, n, o2(R, 1)), { gate:"part" }), LINE(eqLG(b, e, n, o2(R, 1)), { ans:true, gate:"part" })] });
+    if(set.what && a !== m){ const less = qv(n) < 1, nb1 = less ? Q(n.d, n.n) : n, t = Q(m, a); add("oth", "Turn it round", less ? `Use ${tH(nb1)} as the base this time.` : "Swap the base and the number.", { ask:askD(`What is ${LG(nb1, b)}?`, [[tH(t), Yes(`${eqPW(nb1, t, b)}.`)], [tH(Q(a, m)), `The base has changed. Now one step is × ${tH(nb1)}.`], [vs(m), `Count steps of × ${tH(nb1)}.`], [vs(a), `Count steps of × ${tH(nb1)}.`], ["0", "0 steps is 1."]]), w:[LINE(eqLG(nb1, t, b, C1), { gate:"oth" })] }); }
+    add("live", "Explore", "Cut the steps into parts. Where can you land?", liveD());
+  }
+  function stepsNone(add, q, R, set){
+    const { b, n } = R, B = bN(R, b), z = n.n === 0, N = z ? "0" : vs(n.n), p = z ? null : exLog(b, Q(-n.n, n.d));
+    add("say", "What is it asking?", "Read the small number first. It is the base.", { ask:askD(`What does ${LG(b, n, o2(R))} ask?`, [[`What power of ${B} is ${N}?`, Yes("a logarithm is a power.")], [z ? `What is 0 ÷ ${B}?` : `What is ${N} ÷ ${B}?`, "A power counts how many times you multiply."], [`What is ${B} × ${z ? "0" : `(${N})`}?`, "A power counts how many times you multiply."]]), w:[LINE(eqPW(b, null, n, o2(R, 1)), { gate:"say" })] });
+    add("dir", "Which way?", oneStep(R), { ask:askD(`Which way would you go from 1 to look for ${N}?`, [["Back: the numbers get smaller", Yes(`${chain(R, 0, -3)}, and so on.`)], ["Forward", `${chain(R, 0, 3)}: the numbers get bigger.`], ["Stay at 1", `${eqPW(b, Q(0), Q1)}.`]]) });
+    add("back", "Keep going back", `Each step back is ÷ ${B}.`, { ask:askD(`Do you ever land on ${N}?`, [["No, never", Yes(`${z ? "a" : "every number on the ruler is more than 0. A"} positive number ÷ ${B} is still a positive number.`)], z ? ["Yes, after enough steps", `Think of any number on the ruler. ÷ ${B} still leaves something.`] : ["Yes, just past 0", `You never even get to 0: a positive number ÷ ${B} is still positive.`], z ? ["Yes, at 0 steps", `0 steps is 1.`] : [`Yes, at ${p ? vs(-qv(p)) : vs(n.n)}`, p ? `${eqPW(b, negQ(p), powQ(b, -p.n))}. That is small, but it is positive.` : "Steps back make small positive numbers."]], { ms:2400 }), w:[SENT(`${LG(b, n, C1)} has no answer.`, { ans:true, gate:"back" })] });
+    add("rule", "What can go in?", `Every power of ${B} is more than 0.`, { ask:askD(`${LG(b, "x")} has an answer when ${X_} is`, [["any number more than 0", Yes("even very big and very small ones.")], ["1 or more", `${eqLG(b, Q(-1), Q(b.d, b.n))}: numbers between 0 and 1 are back from 1.`], ["any number at all", `Not 0, and not a negative number.`]]), w:[SENT(`${LG(b, "x")} needs ${EQ0(`${X_} &gt; 0`)}.`, { gate:"rule" })] });
+    add("live", "Explore", "Step back as far as you like. Do you ever reach 0?", liveD());
+  }
+
+  /* ---------------- tab 3: say it both ways ---------------- */
+  const nmT = v => isL(v) ? LV(v) : tH(v);
+  /* 4 steps, 1 step, ½ of a step */
+  const stW = e => isL(e) ? `${LV(e)} steps` : e.d > 1 ? `${tH(e)} of a step` : `${tH(e)} ${Math.abs(e.n) === 1 ? "step" : "steps"}`;
+  /* the three wrong ways round */
+  function wrongL(b, e, n, to){
+    const f = to === "log" ? eqLG : eqPW, S1 = (B, E, N) => [f(B, E, N), null, [B, E, N]], L = [S1(e, b, n), S1(b, n, e), S1(n, e, b), S1(e, n, b)].filter(z => isL(z[2][0]) || qv(z[2][0]) > 0);
+    return L.map(z => [z[0], z[2][0] === b || !isL(b) && !isL(z[2][0]) && sameQ(z[2][0], b) ? to === "log" ? `The logarithm is the power. The power is ${nmT(e)}, not ${nmT(n)}.` : `${nmT(e)} is the power: the number of steps.` : `The base has to stay the base. It is ${nmT(b)}.`]);
+  }
+  function stepsSw(add, q, R, set){
+    const { b, e, n, nx } = R, lg = q.from === "log", giv = lg ? eqLG(b, e, n, o2(R)) : eqPW(b, e, n, o2(R)), let_ = q.kind === "let", B = nmT(b), E = nmT(e), N = nmT(n), to = lg ? "pow" : "log", f = lg ? eqPW : eqLG, w = let_ ? "letter" : "number";
+    add("base", `Which ${w} is the base?`, "The base is what each step multiplies by.", { ask:askD(`In ${giv}, what is the base?`, [[B, Yes(lg ? `the base is the small ${w} next to log.` : `it is the ${w} with the power on it.`)], [E, lg ? `${E} is what the logarithm equals. It is the power.` : `${E} is the power: the number of steps.`], [N, `${N} is the ${w} you land on.`]]) });
+    add("pow", lg ? "Which one is the power?" : "What will the logarithm be?", "A logarithm is a power.", { ask:askD(lg ? `Which ${w} is the power?` : `Which ${w} will the logarithm equal?`, [[E, Yes("the logarithm is the power, the number of steps.")], [N, `${N} is the ${w} you land on.`], [B, `${B} is the base.`]]) });
+    add("wr", lg ? "Write it in index form" : "Write it as a logarithm", lg ? "Base, then the power, then where you land." : "log, then the base, then where you land. It equals the power.", { ask:askD(`Which one says the same as ${giv}?`, [[f(b, e, n, o2(R)), Yes(lg ? `${stW(e)} of × ${B} from 1 ${isL(e) || e.d === 1 && Math.abs(e.n) !== 1 ? "land" : "lands"} on ${N}.` : `the base is still ${B}, and the logarithm is the power, ${E}.`)], ...wrongL(b, e, n, to)]), w:[LINE(eqPW(b, e, n, o2(R, 1)), lg ? { gate:"wr" } : {}), LINE(eqLG(b, e, n, o2(R, 1)), lg ? {} : { ans:true, gate:"wr" })].sort((x, y) => (x.gate ? 1 : 0) - (y.gate ? 1 : 0)).map((x, i) => lg && i ? Object.assign(x, { ans:true }) : x) });
+    if(set.what) add("three", "Three questions", `One picture: ${stW(e)} of × ${B} from 1 to ${N}.`, { ask:askD(let_ ? `You know ${B} and ${N}. What finds the power?` : `You know ${B} and ${N}, and you want the power. What do you write?`, [[LG(b, n, o2(R)), Yes("a logarithm finds the power.")], [PW(b, n, o2(R)), `That is ${B} to the power ${N}.`], [LG(n, b), `That asks what power of ${N} is ${B}.`]]) });
+    if(nx){ const [b2, e2, n2] = nx, L2 = isL(b2), dc = { dec:!L2 && decOf(b2) }, g = lg ? eqPW : eqLG, F = lg ? eqLG : eqPW; add("nx", "Now the other way", `Find the base first.`, { ask:askD(`Which one says the same as ${g(b2, e2, n2, dc)}?`, [[F(b2, e2, n2, dc), Yes(`the base is ${nmT(b2)}, and the power is ${nmT(e2)}.`)], ...wrongL(b2, e2, n2, lg ? "log" : "pow")]), w:[LINE(g(b2, e2, n2, Object.assign({ c:1 }, dc))), LINE(F(b2, e2, n2, Object.assign({ c:1 }, dc)), { ans:true, gate:"nx" })] }); }
+    add("live", "Explore", "Cover one of the three numbers.", liveD());
+  }
+  function stepsSol(add, q, R, set){
+    const { b, e, n } = R, un = q.un, sh = [un === "b" ? "x" : b, e, un === "n" ? "x" : n], giv = eqLG(sh[0], sh[1], sh[2], o2(R)), right = eqPW(sh[0], sh[1], sh[2], o2(R)), E = nmT(e), ans = un === "b" ? b : n;
+    add("wr", "Write it in index form", "The base stays the base. The logarithm is the power.", { ask:askD(`Which one says the same as ${giv}?`, [[right, Yes(`${stW(e)} of × ${nmT(sh[0])} from 1 ${e.d === 1 && Math.abs(e.n) !== 1 ? "land" : "lands"} on ${nmT(sh[2])}.`)], ...wrongL(sh[0], sh[1], sh[2], "pow")]), w:[LINE(eqLG(sh[0], sh[1], sh[2], o2(R, 1))), LINE(eqPW(sh[0], sh[1], sh[2], o2(R, 1)), { gate:"wr" })] });
+    if(un === "n"){ const wr2 = mulQ(b, e), wr3 = powQ(e, b.d === 1 && b.n < 8 && e.d === 1 ? b.n : 1), neg = e.n < 0; add("x", `Find ${X_}`, `Work out ${PW(b, e, o2(R))}.`, { ask:askD(`What is ${X_}?`, [[tH(n, R.dec), Yes(e.d > 1 ? e.n === 1 ? `the power ${tH(e)} is the ${e.d === 2 ? "square" : "cube"} root.` : `the ${e.d === 2 ? "square" : "cube"} root of ${tH(b)} is ${tH(rootQ(b, e.d))}, and ${eqPW(rootQ(b, e.d), Q(e.n), n)}.` : neg ? `${W10(-e.n)} steps back from 1: ${chain(R, 0, e.n)}.` : `${chain(R, 0, e.n)}.`)], [tH(wr2), `That is ${nmT(b)} × ${nmT(e)}. The power counts how many times you multiply.`], neg ? [tH(powQ(b, -e.n)), "Those steps are forward. A negative power steps back."] : e.d === 1 ? [tH(powQ(b, e.n - 1)), `That is ${W10(e.n - 1)} steps.`] : [tH(powQ(b, Math.ceil(qv(e)))), `${cap(W10(Math.ceil(qv(e))))} whole ${Math.ceil(qv(e)) === 1 ? "step is" : "steps are"} ${tH(powQ(b, Math.ceil(qv(e))))}.`], e.d > 1 ? null : [tH(wr3), `That is ${PW(e, b)}.`]]), w:[LINE(EQ0(`${X_} = ${tH(n, R.dec)}`), { ans:true, gate:"x" })] }); }
+    else {
+      const k = Math.abs(e.n), even = k % 2 === 0, neg = e.n < 0, w1 = tH(Q(n.n, n.d * k)); add("x", `Find ${X_}`, neg ? `${W10(k)} steps of × ${X_} back from 1 land on ${tH(n)}.`.replace(/^./, c => c.toUpperCase()) : `${W10(k)} steps of × ${X_} land on ${tH(n)}.`.replace(/^./, c => c.toUpperCase()), { ask:askD(`What is ${X_}?`, [[tH(b), Yes(`${eqPW(b, e, n)}.`)], neg ? [tH(Q(b.d, b.n)), `${eqPW(Q(b.d, b.n), e, powQ(Q(b.d, b.n), e.n))}. The steps go the other way.`] : even ? [`${tH(b)} or ${MINUS}${tH(b)}`, `(${MINUS}${tH(b)})<sup>${k}</sup> is ${tH(n)} too, but a base has to be more than 0.`] : [w1, `That is ${tH(n)} ÷ ${k}. We need ${W10(k)} equal numbers that multiply to ${tH(n)}.`], neg ? [w1, `That is ${tH(n)} ÷ ${k}. We need ${W10(k)} equal steps back from 1.`] : [w1, `That is ${tH(n)} ÷ ${k}. We need ${W10(k)} equal numbers that multiply to ${tH(n)}.`], [tH(Q(b.n + 1, b.d)), `${eqPW(Q(b.n + 1, b.d), e, powQ(Q(b.n + 1, b.d), e.n))}.`]]), w:[LINE(EQ0(`${X_} = ${tH(b)}`), { ans:true, gate:"x" })] });
+    }
+    if(set.what) add("bases", "What can a base be?", "Think about what each step does.", { ask:askD("Which of these can’t be a base?", [["1", Yes("× 1 never moves. 1 to any power is 1, so you can only ever land on 1.")], ["½", "½ is fine. The numbers get smaller as you step along."], ["10", "10 is the base of the calculator’s log key."]]), w:[SENT(`A base is more than 0, and it isn’t 1.`, { gate:"bases" })] });
+    add("live", "Explore", "Cover one of the three numbers.", liveD());
+  }
+
+  /* ---------------- tab 4: between the marks ---------------- */
+  const vsn = (v, dp) => vs(v, dp == null ? 4 : dp), p1 = v => vs(v, 1), and2 = (a, b) => `${a} and ${b}`;
+  const mk4 = (R, v, s) => { const x = Math.pow(qv(R.b), v); return isInt(v) ? tH(powQ(R.b, Math.round(v)), R.dec) : sfT(x, s || 3); };
+  function halfAsk(R){
+    const { b, nv: N, n, lo, hi, half } = R, a = powQ(b, lo), z = powQ(b, hi), avg = (qv(a) + qv(z)) / 2, mid = vsn(lo + .5), up = N > half, NH = n ? tH(n, R.dec) : "", rt = RAD(vs(b.n)), hs = sfT(half, 3), add = tH(Q(z.n * a.d - a.n * z.d, 2 * a.d * z.d), R.dec), exa = Math.abs(N - avg) < 1e-9;
+    return { q:`Halfway along this step is ${mid}. Is ${LG(b, n, o2(R))} more or less than that?`, L:[[up ? `More than ${mid}` : `Less than ${mid}`, Yes(`half a step is × ${rt}, so halfway is ${tH(a, R.dec)} × ${rt} ≈ ${hs}. ${NH} is ${up ? "more" : "less"}.`)], [`Exactly ${mid}`, exa ? `${NH} is halfway when you <b>add</b>. Here halfway is ${tH(a, R.dec)} × ${rt} ≈ ${hs}, because two half steps make × ${b.n}.` : `At ${mid} the number is ${tH(a, R.dec)} × ${rt} ≈ ${hs}.`], [up ? `Less than ${mid}` : `More than ${mid}`, `Halfway along is ${tH(a, R.dec)} × ${rt} ≈ ${hs}. ${NH} is ${up ? "more" : "less"} than that.`]] };
+  }
+  function stepsBtw(add, q, R, set){
+    const { b, n, v, lo, hi, t0, t1, h0, h1, r2 } = R, B = tH(b, R.dec), N = tH(n, R.dec), L = LG(b, n, o2(R)), a = powQ(b, lo), z = powQ(b, hi), D = mulQ(n, Q(b.d, b.n)), small = R.nv < 1, hund = q.l === "med" || q.l === "spicy" || q.l === "own", last = r2, dp = 2;
+    add("btw", "Between which two?", `${N} isn’t a whole number of steps from 1.`, { ask:askD(`Where is ${L}?`, [[`Between ${and2(vs(lo), vs(hi))}`, Yes(`${N} is between ${and2(tH(a, R.dec), tH(z, R.dec))}, and those are ${and2(PW(b, Q(lo), o2(R)), PW(b, Q(hi), o2(R)))}.`)], [`Between ${and2(tH(a, R.dec), tH(z, R.dec))}`, `${N} is. The logarithm is the number of steps, so read under the ruler.`], small ? ["There isn’t one", `${N} is less than 1, so it is back from 1. Its logarithm is negative.`] : [`It is ${tH(D, R.dec)}`, `That is ${N} ÷ ${B}. A logarithm counts steps of × ${B}.`]]), w:[SENT(`${LG(b, n, o2(R, 1))} is between ${vs(lo)} and ${vs(hi)}.`, { gate:"btw" })] });
+    if(q.l !== "sweet"){ const H = halfAsk(R); add("half", "Which half?", "Equal steps multiply. That is true for half steps as well.", { ask:askD(H.q, H.L), w:[{ h:`<span class="nmL">half a step</span> × ${RAD(vs(b.n))} ≈ ${vs(Math.sqrt(qv(b)))}`, gate:"half" }] }); }
+    add("tenth", "Zoom in to tenths", `Between ${vs(lo)} and ${vs(hi)}, ten small equal steps.`, { ask:askD(`Which two tenths is ${N} between?`, [[and2(p1(t0), p1(t1)), Yes(`${mk4(R, t0)} is less than ${N}, and ${mk4(R, t1)} is more.`)], [and2(p1(r6(t0 - .1)), p1(t0)), `At ${p1(t0)} the number is ${mk4(R, t0)}. That is still less than ${N}.`], [and2(p1(t1), p1(r6(t1 + .1))), `At ${p1(t1)} the number is ${mk4(R, t1)}. That is already more than ${N}.`]], { ms:1500 }), w:[SENT(`It is between ${p1(t0)} and ${p1(t1)}.`, { gate:"tenth" })] });
+    if(hund){ const near = r2 === h0 ? h0 : h1, far = r2 === h0 ? h1 : h0; add("hund", "Zoom in again", "Now hundredths of a step.", { ask:askD("Which hundredth is it closest to?", [[vs(near), Yes(`${EQ0(`${PW0(b, near, o2(R)).replace(/<sup>.*<\/sup>/, `<sup>${vs(near)}</sup>`)}`)} ≈ ${mk4(R, near, 4)}.`)], [vs(far), `At ${vs(far)} the number is ${mk4(R, far, 4)}. The other side is closer to ${N}.`], [vs(far > near ? r6(near - .01) : r6(near + .01)), `At ${vs(far > near ? r6(near - .01) : r6(near + .01))} the number is ${mk4(R, far > near ? r6(near - .01) : r6(near + .01), 4)}.`]], { ms:1500 }) }); }
+    add("calc", "On a calculator", R.dec ? "The log key on its own is base 10." : `Use the <span class="nw eqn"><span class="lg">log</span><sub>□</sub></span> key: type the base, then ▶, then the number.`, { dur:900, say:`${L} = ${vs(Math.trunc(v * 1e7) / 1e7, 7)}…<br>The digits never end and never repeat.`, w:[LINE(eqLG(b, last, n, Object.assign({ ap:1 }, o2(R, 1))), { ans:true }), LINE(`<span class="nmL">check</span> ${EQ0(`${b.d === 1 ? vs(b.n) : `(${tH(b)})`}<sup>${vs(last, dp)}</sup> ≈ ${sfT(Math.pow(qv(b), last), 3)}`)}`)] });
+    if(set.what){ const nx = mulQ(n, b); add("dbl", "One more step", `${tH(nx, R.dec)} is ${B} × ${N}.`, { ask:askD(`About what is ${LG(b, nx, o2(R))}?`, [[vs(r6(last + 1), dp), Yes(`× ${B} is one more whole step.${v < 0 && v + 1 > 0 ? "" : " The digits after the point stay the same."}`)], [vs(r6(last * qv(b)), dp), `The number is ${W10(b.n)} times as big. The logarithm goes up by 1.`], [vs(r6(last + .1), dp), `× ${B} is a whole step, not a tenth of one.`]]), w:[LINE(eqLG(b, r6(last + 1), nx, Object.assign({ ap:1 }, o2(R, 1))), { gate:"dbl" })] }); }
+    add("live", "Explore", "Close in on a logarithm, one digit at a time.", liveD());
+  }
+  function stepsInv(add, q, R, set){
+    const { b, v, lo, hi, nv: N, half } = R, B = tH(b), n_ = LV("n"), a = powQ(b, lo), z = powQ(b, hi), up = v > lo + .5, rt = RAD(vs(b.n)), giv = EQ0(`${LG0(b, "n")} = ${vs(v)}`);
+    add("btw", "Between which two?", "This time the logarithm is known.", { ask:askD(`${giv}. Where is ${n_}?`, [[`Between ${and2(tH(a), tH(z))}`, Yes(`${vs(v)} is between ${lo} and ${hi} steps, and those are ${and2(tH(a), tH(z))}.`)], [`Between ${and2(vs(lo), vs(hi))}`, `The logarithm is. ${n_} is the number on the ruler.`], [`Between ${and2(tH(Q(lo * b.n)), tH(Q(hi * b.n)))}`, `That is ${lo} × ${B} and ${hi} × ${B}. Steps multiply.`]]), w:[LINE(EQ0(`${LG0(b, "n", { c:1 })} = <b class="cStep">${vs(v)}</b>`)), SENT(`${n_} is between ${tH(a)} and ${tH(z)}.`, { gate:"btw" })] });
+    const avg = (qv(a) + qv(z)) / 2, hs = sfT(half, 3); add("half", "Which half?", "Equal steps multiply. That is true for half steps as well.", { ask:askD(`${vs(v)} is ${up ? "more" : "less"} than halfway along the step. What does that say about ${n_}?`, [[`It is ${up ? "more" : "less"} than ${hs}`, Yes(`half a step is × ${rt}, so halfway along is ${tH(a)} × ${rt} ≈ ${hs}.`)], [`It is ${up ? "more" : "less"} than ${vs(avg)}`, `${vs(avg)} is halfway when you add. Here two half steps make × ${b.n}, so halfway is ${tH(a)} × ${rt} ≈ ${hs}.`], [`It is ${up ? "less" : "more"} than ${hs}`, `${vs(v)} is ${up ? "past" : "before"} the halfway mark.`]]), w:[{ h:`<span class="nmL">half a step</span> × ${rt} ≈ ${vs(Math.sqrt(qv(b)))}`, gate:"half" }] });
+    add("inx", "Write it in index form", "A logarithm is a power.", { ask:askD(`What do you type to find ${n_}?`, [[EQ0(`${B}<sup>${vs(v)}</sup>`), Yes("the logarithm is the power.")], [EQ0(`${vs(v)}<sup>${B}</sup>`), `The base is ${B}.`], [EQ0(`${B} × ${vs(v)}`), "A power counts how many times you multiply."]]), w:[LINE(EQ0(`${n_} = <b class="cTimes">${B}</b><sup><b class="cStep">${vs(v)}</b></sup>`), { gate:"inx" })] });
+    add("calc", "On a calculator", `Type ${B}, then the power key, then ${vs(v)}.`, { dur:900, say:`${n_} ≈ ${sfT(N, 3)}, and it is where we said it would be.`, w:[LINE(EQ0(`${n_} ≈ <b class="cStart">${sfT(N, 3)}</b>`), { ans:true })] });
+    add("live", "Explore", "Close in on a logarithm, one digit at a time.", liveD());
+  }
+
+  /* ---------------- tab 5: swap x and y ---------------- */
+  const pH2 = p => EQ0(`(${tH(p[0])}, ${tH(p[1])})`), yX = a => EQ0(`${Y_} = ${PW0(a, "x")}`), yL = a => EQ0(`${Y_} = ${LG0(a, "x")}`);
+  const cmp5 = (a, f) => { const dn = qv(a) < 1, r = [["domain", `all real ${X_}`, EQ0(`${X_} &gt; 0`)], ["range", EQ0(`${Y_} &gt; 0`), `all real ${Y_}`], ["crosses at", "(0, 1)", "(1, 0)"], ["gets close to", `the ${X_}-axis`, `the ${Y_}-axis`], ["as x increases", dn ? "decreases" : "increases", dn ? "decreases" : "increases"]]; return cmpT([["", "lab"], [yX(a), ""], [yL(a), ""]], r.map(z => [z[0].replace("as x ", `as ${X_} `), z[1], z[2]])); };
+  /* the furthest point of the table that is on the plane: the one that is swapped first */
+  const farP = R => { const L = R.P.filter(p => qv(p.y) <= 9); return R.av > 1 ? L[L.length - 1] : L[0]; };
+  function stepsMir(add, q, R, set){
+    const { a, av, P } = R, A = tH(a), dn = av < 1, more = q.more || dn, S0 = farP(R), T = dn ? P.find(p => p.x.n === 2) : P.find(p => p.x.n === -1), p = [S0.x, S0.y], TX = T.x;
+    add("tab", "Fill in the table", dn ? `Each step across is × ${A}.` : `Each step across is × ${A}, and each step back is ÷ ${A}.`, { ask:askD(`What is ${PW(a, "x")} when ${X_} is ${vs(TX.n)}?`, [[tH(T.y), Yes(dn ? `${A} × ${A} = ${tH(T.y)}.` : `one step back from 1 is 1 ÷ ${A}.`)], [tH(mulQ(a, TX)), `That is ${A} × ${vs(TX.n)}. The power says how many steps.`], dn ? [tH(powQ(a, -2)), "Those steps go back."] : ["0", "Dividing never gets to 0."], ["1", `${eqPW(a, Q(0), Q1)}.`]]) });
+    add("draw", "Draw the graph", dn ? "It crosses the <i class=\"lv\">y</i>-axis at 1, and gets close to 0 on the right." : "It crosses the <i class=\"lv\">y</i>-axis at 1, and gets close to 0 on the left.", { dur:2200, lin:.3, say:`${yX(a)} takes in the power and gives back the number.` });
+    add("swap", "Now turn the question round", `${yL(a)} takes in the number and gives back the power.`, { ask:askD(`${pH2(p)} is on ${yX(a)}. Which point is on ${yL(a)}?`, [[pH2([p[1], p[0]]), Yes(`${eqLG(a, p[0], p[1])}.`)], [pH2(p), `${LG(a, p[0].n > 0 ? p[0] : p[1])} ${p[0].n > 0 ? `isn’t ${tH(p[1])}` : `is ${tH(p[0])}, so put ${tH(p[1])} in first`}.`], [pH2([p[0], negQ(p[1])]), `Put the number in first: ${LG(a, p[1])}.`], [pH2([negQ(p[0]), p[1]]), "Swap the two numbers. Keep their signs."]]) });
+    add("pts", "Swap every pair", "Every point swaps its two numbers.", { dur:2400, lin:.2, say:"Watch each point move to its new place." });
+    add("mir", "Where is the mirror?", "Look at each point and its partner.", { ask:askD("Which line are the points flipped over?", [[EQ0(`${Y_} = ${X_}`), Yes(`swapping ${X_} and ${Y_} always flips a point over ${EQ0(`${Y_} = ${X_}`)}.`)], [`the ${X_}-axis`, `Then ${pH2(p)} would go to ${pH2([p[0], negQ(p[1])])}.`], [`the ${Y_}-axis`, `Then ${pH2(p)} would go to ${pH2([negQ(p[0]), p[1]])}.`]]) });
+    add("fold", "Flip the whole graph", "", { dur:2800, lin:.2, tipNow:() => `The flipped graph is ${yL(a)}.`, say:"Every point on one graph has a partner on the other.", w:[SENT(`${yX(a)} and ${yL(a)} are reflections of each other in ${EQ0(`${Y_} = ${X_}`)}.`, { end:true })] });
+    add("dom", "What can go in?", `${yL(a)} takes in a number from the ruler.`, { ask:askD(`What is the domain of ${yL(a)}?`, [[EQ0(`${X_} &gt; 0`), Yes(`every power of ${A} is more than 0.`)], [`all real ${X_}`, `No power of ${A} is ${MINUS}1, so ${LG(a, Q(-1))} has no answer.`], [EQ0(`${X_} ≥ 0`), `No power of ${A} is 0.`]]) });
+    if(more) add("asy", "What does it get close to?", `Follow ${yL(a)} towards ${EQ0(`${X_} = 0`)}.`, { ask:askD(`What line does ${yL(a)} get closer and closer to?`, [[`the ${Y_}-axis`, Yes(`it is the line ${EQ0(`${X_} = 0`)}, and the graph never reaches it.`)], [`the ${X_}-axis`, `That is ${yX(a)}. Swap ${X_} and ${Y_}.`], [EQ0(`${Y_} = 1`), `${eqLG(a, Q1, a)}, and the graph goes straight through that height.`]]) });
+    if(dn) add("way", "Up or down?", `The base is between 0 and 1.`, { ask:askD(`As ${X_} increases, what do the two graphs do?`, [["Both decrease", Yes(`with a base between 0 and 1 the numbers get smaller as you step along.`)], [`One goes up and one goes down`, "Flip a falling graph over the mirror. Which way does it go?"], ["Both increase", "Read each graph from left to right."]]), w:[SENT(`${EQ0(`${LV("a")} &gt; 1`)}: both increase. ${EQ0(`0 &lt; ${LV("a")} &lt; 1`)}: both decrease.`, { gate:"way" })] });
+    add("cmp", "Side by side", `Everything about ${X_} and ${Y_} has swapped.`, { dur:900, say:`The domain of one is the range of the other.`, w:[{ h:cmp5(a), tab:true }] });
+    if(set.what && dn) add("one", "Why can’t the base be 1?", "Try some powers of 1.", { ask:askD(`What would ${yX(Q1)} look like?`, [["A flat line at 1", Yes(`1 to any power is 1. You can never land on another number, so ${LG(Q1, Q(5))} has no answer.`)], ["A line going up", `${eqPW(Q1, Q(2), Q1)} and ${eqPW(Q1, Q(3), Q1)}.`], ["Just one point", `Any ${X_} can go in: ${eqPW(Q1, Q(7), Q1)}.`]]) });
+    if(set.what && !dn){ const t = 10, cm = Math.pow(av, t); add("slow", "How slowly does it climb?", "Think of a grid with 1 cm squares.", { ask:askD(`${yL(a)} is 10 cm high. About how far across is it?`, [[farT(cm), Yes(`${eqPW(a, Q(10), powQ(a, 10))}, so it is ${vs(cm)} cm.`)], [farT(10 * av), `That is 10 × ${A}. Each centimetre up is another × ${A}.`], ["1 m", `That is 100 cm. ${eqPW(a, Q(10), powQ(a, 10))}.`]]) }); }
+    add("live", "Explore", `Drag the point at ${EQ0(`${X_} = 1`)} to change the base.`, liveD());
+  }
+  function stepsPt(add, q, R, set){
+    const { a, av, pt } = R, [px, py] = pt, a_ = LV("a"), A = tH(a), nx = tH(px), ny = tH(py), k = Math.abs(py.n), neg = py.n < 0, fr = py.d > 1, bad = fr ? mulQ(px, py) : Q(px.n, px.d * k), alt = neg ? Q(a.d, a.n) : null;
+    add("sub", "Put the point in", `${X_} is ${nx}, and ${Y_} is ${ny}.`, { ask:askD(`What does ${pH2(pt)} tell you?`, [[eqLG("a", py, px), Yes(`${X_} goes in and ${Y_} comes out.`)], [eqLG("a", px, py), `${X_} goes in, and ${X_} is ${nx}.`], [eqLG(px, "a", py), `The base is ${a_}, the one we want.`]].filter(z => z)), w:[LINE(eqLG("a", py, px, C1), { gate:"sub" })] });
+    add("wr", "Write it in index form", "The base stays the base.", { ask:askD(`Which one says the same as ${eqLG("a", py, px)}?`, [[eqPW("a", py, px), Yes("the logarithm is the power.")], ...wrongL("a", py, px, "pow")]), w:[LINE(eqPW("a", py, px, C1), { gate:"wr" })] });
+    add("a", `Find ${a_}`, neg ? "A negative power steps back." : fr ? "The power ½ is a square root." : `${cap(W10(k))} steps of × ${a_} land on ${nx}.`, { ask:askD(`What is ${a_}?`, [[A, Yes(`${eqPW(a, py, px)}.`)], neg ? [k === 1 ? tH(px) : tH(alt), `${eqPW(k === 1 ? px : alt, py, powQ(k === 1 ? px : alt, py.n))}.`] : fr ? [RAD(nx), `That is the square root of ${nx}. Here the square root of ${a_} is ${nx}.`] : k % 2 === 0 ? [`${A} or ${MINUS}${A}`, "A base has to be more than 0."] : [tH(Q(av + 1)), `${eqPW(Q(av + 1), py, powQ(Q(av + 1), py.n))}.`], neg ? [k % 2 ? `${MINUS}${A}` : `${A} or ${MINUS}${A}`, "A base has to be more than 0."] : [tH(bad), fr ? `That is ${nx} × ${ny}.` : `That is ${nx} ÷ ${k}. We need ${W10(k)} equal numbers that multiply to ${nx}.`]]), w:[LINE(EQ0(`${a_} = <b class="cTimes">${A}</b>`), { gate:"a" }), LINE(yL(a), { ans:true, gate:"a" })] });
+    add("draw", "Draw the graph", "", { dur:2400, lin:.3, tipNow:() => `It goes through ${pH2(pt)}.`, say:`${yL(a)} ${av < 1 ? "decreases, because the base is less than 1" : "increases, because the base is more than 1"}.` });
+    add("thru", "One point they all share", "Try different bases.", { ask:askD(`Which point is on ${yL("a")} for every base?`, [["(1, 0)", Yes(`no steps from 1 is 1: ${eqLG("a", Q(0), Q1)}.`)], ["(0, 1)", `That is on every ${yX("a")}. Swap the numbers.`], ["(0, 0)", "0 isn’t in the domain."]]), w:[SENT(`Every ${yL("a")} crosses the ${X_}-axis at (1, 0).`, { gate:"thru" })] });
+    if(set.what) add("bse", "Another point to look for", "What goes in to give 1?", { ask:askD(`Where is ${yL("a")} at a height of 1?`, [[EQ0(`${X_} = ${a_}`), Yes(`${eqLG("a", Q1, "a")}. So you can read the base off the graph.`)], [EQ0(`${X_} = 1`), "There the height is 0."], [EQ0(`${X_} = 10`), "Only when the base is 10."]]) });
+    add("live", "Explore", `Drag the point at ${EQ0(`${X_} = 1`)} to change the base.`, liveD());
+  }
+
+
+  /* =====================================================================
+     THE PICTURES
+     The number is blue, the power (the logarithm) is orange, the base is purple · what is asked about is pink
+     ===================================================================== */
+  const CN = COL.start, CP = COL.step, CU = COL.times, CG = COL.tealD, CA = COL.unk;
+  function sceneRaw(k){
+    if(!S.q || !S.R) return []; G.cells = []; G.sl = null; G.rf = {}; const sp = [], K = S.q.kind;
+    ({ big:scBig, cnt:scPow, one:scPow, back:scPow, low:scPow, part:scPow, none:scPow, sw:scSay, let:scSay, sol:scSay, btw:scMid, inv:scMid, mir:scSwap, dec:scSwap, pt:scPt }[K])(sp, k); return sp;
+  }
+  /* the room for the picture on step k, a little in from the edges */
+  const roomK = k => { const b = boxNow(k), u = G.u, m = u * .2; G.rc = { x0:b.x - m, x1:b.x + b.w + m, y0:b.y - m, y1:b.y + b.h + m }; return b; };
+  const liveAt = k => S.live && ST[k].sideKey === "live" && !G.card ? S.live : null, only = (k, id) => isS(k, id) ? rv(k, id) : 0;
+
+  /* small pictures of things, 24 × 24 lines. Most are from Tabler Icons (MIT licence, © 2020–2026 Paweł Kuna); the bee, kangaroo, elephant, whale and ball were drawn for this tool */
+  const ICO = {
+    clip:"M15 7l-6.5 6.5a1.5 1.5 0 0 0 3 3l6.5 -6.5a3 3 0 0 0 -6 -6l-6.5 6.5a4.5 4.5 0 0 0 9 9l6.5 -6.5",
+    apple:"M4 11.319c0 3.102 .444 5.319 2.222 7.978c1.351 1.797 3.156 2.247 5.08 .988c.426 -.268 .97 -.268 1.397 0c1.923 1.26 3.728 .809 5.079 -.988c1.778 -2.66 2.222 -4.876 2.222 -7.977c0 -2.661 -1.99 -5.32 -4.444 -5.32c-1.267 0 -2.41 .693 -3.22 1.44a.5 .5 0 0 1 -.672 0c-.809 -.746 -1.953 -1.44 -3.22 -1.44c-2.454 0 -4.444 2.66 -4.444 5.319M7 12c0 -1.47 .454 -2.34 1.5 -3M12 7c0 -1.2 .867 -4 3 -4",
+    car:"M5 17a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M15 17a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M5 17h-2v-6l2 -5h9l4 5h1a2 2 0 0 1 2 2v4h-2m-4 0h-6m-6 -6h15m-6 0v-5",
+    bag:"M6.331 8h11.339a2 2 0 0 1 1.977 2.304l-1.255 8.152a3 3 0 0 1 -2.966 2.544h-6.852a3 3 0 0 1 -2.965 -2.544l-1.255 -8.152a2 2 0 0 1 1.977 -2.304M8 8V5l2 -1.500h4L16 5v3M9.500 14h5",
+    whale:"M2.500 12.500C3 8 7 6 11 6.500c4 .5 6 3 7 5.500 .6 1.500 1.500 1.500 2 0V9l-2 -2.500M20 9l2 -2.500M20 12c.3 3.500 -3.500 6 -8 6H8c-3.500 0 -5.800 -2 -5.500 -5.500M2.600 13.500c2.400 1.500 5.500 1.300 7.900 .3M7 10.500v.01",
+    guitar:"M14.500 9.500L20 4M18.500 3.500l2 2M14.500 9.500c-1.800 -1.800 -4.300 -1.500 -5.300 .4c-.5 1 -1.100 1.300 -2.200 1.400c-3.600 .4 -4.800 4.200 -2.300 6.700s6.300 1.300 6.700 -2.300c.1 -1.100 .4 -1.700 1.400 -2.200c1.900 -1 2.200 -3.500 1.700 -4zM8.500 14a1.500 1.500 0 1 0 1.500 1.500",
+    run:"M11.007 5a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M4 17l5 1l.75 -1.5M15 21v-4l-4 -3l1 -6M7 12v-3l5 -1l3 3l3 1",
+    shoe:"M4 6h5.426a1 1 0 0 1 .863 .496l1.064 1.823a3 3 0 0 0 1.896 1.407l4.677 1.114a4 4 0 0 1 3.074 3.89v2.27a1 1 0 0 1 -1 1h-16a1 1 0 0 1 -1 -1v-10a1 1 0 0 1 1 -1M14 13l1 -2M8 18v-1a4 4 0 0 0 -4 -4h-1M10 12l1.5 -3",
+    road:"M4 19l4 -14M16 5l4 14M12 8v-2M12 13v-2M12 18v-2", pencil:"M4 20h4L18.500 9.500a2.828 2.828 0 1 0 -4 -4L4 16v4M13.500 6.500l4 4",
+    laptop:"M3 19l18 0M5 7a1 1 0 0 1 1 -1h12a1 1 0 0 1 1 1v8a1 1 0 0 1 -1 1h-12a1 1 0 0 1 -1 -1l0 -8", home:"M5 12l-2 0l9 -9l9 9l-2 0M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6",
+    user:"M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2", users:"M5 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2M16 3.13a4 4 0 0 1 0 7.75M21 21v-2a4 4 0 0 0 -3 -3.85",
+    ball:"M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0M12 3v18M3 12h18M5.500 5.700c3.500 3.500 3.500 9.100 0 12.600M18.500 5.700c-3.500 3.500 -3.500 9.100 0 12.600",
+    school:"M22 9l-10 -4l-10 4l10 4l10 -4v6M6 10.6v5.4a6 3 0 0 0 12 0v-5.4", stad:"M4 12a8 2 0 1 0 16 0a8 2 0 1 0 -16 0M4 12v7c0 .94 2.51 1.785 6 2v-3h4v3c3.435 -.225 6 -1.07 6 -2v-7M15 6h4v-3h-4v7M7 6h4v-3h-4v7",
+    world:"M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0M3.6 9h16.8M3.6 15h16.8M11.5 3a17 17 0 0 0 0 18M12.5 3a17 17 0 0 1 0 18",
+    bottle:"M10 5h4v-2a1 1 0 0 0 -1 -1h-2a1 1 0 0 0 -1 1v2M14 3.5c0 1.626 .507 3.212 1.45 4.537l.05 .07a8.093 8.093 0 0 1 1.5 4.694v6.199a2 2 0 0 1 -2 2h-6a2 2 0 0 1 -2 -2v-6.2c0 -1.682 .524 -3.322 1.5 -4.693l.05 -.07a7.823 7.823 0 0 0 1.45 -4.537M7 14.803a2.4 2.4 0 0 0 1 -.803a2.4 2.4 0 0 1 2 -1a2.4 2.4 0 0 1 2 1a2.4 2.4 0 0 0 2 1a2.4 2.4 0 0 0 2 -1a2.4 2.4 0 0 1 1 -.805",
+    bucket:"M4 7a8 4 0 1 0 16 0a8 4 0 1 0 -16 0M4 7c0 .664 .088 1.324 .263 1.965l2.737 10.035c.5 1.5 2.239 2 5 2s4.5 -.5 5 -2c.333 -1 1.246 -4.345 2.737 -10.035a7.45 7.45 0 0 0 .263 -1.965",
+    barrel:"M7.278 4h9.444a2 2 0 0 1 1.841 1.22c.958 2.26 1.437 4.52 1.437 6.78c0 2.26 -.479 4.52 -1.437 6.78a2 2 0 0 1 -1.841 1.22h-9.444a2 2 0 0 1 -1.841 -1.22c-.958 -2.26 -1.437 -4.52 -1.437 -6.78c0 -2.26 .479 -4.52 1.437 -6.78a2 2 0 0 1 1.841 -1.22M4.5 16h15M19.5 8h-15",
+    pool:"M2 20a2.4 2.4 0 0 0 2 1a2.4 2.4 0 0 0 2 -1a2.4 2.4 0 0 1 2 -1a2.4 2.4 0 0 1 2 1a2.4 2.4 0 0 0 2 1a2.4 2.4 0 0 0 2 -1a2.4 2.4 0 0 1 2 -1a2.4 2.4 0 0 1 2 1a2.4 2.4 0 0 0 2 1a2.4 2.4 0 0 0 2 -1M15 14v-9.500a1.5 1.5 0 0 1 3 0M9 14v-9.500a1.5 1.5 0 0 0 -3 0M15 5l-6 0M9 10l6 0",
+    bridge:"M6 5l0 14M18 5l0 14M2 15l20 0M3 8a7.5 7.5 0 0 0 3 -2a6.5 6.5 0 0 0 12 0a7.5 7.5 0 0 0 3 2M12 10l0 5",
+    mouse:"M3 16c0 -5 4 -8 8.500 -8c3.500 0 5.500 1.500 7 4l2.500 3c.5 1 0 2 -1 2H4.500C3.500 17 3 16.700 3 16M13 8a2.600 2.600 0 1 1 4 1.700M17.500 13v.01M3 16c-1.500 1 -1.500 3 .5 4h4",
+    feather:"M4 20l10 -10m0 -5v5h5m-9 -1v5h5m-9 -1v5h5m-5 -5l4 -4l4 -4M19 10c.638 -.636 1 -1.515 1 -2.486a3.515 3.515 0 0 0 -3.517 -3.514c-.97 0 -1.847 .367 -2.483 1m-3 13l4 -4l4 -4",
+    roo:"M16 3l.5 3L20 8.500l-1 1.500h-3c-1 1.500 -1 3 -.5 5c.3 1.500 -.5 3 -2 3.500V20h4M15.500 6.500C12 8 9.500 10 9 14c-.3 2.500 -2 5 -6 6M15 12l2.500 2M13.500 18.500C12 19 11 18 11 16.500M9 14.500c.5 -1 1.500 -1.500 2.500 -1.200",
+    ele:"M4 19v-7c0 -3 2.500 -5 6 -5h2c1 -2 3 -2.500 5 -2c2.500 .7 3.500 2.500 3.500 5v6c0 1.500 1.500 1.500 1.500 0M4 19h3v-4h5v4h3v-5M17 9v.01M12 7c-.8 3 .5 5.500 3 6c1.500 -.5 2 -2 1.500 -4M4 12c-1 .5 -1.500 2 -1.500 3.500",
+    bug:"M9 9v-1a3 3 0 0 1 6 0v1M8 9h8a6 6 0 0 1 1 3v3a5 5 0 0 1 -10 0v-3a6 6 0 0 1 1 -3M3 13l4 0M17 13l4 0M12 20l0 -6M4 19l3.35 -2M20 19l-3.35 -2M4 7l3.75 2.4M20 7l-3.75 2.4",
+    bee:"M5 14a7 4 0 1 0 14 0a7 4 0 1 0 -14 0M10 10.300v7.400M14 10.300v7.400M11 10c-3 -1 -4.500 -5 -2 -6c2 -.7 3 2.500 3 6c.5 -3.500 2.500 -6.500 4.500 -5.500c2 1.200 -.5 5 -3.500 5.700M19 13l2 -1.500M7.500 13v.01",
+    snail:"M11 11c-1.25 0 -2 .755 -2 2s1.372 3 3 3c2.01 0 4 -2.51 4 -5c0 -2.585 -3.223 -5 -6 -5c-3.543 0 -6 2.266 -6 6c0 1.5 .393 2.107 .75 3c.5 1.25 1.804 2.257 2.25 3q -1.034 .099 -2.527 .063a1.44 1.44 0 0 0 -1.473 1.437a1.5 1.5 0 0 0 1.5 1.5h11.71a3.75 3.75 0 0 0 3.083 -1.612c.712 -1.016 .707 -2.138 .707 -3.388v-7a2 2 0 1 0 -4 0v2M21 3c-.862 .479 -1.904 1.76 -2 4.25M17 3c-.383 .766 -1.053 2.43 0 4.25",
+    walk:"M11 5a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M7 21l3 -4M16 21l-2 -4l-3 -3l1 -6M6 12l2 -3l4 -1l3 3l3 1",
+    plane:"M16 10h4a2 2 0 0 1 0 4h-4l-4 7h-3l2 -7h-4l-2 2h-3l2 -4l-2 -4h3l2 2h4l-2 -7h3l4 7",
+    sat:"M3.707 6.293l2.586 -2.586a1 1 0 0 1 1.414 0l5.586 5.586a1 1 0 0 1 0 1.414l-2.586 2.586a1 1 0 0 1 -1.414 0l-5.586 -5.586a1 1 0 0 1 0 -1.414M6 10l-3 3l3 3l3 -3M10 6l3 -3l3 3l-3 3M12 12l1.5 1.5M14.5 17a2.5 2.5 0 0 0 2.5 -2.5M15 21a6 6 0 0 0 6 -6",
+    dot:"M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"
+  };
+  const icS = (n, x, y, z, c) => `<g transform="translate(${f1(x - z / 2)} ${f1(y - z / 2)}) scale(${(z / 24).toFixed(3)})"><path d="${ICO[n] || ICO.dot}" fill="none" stroke="${c}" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+
+  /* ---------------- tab 1: things on a line ---------------- */
+  /* the cards keep their order and never overlap: each one as near as it can be to where it belongs */
+  function spread(X, w, lo, hi){ const n = X.length, C = X.map(x => clamp(x, lo + w / 2, hi - w / 2)); for(let j = 0; j < 60; j++) for(let i = 1; i < n; i++){ const d = w - (C[i] - C[i - 1]); if(d > 0){ C[i - 1] -= d / 2; C[i] += d / 2; } if(i === 1) C[0] = Math.max(C[0], lo + w / 2); if(i === n - 1) C[n - 1] = Math.min(C[n - 1], hi - w / 2); } return C; }
+  const valW = z => z.v < 1 ? decQ(z.q) : z.v >= 1e6 ? bigW(z.v) : vs(z.v);
+  /* the ruler of powers of 10 on tab 1, with its marks part of the way out of the heap: t from 0 (an ordinary line) to 1 */
+  function spreadS(sp, R, F, L, y, h, t, o){ const u = G.u, fs = u * .92, placed = []; let d = ""; const X = v => lerp(L.X(Math.pow(10, v)), F.X(v), t); for(let v = R.v1; v >= R.v0; v--) d += `M${f1(X(v))} ${f1(y)}v${f1(h * .26)}`; sp.push(rawS("spr", `<path d="${d}" stroke="${COL.line}" stroke-width="2"/>`, { z:1, o, fi:[0, .01] })); for(let v = R.v1; v >= R.v0; v--){ const T = valW({ v:Math.pow(10, v), q:powQ(T10, v) }), w = txW(T, fs) + u * .3, x = X(v); if(placed.some(p => Math.abs(p[0] - x) < (p[1] + w) / 2)) continue; placed.push([x, w]); txc(sp, "sprn" + v, x, y + h * .62, T, fs, { c:CN, o }); } }
+  function scBig(sp, k){
+    const L = liveAt(k), q = S.q, R = S.R, u = G.u, b = roomK(k), it = R.it, n = it.length, D = R.D, fig = k === 0, gp = u * .35, cw = Math.min((b.w - gp * (n - 1)) / n, u * 8.6), nar = cw < u * 6, ch = u * (nar ? 4.9 : 5.3), h = u * 2.1, pad = u * 1.1, live = !!L, t = L ? (L.m === "r" ? 1 : 0) : pg(k, "times"), yl = b.y + ch + (fig ? u * 1.8 : clamp((b.h - ch - u * 7) * .66, u * 3.1, u * 12)), x0 = b.x + pad, x1 = b.x + b.w - pad;
+    const F = rulF(x0, x1, R.v0 - .15, R.v1 + .3), top = L ? Math.pow(10, L.z) * (R.max / Math.pow(10, R.v1)) : R.max, O = { X:v => lerp(x0, x1, Math.min(v, top * 1.02) / top) }; G.rf = { F, O, y:yl, h, top };
+    const X = z => lerp(O.X(z.v), F.X(z.lg), ease(t)), off = z => L && t < 1 && z.v > top * 1.0001, even = it.map((_, i) => b.x + (i + .5) * b.w / n), at = spread(it.map(z => F.X(z.lg)), cw + gp, b.x - gp / 2, b.x + b.w + gp / 2), cx = it.map((_, i) => lerp(even[i], at[i], ease(t)));
+    /* the line */
+    const Oo = 1 - seg(t, 0, .22), fv = v => valW({ v, q:toQ(r6(v)) });
+    if(Oo > 0 && !fig){ sp.push(rawS("ord", `<path d="M${f1(x0)} ${f1(yl)}H${f1(x1)}${[0, .25, .5, .75, 1].map(p => `M${f1(lerp(x0, x1, p))} ${f1(yl - u * .4)}v${f1(u * .8)}`).join("")}" stroke="${COL.line}" stroke-width="2.6" stroke-linecap="round" fill="none"/>`, { z:1, o:Oo })); const ff = u * .95; [0, .5, 1].forEach(p => { const w = p ? fv(top * p) : "0"; txc(sp, "on" + p, clamp(lerp(x0, x1, p), b.x + txW(w, ff) / 2, b.x + b.w - txW(w, ff) / 2), yl + u * 1.35, w, ff, { c:CN, o:Oo }); }); txc(sp, "ocap", (x0 + x1) / 2, yl + u * 2.75, cap(D.w), u * .86, { cls:"ui", c:COL.muted, o:Oo }); }
+    if(t > 0 && t < 1){ const e = ease(t); sp.push(rawS("sprb", `<rect x="${f1(x0 - u * .55)}" y="${f1(yl)}" width="${f1(x1 - x0 + u * 1.1)}" height="${f1(h)}" rx="${f1(u * .35)}" fill="#fefce8" stroke="#e3d8a3" stroke-width="1.6"/><path d="M${f1(x0 - u * .35)} ${f1(yl)}H${f1(x1 + u * .35)}" stroke="${COL.line}" stroke-width="2.4"/>`, { z:0, o:seg(t, 0, .25), fi:[0, .01] })); spreadS(sp, R, F, O, yl, h, e, 1); }
+    /* the ruler */
+    if(t >= 1){
+      const hp = rv(k, "hop"), H = !L && it[q.h], nm = L || atS(k, "name") ? 1 : 0, ms = [];
+      [["read", q.r], ["neg", q.neg], ["mid", q.mid]].forEach(([id, i]) => { if(i != null && isS(k, id)) ms.push(Math.floor(it[i].lg + 1e-9), Math.ceil(it[i].lg - 1e-9)); });
+      const mid = !L && q.mid != null ? only(k, "mid") : 0, bk = !L && q.bk ? only(k, "bk") : 0; if(mid > 0){ const f = Math.floor(it[q.mid].lg); bandS(sp, "bnd", F, yl, h, f, f + 1, { z:2, o:mid * .55 }); }
+      const nz = !L && q.neg != null && it[q.neg].e == null ? only(k, "neg") : 0; if(nz > 0){ const f = Math.floor(it[q.neg].lg); bandS(sp, "bnn", F, yl, h, f, f + 1, { z:2, o:nz * .55 }); }
+      const yb = rulS(sp, "rl", F, yl, { b:T10, h, words:true, must:ms, cnt:v => nm ? 1 : H && hp > 0 && v >= 0 && v <= H.lg + 1e-6 ? seg(hp * (H.lg + .6), v - .1, v + .4) : 0, hot:v => !L && isS(k, "zero") && told("zero") && v === 0 });
+      if(nm) txc(sp, "cap1", (F.x + F.R) / 2, yb + u * .5, fitF("steps of × 10 from 1: the logarithm", F.R - F.x, u * .9, "ui") < u * .7 ? "the logarithm" : "steps of × 10 from 1: the logarithm", fitF("steps of × 10 from 1: the logarithm", F.R - F.x, u * .9, "ui") < u * .7 ? u * .84 : u * .9, { cls:"ui", c:CP });
+      if(!L){
+        const hh = u * 1.15, go = (key, a, m, s, on) => hopsS(sp, key, F, yl, a, m, s, { lab:"× 10", hh, o:on });
+        if(isS(k, "hop") || isS(k, "name")) go("hh", 0, H.e.n, hp, 1);
+        if(q.r != null && only(k, "read") > 0) go("hr", 0, it[q.r].e.n, rv(k, "read"), 1);
+        if(q.neg != null && it[q.neg].e && only(k, "neg") > 0) hopsS(sp, "hn", F, yl, 0, it[q.neg].e.n, rv(k, "neg"), { lab:"÷ 10", hh });
+        if(q.cmp && isS(k, "cmp")) go("hc", it[q.cmp[0]].lg, r6(it[q.cmp[1]].lg - it[q.cmp[0]].lg), told("cmp") ? rv(k, "cmp") : 0, 1);
+        if(q.up && isS(k, "up")) go("hu", it[q.up[0]].lg, q.up[1], rv(k, "up"), 1);
+        if(bk > 0) pinS(sp, "pbk", F, yl, q.bk[1], vs(Math.pow(10, q.bk[1])), { o:bk, c:CA, x0:b.x, x1:b.x + b.w });
+      }
+    }
+    /* the things */
+    const cur = L ? -1 : isS(k, "pile") ? q.p : isS(k, "hop") || isS(k, "name") ? q.h : isS(k, "read") ? q.r : isS(k, "neg") ? q.neg : isS(k, "mid") ? q.mid : -1, two = !L && isS(k, "cmp") ? q.cmp : !L && isS(k, "up") ? [q.up[0]] : [];
+    it.forEach((z, i) => {
+      const on = i === cur || two.includes(i), c = on ? CA : CG, x = cx[i], y = b.y, down = fig ? 0 : L ? 1 : i === q.p ? rv(k, "pile") : pg(k, "all", .05 + .5 * i / n, .5 + .5 * i / n), o = off(z) ? .35 : 1, px = X(z), P = [px, yl - u * .12], dim = !L && isS(k, "pile") && i !== q.p ? .55 : 1;
+      sp.push(rawS("cd" + i, `${rect(x - cw / 2, y, cw, ch, u * .5, "#fff", on ? CA : "#dbe3ee", on ? 2.4 : 1.6)}${icS(z.ic, x, y + u * (nar ? 1.25 : 1.35), u * (nar ? 1.9 : 2.1), c)}`, { z:2, o:o * dim }));
+      const nW = z.nm.split(" "), nl = txW(z.nm, u * .82, "ui") > cw - u * .5 && nW.length > 1 ? [nW.slice(0, Math.ceil(nW.length / 2)).join(" "), nW.slice(Math.ceil(nW.length / 2)).join(" ")] : [z.nm], fN = Math.min(u * .82, ...nl.map(s => fitF(s, cw - u * .4, u * .82, "ui"))), V = valW(z), un = D.u === "$" ? "$" + V : D.u && D.u !== "people" && txW(`${V} ${D.u}`, u * .8) < cw - u * .4 ? `${V} ${D.u}` : V;
+      nl.forEach((s, j) => txc(sp, `cn${i}_${j}`, x, y + u * (nar ? 2.65 : 2.95) + (nl.length > 1 ? (j - .5) * u * .8 : 0) , s, fN, { cls:"ui", c:COL.line, o:o * dim, z:3 })); txc(sp, "cv" + i, x, y + ch - u * .72, un, fitF(un, cw - u * .3, u * .95), { c:CN, o:o * dim, z:3 });
+      if(down > 0 && !off(z)){ const S0 = [x, y + ch], E = lerp2(S0, P, down); sp.push(lnS("ld" + i, S0, E, c, { sw:on ? 2.6 : 1.8, o:(on ? .95 : .55), z:1, fi:[0, .01] })); sp.push(dotS("dt" + i, E, c, u * (on ? .4 : .32), { z:3, o:1, fi:[0, .01] })); }
+    });
+    if(isS(k, "pile") && !told("pile") && !fig && !L) unkQ(sp, "pq", (x0 + x1) / 2, yl - u * 1.5, 1);
+    if(L && L.m === "r"){ const v = L.v, N = Math.pow(10, v), w = `${sfT(N, isInt(v) ? 3 : 2)}`; pinS(sp, "lp", F, yl, v, N >= 1e6 ? bigW(+N.toPrecision(2)) : w, { c:COL.live, up:u * 1.5, x0:b.x, x1:b.x + b.w }); sp.push(hdlS("m", [F.X(v), yl], COL.live, u * .52)); }
+  }
+  const unkQ = (sp, key, x, y, o) => txc(sp, key, x, y, "?", G.u * 1.7, { c:CA, cls:"ui", o });
+
+  /* ---------------- tab 2: count the steps ---------------- */
+  const pad2 = (a, z) => [a - .35, z + .35];
+  function scPow(sp, k){
+    const L = liveAt(k); if(L){ scStep(sp, k, L); return; }
+    const q = S.q, R = S.R, u = G.u, b = roomK(k), K = q.kind, fig = k === 0, { b:B, n:N, e, dec } = R, big = Math.min(u * 2.1, b.w / 9), prt = K === "part", none = K === "none", v = none ? 0 : R.v;
+    const ans = prt ? "part" : none ? "back" : "hop", t = rv(k, ans), nxS = isS(k, "nx") ? rv(k, "nx") : 0, zeroS_ = isS(k, "zero") || isS(k, "self");
+    const [a0, a1] = none ? [-5.4, 1.5] : prt ? pad2(R.v0, R.v1) : K === "one" ? [-1.5, 2.5] : v > 0 ? pad2(0, v + 1) : pad2(v - 1, 1), wR = Math.min(b.w - u * 1.2, (a1 - a0) * u * (prt ? 17 : 8)), xm = b.x + b.w / 2, F = rulF(xm - wR / 2, xm + wR / 2, a0, a1), h = u * 2.2;
+    if(fig){ rulS(sp, "rl", F, b.y + (b.h - h) / 2, { b:B, h, dec }); return; }
+    const yT = b.y + big * .75 + clamp((b.h - u * 25) * .25, 0, u * 2.5), yR = clamp(b.y + b.h * (prt ? .52 : .49), yT + u * (prt ? 8 : 6), b.y + b.h - u * 7.5), yS = Math.min(yR + h + u * (prt ? 5 : 4.6), b.y + b.h - u * .9);
+    /* the question at the top: the ? turns into the answer */
+    const shE = none ? 0 : t, nx = isS(k, "nx") || K === "one" && isS(k, "self"), oth = isS(k, "oth");
+    const top = (key, base, num, ex, o, s) => { const P = lgP(base, s > 0 ? ex : null, num, dec); if(s <= 0) P[4].c = CA; sentS(sp, key, xm, yT, big, P, { o, show:none ? z => "=e".includes(z) ? 1 - t : 1 : null }); };
+    if(nx && K !== "one"){ const n2 = v > 0 ? mulQ(N, B) : mulQ(N, Q(B.d, B.n)), e2 = Q(v > 0 ? v + 1 : v - 1); top("t2", B, n2, e2, 1, nxS); }
+    else if(oth){ const less = qv(N) < 1, nb1 = less ? Q(N.d, N.n) : N; top("t3", nb1, B, Q(e.d, Math.abs(e.n)), 1, told("oth") ? 1 : 0); }
+    else if(nx && isS(k, "self")) top("t4", B, B, Q1, 1, told("self") ? 1 : 0); else if(K === "one" && isS(k, "nx")) top("t5", Q(B.n === 6 ? 9 : 6), Q1, Q(0), 1, nxS);
+    else top("t1", B, N, none ? null : e, 1, shE);
+    if(none && told("back")) txc(sp, "noA", xm, yT + big * 1.05, "no answer", u * 1.1, { cls:"ui", c:CA, o:rv(k, "back") });
+    if(told("say") && !oth && !nx && !zeroS_){ const P = pwP(B, shE > 0 ? e : null, N, dec); if(shE <= 0) P.find(p => p.k === "e").c = CA; sentS(sp, "pw", xm, yS, big * .92, P, { o:rv(k, "say") }); }
+    if(oth){ othS(sp, xm, b, yR, h, less1(N) ? Q(N.d, N.n) : N, Math.abs(e.n), e.d, R.r.n === 1 ? Q(R.r.d) : R.r, told("oth") ? rv(k, "oth") : 0, dec); return; }
+    /* the ruler */
+    const rng = Math.abs(v), fwd = Math.sign(v) || 1, past = !none && (atS(k, ans) && !isS(k, ans)), sm = prt ? rv(k, "small") : 0, cnt = x => past ? 1 : none ? (told("back") ? x <= 0 ? seg(t * 6, -x - .2, -x + .4) : 1 : x === 0 && atS(k, "dir") ? 1 : 0) : prt ? told("small") && (x === 0 || x === 1 && v > 0 || x === -1 && v < 0 || Math.sign(x) === fwd && Math.abs(x) <= rng + 1e-6 && t > 0) ? 1 : t > 0 && Math.sign(x) === fwd && Math.abs(x) <= rng ? t : 0 : x === 0 ? (told("start") || K === "one" && t > 0 || K !== "cnt" && atS(k, "dir") ? 1 : 0) : Math.sign(x) === fwd && Math.abs(x) <= rng + 1e-6 && !(x % 1) ? seg(t * (rng + .5), Math.abs(x) - .3, Math.abs(x)) : 0;
+    const mark = !none && !prt ? [v] : [], yb = rulS(sp, "rl", F, yR, { b:B, h, dec, must:[0, ...mark], cnt, part:prt ? { m:e.d, r:R.r, o:sm } : null, hot:x => (K === "cnt" && isS(k, "start") && told("start") || zeroS_ && told(isS(k, "zero") ? "zero" : "self") || K === "one" && isS(k, "hop") && t > 0) && x === 0 || !none && !prt && K !== "one" && isS(k, "hop") && Math.abs(x - v) < 1e-9 || nx && nxS > 0 && Math.abs(x - v - fwd) < 1e-9 && K !== "one" || (zeroS_ && told(isS(k, "zero") ? "zero" : "self")) && x === 1 });
+    if(past || t > 0) txc(sp, "rc", xm, yb + u * (prt ? .8 : .55), prt ? "steps from 1" : `steps of × ${tT(B, dec)} from 1`, u * .86, { cls:"ui", c:CP, o:past ? 1 : t });
+    const lb = `× ${tT(B, dec)}`, bl = `÷ ${tT(B, dec)}`;
+    if(prt){
+      if(atS(k, "big")) hopS(sp, "wh", F, yR, 0, v < 0 ? -1 : 1, { lab:v < 0 ? bl : lb, hh:u * 4.6, c:CP, o:.85 * (isS(k, "big") ? seg(G.e, .3, 1) : 1) }); if(v > 1 && atS(k, "big")) hopS(sp, "wh2", F, yR, 1, 2, { lab:lb, hh:u * 4.6, c:CP, o:.85 * (isS(k, "big") ? seg(G.e, .3, 1) : 1) });
+      const s0 = isS(k, "small") ? sm : isS(k, "part") && !told("part") ? 1 : 0, m = e.d; if(s0 > 0) hopsS(sp, "sm", F, yR, 0, v < 0 ? -m : m, s0, { by:1 / m, lab:v < 0 ? `÷ ${tT(R.r, dec)}` : `× ${tT(R.r, dec)}`, hh:u * 1.1, c:CG });
+      if(isS(k, "part") && told("part") || past && !oth && !isS(k, "live")) hopsS(sp, "sp", F, yR, 0, e.n, isS(k, "part") ? t : 1, { by:1 / m, lab:v < 0 ? `÷ ${tT(R.r, dec)}` : `× ${tT(R.r, dec)}`, hh:u * 1.1, c:CG }); if(sm > 0) ringB(sp, "tg", F.X(v) - u * 1.1, yR + h * .3, u * 2.2, h * .64, CN, { o:sm });
+      else if(atS(k, "big") && !told("small")){ /* where N is, roughly: a shaded part of the step */ const f = Math.floor(v); if(told("big")) bandS(sp, "bd", F, yR, h, f, f + 1, { z:2, o:.5 * (1 - sm) }); }
+    }
+    else if(none){ if(t > 0) hopsS(sp, "hb", F, yR, 0, -5, t, { lab:bl, hh:u * 1.4 }); if(t > .6) txc(sp, "ne", F.x + u * 1.5, yR - u * 3.6, "closer and closer to 0", u * .9, { cls:"ui", c:CA, a:"start", o:seg(t, .7, 1) }); if(isS(k, "dir")) arrB(sp, F, yR, -1, told("dir") ? 1 : 0); }
+    else {
+      if(isS(k, "dir") && told("dir")) hopS(sp, "d1", F, yR, 0, v < 0 ? -1 : 1, { lab:v < 0 ? bl : lb, t:1 });
+      if((isS(k, "hop") || nx || isS(k, "sign")) && K !== "one" && t > 0) hopsS(sp, "hp", F, yR, 0, v, t, { lab:v < 0 ? bl : lb }); if(nx && K !== "one") hopsS(sp, "hq", F, yR, v, fwd, nxS, { lab:v < 0 ? bl : lb, c:CA });
+      if(isS(k, "self") && told("self") || isS(k, "zero") && told("zero")) hopS(sp, "s1", F, yR, 0, 1, { lab:lb });
+    }
+  }
+  /* the same two numbers, with the other one as the base: b = r^m, and the number is r^j */
+  const less1 = q => qv(q) < 1;
+  function othS(sp, xm, b, y, h, B, m, j, r, t, dec){
+    const u = G.u, z = Math.ceil(j / m), w = Math.min(b.w - u * 1.2, (z + .7) * u * 17), F = rulF(xm - w / 2, xm + w / 2, -.35, z + .35), yb = rulS(sp, "ro", F, y, { b:B, h, dec, cnt:v => v >= 0 && v <= j / m + 1e-6 ? (isInt(v) ? 1 : t) : 0, part:m > 1 ? { m, r, o:1 } : null, hot:v => m === 1 && Math.abs(v - j) < 1e-6 }); txc(sp, "roc", xm, yb + u * .8, "steps from 1", u * .86, { cls:"ui", c:CP });
+    if(m > 1) ringB(sp, "tgo", F.X(j / m) - u * 1.1, y + h * .3, u * 2.2, h * .64, CN); for(let i = 0; i < z; i++) hopS(sp, "ow" + i, F, y, i, i + 1, { lab:`× ${tT(B, dec)}`, hh:m > 1 ? u * 4.6 : null, c:CP, o:m > 1 ? .85 : 1 }); if(m > 1) hopsS(sp, "os", F, y, 0, j, t, { by:1 / m, lab:`× ${tT(r, dec)}`, hh:u * 1.1, c:CG });
+  }
+  function arrB(sp, F, y, d, o){ if(o <= 0) return; hopS(sp, "ab", F, y, 0, d, { lab:d < 0 ? `÷ ${tT(S.R.b, S.R.dec)}` : `× ${tT(S.R.b, S.R.dec)}`, o }); }
+  /* Explore on tab 2 */
+  const rng2 = L => { const v = L.j / L.m, a = Math.min(0, v) - 1.3, z = Math.max(0, v) + 1.3, w = z - a; return w < 5 ? [a - (5 - w) / 2, z + (5 - w) / 2] : [a, z]; };
+  function scStep(sp, k, L){
+    const u = G.u, b = roomK(k), B = toQ(L.b), dec = decOf(B), v = L.j / L.m, e = Q(L.j, L.m), r = L.m > 1 ? rootQ(B, L.m) : B, ex = L.m === 1 || e.d === 1 ? powQ(B, e.n / e.d) : r ? powQ(r, L.j) : null, N = ex || Math.pow(qv(B), v), big = Math.min(u * 2.1, b.w / 9), xm = b.x + b.w / 2, [a0, a1] = S.drag && L.rg ? L.rg : L.rg = rng2(L), F = rulF(b.x + u * .8, b.x + b.w - u * .8, a0, a1), h = u * 2.2, yT = b.y + big * .75, yR = clamp(b.y + b.h * .46, yT + u * 6, b.y + b.h - u * 7.5), yS = Math.min(yR + h + u * 4.8, b.y + b.h - u * .9); G.rf = { F };
+    const P1 = lgP(B, e, ex || Q1, dec), P2 = pwP(B, e, ex || Q1, dec); if(!ex){ [P1, P2].forEach(P => { P.find(p => p.k === "n").h = sfT(N, 3); P.find(p => p.k === "=").h = "\u2009≈\u2009"; }); } sentS(sp, "t1", xm, yT, big, P1); sentS(sp, "pw", xm, yS, big * .92, P2);
+    const yb = rulS(sp, "rl", F, yR, { b:B, h, dec, must:[0, Math.round(v)], cnt:() => 1, part:L.m > 1 && r ? { m:L.m, r, o:1 } : null }); txc(sp, "rc", xm, yb + u * (L.m > 1 ? .8 : .55), `steps of × ${tT(B, dec)} from 1`, u * .86, { cls:"ui", c:CP });
+    const n = e.d === 1 ? Math.abs(e.n) : 0; if(e.d === 1 && n) hopsS(sp, "hp", F, yR, 0, e.n, 1, { lab:e.n < 0 ? `÷ ${tT(B, dec)}` : `× ${tT(B, dec)}` }); else if(L.j) hopsS(sp, "sp", F, yR, 0, L.j, 1, { by:1 / L.m, lab:r ? `${L.j < 0 ? "÷" : "×"} ${tT(r, dec)}` : "", c:CG }); sp.push(hdlS("m", [F.X(v), yR], COL.live, u * .52));
+  }
+
+  /* ---------------- tab 3: one picture, two sentences ---------------- */
+  const tokW = (v, dec, fs) => txW(tT(v, dec), fs);
+  /* from 1, so many steps of × b, to n. cov: which one is covered */
+  function jumpS(sp, key, b, y, V, o){
+    o = o || {}; const u = G.u, [B, E, N] = V, dec = o.dec, op = o.o == null ? 1 : o.o, fs = u * 1.5, bh = u * 2.5, w1 = u * 2.6, nT = o.cov === "n" ? "?" : tT(N, dec), w2 = Math.max(u * 2.6, txW(nT, fs) + u * 1.2), sp0 = Math.min(b.w - u * 1.5, u * 30), xa = b.x + b.w / 2 - sp0 / 2 + w1 / 2, xb = b.x + b.w / 2 + sp0 / 2 - w2 / 2, Y = y + bh / 2;
+    const bk = !isL(E) && E.n < 0 && !o.ce && o.cov !== "e"; sp.push(rawS(key + "b", `${rect(xa - w1 / 2, y, w1, bh, u * .5, "#fff", COL.soft, 2)}${rect(xb - w2 / 2, y, w2, bh, u * .5, "#eff6ff", CN, 2.4)}`, { z:1, o:op })); txc(sp, key + "1", xa, Y, "1", fs, { c:COL.line, o:op }); txc(sp, key + "n", xb, Y, nT, fs, { c:o.cov === "n" ? CA : CN, o:op });
+    sp.push(linS(key + "a", [xa + w1 / 2 + u * .3, Y], [xb - w2 / 2 - u * .3, Y], CP, { sw:Math.max(3, u * .2), z:1, o:op }));
+    const one = !isL(E) && Math.abs(qv(E)) === 1 || !isL(E) && E.n === 1, ce = o.cov === "e" || o.ce, cb = o.cov === "b" || o.cb, eT = ce ? "[e]?[/]" : `[o]${tT(E)}[/]`, lab = `${eT} ${ce ? "steps" : !isL(E) && E.d > 1 ? "of a step" : one ? "step" : "steps"} of × ${cb ? "[e]?[/]" : `[p]${tT(B, dec)}[/]`}`, room = xb - w2 / 2 - xa - w1 / 2 - u, f = fitF(lab, room, u * 1.25); txc(sp, key + "l", (xa + w1 / 2 + xb - w2 / 2) / 2, Y - u * 1.15, lab, f, { c:COL.line, o:op }); if(bk) txc(sp, key + "l2", (xa + w1 / 2 + xb - w2 / 2) / 2, Y + u * 1.05, "back, because it is negative", fitF("back, because it is negative", room, u * .86, "ui"), { cls:"ui", c:COL.muted, o:op });
+  }
+  function frmS(sp, key, x, y, w, h, cap1, o){ const u = G.u; sp.push(rawS(key, rect(x, y, w, h, u * .6, "#fff", o.on ? CA : "#dbe3ee", o.on ? 2.4 : 1.8), { z:1, o:o.o })); txc(sp, key + "c", x + w / 2, y + u * .95, cap1, u * .88, { cls:"ui", c:COL.muted, o:o.o }); }
+  /* one frame has its sentence; its three numbers move across to the other as they are found */
+  function pairS(sp, key, b, y0, V, from, m, o){
+    const u = G.u, dec = o.dec, op = o.o == null ? 1 : o.o, side = b.w > u * 25, g = u * .9, w = side ? (b.w - g) / 2 : b.w, ft = o.foot || 0, h = Math.min(u * (side ? 6.2 : 5.6), side ? b.y + b.h - y0 - ft : (b.y + b.h - y0 - g - ft) / 2), Fp = [b.x, y0], Fl = side ? [b.x + w + g, y0] : [b.x, y0 + h + g], c = p => [p[0] + w / 2, p[1] + h * .66], [B, E, N] = V, hide = o.cov;
+    const LP = pwP(B, hide === "e" ? null : E, hide === "n" ? null : N, dec), LL = lgP(B, hide === "e" ? null : E, hide === "n" ? null : N, dec); if(hide === "b") [LP, LL].forEach(L => { L.find(p => p.k === "b").h = "?"; }); if(hide) [LP, LL].forEach(L => { L.find(p => p.k === hide).c = CA; });
+    const fs = Math.min(u * 2.3, u * 2.3 * (w - u * 1.6) / Math.max(rowP(LP, u * 2.3).w, rowP(LL, u * 2.3).w), h * .37), pf = from === "pow";
+    frmS(sp, key + "fp", Fp[0], Fp[1], w, h, "index form", { o:op, on:o.on && !pf }); frmS(sp, key + "fl", Fl[0], Fl[1], w, h, "logarithmic form", { o:op, on:o.on && pf });
+    const cp = c(Fp), cl = c(Fl), A = pf ? [LP, cp] : [LL, cl], Z = pf ? [LL, cl] : [LP, cp], at = sentS(sp, key + "A", A[1][0], A[1][1], fs, A[0], { o:op }), mv = { b:m.b, e:m.e, n:m.n, "(":m.b, ")":m.b, "=":Math.max(m.b, m.e, m.n) > 0 ? 1 : .55, log:1 };
+    /* the empty places, and then the numbers as they arrive */
+    const RZ = rowP(Z[0], fs), x0 = Z[1][0] - RZ.w / 2; RZ.forEach(p => { const s = mv[p.k]; if("ben".includes(p.k) && s < 1){ const ww = Math.max(p.w, p.fs * .7) + p.fs * .16, hh = p.fs * 1.12; sp.push(rawS(key + "s" + p.k, rect(x0 + p.x - ww / 2, Z[1][1] + p.dy - hh * .5, ww, hh, p.fs * .2, "#f8fafc", p.c, 1.8, ' stroke-dasharray="4 4"'), { z:1, o:op * (1 - seg(s, .6, 1)) })); } });
+    Z[0].forEach(p => { const s = mv[p.k], f0 = at[p.k]; if(s <= 0) return; sentS(sp, key + "Z", Z[1][0], Z[1][1], fs, Z[0], { show:kk => kk === p.k ? ("()=".includes(kk) || kk === "log" ? s : 1) : 0, from:f0 && "ben".includes(p.k) && s < 1 ? { [p.k]:f0 } : null, t:s, o:op }); });
+    return { y:side ? y0 + h : y0 + 2 * h + g, h, w };
+  }
+  function scSay(sp, k){
+    const L = liveAt(k), q = S.q, R = S.R, u = G.u, b = roomK(k), fig = k === 0, side = b.w > u * 25, yJ = b.y + (fig ? u * 1.4 : Math.min(u * 1.5, Math.max(u * 1.1, (b.h - u * (side ? 11 : 15)) * .4)) + clamp((b.h - u * (side ? 14 : 18) - (q.kind === "sol" && !side ? u * 3 : 0)) * .36, 0, u * 6)), y0 = yJ + u * 4.6;
+    if(L){ const V = [toQ(L.b), Q(L.e), powQ(toQ(L.b), L.e)], dec = decOf(V[0]), cov = L.un ? null : L.cov; jumpS(sp, "j", b, yJ, V, { dec, cov }); pairS(sp, "p", b, y0, V, "pow", { b:1, e:1, n:1 }, { dec, cov }); return; }
+    const { b:B, e:E, n:N, dec } = R;
+    if(q.kind === "sol"){
+      const un = q.un, V = [un === "b" ? "x" : B, E, un === "n" ? "x" : N], m = rv(k, "wr"), x = rv(k, "x"), V2 = x > .5 ? [B, E, N] : V; jumpS(sp, "j", b, yJ, V2, { dec }); if(fig) return; const P = pairS(sp, "p", b, y0, V, "log", { b:m, e:m, n:m }, { dec, on:isS(k, "wr") && !told("wr"), foot:u * 2.9 });
+      if(x > 0){ const t = `~x~ = ${tT(un === "b" ? B : N, dec)}`, fs = u * 1.9, y = Math.min(P.y + u * 2, b.y + b.h - u * 1); txc(sp, "xr", b.x + b.w / 2, y, t, fs, { c:COL.ans, o:x, bg:"#fff" }); } return;
+    }
+    const nx = atS(k, "nx") && R.nx, op = nx ? (isS(k, "nx") ? 1 - seg(G.e, 0, .35) : 0) : 1, V = [B, E, N]; if(op > 0){ jumpS(sp, "j", b, yJ, V, { dec, o:op, cb:q.l !== "sweet" && !told("base"), ce:q.l !== "sweet" && !told("pow") }); if(fig) return; pairS(sp, "p", b, y0, V, q.from, { b:rv(k, "base"), e:rv(k, "pow"), n:rv(k, "wr") }, { dec, o:op, on:!told("wr") }); }
+    if(nx){ const o2_ = isS(k, "nx") ? seg(G.e, .4, 1) : 1, V2 = R.nx, d2 = !isL(V2[0]) && decOf(V2[0]), m = rv(k, "nx"); jumpS(sp, "J", b, yJ, V2, { dec:d2, o:o2_, cb:!told("nx"), ce:!told("nx") }); pairS(sp, "P", b, y0, V2, q.from === "pow" ? "log" : "pow", { b:m, e:m, n:m }, { dec:d2, o:o2_, on:!told("nx") }); }
+  }
+
+  /* ---------------- tab 4: zoom in, twice ---------------- */
+  /* the lines from a small part of one ruler to the whole of the next one */
+  const zoomS = (sp, key, F1, y1, a, z, F2, y2, o, c) => sp.push(rawS(key, `<path d="M${f1(F1.X(a))} ${f1(y1)}L${f1(F2.x - G.u * .55)} ${f1(y2)}H${f1(F2.R + G.u * .55)}L${f1(F1.X(z))} ${f1(y1)}Z" fill="${c || "#fce7f3"}" opacity=".55"/><path d="M${f1(F1.X(a))} ${f1(y1)}L${f1(F2.x - G.u * .55)} ${f1(y2)}M${f1(F1.X(z))} ${f1(y1)}L${f1(F2.R + G.u * .55)} ${f1(y2)}" stroke="#db2777" stroke-width="1.6" stroke-dasharray="5 5" fill="none"/>`, { z:0, o }));
+  /* where three rulers go, one under the other */
+  function rows3(b, big, n){ const u = G.u, h = u * 1.9, foot = u * 1.6, y0 = b.y + big * 1.5, free = b.y + b.h - y0 - n * (h + foot), gap = clamp(free / (n + .4), u * .9, u * 3.6), top = y0 + Math.min(gap, u * 2.6) + Math.max(0, free - n * gap - u) * .35; return { h, y:i => top + i * (h + foot + gap) }; }
+  function scMid(sp, k){
+    const L = liveAt(k); if(L){ scClose(sp, k, L); return; }
+    const q = S.q, R = S.R, u = G.u, b = roomK(k), { b:B, n:N, v, lo, hi, t0, t1, h0, h1, r2, dec } = R, inv = q.kind === "inv", fig = k === 0, big = Math.min(u * 2.1, b.w / 9.5), xm = b.x + b.w / 2, hund = IDX.hund != null, last = inv ? v : r2, W = inv ? 1 : hund ? 3 : 2, Y = rows3(b, big, W), h = Y.h, wR = Math.min(b.w - u * 3, u * 46), F1 = rulF(xm - wR / 2, xm + wR / 2, lo - 1.35, hi + 1.35);
+    const y1 = inv ? clamp(b.y + b.h * .5, b.y + big * 1.5 + u * 4, b.y + b.h - u * 6) : Y.y(0), dn = atS(k, "calc"), cS = isS(k, "calc") ? seg(G.e, .3, .8) : dn ? 1 : 0, dbl = isS(k, "dbl");
+    if(fig){ rulS(sp, "r1", F1, b.y + (b.h - h) / 2, { b:B, h, dec, must:[lo, hi] }); return; }
+    /* the question at the top */
+    if(inv){ const P = lgP(B, null, "n", dec); P.find(p => p.k === "e").h = vs(v); sentS(sp, "t", xm, b.y + big * .75, big, P); if(cS > 0) txc(sp, "ans", xm, Math.min(y1 + u * 8.4, b.y + b.h - u), `~n~ ≈ [b]${sfT(R.nv, 3)}[/]`, big * .9, { c:COL.line, o:cS }); }
+    else { const mk = (key, num, val, o) => { const P = lgP(B, null, num, dec); P.find(p => p.k === "=").h = "\u2009≈\u2009"; const e = P.find(p => p.k === "e"); if(val != null) e.h = vs(val); else e.c = CA; sentS(sp, key, xm, b.y + big * .75, big, P, { o }); }; if(dbl) mk("t2", mulQ(N, B), told("dbl") ? r6(last + 1) : null, 1); else { if(cS < 1) mk("t", N, null, 1 - cS); if(cS > 0) mk("tv", N, last, cS); } }
+    const bt = rv(k, "btw"), hf = rv(k, "half"), tn = rv(k, "tenth"), hn = rv(k, "hund"), up = v > lo + .5, z1 = pg(k, "tenth", 0, .8), z2 = pg(k, "hund", 0, .8), pin = !inv && (hund ? hn >= 1 : tn >= 1), exact = pin || dn;
+    if(inv){ bandS(sp, "b0", F1, y1, h, up ? lerp(lo, lo + .5, hf) : lo, up ? hi : lerp(hi, lo + .5, hf), { o:.75 * bt * (1 - cS), z:2 }); tagS(sp, "pv", F1, y1 + h + u * 1.7, v, `${vs(v)} steps`, CP); if(cS > 0) pinS(sp, "pn", F1, y1, v, sfT(R.nv, 3), { c:CN, up:u * 1.1, o:cS }); }
+    else if(bt > 0 && !dbl) bandS(sp, "b0", F1, y1, h, up ? lerp(lo, lo + .5, hf) : lo, up ? hi : lerp(hi, lo + .5, hf), { o:.75 * bt * (1 - .5 * z1), z:2 });
+    rulS(sp, "r1", F1, y1, { b:B, h, dec, must:[lo, hi], cnt:() => 1, hot:x => isS(k, "btw") && told("btw") && (x === lo || x === hi) });
+    if(IDX.half != null && atS(k, "half") && !dbl){ const o = Math.max(isS(k, "half") ? seg(G.e, .3, 1) : 1 - pg(k, "half") * 0, 0) * (1 - .999 * pg(k, IDX.tenth != null ? "tenth" : "calc", 0, .4)), x = F1.X(lo + .5); sp.push(rawS("hm", `<path d="M${f1(x)} ${f1(y1 - u * .25)}V${f1(y1 + h * .3)}" stroke="${CG}" stroke-width="2.6"/>`, { z:2, o })); txc(sp, "hc", x, y1 + h + u * .82, vs(lo + .5), u, { c:CP, o, z:3 }); if(hf > 0){ hopS(sp, "hh1", F1, y1, lo, lo + .5, { lab:`× √{${vs(B.n)}}`, c:CG, o:o * hf, hh:u * 1 }); hopS(sp, "hh2", F1, y1, lo + .5, hi, { lab:`× √{${vs(B.n)}}`, c:CG, o:o * hf, hh:u * 1 }); txc(sp, "hv", x, y1 + h * .62, `≈${sfT(R.half, 3)}`, fitF(`≈${sfT(R.half, 3)}`, Math.min(F1.s * .42, F1.s - (txW(tT(powQ(B, lo), dec), u * .98) + txW(tT(powQ(B, hi), dec), u * .98)) * .5 - u * .5), u * .92), { c:CG, o:o * hf, z:3 }); } }
+    if(inv) return;
+    if(z1 > 0 && !dbl){
+      const F2 = rulF(xm - wR / 2, xm + wR / 2, lo, hi), y2 = lerp(y1, Y.y(1), ease(z1)); zoomS(sp, "z1", F1, y1 + h + u * 1.5, lo, hi, F2, y2, z1 * .9); if(tn > 0) bandS(sp, "b1", F2, y2, h, t0, t1, { o:.75 * tn, z:2 }); rulS(sp, "r2", F2, y2, { b:B, h, dec, lev:1, must:[t0, t1], cnt:() => 1, o:seg(z1, .4, 1), fs:u * .9 });
+      if(z2 > 0){ const F3 = rulF(xm - wR / 2, xm + wR / 2, t0, t1), y3 = lerp(y2, Y.y(2), ease(z2)); zoomS(sp, "z2", F2, y2 + h + u * 1.4, t0, t1, F3, y3, z2 * .9); rulS(sp, "r3", F3, y3, { b:B, h, dec, lev:2, must:[h0, h1], cnt:() => 1, o:seg(z2, .4, 1), fs:u * .9 }); if(hn > 0) pinT(sp, "p3", F3, y3, h, v, hn); }
+      else if(tn >= 1 && !hund) pinT(sp, "p2", F2, y2, h, v, 1);
+    }
+    if(dbl){ const n2 = v + 1; pinT(sp, "q1", F1, y1, h, v, 1); if(told("dbl")){ const t = rv(k, "dbl"); hopS(sp, "qh", F1, y1, v, n2, { t, hh:Math.max(u * .7, Math.min(clamp(F1.s * .42, u * .85, u * 2.4), y1 - b.y - big * 1.35 - u * 1.4)), lab:`× ${tT(B, dec)}`, c:CP }); pinT(sp, "q2", F1, y1, h, n2, seg(t, .7, 1)); } }
+  }
+  /* a tag under the ruler: a number of steps */
+  function tagS(sp, key, F, y, v, words, c){ const u = G.u, fs = u * 1.08, w = txW(words, fs) + fs, x = F.X(v), H = fs * 1.5; sp.push(rawS(key, `<path d="M${f1(x - u * .35)} ${f1(y + u * .5)}L${f1(x)} ${f1(y)}L${f1(x + u * .35)} ${f1(y + u * .5)}Z" fill="${c}"/>${rect(x - w / 2, y + u * .48, w, H, H * .3, c)}`, { z:3 })); txc(sp, key + "t", x, y + u * .48 + H / 2, words, fs, { c:"#fff", z:4 }); }
+  /* exactly where a number is: a pink line across the ruler */
+  const pinT = (sp, key, F, y, h, v, o) => { if(v < F.v0 || v > F.v1) return; const u = G.u, x = F.X(v); sp.push(rawS(key, `<path d="M${f1(x)} ${f1(y - u * .55)}V${f1(y + h * .28)}" stroke="${CA}" stroke-width="3" stroke-linecap="round"/><circle cx="${f1(x)}" cy="${f1(y - u * .55)}" r="${f1(u * .3)}" fill="${CA}"/>`, { z:3, o })); };
+  /* Explore on tab 4: one ruler for each digit */
+  function scClose(sp, k, L){
+    const u = G.u, b = roomK(k), B = toQ(L.b), dec = decOf(B), N = L.n, vt = Math.log(N) / Math.log(qv(B)), big = Math.min(u * 2, b.w / 10), xm = b.x + b.w / 2, Y = rows3(b, big, 3), h = Y.h, wR = Math.min(b.w - u * 3, u * 46), v = L.v, w = Math.floor(v + 1e-9), t = r6(Math.floor(v * 10 + 1e-7) / 10), P = lgP(B, null, toQ(String(N)), dec); P.find(p => p.k === "=").h = "\u2009≈\u2009"; const pe = P.find(p => p.k === "e"); pe.h = closeOK(L) ? vs(v) : "?"; pe.c = closeOK(L) ? COL.ans : CA; sentS(sp, "t", xm, b.y + big * .75, big, P);
+    const F = [rulF(xm - wR / 2, xm + wR / 2, vt < 0 ? Math.floor(vt) - 1.3 : -.4, vt < 0 ? 1.3 : Math.max(4, Math.ceil(vt) + 1) + .4), rulF(xm - wR / 2, xm + wR / 2, w, w + 1), rulF(xm - wR / 2, xm + wR / 2, t, r6(t + .1))], ys = [0, 1, 2].map(i => Y.y(i));
+    zoomS(sp, "z1", F[0], ys[0] + h + u * 1.4, w, w + 1, F[1], ys[1], .8, "#ede9fe"); zoomS(sp, "z2", F[1], ys[1] + h + u * 1.4, t, r6(t + .1), F[2], ys[2], .8, "#ede9fe");
+    [0, 1, 2].forEach(i => { rulS(sp, "r" + i, F[i], ys[i], { b:B, h, dec, lev:i, cnt:() => 1, fs:u * .9 }); if(i === 0) pinT(sp, "tg" + i, F[i], ys[i], h, vt, 1); sp.push(hdlS("d" + i, [F[i].X([w, t, r6(v)][i]), ys[i]], COL.live, u * .5)); }); G.rf = { F };
+  }
+
+  /* ---------------- tab 5: the two graphs ---------------- */
+  /* a table on its side: two rows. rows = [[head, words …]], on: a column to pick out */
+  function stripS(sp, key, x, y, w, rh, rows, o){
+    const u = G.u, n = rows[0].length - 1, lab = Math.min(w * .24, u * 7), cw = (w - lab) / n, op = o.o == null ? 1 : o.o; let h = `${rect(x, y, w, rh * 2, u * .4, "#fff", "#dbe3ee", 1.6)}<path d="M${f1(x)} ${f1(y + rh)}h${f1(w)}M${f1(x + lab)} ${f1(y)}v${f1(rh * 2)}" stroke="#dbe3ee" stroke-width="1.6"/>`; sp.push(rawS(key, h, { z:1, o:op }));
+    rows.forEach((r, i) => r.forEach((t, j) => { if(t == null) return; const X = j ? x + lab + cw * (j - .5) : x + lab / 2, c = j ? o.c[i] : COL.line, f = fitF(t, (j ? cw : lab) - u * .4, u * .98); if(t === "?") txc(sp, `${key}${i}_${j}`, X, y + rh * (i + .5), "?", u, { c:CA, cls:"ui", o:op }); else txc(sp, `${key}${i}_${j}`, X, y + rh * (i + .5), t, f, { c, o:op * (o.show ? o.show(i, j) : 1) }); }));
+  }
+  const nameG = (sp, key, F, t, p, off, c, o, drop) => { const u = G.u, fs = u * 1.1, w = txW(t, fs), P = F.P(p), al = [[1, 1], [1, 1.9], [-1, 1], [-1, 1.9], [0, 1.9], [1, -1], [1, -1.9], [-1, -1], [-1, -1.9], [0, -1.9], [1, 0], [-1, 0]].map(d => ({ x:clamp(P[0] + d[0] * (w / 2 + u * .75), F.x + w / 2 + 6, F.R - w / 2 - u * 1.2), y:clamp(P[1] + d[1] * u * .8 + fs * .34, F.y + fs * 1.1, F.B - 6), pen:d[0] === off[0] && Math.sign(d[1]) === off[1] ? Math.abs(d[1]) > 1.5 ? 1 : 0 : 4 })).sort((a, b) => a.pen - b.pen); sp.push(txS(key, al[0].x, al[0].y, t, { fs, c, o, z:4, pri:6, drop, alts:al.slice(1) })); };
+  const aT = a => typeof a === "number" ? isInt(a) ? vs(a) : vs(a, 1) : tT(a), eqX = a => `~y~ = ${typeof a !== "number" && a.d !== 1 ? `(${sT(a)})` : aT(a)}^{~x~}`, eqL = a => `~y~ = log_{${typeof a === "number" ? aT(a) : sT(a)}}\u2009~x~`;
+  /* y = x beside the top end of the mirror line, on the side where there is room */
+  function mirN(sp, F, m1, o){ const u = G.u, fs = u * .95, w = txW("~y~ = ~x~", fs), x = F.X(m1 - .5), y = F.Y(m1 - .5), r = x + u * .9 + w < F.R - 4; txc(sp, "mirt", r ? x + u * .9 + w / 2 : x - u * .9 - w / 2, y + (r ? u * .4 : -u * .1), "~y~ = ~x~", fs, { c:COL.muted, o, halo:true }); }
+  /* a good place for each name: on the graph, a little in from the edge of the plane */
+  function endsG(F, a){ const la = Math.log(a), up = la > 0, yT = F.y1 - (F.y1 - F.y0) * .1, xs = Math.log(yT) / la, pE = [clamp(xs, F.x0 + .8, F.x1 - 2), 0]; pE[1] = Math.exp(la * pE[0]); const xL = F.x1 - (F.x1 - F.x0) * .1; return { e:pE, l:[xL, Math.log(xL) / la], up }; }
+  function scSwap(sp, k){
+    const L = liveAt(k); if(L){ scTwo(sp, k, L); return; }
+    const q = S.q, R = S.R, u = G.u, b = roomK(k), { a, av, P, W } = R, fig = k === 0, rh = clamp(b.h * .06, u * 1.2, u * 1.6), tabs = fig ? 0 : 1 - pg(k, "cmp") , H = fig ? 0 : (rh * 4 + u * .9) * (tabs * .999 + .001), F = planeF({ x:b.x, y:b.y + H, w:b.w, h:b.h - H }, W);
+    const dn = av < 1, tb = rv(k, "tab") || (atS(k, "draw") ? 1 : 0), d = pg(k, "draw"), pt = pg(k, "pts"), fo = pg(k, "fold"), mi = rv(k, "mir") || (atS(k, "fold") ? 1 : 0), jT = dn ? P.findIndex(p => p.x.n === 2) : P.findIndex(p => p.x.n === -1);
+    planeS(sp, F, { chips:true }); if(fig){ expS(sp, "e", F, av, { c:CG }); nameG(sp, "ne", F, eqX(a), endsG(F, av).e, [1, av > 1 ? 1 : -1], CG, 1); return; }
+    if(tabs > .02){
+      stripS(sp, "ta", b.x, b.y, b.w, rh, [["~x~", ...P.map(p => tT(p.x))], [eqX(a), ...P.map((p, j) => j === jT && tb <= 0 ? "?" : tT(p.y))]], { c:[CP, CN], o:tabs });
+      const s2 = isS(k, "swap") ? (told("swap") ? 1 : 0) : atS(k, "pts") ? 1 : 0; if(atS(k, "swap")) stripS(sp, "tb", b.x, b.y + rh * 2 + u * .45, b.w, rh, [["~x~", ...P.map((p, j) => atS(k, "pts") ? tT(p.y) : null)], [eqL(a), ...P.map(p => atS(k, "pts") ? tT(p.x) : null)]], { c:[CN, CP], o:tabs * (isS(k, "swap") ? seg(G.e, .3, 1) : 1), show:(i, j) => j ? isS(k, "pts") ? seg(G.e, .15 + .1 * j, .35 + .1 * j) : 1 : 1 }); void s2;
+    }
+    if(mi > 0){ const m0 = Math.max(F.x0, F.y0), m1 = Math.min(F.x1, F.y1); sp.push(lnS("mir", F.P([m0, m0]), F.P([m1, m1]), COL.soft, { sw:2.4, dash:"8 7", o:mi, z:1 })); mirN(sp, F, m1, mi); }
+    if(isS(k, "dom") && told("dom")){ const x0 = F.x, x1 = F.X(0); sp.push(rawS("no", `<rect x="${f1(x0)}" y="${f1(F.y)}" width="${f1(x1 - x0)}" height="${f1(F.h)}" fill="#fce7f3"/>`, { z:0, o:rv(k, "dom") * .7 })); }
+    if(d > 0) expS(sp, "e", F, av, { c:CG, d, o:isS(k, "dom") || isS(k, "asy") ? .45 : 1 }); const E = endsG(F, av); if(d >= 1) nameG(sp, "ne", F, eqX(a), E.e, [1, av > 1 ? 1 : -1], CG, 1);
+    if(fo > 0){ expS(sp, "l", F, av, { fold:ease(fo), c:CU, o:1, go:fo >= 1 }); if(fo >= 1) nameG(sp, "nl", F, eqL(a), E.l, [-1, av > 1 ? 1 : -1], CU, 1); }
+    /* the points, and where each one goes */
+    const inW = p => p[0] >= F.x0 && p[0] <= F.x1 && p[1] >= F.y0 && p[1] <= F.y1, pO = !atS(k, "cmp") ? 1 : 1 - pg(k, "cmp") * .999, p0 = P.map(p => [qv(p.x), qv(p.y)]); p0.forEach((p, j) => { if(!inW(p)) return; const o = (j === jT && tb <= 0 ? 0 : 1) * pO; if(o > 0) sp.push(dotS("pa" + j, F.P(p), CG, u * .32, { z:3, o })); if(atS(k, "pts")){ const z = [p[1], p[0]], t = isS(k, "pts") ? ease(seg(G.e, .05 + .1 * j, .35 + .1 * j)) : 1, m = lerp2(p, z, t); if(!inW(z)) return; if(t > 0){ if(dist(p, z) > .1) sp.push(lnS("pl" + j, F.P(p), F.P(m), COL.soft, { sw:1.8, dash:"4 5", o:pO * .9 * (atS(k, "fold") ? 1 - pg(k, "fold") : 1), z:1, fi:[0, .01] })); sp.push(dotS("pb" + j, F.P(m), CU, u * .32, { z:3, o:pO, fi:[0, .01] })); } } });
+    if(isS(k, "swap")){ const s = farP(R), a0 = [qv(s.x), qv(s.y)]; if(inW(a0)) ptS(sp, "sa", F, a0, { h:`(${tT(s.x)}, ${tT(s.y)})`, c:CG, off:[dn ? 1 : -1, -1] }); if(told("swap") && inW([a0[1], a0[0]])) ptS(sp, "sb", F, [a0[1], a0[0]], { h:`(${tT(s.y)}, ${tT(s.x)})`, c:CU, off:[-1, 1], o:rv(k, "swap") }); }
+    if(isS(k, "asy") && told("asy")) sp.push(lnS("ay", [F.X(0), F.y + 6], [F.X(0), F.B - 6], CA, { sw:4, dash:"9 7", o:rv(k, "asy"), z:2 }));
+    if(isS(k, "one") && told("one")){ expS(sp, "o1", F, 1, { c:CA, sw:Math.max(3, u * .2) }); nameG(sp, "no1", F, "~y~ = 1^{~x~}", [F.x1 - 1.5, 1], [-1, -1], CA, 1); }
+  }
+  /* a graph and one of its points; the base is not known yet */
+  function scPt(sp, k){
+    const L = liveAt(k); if(L){ scTwo(sp, k, L); return; }
+    const R = S.R, u = G.u, b = roomK(k), { a, av, pt } = R, p = [qv(pt[0]), qv(pt[1])], W = { x0:-1.4, x1:Math.max(9.4, p[0] + 1.4), y0:Math.min(-2.6, p[1] - 1.4), y1:Math.max(3.6, p[1] + 1.6) }, F = planeF(b, W), d = pg(k, "draw"), fig = k === 0; planeS(sp, F, {});
+    if(d > 0) expS(sp, "l", F, av, { fold:1, c:CU, d, o:1 }); if(d >= 1) nameG(sp, "nl", F, eqL(a), endsG(F, av).l, [-1, av > 1 ? 1 : -1], CU, 1);
+    if(isS(k, "thru") && told("thru")) [1.5, 2, 3, 6, .5].filter(z => Math.abs(z - av) > .01).forEach((z, i) => expS(sp, "f" + i, F, z, { fold:1, c:CU, sw:Math.max(2, u * .13), o:.45, go:false }));
+    if(atS(k, "thru") && told("thru")) ptS(sp, "one", F, [1, 0], { h:"(1, 0)", c:COL.ans, off:[1, 1] });
+    if(isS(k, "bse") && told("bse")){ sp.push(lnS("h1", [F.x + 4, F.Y(1)], [F.R - 4, F.Y(1)], COL.soft, { sw:2, dash:"7 6", z:1 })); ptS(sp, "ba", F, [av, 1], { h:`(${tT(a)}, 1)`, c:CA, off:[1, -1] }); }
+    ptS(sp, "pt", F, p, { h:`(${tT(pt[0])}, ${tT(pt[1])})`, c:CA, off:[p[1] < 0 ? 1 : -1, p[1] < 0 ? 1 : -1], o:isS(k, "bse") && told("bse") ? .35 : 1 }); void fig;
+  }
+  /* Explore on tab 5: drag (1, a) to change the base, and drag a point along one graph to see its partner */
+  const yN = y => isInt(y) ? vs(y) : sfT(y, 2);
+  function scTwo(sp, k, L){
+    const u = G.u, b = roomK(k), F = planeF(b, S.R.W || { x0:-3.6, x1:9.6, y0:-3.6, y1:9.6 }), a = L.a, one = Math.abs(a - 1) < .05, E = one ? null : endsG(F, a), y = Math.pow(a, L.x); planeS(sp, F, {}); G.rf = { F };
+    const m0 = Math.max(F.x0, F.y0), m1 = Math.min(F.x1, F.y1); sp.push(lnS("mir", F.P([m0, m0]), F.P([m1, m1]), COL.soft, { sw:2.2, dash:"8 7", z:1 })); mirN(sp, F, m1, 1); expS(sp, "e", F, a, { c:CG }); expS(sp, "l", F, a, { fold:1, c:one ? CA : CU, dash:one ? "8 7" : null });
+    if(!one){ nameG(sp, "ne", F, eqX(a), E.e, [1, a > 1 ? 1 : -1], CG, 1, true); nameG(sp, "nl", F, eqL(a), E.l, [-1, a > 1 ? 1 : -1], CU, 1, true); } else { nameG(sp, "ne", F, "~y~ = 1^{~x~}", [F.x1 - 2.5, 1], [-1, -1], CG, 1); nameG(sp, "nl", F, "not a function", [1, F.y1 - 1], [1, 1], CA, 1); }
+    if(!one && Math.abs(L.x - 1) > .01){ const p = [L.x, y]; if(y <= F.y1){ sp.push(lnS("pl", F.P(p), F.P([y, L.x]), COL.soft, { sw:1.8, dash:"4 5", z:1 })); ptS(sp, "pm", F, [y, L.x], { h:`(${yN(y)}, ${vs(L.x, 1)})`, c:CU, off:[1, 1], r:u * .36 }); sp.push(hdlS("x", F.P(p), CG, u * .46)); const T = `(${vs(L.x, 1)}, ${yN(y)})`; sp.push(txS("px", F.X(p[0]) - u * 2.6, F.Y(p[1]) - u * .5, T, { fs:u * 1.02, c:CG, pri:6, alts:[[2.8, -.5], [-2.8, 1.3], [2.8, 1.3], [0, -1.4]].map(d => ({ x:F.X(p[0]) + d[0] * u, y:F.Y(p[1]) + d[1] * u, pen:1 })), z:4 })); } }
+    ptS(sp, "am", F, [a, 1], { h:"", c:CU, r:u * .36 }); sp.push(hdlS("a", F.P([1, a]), CU, u * .52));
+  }
+
+
+  /* =====================================================================
+     EXPLORE
+     ===================================================================== */
+  function needLive(){ if(S.live && S.live.key === qKey) return S.live; S.live = Object.assign({ key:qKey, T:null }, firstLive()); return S.live; }
+  const BS2 = ["2", "3", "4", "5", "8", "9", "10", "1/2", "1/3"], BS4 = [2, 3, 5, 10], zMax = R => R.v1;
+  function firstLive(){
+    const q = S.q, R = S.R, t = q.tab;
+    if(t === 1) return { m:"r", v:R.it[q.h] ? R.it[q.h].lg : 1, z:R.v1 };
+    if(t === 2){ const b = BS2.includes(String(q.b)) ? String(q.b) : "2", part = q.kind === "part" && rootQ(toQ(b), R.e.d) && R.e.d <= 3; return { b, m:part ? R.e.d : 1, j:part ? R.e.n : q.kind === "none" ? 0 : b === String(q.b) && Math.abs(R.v) <= 8 ? Math.round(R.v) : 1 }; }
+    if(t === 3){ const ok = !isL(R.b) && !isL(R.e) && R.e.d === 1 && BS2.includes(String(q.b)); return { b:ok ? String(q.b) : "2", e:ok ? clamp(R.e.n, -4, 6) : 3, cov:"e", un:0 }; }
+    if(t === 4){ const b = BS4.includes(qv(R.b)) ? qv(R.b) : 2, n = q.n != null && b === qv(R.b) ? R.nv : 10, v = 0; return { b, n, v }; }
+    return { a:clamp(r6(Math.round(R.av * 10) / 10), .2, 6), x:R.av > 1 ? 2 : -2 };
+  }
+  const liveB = L => toQ(L.b), closeOK = L => Math.abs(L.v - Math.round(Math.log(L.n) / Math.log(L.b) * 100) / 100) < .0049;
+
+  /* ---------------- challenges ---------------- */
+  const chalH = L => L.T ? `<div class="chal${hitT(L) ? " done" : ""}">${hitT(L) ? "Done ✓" : L.T.h}</div>` : "", chalB = L => L.T ? chip("chal", 1, hitT(L) ? "Another one" : "Skip this one", hitT(L) ? " go" : "") + chip("chal", 0, "Stop") : chip("chal", 1, "Give me a challenge");
+  function hitT(L){
+    const T = L.T; if(!T) return false; const t = S.q.tab;
+    if(t === 1) return L.m === "r" && Math.abs(L.v - T.v) < .051; if(t === 2) return Math.abs(L.j / L.m - T.v) < 1e-9 && (!T.b || T.b === L.b) && (!T.n || sameQ(T.n, L.j % L.m ? powQ(rootQ(liveB(L), L.m) || Q1, L.j) : powQ(liveB(L), L.j / L.m)));
+    if(t === 3) return L.e === T.e && sameQ(powQ(liveB(L), L.e), T.n); if(t === 4) return closeOK(L) && L.n === T.n && L.b === T.b; return Math.abs(L.a - T.a) < .049;
+  }
+  function newT(L){
+    const t = S.q.tab, was = L.T ? L.T.h : "", R = S.R;
+    for(let i = 0; i < 90; i++){ let T = null;
+      if(t === 1){ const r = Math.random(), z = pick(R.it.filter(z => z.e)) || R.it[0]; if(r < .5){ const n = pick([1, 2, 3]), v = r6(z.lg + n); if(v > R.v1) continue; T = { v, h:`Put the mark ${vs(Math.pow(10, n))} times as far up as ${theN(z)}: ${n} ${n === 1 ? "step" : "steps"} past it.` }; if(n > 1 && Math.random() < .6) T.h = `Find something ${vs(Math.pow(10, n))} times ${theN(z)}.`; } else { const v = rnd(Math.max(-2, R.v0), R.v1 * 2) / 2; if(v > R.v1 || Math.abs(v) < .1) continue; T = { v, h:isInt(v) ? `Find the number whose logarithm is ${vs(v)}.` : `Put the mark where the logarithm is ${vs(v)}.` }; } }
+      else if(t === 2){ const r = Math.random(), b = pick(["2", "3", "4", "5", "10"]), v = pick([-3, -2, 2, 3, 4, -1, 0]); if(r < .35){ const n = powQ(toQ(b), v); T = { v, b, n, h:`Show ${LG(toQ(b), n, { dec:b === "10" })}.` }; } else if(r < .6) T = { v:pick([-2, -3, -4, 0]), h:"" }, T.h = T.v ? `Make a logarithm that equals ${vs(T.v)}.` : "Make a logarithm that equals 0."; else if(r < .85){ const [B, m, j] = pick([["9", 2, 1], ["4", 2, 3], ["8", 3, 2], ["8", 3, 1], ["4", 2, 1]]), n = powQ(rootQ(toQ(B), m), j); T = { v:j / m, b:B, n, h:`Show ${LG(toQ(B), n)}. You will need parts of a step.` }; } else { const v2 = pick([2, 3]); T = { v:-v2, b:"1/2", n:Q(Math.pow(2, v2)), h:`Show ${LG(Q(1, 2), Q(Math.pow(2, v2)))}.` }; } }
+      else if(t === 3){ const b = pick(["2", "3", "4", "5", "10", "1/2"]), e = pick([2, 3, -1, -2, 4]), n = powQ(toQ(b), e); if(qv(n) > 1000) continue; T = { e, n, h:`Make a true sentence where the logarithm is ${vs(e)} and the number is ${tH(n, b === "10")}.` }; }
+      else if(t === 4){ const b = pick(BS4), n = b === 10 ? pick([5, 20, 40, 250, 600, 2]) : pick([5, 6, 7, 12, 20, 30, 40, 100]), v = Math.log(n) / Math.log(b); if(isInt(r6(v)) || v > 6) continue; T = { b, n, h:`Find ${LG(Q(b), Q(n))} to 2 decimal places.` }; }
+      else { const [a, p] = pick([[3, "(9, 2)"], [2, "(8, 3)"], [.5, "(4, −2)"], [5, "(5, 1)"], [.5, "(0.5, 1)"], [4, "(4, 1)"], [3, "(3, 1)"]]); T = { a, h:`Make ${EQ0(`${Y_} = <span class="lg">log</span><sub>${LV("a")}</sub>\u2009${X_}`)} go through ${p}.` }; }
+      if(!T || T.h === was) continue; const o = L.T; L.T = T; if(t === 4){ if(T.b === L.b && T.n === L.n && closeOK(L)){ L.T = o; continue; } L.b = T.b; L.n = T.n; L.v = 0; return T; } const h = hitT(L); L.T = o; if(!h) return T; } return null;
+  }
+
+  /* ---------------- the cards ---------------- */
+  function topN(h, n){ const m = n || 0; return `<div class="bigN sm"${m > 20 ? ` style="font-size:${(1.3 * 20 / m).toFixed(2)}em"` : ""}>${h}</div>`; }
+  const pick1 = (act, L, cur) => `<div class="ovBtns bsB">${L.map(([v, h]) => tog(act, v === cur, `<span>${h}</span>`).replace(`data-act="${act}"`, `data-act="${act}" data-v="${v}"`)).join("")}</div>`;
+  const liveCard = () => frE(liveCard0());
+  function liveCard0(){
+    const L = needLive(), t = S.q.tab, R = S.R;
+    if(t === 1){
+      const N = Math.pow(10, L.v), ord = L.m === "o", top = Math.pow(10, L.z) * (R.max / Math.pow(10, R.v1)), on = R.it.filter(z => z.v <= top * 1.0001), heap = on.filter(z => z.v / top < .03).length, gone = R.it.length - on.length, near = R.it.map(z => [z, L.v - z.lg]).sort((a, b) => Math.abs(a[1]) - Math.abs(b[1]))[0], NT = isInt(r6(L.v)) ? tH(powQ(T10, Math.round(L.v)), true) : (N >= 1e6 ? bigW(+N.toPrecision(2)) : sfT(N, 2));
+      return `${pick1("m", [["o", "Ordinary line"], ["r", "× 10 ruler"]], L.m)}${ord ? `${stepr("z", "Ends at", `<span class="nw"${top >= 1e6 ? ' style="font-size:.8em"' : ""}>${valW({ v:top, q:toQ(r6(top)) })}</span>`, L.z <= Math.max(1, R.v0 + 2), L.z >= R.v1)}${vsay(`${heap > 1 ? `${cap(W10(heap))} of them are in a heap at 0.` : "Now the small ones are apart."}${gone ? ` ${cap(W10(gone))} ${gone === 1 ? "is" : "are"} off the end.` : ""}`, "ask")}` : `${topN(EQ0(`${LG0(T10, isInt(r6(L.v)) ? powQ(T10, Math.round(L.v)) : null, { dec:true, c:1 }).replace("?", NT)} ${isInt(r6(L.v)) ? "=" : "≈"} <b class="cStep">${vs(L.v, 1)}</b>`), NT.length + 14)}${vsay(Math.abs(near[1]) < .06 ? `About the same as ${theN(near[0])}.` : near[1] > 0 ? `About ${bigT(Math.pow(10, near[1]))} times ${theN(near[0])}.` : `${TheN(near[0])} is about ${bigT(Math.pow(10, -near[1]))} times that.`, "ask")}`}${chalH(L)}<div class="ovBtns">${chalB(L)}</div>`;
+    }
+    if(t === 2){ const B = liveB(L), v = Q(L.j, L.m), r = L.m > 1 ? rootQ(B, L.m) : B; return `${pick1("b", BS2.map(b => [b, tH(toQ(b))]), L.b)}${stepr("j", L.m === 1 ? "Steps" : `${L.m === 2 ? "Halves" : "Thirds"} of a step`, L.m === 1 ? vs(L.j) : tH(v), L.j <= -6 * L.m, L.j >= 8 * L.m)}${pick1("p", [["1", "whole"], ["2", "halves"], ["3", "thirds"]], String(L.m))}${vsay(r ? L.m === 1 ? `Each step forward is × ${tH(B)}. Each step back is ÷ ${tH(B)}.` : `Each small step is × ${tH(r)}, because ${Array(L.m).fill(tH(r)).join(" × ")} = ${tH(B)}.` : `Each small step is × ${L.m === 2 ? "" : "<sup>3</sup>"}${RAD(tH(B))}, and that isn’t a whole number.`, "ask")}${chalH(L)}<div class="ovBtns">${chalB(L)}</div>`; }
+    if(t === 3){ const B = liveB(L), e = Q(L.e), n = powQ(B, L.e), dec = decOf(B), c = L.cov, ask = { e:`Find the power: a <b>logarithm</b>.<br>${LG(B, n, { dec })}`, n:`Find the number: a <b>power</b>.<br>${PW(B, e)}`, b:`Find the base: ${L.e === 2 ? "a <b>square root</b>" : L.e === 3 ? "a <b>cube root</b>" : "work out what each step is"}.<br>${EQ0(`<b class="cUnk">?</b><sup>${vs(L.e)}</sup> = ${tH(n, dec)}`)}` }[c]; return `${pick1("b", ["2", "3", "4", "5", "10", "1/2"].map(b => [b, tH(toQ(b))]), L.b)}${stepr("e", "Steps", c === "e" && !L.un ? "?" : vs(L.e), L.e <= -4, L.e >= 6)}<div class="tryL">Cover</div>${pick1("cov", [["e", "the power"], ["n", "the number"], ["b", "the base"]], c)}${vsay(ask, "ask")}<div class="ovBtns">${tog("un", L.un, L.un ? "Cover it again" : "Uncover it")}${chip("rnd", 1, "Surprise me")}</div>${chalH(L)}<div class="ovBtns">${chalB(L)}</div>`; }
+    if(t === 4){ const N = Math.pow(L.b, L.v), ok = closeOK(L), d = N - L.n, B = L.b; return `${pick1("b", BS4.map(b => [b, vs(b)]), B)}${topN(EQ0(`${vs(B)}<sup>${vs(L.v)}</sup> ${isInt(L.v) ? `= ${tH(powQ(Q(B), Math.round(L.v)))}` : `≈ ${sfT(N, 4)}`}`), 0)}${stepr("d0", "Whole steps", "1", L.v <= -4, L.v >= 9)}${stepr("d1", "Tenths", "0.1", false, false)}${stepr("d2", "Hundredths", "0.01", false, false)}${vsay(ok ? `Yes. To 2 decimal places, ${EQ0(`${LG0(Q(B), toQ(String(L.n)))} ≈ ${vs(L.v)}`)}.` : d < 0 ? `Too small. We want ${tH(toQ(String(L.n)))}.` : `Too big. We want ${tH(toQ(String(L.n)))}.`, ok ? "good" : "ask")}${chalH(L)}<div class="ovBtns">${chip("num", 1, "Another number")}${chalB(L)}</div>`; }
+    const a = L.a, one = Math.abs(a - 1) < .05, y = Math.pow(a, L.x); return `${stepr("a", `Base ${LV("a")}`, vs(a, 1), a <= .2, a >= 6)}${one ? vsay(`1 to any power is 1. One graph is flat, and the other isn’t a function, so 1 can’t be a base.`, "bad") : `<div class="eqLine">${EQ0(`${vs(a, 1)}<sup>${vs(L.x, 1)}</sup> ≈ ${yN(y)}`).replace("≈", exP(a, L.x) ? "=" : "≈")}</div><div class="eqLine">${EQ0(`<span class="lg">log</span><sub>${vs(a, 1)}</sub>\u2009${yN(y)} ${exP(a, L.x) ? "=" : "≈"} ${vs(L.x, 1)}`)}</div>${vsay(a > 1 ? `The base is more than 1: both graphs increase.` : `The base is between 0 and 1: both graphs decrease.`, "ask")}`}${chalH(L)}<div class="ovBtns">${chalB(L)}${one ? "" : chip("grapher", 1, "On the grapher")}</div>`;
+  }
+  const bigT = v => v >= 1e6 ? bigW(+v.toPrecision(2)) : v < 10 ? vs(+v.toPrecision(2), 1) : vs(+v.toPrecision(2)), exP = (a, x) => { const y = Math.pow(a, x); return Math.abs(y - +y.toPrecision(2)) < 1e-9; };
+
+  /* ---------------- hands on the board ---------------- */
+  const endOn = () => liveOn() && ST[S.step].sideKey === "live", stp = (v, s) => r6(Math.round(v / s) * s);
+  function handDown(p){ if(!endOn()) return false; const h = hitHandle(p); if(!h) return false; S.drag = { k:h.k }; return true; }
+  function handMove(p){
+    if(!S.drag) return; const L = needLive(), t = S.q.tab, k = S.drag.k, F = G.rf && G.rf.F;
+    if(t === 1 && F){ L.v = r6(clamp(stp(F.V(p[0]), .1), S.R.v0, S.R.v1)); const w = Math.round(L.v); if(Math.abs(L.v - w) < .11 && Math.abs(F.V(p[0]) - w) < .09) L.v = w; }
+    else if(t === 2 && F) L.j = clamp(Math.round(F.V(p[0]) * L.m), Math.ceil((F.v0 + .15) * L.m), Math.floor((F.v1 - .15) * L.m)) || 0;
+    else if(t === 4 && F){ const i = +k[1], f = F[i], w = Math.floor(L.v + 1e-9), tn = Math.floor(L.v * 10 + 1e-7) / 10; if(i === 0) L.v = r6(clamp(Math.round(f.V(p[0])), Math.ceil(f.v0), Math.floor(f.v1)) + (L.v - w)); else if(i === 1) L.v = r6(w + clamp(Math.round((f.V(p[0]) - w) * 10), 0, 9) / 10 + (L.v - tn)); else L.v = r6(tn + clamp(Math.round((f.V(p[0]) - tn) * 100), 0, 9) / 100); }
+    else if(t === 5 && F){ if(k === "a") L.a = r6(clamp(stp(F.iy(p[1]), .1), .2, 6)); else { const hi = L.a > 1 ? Math.log(F.y1 - .3) / Math.log(L.a) : F.x1 - .5, lo = L.a < 1 ? Math.log(F.y1 - .3) / Math.log(L.a) : F.x0 + .4; L.x = r6(clamp(stp(F.ix(p[0]), .1), Math.ceil(Math.max(lo, F.x0 + .4) * 10 - 1e-6) / 10, Math.floor(Math.min(hi, F.x1 - .5) * 10 + 1e-6) / 10)); if(Math.abs(L.x - 1) < .06) L.x = r6(1 + (F.ix(p[0]) < 1 ? -.1 : .1)); } }
+  }
+  function handUp(){}
+  function handOver(p){ return endOn() && hitHandle(p) ? "grab" : ""; }
+  function fixX(L){ const F = G.rf && G.rf.F, y1 = F && F.y1 ? F.y1 : 9; if(Math.abs(L.a - 1) > .05){ const m = Math.log(y1 - .3) / Math.log(L.a); if(L.a > 1 && L.x > m) L.x = r6(Math.floor(m * 10) / 10); if(L.a < 1 && L.x < m) L.x = r6(Math.ceil(m * 10) / 10); if(Math.abs(L.x - 1) < .06) L.x = r6(L.x - .1); } }
+  function onAct(act, v){
+    if(!endOn()) return; const L = needLive(), d = +v, t = S.q.tab;
+    if(act === "grapher"){ toGrapher(L); return; }
+    if(act === "chal"){ L.T = d ? newT(L) : null; } else if(act === "m") L.m = v; else if(act === "z") L.z = clamp(L.z + d, 1, S.R.v1);
+    else if(act === "b"){ if(t === 4){ L.b = d; if(L.T) L.T = null; const m = Math.log(L.n) / Math.log(L.b); if(isInt(r6(m))) L.n = L.n + 1; L.v = 0; } else { L.b = v; if(t === 3) L.un = 0; } }
+    else if(act === "j") L.j = clamp(L.j + d, -6 * L.m, 8 * L.m); else if(act === "p"){ const w = Math.round(L.j / L.m); L.m = d; L.j = w * d || 0; } else if(act === "e"){ L.e = clamp(L.e + d, -4, 6); } else if(act === "cov"){ L.cov = v; L.un = 0; } else if(act === "un") L.un = L.un ? 0 : 1;
+    else if(act === "rnd"){ const o = [L.b, L.e].join(); do { L.b = pick(["2", "3", "4", "5", "10", "1/2"]); L.e = pick([-3, -2, -1, 0, 1, 2, 3, 4]); L.cov = pick(["e", "n", "b"]); } while([L.b, L.e].join() === o || L.cov === "b" && L.e === 0); L.un = 0; }
+    else if(/^d\d/.test(act)) L.v = r6(clamp(L.v + d * [1, .1, .01][+act[1]], -4, 9.99)); else if(act === "num"){ const o = L.n, A = L.b === 10 ? [2, 5, 20, 30, 50, 70, 200, 500, 800, .5] : [5, 6, 7, 10, 12, 15, 20, 30, 50, 70, .5, .3]; do L.n = pick(A); while(L.n === o || isInt(r6(Math.log(L.n) / Math.log(L.b)))); L.v = 0; L.T = null; }
+    else if(act === "a"){ L.a = r6(clamp(L.a + d * .1, .2, 6)); fixX(L); }
+    draw();
+  }
+  /* the same two graphs on the grapher, with the base on a slider and the line they are mirrored in */
+  function toGrapher(L){ if(!window.MMTBeside) return; window.MMTBeside.open("grapher", [["e", `a = ${L.a}`, 0, 0, { sl:{ lo:"0.2", hi:"6", st:"0.1" } }], ["e", "y = a^x", 2, 0, {}], ["e", "y = log_a(x)", 3, 0, {}], ["e", "y = x", 5, 0, { da:1 }]], { x:2, y:2, a:7, b:7 }); }
+  function dynText(){ return null; }
+  /* up and down change the number that matters most on the card */
+  function liveKey(e){ if(!endOn()) return false; const t = S.q.tab, u = e.key === "ArrowUp" ? 1 : e.key === "ArrowDown" ? -1 : 0; if(!u) return false; const L = needLive(); if(t === 1){ if(L.m === "o") onAct("z", u); else { L.v = r6(clamp(L.v + u * .1, S.R.v0, S.R.v1)); draw(); } return true; } onAct({ 2:"j", 3:"e", 4:"d2", 5:"a" }[t], u); return true; }
+
+  /* ---------------- the question card ---------------- */
+  function cardParts(){
+    const q = S.q, R = S.R, K = q.kind, fig = (w, h, u) => cardFig(w, h, u);
+    if(K === "big") return { t:"Too big for the ruler", s:R.D.w ? cap(R.D.w) : "", slot:"", fig:fig(560, 92, 14.5), note:`${q.own ? "" : "These are rounded. "}How could one number line show all of them?` };
+    if(q.tab === 2) return { t:"What power?", s:{ cnt:"Count the steps", one:"Count the steps", back:"Which way?", low:"A base less than 1", part:"Part of a step", none:"Is there one?" }[K], slot:EQ0(`${LG0(R.b, R.n, { dec:R.dec })} = ?`), fig:fig(520, 78, 13), note:K === "none" ? "Look for it on the ruler. Can you ever land there?" : K === "part" ? `Stuck? Both ${tH(R.b)} and ${tH(R.n)} are powers of one smaller number. Which number?` : K === "one" ? "Stuck? Where does the counting start?" : `Stuck? How many times can you ${R.v < 0 ? "multiply" : "divide"} by ${tH(R.b, R.dec)} until you reach 1?` };
+    if(q.tab === 3){ const un = q.un, giv = q.from === "log" ? eqLG(un === "b" ? "x" : R.b, R.e, un === "n" ? "x" : R.n, { dec:R.dec }) : eqPW(R.b, R.e, R.n, { dec:R.dec }); return { t:"Say it both ways", s:un ? `Find ${X_}` : q.from === "log" ? "Write it in index form" : "Write it as a logarithm", slot:giv, fig:fig(500, 92, 12), note:un ? "Say it the other way first." : "Which one is the base? Which one is the power? Where do you land?" }; }
+    if(K === "btw") return { t:"Between the marks", s:"Zoom in", slot:EQ0(`${LG0(R.b, R.n, { dec:R.dec })} ≈ ?`), fig:fig(520, 78, 13), note:"It isn’t a whole number of steps. Estimate first." };
+    if(K === "inv") return { t:"Between the marks", s:"Work backwards", slot:EQ0(`${LG0(R.b, "n")} = ${vs(R.v)}`), fig:fig(520, 78, 13), note:`About how big is ${LV("n")}?` };
+    if(K === "pt") return { t:"Find the base", s:"From one point", slot:`${yL("a")} passes through ${pH2(R.pt)}`, fig:fig(470, 190, 11), note:`What is ${LV("a")}?` };
+    return { t:"Swap x and y", s:"Two graphs", slot:yX(R.a), fig:fig(470, 210, 11), note:`This graph takes in the power and gives back the number. What does the graph of ${LG(R.a, "x")} look like?` };
+  }
+
+  /* ---------------- your own ---------------- */
+  const OWN = { 1:["ant 0.001, bee 0.1, apple 100, car 1000000"], 2:["2", "128"], 3:["2", "7", "pow"], 4:["2", "100"], 5:["2"] }, canOwn = () => true;
+  function ownForm(t){
+    const inp1 = (id, v, w, z) => `<input id="${id}" value="${esc(v)}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="${w}"${z ? ` style="width:${z}em"` : ""}>`, O = OWN[t];
+    if(t === 1) return { title:"Your own things", html:`<span class="lab">Things</span>${inp1("oA", O[0], "Names and numbers")}`, note:"Three to six things, each with a name and a number, with commas between them. All in the same unit." };
+    if(t === 2) return { title:"Your own logarithm", html:`<span class="lab">log, base</span>${inp1("oA", O[0], "The base", 4)}<span class="lab">of</span>${inp1("oB", O[1], "The number", 6)}`, note:"A base from 2 to 100, or a fraction such as 1/2. The number can be a fraction, 0 or negative." };
+    if(t === 3) return { title:"Your own sentence", html:`<span class="lab">base</span>${inp1("oA", O[0], "The base", 4)}<span class="lab">power</span>${inp1("oB", O[1], "The power", 4)}<select id="oC" aria-label="Start with"><option value="pow"${O[2] === "pow" ? " selected" : ""}>start in index form</option><option value="log"${O[2] === "log" ? " selected" : ""}>start as a logarithm</option></select>`, note:"A whole power from −6 to 10, or a fraction such as 1/2 when the root is a whole number." };
+    if(t === 4) return { title:"Your own logarithm", html:`<span class="lab">log, base</span>${inp1("oA", O[0], "The base", 4)}<span class="lab">of</span>${inp1("oB", O[1], "The number", 6)}`, note:"A base from 2 to 20, and any number more than 0." };
+    return { title:"Your own graph", html:`<span class="lab">${EQ0(`${Y_} = ${LV("a")}<sup>${X_}</sup>`)}, ${LV("a")} =</span>${inp1("oA", O[0], "The base", 4)}`, note:"2, 3, 4 or 5, or a fraction such as 1/2." };
+  }
+  function ownWire(){}
+  /* a number that was typed: 32, 0.01, 1/8, ⅛, 10 000 */
+  function readN(id){ const e = $(id), s = (e ? e.value : "").trim().replace(/[\u2212\u2013]/g, "-").replace(/[\s,]/g, "").replace(/[½⅓⅔¼¾⅕⅛]/g, c => ({ "½":"1/2", "⅓":"1/3", "⅔":"2/3", "¼":"1/4", "¾":"3/4", "⅕":"1/5", "⅛":"1/8" }[c])); if(!s) return null; const m = /^(-?\d+(?:\.\d+)?)(?:\/(\d+(?:\.\d+)?))?$/.exec(s); if(!m || m[2] != null && +m[2] === 0) return null; const a = toQ(+m[1]), z = m[2] != null ? toQ(+m[2]) : Q1; return Q(a.n * z.d, a.d * z.n); }
+  const strQ = q => q.d === 1 ? String(q.n) : `${q.n}/${q.d}`;
+  function readBase(id, top){ const b = readN(id); if(!b) return { err:"Type the base, such as 2 or 1/2." }; if(b.n <= 0) return { err:"A base has to be more than 0." }; if(sameQ(b, Q1)) return { err:"The base can’t be 1: 1 to any power is 1." }; if(b.d === 1 ? b.n > top : b.n !== 1 || b.d > 10) return { err:`Use a whole number up to ${top}, or a fraction such as 1/2 (down to 1/10).` }; return { b }; }
+  function ownParse(t){
+    const val = id => { const e = $(id); return e ? e.value : ""; }; OWN[t] = OWN[t].map((o, i) => $("o" + "ABC"[i]) ? val("o" + "ABC"[i]) : o);
+    if(t === 1){
+      const L = val("oA").split(/,|;|\n/).map(s => s.trim()).filter(Boolean).map(s => { const m = /^(.*?)[\s:=]+(\d[\d\s\u202f]*(?:\.\d+)?)$/.exec(s); return m && m[1].trim() ? [m[1].trim(), +m[2].replace(/[\s\u202f]/g, ""), "dot"] : null; }); if(L.some(z => !z)) return { err:"Give each thing a name and then a number, such as apple 100." }; if(L.length < 3 || L.length > 6) return { err:"Use three to six things." }; if(L.some(z => !(z[1] > 0))) return { err:"Use numbers more than 0." }; if(L.some(z => z[1] > 1e12 || z[1] < 1e-5)) return { err:"Use numbers from 0.00001 up to a trillion." }; if(L.some(z => z[0].length > 18)) return { err:"Use shorter names." };
+      L.sort((a, b) => a[1] - b[1]); const lg = L.map(z => Math.log10(z[1])), n = L.length, mx = L[n - 1][1]; if(mx < 100) return { err:"Make the biggest one 100 or more." }; const p = [...L.keys()].filter(i => i < n - 1 && L[i][1] / mx < .06).pop(); if(p == null || L[0][1] / mx >= .06 || L[1][1] / mx >= .06) return { err:"Make at least two of them much smaller than the biggest one: 20 times smaller, or more." };
+      const ex = [...L.keys()].filter(i => isInt(r6(lg[i])) && Math.round(lg[i]) >= 2 && Math.round(lg[i]) <= 9), h = ex[0]; if(h == null) return { err:"Include one that is exactly 100, 1000, 10 000 or another power of 10, so that we can count the steps." };
+      const mid = [...L.keys()].find(i => !isInt(r6(lg[i])) && lg[i] > 1), neg = [...L.keys()].find(i => lg[i] < -1e-9), r = ex.find(i => i !== h), o = { tab:1, l:"own", own:1, it:L, w:"size", u:"", p, h }; if(r != null) o.r = r; if(mid != null) o.mid = mid; if(neg != null) o.neg = neg; const c = [...L.keys()].filter(i => isInt(r6(lg[i])) && lg[i] >= -1e-9); if(c.length > 1 && lg[c[c.length - 1]] - lg[c[0]] > 1.5) o.cmp = [c[0], c[c.length - 1]]; return { q:fullQ(o) };
+    }
+    const B = readBase("oA", t < 4 ? 100 : 20); if(B.err) return B; const b = B.b, bs = strQ(b);
+    if(t === 2){ const n = readN("oB"); if(!n) return { err:"Type the number, such as 128 or 1/8." }; if(n.n > 0){ const e = exLog(b, n); if(!e) return { err:"That one is between two marks. Try it on the next tab but one, Between the marks." }; if(Math.abs(qv(e)) > 10) return { err:"That is a lot of steps. Use a number closer to 1." }; if(e.d > 6) return { err:"Use a number that is a simpler part of a step." }; if(e.d > 1 && qv(b) < 1) return { err:"With a base less than 1, use a whole number of steps." }; if(e.n !== 0 && e.d === 1 && qv(powQ(b, e.n + Math.sign(e.n))) > 1e9) return { err:"Use a smaller number." }; } else if(qv(b) < 1) return { err:"With 0 or a negative number, use a base that is more than 1." }; if(n.n < 0 && n.d > 1) return { err:"Use a whole number if it is negative." }; return { q:fullQ({ tab:2, l:"own", own:1, b:bs, n:strQ(n) }) }; }
+    if(t === 3){ const e = readN("oB"); if(!e) return { err:"Type the power, such as 5, −3 or 1/2." }; if(e.d === 1 ? e.n < -6 || e.n > 10 : e.d > 4 || Math.abs(e.n) > 4) return { err:"Use a whole power from −6 to 10, or a simple fraction." }; const r = rootQ(b, e.d); if(!r) return { err:`That root of ${strQ(b)} isn’t a whole number. Try 9 with the power 1/2.` }; const n = powQ(r, e.n); if(n.n > 1e9 || n.d > 1e6) return { err:"That number is too big. Use a smaller power." }; if(sameQ(b, e) || sameQ(e, n) || sameQ(b, n)) return { err:"Choose numbers that make three different numbers." }; return { q:fullQ({ tab:3, l:"own", own:1, b:bs, e:strQ(e), n:strQ(n), from:val("oC") === "log" ? "log" : "pow" }) }; }
+    if(t === 4){ if(qv(b) < 1 || b.d > 1) return { err:"Use a whole number from 2 to 20 for the base." }; const n = readN("oB"); if(!n || n.n <= 0) return { err:"Type a number that is more than 0." }; if(qv(n) > 1e9 || qv(n) < 1e-4 || n.d > 1e6) return { err:"Use a number from 0.0001 to 1 000 000 000." }; if(exLog(b, n)) return { err:"That one is exact. Try it on the second tab, What power?" }; const v = logV(b, n), c = Math.abs(v * 100 - Math.round(v * 100)); if(Math.abs(c - .5) < .02 || c < .004 || Math.abs(v * 10 - Math.round(v * 10)) < .012) return { err:"That one is too close to call. Change it a little." }; return { q:fullQ({ tab:4, l:"own", own:1, b:bs, n:strQ(n) }) }; }
+    if(b.d === 1 ? b.n > 5 : b.d > 4) return { err:"Use 2, 3, 4 or 5, or 1/2, 1/3 or 1/4." }; return { q:fullQ({ tab:5, l:"own", own:1, a:bs, more:1 }) };
+  }
+
+  /* ---------------- settings, and the start ---------------- */
+  function paintRows(){ $("workTitle").textContent = "The working"; }
+  { const l = new URLSearchParams(location.search).get("level"), el = $("levSel"); if(l && [...el.options].some(o => o.value === l)) urlSet("lev", l); }
+  wireSet("levSel", "lev", "new"); wireSet("whatToggle", "what");
+  startStage({ key:liveKey });
+
+  window.__WP__ = {
+    S, get ST(){ return ST; }, get IDX(){ return IDX; }, get WL(){ return WL; }, G, REST, REVEAL, BANK, LEVS, SETS, Q, toQ, qv, exLog, rootQ, powQ, logV, sfT, bigW, tT, tH, hitT, newT, closeOK, get RV(){ return RV; }, setRV(id, t){ RV = { id, key:qKey, t }; },
+    derive, makeQ, okQ, qSig, DEFQ, outcomeOf, sceneAt, sceneRaw, frame, ovFor, resFor, boxOf, hitB, txW, needLive, onAct, handDown, handMove, handUp, handOver, liveOn, boxAt, rowHTML, tipOf, atLev, ownParse,
+    setQuestion, next, back, again, showAll, newQ, draw, setMode, rework, openOwn, closeOwn, useOwn, setCalc, setLens, vote, get shell(){ return shell; }
+  };
+})();
+</script>
+</body>
+</html>

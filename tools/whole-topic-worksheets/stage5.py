@@ -89,8 +89,8 @@ OUT = {
    'exponentials': 'exponential-features exponential-from-graph',
    'hyperbolas': 'hyperbola-features',
    'circles': 'circle-centre-radius circle-from-graph +circle-complete-square +point-and-circle',
-   'distinguish': 'which-graph +line-curve-intersection',
-   'polynomial-curves': 'cubic-graphs'}),
+   'distinguish': 'which-graph +line-curve-intersection +line-and-hyperbola',
+   'polynomial-curves': 'cubic-graphs power-curve-ends +compare-power-curves'}),
  'MA5-RAT-P-01': ('variation-a', 'ratios-rates/variation-and-rates-a', 'Variation and Rates of Change A: Direct and Inverse Variation', 'Path', {
    'variation-problems': 'identify-variation-context identify-variation-table direct-context +inverse-context +change-effect',
    'variation-graphs': 'direct-graph inverse-graph',

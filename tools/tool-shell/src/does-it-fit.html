@@ -134,13 +134,19 @@
   /* questions whose answer moves in on the board */
   const REVEAL = ["same", "two", "in", "what", "r", "sum", "sym", "mid", "rad", "way", "eq", "c", "axis", "cr", "half", "odd", "m0", "m1", "m2", "xi", "yi", "x0", "y0", "far", "sk", "sol", "pts"];
 
-  /* ---------------- tab 1: stories about one distance ---------------- */
+  /* ---------------- tab 1: stories about one distance ----------------
+     a story gives the distance ({ r }), or says "exactly as far as" a place ({ at }), and then the distance is usually a surd */
   const FAR = {
-    tower:{ t:"A phone tower", at:"the tower", slot:r => `A phone tower reaches ${r} km in every direction. Which places are exactly ${r} km from it?`, note:"The ground is flat and nothing is in the way.", ask:p => `There is a house at ${p}. Is it covered?`, o:["Yes: it is inside the circle", "Only just: it is on the circle", "No: it is outside the circle"], dbl:r => `What if the tower reached ${r} km?` },
-    quake:{ t:"An earthquake", at:"the station", slot:r => `A station can tell that an earthquake was ${r} km away, but not in which direction. Where could it have been?`, note:"One station gives a distance and no direction.", ask:p => `Could the earthquake have been at ${p}?`, o:["No: that is inside the circle, so it is too close", "Yes: that is on the circle", "No: that is outside the circle, so it is too far away"], dbl:r => `What if the earthquake was ${r} km away?` },
-    light:{ t:"A lighthouse", at:"the lighthouse", slot:r => `A lighthouse can be seen from up to ${r} km away. Which places are exactly ${r} km from it?`, note:"It stands on a small island, with the sea all round it.", ask:p => `There is a boat at ${p}. Can the crew see the light?`, o:["Yes: it is inside the circle", "Only just: it is on the circle", "No: it is outside the circle"], dbl:r => `What if it could be seen from ${r} km away?` }
+    tower:{ t:"A phone tower", at:"the tower", slot:r => `A phone tower reaches ${r} km in every direction. Which places are exactly ${r} km from it?`, note:"The ground is flat and nothing is in the way.", ask:p => `There is a house at ${p}. Is it covered?`, o:["Yes: it is inside the circle", "Only just: it is on the circle", "No: it is outside the circle"], dbl:r => `What if the tower reached ${r} km?`,
+      pl:"the farm", as:p => `A phone tower only just reaches the farm at ${p}. Which other places are exactly as far from the tower?`, dblAs:"What if the tower reached twice as far?" },
+    quake:{ t:"An earthquake", at:"the station", slot:r => `A station can tell that an earthquake was ${r} km away, but not in which direction. Where could it have been?`, note:"One station gives a distance and no direction.", ask:p => `Could the earthquake have been at ${p}?`, o:["No: that is inside the circle, so it is too close", "Yes: that is on the circle", "No: that is outside the circle, so it is too far away"], dbl:r => `What if the earthquake was ${r} km away?`,
+      pl:"the town", as:p => `A station works out that an earthquake was exactly as far away as the town at ${p}, but not in which direction. Where could it have been?`, dblAs:"What if the earthquake was twice as far away?" },
+    light:{ t:"A lighthouse", at:"the lighthouse", slot:r => `A lighthouse can be seen from up to ${r} km away. Which places are exactly ${r} km from it?`, note:"It stands on a small island, with the sea all round it.", ask:p => `There is a boat at ${p}. Can the crew see the light?`, o:["Yes: it is inside the circle", "Only just: it is on the circle", "No: it is outside the circle"], dbl:r => `What if it could be seen from ${r} km away?`,
+      pl:"the jetty", as:p => `A lighthouse can only just be seen from the jetty at ${p}. Which other places are exactly as far from it?`, dblAs:"What if it could be seen from twice as far away?" }
   };
-  const NEARP = { 5:[[-2, 4], [4, 4], [-4, 2], [3, -5], [-3, -3], [5, -2], [2, 5]], 10:[[-7, 7], [8, -7], [-5, 8], [9, 5], [7, -6], [-6, -9]] };
+  const NEARP = { 5:[[-2, 4], [4, 4], [-4, 2], [3, -5], [-3, -3], [5, -2], [2, 5]], 10:[[-7, 7], [8, -7], [-5, 8], [9, 5], [7, -6], [-6, -9]], 13:[[-9, 9], [10, -9], [-5, 12], [8, -10], [-12, 6], [11, 7], [-3, -13]] };
+  /* the distances: 5 km; then longer; then a surd, from a place; then a decimal, or a surd with sixteen places */
+  const FARS = { a:[{ r:5 }], b:[{ r:10 }, { r:13 }], c:[[3, 2], [2, 3], [4, 1], [1, 5], [5, 2], [3, 5], [5, 4], [2, 6], [4, 6], [7, 1]].map(at => ({ at })), d:[{ r:2.5 }, { r:6.5 }, { r:7.5 }, { at:[4, 7] }, { at:[8, 1] }, { at:[9, 2] }, { at:[6, 7] }] };
   /* x and y whole numbers, for a circle that goes through a point */
   const THRU = { b:[[3, 4], [-4, 3], [6, -8], [-3, -4], [-8, 6], [4, -3]], c:[[-3, 2], [1, -4], [-2, -5], [4, 1], [-1, 3], [5, -3], [2, 1], [-4, -2]], d:[[1.5, 2], [-2, 1.5], [2.5, -6], [-6, -2.5], [-.5, 1.5], [3.5, -.5], [-4.5, 6]] };
   const READ = { a:[4, 9, 16, 25, 36, 49].map(r2 => ({ r2, fm:"std" })), b:[1, 36, 64, 81, 100, 2.25, 6.25, 12.25].map(r2 => ({ r2, fm:"std" })).concat([16, 49, 81].map(r2 => ({ r2, fm:"swap" }))), c:[5, 8, 10, 12, 13, 18, 20, 27, 45, 50].map(r2 => ({ r2, fm:"std" })), d:[{ r2:9, fm:"k", k:4 }, { r2:25, fm:"k", k:2 }, { r2:12, fm:"k", k:3 }, { r2:49, fm:"y2" }, { r2:36, fm:"y2" }, { r2:20, fm:"z0" }, { r2:18, fm:"y2" }, { r2:4, fm:"k", k:5 }, { r2:64, fm:"z0" }, { r2:5, fm:"k", k:2 }] };
@@ -214,13 +220,13 @@
   })[t]();
   const DEFQ = {}; TABS.forEach(t => { DEFQ[t] = () => LVL() === "a" ? Object.assign(FIRST(t), { lvl:"a" }) : makeQ(t, S.set); });
   const BY = {
-    1:{ a:["tower", "tower", "read"], b:["tower", "read", "thru"], c:["read", "thru"], d:["read", "thru"] }, 2:{ a:["cen", "cen", "rcen", "gen"], b:["cen", "rcen", "gen"], c:["cen", "rcen", "gen", "gen"], d:["cen", "rcen", "gen", "gen"] },
+    1:{ a:["tower", "tower", "read"], b:["tower", "read", "thru"], c:["tower", "read", "thru"], d:["tower", "read", "thru"] }, 2:{ a:["cen", "cen", "rcen", "gen"], b:["cen", "rcen", "gen"], c:["cen", "rcen", "gen", "gen"], d:["cen", "rcen", "gen", "gen"] },
     3:{ a:["hand", "hand", "pow"], b:["hand", "pow"], c:["hand", "pow"], d:["hand", "pow"] }, 4:{ a:["find", "find", "feat"], b:["find", "feat"], c:["find", "feat"], d:["find", "feat"] }, 5:{ a:["radar", "meet"], b:["radar", "meet"], c:["radar", "meet", "meet"], d:["radar", "meet", "meet"] }
   };
-  const mix = (k, l) => k === "mix" ? pick(l) : k; let lastId = "";
+  const mix = (k, l) => k === "mix" ? pick(l) : k; let lastId = "", lastF = "";
   function makeQ(t, set){
     const l = set.lvl, K = mix(set["k" + t], BY[t][l]); let q;
-    if(K === "tower"){ const ids = Object.keys(FAR).filter(i => i !== lastId), id = pick(ids), r = l === "a" ? 5 : 10; lastId = id; q = { id, r, p:pick(NEARP[r]) }; }
+    if(K === "tower"){ const ids = Object.keys(FAR).filter(i => i !== lastId), id = pick(ids), F = pick(FARS[l].filter(f => FARS[l].length < 2 || JSON.stringify(f) !== lastF)); lastId = id; lastF = JSON.stringify(F); q = Object.assign({ id }, F, { p:NEARP[F.r] ? pick(NEARP[F.r]) : nearP(farR2(F)) }); }
     else if(K === "read"){ q = Object.assign({}, pick(READ[l])); q.p = nearP(q.r2); }
     else if(K === "thru") q = { p:pick(THRU[l === "a" ? "b" : l]) };
     else if(t === 2) q = Object.assign({}, pick(pool2(K, l)));
@@ -232,12 +238,14 @@
     return Object.assign(q, { tab:t, kind:K, lvl:l });
   }
   /* everything a question needs that can be worked out from it */
+  const farR2 = q => q.at ? q.at[0] * q.at[0] + q.at[1] * q.at[1] : r6(q.r * q.r);
   const box2 = (a, b, r, pad) => [[a - r - pad, b - r - pad], [a + r + pad, b + r + pad]];
   function derive(q){
     const K = q.kind;
     if(K === "tower" || K === "read" || K === "thru"){
-      const r2 = K === "tower" ? q.r * q.r : K === "read" ? q.r2 : r6(q.p[0] * q.p[0] + q.p[1] * q.p[1]), r = Math.sqrt(r2), C = CIR(0, 0, r2), w = r + Math.max(.9, r * .16), all = gridOn(C, { x0:-r - 1, x1:r + 1, y0:-r - 1, y1:r + 1 }), tri = K === "thru" ? q.p : all.filter(p => p[0] && p[1]).sort((a, b) => b[0] + b[1] - a[0] - a[1] || a[0] - b[0])[0];
-      const g = K === "tower" ? { x:q.r === 5 ? 2 : 5 } : null, pv = K === "thru" ? null : r6(q.p[0] * q.p[0] + q.p[1] * q.p[1]); return { K:C, r2, r, all, tri, x2:g && g.x, y2:g && r6(r2 - g.x * g.x), pv, win:{ x0:-w, x1:w, y0:-w, y1:w } };
+      const r2 = K === "tower" ? farR2(q) : K === "read" ? q.r2 : r6(q.p[0] * q.p[0] + q.p[1] * q.p[1]), r = Math.sqrt(r2), C = CIR(0, 0, r2), w = r + Math.max(.9, r * .16), g1 = K === "tower" && !isInt(r2) ? .5 : 1, all = g1 === 1 ? gridOn(C, { x0:-r - 1, x1:r + 1, y0:-r - 1, y1:r + 1 }) : gridOn(CIR(0, 0, r6(r2 * 4)), { x0:-2 * r - 1, x1:2 * r + 1, y0:-2 * r - 1, y1:2 * r + 1 }).map(p => [p[0] / 2, p[1] / 2]), tri = K === "thru" ? q.p : q.at ? q.at : all.filter(p => p[0] && p[1]).sort((a, b) => b[0] + b[1] - a[0] - a[1] || a[0] - b[0])[0];
+      /* a whole number across, about halfway out, where the height is a surd */
+      const g = K === "tower" ? { x:Array.from({ length:Math.floor(r) }, (_, i) => i + 1).filter(x => r2 - x * x > .5 && !niceR(r6(r2 - x * x))).sort((a, b) => Math.abs(a - r / 2) - Math.abs(b - r / 2) || b - a)[0] } : null, pv = K === "thru" ? null : r6(q.p[0] * q.p[0] + q.p[1] * q.p[1]); return { K:C, r2, r, all, tri, g1, x2:g && g.x, y2:g && r6(r2 - g.x * g.x), pv, win:{ x0:-w, x1:w, y0:-w, y1:w } };
     }
     if(q.tab === 2){
       const C = CIR(q.a, q.b, q.r2), r = Math.sqrt(Math.max(0, q.r2)), off = OFF2[q.r2] ? OFF2[q.r2][0] : isSq(q.r2) && q.r2 ? [Math.sqrt(q.r2), 0] : [0, 0], ch = isInt(q.a) || !off[1] ? [r6(q.a + off[0]), r6(q.b + off[1])] : [r6(q.a + off[0]), r6(q.b + off[1])]; return { K:C, r2:q.r2, r, ch:q.r2 > 0 ? ch : null, g:genD(C), win:winOf(box2(q.a, q.b, Math.max(r, 1.2), .5).concat([[0, 0]], q.P ? [q.P] : []), { pad:.7, min:[9, 8] }) };
@@ -286,7 +294,7 @@
      ===================================================================== */
   const x_ = LV("x"), y_ = LV("y"), n_ = LV("n"), k_ = LV("k"), b_ = LV("b"), c_ = LV("c"), eq = h => `<span class="nw eqn">${h}</span>`, TE = x => `<b class="cT">${x}</b>`, BL = x => `<b class="cStart">${x}</b>`, X2 = `${x_}<sup>2</sup>`, Y2 = `${y_}<sup>2</sup>`, OX = `${O(X2)}`, SUM = `${X2} + ${Y2}`;
   const N_ = v => ratH(toR(v)), T_ = v => ratT(toR(v)), xE = v => eq(`${x_} = ${T_(v)}`), yE = v => eq(`${y_} = ${T_(v)}`), PH = (a, b) => ptR([toR(a), toR(b)]), PP = p => PH(p[0], p[1]);
-  const uniq = o => o.filter((x, i, A) => A.findIndex(y => y[1] === x[1]) === i), three = o => uniq(o).slice(0, 3), pl = (n, one, many) => `${vs(n)} ${n === 1 ? one : many}`, axX = `<span class="nw">x-axis</span>`, axY = `<span class="nw">y-axis</span>`, NUMW = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
+  const uniq = o => o.filter((x, i, A) => A.findIndex(y => y[1] === x[1]) === i), three = o => uniq(o).slice(0, 3), pl = (n, one, many) => `${vs(n)} ${n === 1 ? one : many}`, axX = `<span class="nw">x-axis</span>`, axY = `<span class="nw">y-axis</span>`, NUMW = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen"];
   /* a number put in and squared: (−3)² + 2² */
   const sq1 = v => `${numIn(toR(v))}<sup>2</sup>`, sqs = p => `${sq1(p[0])} + ${sq1(p[1])}`, near = (a, b) => a && Math.abs(a[0] - b[0]) < .26 && Math.abs(a[1] - b[1]) < .26;
   const cE = r2 => eq(`${SUM} = ${N_(r2)}`), rW = r2 => niceR(r2) ? N_(Math.sqrt(r2)) : `${rootH(r2)}, about ${aboutR(r2)}`;
@@ -302,13 +310,13 @@
   const IOO = ["Inside the circle", "On the circle", "Outside the circle"];
   function whatStep(add, r2, q, t){ const big = r2 !== 100, n2 = big ? r6(r2 * 4) : r2 / 4, bad = big ? r6(r2 * 2) : r2 / 2, rt = Math.sqrt(n2); add("what", "What if…?", big ? `The distance is twice as far.` : `The distance is half as far.`, { dur:900, ask:{ ms:1500, q:t, ok:"a", opts:three([["a", cE(n2)], ["b", cE(bad)], isInt(rt * 2) ? ["c", cE(rt)] : ["d", cE(r6(r2 + 2))]]), why:{ a:big ? `Yes: the radius is squared, so twice the radius makes that number 4 times as big.` : `Yes: the radius is squared, so half the radius makes that number a quarter of what it was.`, b:big ? `That doubles the number on the right, but the radius is squared. What is ${eq(`(2${LV("r")})<sup>2</sup>`)}?` : `That halves the number on the right, but the radius is squared.`, c:`That is the radius. The number on the right is the radius squared.`, d:`Square the new radius.` } }, w:[{ h:cE(n2), gate:"what" }] }); }
   function stepsFar(add, q, R, set){
-    const s = FAR[q.id], { r2, all, tri:t, x2, y2 } = R, r = q.r, E = cE(r2), n = all.length, m = all.find(p => p[0] < 0 && p[1] > 0 && Math.abs(p[0]) !== t[0]) || all.find(p => p[0] < 0 && p[1] > 0);
-    add("try", "Find some", `Click a place that is exactly ${r} km from ${s.at}. Some of them are easy. Are there any others?`, { dur:900, side:tryCard, sideKey:"try", hands:true });
-    add("same", "What do they share?", `One of them is ${PP(t)}: go ${t[0]} across and ${t[1]} up, and there is a right-angled triangle.`, { dur:1000, ask:{ ms:1500, q:`Which one is true at all ${NUMW[n] || n} of these places?`, ok:"a", opts:[["a", E], ["b", eq(`${x_} + ${y_} = ${t[0] + t[1]}`)], ["c", cE(r)]], why:{ a:`Yes: ${eq(`${sqs(t)} = ${r2}`)}, and ${eq(`${sqs(m)} = ${r2}`)} too. It is Pythagoras’ theorem, with the distance as the longest side.`, b:`It is true at ${PP(t)}. Try ${PH(r, 0)}.`, c:`${eq(`${sqs(t)}`)} is ${r2}. The distance is ${r}, and its square is ${r2}.` } }, w:[{ h:eq(`${t[0]}<sup>2</sup> + ${t[1]}<sup>2</sup> = ${r}<sup>2</sup>`), gate:"same" }, { h:E, gate:"same" }] });
-    add("ring", "And all the others", `They don’t have to be whole numbers. Every point ${r} km away fits the equation, and all of them together make the circle.`, { dur:4200, lin:true, say:`${eq(`${O(X2)} + ${PU(Y2)} = ${TE(r2)}`)}<br><small>centre (0, 0), radius ${r}</small>`, w:[SENT(`A circle: centre (0, 0), radius ${r}`)] });
-    add("two", `Go to ${xE(x2)}`, `Put ${xE(x2)} into the equation: ${eq(`${x2}<sup>2</sup> + ${Y2} = ${r2}`)}.`, { dur:900, ask:{ ms:1300, keep:true, q:`How many places on the circle have ${xE(x2)}?`, ok:"2", opts:[["2", "Two"], ["1", "One"], ["0", "None"]], why:{ 2:`Yes: ${eq(`${Y2} = ${y2}`)}, so ${y_} is ${eq(`${rootH(y2)}`)} or ${eq(MINUS + rootH(y2))}: about ${aboutR(y2)} up, and about ${aboutR(y2)} down.`, 1:`Look below the ${axX} too. A negative number squared is positive.`, 0:`${eq(`${Y2} = ${y2}`)}. The numbers aren’t whole, but the places are there.` } }, w:[{ h:eq(`${Y2} = ${y2}`), gate:"two" }, { h:eq(`${y_} = ±${rootH(y2)}`), gate:"two" }] });
+    const s = FAR[q.id], { r2, all, tri:t, x2, y2 } = R, r = q.r, at = q.at, half = R.g1 < 1, rk = at ? `${eq(rootH(r2))} km` : `${T_(r)} km`, o2 = all.find(z => r6(z[0] + z[1]) !== r6(t[0] + t[1])), E = cE(r2), n = all.length, m = all.find(p => p[0] < 0 && p[1] > 0 && Math.abs(p[0]) !== t[0]) || all.find(p => p[0] < 0 && p[1] > 0);
+    add("try", "Find some", at ? `Click a place that is exactly as far from ${s.at} as ${s.pl} is. ${cap(s.pl)} is at ${PP(at)}. Where else?` : half ? `Click a place that is exactly ${T_(r)} km from ${s.at}. Each click goes to the nearest half.` : `Click a place that is exactly ${T_(r)} km from ${s.at}. Some of them are easy. Are there any others?`, { dur:900, side:tryCard, sideKey:"try", hands:true });
+    add("same", "What do they share?", `${at ? `${cap(s.pl)} is at` : "One of them is"} ${PP(t)}: go ${T_(t[0])} across and ${T_(t[1])} up, and there is a right-angled triangle.`, { dur:1000, ask:{ ms:1500, q:`Which one is true at all ${NUMW[n] || n} of these places?`, ok:"a", opts:[["a", E], ["b", eq(`${x_} + ${y_} = ${N_(r6(t[0] + t[1]))}`)], ["c", at ? eq(`${SUM} = ${rootH(r2)}`) : cE(r)]], why:{ a:`Yes: ${eq(`${sqs(t)} = ${N_(r2)}`)}, and ${eq(`${sqs(m)} = ${N_(r2)}`)} too. It is Pythagoras’ theorem, with the distance as the longest side.${at ? ` So the distance is ${eq(rootH(r2))} km, about ${aboutR(r2)} km.` : ""}`, b:`It is true at ${PP(t)}. Try ${PP(at || half ? o2 : [r, 0])}.`, c:`${eq(`${sqs(t)}`)} is ${N_(r2)}. The distance is ${eq(at ? rootH(r2) : N_(r))}, and its square is ${N_(r2)}.` } }, w:[{ h:eq(at ? `${sqs(t)} = ${N_(r2)}` : `${sqs(t)} = ${sq1(r)}`), gate:"same" }, { h:E, gate:"same" }] });
+    add("ring", "And all the others", `They don’t have to be whole numbers. Every point ${rk} away fits the equation, and all of them together make the circle.`, { dur:4200, lin:true, say:`${eq(`${O(X2)} + ${PU(Y2)} = ${TE(N_(r2))}`)}<br><small>centre (0, 0), radius ${at ? eq(rootH(r2)) : T_(r)}</small>`, w:[SENT(`A circle: centre (0, 0), radius ${at ? rW(r2) : T_(r)}`)] });
+    add("two", `Go to ${xE(x2)}`, `Put ${xE(x2)} into the equation: ${eq(`${x2}<sup>2</sup> + ${Y2} = ${N_(r2)}`)}.`, { dur:900, ask:{ ms:1300, keep:true, q:`How many places on the circle have ${xE(x2)}?`, ok:"2", opts:[["2", "Two"], ["1", "One"], ["0", "None"]], why:{ 2:`Yes: ${eq(`${Y2} = ${N_(y2)}`)}, so ${y_} is ${eq(`${rootH(y2)}`)} or ${eq(MINUS + rootH(y2))}: about ${aboutR(y2)} up, and about ${aboutR(y2)} down.`, 1:`Look below the ${axX} too. A negative number squared is positive.`, 0:`${eq(`${Y2} = ${N_(y2)}`)}. The numbers aren’t whole, but the places are there.` } }, w:[{ h:eq(`${Y2} = ${N_(y2)}`), gate:"two" }, { h:eq(`${y_} = ±${rootH(y2)}`), gate:"two" }] });
     add("in", "Inside or outside?", `Every point has its own ${eq(SUM)}. Work it out for this one.`, { dur:900, ask:Object.assign({ q:s.ask(PP(q.p)) }, inAsk(q.p, r2, s.o)), w:[{ h:eq(`${sqs(q.p)} = ${R.pv}`), gate:"in" }] });
-    if(set.what) whatStep(add, r2, q, `${s.dbl(r === 10 ? 5 : r * 2)} What is the equation?`);
+    if(set.what) whatStep(add, r2, q, `${at ? s.dblAs : s.dbl(T_(r === 10 ? 5 : r * 2))} What is the equation?`);
     add("live", "Explore", `Drag the point. What does ${eq(SUM)} do as it gets further from the centre? Which numbers on the right have whole-number places?`, { side:discCard, sideKey:"live" });
   }
   /* the equation the way the question gives it */
@@ -399,7 +407,7 @@
   }
 
   /* ---------------- tab 4: which equation? ---------------- */
-  const LOOKS = { circle:"closes up on itself", line:"has the same steepness all the way along", parabola:"has one turn, and both sides match", cubic:"goes opposite ways at its two ends", power:"is flat in the middle, then steep", hyperbola:"is in two pieces, and there is a number we can’t divide by", exponential:"gets closer and closer to a level line one way, and steeper and steeper the other way" };
+  const LOOKS = { circle:"closes up on itself", line:"has the same steepness all the way along", parabola:"has one turn, and both sides match", cubic:"goes opposite ways at its two ends", power:"is flat in the middle, then steep", hyperbola:"is in two pieces, and there is a number we can’t divide by", exponential:"gets closer and closer to its asymptote, a level line, one way, and steeper and steeper the other way" };
   const wrongAt = (K, L) => gridOn(K, { x0:-8, x1:8, y0:-8, y1:8 }).filter(p => !fitsK(L, p)).map(p => [p[0], p[1], Math.abs(p[0]) + Math.abs(p[1]) + (L.t !== "cir" && isFinite(valK(L, p[0])) && !okV(valK(L, p[0])) ? 30 : 0)]).sort((p, q) => p[2] - q[2]).map(p => [p[0], p[1]])[0];
   function noFit(L, p){ if(L.t === "cir") return `Put ${PP(p)} in: ${eq(`${putC(L, p)} = ${T_(sumK(L, p))}`)}, not ${T_(L.r2)}.`; const v = valK(L, p[0]); return isFinite(v) ? `At ${xE(p[0])} it would be ${okV(v) ? "" : "about "}${T_(v)}. The graph is at ${T_(p[1])}.` : `There is no point on it at ${xE(p[0])}: we can’t divide by 0. The graph has one.`; }
   function stepsFind(add, q, R, set){
@@ -422,7 +430,7 @@
     add("yi", `The ${axY}`, `Every point on the ${axY} has ${xE(0)}. Put it in.`, { dur:900, ask:{ ms:1000, q:`Where does it meet the ${axY}?`, ok:"a", opts:three([["a", yW || no]].concat(alts.map((t, i) => [`w${i}`, t])).concat([["n", no]])), why:Object.assign({ a:y0.length ? K.t === "cir" ? `Yes. ${cAx(y_, K.a, K.b)}` : `Yes: ${`at ${xE(0)} it is ${T_(y0[0])}${K.t === "exp" ? `, because ${eq(`${T_(K.a)}<sup>0</sup> = 1`)}` : ""}.`}` : K.t === "cir" ? `Yes: the centre is ${T_(Math.abs(K.a))} from the ${axY}, and the radius is only ${rootH(K.r2)}.` : `Yes: we can’t divide by 0, so there is no point at ${xE(0)}.`, n:`Put ${xE(0)} in: there is a value.` }, Object.fromEntries([0, 1, 2, 3].map(i => [`w${i}`, `Put ${xE(0)} into ${E}.`]))) }, w:[{ h:E }, SENT(y0.length ? `Meets the y-axis at ${yW}` : "Never meets the y-axis", { gate:"yi" })] });
     const xa = [K.t === "cir" ? (K.a || K.b ? listV(K, [Math.sqrt(K.r2), -Math.sqrt(K.r2)], x_) : eq(`${x_} = ±${T_(K.r2)}`)) : x0.length === 2 ? xE(Math.abs(r6(x0[1]))) + " only" : x0.length && r6(x0[0]) ? xE(-x0[0]) : null, xE(0), y0.length ? xE(y0[0]) : xE(1), xE(1)].filter(Boolean);
     add("xi", `The ${axX}`, `Every point on the ${axX} has ${yE(0)}. When is that true?`, { dur:900, ask:{ ms:1000, q:`Where does it meet the ${axX}?`, ok:"a", opts:three([["a", xW || no]].concat(xa.map((t, i) => [`w${i}`, t])).concat([["n", no]])), why:Object.assign({ a:x0.length && K.t === "cir" ? `Yes. ${cAx(x_, K.b, K.a)}` : x0.length ? `Yes: put ${x0.length === 2 ? "either of them" : "it"} in and the height is 0.` : kd === "exponential" ? `Yes: ${K.k === 1 && !K.c ? `a power of ${T_(K.a)} is never 0` : "it never gets as far as 0"}. It only gets closer and closer.` : kd === "hyperbola" ? `Yes: ${vs(K.k)} divided by something is never 0.` : K.t === "cir" ? `Yes: the centre is ${T_(Math.abs(K.b))} from the ${axX}, and the radius is only ${rootH(K.r2)}.` : "Yes: it never gets to a height of 0.", n:`Is there an ${x_} that makes it 0?` }, Object.fromEntries([0, 1, 2, 3].map(i => [`w${i}`, `Put it in. Does it come to 0?`]))) }, w:[SENT(x0.length ? `Meets the x-axis at ${xW}` : "Never meets the x-axis", { gate:"xi" })] });
-    const FAR_ = { up:"It goes up, steeper and steeper", down:"It goes down, steeper and steeper", near:`It gets closer and closer to ${yE(asy)}`, same:`It goes ${K.t === "lin" && K.L.m.v < 0 ? "down" : "up"} by the same amount each time`, stop:"There is no graph out there" }, order = { up:["near", "same"], down:["up", "near"], near:["up", "same"], same:["up", "near"], stop:["up", "near"] }[far];
+    const FAR_ = { up:"It goes up, steeper and steeper", down:"It goes down, steeper and steeper", near:`It gets closer and closer to ${yE(asy)}, its asymptote`, same:`It goes ${K.t === "lin" && K.L.m.v < 0 ? "down" : "up"} by the same amount each time`, stop:"There is no graph out there" }, order = { up:["near", "same"], down:["up", "near"], near:["up", "same"], same:["up", "near"], stop:["up", "near"] }[far];
     add("far", `A very big ${x_}`, `Think about ${xE(100)}.`, { dur:900, ask:{ ms:900, q:`What happens as ${x_} gets bigger and bigger?`, ok:far, opts:[far, ...order].map(z => [z, FAR_[z]]), why:Object.fromEntries([far, ...order].map(z => [z, z === far ? `Yes. ${farW(K, kd, far)}` : farW(K, kd, far, true)])) }, w:[SENT(`Far to the right: ${FAR_[far].replace(/^It /, "it ").replace(/^There/, "there")}`, { gate:"far" })] });
     const bigK = z => z.t === "cir" ? Math.max(Math.abs(z.a) + Math.sqrt(z.r2) - 6.4, Math.abs(z.b) + Math.sqrt(z.r2) - 4.8) > 0 : Math.abs(z.c || 0) > 3.5 || z.t === "par" && Math.abs(vtP(z.p)[1].v) > 3.5, MW = [K].concat(decoys(K, R)).some(bigK) ? { win:{ x0:-11.4, x1:11.4, y0:-8.5, y1:8.5 } } : null;
     const PC_ = shufBy(q, [["a", K]].concat(decoys(K, R).map((d, i) => ["d" + i, d])), "pic");
@@ -534,15 +542,15 @@
   function sceneDisc(k){
     const q = S.q, R = S.R, id = idAt(k), sp = [], u = G.u, e = G.e, F = planeNow(k), far = q.kind === "tower", thru = q.kind === "thru", past = i => IDX[i] != null && k > IDX[i], K = R.K, V = S.votes[id]; planeS(sp, F);
     if(id === "live") return discLive(sp, F);
-    if(far) icoS(sp, "ico", F.P([0, 0]), q.id, { s:G.card ? 2.9 : 2.4 }); else if(!["tidy", "card"].includes(id) || thru) sp.push(dotS("O", F.P([0, 0]), CS, rD(), { z:3 }));
+    if(far){ icoS(sp, "ico", F.P([0, 0]), q.id, { s:G.card ? 2.9 : 2.4 }); if(q.at && (id === "card" || id === "try")) pt(sp, F, "P", q.at, { c:CT, off:offOf([0, 0], q.at) }); } else if(!["tidy", "card"].includes(id) || thru) sp.push(dotS("O", F.P([0, 0]), CS, rD(), { z:3 }));
     if(id === "card" || id === "tidy"){ if(thru) pt(sp, F, "P", q.p, { c:CT, off:offOf([0, 0], q.p) }); return sp; }
     if(id === "try"){
-      const l = needLive(), n = l.pts.length; l.pts.forEach((p, i) => { const ok = fitsK(K, p), last = i === n - 1; if(last){ const d = Math.sqrt(p[0] * p[0] + p[1] * p[1]); sp.push(lnS("tl", F.P([0, 0]), F.P(p), ok ? CG : COL.soft, { sw:Math.max(2.4, u * .16), dash:ok ? null : "7 5", z:1 })); pt(sp, F, "T", p, { c:ok ? CG : COL.unk, h:ok ? PTt(p) : `${PTt(p)}  ${isInt(d) ? vs(d) : v1(d)} km`, off:offOf([0, 0], p) }); } else sp.push(dotS("t" + p.join("_"), F.P(p), ok ? CG : COL.faint, ok ? rs() * 1.1 : rs() * .8, { z:3 })); }); return sp;
+      const l = needLive(), n = l.pts.length; l.pts.forEach((p, i) => { const ok = fitsK(K, p), last = i === n - 1; if(q.at && eqP(p, q.at)) return; if(last){ const d = Math.sqrt(p[0] * p[0] + p[1] * p[1]); sp.push(lnS("tl", F.P([0, 0]), F.P(p), ok ? CG : COL.soft, { sw:Math.max(2.4, u * .16), dash:ok ? null : "7 5", z:1 })); pt(sp, F, "T", p, { c:ok ? CG : COL.unk, h:ok ? PTt(p) : `${PTt(p)}  ${isInt(d) ? vs(d) : v1(d)} km`, off:offOf([0, 0], p) }); } else sp.push(dotS("t" + p.join("_"), F.P(p), ok ? CG : COL.faint, ok ? rs() * 1.1 : rs() * .8, { z:3 })); }); return sp;
     }
     /* all the whole-number places */
-    const some = (t, big) => R.all.forEach((p, i) => { const o = seg(t, i / R.all.length * .6, i / R.all.length * .6 + .4); if(o > 0) sp.push(dotS("a" + i, F.P(p), CG, rs() * (big || 1.1), { z:3, o })); }), ring = (t, from) => curveK(sp, "ring", F, K, CT, { t, from }), rTx = far ? `${q.r} km` : rootT(R.r2);
+    const some = (t, big) => R.all.forEach((p, i) => { const o = seg(t, i / R.all.length * .6, i / R.all.length * .6 + .4); if(o > 0) sp.push(dotS("a" + i, F.P(p), CG, rs() * (big || 1.1), { z:3, o })); }), ring = (t, from) => curveK(sp, "ring", F, K, CT, { t, from }), rTx = far ? `${q.at ? rootT(R.r2) : T_(q.r)} km` : rootT(R.r2);
     if(far){
-      if(id === "same"){ const t = rv(k, "same"); if(t > 0) some(seg(t, 0, .5)); legS(sp, "tr", F, [0, 0], R.tri, { t:V != null ? 1 : seg(e, .2, 1), ax:vs(R.tri[0]), ay:vs(R.tri[1]), h:rTx }); pt(sp, F, "P", R.tri, { off:offOf([0, 0], R.tri) }); return sp; }
+      if(id === "same"){ const t = rv(k, "same"); if(t > 0) some(seg(t, 0, .5)); legS(sp, "tr", F, [0, 0], R.tri, { t:V != null ? 1 : seg(e, .2, 1), ax:T_(R.tri[0]), ay:T_(R.tri[1]), h:q.at && !(rv(k, "same") > 0) ? "?" : rTx }); pt(sp, F, "P", R.tri, { off:offOf([0, 0], R.tri) }); return sp; }
       some(1);
     }
     const a0 = (thru || far) ? (Math.atan2(R.tri[1], R.tri[0]) / 2 / Math.PI + 1) % 1 : 0, rad = (g, lab, o) => { const p = [R.r * Math.cos(g * 2 * Math.PI), R.r * Math.sin(g * 2 * Math.PI)]; legS(sp, "rd", F, [0, 0], p, Object.assign({ t:1, h:lab }, o || {})); };
@@ -556,7 +564,7 @@
     if(id === "what"){ const t = rv(k, "what"); ring(1); if(t > 0){ const K2 = CIR(0, 0, R.r2 !== 100 ? r6(R.r2 * 4) : 25); curveK(sp, "ring2", F, K2, CB, { t, from:a0 }); labK(sp, "lab2", F, K2, cvT(K2), CB, { o:seg(t, .8, 1) }); } if(t < .3) labK(sp, "lab", F, K, cvT(K), CT, { pri:4, o:1 - seg(t, 0, .3) }); return sp; }
     ring(1);
     if(id === "two"){ const t = rv(k, "two"), y = Math.sqrt(R.y2); upS(sp, F, "xl", R.x2, { t:seg(e, .2, .9), from:0, c:COL.step }); if(t > 0) [1, -1].forEach((s, i) => { const Q = [R.x2, s * y]; sp.push(lnS("yl" + i, F.P([R.x2, 0]), lerp2(F.P([R.x2, 0]), F.P(Q), seg(t, 0, .7)), CA, { sw:Math.max(3, u * .2), z:2, fi:[0, .01] })); if(t > .6) pt(sp, F, "y" + i, Q, { h:`(${vs(R.x2)}, ${s < 0 ? MINUS : ""}${rootT(R.y2)})`, off:[1, -s], o:seg(t, .6, .9), pri:8 }); }); return sp; }
-    if(id === "in"){ const t = rv(k, "in"), inn = R.pv < R.r2; if(t > 0) legS(sp, "tr", F, [0, 0], q.p, { t, ax:vs(Math.abs(q.p[0])), ay:vs(Math.abs(q.p[1])), h:(isInt(Math.sqrt(R.pv)) ? "" : "≈ ") + v1(Math.sqrt(R.pv)), dash:"7 5" }); pt(sp, F, "H", q.p, { c:t > .9 ? (inn ? CG : COL.red) : COL.unk, off:offOf([0, 0], q.p), pri:8 }); return sp; }
+    if(id === "in"){ const t = rv(k, "in"), inn = R.pv < R.r2; if(t > 0) legS(sp, "tr", F, [0, 0], q.p, { t, ax:vs(Math.abs(q.p[0])), ay:vs(Math.abs(q.p[1])), h:(isInt(Math.sqrt(R.pv)) ? "" : "≈ ") + v1(Math.sqrt(R.pv)), dash:"7 5" }); pt(sp, F, "H", q.p, { c:t > .9 ? (inn ? CG : COL.red) : COL.unk, off:[Math.sign(q.p[0]), -Math.sign(q.p[1]) * .8], pri:8 }); return sp; }
     return sp;
   }
   const radLab = (sp, F, h, o) => { const P = F.P([S.R.r / 2, 0]), u = G.u; sp.push(txS("rlt", P[0], P[1] - u * .5, h, { c:CT, o, pri:8, alts:[{ x:P[0] + u, y:P[1] - u * .5 }, { x:P[0] - u, y:P[1] - u * .5 }, { x:P[0], y:P[1] + u * 2.3 }] })); };
@@ -687,7 +695,7 @@
 
   function needLive(){
     if(S.live) return S.live; const q = S.q, R = S.R, K = q.kind;
-    if(q.tab === 1){ const p = K === "thru" ? q.p : R.tri || q.p; return S.live = { pts:[], p:(p || [1, 2]).slice(), r2:Math.min(100, R.r2) }; }
+    if(q.tab === 1){ const p = K === "thru" ? q.p : R.tri || q.p; return S.live = { pts:q.at ? [q.at.slice()] : [], p:R.r2 > 100 ? [6, 8] : (p || [1, 2]).slice(), r2:Math.min(100, R.r2) }; }
     if(q.tab === 2){ const g = genD(CIR(q.a, q.b, q.r2)); return S.live = { a:q.a, b:q.b, r2:q.r2, D:g[0], E:g[1], F:g[2] }; }
     if(q.tab === 3) return S.live = { k:q.k, n:q.n, b:q.b || 0, c:q.c || 0 };
     if(q.tab === 4) return S.live = { ts:[], miss:false, f:"line", k:1, c:0, a:2, r2:16, goal:toFam(R.K) || newGoal(q.lvl || LVL()), done:0, hit:false };
@@ -723,8 +731,9 @@
   /* ---------------- the cards ---------------- */
   const back0 = chip("back0", 1, "Back to the question"), kmP = p => { const v = p[0] * p[0] + p[1] * p[1], d = Math.sqrt(v); return isInt(d) ? `exactly ${vs(d)} km` : `about ${v1(d)} km`; };
   function tryCard(){
-    const l = needLive(), R = S.R, L = l.pts, r = S.q.r, good = L.filter(p => fitsK(R.K, p)).length, p = L[L.length - 1], n = R.all.length, at = p && fitsK(R.K, p), easy = R.all.filter(z => !z[0] || !z[1]).every(z => L.some(w => eqP(w, z))), v = p && p[0] * p[0] + p[1] * p[1];
-    return `<div class="vHead">Exactly ${r} km away</div>${p ? vsay(at ? `${PP(p)} is exactly ${r} km away ✓` : `${PP(p)} is ${kmP(p)} away: too ${v < R.r2 ? "close" : "far"}.`, at ? "good" : "") : ""}${vsay(good === n ? `You have found all ${NUMW[n] || n} of the whole-number places.` : !L.length ? "Click a place on the grid." : `Found so far: ${good} of ${n}.${easy ? " You have all the ones on the axes. The rest are not on an axis." : ""}`, good === n ? "good" : "ask")}<div class="ovBtns">${good === n ? "" : chip("all", 1, "Show them all")}${L.length ? chip("clr", 1, "Start again") : ""}</div>`;
+    const l = needLive(), R = S.R, q = S.q, L = l.pts, n0 = q.at ? 1 : 0, s = FAR[q.id], good = L.filter(p => fitsK(R.K, p)).length, p = L.length > n0 ? L[L.length - 1] : null, n = R.all.length, at = p && fitsK(R.K, p), ax = R.all.filter(z => !z[0] || !z[1]), easy = ax.length && ax.every(z => L.some(w => eqP(w, z))), v = p && p[0] * p[0] + p[1] * p[1], kind = R.g1 < 1 ? "places at whole and half kilometres" : "whole-number places";
+    const said = !p ? "" : q.at ? (at ? `${PP(p)} is exactly as far away as ${s.pl} ✓` : `${PP(p)} is ${kmP(p)} away. ${cap(s.pl)} is ${v < R.r2 ? "further" : "closer"}.`) : at ? `${PP(p)} is exactly ${T_(q.r)} km away ✓` : `${PP(p)} is ${kmP(p)} away: too ${v < R.r2 ? "close" : "far"}.`;
+    return `<div class="vHead">${q.at ? `Exactly as far as ${s.pl}` : `Exactly ${T_(q.r)} km away`}</div>${p ? vsay(said, at ? "good" : "") : ""}${vsay(good === n ? `You have found all ${NUMW[n] || n} of the ${kind}.` : L.length <= n0 ? "Click a place on the grid." : `Found so far: ${good} of ${n}${n0 && good === 1 ? `, and that is ${s.pl}` : ""}.${easy ? " You have all the ones on the axes. The rest are not on an axis." : ""}`, good === n ? "good" : "ask")}<div class="ovBtns">${good === n ? "" : chip("all", 1, "Show them all")}${L.length > n0 ? chip("clr", 1, "Start again") : ""}</div>`;
   }
   function discCard(){
     const l = needLive(), v = r6(l.p[0] ** 2 + l.p[1] ** 2), on = Math.abs(v - l.r2) < 1e-9, n = gridOn(CIR(0, 0, l.r2), sqW(11)).length;
@@ -768,7 +777,7 @@
     if(spotOn()){ const F = planeAt(S.step); if(!inBox(F, p)) return false; const x = clamp(Math.round(F.ix(p[0])), -1, 1), y = snapG(F, p, isInt(S.q.k) ? 1 : .5)[1]; S.votes.p = (S.votes.p || []).filter(z => z[0] !== x).concat([[z00(x), y]]); REST.clear(); hintKey = ""; S.drag = { k:"spot", x:z00(x) }; return true; }
     if(handsOn()){
       const F = planeAt(S.step), l = needLive(); if(!inBox(F, p)) return false;
-      if(curId() === "try"){ const z = snapG(F, p, 1); if(!z[0] && !z[1]) return false; l.pts = l.pts.filter(w => !eqP(w, z)).concat([z]); REST.clear(); S.drag = { k:"none" }; return true; }
+      if(curId() === "try"){ const z = snapG(F, p, S.R.g1); if(!z[0] && !z[1]) return false; l.pts = l.pts.filter(w => !eqP(w, z)).concat([z]); REST.clear(); S.drag = { k:"none" }; return true; }
       const L = gridOn(S.R.K, { x0:F.x0, x1:F.x1, y0:F.y0, y1:F.y1 }).map(z => ({ z, d:dist(F.P(z), p) })).sort((a, b) => a.d - b.d)[0]; l.miss = !L || L.d > Math.max(34, F.s * 1.1); if(!l.miss) l.ts = l.ts.filter(w => !eqP(w, L.z)).concat([L.z]); REST.clear(); S.drag = { k:"none" }; return true;
     }
     if(!liveOn()) return false; const h = hitHandle(p); if(!h) return false; S.drag = { k:h.k }; return true;
@@ -790,7 +799,7 @@
     if(!liveOn()) return; const l = needLive(), q = S.q, R = S.R; REST.clear();
     if(act === "grapher"){ toGrapher(); return; }
     if(act === "back0") S.live = null;
-    else if(act === "all"){ l.pts = l.pts.filter(p => !fitsK(R.K, p)).concat(R.all); } else if(act === "clr"){ l.pts = []; l.ts = []; l.miss = false; }
+    else if(act === "all"){ l.pts = l.pts.filter(p => !fitsK(R.K, p)).concat(R.all); } else if(act === "clr"){ l.pts = S.q.at ? [S.q.at.slice()] : []; l.ts = []; l.miss = false; }
     else if(act === "r2") l.r2 = clamp(isInt(l.r2) ? l.r2 + +v : +v > 0 ? Math.ceil(l.r2) : Math.floor(l.r2), 1, 100);
     else if(act === "rr"){ const r = Math.sqrt(l.r2), n = clamp(isInt(r) ? Math.round(r) + +v : +v > 0 ? Math.ceil(r) : Math.floor(r), 1, 8); l.r2 = n * n; }
     else if(act === "gD" || act === "gE" || act === "gF"){ const z = act[1]; l[z] = clamp(l[z] + +v, z === "F" ? -40 : -12, z === "F" ? 40 : 12); const K = cirOf(l.D, l.E, l.F); l.a = K.a; l.b = K.b; l.r2 = K.r2; }
@@ -813,7 +822,7 @@
   $("qVeil").addEventListener("click", e => { const b = e.target.closest("[data-lvl]"); if(!b) return; S.set.lvl = b.dataset.lvl; delete urlKeep.lvl; save(); $("lvlSel").value = S.set.lvl; newQ(); });
   function cardParts(){
     const q = S.q, R = S.R, K = q.kind, fig = (H, u) => cardFig(560, Math.round(H * clamp((innerHeight - 560) / 208, .72, 1)), u || 15), N = t => t + lvlH();
-    if(K === "tower"){ const s = FAR[q.id]; return { t:s.t, s:"One distance", slot:s.slot(q.r), fig:fig(250), note:N(s.note) }; }
+    if(K === "tower"){ const s = FAR[q.id]; return { t:s.t, s:"One distance", slot:q.at ? s.as(PP(q.at)) : s.slot(T_(q.r)), fig:fig(250), note:N(s.note) }; }
     if(K === "read") return { t:"Read the equation", s:"One distance", slot:`What does ${readE(q)} look like?`, note:N(`What does ${eq(SUM)} measure?`) };
     if(K === "thru") return { t:"Through one point", s:"One distance", slot:`A circle has its centre at (0, 0) and goes through ${PP(q.p)}. What is its equation?`, fig:fig(236), note:N("One point is enough. Why?") };
     if(K === "cen") return { t:"Write its equation", s:q.give === "di" ? "From a diameter" : "From the centre", slot:q.give === "cr" ? `A circle has its centre at ${PH(q.a, q.b)}, and its radius is ${N_(R.r)}. What is its equation?` : q.give === "cp" ? `A circle has its centre at ${PH(q.a, q.b)} and goes through ${PP(q.P)}. What is its equation?` : `A diameter of a circle goes from ${PP(q.Q)} to ${PP(q.P)}. What is the equation of the circle?`, fig:fig(236), note:N("How far is any point on it from the centre?") };

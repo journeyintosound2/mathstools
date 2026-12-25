@@ -3,7 +3,7 @@
    so the box being typed in is never replaced.
    ============================================================================ */
 const list = $("rows"), rEl = i => list.querySelector(`.row[data-i="${i}"]`), IC = (d, o) => `<svg class="ic" viewBox="0 0 24 24" ${o || ""} aria-hidden="true">${d}</svg>`, DOTS = IC('<circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/>', 'style="fill:currentColor"');
-const STARTERS = ["y = 2x + 1", "2x + 3y = 6", "x + 2y ≤ 6", "y = x^2", "P(x) = x³ − 4x", "y = 2^x", "y = 12/x", "x^2 + y^2 = 25", "A(2, 3)"];
+const STARTERS = ["y = 2x + 1", "2x + 3y = 6", "x + 2y ≤ 6", "y = x^2", "P(x) = x³ − 4x", "y = 2^x", "y = log_2(x)", "y = 12/x", "x^2 + y^2 = 25", "A(2, 3)"];
 
 function rebuild(){
   list.innerHTML = ""; S.r.forEach(r => { const d = build(r); list.appendChild(d); const q = d.querySelector(".eq.show"); if(q) fitEq(q); });
@@ -36,18 +36,19 @@ const mn = s => esc(s).replace(/-/g, MINUS);
 const chip = (a, t, on, o) => `<button class="chip" type="button" data-a="${a}" ${on == null ? "" : `aria-pressed="${!!on}"`} ${o || ""}>${t}</button>`;
 function subH(r, z, on, h){
   let s = ""; const me = r.i === sel;
-  if(on && h && /[\/^√|]|sqrt|pi|\d\s*[a-z(]/i.test(r.s)) s += `<div class="pre"><b>Reads as</b>${h}</div>`;
+  if(on && h && /[\/^√|_]|sqrt|pi|log|\d\s*[a-z(]/i.test(r.s)) s += `<div class="pre"><b>Reads as</b>${h}</div>`;
   if(z.err && !(on && z.k === "bad" && /[=<>≤≥+\-*\/^(,]\s*$/.test(GR.norm(r.s)))) s += `<div class="msg${z.k === "wait" ? " soft" : ""}">${esc(z.err)}</div>`;
   if(z.need && z.need.length) s += `<div class="msg soft">${z.need.length === 1 ? `What is <i class="v">${esc(z.need[0])}</i>?` : `What are ${z.need.map(GR.it).join(" and ")}?`}<br><button type="button" data-a="sliders"><span>Add ${z.need.length === 1 ? "a slider" : "sliders"} for ${z.need.map(GR.it).join(" and ")}</span></button></div>`;
   if(z.k === "val"){ const q = z.q ? GR.qH(z.q, S.a.f) : "≈ " + GR.round(z.v).replace("-", MINUS); s += `<div class="says"><span class="m">= ${q}</span></div>`; }
-  if(z.k === "num"){ const l = r.o.sl || (r.o.sl = slider(z.q)), lo = val(qOf(l.lo) || Q(-10)), hi = val(qOf(l.hi) || Q(10)), st = Math.abs(val(qOf(l.st) || Q(1, 2))) || .5; s += `<div class="slide"><button class="play" type="button" data-a="play" title="Play" aria-label="Play">${IC(playing === r.i ? '<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>' : '<path d="M7 4.5v15l12-7.5z"/>')}</button><span class="end">${tick(lo, 1)}</span><input type="range" min="${lo}" max="${hi}" step="${st}" value="${val(z.q)}" aria-label="${esc(z.n)}"><span class="end">${tick(hi, 1)}</span></div>`; if(me) s += `<div class="tbl"><div class="ctl">from <input class="num" data-sl="lo" value="${mn(l.lo)}" aria-label="Slider from">to <input class="num" data-sl="hi" value="${mn(l.hi)}" aria-label="Slider to">steps of <input class="num" data-sl="st" value="${mn(l.st)}" aria-label="Slider steps"></div></div>`; }
+  if(z.k === "num"){ const l = r.o.sl || (r.o.sl = slider(z.q)), lo = val(qOf(l.lo) || Q(-10)), hi = val(qOf(l.hi) || Q(10)), st = Math.abs(val(qOf(l.st) || Q(1, 2))) || .5; s += `<div class="slide"><button class="play" type="button" data-a="play" title="Play" aria-label="Play">${IC(playing === r.i ? '<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>' : '<path d="M7 4.5v15l12-7.5z"/>')}</button><span class="end">${endT(lo)}</span><input type="range" min="${lo}" max="${hi}" step="${st}" value="${val(z.q)}" aria-label="${esc(z.n)}"><span class="end">${endT(hi)}</span></div>`; if(me) s += `<div class="tbl"><div class="ctl">from <input class="num" data-sl="lo" value="${mn(l.lo)}" aria-label="Slider from">to <input class="num" data-sl="hi" value="${mn(l.hi)}" aria-label="Slider to">steps of <input class="num" data-sl="st" value="${mn(l.st)}" aria-label="Slider steps"></div></div>`; }
   if(z.k === "pt" && me) s += `<div class="chips">${chip("nc", "Coordinates", !r.o.nc)}</div>`;
   if(z.k === "seg"){ if(me) s += `<div class="chips">${chip("rr", "Rise and run", r.o.rr)}${chip("md", "Midpoint", r.o.md)}${chip("le", "Length", r.o.le)}${chip("ln", "Line through them", r.o.ln)}</div>`; s += segSays(r, z); }
   if(z.k === "reg"){ if(me) s += `<div class="chips">${chip("in", "Where the edge crosses the axes", r.o.in)}${regs().length > 1 ? chip("allT", "Shade only where they are all true", S.a.b) : ""}</div>`;
     const o = z.H.map(k => k.open), P = S.r.filter(k => !k.h && R[k.i] && R[k.i].k === "pt").map(k => R[k.i]).slice(0, 8); if(me) s += `<div class="says" style="font-size:.86rem;color:#475569">${o.length > 1 && o[0] !== o[1] ? "A point on the solid edge counts. A point on the dashed edge doesn’t." : o[0] ? `The edge${o.length > 1 ? "s are" : " is"} dashed: a point on ${o.length > 1 ? "them" : "it"} doesn’t count.` : `The edge${o.length > 1 ? "s are" : " is"} solid: a point on ${o.length > 1 ? "them" : "it"} counts.`}${P.length ? "" : " Add a point to test it."}</div>`;
     if(P.length) s += `<div class="says">${P.map(p => { const k = GR.inside(z.H, p.x, p.y) > 0; return `<span class="m">${GR.ptH(numV(p.qx, p.x), numV(p.qy, p.y), p.name)}</span> <b style="color:${k ? GREEN : "#b91c1c"}">${k ? "✓ true" : "✗ not true"}</b>`; }).join("<br>")}</div>`; }
   if(z.k === "graph"){ const g = z.g, ring = g.t === "circ", up = g.up, ln = g.t === "line";
-    if(me) s += `<div class="chips">${ring ? chip("vx", "Centre and radius", r.o.vx) : ""}${up || ring ? "" : chip("tb", "Table", r.o.tb)}${up || ring ? "" : chip("tr", "Rise and run", r.o.tr)}${chip("in", "Crosses the axes", r.o.in)}${GR.vertex(g) ? chip("vx", "Vertex", r.o.vx) : ""}${polyG(g) ? chip("zk", "Kinds of zero", r.o.zk) : ""}${ln && !z.X ? chip("mv", "Move it", r.o.mv) : ""}</div>`;
+    if(me) s += `<div class="chips">${ring ? chip("vx", "Centre and radius", r.o.vx) : ""}${up || ring ? "" : chip("tb", "Table", r.o.tb)}${up || ring ? "" : chip("tr", "Rise and run", r.o.tr)}${chip("in", "Crosses the axes", r.o.in)}${GR.vertex(g) ? chip("vx", "Vertex", r.o.vx) : ""}${polyG(g) ? chip("zk", "Kinds of zero", r.o.zk) : ""}${ln && !z.X ? chip("mv", "Move it", r.o.mv) : ""}${!ln && !ring && !g.q && GR.swap(z, env) ? chip("xy", `Swap ${GR.it("x")} and ${GR.it("y")}`) : ""}</div>`;
+    if(g.as) s += `<div class="says">The same as <span class="m">${GR.it("y")} = ${GR.tex(g.as)}</span></div>`;
     if(me && z.fx) s += `<div class="chips cmpF"><b>Compare with</b>${MOVF.map(([k, h]) => chip(k, `<span class="m">${h(GR.it(z.fx))}</span>`)).join("")}</div>`;
     if(!r.h && !sees(g)) s += `<div class="msg soft">It’s off the screen. <button type="button" data-a="fit">Show me</button></div>`;
     if(!ring && (r.o.lo || r.o.hi || me && r.o.rg)) s += `<div class="tbl"><div class="ctl">only from ${GR.it("x")} = <input class="num" data-o="lo" value="${mn(r.o.lo || "")}" aria-label="Start at x">to <input class="num" data-o="hi" value="${mn(r.o.hi || "")}" aria-label="End at x"></div></div>`;
@@ -65,6 +66,11 @@ function compare(a, r, f){
   const t = { cn:`y = ${MINUS}${f}(x)`, cr:`y = ${f}(${MINUS}x)`, cu:`y = ${f}(x) + c`, ck:`y = k${f}(x)` }[a], n = { cu:"c", ck:"k" }[a], old = S.r.find(q => q.t === "e" && q.s === t); if(old){ old.h = 0; sel = old.i; all(); saved(); return; }
   sel = addRow("e", t).i; if(n && !env[n]) S.r.push(row("e", `${n} = 2`, { sl:slider(Q(2)) }, 0)); all(); saved(); matched();
 }
+/* the same graph with x and y the other way about, and the line y = x that one is the mirror image of the other in */
+function swapXY(r, z){
+  const t = GR.swap(z, env); if(!t) return; const has = u => S.r.find(q => q.t === "e" && q.s.replace(/\s/g, "") === u.replace(/\s/g, "")); let m = has("y = x"); if(m) m.h = 0; else m = addRow("e", "y = x", { da:1 }, r.i, 5); const o = has(t); if(o){ o.h = 0; sel = o.i; } else sel = addRow("e", t, {}, m.i).i; all(); saved(); matched(); const d = rEl(sel); if(d) d.scrollIntoView({ block:"nearest" });
+}
+const endT = v => tick(v, Number.isInteger(v) ? 1 : .001);
 const slider = q => { const v = val(q), a = Math.abs(v), m = a <= 10 ? 10 : 10 ** Math.ceil(Math.log10(a)) , t = GR.terminates; return { lo:String(-m), hi:String(m), st:a > 10 ? String(m / 20) : q.d === 1n || q.d === 2n ? "0.5" : q.d % 10n === 0n || q.d === 5n ? "0.1" : "0.25" }; };
 function segSays(r, z){ const [a, b] = z.a.x <= z.b.x ? [z.a, z.b] : [z.b, z.a], L = [], ok = a.qx && b.qx && a.qy && b.qy, run = ok ? GR.sub(b.qx, a.qx) : null, rise = ok ? GR.sub(b.qy, a.qy) : null, same = Math.abs(b.x - a.x) < 1e-12;
   if(r.o.rr) L.push(same ? `The run is 0, so there is no gradient.` : `<span class="cS">rise ÷ run</span> <span class="m">= ${numV(rise, b.y - a.y)} ÷ ${numV(run, b.x - a.x)} = ${ok ? GR.qH(GR.div(rise, run), true) : numV(null, (b.y - a.y) / (b.x - a.x))}</span>`);
@@ -81,7 +87,7 @@ const gridH = (H0, rows, m, cell) => `<table><thead><tr><th>${H0[0]}</th><th>${H
 const heads = () => ["xn", "yn"].map(k => { const n = S.a[k] || k[0]; return n.length === 1 ? GR.it(n) : `<span style="font-family:var(--uiFont);font-size:.8rem;font-weight:800">${esc(n)}</span>`; });
 const modeB = m => `${chip("stp", "+ step", m === "+" || m === "++")}${chip("stt", "× step", m === "×")}${chip("stc", "Change in the step", m === "++")}`;
 const eqT = (r, z) => gridH(heads(), tableOf(r, z.g), r.o.tb.m, p => `<td class="n">${GR.qH(p.qx, S.a.f)}</td><td class="n">${!p.qy ? "–" : p.qy.about ? "≈ " + GR.round(p.y).replace("-", MINUS) : (GR.isAbout(p.qy) ? "" : "") + GR.qH(p.qy, S.a.f)}</td>`);
-function eqTable(r, z){ const t = r.o.tb; return `<div class="tbl"><div class="ctl">start at <input class="num" data-t="f" value="${mn(t.f)}" aria-label="First x">go up by <input class="num" data-t="s" value="${mn(t.s)}" aria-label="Step in x"></div><div class="chips" style="padding:0 0 7px">${modeB(t.m)}${chip("less", MINUS + " row", null, 'aria-label="One row fewer"')}${chip("more", "+ row", null, 'aria-label="One row more"')}</div><div class="tb">${eqT(r, z)}</div></div>`; }
+function eqTable(r, z){ const t = r.o.tb; return `<div class="tbl"><div class="ctl">start at <input class="num" data-t="f" value="${mn(t.f)}" aria-label="First x"><button class="chip tg" type="button" data-a="tg" title="Swap between adding and multiplying">${t.g ? "then ×" : "go up by"}</button><input class="num" data-t="s" value="${mn(t.s)}" aria-label="${t.g ? "Multiply x by" : "Step in x"}"></div><div class="chips" style="padding:0 0 7px">${modeB(t.m)}${chip("less", MINUS + " row", null, 'aria-label="One row fewer"')}${chip("more", "+ row", null, 'aria-label="One row more"')}</div><div class="tb">${eqT(r, z)}</div></div>`; }
 const fillT = (r, z, sub) => { const b = sub.querySelector(".tb"); if(b) b.innerHTML = eqT(r, z); };
 /* a table the student fills */
 function ownTable(r){ const d = r.o.d, P = R[r.i].p, m = r.o.m, me = r.i === sel; const L = [...d.map((x, i) => P[i]), null];
@@ -98,7 +104,7 @@ function addRow(t, s, o, after, c){ const r = row(t, s, o, c); const k = after ?
 function focusRow(i, end){ const e = rEl(i), n = e && e.querySelector("input,textarea"); if(n){ n.focus(); if(end !== false && n.setSelectionRange) n.setSelectionRange(n.value.length, n.value.length); e.scrollIntoView({ block:"nearest" }); } }
 const focusNew = () => { const n = list.querySelector("[data-new]"); if(n) n.focus(); else { const r = S.r[S.r.length - 1]; if(r) focusRow(r.i); } };
 function remove(i){ const k = S.r.findIndex(r => r.i === i); if(k < 0) return; S.r.splice(k, 1); if(sel === i) sel = 0; if(probe && probe.i === i) probe = null; if(playing === i) stopPlay(); all(); saved(); matched(); }
-function makeSliders(r){ const z = R[r.i]; if(!z.need) return false; const k = S.r.indexOf(r); z.need.slice(0, 6).forEach((n, j) => { const q = n === "m" || n === "a" || n === "k" ? Q(1) : n === "c" || n === "b" ? Q(2) : n === "r" ? Q(5) : Q(1); S.r.splice(k + 1 + j, 0, row("e", `${n} = ${qtx(q)}`, { sl:slider(q) }, 0)); }); all(); saved(); matched(); return true; }
+function makeSliders(r){ const z = R[r.i]; if(!z.need) return false; const k = S.r.indexOf(r), BS = new Set([...GR.bases(z.R), ...GR.bases(z.L), ...(z.T || []).flatMap(q => [...GR.bases(q)])]); z.need.slice(0, 6).forEach((n, j) => { if(BS.has(n)){ S.r.splice(k + 1 + j, 0, row("e", `${n} = 2`, { sl:{ lo:"0.25", hi:"5", st:"0.25" } }, 0)); return; } const q = n === "m" || n === "a" || n === "k" ? Q(1) : n === "c" || n === "b" ? Q(2) : n === "r" ? Q(5) : Q(1); S.r.splice(k + 1 + j, 0, row("e", `${n} = ${qtx(q)}`, { sl:slider(q) }, 0)); }); all(); saved(); matched(); return true; }
 
 list.addEventListener("focusin", e => {
   const t = e.target; HTML.classList.toggle("editing", t.matches("input[type=text],textarea,.num,td input"));
@@ -113,7 +119,7 @@ list.addEventListener("input", e => {
   else if(t.type === "range"){ const q = GR.near(+t.value, 1000) || Q(0); r.s = `${R[r.i].n} = ${qtx(q)}`; stopPlay(); const x = d.querySelector(".tex > span"); x.innerHTML = `${GR.it(R[r.i].n)} = ${GR.qH(q)}`; d.querySelector(".eq input").value = r.s; changed(r, "s" + r.i); }
   else if(t.dataset.y != null){ const n = +t.dataset.n; while(r.o.d.length <= n) r.o.d.push(["", ""]); r.o.d[n][+t.dataset.y] = t.value; while(r.o.d.length && !r.o.d[r.o.d.length - 1].join("").trim() && r.o.d.length - 1 > n) r.o.d.pop(); changed(r, "t" + r.i); }
   else if(t.dataset.t){ if(qOf(t.value) && !(t.dataset.t === "s" && GR.isZ(qOf(t.value)))){ r.o.tb[t.dataset.t] = t.value; changed(r, "t" + r.i); } }
-  else if(t.dataset.sl){ if(qOf(t.value)){ r.o.sl[t.dataset.sl] = t.value; const g = d.querySelector("input[type=range]"), l = r.o.sl, a = val(qOf(l.lo)), b = val(qOf(l.hi)); if(b > a){ g.min = a; g.max = b; g.step = Math.abs(val(qOf(l.st))) || .5; const e2 = d.querySelectorAll(".end"); e2[0].textContent = plain(tick(a, 1)); e2[1].textContent = plain(tick(b, 1)); } saved("t" + r.i); } }
+  else if(t.dataset.sl){ if(qOf(t.value)){ r.o.sl[t.dataset.sl] = t.value; const g = d.querySelector("input[type=range]"), l = r.o.sl, a = val(qOf(l.lo)), b = val(qOf(l.hi)); if(b > a){ g.min = a; g.max = b; g.step = Math.abs(val(qOf(l.st))) || .5; const e2 = d.querySelectorAll(".end"); e2[0].textContent = plain(endT(a)); e2[1].textContent = plain(endT(b)); } saved("t" + r.i); } }
   else if(t.dataset.o){ if(!t.value.trim() || qOf(t.value)){ if(t.value.trim()) r.o[t.dataset.o] = t.value; else { delete r.o[t.dataset.o]; r.o.rg = 1; } changed(r, "t" + r.i); } }
   else { tidyIn(t, r); changed(r, "t" + r.i); }
   typing = false;
@@ -152,12 +158,15 @@ list.addEventListener("click", e => { if(e.detail) return;      // from the keyb
 });
 function newTable(){ const r = addRow("t", "", { d:[["0", ""], ["1", ""], ["2", ""], ["3", ""]], m:"+" }); sel = r.i; all(); saved(); const q = rEl(r.i).querySelector('input[data-n="0"][data-y="1"]'); if(q) q.focus(); rEl(r.i).scrollIntoView({ block:"nearest" }); }
 const tog = (o, k, v) => { if(o[k]) delete o[k]; else o[k] = v || 1; };
+/* a logarithm's table multiplies x by its base each time, so y goes up by 1 */
+const tb0 = z => { let b = null; const go = a => { if(a[0] === "log" && !b) b = GR.constOf(a[1], env); a.forEach((c, i) => { if(i && Array.isArray(c)) go(c); }); }; if(z.g && z.g.t === "fn" && !z.g.q) go(z.g.as || z.X || z.R); return b ? { f:"1", s:qtx(b), n:6, m:"+", g:1 } : { f:"0", s:"1", n:6, m:"+" }; };
 function act(a, r, b){
   const o = r.o, z = R[r.i], was = sel; if(a !== "menu" && sel !== r.i) select(r.i);
   if(a === "hide"){ if(!["graph", "reg", "pt", "seg", "tab"].includes(z.k)) return; r.h = r.h ? 0 : 1; if(probe && probe.i === r.i) probe = null; }
   else if(a === "menu"){ rowMenu(r, b); return; } else if(a === "sliders"){ makeSliders(r); return; } else if(a === "play"){ play(r); return; } else if(a === "fit"){ fit(); return; }
+  else if(a === "xy"){ swapXY(r, z); return; }
   else if(/^c[nruk]$/.test(a)){ compare(a, r, z.fx); return; }
-  else if(a === "allT") S.a.b = S.a.b ? 0 : 1; else if(a === "tb") tog(o, "tb", { f:"0", s:"1", n:6, m:"+" }); else if(a === "tr"){ if(o.tr) delete o.tr; else o.tr = firstTri(z.g); }
+  else if(a === "allT") S.a.b = S.a.b ? 0 : 1; else if(a === "tb") tog(o, "tb", tb0(z)); else if(a === "tg"){ const t = o.tb; if(t.g){ delete t.g; if(t.s === "2") t.s = "1"; } else { t.g = 1; if(!qOf(t.f) || GR.isZ(qOf(t.f))) t.f = "1"; if(["1", "0"].includes(t.s)) t.s = "2"; } } else if(a === "tr"){ if(o.tr) delete o.tr; else o.tr = firstTri(z.g); }
   else if(a === "stp" || a === "stt" || a === "stc"){ const m = { stp:"+", stt:"×", stc:"++" }[a], t = o.tb || o; t.m = a === "stc" ? (t.m === "++" ? "+" : "++") : a === "stp" && t.m === "++" || t.m === m ? "" : m; if(t === o && !t.m) delete o.m; }
   else if(a === "more") o.tb.n = Math.min(30, o.tb.n + 1); else if(a === "less") o.tb.n = Math.max(2, o.tb.n - 1); else tog(o, a);
   changed(r); const e = rEl(r.i); if(e) e.scrollIntoView({ block:"nearest" });
@@ -185,7 +194,7 @@ function rowMenu(r, b){
   pop(b, `${dr ? `<h4>Colour</h4><div class="cols">${COL.map((c, i) => `<button type="button" data-m="c${i}" style="--c:${c}" aria-label="${CNAME[i]}" aria-pressed="${r.c === i}"></button>`).join("")}</div>` : ""}<div>${g ? mi("lb", r.o.lb ? "Take the equation off the graph" : "Write the equation on the graph") + mi("da", r.o.da ? "Solid line" : "Dashed line") + (z.g.up || z.g.t === "circ" ? "" : mi("rg", "Only draw part of it")) : w ? mi("lb", r.o.lb ? "Take the inequality off the graph" : "Write the inequality on the graph") : ""}${g && z.g.t !== "circ" ? mi("tab", "Copy its table to a new table") : ""}${r.t !== "n" ? mi("dup", "Copy this row") : ""}${mi("up", "Move up")}${mi("del", "Delete", "red")}</div>`, k => {
     if(k[0] === "c" && k.length === 2){ r.c = +k[1]; changed(r); return; } if(k === "lb" || k === "da") tog(r.o, k); if(k === "rg"){ const v = win(); r.o.lo = r.o.lo || "0"; r.o.hi = r.o.hi || qtx(snapQ(v.x0 + (v.x1 - v.x0) * .75, steps()[0])); }
     if(k === "del"){ remove(r.i); return; } if(k === "dup"){ const q = addRow(r.t, r.s, JSON.parse(JSON.stringify(r.o)), r.i); sel = q.i; } if(k === "up"){ const n = S.r.indexOf(r); if(n > 0){ S.r.splice(n, 1); S.r.splice(n - 1, 0, r); } }
-    if(k === "tab"){ const t = r.o.tb || { f:"0", s:"1", n:6, m:"+" }, q = addRow("t", "", { d:tableOf({ o:{ tb:t } }, z.g).filter(p => p.qy && !p.qy.about).map(p => [qtx(p.qx), qtx(p.qy)]), m:t.m }, r.i); sel = q.i; } all(); saved(); matched(); });
+    if(k === "tab"){ const t = r.o.tb || tb0(z), q = addRow("t", "", { d:tableOf({ o:{ tb:t } }, z.g).filter(p => p.qy && !p.qy.about).map(p => [qtx(p.qx), qtx(p.qy)]), m:t.m }, r.i); sel = q.i; } all(); saved(); matched(); });
 }
 $("addBtn").onclick = e => pop(e.currentTarget, `<div>${mi("e", "Equation")}${mi("p", "Point")}${mi("t", "Table")}${mi("s", "Two points, and the interval between them")}${mi("m", "y = mx + c with sliders")}${mi("n", "Note")}</div>`, k => {
   closePop(); if(k === "e"){ focusNew(); return; } if(k === "t"){ newTable(); return; } const nm = () => "ABCDPQRSTUV".split("").find(l => !PT[l]) || "";

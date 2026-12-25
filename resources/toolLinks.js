@@ -5113,12 +5113,76 @@ window.MMT_TOOL_LINKS = {
       tags: ["parabola", "quadratic", "axis of symmetry", "x = -b/2a", "vertex", "turning point", "x-intercepts", "y-intercept", "roots", "zeros", "factorised form", "expanded form", "general form", "vertex form", "completing the square", "y = a(x - h)^2 + k", "y = ax^2 + bx + c", "y = a(x - p)(x - q)", "sketch a parabola", "graph a quadratic", "concave up", "concave down", "minimum", "maximum", "discriminant", "how many x-intercepts", "product of two lines", "maximum area", "projectile", "profit", "quadratic modelling", "predict first", "type your own", "stage 5", "path"]
     },
     {
+      title: "Parabolas from Their Equations — Worksheet Creator",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-5/algebra/parabolas-from-equations.html",
+      ideas: ["parabolas"],
+      note: "Printable, Sweet to Spicy, from the Read It, Sketch It teaching tool, with an answer key that draws every graph and gives the working: two lines multiplied, where it crosses the x-axis, halfway, the vertex, what each form shows, sketch it on a printed grid, how many x-intercepts, write its equation, parabolas in stories, spot the mistake, the same parabola or not, and quick ones. Buttons choose a set of sections.",
+      tags: ["worksheet generator", "printable", "parabola", "sketch a parabola", "graph a quadratic", "x-intercepts", "axis of symmetry", "vertex", "factorised form", "vertex form", "complete the square", "discriminant", "equation from a graph", "maximum", "spot the mistake", "answer key", "stage 5", "path"]
+    },
+    {
+      title: "Sketch a Parabola — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/algebra/non-linear-path/sketch-a-parabola.html",
+      ideas: ["parabolas"],
+      note: "Ten questions, Sweet to Spicy, on parabolas from their equations: two lines multiplied, x-intercepts, the axis of symmetry halfway between them, the vertex, what each form shows, how many x-intercepts and why, the equation from a graph, and stories. To sketch one, students choose the points that matter and put them on the grid; the curve goes through whatever points they place, so a wrong point shows. The teaching tool's board beside the question at Sweet and Mild, on request at Medium. Saves to the student dashboard.",
+      tags: ["quiz", "parabola", "sketch a parabola", "graph a quadratic", "x-intercepts", "y-intercept", "axis of symmetry", "x = -b/2a", "vertex", "turning point", "factorised form", "vertex form", "general form", "concave up", "concave down", "discriminant", "maximum", "drag points", "spot the mistake", "stage 5", "path"]
+    },
+    {
       title: "Does It Fit? Circles, Powers and Crossings",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-5/algebra/does-it-fit/",
       ideas: ["circles", "distinguish", "polynomial-curves"],
       note: "A phone tower reaches 5 km. Which places are exactly 5 km away? Students click them, find that x² + y² = 25 is what they share, and see why the circle has twelve whole-number points. The one idea in all five tabs: an equation is a test, and a graph is every point that passes it. Then circles that have been moved, their equations from a centre and a point or from a diameter, and completing two squares to see whether there is a circle at all. Powers are plotted by hand at −1, 0 and 1 before any graph appears, so that an odd or an even power explains the left side. Students decide between four equations by testing points, or picture a graph from its intercepts and what happens far away. Last, where a line meets a circle, a parabola or a hyperbola: sketch it and say how many times first, then solve. Four levels, and you can type your own.",
       tags: ["circle", "equation of a circle", "x^2 + y^2 = r^2", "(x - a)^2 + (y - b)^2 = r^2", "centre and radius", "diameter", "complete the square", "general form of a circle", "distance formula", "Pythagoras", "powers", "odd and even powers", "y = x^3", "y = x^4", "y = x^5", "y = kx^n", "cubic", "polynomial curves", "y = k(x - b)^n + c", "which equation", "match equations to graphs", "distinguish graphs", "asymptote", "intercepts", "hyperbola", "exponential", "parabola", "line and circle", "line and parabola", "line and hyperbola", "points of intersection", "simultaneous equations", "tangent", "discriminant", "phone tower", "radar", "predict first", "type your own", "stage 5", "path"]
+    },
+    {
+      title: "Circles and Other Curves — Worksheet Creator",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-5/algebra/circles-and-other-curves.html",
+      ideas: ["circles", "polynomial-curves", "distinguish"],
+      note: "Printable, Sweet to Spicy, from the Does It Fit? teaching tool, with an answer key that draws every curve: is it that far away, centre and radius, draw the circle with a pair of compasses on a printed grid, write its equation, complete the square, draw a power, which way the ends go, which equation could it be, what the graph is like, a line and a curve (how many times first, then the algebra), spot the mistake, and quick ones. Students need compasses for section C. Buttons choose a set of sections.",
+      tags: ["worksheet generator", "printable", "circle", "equation of a circle", "centre and radius", "compasses", "complete the square", "general form of a circle", "powers", "odd and even powers", "cubic", "quartic", "identify the graph", "points of intersection", "line and circle", "line and parabola", "line and hyperbola", "spot the mistake", "answer key", "stage 5", "path"]
+    },
+    {
+      title: "Circles and Other Curves — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/algebra/non-linear-path/circles-and-other-curves.html",
+      ideas: ["circles", "polynomial-curves", "distinguish"],
+      note: "Ten questions, Sweet to Spicy, on circles, powers and telling graphs apart: every place the same distance from a point, is a point inside, on or outside a circle, centre and radius, put a circle in place on the grid, write its equation, complete the square twice, equations that aren't circles, draw y = kxⁿ from three points, which way the ends go, and which equation a graph could have. The teaching tool's board beside the question at Sweet and Mild, on request at Medium. Saves to the student dashboard.",
+      tags: ["quiz", "circle", "equation of a circle", "x^2 + y^2 = r^2", "(x - a)^2 + (y - b)^2 = r^2", "centre and radius", "general form of a circle", "complete the square", "inside or outside a circle", "powers", "odd and even powers", "y = kx^n", "cubic", "quartic", "identify the graph", "hyperbola", "exponential", "asymptote", "spot the mistake", "stage 5", "path"]
+    },
+    {
+      title: "Lines Meet Curves — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/algebra/non-linear-path/lines-meet-curves.html",
+      ideas: ["distinguish"],
+      note: "Ten questions, Sweet to Spicy, on where a line meets a parabola, a circle or a hyperbola. At every level students say how many times they meet, and that is marked, before any algebra. Then read where from the graph, put one equation into the other, solve it, check that a point fits both, find the other meeting point, and find the line that only just touches. The teaching tool's board beside the question at Sweet and Mild, on request at Medium. Saves to the student dashboard.",
+      tags: ["quiz", "simultaneous equations", "line and parabola", "line and circle", "line and hyperbola", "points of intersection", "tangent", "how many solutions", "substitution", "quadratic equation", "discriminant", "solve graphically", "solve algebraically", "spot the mistake", "stage 5", "path"]
+    },
+    {
+      title: "Exponentials and Hyperbolas — Worksheet Creator",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-5/algebra/exponentials-and-hyperbolas.html",
+      ideas: ["exponentials", "hyperbolas"],
+      note: "Printable, Sweet to Spicy, from the Does It Fit? and Move the Graph teaching tools, with an answer key that draws every curve: build y = 3 × 2^x − 4 one change at a time, read an exponential from its equation, draw it on a printed grid (asymptote first), values of a hyperbola far away and close to 0, its two asymptotes, draw it, how each one has moved, write its equation from its graph, does it reach the axis, cooling and sharing in stories, spot the mistake, and quick ones. Buttons choose a set of sections.",
+      tags: ["worksheet generator", "printable", "exponential", "hyperbola", "asymptote", "draw an exponential", "draw a hyperbola", "y = ka^x + c", "y = k/(x - b)", "y = k/x + c", "intercepts", "transformations", "equation from a graph", "decay", "cooling", "spot the mistake", "answer key", "stage 5", "path"]
+    },
+    {
+      title: "Exponentials and Hyperbolas — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/algebra/non-linear-path/exponentials-and-hyperbolas.html",
+      ideas: ["exponentials", "hyperbolas"],
+      note: "Ten questions, Sweet to Spicy, on the two curves with asymptotes: values of an exponential and of a hyperbola, the line each one gets closer and closer to, where it crosses an axis and why it sometimes can't, up or down, which two corners, how a graph has moved, its equation from its graph, and cooling and sharing in stories. Students also draw the curves: put the asymptote in place, then the points, and the curve goes through whatever they place. The teaching tool's board beside the question at Sweet and Mild, on request at Medium. Saves to the student dashboard.",
+      tags: ["quiz", "exponential", "y = ka^x + c", "hyperbola", "y = k/x", "y = k/(x - b)", "y = k/x + c", "asymptote", "y-intercept", "reciprocal", "negative index", "transformations", "translation", "reflection", "decay", "cooling", "drag points", "spot the mistake", "stage 5", "path"]
+    },
+    {
+      title: "Non-linear Path: Mixed — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/algebra/non-linear-path/mixed.html",
+      ideas: ["parabolas", "circles", "distinguish", "polynomial-curves"],
+      note: "Ten questions, Sweet to Spicy, that mix parabolas, circles, powers and lines that meet curves, with questions that need two ideas at once: one point on many curves, a curve that has moved, a circle centred on a vertex, a triangle in a parabola, lines that touch a circle, and Who am I? The teaching tool's board beside the question at Sweet and Mild, on request at Medium. Saves to the student dashboard.",
+      tags: ["quiz", "mixed revision", "parabola", "circle", "cubic", "powers", "hyperbola", "exponential", "points of intersection", "transformations", "vertex", "centre and radius", "identify the graph", "choose a method", "stage 5", "path"]
     },
     {
       title: "Grapher",
@@ -5135,6 +5199,22 @@ window.MMT_TOOL_LINKS = {
       ideas: ["parabolas", "exponentials", "hyperbolas"],
       note: "The same tool as in Functions and Other Graphs, for the transformations of parabolas, exponentials and hyperbolas. This link opens it on y = x²; y = 2ˣ and y = 6/x come up too (and |x| and √x). y = f(x) + c moves a graph up, y = f(x − b) moves it across, y = kf(x) makes it taller, and −f(x) turns it over. Outside the brackets changes the height; inside changes the input, so it goes the other way. What stays still? What happens to the vertex and the asymptotes? Then match four graphs to four rules, find the missing number and work backwards.",
       tags: ["transformations", "translation", "dilation", "reflection", "parabola", "exponential", "hyperbola", "asymptote", "vertex", "y = (x - b)^2", "y = x^2 + c", "y = -x^2", "y = 2^x + c", "y = 2^(x - b)", "y = k/x", "y = 1/(x - b)", "horizontal shift", "vertical shift", "stretch", "match graphs", "predict first", "type your own", "stage 5", "path"]
+    },
+    {
+      title: "Moving Graphs — Worksheet Creator",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-5/algebra/moving-graphs-and-regions.html?types=A,B,C,D,E,F,G",
+      ideas: ["parabolas"],
+      note: "Printable, Sweet to Spicy, from the Move the Graph teaching tool, with an answer key that draws every graph. The first graph is printed, dashed, and students draw the new one over it: move the corners, slide it, make it taller, narrower or flipped, write the rule, put it into an equation, and moves in real life. The same worksheet is listed for functions; this link ticks the sections on moving a graph.",
+      tags: ["worksheet generator", "printable", "transformations", "translation", "reflection", "stretch", "y = f(x) + c", "y = f(x - b)", "y = kf(x)", "parabola", "spot the mistake", "answer key", "stage 5", "path"]
+    },
+    {
+      title: "Moving Graphs — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/algebra/functions/moving-graphs.html",
+      ideas: ["parabolas"],
+      note: "Ten questions, Sweet to Spicy, from the Move the Graph teaching tool: drag a graph to its new place, say which way and how far, choose the graph or the rule, and write the new equation of a parabola, |x| or √x. The same quiz is listed for functions, so some questions use f(x), domain and range. Saves to the student dashboard.",
+      tags: ["quiz", "transformations", "translation", "dilation", "reflection", "shift", "stretch", "y = f(x) + c", "y = f(x - b)", "y = kf(x)", "parabola", "function notation", "spot the mistake", "stage 5", "path"]
     }
   ],
 
@@ -5148,12 +5228,36 @@ window.MMT_TOOL_LINKS = {
       tags: ["quiz", "whole topic", "subset builder", "stage 5", "variation and rates of change a"]
     },
     {
-      title: "Same Graph, Different Story (Share tab)",
+      title: "Direct and Inverse Variation (Same Graph, Different Story)",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-5/algebra/same-graph-different-story/?tab=4",
       ideas: ["variation-problems", "variation-graphs", "solve-variation"],
-      note: "Inverse and direct variation, on a tab of its own. Rectangles with the same area slide along the curve y = k ÷ x, so x × y is something you can see. A garden bed, a trip, sharing a house, ripples on a pond. Double one, and what happens to the other? Does the curve ever touch the axis? Then: is it direct or inverse? Find k from one fact, and use it.",
-      tags: ["direct variation", "inverse variation", "directly proportional", "inversely proportional", "constant of variation", "y = kx", "y = k/x", "hyperbola", "asymptote", "constant product", "speed and time", "wavelength and frequency", "sharing costs", "rectangles with the same area", "predict first", "type your own", "path", "stage 5"]
+      note: "The Variation tab of Same Graph, Different Story, in three parts. Share it: rectangles with the same area slide along the curve y = k ÷ x, so x × y is something you can see. Direct, inverse or neither? Ten stories with four pairs each: double one, then test every pair, because going down is not enough (a candle burning down is neither). Find k from one fact, and use it: twelve stories, from painters and taps to maps and gears. Words, the proportional sign, the equation and the graph, side by side.",
+      tags: ["neither", "test every pair", "find k", "solve variation problems", "direct variation", "inverse variation", "directly proportional", "inversely proportional", "constant of variation", "y = kx", "y = k/x", "hyperbola", "asymptote", "constant product", "speed and time", "wavelength and frequency", "sharing costs", "rectangles with the same area", "predict first", "type your own", "path", "stage 5"]
+    },
+    {
+      title: "Direct and Inverse Variation — Worksheet Creator",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-5/ratios-rates/direct-and-inverse-variation.html",
+      ideas: ["variation-problems", "variation-graphs", "solve-variation"],
+      note: "Printable, Sweet to Spicy, from the Variation tab of Same Graph, Different Story, with an answer key: change one amount and see what happens to the other, test every pair in a table, sort direct, inverse and neither with a reason, the same relationship in words, with the proportional sign, as an equation and as a graph, find k and use it, a table and its graph on a printed grid, k from a graph, work backwards, by what factor, variation with a square, spot the mistake, and quick ones. Buttons choose a set of sections.",
+      tags: ["worksheet generator", "printable", "direct variation", "inverse variation", "directly proportional", "inversely proportional", "constant of variation", "find k", "y = kx", "y = k/x", "inverse square", "table of values", "draw the graph", "work backwards", "percentage change", "spot the mistake", "answer key", "stage 5", "path"]
+    },
+    {
+      title: "Direct, Inverse or Neither? — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/ratios-rates/direct-and-inverse-variation/direct-inverse-or-neither.html",
+      ideas: ["variation-problems", "variation-graphs"],
+      note: "Ten questions, Sweet to Spicy, on telling direct and inverse variation apart. Double one amount: what happens to the other? Test every pair in a table, choose the graph that shows a story, test the points on a graph, say what stays the same and what it means, match words and the symbol for proportional to with equations, find the value that doesn't fit, and spot the mistake. From Mild some are neither: a taxi with a start fee, a candle burning down. Spicy has near misses, where the first two pairs fit and the third doesn't. The teaching tool's board beside the question at Sweet and Mild, on request at Medium. Saves to the student dashboard.",
+      tags: ["quiz", "direct variation", "inverse variation", "directly proportional", "inversely proportional", "proportional to", "constant of variation", "y = kx", "y = k/x", "constant product", "constant ratio", "table of values", "graphs of variation", "neither", "spot the mistake", "stage 5", "path"]
+    },
+    {
+      title: "Find k, Then Use It — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/ratios-rates/direct-and-inverse-variation/find-k-then-use-it.html",
+      ideas: ["solve-variation"],
+      note: "Ten questions, Sweet to Spicy, on solving problems with direct and inverse variation. One pair of values gives k, and k gives every other pair: painters, taps, trips, recipes, gears and maps. Finish a table, write the equation (typed any way round), work backwards, read k from a graph, compare two graphs, choose a line or a curve and drag it into place, and say what happens to y when x is multiplied, without finding k. Spicy has fractions for k and variation with a square: light, falling, braking. The teaching tool's board beside the question at Sweet and Mild, on request at Medium. Saves to the student dashboard.",
+      tags: ["quiz", "direct variation", "inverse variation", "find k", "constant of variation", "y = kx", "y = k/x", "y = kx^2", "inverse square", "solve problems", "work backwards", "write the equation", "graphs of variation", "painters problem", "speed and time", "unitary method", "spot the mistake", "stage 5", "path"]
     },
     {
       title: "Variation and Rates of Change A: Direct and Inverse Variation — Whole Topic Worksheet",
@@ -5313,6 +5417,30 @@ window.MMT_TOOL_LINKS = {
   ],
 
   "MA5-LOG-P-01": [
+    {
+      title: "What Power? Logarithms and Their Graphs",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/algebra/what-power/",
+      ideas: ["examine"],
+      note: "Path outcome. A paper clip and a blue whale won’t fit on one ordinary number line, so make every step × 10. The number of steps from 1 is the logarithm. Five tabs. Too big for the ruler: predict, see the heap at 0, then change the line. What power: count the steps for log₂ 32, step back for ⅛, cut a step into parts for log₈ 4. Say it both ways: 3⁴ = 81 and log₃ 81 = 4 are one picture, and each number moves to its place. Between the marks: zoom in on log₂ 10 to tenths and hundredths. Swap x and y: swap every pair in the table of y = 2ˣ and flip the graph. Four levels, Sweet to Spicy. Challenges, and type your own.",
+      tags: ["logarithm", "logarithms", "logs", "log", "base", "index form", "logarithmic form", "exponential", "powers", "index", "indices", "log base 2", "log base 10", "orders of magnitude", "logarithmic scale", "number line", "estimate a logarithm", "graph of y = log x", "graph of y = 2^x", "exponential graph", "inverse", "reflection in y = x", "domain", "range", "asymptote", "increasing", "decreasing", "predict first", "challenge", "type your own", "path", "stage 5"]
+    },
+    {
+      title: "Add the Steps: Log Laws, Equations and Scales",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/algebra/add-the-steps/",
+      ideas: ["laws"],
+      note: "Path outcome. Two rulers where every step multiplies: slide one along the other and the lengths add while the numbers multiply. That is every law of logarithms. Five tabs. Slide the rulers: 8 × 4 as 3 steps and 2 steps, then a slide rule for 2.5 × 3.2. The laws: a product, a quotient, a power, then 1/x, √x and the two that undo each other, each put in the Law Book beside the index law it comes from. One logarithm: log₆ 4 + log₆ 9 is exactly 2, pull a logarithm apart, find the mistake. Solve it: find the number, the power or the base, use a law first, then 2ˣ = 20 by taking the logarithm of both sides, and savings, a town, a debt and a medicine. Scales: earthquakes, sound and acidity. Four levels, Sweet to Spicy. Challenges, and type your own.",
+      tags: ["log laws", "laws of logarithms", "logarithm laws", "logarithm of a product", "logarithm of a quotient", "logarithm of a power", "logarithm of a reciprocal", "product rule", "quotient rule", "power rule", "simplify logarithms", "expand logarithms", "single logarithm", "solve logarithmic equations", "exponential equations", "solve 2^x = 20", "take logs of both sides", "unknown power", "slide rule", "logarithmic scale", "richter scale", "earthquake magnitude", "decibels", "sound", "pH", "acidity", "growth and decay", "doubling time", "half-life", "law book", "predict first", "challenge", "type your own", "path", "stage 5"]
+    },
+    {
+      title: "Grapher",
+      kind: "Teacher tool",
+      url: "/grapher/",
+      ideas: ["examine"],
+      note: "Our own graphing app reads logarithms. Type y = log_2(x), or y = log_a(x) with a slider for the base. Swap x and y draws the inverse and the line y = x. A table can multiply each time, so the x values go 1, 2, 4, 8. A link or QR code to share.",
+      tags: ["grapher", "graphing calculator", "graph a logarithm", "y = log x", "log base 2", "exponential graph", "inverse", "reflection in y = x", "asymptote", "sliders", "stage 5"]
+    },
     {
       title: "Logarithms",
       kind: "Student quiz",

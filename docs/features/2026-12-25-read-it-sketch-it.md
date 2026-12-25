@@ -50,4 +50,4 @@ The last step of each is **Explore**. *On the grapher* opens the same curve besi
 
 ## Not in this tool
 
-Circles, reading a possible equation from a graph, where a line meets a curve, and odd and even powers: Phase 15. The Non-linear Path quizzes and worksheets: Phase 16 (the whole-topic ones are there now).
+Circles, reading a possible equation from a graph, where a line meets a curve, and odd and even powers: Phase 15. Quizzes and worksheets: `docs/features/2026-12-25-nonlinear-path-family.md`. **A change to this tool means building those again.**

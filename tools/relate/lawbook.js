@@ -1,0 +1,22 @@
+  /* ================= relate/lawbook.js: the Law Book (25 Dec 2026) =================
+     The laws a class has found, kept on this computer under the SAME key as the Indices tools (Index Laws and The Powers Ladder): mmt.lawBook.v1 = { v:1, laws:{ key:{ at, ex } } }.
+     Those tools show only the laws they know, so the logarithm laws can live in the same book: starting a new book in one tool starts it in all of them.
+     After stage.js. The tool includes lawbook.css and lawbook.html, puts a button with the id lawBtn (and a .cnt inside it) in the top bar, and calls
+       lawBook({ title, sub, foot, rows:[{ mine:{ key, name, rule }, from:{ key, name, rule } }], exH(text) → html, where(key) → "Not found yet: …" })
+       LB.reach(key, text)  a law has been reached with this question · LB.open(), LB.close(), LB.isOpen() ================= */
+  const LB = { reach(){}, open(){}, close(){}, isOpen:() => false };
+  function lawBook(o){
+    const KEY = "mmt.lawBook.v1", load = () => { try { const v = JSON.parse(localStorage.getItem(KEY) || "null"); if(v && v.laws) return v; } catch(e){} return { v:1, laws:{} }; }, put = v => { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch(e){} }, mine = o.rows.map(r => r.mine.key); let from = null, arm = 0, tt = 0, last = "";
+    const paint = () => { const L = load().laws, n = mine.filter(k => L[k]).length, c = $("lawBtn").querySelector(".cnt"); c.hidden = !n; c.textContent = n; }, disarm = () => { clearTimeout(arm); arm = 0; const b = $("lbClear"); b.classList.remove("warn"); b.textContent = "Start a new Law Book"; };
+    const card = (r, L, own) => { const f = L[r.key], ex = f && typeof f.ex === "string" ? f.ex.slice(0, 80) : ""; return `<div class="lbLaw${f ? " found" : ""}"><div class="lbName">${r.name}</div><div class="lbRule">${r.rule}</div>${own ? `<div class="lbEx${f ? "" : " none"}">${f ? `Found with ${o.exH(ex)}` : o.where(r.key)}</div>` : ""}</div>`; };
+    const body = () => { const L = load().laws, n = mine.filter(k => L[k]).length; $("lbSub").textContent = n ? `${n} of ${mine.length} found` : o.sub; $("lbBody").innerHTML = o.rows.map(r => `<div class="lbPair">${card(r.from, L, false)}<i aria-hidden="true">→</i>${card(r.mine, L, true)}</div>`).join("") + `<div class="lbFoot">${o.foot}</div>`; };
+    const toast = t => { const e = $("lawToast"); e.textContent = t; e.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => e.classList.remove("on"), 2600); };
+    LB.isOpen = () => !$("lbCard").hidden; LB.open = () => { from = document.activeElement; body(); disarm(); $("lbBk").hidden = false; $("lbCard").hidden = false; $("lbX").focus(); }; LB.close = () => { $("lbBk").hidden = true; $("lbCard").hidden = true; disarm(); if(from && from.focus && from.isConnected) from.focus({ preventScroll:true }); };
+    LB.reach = (key, ex) => { const id = key + "|" + ex; if(id === last) return; last = id; const v = load(), was = !!v.laws[key]; v.laws[key] = { at:Date.now(), ex }; put(v); paint(); const r = o.rows.find(z => z.mine.key === key); if(r && !was) toast(`In the Law Book: ${r.mine.name.replace(/^./, c => c.toLowerCase())}`); };
+    { const r = document.querySelector(".topRight"), f = r && r.querySelector("button"); if(f) r.insertBefore($("lawBtn"), f); }   // with the other buttons, so that it never takes a row of its own
+    $("lawBtn").addEventListener("click", e => { e.stopPropagation(); LB.open(); }); $("lbX").addEventListener("click", LB.close); $("lbBk").addEventListener("click", LB.close);
+    $("lbClear").addEventListener("click", () => { const b = $("lbClear"); if(!arm){ b.classList.add("warn"); b.textContent = "Click again to clear every law"; arm = setTimeout(disarm, 4000); return; } put({ v:1, laws:{} }); last = ""; disarm(); body(); paint(); });
+    $("lbPrint").addEventListener("click", () => { document.body.classList.add("lbPrint"); window.print(); }); window.addEventListener("afterprint", () => document.body.classList.remove("lbPrint"));
+    document.addEventListener("keydown", e => { if(!LB.isOpen()) return; if(e.key === "Escape"){ e.preventDefault(); e.stopImmediatePropagation(); LB.close(); } else if(e.key === "Tab"){ const f = [...$("lbCard").querySelectorAll("button")], i = f.indexOf(document.activeElement); e.preventDefault(); f[(i + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus(); } else if(!["Enter", " "].includes(e.key)) e.stopImmediatePropagation(); }, true);
+    window.addEventListener("storage", e => { if(e.key === KEY){ paint(); if(LB.isOpen()) body(); } }); paint();
+  }

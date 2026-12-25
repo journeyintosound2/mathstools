@@ -36,9 +36,9 @@ The last step of each is **Explore**. *On the grapher* opens the same graphs bes
 | | |
 |---|---|
 | **Sweet** | Whole-number radius and positive centres; y = x³ and x⁴ up or down; a line with x² + y² = 25 or y = x² |
-| **Mild** | Negative centres, radius 1.5 or 10; higher powers, (x − b)ⁿ; a parabola with a middle term |
-| **Medium** | Radius a surd, a centre and one point; k other than 1; a line that just touches; a line and a hyperbola |
-| **Spicy** | The ends of a diameter, halves, equations with one point or none; k a fraction; a line and a circle anywhere |
+| **Mild** | A 10 or 13 km reach; negative centres, radius 1.5; higher powers, (x − b)ⁿ; a parabola with a middle term |
+| **Medium** | “As far as the school”: ten places given by coordinates, so the radius has a square root in it; a centre and one point; k other than 1; a line that just touches; a line and a hyperbola |
+| **Spicy** | A reach of 2.5, 6.5 or 7.5 km; the ends of a diameter, halves, equations with one point or none; k a fraction; a line and a circle anywhere |
 
 ## The grapher
 
@@ -52,8 +52,8 @@ The last step of each is **Explore**. *On the grapher* opens the same graphs bes
 - **Not taught again:** how to complete the square (Complete the Square), how many times a parabola meets a level line (Where the Two Sides Meet), and moving graphs (Move the Graph) have tools of their own, all in the menu.
 - **The discriminant is only in Explore**, as a number that goes to 0 when they touch.
 - **A “possible” equation is tested, not trusted:** three points can't prove a graph, but one that doesn't fit rules it out.
-- The first tab has a tower, an earthquake heard at one station and a lighthouse: each knows a distance and not a direction. **Add a story in `FAR`** in the source.
+- The first tab has a tower, an earthquake heard at one station and a lighthouse: each knows a distance and not a direction. **Add a story in `FAR`** in the source; the distances and places at each level are in `FARS` (changed 25 Dec: they were nearly always 10 km from Mild up).
 
 ## Not in this tool
 
-The Non-linear Path quizzes and worksheets: Phase 16 (the whole-topic ones are there now).
+Quizzes and worksheets have pages of their own: `docs/features/2026-12-25-nonlinear-path-family.md`. **A change to this tool means building those again.**

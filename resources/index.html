@@ -621,8 +621,8 @@
 </div>
 
 <script src="resourcesManifest.js?v=9522025f"></script>
-<script src="toolLinks.js?v=74103d0f"></script>
-<script src="toolFamilies.js?v=5665167c"></script>
+<script src="toolLinks.js?v=fb24db4d"></script>
+<script src="toolFamilies.js?v=2e954ea3"></script>
 <script src="contentStatements.js?v=80ff8389"></script>
 <script>
 (function(){
@@ -797,9 +797,12 @@
     return (r.tags || []).some(function(t){ return String(t).toLowerCase() === 'whole topic'; }) ? r.title : '';
   }
   /* The worksheet creators, quizzes etc. that belong with an interactive. */
+  /* A tool's own worksheets and quizzes. A tool listed with a setting in its link (…/?tab=4) has a family of its own if
+     toolFamilies.js gives it one; if not, the same one as the tool itself. The dropdown AND what is folded into it both ask here. */
+  function famUrls(url){ url = String(url || ''); return FAMILIES[url] || FAMILIES[url.split(/[?#]/)[0]] || []; }
   function familyOf(r){
     if(!r || r._g !== 'tool') return [];
-    return (FAMILIES[String(r.url || '').split(/[?#]/)[0]] || []).map(function(u){
+    return famUrls(r.url).map(function(u){
       var m = LINK_BY_URL[u]; if(!m) return null;
       var c = { title:m.title, type:'link', url:m.url, note:m.note, kind:m.kind, tags:m.tags };
       c._g = groupOf(c);
@@ -943,7 +946,7 @@
     res.forEach(function(r){ if(r.url) here[r.url] = r; });
     res.forEach(function(r){
       if(r._g !== 'tool') return;
-      (FAMILIES[r.url] || []).forEach(function(u){ if(here[u] && here[u] !== r) folded[u] = 1; });
+      famUrls(r.url).forEach(function(u){ if(here[u] && here[u] !== r) folded[u] = 1; });
     });
     return res.filter(function(r){ return !(r.url && folded[r.url] && !(r._g === 'tool' && FAMILIES[r.url])); });
   }
@@ -1458,7 +1461,7 @@
 })();
 </script>
 <script src="/portal/shared/mmtAccount.js?v=1b2dbeec" defer></script>
-<script src="/day-book/plan.js?v=c71489b9" defer></script>
+<script src="/day-book/plan.js?v=f800b36d" defer></script>
 <script>
 /* The scientific calculator opens in a small calculator-shaped window (a normal tab if pop-ups are blocked). */
 document.addEventListener('click', function(e){
