@@ -42,4 +42,4 @@ Pairs: cup, inch, hand, tbsp (level a) · mile, kg, foot, acre, speed (b) · scr
 317 questions worked out again in Python from the words on the page (5,473 checks, 219 sums, 0 wrong). 217 play-through checks with a real mouse, touch and keys, 0 failed. Layout audits at 1366×768, 1280×720, 1024×768, 820×1180, 1920×1080 and 390×844, small and large text: nothing off the board, no labels on each other at rest. On a phone some labels pass over each other for an instant as a move starts.
 
 ## Next
-Phase 3: the quiz **Conversion Graphs**, two worksheet sections and the whole-topic types, and MA5-RAT-P-01 is complete.
+**Phase 3 is done:** the quiz *Conversion Graphs*, two worksheet sections and the whole-topic types (`docs/features/2026-12-25-variation-family.md`). MA5-RAT-P-01 is complete.

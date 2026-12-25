@@ -1,20 +1,21 @@
 #!/usr/bin/env python3
-"""Build the two Direct and Inverse Variation student quizzes and the bank of the worksheet creator (Stage 5 Path, MA5-RAT-P-01).
+"""Build the three Direct and Inverse Variation student quizzes and the bank of the worksheet creator (Stage 5 Path, MA5-RAT-P-01).
 
     python3 tools/variation-quiz/build.py                  (from the repo root, or anywhere)
     python3 tools/worksheet-frame/rebuild.py . direct-and-inverse-variation        (FROM THE REPO ROOT)
     node tools/build-links.mjs --page <each page>
 
 The teaching tool Same Graph, Different Story (its Variation tab) gives the stories, their numbers and the model beside the question:
-engines.py cuts it from its tool-shell source. A new story in the tool reaches the quizzes and the worksheet the next time this runs.
+engines.py cuts it from its tool-shell source. One Line, Two Units gives the pairs of units, their scales and the model for Conversion
+Graphs. A new story or pair in a tool reaches the quizzes and the worksheet the next time this runs.
 
 THE CARD, THE MARKING, THE PAGE, THE FORM AND THE MOVING GRID ARE THE NON-LINEAR PATH FAMILY'S: this file runs the first half of
 tools/nonlinear-path-quiz/build.py (its list of changes to the linear family's files, and how the parts are put together) with this
 folder's own parts/, and changes the few names below. What is new here is in parts/: stories, tables and graphs with their own scales (p1),
 an equation typed any way round (p2), the questions (q_*), the papers and the words (z_*).
 
-Each page loads vrq/quiz-<scope>.js (kd, fk) and the shared vrq/quiz.css. The worksheet's bank is tools/worksheet-frame/src/_div_core.js.
-Environment: VRQ_OUT (another folder), VRQ_ONLY (kd or fk), VRQ_NOWS (leave the worksheet alone).
+Each page loads vrq/quiz-<scope>.js (kd, fk, cg) and the shared vrq/quiz.css. The worksheet's bank is tools/worksheet-frame/src/_div_core.js.
+Environment: VRQ_OUT (another folder), VRQ_ONLY (kd, fk or cg), VRQ_NOWS (leave the worksheet alone).
 """
 import os, sys
 _me = os.path.abspath(__file__)
@@ -29,16 +30,19 @@ def repatch(name, a, b):
     L = PATCH[name]; n = sum(y.count(a) for _, y in L)
     if n != 1: sys.exit(f"variation-quiz/build.py: PATCH[{name!r}]: expected one of {a!r}, found {n}")
     PATCH[name] = [(x, y.replace(a, b)) for x, y in L]
-repatch("c2_engine.js", "const RS = ENG.rs, DF = ENG.df;", "const SG = ENG.sg;")
+repatch("c2_engine.js", "const RS = ENG.rs, DF = ENG.df;", "const SG = ENG.sg, OL = ENG.ol;")
 repatch("c2_engine.js", "window.__NLP_DEBUG__", "window.__VRQ_DEBUG__")
 repatch("c6_paper.js", "window.__NLP_DEBUG__", "window.__VRQ_DEBUG__")
 repatch("c10_end.js", "mmt.nonlinearPathQuiz.calc", "mmt.variationQuiz.calc")
 repatch("c10_end.js", "window.__NLQ__ = {", "window.__VRQ__ = {")
 repatch("c10_end.js", "readRoot, sameCv, ", "readRoot, readV, sameV, ")
 
+from engines import data
+# a unit typed after a number is read, not refused
+PATCH.setdefault("c3_inputs.js", []).append(("|units?|squares?|", "|units?|miles?|inch(?:es)?|feet|foot|pounds?|lb|hectares?|ha|acres?|cups?|hands?|tablespoons?|(?:US )?gallons?|psi|kPa|knots?|kelvins?|(?:New Zealand |Singapore |Fijian |US |Australian )?dollars?|euros?|(?:British )?pounds?|(?:Japanese )?yen|(?:Chinese )?yuan|(?:Thai )?baht|(?:Indian )?rupees?|squares?|"))
 COMMON = ["p0_head.js", "c1_hook.js", "c2_engine.js", "c3_inputs.js", "c4_items.js", "p1_base.js", "p2_answers.js", "p3_stories.js"]
 TAIL = ["z_plans.js", "c6_paper.js", "c7_model.js", "c8_marking.js", "c9_card.js", "z_names.js", "c10_end.js"]
-SCOPES = {"kd": (["sg"], ["q_kd.js"]), "fk": (["sg"], ["q_fk.js"])}
+SCOPES = {"kd": (["sg"], ["q_kd.js"]), "fk": (["sg"], ["q_fk.js"]), "cg": (["ol"], ["p4_conv.js", "p5_guide.js", "q_cg.js"])}
 
 def bundle(scope):
     eng, mk = SCOPES[scope]
@@ -63,6 +67,8 @@ PAGES = [
    "Ten questions on telling direct and inverse variation apart, Sweet to Spicy: double one and see what happens to the other, test every pair in a table, read the graph, and say what stays the same."),
   ("find-k-then-use-it", "fk", "variation-find-k-then-use-it", "Find k, Then Use It", "Find k, Then Use It",
    "Ten questions on solving problems with direct and inverse variation, Sweet to Spicy: find k from one pair of values, write the equation, find a missing value either way round, and make the graph."),
+  ("conversion-graphs", "cg", "variation-conversion-graphs", "Conversion Graphs", "Conversion Graphs",
+   "Ten questions on linear conversion graphs, Sweet to Spicy: read them both ways, draw one from a single fact, choose a scale, go past the edge, write the equation, change money, and tell a direct variation from a line that doesn't start at zero."),
 ]
 only = [s for s in os.environ.get("VRQ_ONLY", "").split(",") if s]
 shell = open(os.path.join(LQ, "shell.html"), encoding="utf-8").read(); JS = {}

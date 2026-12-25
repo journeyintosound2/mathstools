@@ -4,7 +4,7 @@
    pictures on a grid and the rows of a form come from the Linear Path
    family.
    ===================================================================== */
-const { T4W, T4N, whichOf } = SG;
+const { T4W, T4N, whichOf } = SG || {};
 const K_ = LV("k"), xAx = `${X_}-axis`, yAx = `${Y_}-axis`;
 /* this family has no curves of the Non-linear Path kind on its grids */
 const segK = () => [], curveSv = () => "";

@@ -1,4 +1,4 @@
-# Direct and Inverse Variation: a teaching tool's tab, two student quizzes and a worksheet creator (2026-12-25)
+# Direct and Inverse Variation: a teaching tool's tab, three student quizzes and a worksheet creator (2026-12-25)
 
 **MA5-RAT-P-01** (Variation and Rates of Change A, Path), all three ideas: `variation-problems`, `variation-graphs`, `solve-variation`.
 Project doc: `claude/variation-family-quiz-worksheet.md`. Teaching tool: `docs/features/2026-12-24-same-graph-different-story.md`.
@@ -29,16 +29,16 @@ It is listed under MA5-RAT-P-01 as *Direct and Inverse Variation (Same Graph, Di
 
 | File | What it is |
 |---|---|
-| `tools/variation-quiz/build.py` | Builds both quizzes, the worksheet's bank AND its page source. It runs the first half of `tools/nonlinear-path-quiz/build.py`, so the card, the marking and the moving grid are that family's |
+| `tools/variation-quiz/build.py` | Builds the three quizzes, the worksheet's bank AND its page source. It runs the first half of `tools/nonlinear-path-quiz/build.py`, so the card, the marking and the moving grid are that family's |
 | `tools/variation-quiz/engines.py` | Cuts the stories, the numbers and the board out of `tools/tool-shell/src/same-graph-different-story.html` |
 | `tools/variation-quiz/parts/` | `p1` tables and graphs with their own scales · `p2` an equation typed any way round · `p3` the stories' words, and jobs that change part way · `q_kd`, `q_fk` the questions · `z_plans`, `z_names` the papers and the words |
 | `tools/variation-quiz/ws/` | `div.js` the worksheet's sections · `page.py`, `paper.css` |
-| `online-quizzes/stage-5/ratios-rates/direct-and-inverse-variation/` | Built: `direct-inverse-or-neither.html`, `find-k-then-use-it.html` + `vrq/` |
+| `online-quizzes/stage-5/ratios-rates/direct-and-inverse-variation/` | Built: `direct-inverse-or-neither.html`, `find-k-then-use-it.html`, `conversion-graphs.html` + `vrq/` |
 | `worksheet-creators/stage-5/ratios-rates/direct-and-inverse-variation.html` | Built: the worksheet creator |
 
 **A change to the tool, to `tools/nonlinear-path-quiz/` or to a kit it uses means**: `python3 tools/variation-quiz/build.py`, then
 `python3 tools/worksheet-frame/rebuild.py . direct-and-inverse-variation`, from the repo root, then `node tools/build-links.mjs --page` for the pages.
-`VRQ_NOWS=1` skips the worksheet; `VRQ_ONLY=kd` or `fk` builds one quiz.
+`VRQ_NOWS=1` skips the worksheet; `VRQ_ONLY=kd`, `fk` or `cg` builds one quiz.
 
 Registry ids `variation-{direct-inverse-or-neither,find-k-then-use-it}-quiz`; saved names `…-student-quiz`; masteryTopic the same without `-quiz`. Hooks
 `window.__VRQ__`, `window.__WS__`.
@@ -60,7 +60,7 @@ An equation can be typed any way round: y = 24 ÷ x, y = 24/x, xy = 24, x = 24/y
 
 Sweet to Spicy, with an answer key that draws the graphs and gives the reason. Sections: A change one · B test a table · C direct, inverse or neither, and why ·
 D the same relationship four ways (words, ∝, equation, graph; one graph is left over) · E find k, then use it · F a table and its graph (at Spicy, two graphs that cross) ·
-G k from a graph · H work backwards · K spot the mistake. Off until ticked: I by what factor, J with a square (an extension), L fluency. Stories that can only have whole numbers
+G k from a graph · H work backwards · I read a conversion graph · J draw a conversion graph (both from Phase 3, below) · M spot the mistake. Off until ticked: K by what factor, L with a square (an extension), N fluency. Stories that can only have whole numbers
 (painters, taps) are drawn as dots, with a dotted line to show the pattern.
 
 ## Checked
@@ -106,3 +106,56 @@ The pages were checked against NESA's **dot points**, not only the three content
 - **Extensions.** y = kx² and y = k ÷ x², average rates and converting rates are not in the dot points. They are out of every student quiz, and stay on worksheets as sections that are
   off until ticked. In a Revision Generator bank a type marked `extension: true` is not ticked when a teacher adds the topic; in `tools/whole-topic-worksheets/stage5.py` a `~` before a
   type does the same for the whole-topic worksheet, and it has no row in `online-quizzes/stage-5/topic-quiz/s5-map.js`.
+
+## Conversion graphs, and MA5-RAT-P-01 is complete (Phase 3 of Variation and Rates of Change, 25 Dec 2026)
+
+NESA's dot points name *linear conversion graphs*; the content statements don't, so the family above missed them. The teaching tool is *One Line, Two Units* (`docs/features/2026-12-25-one-line-two-units.md`).
+
+### The quiz: Conversion Graphs (`conversion-graphs.html`, `vrq/quiz-cg.js`)
+
+Ten questions a level, on graphs like the tool's.
+
+| Level | What it asks |
+|---|---|
+| Sweet | will there be more or fewer?; which line shows the fact?; what is a small square worth?; read across and up, and back the other way; draw the line from one fact; past the edge of the graph; compare two amounts |
+| Mild | more or fewer; read both ways; draw the line; choose a scale; past the edge; choose the equation; money; compare |
+| Medium | both ways at once; draw it (sometimes with money); past the edge; does this graph start at zero?; °C and °F; write the equation; two currencies on one graph; swap the axes; compare |
+| Spicy | draw the line from an equation; draw °C to °F, or °C to kelvins; one currency to another by way of dollars; a fee; the equation the other way round, with a fraction; sort five pairs into direct and not direct; compare |
+
+Every level ends with *spot the mistake*: adding where the fact has to be multiplied, a small square counted as 1, the wrong axis, doubling a temperature, a line sent through zero, more yen for a dollar taken to mean that a yen is worth more.
+
+- **Money carries its own rate.** “On one day, 100 Australian dollars bought 61 euros.” The page never says what a dollar is worth now, so it can't go out of date.
+- **°C to °F starts at Medium.** It is linear and it isn't direct variation: the line doesn't start at zero, so ten times the reading is wrong. Sweet and Mild stay on reading and drawing.
+- **A line that is dragged is right within half a small square**, and a reading taken from a graph is right within the same. The answer says *about* when the fact was rounded.
+
+### The worksheet creator
+
+**I Read a conversion graph** (both ways, and past the end) and **J Draw a conversion graph** (from one fact, on a printed grid). At Sweet and Mild the axes are numbered and there is a table to finish. At Medium
+students choose the scales and write the equation. At Spicy they draw two currencies on one grid, °C to °F, or a fee. The key prints the finished graph with the readings on it.
+
+### The Revision Generator bank and the whole-topic pages
+
+Three types in `question-banks/stage-5/variation-a/`: `conversion-graph`, `conversion-graph-draw`, `direct-or-linear`. A question can now carry **`answerDiagram`**, the finished picture, which is printed with the worked solution
+(`schemas/question.schema.js`, `utils/worked-solution-builder.js`) and in the key of a whole-topic worksheet (`frame/rg-adapter.js`). A bank that doesn't set it prints as before.
+
+### Where it lives
+
+`tools/variation-quiz/parts/`: `p4_conv` the units, the facts and the graphs · `p5_guide` the reading lines · `q_cg` the questions. The units come from the tool's source (`data()` in `engines.py`), so a fact is written once.
+
+### Checked
+
+Each number was printed by a run on the last version of the part it tests.
+
+- The quiz: 6,880 checks of the answers in 3,200 questions, worked out again in Python from the words on the page with the real conversions, 0 wrong. Every question at every level played right, wrong first and skipped: 449 checks,
+  0 failed. 240 grids dragged, half with a mouse and half with touch events: 0 faults. 2,880 question screens at six sizes, 1366 × 768 to 390 wide: nothing cut off.
+- The other two quizzes, built again with it: 432 and 463 checks of play, 0 failed.
+- The worksheet creator, all sections: 3,300 questions worked out again, 0 wrong. 126 papers, 4,755 questions on 4,511 pages: nothing past a page or a card, no answers on student pages, printed pages the same number as the preview, no sideways
+  scroll at 390 wide.
+- The bank: 34,200 questions through the Stage 5 test, all passed; 8,000 answers worked out again, 0 wrong. In the whole-topic quiz, 180 of the new questions answered through the page, right and wrong, at two sizes: 0 faults.
+- **Read by eye, not by a machine:** the spot-the-mistake questions.
+
+### Not in it
+
+- No live exchange rates, on purpose.
+- English only. Not tried by students yet.
+

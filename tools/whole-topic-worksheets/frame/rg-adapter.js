@@ -65,6 +65,8 @@ const RG = (() => {
     };
     if (pair) { if (pair.every(d => d.engine)) out.diagram = { list: pair.map(conv) }; else return null; }
     else if (q.diagram && q.diagram.engine) out.diagram = conv(q.diagram);
+    // the bank gives the finished picture (the graph drawn in): the answer key shows it
+    if (q.answerDiagram && q.answerDiagram.engine) out.keyDiagram = conv(q.answerDiagram);
     // answered by drawing on the picture: no answer box on the worksheet (the key still says what to draw)
     if (/^(construct-|draw-hands|draw-transformation|complete-symmetric|plot-point|design-generator)/.test(q.type || '')) out.noAnswerBox = true;
     // the bank asks for no answer space: the answer goes in the table or on the picture

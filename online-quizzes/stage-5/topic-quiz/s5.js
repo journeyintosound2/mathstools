@@ -38,7 +38,7 @@
    the types that need their own wording. Types that only make sense on paper
    (draw, sketch, prove in full) are in PAPER_ONLY and left to the worksheets.
 */
-import { OUTCOMES, FN } from "./s5-map.js?v=0bbd3d28";
+import { OUTCOMES, FN } from "./s5-map.js?v=640db999";
 export { OUTCOMES };
 
 const C = (typeof window !== "undefined" ? window : globalThis).MMTQCore;
@@ -703,6 +703,16 @@ spec("variation-a", "complete-variation-table", q => {
   const two = shuffle(G).slice(0, 2).sort((p, r) => p[1] - r[1]);
   return MULTI(q, `${cleanPrompt(q.prompt).replace(/ Find the constant.*$/, "")} Find the constant of variation, k, and two of the missing values.`, [{ name: "k", q: NUM(Number(k[1])) }].concat(two.map(g => ({ name: `y when x = ${g[1]}`, q: NUM(Number(g[2])) }))), `k = ${k[1]}; ${two.map(g => `x = ${g[1]}: y = ${g[2]}`).join("; ")}`);
 });
+spec("variation-a", "conversion-graph", q => {
+  const G = (q.subparts || []).map(sp => ({ P: String(sp.prompt), m: /^(?:about )?([\d. ]+?) ([A-Za-z].*)$/.exec(plain(sp.answer)) })); if (G.length !== 2 || G.some(g => !g.m)) return undefined;
+  const cf = q.diagram.config, tol = [cf.yStep / 2, cf.xStep / 2];                      // half a small square on the axis it is read from
+  return MULTI(q, cleanPrompt(q.prompt).replace(/ Use it to change:?$/, " Read it both ways."), G.map((g, i) => ({ name: cap1(RM(g.P)), q: NUM(nn(g.m[1]), { unit: g.m[2], tol: tol[i] * 1.0001 }) })), G.map(g => plain(g.P) + ": " + g.m[0]).join("; "), { why: "Go from the number on one axis to the line, and then to the other axis. An answer within half a small square is right." });
+});
+spec("variation-a", "conversion-graph-draw", q => {
+  const P = plain(q.prompt), W = (q.working || []).join(" "), e = /to \(([\d.]+), ([\d. ]+)\)/.exec(plain(W)), a = /^(?:about )?([\d. ]+?) ([A-Za-z].*)$/.exec(plain(q.answer)), k = /y = ([\d.]+)x/.exec(W), f = /^(.+?)\. Draw/.exec(P), u = /change (.+?) to ([a-zA-Z ]+?)\.$/.exec(P); if (!e || !a || !k || !f || !u) return null;
+  return MULTI(q, `${f[1]}. A conversion graph is a straight line from (0, 0). Finish the numbers for it.`, [{ name: `It goes to (${e[1]}, ?)`, q: NUM(nn(e[2])) }, { name: `${u[1]} in ${u[2]}`, q: NUM(nn(a[1]), { unit: a[2] }) }, { name: "The gradient", q: NUM(nn(k[1])) }], `(${e[1]}, ${e[2]}); ${a[1]} ${a[2]}; gradient ${k[1]}`, { noDiagram: true });
+});
+spec("variation-a", "direct-or-linear", q => MCQ(q, cleanPrompt(q.prompt), String(q.answer), shuffle(q.mcDistractors)));
 spec("variation-b", "sketch-from-story", (q, ctx) => {
   const m = /^Sketch a graph of (.+?) against time for this situation: (.+)$/.exec(plain(q.prompt)); if (!m) return undefined;
   const a = plain(q.answer), others = shuffle(ctx.pool().filter(x => x !== a)).slice(0, 3); if (others.length < 2) return null;

@@ -193,6 +193,9 @@ function shouldIncludeDiagram(question) {
 }
 
 function buildAnswerDiagram(question) {
+  // A drawing question can bring its own finished picture (the same engine, with the graph drawn in).
+  if (question?.answerDiagram?.engine) return deepClone(question.answerDiagram);
+
   if (!question?.diagram?.engine || !question?.diagram?.config) return null;
 
   const diagram = deepClone(question.diagram);

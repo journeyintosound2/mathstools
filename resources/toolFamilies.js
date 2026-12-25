@@ -29,7 +29,10 @@
    ========================================================================== */
 
 window.MMT_TOOL_FAMILIES = {
-  "/interactive-tools/stage-5/algebra/one-line-two-units/": [],
+  "/interactive-tools/stage-5/algebra/one-line-two-units/": [
+    "/worksheet-creators/stage-5/ratios-rates/direct-and-inverse-variation.html",
+    "/online-quizzes/stage-5/ratios-rates/direct-and-inverse-variation/conversion-graphs.html"
+  ],
   "/interactive-tools/stage-5/algebra/does-it-fit/": [
     "/worksheet-creators/stage-5/algebra/circles-and-other-curves.html",
     "/online-quizzes/stage-5/algebra/non-linear-path/circles-and-other-curves.html",
@@ -131,6 +134,9 @@ window.MMT_TOOL_FAMILIES = {
     "/online-quizzes/stage-5/algebra/logarithms/mixed.html"
   ],
   "/interactive-tools/stage-5/measurement-space/only-the-joins-matter/": [],
+  "/interactive-tools/stage-5/measurement-space/every-bridge-once/": [
+    "/interactive-tools/stage-5/measurement-space/every-bridge-once/lesson-plan.html"
+  ],
   "/interactive-tools/stage-5/algebra/what-power/": [
     "/worksheet-creators/stage-5/algebra/logarithms-meaning-graphs-and-scales.html?types=A,B,C,D,E,F,G,H,I",
     "/online-quizzes/stage-5/algebra/logarithms/what-power.html",

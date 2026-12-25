@@ -1,6 +1,6 @@
 /* Written by tools/build-pwa.mjs — do not edit by hand. */
 self.MMT_PRECACHE = {
- "version": "e170142fbf",
+ "version": "2a6473f1c6",
  "files": [
   "./",
   "assessment/exam-builder/app.js",
@@ -961,6 +961,7 @@ self.MMT_PRECACHE = {
   "interactive-tools/stage-5/measurement-space/look-up-look-down/index.html",
   "interactive-tools/stage-5/measurement-space/one-ratio-two-angles/index.html",
   "interactive-tools/stage-5/measurement-space/one-third/index.html",
+  "interactive-tools/stage-5/measurement-space/only-the-joins-matter/index.html",
   "interactive-tools/stage-5/measurement-space/open-it-out/index.html",
   "interactive-tools/stage-5/measurement-space/prove-it-in-circles/index.html",
   "interactive-tools/stage-5/measurement-space/prove-it/index.html",
@@ -1652,8 +1653,10 @@ self.MMT_PRECACHE = {
   "online-quizzes/stage-5/number/surds/roots-and-simplify.html",
   "online-quizzes/stage-5/number/surds/suq/quiz.css",
   "online-quizzes/stage-5/number/surds/suq/quiz.js",
+  "online-quizzes/stage-5/ratios-rates/direct-and-inverse-variation/conversion-graphs.html",
   "online-quizzes/stage-5/ratios-rates/direct-and-inverse-variation/direct-inverse-or-neither.html",
   "online-quizzes/stage-5/ratios-rates/direct-and-inverse-variation/find-k-then-use-it.html",
+  "online-quizzes/stage-5/ratios-rates/direct-and-inverse-variation/vrq/quiz-cg.js",
   "online-quizzes/stage-5/ratios-rates/direct-and-inverse-variation/vrq/quiz-fk.js",
   "online-quizzes/stage-5/ratios-rates/direct-and-inverse-variation/vrq/quiz-kd.js",
   "online-quizzes/stage-5/ratios-rates/direct-and-inverse-variation/vrq/quiz.css",

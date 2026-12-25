@@ -18,7 +18,7 @@ Explore on every tab: walk the bridges on the map or on the network, take vertic
 
 ## Things that were decided
 - The Königsberg puzzle is tried and parked, not solved. Every Bridge Once (Phase 2) comes back to it.
-- Route lengths and shortest paths are not in the outcome’s NESA content (Jeff, 25 Dec), so **they are out of the whole-topic quiz and the whole-topic worksheet, and stay in the Revision Generator as an extension**. `tools/whole-topic-worksheets/stage5.py` has a list for this, `RG_ONLY`. An old task link that asked for one of them still works: it gives the other types.
+- Route lengths and shortest paths are not in the outcome’s NESA content (Jeff, 25 Dec), so **they are out of the whole-topic quiz and the whole-topic worksheet, and stay in the Revision Generator as an extension** (`extension: true`, so they start unticked). `tools/whole-topic-worksheets/stage5.py` has a list for this, `RG_ONLY`. An old task link that asked for one of them still works: it gives the other types.
 - Loops and double edges are allowed unless the task says not.
 - “Graph” and “network” mean the same thing here, and the tool says that it isn’t the kind of graph with axes.
 - All systems, names, towns and houses are made up. The note in Your own asks teachers not to map the friendships of a real class. Königsberg is a sketch, not to scale.

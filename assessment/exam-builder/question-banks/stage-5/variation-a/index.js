@@ -15,6 +15,8 @@
     - inverse variation y = k/x: find the constant, use it, graphs
     - recognise direct or inverse variation from tables, graphs and context
     - the effect of changing x (doubling, halving, tripling) on y
+    - conversion graphs: read one both ways, draw one from a single fact, and
+      straight-line graphs that are not direct variation (°C and °F, a fee first)
   Extension, not in the dot points: variation with powers (y ∝ x², x³, 1/x²,
   √x). A type marked extension is off until a teacher ticks it, and it is not
   in the online quiz.
@@ -34,12 +36,15 @@ const TYPE_LIST = [
   { id: "direct-find-k", label: "Direct variation: find k and use it" },
   { id: "direct-context", label: "Direct variation in context" },
   { id: "direct-graph", label: "Direct variation from a graph" },
+  { id: "conversion-graph", label: "Read a conversion graph both ways" },
+  { id: "conversion-graph-draw", label: "Draw a conversion graph from one fact" },
+  { id: "direct-or-linear", label: "A straight-line graph: is it direct variation?" },
   { id: "inverse-find-k", label: "Inverse variation: find k and use it" },
   { id: "inverse-context", label: "Inverse variation in context" },
   { id: "inverse-graph", label: "Inverse variation graphs" },
   { id: "identify-variation-table", label: "Direct, inverse or neither? (tables)" },
   { id: "identify-variation-context", label: "Direct or inverse? (contexts)" },
-    { id: "change-effect", label: "Effect of changing x on y" },
+  { id: "change-effect", label: "Effect of changing x on y" },
   { id: "complete-variation-table", label: "Complete a variation table" },
   { id: "variation-multi-part", label: "Multi-part variation problem" },
   { id: "power-variation", label: "Extension: variation with powers (y ∝ x², 1/x², …)", extension: true }
@@ -150,6 +155,99 @@ function directGraphQuestion() {
     space: SPACE_SIZES.MEDIUM,
     mcDistractors: [`y = ${new Q(k.d, k.n).toString()}x; y = ${num(+(k.d * 20 / k.n).toFixed(2))}`, `y = x + ${num(yp - xp)}; y = ${num(20 + yp - xp)}`],
     tags: ["direct variation", "graph"]
+  });
+}
+
+/* ── conversion graphs ────────────────────────────────────── */
+
+/* a: the units along the bottom, b: the units up the side (the word, then the symbol).
+   fact [a, b]; X, Y the ends of the axes; gx, gy [each small square, small squares for each number];
+   go: numbers of a that are easy to read. Money: the rate is in the question, so it never goes out of date. */
+const CONVERT = [
+  { a: ["miles", "miles"], b: ["kilometres", "km"], fact: [5, 8], X: 50, Y: 80, gx: [2, 5], gy: [2, 5], go: [10, 20, 30, 40] },
+  { a: ["kilograms", "kg"], b: ["pounds", "pounds"], fact: [5, 11], X: 50, Y: 120, gx: [2, 5], gy: [4, 5], go: [10, 20, 30, 40] },
+  { a: ["inches", "inches"], b: ["centimetres", "cm"], fact: [2, 5], X: 20, Y: 50, gx: [1, 2], gy: [2, 5], go: [4, 6, 8, 12, 14, 16] },
+  { a: ["acres", "acres"], b: ["hectares", "ha"], fact: [5, 2], X: 50, Y: 20, gx: [2, 5], gy: [1, 5], go: [10, 20, 30, 40] },
+  { a: ["feet", "feet"], b: ["metres", "m"], fact: [10, 3], X: 100, Y: 30, gx: [5, 4], gy: [1, 5], go: [20, 30, 40, 60, 70, 80] },
+  { a: ["cups", "cups"], b: ["millilitres", "mL"], fact: [1, 250], X: 10, Y: 2500, gx: [0.5, 2], gy: [125, 4], go: [2, 3, 4, 5, 6, 7, 8], exact: true },
+  { a: ["tablespoons", "tablespoons"], b: ["millilitres", "mL"], fact: [1, 20], X: 10, Y: 200, gx: [0.5, 2], gy: [10, 2], go: [2, 3, 4, 6, 7, 8], exact: true },
+  { a: ["Australian dollars", "Australian dollars"], b: ["euros", "euros"], fact: [100, 60], X: 500, Y: 300, gx: [20, 5], gy: [20, 5], go: [100, 200, 300, 400], money: true, exact: true },
+  { a: ["Australian dollars", "Australian dollars"], b: ["British pounds", "British pounds"], fact: [100, 50], X: 500, Y: 250, gx: [20, 5], gy: [10, 5], go: [100, 200, 300, 400], money: true, exact: true }
+];
+const big = v => fmt(v, 2);
+const unitOf = (v, u) => `${big(v)} ${v === 1 ? u[1].replace(/^feet$/, "foot").replace(/^inches$/, "inch").replace(/(acre|cup|tablespoon|mile|pound|euro|dollar)s$/, "$1") : u[1]}`;
+const nameOf = u => `${u[0][0].toUpperCase()}${u[0].slice(1)}${u[0] === u[1] ? "" : ` (${u[1]})`}`;
+const aboutOf = c => (c.exact ? "" : "about ");
+const factOf = c => (c.money ? `On one day, ${unitOf(c.fact[0], c.a)} bought ${unitOf(c.fact[1], c.b)}` : `${unitOf(c.fact[0], c.a)} is ${aboutOf(c)}${unitOf(c.fact[1], c.b)}`);
+/* a grid with small squares, and the names of the axes in words */
+function wordPlane({ X, Y, gx, gy, xName, yName, ...rest }) {
+  const w = 420, h = 300, half = t => (t.length * 7.4) / 2;
+  return plane({
+    xMin: 0, xMax: X, yMin: 0, yMax: Y, xStep: gx[0], yStep: gy[0], xLabelEvery: gx[1], yLabelEvery: gy[1], equal: false, width: w, height: h, axisNames: ["", ""],
+    texts: [{ x: X / 2, y: -(38 / h) * Y, text: xName, size: 15 }, { x: ((half(yName) + 12) / w) * X, y: Y + (17 / h) * Y, text: yName, size: 15 }], ...rest
+  });
+}
+const convPlane = (c, line) => wordPlane({ X: c.X, Y: c.Y, gx: c.gx, gy: c.gy, xName: nameOf(c.a), yName: nameOf(c.b), curves: line ? [{ kind: "line", m: c.fact[1] / c.fact[0], c: 0, domain: [0, c.X] }] : [] });
+const r4 = v => +v.toFixed(4);
+
+function conversionGraphQuestion() {
+  const c = choice(CONVERT); const k = c.fact[1] / c.fact[0]; const [x1, x2] = shuffle(c.go).slice(0, 2);
+  const y1 = r4(k * x1), y2 = r4(k * x2), ab = aboutOf(c);
+  return q({
+    type: "conversion-graph", marks: 2,
+    prompt: `The graph changes ${c.a[0]} to ${c.b[0]}. Use it to change:`,
+    diagram: convPlane(c, true),
+    subparts: [
+      { label: "(a)", prompt: `${unitOf(x1, c.a)} to ${c.b[0]}`, marks: 1, answer: `${ab}${unitOf(y1, c.b)}`, working: [`From ${big(x1)} on the bottom axis, go up to the line and then across: ${big(y1)}.`] },
+      { label: "(b)", prompt: `${unitOf(y2, c.b)} to ${c.a[0]}`, marks: 1, answer: `${ab}${unitOf(x2, c.a)}`, working: [`From ${big(y2)} on the side axis, go across to the line and then down: ${big(x2)}.`] }
+    ],
+    answer: `(a) ${ab}${unitOf(y1, c.b)}; (b) ${ab}${unitOf(x2, c.a)}`,
+    working: [],
+    space: SPACE_SIZES.SMALL,
+    mcEligible: false,
+    tags: ["direct variation", "graph", "conversion"]
+  });
+}
+
+function conversionGraphDrawQuestion() {
+  const c = choice(CONVERT); const k = c.fact[1] / c.fact[0]; const x1 = choice(c.go); const y1 = r4(k * x1); const top = r4(k * c.X); const times = c.X / c.fact[0]; const ab = aboutOf(c);
+  return q({
+    type: "conversion-graph-draw", marks: 3,
+    prompt: `${factOf(c)}. Draw a conversion graph for up to ${unitOf(c.X, c.a)}. Use your graph to change ${unitOf(x1, c.a)} to ${c.b[0]}.`,
+    diagram: convPlane(c, false),
+    answerDiagram: convPlane(c, true),
+    answer: `${ab}${unitOf(y1, c.b)}`,
+    working: [`The graph is a straight line from (0, 0) to (${big(c.X)}, ${big(top)}).`, `0 ${c.a[0]} is 0 ${c.b[0]}. ${big(c.X)} is ${times} times ${big(c.fact[0])}, and ${big(c.fact[1])} × ${times} = ${big(top)}.`, `The constant of variation is ${big(c.fact[1])} ÷ ${big(c.fact[0])} = ${kTxt(k)}, so y = ${kTxt(k)}x.`],
+    space: SPACE_SIZES.SMALL,
+    mcEligible: false,
+    tags: ["direct variation", "graph", "conversion"]
+  });
+}
+
+/* straight-line graphs: m the gradient, c the start. zero: what the start means */
+const LINES = [
+  { t: "The graph changes degrees Celsius to degrees Fahrenheit.", ask: "Does the temperature in °F vary directly as the temperature in °C?", X: 50, Y: 140, gx: [5, 2], gy: [10, 2], xName: "Degrees Celsius (°C)", yName: "Degrees Fahrenheit (°F)", m: 1.8, c: 32, zero: "0 °C is 32 °F" },
+  { t: "The graph shows the cost of a taxi ride.", ask: "Does the cost vary directly as the distance?", X: 10, Y: 40, gx: [1, 1], gy: [2, 5], xName: "Distance (km)", yName: "Cost ($)", m: 3, c: 6, zero: "0 km costs $6" },
+  { t: "The graph shows the total cost of a gym that has a joining fee.", ask: "Does the total cost vary directly as the number of weeks?", X: 10, Y: 250, gx: [1, 1], gy: [10, 5], xName: "Number of weeks", yName: "Total cost ($)", m: 15, c: 50, zero: "0 weeks costs $50" },
+  { t: "The graph shows the depth of the water in a tank while a tap fills it.", ask: "Does the depth vary directly as the time?", X: 10, Y: 100, gx: [1, 1], gy: [5, 4], xName: "Time (minutes)", yName: "Depth (cm)", m: 6, c: 20, zero: "at 0 minutes the depth is 20 cm" },
+  { t: "The graph changes kilograms to pounds.", ask: "Does the number of pounds vary directly as the number of kilograms?", X: 50, Y: 120, gx: [5, 2], gy: [10, 2], xName: "Kilograms (kg)", yName: "Pounds", m: 2.2, c: 0, zero: "0 kg is 0 pounds" },
+  { t: "The graph shows the cost of petrol.", ask: "Does the cost vary directly as the number of litres?", X: 50, Y: 100, gx: [5, 2], gy: [10, 2], xName: "Petrol (L)", yName: "Cost ($)", m: 2, c: 0, zero: "0 L costs $0" },
+  { t: "The graph shows the pay for a casual job.", ask: "Does the pay vary directly as the number of hours?", X: 10, Y: 300, gx: [1, 1], gy: [10, 5], xName: "Number of hours", yName: "Pay ($)", m: 30, c: 0, zero: "0 hours pays $0" }
+];
+const LINE_ANSWERS = { yes: "Yes: it is a straight line through (0, 0).", no: "No: it is a straight line, but it doesn’t start at (0, 0).", yesBut: "Yes: it is a straight line, and that is enough.", noBut: "No: a direct variation has a curved graph." };
+
+function directOrLinearQuestion() {
+  const direct = Math.random() < 0.4; const L = choice(LINES.filter(l => (l.c === 0) === direct));
+  const x = L.X / 5, y1 = r4(L.c + L.m * x), y2 = r4(L.c + L.m * 2 * x);
+  return q({
+    type: "direct-or-linear", marks: 2,
+    prompt: `${L.t} ${L.ask} Give a reason.`,
+    diagram: wordPlane({ X: L.X, Y: L.Y, gx: L.gx, gy: L.gy, xName: L.xName, yName: L.yName, curves: [{ kind: "line", m: L.m, c: L.c, domain: [0, L.X] }] }),
+    answer: direct ? LINE_ANSWERS.yes : LINE_ANSWERS.no,
+    working: [`${L.zero[0].toUpperCase()}${L.zero.slice(1)}.`, `At ${big(x)} the graph is at ${big(y1)}, and at ${big(2 * x)} it is at ${big(y2)}. ${direct ? "Doubling works." : `Double ${big(y1)} is ${big(2 * y1)}, so doubling doesn’t work.`}`],
+    space: SPACE_SIZES.SMALL,
+    mcDistractors: [direct ? LINE_ANSWERS.no : LINE_ANSWERS.yes, LINE_ANSWERS.yesBut, LINE_ANSWERS.noBut],
+    tags: ["direct variation", "graph", "reasoning"]
   });
 }
 
@@ -353,6 +451,9 @@ const GENERATORS = {
   "direct-find-k": directFindKQuestion,
   "direct-context": directContextQuestion,
   "direct-graph": directGraphQuestion,
+  "conversion-graph": conversionGraphQuestion,
+  "conversion-graph-draw": conversionGraphDrawQuestion,
+  "direct-or-linear": directOrLinearQuestion,
   "inverse-find-k": inverseFindKQuestion,
   "inverse-context": inverseContextQuestion,
   "inverse-graph": inverseGraphQuestion,

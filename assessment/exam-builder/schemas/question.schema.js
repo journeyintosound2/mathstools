@@ -36,6 +36,7 @@ export function createQuestion({
   marks = 1,
   prompt,
   diagram = null,
+  answerDiagram = null,            // the finished picture for the answer key (a drawing question)
   diagramSpace = null,
   matching = null,
   choices = null,
@@ -75,6 +76,8 @@ export function createQuestion({
     subparts,
     tags
   };
+
+  if (answerDiagram) question.answerDiagram = answerDiagram;
 
   validateQuestion(question);
   return question;

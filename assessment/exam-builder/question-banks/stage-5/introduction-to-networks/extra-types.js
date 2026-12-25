@@ -19,8 +19,8 @@ const net = graph => ({ engine: "network-engine", config: { diagramType: "graph"
 
 export const EXTRA_NET_TYPES = [
   { id: "sum-of-degrees", label: "Sum of degrees and number of edges" },
-  { id: "weighted-shortest-path", label: "Shortest path in a weighted network" },
-  { id: "weighted-route-length", label: "Length of a route in a weighted network" },
+  { id: "weighted-shortest-path", label: "Extension: shortest path in a weighted network", extension: true },
+  { id: "weighted-route-length", label: "Extension: length of a route in a weighted network", extension: true },
   { id: "network-from-table", label: "Draw a network from a table" }
 ];
 

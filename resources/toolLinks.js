@@ -5256,8 +5256,8 @@ window.MMT_TOOL_LINKS = {
       kind: "Worksheet maker",
       url: "/worksheet-creators/stage-5/ratios-rates/direct-and-inverse-variation.html",
       ideas: ["variation-problems", "variation-graphs", "solve-variation"],
-      note: "Printable, Sweet to Spicy, from the Variation tab of Same Graph, Different Story, with an answer key: change one amount and see what happens to the other, test every pair in a table, sort direct, inverse and neither with a reason, the same relationship in words, with the proportional sign, as an equation and as a graph, find k and use it, a table and its graph on a printed grid, k from a graph, work backwards, by what factor, spot the mistake, and quick ones. The words are NESA's: varies directly as, varies inversely as, is proportional to the reciprocal of. Variation with a square is an extension, off until ticked. Buttons choose a set of sections.",
-      tags: ["worksheet generator", "printable", "varies directly as", "varies inversely as", "proportional to the reciprocal", "direct variation", "inverse variation", "directly proportional", "inversely proportional", "constant of variation", "find k", "y = kx", "y = k/x", "inverse square", "table of values", "draw the graph", "work backwards", "percentage change", "spot the mistake", "answer key", "stage 5", "path"]
+      note: "Printable, Sweet to Spicy, from the Variation tab of Same Graph, Different Story and from One Line, Two Units, with an answer key that draws the graphs: change one amount and see what happens to the other, test every pair in a table, sort direct, inverse and neither with a reason, the same relationship in words, with the proportional sign, as an equation and as a graph, find k and use it, a table and its graph on a printed grid, k from a graph, work backwards, read a conversion graph both ways and past its edge, draw one from a single fact, by what factor, spot the mistake, and quick ones. The words are NESA's: varies directly as, varies inversely as, is proportional to the reciprocal of. Variation with a square is an extension, off until ticked. Buttons choose a set of sections.",
+      tags: ["worksheet generator", "printable", "varies directly as", "varies inversely as", "proportional to the reciprocal", "direct variation", "inverse variation", "directly proportional", "inversely proportional", "constant of variation", "find k", "y = kx", "y = k/x", "inverse square", "table of values", "draw the graph", "work backwards", "conversion graph", "conversion graphs", "draw a conversion graph", "currency conversion", "Celsius and Fahrenheit", "percentage change", "spot the mistake", "answer key", "stage 5", "path"]
     },
     {
       title: "Direct, Inverse or Neither? — Student Quiz",
@@ -5274,6 +5274,14 @@ window.MMT_TOOL_LINKS = {
       ideas: ["solve-variation"],
       note: "Ten questions, Sweet to Spicy, on solving problems with direct and inverse variation. One pair of values gives k, and k gives every other pair: painters, taps, trips, recipes, gears and maps. Finish a table, write the equation (typed any way round), work backwards, read k from a graph, compare two graphs, choose a line or a curve and drag it into place, and say what happens to y when x is multiplied, without finding k. Medium and Spicy have laws given in words, such as a spring, a guitar string and the air in a syringe. Spicy has fractions for k, and a job that changes part way through. The teaching tool's board beside the question at Sweet and Mild, on request at Medium. Saves to the student dashboard.",
       tags: ["quiz", "varies directly as", "varies inversely as", "proportional to the reciprocal", "direct variation", "inverse variation", "find k", "constant of variation", "y = kx", "y = k/x", "solve problems", "work backwards", "write the equation", "graphs of variation", "painters problem", "speed and time", "unitary method", "spot the mistake", "stage 5", "path"]
+    },
+    {
+      title: "Conversion Graphs — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/ratios-rates/direct-and-inverse-variation/conversion-graphs.html",
+      ideas: ["solve-variation", "variation-graphs"],
+      note: "Ten questions, Sweet to Spicy, on straight-line graphs that change one unit to another. Read a graph both ways with a guide line that follows the pointer, a finger or the arrow keys, work out what one small square is worth, and draw the graph from a single fact by dragging a line that turns about (0, 0). Go past the edge of the graph by multiplying, compare a distance in miles with one in kilometres, change money with the rate given in the question, swap the axes, and spot the mistake. From Medium: °C and °F, a straight line that is not direct variation. Spicy goes through two graphs in a row and has an exchange office that takes a fee first. The teaching tool's board beside the question at Sweet and Mild, on request at Medium. Saves to the student dashboard.",
+      tags: ["quiz", "conversion graph", "conversion graphs", "linear conversion graph", "convert units", "read a graph both ways", "draw a conversion graph", "miles and kilometres", "inches and centimetres", "pounds and kilograms", "acres and hectares", "cups and millilitres", "currency conversion", "exchange rate", "Celsius and Fahrenheit", "direct variation", "varies directly as", "constant of variation", "y = kx", "gradient", "swap the axes", "extrapolate", "spot the mistake", "stage 5", "path"]
     },
     {
       title: "Variation and Rates of Change A: Direct and Inverse Variation — Whole Topic Worksheet",
@@ -6653,6 +6661,22 @@ window.MMT_TOOL_LINKS = {
       ideas: ["graphs-networks"],
       note: "Path outcome. Try the seven bridges of Königsberg on the map, then watch the land shrink to dots and the bridges to lines. Five tabs. Seven bridges: vertices, edges, and why a network is also called a graph. Dots and lines: what the vertices, the edges and the degrees mean in flights, phone towers, water pipes and supply chains, and what is cut off when one is taken out. Count the ends: degree, loops, double edges, and why the degrees always add to an even number. Same network? Compare the joins, compare the degrees, then drag the dots of one drawing onto the other. Make one: draw a network that fits, or say why it can't be done. Four levels, Sweet to Spicy. Challenges, and type your own.",
       tags: ["networks", "graph theory", "vertices", "vertex", "edges", "nodes", "degree of a vertex", "sum of degrees", "handshaking", "loops", "double edges", "multiple edges", "seven bridges", "konigsberg bridges", "map to network", "same network", "isomorphic graphs", "equivalent graphs", "draw a network", "network from a table", "social network", "flights", "phone towers", "supply chain", "connected", "pieces", "real-world networks", "predict first", "challenge", "type your own", "path", "stage 5"]
+    },
+    {
+      title: "Every Bridge Once: Trails, Circuits and Königsberg",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/measurement-space/every-bridge-once/",
+      ideas: ["eulerian"],
+      note: "Path outcome. Settle the seven bridges of Königsberg, and say why. Five tabs. In one piece? Is the network connected, which edge would break it, and does it have to be? What kind of walk? Three questions (an edge twice, a vertex twice, back to the start) give the name: walk, trail, path, circuit or cycle. Don't lift the pen: predict, trace it, then find what the impossible ones have in common. Why? Every time you go through a vertex you use two edge ends, one in and one out. Seven bridges: count the odd vertices, take a bridge away, build one, and plan a street sweeper's round. Click or draw every walk. Four levels, Sweet to Spicy. Challenges, and type your own, such as the paths between your school's buildings.",
+      tags: ["networks", "graph theory", "eulerian trail", "eulerian circuit", "euler", "konigsberg", "seven bridges", "connected graph", "walk", "trail", "path", "circuit", "cycle", "odd vertex", "even vertex", "degree of a vertex", "trace without lifting your pen", "one line drawing", "bridges puzzle", "street sweeper", "postman route", "floor plan doors", "school map", "predict first", "challenge", "type your own", "path outcome", "stage 5"]
+    },
+    {
+      title: "Every Bridge Once — Lesson Plan: Walk the Bridges",
+      kind: "Lesson plan",
+      url: "/interactive-tools/stage-5/measurement-space/every-bridge-once/lesson-plan.html",
+      ideas: ["eulerian"],
+      note: "50 minutes, outside or inside, groups of four. Each group draws the seven bridges in chalk or masking tape and walks them, with a cone on every bridge used. Then they stand at each place, count the bridge ends, and find out why it can't be done. They change one bridge, say where the walk will start and finish before they walk it, and prove it. One-page plan with the answers, and a recording sheet for each group.",
+      tags: ["lesson plan", "printable", "practical", "outdoors", "active", "groups", "recording sheet", "konigsberg", "seven bridges", "chalk", "masking tape", "eulerian trail", "eulerian circuit", "odd vertex", "networks", "no devices", "predict first", "stage 5"]
     },
     {
       title: "Number Sum Chain",

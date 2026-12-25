@@ -113,7 +113,8 @@ window.MMT_SERIES = {
   "networks": {
     "name": "Networks",
     "tools": [
-      "/interactive-tools/stage-5/measurement-space/only-the-joins-matter/"
+      "/interactive-tools/stage-5/measurement-space/only-the-joins-matter/",
+      "/interactive-tools/stage-5/measurement-space/every-bridge-once/"
     ]
   },
   "logarithms": {
@@ -289,18 +290,6 @@ window.MMT_TOOL_RELATED = {
       "/interactive-tools/stage-4/measurement-space/unit-conversion-number-line/",
       "/interactive-tools/stage-5/algebra/start-and-step/",
       "/interactive-tools/stage-4/ratios-rates/divide-a-ratio/"
-    ],
-    "also": [
-      {
-        "href": "/online-quizzes/stage-5/ratios-rates/direct-and-inverse-variation/find-k-then-use-it.html",
-        "label": "Find k, Then Use It quiz",
-        "small": "One pair of values gives every other pair"
-      },
-      {
-        "href": "/worksheet-creators/stage-5/ratios-rates/direct-and-inverse-variation.html",
-        "label": "Direct and Inverse Variation worksheets",
-        "small": "Find k and use it, a table and its graph, k from a graph"
-      }
     ]
   },
   "/interactive-tools/stage-5/algebra/does-it-fit/": {
@@ -368,6 +357,11 @@ window.MMT_TOOL_RELATED = {
     ]
   },
   "/interactive-tools/stage-5/measurement-space/only-the-joins-matter/": {
+    "related": [
+      "/interactive-tools/stage-5/measurement-space/square-sum-chain/"
+    ]
+  },
+  "/interactive-tools/stage-5/measurement-space/every-bridge-once/": {
     "related": [
       "/interactive-tools/stage-5/measurement-space/square-sum-chain/"
     ]
@@ -1426,6 +1420,10 @@ window.MMT_TOOL_RELATED = {
 };
 
 window.MMT_MENU_TEXT = {
+  "/online-quizzes/stage-5/ratios-rates/direct-and-inverse-variation/conversion-graphs.html": {
+    "label": "Conversion Graphs",
+    "small": "Read one both ways, draw one from a single fact, and go past its edge"
+  },
   "/interactive-tools/stage-5/algebra/one-line-two-units/": {
     "label": "One Line, Two Units: Conversion Graphs",
     "small": "One fact draws the graph; read it both ways, past the edge, and check that it starts at zero (Path)"
@@ -1480,7 +1478,7 @@ window.MMT_MENU_TEXT = {
   },
   "/worksheet-creators/stage-5/ratios-rates/direct-and-inverse-variation.html": {
     "label": "Direct and Inverse Variation",
-    "small": "Printable: test a table, sort with reasons, find k, draw the graph, work backwards, with an answer key"
+    "small": "Printable: test a table, find k, draw the graph, conversion graphs, work backwards, with an answer key"
   },
   "/online-quizzes/stage-5/algebra/non-linear-path/sketch-a-parabola.html": {
     "label": "Sketch a Parabola",
@@ -1749,6 +1747,14 @@ window.MMT_MENU_TEXT = {
   "/interactive-tools/stage-5/algebra/add-the-steps/": {
     "label": "Add the Steps: Log Laws, Equations and Scales",
     "small": "Slide two rulers to find the laws, then solve equations and read earthquake, sound and pH scales"
+  },
+  "/interactive-tools/stage-5/measurement-space/every-bridge-once/": {
+    "label": "Every Bridge Once: Trails, Circuits and Königsberg",
+    "small": "Trace it, count the odd vertices, and say why the seven bridges can’t be done"
+  },
+  "/interactive-tools/stage-5/measurement-space/every-bridge-once/lesson-plan.html": {
+    "label": "Walk the Bridges",
+    "small": "A 50-minute lesson in chalk or masking tape, with a recording sheet for each group"
   },
   "/interactive-tools/stage-5/measurement-space/only-the-joins-matter/": {
     "label": "Only the Joins Matter: Networks",

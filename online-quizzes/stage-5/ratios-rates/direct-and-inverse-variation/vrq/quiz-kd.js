@@ -1940,7 +1940,7 @@ ENG.sg = (function(HOOK){
 const r10 = x => Math.round(x * 1e9) / 1e9;
 const rd = (x, dp) => { const f = Math.pow(10, dp); return Math.round(x * f + (x >= 0 ? 1e-9 : -1e-9)) / f; };
 const MINUS = "−";
-const SG = ENG.sg;
+const SG = ENG.sg, OL = ENG.ol;
 /* the kit's small helpers: numbers, fractions, points */
 const { vs, money, r6, NB:NB0, LV, isInt, listAnd, rat, ratH, ratT, absR, FR, RAD, SQ, PT, PN, neg, decS } = ENG.bits;
 /* a sum, an equation or a measurement doesn't break across lines */
@@ -2043,7 +2043,7 @@ function planeSVG(o, inner){
 const CLEAN_MINUS = /[−–—]/g;
 const VULG = { "½":[1, 2], "⅓":[1, 3], "⅔":[2, 3], "¼":[1, 4], "¾":[3, 4], "⅕":[1, 5], "⅖":[2, 5], "⅗":[3, 5], "⅘":[4, 5], "⅙":[1, 6], "⅚":[5, 6], "⅛":[1, 8], "⅜":[3, 8], "⅝":[5, 8], "⅞":[7, 8] };
 const dpOfStr = s => { const i = s.indexOf("."); return i < 0 ? 0 : s.length - i - 1; };
-const UNIT_RE = /\s*(?:km\/h|m\/s|m each (?:second|minute)|km an hour|metres? (?:per|each) (?:second|minute)|°\s*[CF]|%|cm|mm|km|kL|mL|kJ|MB|kg|m|L|g|s|h|c|V|volts?|metres?|centimetres?|kilometres?|litres?|grams?|units?|squares?|blocks?|seconds?|minutes?|mins?|hours?|hrs?|days?|weeks?|nights?|pages?|times|cents?|dollars?)\.?$/i;
+const UNIT_RE = /\s*(?:km\/h|m\/s|m each (?:second|minute)|km an hour|metres? (?:per|each) (?:second|minute)|°\s*[CF]|%|cm|mm|km|kL|mL|kJ|MB|kg|m|L|g|s|h|c|V|volts?|metres?|centimetres?|kilometres?|litres?|grams?|units?|miles?|inch(?:es)?|feet|foot|pounds?|lb|hectares?|ha|acres?|cups?|hands?|tablespoons?|(?:US )?gallons?|psi|kPa|knots?|kelvins?|(?:New Zealand |Singapore |Fijian |US |Australian )?dollars?|euros?|(?:British )?pounds?|(?:Japanese )?yen|(?:Chinese )?yuan|(?:Thai )?baht|(?:Indian )?rupees?|squares?|blocks?|seconds?|minutes?|mins?|hours?|hrs?|days?|weeks?|nights?|pages?|times|cents?|dollars?)\.?$/i;
 function readNum(raw){
   let s = String(raw == null ? "" : raw).replace(CLEAN_MINUS, "-").trim().replace(/^(?:≈|=|about|[a-z]\s*=)\s*/i, "").replace(/^(-?)\s*\$\s*/, "$1");
   if(!s) return { err:"empty" };
@@ -2125,7 +2125,7 @@ function fromAsk(o, s){ const a = s.ask, ok = a.opts.find(x => String(x[0]) === 
    pictures on a grid and the rows of a form come from the Linear Path
    family.
    ===================================================================== */
-const { T4W, T4N, whichOf } = SG;
+const { T4W, T4N, whichOf } = SG || {};
 const K_ = LV("k"), xAx = `${X_}-axis`, yAx = `${Y_}-axis`;
 /* this family has no curves of the Non-linear Path kind on its grids */
 const segK = () => [], curveSv = () => "";
@@ -2653,6 +2653,14 @@ if(typeof fkK === "function") PLANS_Q.fk = {
   medium:[fkAbs, fkBack, fkEq, fkMake, fkRule, fkTab, fkFact, fkGraph, fkTwo, fkMis],
   spicy:[fkAbs, fkFact, fkRule, fkEq, fkBack, fkMake, fkTab, fkLeave, fkGraph, fkMis]
 };
+/* conversion graphs. Sweet: units you know, and what a small square is worth. Mild: draw it, choose its scale, go past its edge. Medium:
+   both ways at once, the equation, a graph that doesn't start at zero. Spicy: two steps, and not every line is a direct variation */
+if(typeof cgRead === "function") PLANS_Q.cg = {
+  sweet:[cgMore, cgLine, cgScale, cgRead, cgBack, cgDraw, cgRead, cgEdge, cgComp, cgMis],
+  mild:[cgMore, cgRead, cgDraw, cgBack, cgFit, cgEdge, cgEq, cgCur, cgComp, cgMis],
+  medium:[cgBoth, cgDraw, cgEdge, cgZero, cgEq, cgTwo, cgTemp, cgSwap, cgComp, cgMis],
+  spicy:[cgBoth, cgDrawEq, cgEdge, cgDrawT, cgChain, cgFee, cgEq, cgSort, cgComp, cgMis]
+};
 /* =====================================================================
    PUTTING A PAPER TOGETHER 
    ===================================================================== */
@@ -3137,7 +3145,8 @@ if(window.ResizeObserver){ const ro = new ResizeObserver(onResize); ro.observe($
    ===================================================================== */
 const CAT_NAMES = {
   "kd-double":"Double one: what happens to the other?", "kd-table":"Test a table", "kd-sort":"Sort the stories", "kd-graph":"Which graph shows the story?", "kd-read":"Direct or inverse, from a graph", "kd-const":"What stays the same, and what it means", "kd-say":"Say it in words", "kd-words":"From words to an equation", "kd-odd":"The value that doesn’t fit", "kd-true":"True or false?", "kd-mis":"Spot the mistake (which kind?)",
-  "fk-k":"Find k from a story", "fk-use":"Use one pair to find another", "fk-back":"Work backwards", "fk-abs":"Find k, with x and y", "fk-eq":"Write the equation", "fk-tab":"Finish the table", "fk-graph":"Find k from a graph", "fk-fact":"Multiply x: what happens to y?", "fk-two":"Two graphs, two values of k", "fk-make":"Make the graph", "fk-rule":"A rule given in words", "fk-left":"A job that changes part way", "fk-mis":"Spot the mistake (finding k)"
+  "fk-k":"Find k from a story", "fk-use":"Use one pair to find another", "fk-back":"Work backwards", "fk-abs":"Find k, with x and y", "fk-eq":"Write the equation", "fk-tab":"Finish the table", "fk-graph":"Find k from a graph", "fk-fact":"Multiply x: what happens to y?", "fk-two":"Two graphs, two values of k", "fk-make":"Make the graph", "fk-rule":"A rule given in words", "fk-left":"A job that changes part way", "fk-mis":"Spot the mistake (finding k)",
+  "cg-more":"More, or fewer?", "cg-line":"Which line shows the fact?", "cg-scale":"What is a small square worth?", "cg-read":"Read the graph", "cg-back":"Read it back the other way", "cg-draw":"Draw the line", "cg-fit":"Choose a scale", "cg-edge":"Past the edge of the graph", "cg-eq":"Write the equation", "cg-swap":"Swap the axes", "cg-cur":"Currency", "cg-chain":"Two currencies, one graph", "cg-lin":"Linear, but is it direct?", "cg-comp":"Compare two amounts", "cg-mis":"Spot the mistake (conversion graphs)"
 };
 const DESC = {
   kd:{ sweet:"Two kinds only. Double one amount and see what happens to the other. The teaching tool’s board is beside some questions.",
@@ -3147,9 +3156,13 @@ const DESC = {
   fk:{ sweet:"One pair of values gives you k. Then use it. The teaching tool’s board is beside some questions.",
     mild:"Both kinds mixed, tables to finish, and the equation from one pair of values.",
     medium:"Work backwards, read k from a graph, and make the graph yourself. The steps on request.",
-    spicy:"Change by any multiplier, values of k that are fractions, and a job that changes part way through. The steps come only after you check." }
+    spicy:"Change by any multiplier, values of k that are fractions, and a job that changes part way through. The steps come only after you check." },
+  cg:{ sweet:"Units you know: cups, inches, tablespoons. What a small square is worth, reading the graph both ways, and one line to draw.",
+    mild:"Miles, pounds, acres and money. Draw the graph from one fact, choose a scale, and go past its edge.",
+    medium:"Read both ways at once, write the equation, compare two currencies, and meet a graph that doesn’t start at zero.",
+    spicy:"From one currency to another through the graph, back from past the edge, a graph from y = kx with a fraction, and an exchange office with a fee." }
 };
-const SUB = { kd:"Ten questions on one idea: what stays the same?", fk:"Ten questions on solving problems with direct and inverse variation: find k, then use it." };
+const SUB = { kd:"Ten questions on one idea: what stays the same?", fk:"Ten questions on solving problems with direct and inverse variation: find k, then use it.", cg:"Ten questions on conversion graphs: read them both ways, draw them, and know when doubling works." };
 /* =====================================================================
    THE CALCULATOR — the site's MMT-100AU scientific calculator, docked in
    a panel the student can drag (a switch in the top bar, or C). "Put in

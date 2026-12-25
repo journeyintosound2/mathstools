@@ -97,8 +97,8 @@ OUT = {
    'polynomial-curves': 'cubic-graphs power-curve-ends +compare-power-curves'}),
  'MA5-RAT-P-01': ('variation-a', 'ratios-rates/variation-and-rates-a', 'Variation and Rates of Change A: Direct and Inverse Variation', 'Path', {
    'variation-problems': 'variation-language identify-variation-context identify-variation-table direct-context +inverse-context +change-effect',
-   'variation-graphs': 'direct-graph inverse-graph',
-   'solve-variation': 'direct-find-k inverse-find-k complete-variation-table +variation-multi-part ~power-variation'}),
+   'variation-graphs': 'direct-graph inverse-graph conversion-graph +direct-or-linear',
+   'solve-variation': 'direct-find-k inverse-find-k complete-variation-table +conversion-graph-draw +variation-multi-part ~power-variation'}),
  'MA5-RAT-P-02': ('variation-b', 'ratios-rates/variation-and-rates-b', 'Variation and Rates of Change B: Rates of Change', 'Path', {
    'constant-rate': 'gradient-as-rate travel-graph-speeds +travel-graph-interpret +compare-rates-graph ~convert-rates',
    'variable-rates': 'describe-variable-rate container-filling ~average-rate-table ~average-rate-curve',

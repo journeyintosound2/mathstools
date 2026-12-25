@@ -1,0 +1,727 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Every Bridge Once: Trails, Circuits and Königsberg | Mills Maths Tools</title>
+  <meta name="description" content="Is it in one piece? Walk on a network and name the walk: trail, path, circuit or cycle. Trace every edge once without lifting your pen, find out why odd vertices decide it, and settle the seven bridges of Königsberg." />
+  <style>
+/*@SHELL_CSS@*/
+/*@INC relate/stage.css@*/
+/*@INC relate/bits.css@*/
+/*@INC relate/steps.css@*/
+
+    /* ================= Every Bridge Once (2026-12-25) ================= */
+    .bigN{ font-family:var(--uiFont); font-weight:900; font-size:1.7em; line-height:1.1; color:var(--ink); margin:.05em 0 .1em; } .bigN small{ font-size:.5em; font-weight:850; color:var(--muted); margin-left:.3em; }
+    .goL{ display:flex; flex-wrap:wrap; gap:.36em; align-items:center; margin-top:.6em; } .goL > small{ font-weight:850; font-size:.8em; color:var(--muted); } .ovCard .goL .ovChip{ min-width:2.35em; justify-content:center; font-size:.92em; padding:.36em .55em; box-shadow:none; } .goL .ovChip i{ font-style:normal; font-weight:800; font-size:.78em; color:var(--muted); margin-left:.25em; }
+    .ck{ list-style:none; margin:.45em 0 0; padding:0; font-weight:800; font-size:.95em; line-height:1.32; color:var(--line); } .ck li{ display:flex; gap:.45em; padding:.16em 0; } .ck li::before{ content:"\25CB"; color:var(--muted); font-weight:900; } .ck li.y{ color:#166534; } .ck li.y::before{ content:"\2713"; color:#16a34a; }
+    .joinT{ border-collapse:collapse; font-family:var(--uiFont); font-weight:850; } .joinT td, .joinT th{ padding:.1em .5em; text-align:center; } .joinT th{ font-size:.72em; color:var(--muted); font-weight:850; } .joinT td:first-child, .joinT th:first-child{ text-align:left; padding-left:0; } .joinT tr.hot td{ color:var(--step); }
+    .wl .dg{ color:var(--times); font-weight:900; } .wl .dl{ font-family:var(--uiFont); font-weight:850; font-size:.86em; } .taskL{ font-weight:850; font-size:.98em; line-height:1.35; color:var(--ink); } .qSlot .taskL{ font-size:.86em; line-height:1.35; }
+    .chal{ border:1.5px solid #f9a8d4; background:#fdf2f8; color:#831843; border-radius:.8em; padding:.4em .65em; font-weight:850; font-size:.94em; line-height:1.4; margin-top:.5em; } .chal.done{ border-color:#86efac; background:#dcfce7; color:#14532d; }
+    .ovRow .ovChip{ white-space:normal; max-width:100%; text-align:left; line-height:1.25; }
+    .seqL{ font-family:var(--uiFont); font-weight:850; font-size:1.12em; line-height:1.3; color:var(--ink); margin:.1em 0 .25em; } .q3{ display:grid; gap:.12em; font-weight:750; font-size:.88em; color:var(--muted); margin:.35em 0 .1em; } .q3 b{ color:var(--ink); font-weight:900; }
+    .nmTags{ display:flex; flex-wrap:wrap; gap:.3em; margin:.45em 0 .1em; } .nmTags span{ font-weight:850; font-size:.84em; padding:.2em .6em; border-radius:99px; border:1.5px solid #cbd5e1; color:#64748b; } .nmTags .on{ border-color:#86efac; background:#f0fdf4; color:#166534; } .nmTags .best{ background:#16a34a; border-color:#16a34a; color:#fff; }
+    .nameT{ border-collapse:collapse; font-family:var(--uiFont); font-weight:700; font-size:.86em; line-height:1.25; width:100%; margin:.3em 0; } .nameT th{ text-align:left; font-weight:900; padding:.22em .7em .22em .4em; vertical-align:top; } .nameT td{ color:var(--muted); padding:.22em .3em .22em 0; } .nameT td:last-child{ color:#15803d; font-weight:900; width:1.2em; } .nameT tr{ border-bottom:1px solid #e2e8f0; } .nameT .fit th{ color:#15803d; } .nameT .best{ background:#dcfce7; } .nameT .best th, .nameT .best td{ color:#166534; }
+    .ruleT{ border-collapse:collapse; font-family:var(--uiFont); font-weight:800; font-size:.86em; } .ruleT th{ font-size:.82em; color:var(--muted); font-weight:850; text-align:left; } .ruleT td, .ruleT th{ padding:.12em .9em .12em 0; border-bottom:1px solid #e2e8f0; } .ruleT td:first-child{ color:var(--step); font-weight:900; }
+    .qSlot.txt{ font-family:var(--uiFont); }
+</style>
+<!--@HEAD@-->
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="mmtTopbar">
+      <!--@BRAND@-->
+      <div class="mmtTopTitle">Every Bridge Once</div>
+      <div class="topActions">
+        <div class="menuWrap">
+          <button class="btn" id="settingsBtn" type="button" aria-haspopup="true" aria-expanded="false">Settings &#9662;</button>
+          <nav class="dropMenu settingsMenu" id="settingsMenu" aria-label="Settings">
+            <div class="settingsHead">New questions</div>
+            <label class="selRow" id="levRow"><span>Level</span>
+              <select id="levSel" aria-label="Level"><option value="mix">Mixed</option><option value="sweet">Sweet: try it. Small networks, with the route numbered</option><option value="mild">Mild: count it. Crossing lines, circuits and cycles</option><option value="med">Medium: predict it. Say so before you try</option><option value="spicy">Spicy: make one, fix one, or say why it can’t be done</option></select></label>
+            <div class="settingsRule" role="separator"></div>
+            <div class="settingsHead">Steps</div>
+            <label class="sw" id="whatRow"><input type="checkbox" id="whatToggle"><span class="track"></span><span>The extra questions</span></label>
+            <div class="settingsRule" role="separator"></div>
+            <div class="settingsHead">On screen</div>
+            <!--@FSZ@-->
+          </nav>
+        </div>
+        <!-- mmt-links -->
+        <!-- /mmt-links -->
+        <button class="btn btn-primary" id="newBtn" type="button" title="New question (Enter)">New question</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="card boardCard" id="boardCard">
+        <div class="boardTop">
+          <div class="modeSwitch" id="modeSw" role="tablist" aria-label="Part">
+            <button class="modeBtn" id="mode1" role="tab" aria-selected="true" type="button" title="In one piece? (1)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="7" r="2.500"/><circle cx="5" cy="17" r="2.500"/><circle cx="19" cy="7" r="2.500"/><circle cx="19" cy="17" r="2.500"/><path d="M5 9.500v5M19 9.500v5M7.500 7h9"/></svg></span>
+              <span class="txt">In one piece?<small>connected</small></span>
+            </button>
+            <button class="modeBtn" id="mode2" role="tab" aria-selected="false" type="button" title="What kind of walk? (2)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="18" r="2.200"/><circle cx="19" cy="6" r="2.200"/><path d="M7 17c5-1 2-7 6-8 2-.6 3-1 4.200-1.800"/><path d="M13 19h7M17.500 16.500L20 19l-2.500 2.500"/></svg></span>
+              <span class="txt">What kind of walk?<small>name it</small></span>
+            </button>
+            <button class="modeBtn" id="mode3" role="tab" aria-selected="false" type="button" title="Don’t lift the pen (3)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4L16.500 4.500a2.100 2.100 0 0 1 3 3L8 19z"/><path d="M14 7l3 3"/><path d="M12 20h8"/></svg></span>
+              <span class="txt">Don’t lift the pen<small>every edge once</small></span>
+            </button>
+            <button class="modeBtn" id="mode4" role="tab" aria-selected="false" type="button" title="Why? (4)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.500"/><path d="M2.500 12h6M15.500 12h6"/><path d="M5.500 9.500L8 12l-2.500 2.500M19 9.500L21.500 12 19 14.500"/></svg></span>
+              <span class="txt">Why?<small>two ends each time</small></span>
+            </button>
+            <button class="modeBtn" id="mode5" role="tab" aria-selected="false" type="button" title="Seven bridges (5)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15h18"/><path d="M4 15c1-7 15-7 16 0"/><path d="M8 11v4M12 9.700v5.300M16 11v4"/><path d="M3 19c1.500-1.300 3-1.300 4.500 0s3 1.300 4.500 0 3-1.300 4.500 0 3 1.300 4.500 0"/></svg></span>
+              <span class="txt">Seven bridges<small>settle it</small></span>
+            </button>
+          </div>
+          <!--@INC relate/topright.html@-->
+        </div>
+        <!--@INC relate/boardmain.html@-->
+      </section>
+
+      <!--@INC relate/side.html@-->
+    </main>
+  </div>
+
+  <!--@INC relate/qcard.html@-->
+
+<script>
+/*@SHELL_JS@*/
+</script>
+<script>
+(function(){
+  "use strict";
+/*@INC relate/util.js@*/
+
+/*@INC relate/bits.js@*/
+
+  /* =====================================================================
+     EVERY BRIDGE ONCE: settings
+     ===================================================================== */
+  const STORE = "mmt.everyBridge.v1";
+  const TABS = [1, 2, 3, 4, 5];
+  const TAG = { 1:"In one piece?", 2:"Name the walk", 3:"Every edge once", 4:"Why?", 5:"Seven bridges" };
+  const SET0 = { tab:1, lev:"mix", what:true };
+
+/*@INC relate/stage.js@*/
+
+/*@INC relate/steps.js@*/
+
+/*@INC relate/net.js@*/
+
+/*@INC relate/bridges.js@*/
+
+/*@INC relate/walk.js@*/
+
+/*@INC relate/netmake.js@*/
+
+  /* =====================================================================
+     THE QUESTIONS
+     ===================================================================== */
+  const LEVS = ["sweet", "mild", "med", "spicy"], LMIX = ["sweet", "mild", "mild", "med", "med", "spicy"];
+  const LETS = [...LET], SQ4 = [[0, 0], [1, 0], [1, 1], [0, 1]], BOW = [[0, .02], [0, .98], [.5, .5], [1, .02], [1, .98]], FSH = [[0, .5], [.33, 0], [.66, .5], [.33, 1], [1, .08], [1, .92]];
+  /* small networks that are drawn by hand: E the edges, P the places */
+  const SH = {
+    dia:["AB BC CD DA BD", SQ4], bow:["AB BC CA CD DE EC", BOW], k4:["AB BC CA AD BD CD", [[.5, 0], [1, 1], [0, 1], [.5, .62]]],
+    env:["AB BC CD DA AC BD CE DE", [[.06, 1], [.94, 1], [.94, .4], [.06, .4], [.5, 0]]], win:["AB BC DE EF GH HI AD DG BE EH CF FI", [0, .5, 1].flatMap(y => [0, .5, 1].map(x => [x, y]))],
+    lad:["AB BC DE EF AD BE CF", [[0, .08], [.5, .08], [1, .08], [0, .92], [.5, .92], [1, .92]]], five:["AB AC AD AE BC BD BE CD CE DE", ringP(5)],
+    sqsq:["AE EB BF FC CG GD DH HA EF FG GH HE", SQ4.concat([[.5, 0], [1, .5], [.5, 1], [0, .5]])], whl:["AB BC CD DA AE BE CE DE", SQ4.concat([[.5, .5]])],
+    fish:["AB BC CD DA CE EF FC", FSH], tri3:["AB BC CA AD DB BE EC CF FA", [[.25, .5], [.75, .5], [.5, 1], [.5, 0], [1, 1], [0, 1]]], hex2:["AB BC CD DE EF FA BE", ringP(6, 0)],
+    bo2:["AB BC CA CD DE EC AD", BOW], wh3:["AB BC CD AE BE CE DE", SQ4.concat([[.5, .5]])], fi2:["AB BC CD DA CE EF FC BD", FSH]
+  };
+  const shN = k => { const z = SH[k]; return { N:NT(LET.slice(0, z[1].length), z[0]), P:z[1].map(p => p.slice()) }; };
+  const W1 = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"], wN = n => W1[n] || String(n), edN = n => `${n} ${n === 1 ? "edge" : "edges"}`, ltr = (nm, e) => `${nm[Math.min(e[0], e[1])]}\u2060–\u2060${nm[Math.max(e[0], e[1])]}`, dropE = (N, i) => ({ n:N.n, E:N.E.filter((x, j) => j !== i) }), plusE = (N, e) => ({ n:N.n, E:N.E.concat([e]) });
+  const simple = N => N.E.every(([a, b], i) => a !== b && !N.E.some(([c, d], j) => j < i && (c === a && d === b || c === b && d === a))), SIMP = "No loops and no double edges.";
+  const joinN = (A, B) => ({ n:A.n + B.n, E:A.E.concat(B.E.map(([a, b]) => [a + A.n, b + A.n])) }), mixN = (N, P) => { const p = shuffle([...Array(N.n).keys()]), M = permN(N, p), Q_ = []; p.forEach((w, v) => { Q_[w] = P[v]; }); return { N:M, P:Q_ }; };
+  /* the pairs of vertices that aren't joined yet, in one piece or across two */
+  const gapsN = (N, ok) => { const L = []; for(let a = 0; a < N.n; a++) for(let b = a + 1; b < N.n; b++) if(!joined(N, a, b) && ok(a, b)) L.push([a, b]); return L; };
+
+  /* ---------------- tab 1: in one piece? ---------------- */
+  function mkCon(l, yes){
+    for(let t = 0; t < 900; t++){
+      if(yes){
+        const n = l === "sweet" ? 5 : 6, N = rndN(n, n + (l === "sweet" ? 0 : 1)), c = cutE(N); if(!c.length || N.E.length - c.length < 2 || Math.max(...degN(N)) > 4) continue;
+        const P = layN(N, l === "sweet" ? {} : { many:2 }), x = crossN(N, P); if(l === "sweet" ? x > 0 : x < 1) continue; const big = c.filter(i => { const p = piecesN(dropE(N, i)).p, k = p.filter(z => z === p[0]).length; return Math.min(k, n - k) > 1; }), i = pick(big.length ? big : c), o = shuffle([...N.E.keys()].filter(j => !c.includes(j))).slice(0, 2);
+        return { kind:"con", yes:true, N, P:r2(P), cut:i, not:o };
+      }
+      const [a, b] = l === "sweet" ? pick([[3, 3], [3, 2]]) : pick([[3, 3], [4, 3], [3, 3]]), U = joinN(rndN(a, a === 2 ? 1 : a), rndN(b, b === 2 ? 1 : b)); let z;
+      if(l === "sweet"){ const A = { n:a, E:U.E.filter(e => e[0] < a) }, B = { n:b, E:U.E.filter(e => e[0] >= a).map(e => [e[0] - a, e[1] - a]) }, PA = layN(A), PB = b === 2 ? [[.5, 0], [.5, 1]] : layN(B); if(crossN(A, PA) || b > 2 && crossN(B, PB)) continue; z = mixN(U, PA.map(p => [p[0] * .4, p[1]]).concat(PB.map(p => [.6 + p[0] * .4, p[1]]))); }
+      else { const P = layN(U, { many:3 }); let x = 0; U.E.forEach(e => U.E.forEach(f => { if(e[0] < a && f[0] >= a && crossU(P[e[0]], P[e[1]], P[f[0]], P[f[1]])) x++; })); if(x < 2) continue; z = mixN(U, P); }
+      const N = z.N, p = piecesN(N).p, G1 = gapsN(N, (u, v) => p[u] !== p[v]).filter(([u, v]) => z.P.every((q, w) => w === u || w === v || dSegU(q, z.P[u], z.P[v]) > .1)), wr = N.E.filter((e, i) => i === N.E.findIndex(f => p[f[0]] === p[e[0]])); if(!G1.length) continue;
+      return { kind:"con", yes:false, N, P:r2(z.P), add:pick(G1), wr:wr.map(e => e.slice(0, 2)) };
+    }
+  }
+  /* two towns' worth of roads with only one road between them */
+  function mkFlood(){
+    for(let t = 0; t < 500; t++){
+      const T1 = pick(["tri", "sq"]), T2 = T1 === "sq" ? "tri" : "sq", G_ = { tri:[NT("ABC", "AB BC CA"), [[0, .08], [0, .92], [.36, .5]], [[1, .08], [1, .92], [.64, .5]]], sq:[NT("ABCD", "AB BC CD DA"), [[0, .06], [0, .94], [.36, .94], [.36, .06]], [[1, .06], [1, .94], [.64, .94], [.64, .06]]] };
+      const A = G_[T1], B = G_[T2], a = A[0].n, U = joinN(A[0], B[0]), P0 = A[1].concat(B[2]), u = pick(T1 === "tri" ? [2] : [2, 3]), v = a + pick(T2 === "tri" ? [2] : [2, 3]), z = mixN(plusE(U, [u, v]), P0), N = z.N, c = cutE(N); if(c.length !== 1) continue;
+      const p = piecesN(dropE(N, c[0])).p, sq = [0, 1, 2, 3].map(i => i + (T1 === "sq" ? 0 : a)), far1 = gapsN(N, (x, y) => p[x] !== p[y] && ![x, y].some(w => N.E[c[0]].slice(0, 2).includes(w))).filter(([x, y]) => z.P.every((q, w) => w === x || w === y || dSegU(q, z.P[x], z.P[y]) > .1)), ins = gapsN(N, (x, y) => p[x] === p[y]); void sq; if(!far1.length || !ins.length) continue;
+      const o = shuffle([...N.E.keys()].filter(i => i !== c[0])), e2 = N.E[o.find(i => p[N.E[i][0]] !== p[ins[0][0]])]; return { kind:"flood", N, P:r2(z.P), cut:c[0], not:o.slice(0, 2), add:pick(far1), wr:[ins[0], e2.slice(0, 2)] };
+    }
+  }
+  const HEX = ["AB BC CD DE EF FA", ringP(6)], TT = ["AB BC CA DE EF FD", [[.18, .1], [.36, .9], [0, .9], [.82, .1], [1, .9], [.64, .9]]];
+  /* Spicy: does it have to be? A one that is, B one that isn't (or none) */
+  const MU = {
+    six2:{ h:"Six vertices. Every vertex has degree 2.", n:6, no:TT, yes:HEX, w:["No, not always", "it could be two triangles.", "Yes, every vertex is joined to others", "To which others? Try making two triangles.", "Yes, 6 edges are enough for 6 vertices", "They are enough, but they might not be used that way."] },
+    six5:{ h:"Six vertices and five edges.", n:6, no:["AB BC CD DA EF", [[0, .1], [.42, .1], [.42, .9], [0, .9], [.8, .1], [.8, .9]]], yes:["AB BC CD DE EF", [[0, .25], [.2, .8], [.4, .25], [.6, .8], [.8, .25], [1, .8]]], w:["No, not always", "four of the edges could go round a square.", "Yes, five edges are enough to join six vertices", "They are enough, but only if every edge brings in a new vertex.", "Yes, there are no loops", "Look for a way to waste an edge."] },
+    five6:{ h:"Five vertices and six edges.", n:5, no:["AB BC CD DA AC BD", [[0, 0], [.62, 0], [.62, 1], [0, 1], [1, .5]]], yes:["AB BC CD DE EA AC", ringP(5)], w:["No, not always", "all six edges could be between four of them.", "Yes, there are more edges than vertices", "That isn’t enough. How many edges fit between only four vertices?", "Yes, there would be no room", "Four vertices, all joined to each other, use up all six edges."] },
+    six3:{ h:"Six vertices. Every vertex has degree 3.", n:6, yes:["AB BC CA DE EF FD AD BE CF", [[.5, 0], [1, 1], [0, 1], [.5, .36], [.72, .8], [.28, .8]]], hot:[0, 1, 2, 3], w:["Yes, always", "any piece has at least 4 vertices, and two pieces would need 8.", "No, it could be two pieces of 3", "In a piece of 3, a vertex can only be joined to 2 others.", "No, it could be 4 and 2", "In a piece of 2, a vertex can only be joined to 1 other."], y:["Look at one vertex. How big is its piece, at least?", [["4 vertices", Yes("the vertex, and the 3 that it is joined to.")], ["3 vertices", "It is joined to 3 others. Count it as well."], ["2 vertices", "It has degree 3, so it is joined to 3 others."]], "A second piece would need 4 more. That makes 8, and there are only 6."] },
+    five7:{ h:"Five vertices and seven edges.", n:5, yes:["AB BC CD DA AC BD CE", [[0, 0], [.62, 0], [.62, 1], [0, 1], [1, .5]]], hot:[0, 1, 2, 3], w:["Yes, always", "if one vertex is left out, the other four have room for only 6 edges.", "No, one vertex could be left out", "Then all 7 edges would be between four vertices. Count how many fit.", "No, it could be a 3 and a 2", "Three vertices have room for 3 edges, and two have room for 1. That is only 4."], y:["How many edges fit between four vertices?", [["6", Yes("each of the 4 is joined to 3 others: 4 × 3 ÷ 2 = 6.")], ["12", "That counts every edge twice."], ["4", "There are the two diagonals as well."]], "So the seventh edge has to go to the fifth vertex."] }
+  };
+
+  /* ---------------- tab 2: walks and their names ---------------- */
+  const NMS = ["walk", "trail", "path", "circuit", "cycle"], Nm = n => cap(n), aN = n => `a ${n}`;
+  const QW = { sweet:{ sh:["dia", "lad", "bow"], ty:["path", "trail", "walk"] }, mild:{ sh:["bow", "env", "fish"], ty:["cycle", "circuit", "trail", "path"] }, med:{ sh:["env", "whl", "hex2", "fish"], ty:["circuit", "cycle", "trail", "walk", "path"] } };
+  let lastTy = "";
+  function mkWalk(l, i){
+    const Z = QW[l]; for(let t = 0; t < 200; t++){ const ty = i === 0 ? Z.ty[0] : pick(Z.ty); if(i == null && ty === lastTy && Math.random() < .85) continue; const sh = pick(Z.sh), { N, P } = shN(sh), k = { path:[3, 4], trail:[4, 6], walk:[3, 5], cycle:[3, 5], circuit:[6, 7] }[ty]; const W = genW(N, ty, k[0], k[1], (w, W_) => w.E2.length <= 1 && w.V2.length <= 2 && (ty !== "walk" || w.E2.length === 1 && W_.e.filter(e => e === w.E2[0]).length === 2 && !W_.e.some((e, j) => e === W_.e[j + 1]))); if(!W) continue; lastTy = ty; return { kind:"nm", sh, N, P, W }; } }
+  /* Spicy: walks to make. chk(w) is it one yet · no: it can't be done */
+  const MW = {
+    tnp:{ sh:"bo2", h:"Make a trail that isn’t a path.", ok:w => w.best === "trail" || w.best === "circuit", need:"No edge twice, but a vertex twice", pl:["What has to happen twice?", [["It visits a vertex twice", Yes("a path never does. But no edge can be used twice, or it isn’t a trail.")], ["It uses an edge twice", "Then it isn’t a trail."], ["Nothing", "Then it is a path."]]] },
+    cnc:{ sh:"env", h:"Make a circuit that isn’t a cycle.", ok:w => w.best === "circuit", need:"Back to the start, no edge twice, but a vertex twice on the way", pl:["Which vertices could it visit twice on the way round?", [["Ones with 4 edge ends", Yes("in and out, then in and out again.")], ["Ones with 2 edge ends", "In and out, and then there is no way back in."], ["Any of them", "Each visit uses up two edge ends."]]] },
+    wnt:{ sh:"lad", h:"Make a walk that ends where it started, but isn’t a circuit.", ok:w => w.cl && w.best === "walk", need:"Back to the start, with an edge used twice", pl:["What would stop it from being a circuit?", [["Using an edge twice", Yes("a circuit is a trail, so it uses each edge only once.")], ["Visiting a vertex twice", "A circuit can do that."], ["Ending where it started", "That is what a circuit does."]]] },
+    cy4:{ sh:"env", h:"Make a cycle with exactly 4 edges.", ok:w => w.best === "cycle" && w.n === 4, need:"Back to the start after 4 edges, and no vertex twice on the way", pl:["How many different vertices will it visit?", [["4", Yes("four edges, and the last one goes back to the first vertex.")], ["5", "The last edge goes back to the start. That isn’t a new vertex."], ["3", "Count the ends of the edges as you go."]]] },
+    pnt:{ sh:"env", no:true, h:"Make a path that isn’t a trail.", ok:() => false, need:"No vertex twice, but an edge twice", pl:["What would make it not a trail?", [["An edge used twice", Yes("a trail uses each edge once at most.")], ["A vertex visited twice", "A trail can do that. A path can’t."], ["Ending where it started", "A trail can do that."]]], y:["Why can’t it be done?", [["To use an edge twice, you go back to its vertices", Yes("then a vertex is visited twice, and it isn’t a path.")], ["There aren’t enough edges", "It can’t be done in any network."], ["You have to go back to the start", "You don’t have to. Try going along one edge twice and see where you are."]], "Every path is a trail."] },
+    ync:{ sh:"lad", no:true, h:"Make a cycle that isn’t a circuit.", ok:() => false, need:"Back to the start with no vertex twice, but not a circuit", pl:["What does a circuit have to do?", [["End where it started, and use no edge twice", Yes("it is a trail that comes back.")], ["Use every edge", "Only an <b>Eulerian</b> circuit does that."], ["Visit no vertex twice", "That is a cycle. A circuit is allowed to."]]], y:["Why can’t it be done?", [["Every cycle does what a circuit has to do", Yes("it comes back to the start, and it uses no edge twice.")], ["There is no cycle in this network", "Go round one of the squares."], ["A cycle never comes back", "It does: it ends where it started."]], "Every cycle is a circuit."] }
+  };
+
+  /* ---------------- tab 3: every edge once ---------------- */
+  const QT = { sweet:["dia", "bow", "k4"], mild:["env", "whl", "lad", "fish"], med:["win", "sqsq", "five", "hex2", "tri3"] }, GAL = ["k4", "env", "win", "bow", "whl", "dia"];
+  function mkPr(){ for(let t = 0; t < 400; t++){ const n = pick([5, 6]), N = rndN(n, n + rnd(1, 3)), o = oddN(N).length; if(Math.max(...degN(N)) > 5 || Math.random() < .5 && o === 4) continue; return { kind:"pr", N, P:r2(layN(N)) }; } }
+  function mkMend(){
+    for(let t = 0; t < 900; t++){
+      const N = rndN(6, rnd(7, 9)), o = oddN(N), ev = [...Array(6).keys()].filter(v => !o.includes(v)); if(o.length !== 4 || Math.max(...degN(N)) > 4) continue; const P = layN(N), fr = ([a, b]) => P.every((q, w) => w === a || w === b || dSegU(q, P[a], P[b]) > .17);
+      const good = gapsN(N, (a, b) => o.includes(a) && o.includes(b)).filter(e => { const z = o.filter(v => !e.includes(v)); return fr(e) && (joined(N, z[0], z[1]) || fr(z)); }), oe = gapsN(N, (a, b) => o.includes(a) !== o.includes(b)), ee = gapsN(N, (a, b) => ev.includes(a) && ev.includes(b)); if(!good.length || !oe.length || !ee.length) continue;
+      return { kind:"mend", N, P:r2(P), add:pick(good), oe:pick(oe), ee:ee[0] };
+    }
+  }
+
+  /* ---------------- tab 4: why? ---------------- */
+  const QY = { sweet:["bo2", "wh3"], mild:["env", "fi2"] };
+  /* degrees that fit a network in one piece, and also one in two pieces */
+  const PCS = {
+    p6:{ d:[2, 2, 2, 2, 2, 2], one:HEX, two:TT }, p7:{ d:[2, 2, 2, 2, 2, 2, 2], one:["AB BC CD DE EF FG GA", ringP(7)], two:["AB BC CD DA EF FG GE", [[0, .1], [.36, .1], [.36, .9], [0, .9], [.82, .1], [1, .9], [.64, .9]]] },
+    p3:{ d:[3, 3, 2, 2, 2, 2, 2], one:["AB BC CD DE EF FG GA BF", ringP(7)], two:["AB BC CD DA BD EF FG GE", [[0, .1], [.36, .1], [.36, .9], [0, .9], [.82, .1], [1, .9], [.64, .9]]] },
+    p4:{ d:[4, 2, 2, 2, 2, 2, 2, 2], one:["AB BC CA AD DE EF FG GH HA", [[.38, .5], [0, .1], [0, .9], [.6, .06], [.84, .06], [1, .5], [.84, .94], [.6, .94]]], two:["AB BC CA AD DE EA FG GH HF", [[.26, .5], [0, .1], [0, .9], [.5, .1], [.5, .9], [.87, .1], [1, .9], [.74, .9]]] }
+  };
+  function mkDl(o0){ for(let t = 0; t < 800; t++){ const n = pick([4, 5, 5, 6]), N0 = rndN(n, n + rnd(0, 3)), d0 = degN(N0), o = oddN(N0).length; if(o0 != null && o !== o0 || Math.max(...d0) > 4 || new Set(d0).size < 2) continue; const od = [...d0.keys()].sort((a, b) => d0[b] - d0[a]), N = permN(N0, od.reduce((m, v, i) => { m[v] = i; return m; }, [])); return { kind:"dl", d:degN(N), N, P:r2(layN(N)) }; } }
+
+  /* ---------------- tab 5: the bridges, and other places ---------------- */
+  const QK = { sweet:["kon"], mild:["house", "two", "one"], med:["three", "house5"] };
+  /* a street sweeper: every street, and back to the depot. The two odd corners are joined by a street */
+  const SW = {
+    s1:{ V:"ABCDEF", E:"AB BC CD DE EF FA BE CE", P:[[0, .5], [.3, .02], [.72, .02], [1, .5], [.72, .98], [.3, .98]], dep:0 }, s2:{ V:"ABCDE", E:"AB BC CD DE EA BE", P:[[.5, 0], [1, .42], [.82, 1], [.18, 1], [0, .42]], dep:0 }, s3:{ V:"ABCDEF", E:"AB BC DE EF AD BE CF", P:[[0, .06], [.5, .06], [1, .06], [0, .94], [.5, .94], [1, .94]], dep:0 }
+  };
+
+  /* ---------------- making one, and what the steps and pictures need ---------------- */
+  let lastL = "", flip = {}; const turn = k => { flip[k] = !flip[k]; return flip[k]; };
+  function atLev(t, l, i){
+    const base = { tab:t, l }, one = L => L[i == null ? rnd(0, L.length - 1) : i % L.length]; let z;
+    if(t === 1) z = l === "med" ? mkFlood() : l === "spicy" ? { kind:"must", id:one(Object.keys(MU)) } : mkCon(l, i === 0 ? false : i === 1 ? true : !turn("con" + l));
+    else if(t === 2) z = l === "spicy" ? { kind:"mw", id:one(Object.keys(MW)) } : mkWalk(l, i);
+    else if(t === 3){ if(l === "spicy") z = mkMend(); else if(l === "med" && (i == null ? Math.random() < .5 : i >= QT.med.length)) z = mkPr(); else { const sh = one(QT[l]); z = Object.assign({ kind:l === "med" ? "pr" : "tr", sh }, shN(sh)); } }
+    else if(t === 4){ if(l === "med") z = mkDl([2, 0, 4][i == null ? rnd(0, 2) : i % 3]); else if(l === "spicy") z = { kind:"pc", id:one(Object.keys(PCS)) }; else { const sh = one(QY[l]); z = Object.assign({ kind:"thru", sh }, shN(sh)); } }
+    else if(l === "spicy") z = { kind:"sw", id:one(Object.keys(SW)) }; else { const m = one(QK[l]); z = { kind:m === "kon" || m === "three" ? "kon" : "pl", m }; }
+    return Object.assign(base, z);
+  }
+  function makeQ(t, set){ let l = set.lev; if(l === "mix"){ do l = pick(LMIX); while(l === lastL && Math.random() < .8); } lastL = l; return atLev(t, l); }
+  const DEFQ = {}; TABS.forEach(t => { DEFQ[t] = () => atLev(t, S.set.lev === "mix" ? "sweet" : S.set.lev, 0); });
+  const okQ = q => q ? { ok:true } : { ok:false, msg:"Try another question." };
+  const qSig = q => JSON.stringify([q.tab, q.kind, q.id, q.m, q.sh, q.own, q.N, q.P, q.W, q.d, q.cut, q.not, q.add, q.nm]);
+  const outcomeOf = () => ["MA5-NET-P-01", "Path: explain Eulerian trails and circuits, and the Königsberg bridges problem", true];
+  function derive(q){
+    const base = N => { const d = degN(N), w = walkN(N); return { N, d, odd:oddN(N), sum:sumE(d), wk:w, pc:piecesN(N), route:w ? routeN(N) : null, best:w ? null : bestN(N) }; };
+    if(q.kind === "must"){ const Z = MU[q.id], pr = z => z ? { N:NT(LET.slice(0, Z.n), z[0]), P:z[1] } : null; return { Z, A:pr(Z.yes), B:pr(Z.no), N:pr(Z.no || Z.yes).N, P:pr(Z.no || Z.yes).P, nm:LETS, must:!Z.no }; }
+    if(q.kind === "mw"){ const T = MW[q.id], z = shN(T.sh); let W = null; if(!T.no) W = genWd(q.id, z.N, T); return { T, N:z.N, P:z.P, nm:LETS, W, w:W ? nameW(z.N, W) : null }; }
+    if(q.kind === "pc"){ const Z = PCS[q.id], pr = z => ({ N:NT(LET.slice(0, Z.d.length), z[0]), P:z[1] }); const A = pr(Z.one), B = pr(Z.two); return { Z, A, B, N:A.N, P:A.P, d:Z.d, nm:LETS, odd:Z.d.filter(x => x % 2).length }; }
+    if(q.kind === "sw"){ const Z = SW[q.id], N = NT(Z.V, Z.E), o = oddN(N), i = N.E.findIndex(e => o.includes(e[0]) && o.includes(e[1])), N2 = plusE(N, N.E[i].slice(0, 2)); return Object.assign(base(N), { Z, P:Z.P, nm:LETS, tw:i, N2, route:routeN(N2, Z.dep) }); }
+    if(q.kind === "nm") return Object.assign(base(q.N), { P:q.P, nm:q.nm || LETS, w:nameW(q.N, q.W) });
+    if(q.m){ const M = MAPS[q.m], N = mapN(M); return Object.assign(base(N), { M, nm:M.land.map(z => z.n), rm:M.k === "rm" }); }
+    const R = Object.assign(base(q.N), { P:q.P, nm:q.nm || LETS }); if(q.kind === "mend"){ R.N2 = plusE(q.N, q.add); R.route = routeN(R.N2); R.odd2 = oddN(R.N2); }
+    if(q.kind === "thru"){ const s = R.odd[0]; R.route = routeN(R.N, s); R.v = R.d.findIndex(x => x === 4); R.o = R.odd[1]; }
+    return R;
+  }
+  /* the same answer every time for one task */
+  const WD = {}; function genWd(id, N, T){ if(!WD[id]){ const ty = { tnp:"trail", cnc:"circuit", wnt:"walk", cy4:"cycle" }[id], k = { tnp:[4, 5], cnc:[6, 6], wnt:[4, 4], cy4:[4, 4] }[id]; WD[id] = genW(N, ty, k[0], k[1], w => T.ok(w)); } return WD[id]; }
+
+  /* =====================================================================
+     THE STEPS of each question
+     ===================================================================== */
+  const REVEAL = ["con", "br", "fix", "add", "must", "e2", "v2", "cl", "nm", "odd", "sf", "gal", "can", "where", "circ", "ev", "od", "take", "new", "so", "twice", "what"];
+  const pg = (k, id, a, b) => { const i = IDX[id]; return i == null || k < i ? 0 : k > i ? 1 : seg(G.e, a || 0, b == null ? 1 : b); };
+  function stepsFor(add0, q, R, set){ ({ con:stepsCon, flood:stepsFlood, must:stepsMust, nm:stepsNm, mw:stepsMw, tr:stepsTr, pr:stepsPr, mend:stepsMend, thru:stepsThru, dl:stepsDl, pc:stepsPc, kon:stepsKon, pl:stepsPl, sw:stepsSw }[q.kind])(netAdd(add0, q), q, R, set); }
+  const liveD = o => Object.assign({ dur:900, side:liveCard, sideKey:"live" }, o || {}), handD = (id, side) => ({ dur:600, hands:true, sideKey:id, side });
+  const LINE = (h, o) => Object.assign({ h }, o || {}), DL = (h, o) => LINE(`<span class="dl">${h}</span>`, o), dg = x => `<b class="dg">${x}</b>`, od_ = x => `<b class="cStep">${x}</b>`;
+  /* a name inside a sentence: C, or a place with a name of its own */
+  const vN = (R, i) => esc(R.nm[i]), vL = (R, L) => listAnd(L.map(i => vN(R, i))), orL = L => L.length < 2 ? L.join("") : L.slice(0, -1).join(", ") + " or " + L[L.length - 1], eN = (R, e) => ltr(R.nm.map(esc), e), seqH = (R, V) => V.map(v => vN(R, v)).join(", ");
+  const degsH = (R, off) => `Degrees: ${R.d.map(x => x % 2 && !off ? od_(x) : dg(x)).join(", ")}`, oddH = n => `Odd vertices: ${od_(n)}`;
+  /* the degrees while the class is still counting the odd ones: one colour until they have answered */
+  const oddOff = () => S.votes.odd == null && S.step <= IDX.odd, DLD = R => ({ h:() => `<span class="dl">${degsH(R, oddOff())}</span>` });
+  const EUT = "An <b>Eulerian trail</b> uses every edge exactly once.", EUC = "An <b>Eulerian circuit</b> is an Eulerian trail that ends at its starting point.", CONN = "<b>Connected</b>: in one piece. Any 2 vertices are connected by a path.";
+  /* how many of them are odd? */
+  const oddAsk = (n, tot, why) => { const o = [[String(n), Yes(why)]]; [tot - n, n + 1, n - 1, n + 2, 1].forEach(x => { if(x >= 0 && x <= tot && x !== n) o.push([String(x), x === tot - n ? "That is how many are even." : "Look at each degree again: 1, 3 and 5 are odd."]); }); return o; };
+
+  /* ---------------- tab 1: in one piece? ---------------- */
+  function stepsCon(add, q, R, set){
+    const N = R.N, x = crossN(N, q.P) > 0, pc = R.pc, far0 = [...Array(N.n).keys()].find(v => pc.p[v] !== pc.p[0]), nb = [...Array(N.n).keys()].find(v => v && !joined(N, 0, v) && pc.p[v] === pc.p[0]);
+    add("con", "Is it connected?", "A network is <b>connected</b> if it is in one piece.", { ask:askD("Is this network connected?", q.yes ? [["Yes", Yes("from any vertex you can get to any other.")], nb != null ? [`No, A isn’t joined to ${LET[nb]}`, `It doesn’t have to be one edge. You can go through other vertices.`] : null, x ? ["No, some of the lines cross", "Crossing doesn’t matter. Can you get everywhere?"] : ["No, it isn’t a loop", "You don’t have to be able to go round. Can you get everywhere?"]] : [["No", Yes(`from A you can never get to ${LET[far0]}.`)], x ? ["Yes, the lines cross", "A crossing isn’t a vertex. You can’t change lines there."] : ["Yes, it is one network", "It is one network, but it is in two pieces."], ["Yes, every vertex is joined to something", "But is it all in one piece? Start at A. Where can you get to?"]]) });
+    add("reach", "Start at A", "Go wherever the edges go.", { dur:2600, lin:.12, say:q.yes ? "From A you can get to every vertex. <b>One piece.</b>" : `From A you can get to ${wN(pc.p.filter(z => z === pc.p[0]).length - 1)} others, and then you run out. <b>Two pieces.</b>`, w:[SENT(CONN), SENT(q.yes ? "This one is connected." : "This one isn’t connected.", { ans:true })] });
+    if(q.yes && q.cut != null){
+      add("br", "Break it", "Take out one edge. Look for one with no other way round.", { ask:askD("Which edge could you take out to break it in two?", [[ltr(LET, N.E[q.cut]), Yes("there is no other way across.")]].concat(q.not.map(i => [ltr(LET, N.E[i]), `There is another way from ${LET[N.E[i][0]]} to ${LET[N.E[i][1]]}.`]))), w:[SENT(`Without ${ltr(LET, N.E[q.cut])} it is in two pieces.`, { gate:"br" })] });
+      if(set.what) add("way", "Why not the others?", "Think about what else you could do.", { ask:askD("When can you take out an edge and still have one piece?", [["When there is another way round", Yes("the edge is part of a cycle, so you can go round the other way.")], ["When it is a short edge", "How long an edge is means nothing in a network."], ["When its ends have big degrees", "Look at the edge that broke it. It’s about whether there is another way."]]) });
+    }
+    if(!q.yes && q.add) add("fix", "Join it up", "Which vertices are in which piece?", { ask:askD("One new edge. Which one would make it connected?", [[ltr(LET, q.add), Yes("it goes from one piece to the other.")]].concat(q.wr.map(e => [joined(N, e[0], e[1]) ? `Another one from ${LET[e[0]]} to ${LET[e[1]]}` : ltr(LET, e), "Both of those are in the same piece."]))), w:[SENT(`With ${ltr(LET, q.add)} it is connected.`, { gate:"fix" })] });
+    add("live", "Explore", "Click an edge to take it out. Click two dots to join them.", liveD());
+  }
+  function stepsFlood(add, q, R, set){
+    const N = R.N, c = N.E[q.cut], o = N.E[q.not[0]], rd = e => `The road from ${LET[e[0]]} to ${LET[e[1]]}`;
+    add("br", "The weak road", "Every town can get to every other town now.", { ask:askD("A flood closes one road. Which one would cut the towns in two?", [[rd(c), Yes("there is no other way across.")]].concat(q.not.map(i => [rd(N.E[i]), `There is another way from ${LET[N.E[i][0]]} to ${LET[N.E[i][1]]}.`]))), w:[SENT(CONN), SENT(`Without the road ${ltr(LET, c)}, it isn’t connected.`, { gate:"br" })] });
+    if(set.what) add("way", "Why not the others?", `Close ${ltr(LET, o)} instead. What would people do?`, { ask:askD(`Why doesn’t closing ${ltr(LET, o)} cut anyone off?`, [["There is another way round", Yes("that road is part of a cycle.")], ["It is a short road", "How long it is means nothing here."], ["Nobody uses it", "The network doesn’t say that."]]) });
+    add("add", "One new road", "It has to work whichever road is flooded.", { ask:askD("The council can build one road. Which one would keep all the towns joined, whichever road floods?", [[rd(q.add), Yes("now there are two ways across.")]].concat(q.wr.map(e => [joined(N, e[0], e[1]) ? `A second road from ${LET[e[0]]} to ${LET[e[1]]}` : rd(e), `The road ${ltr(LET, c)} is still the only way across.`]))), w:[SENT(`With a road ${ltr(LET, q.add)}, any one road can flood and it is still connected.`, { gate:"add", ans:true })] });
+    add("live", "Explore", "Click a road to close it. Click two towns to build one.", liveD());
+  }
+  function stepsMust(add, q, R, set){
+    const Z = R.Z, w = Z.w; add("must", "Does it have to be?", "Try to make one that isn’t.", { ask:askD("Does it have to be connected?", [[w[0], Yes(w[1])], [w[2], w[3]], [w[4], w[5]]]), w:[SENT(CONN)] });
+    if(!R.must){ add("ex", "One that isn’t", "Check it against the task.", { dur:1300, say:"It does everything that it has to, and it is in <b>two pieces</b>." }); add("oth", "And one that is", "The same numbers, joined another way.", { dur:1600, say:"This one fits too, and it is connected. <b>The numbers don’t tell you.</b>", w:[SENT("It doesn’t have to be connected.", { ans:true })] }); }
+    else { add("ex", "Here is one", "Is there any way to break it up?", { ask:askD(Z.y[0], Z.y[1]) }); add("oth", "So it is always connected", "Whichever way it is drawn.", { dur:1000, say:Z.y[2], w:[SENT(Z.y[2]), SENT("It has to be connected.", { ans:true })] }); }
+    add("live", "Explore", "Click an edge to take it out. Click two dots to join them.", liveD());
+  }
+
+  /* ---------------- tab 2: what kind of walk? ---------------- */
+  const SAYS = { path:"No vertex twice.", trail:"No edge twice.", circuit:"No edge twice, and it ends where it started.", cycle:"It ends where it started, and no vertex twice on the way.", walk:"From vertex to vertex, along the edges." };
+  /* the list of names: the ones that fit get a tick, and the one that says the most is lit, once the question is answered */
+  const SHT = { walk:"along the edges", trail:"no edge twice", circuit:"back to the start, no edge twice", path:"no vertex twice at all", cycle:"back to the start, no other vertex twice" };
+  const nameT = w => { const on = S.votes.nm != null || S.step > IDX.nm; return `<table class="nameT">${NMS.map(n => { const f = on && w.all.includes(n); return `<tr class="${on && w.best === n ? "best" : f ? "fit" : ""}"><th>${cap(n)}</th><td>${SHT[n]}</td><td>${f ? "✓" : ""}</td></tr>`; }).join("")}</table>`; };
+  const nameAsk = (R, w) => { const v2 = w.V2.length ? vN(R, w.V2[0]) : "", b = w.best, W_ = { walk:"No edge is used twice, so there is a name that says more.", trail:!w.tr ? "An edge is used twice." : w.cl ? "It is a trail, but it also ends where it started. There is a name that says that." : "It is a trail, but no vertex is visited twice either. There is a name that says that.", path:w.cl ? "A path doesn’t come back to its start." : !w.tr ? "An edge is used twice, so its vertices are visited twice." : `${v2} is visited twice.`, circuit:!w.tr ? "An edge is used twice." : !w.cl ? "It doesn’t end where it started." : "It is a circuit, but no vertex is visited twice on the way. There is a name that says that.", cycle:!w.tr ? "An edge is used twice." : !w.cl ? "It doesn’t end where it started." : `${v2} is visited twice on the way round.` };
+    const Y_ = { walk:"an edge is used twice, so no other name fits.", trail:"no edge twice, but a vertex twice, and it doesn’t come back.", path:"no vertex twice, and so no edge twice.", circuit:"no edge twice, and it ends where it started.", cycle:"it ends where it started, and no vertex twice on the way." }, L = { walk:["trail", "circuit", "path"], trail:["path", "circuit", "cycle"], path:["trail", "cycle", "circuit"], circuit:["cycle", "trail", "path"], cycle:["circuit", "path", "trail"] }[b]; return askD("Which name tells you the most about it?", [[cap(b), Yes(Y_[b])]].concat(L.slice(0, 2).map(n => [cap(n), W_[n]]))); };
+  function stepsNm(add, q, R, set){
+    const w = R.w, N = R.N, first = vN(R, w.V[0]), last = vN(R, w.V[w.n]), oE = q.W.e.find(e => !w.E2.includes(e) && N.E[e].slice(0, 2).some(v => w.V2.includes(v))), oE2 = oE != null ? oE : q.W.e.find(e => !w.E2.includes(e)), sng = w.V.find((v, i) => i && i < w.n && !w.V2.includes(v)), Ow = q.l === "med" ? "Follow the letters with your finger." : "The numbers show the order.";
+    add("go", "Follow the walk", q.l === "med" ? "Find each edge as you say the letters." : "A <b>walk</b> goes from vertex to vertex, along the edges.", { dur:600 + 520 * w.n, lin:.1, say:`${seqH(R, w.V)}. ${w.n === 1 ? "One edge." : `${cap(wN(w.n))} edges.`}`, w:[DL(`Walk: ${seqH(R, w.V)}`)] });
+    add("e2", "The first question", Ow, { ask:askD("Is any edge used twice?", w.E2.length ? [[`Yes, ${eN(R, N.E[w.E2[0]])}`, Yes("it goes along that edge two times.")], [`Yes, ${eN(R, N.E[oE2])}`, "That edge is used once. Look at the numbers on it."], ["No", "One edge has two numbers on it."]] : [["No", Yes("each edge has only one number.")], [`Yes, ${eN(R, N.E[oE2])}`, `Count the numbers on it. ${w.V2.length ? `The walk goes to ${vN(R, w.V2[0])} twice, but along different edges.` : "There is only one."}`]]), w:[LINE(`Edge twice? ${w.E2.length ? od_("Yes") : GR("No")}`, { gate:"e2" })] });
+    if(w.tr) add("v2", "The second question", w.cl ? "Coming back to the start at the end doesn’t count." : "Look at the letters, one by one.", { ask:askD("Is any vertex visited twice?", w.V2.length ? [[`Yes, ${vL(R, w.V2)}`, Yes(`${w.V2.length > 1 ? "each of them is" : "it is"} visited more than once.`)], sng != null ? [`Yes, ${vN(R, sng)}`, `The walk goes to ${vN(R, sng)} once.`] : null, ["No", `Look for the same letter: ${seqH(R, w.V)}.`]] : [["No", Yes(w.cl ? `only ${first}, where it starts and ends.` : "every letter is different.")], [`Yes, ${vN(R, w.V[1])}`, `The walk goes to ${vN(R, w.V[1])} once.`]]), w:[LINE(`Vertex twice? ${w.V2.length ? od_("Yes") : GR("No")}`, { gate:"v2" })] });
+    if(w.tr) add("cl", "The third question", "Compare the first letter and the last letter.", { ask:askD("Does it end where it started?", w.cl ? [["Yes", Yes(`it starts at ${first} and ends at ${first}.`)], ["No", `It starts at ${first}. Where does it end?`]] : [["No", Yes(`it starts at ${first} and ends at ${last}.`)], ["Yes", `It starts at ${first}. Where does it end?`]]), w:[LINE(`Back to the start? ${w.cl ? GR("Yes") : od_("No")}`, { gate:"cl" })] });
+    add("nm", "So what is it called?", q.l === "med" ? "Use the answers." : "Use the answers, and the list of names.", { ask:nameAsk(R, w), w:[{ sent:() => nameT(w), tab:true, gate:q.l === "med" ? "nm" : undefined }, SENT(`It is <b>a ${w.best}</b>.`, { gate:"nm", ans:true })] });
+    if(set.what) add("also", "More than one name", "Every name with a tick fits.", { ask:{ walk:askD("Is every trail a walk?", [["Yes", Yes("a trail goes from vertex to vertex along the edges. It just never uses an edge twice.")], ["No", "A trail does everything that a walk does."]]), path:askD("Is every path a trail?", [["Yes", Yes("to use an edge twice, you would have to visit its vertices twice.")], ["No", "Could you use an edge twice without visiting a vertex twice?"]]), trail:askD("Is every trail a path?", [["No", Yes(`this one isn’t: ${w.V2.length ? vN(R, w.V2[0]) : "a vertex"} is visited twice.`)], ["Yes", "Look at the one we have just followed."]]), cycle:askD("Is every cycle a circuit?", [["Yes", Yes("it comes back, and it uses no edge twice.")], ["No", "What does a circuit have to do? A cycle does that too."]]), circuit:askD("Is every circuit a cycle?", [["No", Yes(`this one isn’t: ${w.V2.length ? vN(R, w.V2[0]) : "a vertex"} is visited twice on the way round.`)], ["Yes", "Look at the one we have just followed."]]) }[w.best] });
+    add("live", "Explore", "Click a vertex to start. Then click where to go, or press and drag.", liveD());
+  }
+  function stepsMw(add, q, R, set){
+    const T = R.T; add("plan", "Think first", "Before you start walking.", { ask:askD(T.pl[0], T.pl[1]), w:[SENT(`${T.need}.`, { gate:"plan" })] });
+    add("make", "Walk it", "Click a vertex to start. Then click where to go, or press and drag.", handD("make", () => walkCard("make")));
+    if(T.no) add("why", "Why not?", "However many times you try, something is always wrong.", { ask:askD(T.y[0], T.y[1]), w:[SENT("It can’t be done.", { gate:"why", ans:true }), SENT(T.y[2], { gate:"why" })] });
+    else add("one", "One answer", "Yours might be different, and still be right.", { dur:600 + 520 * R.w.n, lin:.1, say:`${seqH(R, R.w.V)}. ${SAYS[R.w.best]}`, w:[DL(`${cap(R.w.best)}: ${seqH(R, R.w.V)}`, { ans:true })] });
+    add("live", "Explore", "Click a vertex to start. Then click where to go, or press and drag.", liveD());
+  }
+
+  /* ---------------- tab 3: every edge once ---------------- */
+  const vw = n => n === 1 ? "vertex" : "vertices", routeSay = (R, N, rt) => { const V = vsW(N, rt), a = vN(R, V[0]), b = vN(R, V[V.length - 1]); return a === b ? `Start at ${a}. Every edge once, and back to ${a}: an <b>Eulerian circuit</b>.` : `Start at ${a} and finish at ${b}. Every edge once: an <b>Eulerian trail</b>.`; };
+  const galW = [["More than 2 odd vertices", Yes("each of those has 4. The others have 2 or none.")], ["They have more edges", "Number 2 has 8 edges and it can be done. Number 1 has only 6, and it can’t."], ["Their lines cross", "The lines cross in number 2, and it can be done."]];
+  function stepsTr(add, q, R, set){
+    const N = R.N, m = N.E.length, can = !!R.wk, ci = R.wk === "circuit", oN = R.odd.length, P2 = { a:can ? "yes" : "no", b:can ? "no" : "yes" };
+    add("guess", "Predict first", "Just look. We will check it later.", { ask:askD("Can you trace it without lifting your pen, and without going over a line twice?", can ? [["Yes", ""], ["No", ""]] : [["No", ""], ["Yes", ""]], { hold:true }) });
+    add("try", "Try it", "Click where to start, then follow the edges. Or press and drag.", handD("try", () => walkCard("try")));
+    if(can) add("way", "One way that works", "There are other ways.", { dur:900 + 430 * m, lin:.08, say:() => routeSay(R, N, R.route) + (S.votes.guess == null ? "" : S.votes.guess === "a" ? ` You said ${P2.a}, and that is right.` : ` You said ${P2.b}. Have another look.`), w:[SENT(EUT)].concat(ci ? [SENT(EUC)] : []) });
+    else add("way", "Nobody can finish it", "But why not?", { dur:900 + 380 * R.best.e.length, lin:.08, say:() => `The computer has tried every way there is. The longest uses ${R.best.e.length} of the ${m} edges.` + (S.votes.guess == null ? "" : S.votes.guess === "a" ? ` You said ${P2.a}, and that is right.` : ` You said ${P2.b}. Have another look.`), w:[SENT(EUT), SENT("This one doesn’t have one. Why?")] });
+    add("odd", "Look at the degrees", "An <b>odd vertex</b> is one with an odd degree.", { ask:askD("How many odd vertices are there?", oddAsk(oN, N.n, oN ? `${vL(R, R.odd)}.` : "every degree is even.")), w:[DLD(R), DL(oddH(oN), { gate:"odd" })] });
+    if(can && !ci) add("sf", "Start and finish", "Look back at where it went.", { ask:askD("Where did it start, and where did it finish?", [[`At the two odd vertices, ${vL(R, [vsW(N, R.route)[0], vsW(N, R.route)[m]])}`, Yes("that is no accident. The next tab shows why.")], ["At two even vertices", `Look at the degrees of ${vL(R, [vsW(N, R.route)[0], vsW(N, R.route)[m]])}.`], ["It could start anywhere", `Try starting at ${vN(R, [...Array(N.n).keys()].find(v => !R.odd.includes(v)))}. You get stuck before the end.`]]) });
+    if(ci) add("sf", "Start and finish", "Look back at where it went.", { ask:askD("Does it matter where you start?", [["No, anywhere works", Yes("it goes all the way round, so you can join in at any vertex.")], [`Yes, it has to be ${vN(R, vsW(N, R.route)[0])}`, "Follow the same round, but join in at the next vertex."], ["Yes, at the one with the most edges", "Follow the same round, but join in at a different vertex."]]) });
+    add("gal", "Six of them", "The odd vertices are ringed.", { ask:askD("What do the ones you can’t trace have in common?", galW), w:[SENT("0 or 2 odd vertices: it can be traced. More than 2: it can’t.", { gate:"gal", ans:true })] });
+    add("live", "Explore", "Trace this one, or choose another shape.", liveD());
+  }
+  const canAsk = (n, own) => n === 0 ? [["Yes: there are no odd vertices", Yes("every vertex has its ends in pairs.")], ["No: there are too many edges", "How many edges there are doesn’t matter. Count the odd vertices."], ["No: there is no odd vertex to start at", "With none, you can start anywhere."]] : n === 2 ? [["Yes: there are 2 odd vertices", Yes("one to start at, and one to finish at.")], ["No: every degree has to be even", "Two odd ones are allowed: one to start at, and one to finish at."], ["No: there are too many edges", "How many edges there are doesn’t matter. Count the odd vertices."]] : [[`No: there are ${n} odd vertices`, Yes("only 2 of them could be the start and the finish.")], ["Yes: it is connected", "That isn’t enough. What about the odd vertices?"], ["Yes, if you start at an odd vertex", "That takes care of one, and the finish takes care of another. What about the rest?"]];
+  function stepsPr(add, q, R, set){
+    const N = R.N, m = N.E.length, n = R.odd.length, ev = [...Array(N.n).keys()].filter(v => !R.odd.includes(v)), two = R.pc.c > 1;
+    add("odd", "Count the ends", "An <b>odd vertex</b> is one with an odd degree.", { ask:askD("How many odd vertices are there?", oddAsk(n, N.n, n ? `${vL(R, R.odd)}.` : "every degree is even.")), w:[DL(degsH(R), { gate:"odd" }), DL(oddH(n), { gate:"odd" })] });
+    add("can", "Can it be done?", "Say why, before you trace it.", { ask:askD("Is there an Eulerian trail: every edge exactly once?", two ? [["No: it isn’t connected", Yes("you can’t get from one piece to the other.")], ["Yes", "Start in one piece. How would you get to the other?"]] : canAsk(n)), w:[SENT(EUT), SENT(two ? "It isn’t connected: no Eulerian trail." : n > 2 ? `${n} odd vertices: no Eulerian trail.` : n ? "2 odd vertices: there is an Eulerian trail." : "No odd vertices: it can be done.", { gate:"can", ans:true })] });
+    if(R.wk && n && ev.length) add("where", "Where to start", "It isn’t the same everywhere.", { ask:askD("Where do you have to start?", [[`At ${orL(R.odd.map(v => vN(R, v)))}`, Yes("start at one odd vertex, and you finish at the other.")], ev.length ? [`At ${vN(R, ev[0])}`, `${vN(R, ev[0])} has an even degree. Try it: you get stuck.`] : null, ["Anywhere", "That works when there are no odd vertices."]]) });
+    if(R.wk && !n) add("where", "Where will you finish?", "Start wherever you like.", { ask:askD("Where will you finish?", [["Where you started", Yes("at every other vertex there is a way out for each way in.")], ["It depends on the way you go", "At every other vertex there is a way out for each way in. So where can you run out?"], ["At the vertex with the biggest degree", "Only if you start there."]]), w:[SENT(EUC, { gate:"where" })] });
+    if(R.wk) add("way", "Check it", "There are other ways.", { dur:900 + 400 * m, lin:.08, say:routeSay(R, N, R.route) });
+    else if(!two) add("way", "Check it", "This is as close as anyone can get.", { dur:900 + 380 * R.best.e.length, lin:.08, say:`The computer has tried every way there is. The longest uses ${R.best.e.length} of the ${m} edges.` });
+    add("live", "Explore", "Trace this one, or choose another shape.", liveD());
+  }
+  function stepsMend(add, q, R, set){
+    const N = R.N, n = 4, [a, b] = q.add, [x, y] = q.oe, ox = R.odd.includes(x) ? x : y, ex = ox === x ? y : x;
+    add("odd", "Count the ends", "An <b>odd vertex</b> is one with an odd degree.", { ask:askD("How many odd vertices are there?", oddAsk(n, N.n, `${vL(R, R.odd)}.`)), w:[SENT(EUT), DL(degsH(R), { gate:"odd" }), DL(`${oddH(n)}, so it can’t be done yet`, { gate:"odd" })] });
+    add("add", "One new edge", "A new edge changes the degree at each of its ends.", { ask:askD("Which new edge would make it possible?", [[eN(R, q.add), Yes(`${vL(R, [a, b])} are even now. Only ${vL(R, R.odd2)} are odd.`)], [eN(R, q.oe), `${vN(R, ox)} becomes even, but ${vN(R, ex)} becomes odd. Still 4.`], [eN(R, q.ee), `${vL(R, q.ee)} were both even. Now they are odd too, and that makes 6.`]]), w:[SENT(`With ${eN(R, q.add)} there are 2 odd vertices: ${vL(R, R.odd2)}.`, { gate:"add", ans:true })] });
+    add("way", "Check it", "The new edge is green until it is used.", { dur:900 + 400 * R.N2.E.length, lin:.08, say:routeSay(R, R.N2, R.route) });
+    if(set.what) add("circ", "And back to the start?", "What would every degree have to be?", { ask:askD("What would you add now, to finish where you start?", [[`One more edge, ${eN(R, R.odd2)}`, Yes("then every degree is even.")], ["Nothing, it does that already", `It starts at one odd vertex and finishes at the other: ${vL(R, R.odd2)}.`], ["Two more edges", "One edge changes the degree at both of its ends."]]), w:[SENT(EUC)] });
+    add("live", "Explore", "Trace this one, or choose another shape.", liveD());
+  }
+
+  /* ---------------- tab 4: why? ---------------- */
+  const RULE = () => `<table class="ruleT"><tr><th>Odd vertices</th><th>Every edge once?</th></tr><tr><td>0</td><td>Yes, and back to the start</td></tr><tr><td>2</td><td>Yes, from one to the other</td></tr><tr><td>more</td><td>No</td></tr></table>`;
+  function stepsThru(add, q, R, set){
+    const v = R.v, o = R.o, s = R.odd[0], V = vsW(R.N, R.route), k1 = V.indexOf(v), nx = R.d[o];
+    add("pass", "Go through a vertex", `Watch what happens at ${LET[v]}.`, { dur:900 + 700 * (k1 + 1), lin:.1, say:`Into ${LET[v]} along one edge, and out along another. That uses up <b>two</b> of its edge ends.`, w:[SENT("Going through a vertex uses up two edge ends: one in, one out.")] });
+    add("ev", "An even vertex", "In and out, in and out.", { ask:askD(`${LET[v]} has 4 edge ends. How many times will the walk go through it?`, [["2 times", Yes("4 ends make 2 pairs: an in and an out each time.")], ["4 times", "Each time uses up two ends."], ["1 time", "Then two of its edges would never be used."]]), w:[DL(`${LET[v]}: degree 4 = 2 pairs`, { gate:"ev" })] });
+    add("od", "An odd vertex", `${LET[o]} has ${nx} edge ends.`, { ask:askD(`Go through ${LET[o]} once, and one of its ${nx} ends is left over. What is it for?`, [["Starting there, or finishing there", Yes("you go out without coming in, or come in without going out.")], ["Going through again", "That needs two ends. There is only one left."], ["Nothing", "Then that edge is never used."]]), w:[DL(`${LET[o]}: degree 3 = 1 pair and 1 over`, { gate:"od" })] });
+    add("mx", "How many can be odd?", "A walk has one start and one finish.", { ask:askD("If every edge is used once, how many odd vertices can there be?", [["2 at most", Yes("the start and the finish. Everywhere else, the ends are in pairs.")], ["As many as you like", "Each one has to be the start or the finish."], ["None", `This one has 2: ${LET[s]} and ${LET[o]}.`]]) });
+    if(set.what) add("lone", "What about just one?", "Think about the total of all the degrees.", { ask:askD("Could there be exactly 1 odd vertex?", [["No, that never happens", Yes("the degrees always add to an even number, so odd ones come in pairs.")], ["Yes, if you start there", "Try to draw a network with just one. The degrees always add to an even number."], ["Yes, if it is connected", "It makes no difference. The degrees always add to an even number."]]) });
+    add("rule", "The rule", "For a connected network.", { dur:1000, say:"It works the other way round too. If a network is connected and has 0 or 2 odd vertices, <b>there is always a way</b>. The proof of that is longer.", w:[LINE(RULE(), { tab:true })] });
+    add("live", "Explore", "Change the network. Can every edge still be used once?", liveD());
+  }
+  function stepsDl(add, q, R, set){
+    const n = R.odd.length, L = listAnd(q.d.map(String));
+    add("odd", "Count the odd ones", "You don’t need a drawing.", { ask:askD("How many of the degrees are odd?", oddAsk(n, q.d.length, n ? `${listAnd(q.d.filter(x => x % 2).map(String))}.` : "they are all even.")), w:[DLD({ d:q.d }), DL(oddH(n), { gate:"odd" })] });
+    add("can", "Can it be done?", "Going through a vertex uses up its edge ends in pairs.", { ask:askD("Can every edge be used exactly once?", canAsk(n)), w:[SENT(EUT), SENT(n > 2 ? `${n} odd vertices: no Eulerian trail.` : n ? "2 odd vertices: there is an Eulerian trail." : "No odd vertices: it can be done.", { gate:"can", ans:true })] });
+    if(n <= 2) add("where", "Start and finish", "Think about the ends that are left over.", { ask:askD("Would you finish where you started?", n ? [["No", Yes("you start at one odd vertex and finish at the other.")], ["Yes", "The start and the finish each have an end left over. They are different vertices."]] : [["Yes", Yes("every vertex has its ends in pairs, and that goes for the start too.")], ["No", "Then the start would have an end left over, and its degree would be odd."]]), w:n ? [] : [SENT(EUC, { gate:"where" })] });
+    add("way", "Here is one", "There are other networks with these degrees.", { dur:900 + 380 * (R.wk ? R.N.E.length : R.best.e.length), lin:.08, say:R.wk ? routeSay(R, R.N, R.route) : `The longest walk that uses no edge twice has ${R.best.e.length} of the ${R.N.E.length} edges.` });
+    add("live", "Explore", "Change the network. Can every edge still be used once?", liveD());
+  }
+  function stepsPc(add, q, R, set){
+    const n = R.odd, L = listAnd(R.d.map(String));
+    add("can", "Can it be done?", n ? "Two of them are odd." : "Every degree is even.", { ask:askD("Can every edge be used exactly once?", [["We can’t tell yet", Yes("there is something else to check.")], [n ? "Yes: there are 2 odd vertices" : "Yes: there are no odd vertices", "That is only half of it. Try to draw two different networks with these degrees."], ["No", "Try to draw one. There is a way."]]), w:[DL(degsH({ d:R.d })), DL(oddH(n))] });
+    add("two", "Two of them", "The degrees are the same in both.", { dur:1300, say:"The first one can be done. The second can’t, because <b>you can’t get from one piece to the other</b>." });
+    add("what", "What else do we need?", "What is different about the second one?", { ask:askD("What else has to be true?", [["The network is connected", Yes("in one piece, so that you can get to every edge.")], ["The network has more edges", "They both have the same number."], ["No lines cross", "Crossing doesn’t matter."]]), w:[SENT("Eulerian trail: <b>connected</b>, with 0 or 2 odd vertices.", { gate:"what", ans:true })] });
+    add("live", "Explore", "Change the network. Can every edge still be used once?", liveD());
+  }
+
+  /* ---------------- tab 5: the seven bridges, and other places ---------------- */
+  function stepsKon(add, q, R, set){
+    const N = R.N, m = N.E.length, k = q.m === "kon", nm = R.nm, od = R.odd, pr = od.flatMap((a, i) => od.slice(i + 1).map(b => [a, b])), ei = N.E.findIndex(e => od.includes(e[0]) && od.includes(e[1])), ev = [...Array(N.n).keys()].find(v => !od.includes(v)), eo = N.E.findIndex(e => e.slice(0, 2).includes(ev)), gap = pr.find(([a, b]) => !joined(N, a, b)) || pr[0];
+    add("back", k ? "The question we kept" : "Eight bridges", "Turn the map into a network.", { dur:3000, lin:.12, say:k ? "Nobody ever crossed all seven bridges once. Is it impossible, or has nobody found the way?" : "Three islands and eight bridges. Can you cross every bridge once?" });
+    add("odd", "Count the ends", "How many bridges are there at each place?", { ask:askD("How many odd vertices are there?", oddAsk(od.length, N.n, k ? "5, 3, 3 and 3. All of them." : `${vL(R, od)}.`)), w:[DLD(R), DL(oddH(od.length), { gate:"odd" })] });
+    add("so", k ? "Settle it" : "Can it be done?", "Each odd vertex has to be the start or the finish.", { ask:askD("Can every bridge be crossed once?", [["No, it is impossible", Yes("only 2 odd vertices could be the start and the finish. There are 4.")], ["We still don’t know", "Count the odd vertices. How many can be a start or a finish?"], ["Yes, if you start in the right place", "That takes care of one, and the finish takes care of another. There are 4."]]), w:[SENT(`${cap(wN(od.length))} odd vertices: <b>it can’t be done</b>, whoever tries.`, { gate:"so", ans:true })].concat(k ? [SENT("Leonhard Euler settled it in 1736. That is where the word <b>Eulerian</b> comes from.", { gate:"so" })] : []) });
+    add("take", "Take one away", "Which vertices does it change?", { ask:k ? askD("They take one bridge away. Which one would make it possible?", [["Any of the seven", Yes("every bridge joins two odd vertices. Both become even, and 2 are left.")], ["Only one to the island", "Try B⁠–⁠D. It doesn’t touch the island. Which ones are odd now?"], ["None of them", "Take one away and count the odd vertices again."]]) : askD("They take one bridge away. Which one would make it possible?", [[ltr(nm, N.E[ei]), Yes(`${vL(R, N.E[ei].slice(0, 2))} are even now, and 2 odd ones are left.`)], [ltr(nm, N.E[eo]), `${nm[N.E[eo].slice(0, 2).find(v => v !== ev)]} becomes even, but ${nm[ev]} becomes odd. Still 4.`], ["Any of them", `Try one to ${nm[ev]}. How many odd ones are there now?`]]), w:[SENT(k ? "Take away any one bridge, and it can be done." : `Take away ${ltr(nm, N.E[ei])}, and it can be done.`, { gate:"take" })] });
+    add("new", "Or build one", "All the old bridges are back.", { ask:k ? askD("They build one new bridge instead. Where should it go?", [["Between any two places", Yes("they are all odd, so two of them become even, and 2 are left.")], ["Only to the island", "Try B⁠–⁠C. Which ones are odd now?"], ["It won’t help", "Build one and count the odd vertices again."]]) : askD("They build one new bridge instead. Where should it go?", [[ltr(nm, gap), Yes(`${vL(R, gap)} become even, and 2 odd ones are left.`)], [ltr(nm, N.E[eo]), `${nm[ev]} was even. It becomes odd. Still 4.`], ["Between any two places", `Not to ${nm[ev]}: it is even now.`]]), w:[SENT(k ? "Build one between any two places, and it can be done." : `Build one more, ${ltr(nm, gap)}, and it can be done.`, { gate:"new" })] });
+    if(set.what) add("circ", "And finish at home?", "Start with the bridges they have now. Every vertex would have to be even.", { ask:askD("How many new bridges would let you finish where you started?", [["2", Yes("each one makes two odd vertices even, and there are 4.")], ["1", "That leaves 2 odd vertices: a start and a different finish."], ["4", "One bridge changes two vertices."]]), w:[SENT(EUC)] });
+    add("live", "Explore", "Take bridges away, build new ones, and walk.", liveD());
+  }
+  function stepsPl(add, q, R, set){
+    const N = R.N, m = N.E.length, n = R.odd.length, own = !q.m, rm = R.rm, th = own ? "path" : rm ? "door" : "bridge", go = own ? "walked" : rm ? "used" : "crossed", pl = own ? "place" : rm ? "room" : "place", two = R.pc.c > 1, ev = [...Array(N.n).keys()].find(v => !R.odd.includes(v));
+    if(!own) add("back", "Make it a network", rm ? "Outside is a vertex too." : "Land becomes dots. Bridges become lines.", { dur:2800, lin:.12, say:`${cap(wN(m))} ${th}s. Can every ${th} be ${go} once?` });
+    add("odd", "Count the ends", `How many ${th}s are there at each ${pl}?`, { ask:askD("How many odd vertices are there?", oddAsk(n, N.n, n ? `${vL(R, R.odd)}.` : "every degree is even.")), w:[own && R.nm.some(x => x.length > 2) ? { sent:() => { const off = oddOff(); return R.nm.map((x, i) => `<span class="nw">${esc(x)} ${R.d[i] % 2 && !off ? od_(R.d[i]) : dg(R.d[i])}</span>`).join(", "); } } : DLD(R), DL(oddH(n), { gate:"odd" })] });
+    add("can", "Can it be done?", "Say why, before you try it.", { ask:askD(`Can every ${th} be ${go} exactly once?`, two ? [["No: it isn’t connected", Yes("you can’t get from one piece to the other.")], ["Yes", "Start in one piece. How would you get to the other?"]] : canAsk(n)), w:[SENT(two ? "It isn’t connected, so it can’t be done." : n > 2 ? `${n} odd vertices: it can’t be done.` : n ? "2 odd vertices: there is an Eulerian trail." : "No odd vertices: there is an Eulerian circuit.", { gate:"can", ans:true })] });
+    if(R.wk && n && ev != null) add("where", "Where to start", "It has to be the right place.", { ask:askD("Where do you have to start?", [[`${own ? "" : "At "}${orL(R.odd.map(v => vN(R, v)))}`, Yes("start at one of them, and you finish at the other.")], ev != null ? [`${own ? "" : "At "}${vN(R, ev)}`, `${vN(R, ev)} is even. Start there and you get stuck.`] : null, ["Anywhere", "That works when there are no odd vertices."]]) });
+    if(R.wk) add("way", "One way", "There are other ways.", { dur:900 + 430 * m, lin:.08, say:routeSay(R, N, R.route), w:[SENT(n ? EUT : EUC)] });
+    if(set.what && R.wk && n) add("circ", "And finish where you started?", "Every vertex would have to be even.", { ask:askD(`What change would let you finish where you started?`, [[`One more ${th} between ${vL(R, R.odd)}`, Yes("then every degree is even.")], N.n > 2 ? [`One more ${th} anywhere`, "Only the two odd ones need to change."] : [`Two more ${th}s`, "One changes the degree at both of its ends."], ["Nothing would", `Think about which vertices are odd: ${vL(R, R.odd)}.`]]), w:[SENT(EUC)] });
+    if(!R.wk && !two && own) add("circ", "What would you change?", "A new path changes two places.", { ask:askD("Which new path would help?", (yes_ => ev == null ? [["One between any two places", Yes(`they are all odd. ${cap(yes_)}`)], [`Only one at ${vN(R, 0)}`, "Every place is odd. What would one between two of the others do?"], ["None would", "Each path between two odd places makes both of them even."]] : [[`One between two odd places, such as ${vL(R, R.odd.slice(0, 2))}`, Yes(yes_)], ["One between any two places", "If one of them is even now, it becomes odd."], ["None would", "Each path between two odd places makes both of them even."]])(n === 4 ? "both of them become even, and 2 odd ones are left." : `both of them become even. You would need ${wN((n - 2) / 2)} paths like that.`)) });
+    add("live", "Explore", `Walk it, or change the ${th}s.`, liveD());
+  }
+  function stepsSw(add, q, R, set){
+    const N = R.N, tw = N.E[R.tw], [a, b] = tw, o1 = N.E.find((e, i) => i !== R.tw && (e.includes(a) !== e.includes(b))), o2 = N.E.find((e, i) => i !== R.tw && !e.includes(a) && !e.includes(b)), D = LET[R.Z.dep], c1 = o1 && (R.odd.includes(o1[0]) ? o1 : [o1[1], o1[0]]);
+    add("odd", "Count the ends", "A corner is a vertex. A street is an edge.", { ask:askD("How many odd corners are there?", oddAsk(2, N.n, `${vL(R, R.odd)}.`)), w:[DLD(R), DL(oddH(2), { gate:"odd" })] });
+    add("can", "Every street, and home again", `The sweeper starts and finishes at the depot, ${D}.`, { ask:askD("Can it do every street just once, and get back?", [["No: 2 corners are odd", Yes(`it would have to start at ${LET[R.odd[0]]} and finish at ${LET[R.odd[1]]}.`)], ["Yes: there are only 2 odd corners", "That is enough for an Eulerian trail. But this one has to come back to where it started."], ["Yes: every street is joined up", "It is connected, but that isn’t enough. Which corners are odd?"]]), w:[SENT(EUC), SENT("That needs every vertex to be even.", { gate:"can" })] });
+    add("twice", "One street twice", "Doing a street twice is like having a second edge.", { ask:askD("Which street should it do twice?", [[ltr(LET, tw), Yes(`${LET[a]} and ${LET[b]} were the odd ones. Now every corner is even.`)], c1 ? [ltr(LET, c1), `${LET[c1[0]]} becomes even, but ${LET[c1[1]]} becomes odd.`] : null, o2 ? [ltr(LET, o2), "Those two corners were even. Now they are odd too."] : null]), w:[SENT(`Sweep ${ltr(LET, tw)} twice, and every other street once.`, { gate:"twice", ans:true })] });
+    add("way", "Off it goes", "The numbers show the order.", { dur:900 + 430 * R.N2.E.length, lin:.08, say:`From the depot at ${D}, along every street, and back to ${D}.` });
+    if(set.what) add("real", "What did we leave out?", "The network keeps only the joins.", { ask:askD("What else would a real driver want to know?", [["How long each street is, and which ones are one-way", Yes("our network doesn’t show either of those.")], ["Which streets meet at each corner", "That is exactly what the network shows."], ["How many streets there are", "Count the edges."]]) });
+    add("live", "Explore", "Walk it, or change the streets.", liveD());
+  }
+
+  /* =====================================================================
+     THE BOARD
+     ===================================================================== */
+  function sceneRaw(k){ if(!S.q || !S.R || !ST[k]) return []; const sp = []; if(isS(k, "live") && !G.card){ scLive(sp, k); return sp; } if(ST[k].hands && !G.card){ scWalk(sp, k, idAt(k)); return sp; } ({ con:scCon, flood:scCon, must:scMust, nm:scNm, mw:scNm, tr:scTr, pr:scTr, mend:scTr, thru:scThru, dl:scDl, pc:scPc, kon:scKon, pl:scKon, sw:scSw }[S.q.kind])(sp, k); return sp; }
+  /* room for the network, and above it for the walker */
+  const room3 = k => { const b = insetB(roomK(k), Math.min(G.u * 2.6, roomK(k).w * .1), G.u * 2.6), d = S.q.tab > 1 ? G.u * 1.2 : 0; return { x:b.x, y:b.y + d, w:b.w, h:b.h - d }; }, TINT = ["#ccfbf1", "#fbcfe8", "#ddd6fe", "#fde68a", "#e2e8f0", "#bfdbfe", "#fed7aa", "#e9d5ff"], PCOL = [COL.tealD, "#be185d", "#6d28d9", "#a16207", "#475569", "#1d4ed8", "#c2410c", "#7e22ce"];
+  const longN = nm => nm.some(x => String(x).length > 2);
+  /* a network with its names: inside the vertices, or beside them if they are long. o as in netS, and deg(v) a number to write inside */
+  function drawN(sp, key, N, P, nm, o){
+    o = o || {}; if(!longN(nm)){ netS(sp, key, N, P, Object.assign({ nm:nm.map(esc2) }, o)); return; }
+    const u = G.u, r = o.r || vR(), op = o.o == null ? 1 : o.o; netS(sp, key, N, P, Object.assign({}, o, { r, vf:v => o.vf && o.vf(v) || "#fff" })); const mid = P.reduce((s, p) => s + p[1], 0) / P.length;
+    P.forEach((p, v) => { const fs = u * .92, t = esc2(nm[v]), w = txW(t, fs, "ui") / 2, dy = r + fs * 1.36, up = r + fs * .74, tp = p[1] < mid - 2; sp.push(txS(key + "m" + v, p[0], tp ? p[1] - up : p[1] + dy, t, { fs, cls:"ui", c:COL.ink, o:op, z:4, pri:8, alts:[{ x:p[0], y:tp ? p[1] + dy : p[1] - up }, { x:p[0] + r + w + fs * .4, y:p[1] + fs * .34 }, { x:p[0] - r - w - fs * .4, y:p[1] + fs * .34 }, { x:p[0] + w * .8, y:p[1] + dy }, { x:p[0] - w * .8, y:p[1] + dy }, { x:p[0] + w * .8, y:p[1] - up }, { x:p[0] - w * .8, y:p[1] - up }] })); });
+  }
+  const degT = (sp, key, N, P, o, t, od, r) => { if(o <= .003) return; degN(N).forEach((x, v) => { const f = t == null ? 1 : seg(t * N.n, v, v + .8); if(f > .003) tagS(sp, key + v, N, P, v, String(x), { r:(r || vR()) + G.u * .3, fs:G.u * 1.1, t:{ o:o * f, c:od && x % 2 ? COL.step : COL.times, fs:G.u * 1.1 } }); }); };
+  /* the edges between u and v without edge i: another way round */
+  function altE(N, i){ const [a, b] = N.E[i], M = N.E.map((e, j) => j === i ? null : e), from = { [a]:null }, Q_ = [a]; while(Q_.length){ const x = Q_.shift(); if(x === b) break; M.forEach((e, j) => { if(!e || e[0] !== x && e[1] !== x) return; const y = e[0] === x ? e[1] : e[0]; if(y in from) return; from[y] = j; Q_.push(y); }); } const L = []; let v = b; while(from[v] != null){ L.push(from[v]); v = farE(N, from[v], v); } return L; }
+
+  /* ---------------- tab 1 ---------------- */
+  function scCon(sp, k){
+    const R = S.R, q = S.q, u = G.u, P = fitP(q.P, room3(k), 1.6), N = R.N, pc0 = R.pc.p, fl = q.kind === "flood", addE = q.add, addT = fl ? rvA(k, "add") : rvA(k, "fix");
+    if(fl) N.E.forEach((e, i) => sp.push(plS("r" + i, edgeP(N, P, i), "#dbe3ec", { sw:u * .95, z:0, soft:true })));
+    const br = isS(k, "br") ? rv(k, "br") : 0, wy = isS(k, "way"), cutI = br > 0 ? q.cut : -1, pcs = br > .4 ? piecesN(dropE(N, q.cut)).p : pc0, col = v => atS(k, "reach") || br > .4 || fl && br > .4 ? pcs[v] === pcs[0] ? 0 : 1 : -1, alt = wy ? altE(N, q.not[0]) : [];
+    let lev = null; if(isS(k, "reach")){ lev = new Array(N.n).fill(-1); lev[0] = 0; const Q_ = [0]; while(Q_.length){ const x = Q_.shift(); inc(N, x).forEach(([, y]) => { if(lev[y] < 0){ lev[y] = lev[x] + 1; Q_.push(y); } }); } }
+    const mx = lev ? Math.max(...lev) + 1 : 1, e = lev ? pg(k, "reach", .08, .92) * mx : 0, on = v => lev ? lev[v] >= 0 ? seg(e, lev[v] - .25, lev[v] + .05) : 0 : 1, joinT = addT > .5, c_ = v => { const c = joinT ? 0 : col(v); if(lev && lev[v] < 0) return -1; return c; };
+    netS(sp, "n", N, P, { nm:LET, vf:v => { const c = c_(v); return c < 0 ? null : mix2("#ffffff", TINT[c], lev ? on(v) : 1); }, vc:v => { const c = c_(v); return c < 1 ? null : PCOL[c]; }, eo:i => i === cutI ? 1 - .9 * br : wy && i === q.not[0] ? .12 : 1, ec:i => alt.includes(i) ? COL.step : null, ew:i => alt.includes(i) ? 1.8 : 1 });
+    if(lev) N.E.forEach((x, i) => { const [a, b] = x; if(lev[a] < 0) return; const s = lev[a] <= lev[b] ? a : b, f = seg(e, lev[s] + .02, lev[s] + .85); if(f > 0) sp.push(plS("c" + i, partP(fromE(N, P, i, s), 0, Math.max(.02, f)), COL.teal || COL.tealD, { sw:u * .34, z:1, soft:true })); });
+    if(addT > .003 && addE){ const M = plusE(N, addE), L = edgeP(M, P, N.E.length); if(fl) sp.push(plS("ra", partP(L, 0, addT), "#dbe3ec", { sw:u * .95, z:0, soft:true })); sp.push(plS("na", partP(L, 0, Math.max(.02, addT)), COL.ans, { sw:u * .34, z:1, soft:true })); }
+    if(cutI >= 0 && br > .3){ const m = midP(edgeP(N, P, cutI)), d = u * .5; sp.push(lnS("xa", [m[0] - d, m[1] - d], [m[0] + d, m[1] + d], COL.red, { sw:u * .26, z:4, o:br }), lnS("xb", [m[0] - d, m[1] + d], [m[0] + d, m[1] - d], COL.red, { sw:u * .26, z:4, o:br })); }
+  }
+  const rvA = (k, id) => IDX[id] == null || k < IDX[id] ? 0 : k > IDX[id] ? 1 : rv(k, id);
+  function twoB(b){ const u = G.u, g = Math.min(u * 2.4, b.w * .07), c = u * 1.5, w = (b.w - g) / 2; return [{ x:b.x, y:b.y + c, w, h:b.h - c }, { x:b.x + w + g, y:b.y + c, w, h:b.h - c }]; }
+  const in4 = B => insetB(B, Math.min(G.u * 1.3, B.w * .1), Math.min(G.u * 2, B.h * .14)), cap4 = (sp, key, B, t, o) => sp.push(txS(key, B.x + B.w / 2, B.y - G.u * .35, t, { fs:G.u * .9, cls:"ui", c:COL.muted, fix:true, own:true, o:o == null ? 1 : o }));
+  const tintN = (sp, key, N, P, o) => { const p = piecesN(N).p; netS(sp, key, N, P, Object.assign({ nm:LET, vf:v => TINT[p[v]], vc:v => PCOL[p[v]] }, o || {})); };
+  function scMust(sp, k){
+    const R = S.R, Z = R.Z, b = room3(k), dots = { n:Z.n, E:[] }, P0 = fitP(ringQ(Z.n), b, 1.6); if(!atS(k, "ex")){ netS(sp, "d", dots, P0, { nm:LET }); return; }
+    if(R.must){ const t = isS(k, "ex") ? rv(k, "ex") : 0, P = fitP(R.A.P, b, 1.6), h = Z.hot; netS(sp, "n", R.A.N, P, { nm:LET, vf:v => h.includes(v) ? mix2("#ffffff", "#ffedd5", t) : null, vc:v => h.includes(v) && t > .5 ? COL.step : null, ec:i => t > .5 && (S.q.id === "six3" ? R.A.N.E[i].slice(0, 2).includes(0) : R.A.N.E[i].slice(0, 2).every(v => h.includes(v))) ? COL.step : null, ew:i => t > .5 && (S.q.id === "six3" ? R.A.N.E[i].slice(0, 2).includes(0) : R.A.N.E[i].slice(0, 2).every(v => h.includes(v))) ? 1.7 : 1 }); return; }
+    const f = pg(k, "oth"), [BA, BB] = twoB(insetB(roomK(k), G.u * .4, G.u * .2)), PO = fitP(R.B.P, b, 1.6), PL = fitP(R.B.P, in4(BA), 1.5), P = PO.map((p, i) => lerp2(p, PL[i], ease(f))); tintN(sp, "n", R.B.N, P);
+    if(f > 0){ cap4(sp, "cA", BA, "Two pieces", f); cap4(sp, "cB", BB, "One piece", f); tintN(sp, "m", R.A.N, fitP(R.A.P, in4(BB), 1.5), { o:seg(f, .4, 1) }); }
+  }
+
+  /* ---------------- tab 2 ---------------- */
+  function scNm(sp, k){
+    const R = S.R, q = S.q, P = fitP(R.P, room3(k), 1.6), N = R.N, mw = q.kind === "mw", W = mw ? R.W : q.W; let t = 0, o = 1;
+    if(mw) t = W ? isS(k, "one") ? pg(k, "one", .06, .96) * W.e.length : atS(k, "one") ? W.e.length : 0 : 0; else if(q.l === "med"){ t = rvA(k, "e2") > 0 ? W.e.length : 0; o = rvA(k, "e2"); } else t = pg(k, "go", .06, .96) * W.e.length;
+    const w = R.w, e2 = !mw && isS(k, "e2") ? rv(k, "e2") : 0, v2 = !mw && isS(k, "v2") ? rv(k, "v2") : 0, cl = !mw && isS(k, "cl") ? rv(k, "cl") : 0;
+    drawN(sp, "n", N, P, R.nm, { vf:v => v2 > .3 && w.V2.includes(v) ? "#ffedd5" : cl > .3 && (v === w.V[0] || v === w.V[w.n]) ? "#dcfce7" : null, vc:v => v2 > .3 && w.V2.includes(v) ? COL.step : cl > .3 && (v === w.V[0] || v === w.V[w.n]) ? COL.ans : null });
+    if(W && (t > 0 || atS(k, "go") && q.l !== "med")) walkS(sp, "w", N, P, W, t, { o, disc:longN(R.nm), pin:isS(k, "go") || isS(k, "one") || cl > 0 });
+    if(e2 > .3 && w.E2.length){ const L = edgeP(N, P, w.E2[0]); sp.push(plS("hl", L, "#fdba74", { sw:G.u * 1.1, z:0, o:e2 * .7, soft:true })); }
+  }
+
+  /* ---------------- tab 3 ---------------- */
+  function gal(sp, k, t){
+    const b = insetB(roomK(k), G.u * .6, G.u * .4), cols = b.w > b.h * .9 ? 3 : 2, rows = 6 / cols, cw = b.w / cols, ch = b.h / rows, u = G.u;
+    GAL.forEach((id, i) => {
+      const { N, P } = shN(id), x = b.x + (i % cols) * cw, y = b.y + Math.floor(i / cols) * ch, bx = { x:x + u * 1.1, y:y + u * 1, w:cw - u * 2.2, h:ch - u * 3.3 }, Q_ = fitP(P, bx, 1.35), ok = !!walkN(N), f = seg(t * 6, i * .5, i * .5 + 1.5), r = Math.max(4, u * .3), lb = `${i + 1}. ${ok ? "Can" : "Can’t"}`;
+      netS(sp, "g" + i, N, Q_, { r, o:f }); oddN(N).forEach(v => sp.push({ t:"cir", k:"g" + i + "o" + v, x:Q_[v][0], y:Q_[v][1], r:r + u * .34, c:COL.step, sw:u * .2, o:f, z:2 })); sp.push(txS("g" + i + "t", x + cw / 2, y + ch - u * .7, lb, { fs:u * .95, cls:"ui", c:ok ? COL.ans : COL.red, fix:true, own:true, o:f }));
+    });
+  }
+  function scTr(sp, k){
+    const R = S.R, q = S.q, md = q.kind === "mend", u = G.u; if(isS(k, "gal")){ gal(sp, k, pg(k, "gal", .1, 1)); return; }
+    const P = fitP(R.P, room3(k), 1.6), N0 = R.N, tr = q.kind === "tr", aT = md ? isS(k, "add") ? rv(k, "add") : IDX.add != null && k > IDX.add ? 1 : 0 : 0, cT = md && isS(k, "circ") ? rv(k, "circ") : 0, N = md && k > IDX.add ? R.N2 : N0, W = R.route || R.best, m = W ? W.e.length : 0;
+    const way = isS(k, "way") ? pg(k, "way", .05, .97) * m : isS(k, "sf") ? m : 0, dO = G.card ? 0 : tr ? atS(k, "odd") ? 1 : 0 : !atS(k, "odd") ? 0 : isS(k, "odd") ? rv(k, "odd") : 1, oN = md && k > IDX.add ? R.N2 : N0;
+    drawN(sp, "n", N, P, R.nm, { ec:i => md && i === N0.E.length && k > IDX.add ? COL.ans : null, ew:i => md && i === N0.E.length ? 1.7 : 1 });
+    if(aT > .003 && k === IDX.add) sp.push(plS("na", partP(edgeP(R.N2, P, N0.E.length), 0, Math.max(.02, aT)), COL.ans, { sw:u * .32, z:1, soft:true }));
+    const N3 = cT > .003 ? plusE(R.N2, R.odd2) : null; if(N3) sp.push(plS("nb", partP(edgeP(N3, P, R.N2.E.length), 0, Math.max(.02, cT)), COL.ans, { sw:u * .32, z:1, soft:true }));
+    if(isS(k, "way") || isS(k, "sf")){ walkS(sp, "w", N, P, W, way, { disc:longN(R.nm), pin:isS(k, "way") }); }
+    if(dO > .003 && !isS(k, "way")){ const M = aT > .5 && k === IDX.add ? R.N2 : N3 && cT > .5 ? N3 : oN; degT(sp, "dg", M, P, dO, tr && isS(k, "odd") ? pg(k, "odd") : null, isS(k, "odd") ? rv(k, "odd") > .4 : true); oddS(sp, "or", M, P, isS(k, "odd") ? rv(k, "odd") : 1); }
+  }
+
+  /* ---------------- tab 4 ---------------- */
+  /* every time the walk is at vertex v: the edge it comes in on and the edge it goes out on */
+  const visits = (N, W, v) => { const V = vsW(N, W), L = []; V.forEach((x, j) => { if(x === v) L.push([j ? W.e[j - 1] : null, j < W.e.length ? W.e[j] : null]); }); return L; };
+  const VC = [COL.step, COL.times, COL.tealD];
+  function endP(sp, key, N, P, W, v, t, o){
+    const L = endsAt(N, P, v), u = G.u, put = []; let c = 0; visits(N, W, v).forEach(([a, b], j) => [[a, a == null ? "" : b == null ? "finish" : "in"], [b, b == null ? "" : a == null ? "start" : "out"]].forEach(([e, w]) => {
+      if(e == null) return; const z = L.find(y => y.i === e), f = seg(t, c, c + .9); c++; if(f <= .003) return; const fs = Math.max(10.5, u * .74), half = txW(w, fs, "ui") / 2 + fs * .45, col = w === "start" || w === "finish" ? COL.ans : VC[j % 3], d = dist(z.p, P[v]) || 1, at = x => [P[v][0] + (z.p[0] - P[v][0]) * x / d, P[v][1] + (z.p[1] - P[v][1]) * x / d]; let x = d + half * .5, q = at(x); while(x < d + fs * 5 && put.some(a => Math.abs(a[0] - q[0]) < a[2] + half && Math.abs(a[1] - q[1]) < fs * 1.35)) q = at(x += fs * .3); put.push([q[0], q[1], half]);
+      sp.push(plS(key + "s" + e, partP(fromE(N, P, e, v), 0, .3), col, { sw:u * .4, z:1, o:f, soft:true }), txS(key + "t" + e, q[0], q[1] + fs * .34, w, { fs, cls:"ui", c:"#ffffff", bg:col, bc:"#fff", o:f, z:4, fix:true, own:true, halo:false }));
+    }));
+  }
+  function scThru(sp, k){
+    const R = S.R, u = G.u, P = fitP(R.P, room3(k), 1.6), N = R.N, W = R.route, V = vsW(N, W), v = R.v, o = R.o, s = R.odd[0], k1 = V.indexOf(v), hot = isS(k, "pass") || isS(k, "ev") ? [v] : isS(k, "od") ? [o] : atS(k, "mx") ? [s, o] : [];
+    netS(sp, "n", N, P, { nm:LET, vf:x => hot.includes(x) ? "#fef3c7" : null });
+    if(isS(k, "pass")){ const t = pg(k, "pass", .05, .97) * (k1 + 1); walkS(sp, "w", N, P, W, t, { nums:false }); endP(sp, "e", N, P, W, v, clamp((t - k1 + .5) * 2, 0, 2)); return; }
+    if(isS(k, "ev")) endP(sp, "e", N, P, W, v, Math.max(2, rv(k, "ev") * 4)); if(isS(k, "od")) endP(sp, "e", N, P, W, o, Math.max(2, rv(k, "od") * 3.9)); if(atS(k, "mx")){ endP(sp, "e", N, P, W, s, 9); endP(sp, "f", N, P, W, o, 9); }
+  }
+  /* the degrees with nothing drawn: a row of vertices with their ends */
+  function dotsD(sp, key, d, b, t, o){
+    const n = d.length, u = G.u, per = b.w / n < u * 4.4 ? Math.ceil(n / 2) : n, rows = Math.ceil(n / per), P = d.map((x, i) => { const r = Math.floor(i / per), c = i % per, m = r === rows - 1 ? n - per * (rows - 1) : per; return [b.x + b.w * (c + .5 + (per - m) / 2) / per, b.y + b.h * (rows === 1 ? .5 : r ? .76 : .26)]; }), r = Math.min(vR() * 1.9, b.w / per * .24, b.h / rows * .2);
+    d.forEach((x, i) => { for(let j = 0; j < x; j++){ const a = -Math.PI / 2 + j * 2 * Math.PI / x; sp.push(lnS(key + "l" + i + "_" + j, P[i], [P[i][0] + r * 1.85 * Math.cos(a), P[i][1] + r * 1.85 * Math.sin(a)], COL.line, { sw:Math.max(2.6, u * .19), z:1, o })); } if(x % 2 && t > .003) sp.push({ t:"cir", k:key + "r" + i, x:P[i][0], y:P[i][1], r:r + u * .3 * t, c:COL.step, sw:u * .24, o:t * (o == null ? 1 : o), z:3 }); });
+    netS(sp, key, { n, E:[] }, P, { nm:d.map(String), r, nc:v => t > .5 && d[v] % 2 ? COL.step : COL.times, o });
+  }
+  function scDl(sp, k){
+    const R = S.R, q = S.q, b = room3(k); if(!atS(k, "way")){ dotsD(sp, "q", q.d, b, G.card ? 0 : isS(k, "odd") ? rv(k, "odd") : atS(k, "odd") ? 1 : 0); return; }
+    const P = fitP(R.P, b, 1.6), W = R.route || R.best; netS(sp, "n", R.N, P, { nm:LET }); oddS(sp, "or", R.N, P, 1); walkS(sp, "w", R.N, P, W, pg(k, "way", .08, .97) * W.e.length, {});
+  }
+  function scPc(sp, k){
+    const R = S.R, b = room3(k); if(!atS(k, "two")){ dotsD(sp, "q", R.d, b, G.card ? 0 : 1); return; }
+    const [BA, BB] = twoB(insetB(roomK(k), G.u * .4, G.u * .2)); cap4(sp, "cA", BA, "One piece"); cap4(sp, "cB", BB, "Two pieces"); [[R.A, BA, "n"], [R.B, BB, "m"]].forEach(([z, B, key]) => { const P = fitP(z.P, in4(B), 1.4); tintN(sp, key, z.N, P); oddS(sp, key + "o", z.N, P, 1); });
+  }
+
+  /* ---------------- tab 5 ---------------- */
+  /* where the vertices of a map go, once it is a network; and a new edge that keeps clear of the others */
+  function konP(k){ const R = S.R, u = G.u, b = roomK(k); if(!R.M) { const z = insetB(b, Math.min(u * 4.4, b.w * .16), u * 3); return { P:fitP(S.q.P, { x:z.x, y:z.y + u * .8, w:z.w, h:z.h - u * .8 }, 1.7), r:vR() }; } const F = mapF(insetB(b, u * 1.4, u * 1.4)); return { F, P:dotP(F, R.M), r:dotR(F) }; }
+  const NEWE = { kon:[[1, 2, .4]], three:[[0, 4, .34]] }, NEW2 = { kon:[[1, 2, .4], [0, 3]], three:[[0, 1], [3, 4]] };
+  function scKon(sp, k){
+    const R = S.R, q = S.q, u = G.u, { F, P, r } = konP(k), N = R.N, own = !R.M;
+    if(R.M && (G.card || k <= IDX.back)){ mapS(sp, "m", F, R.M, G.card || k < IDX.back ? 0 : ease(pg(k, "back", .12, .92)), {}); return; }
+    const tk = isS(k, "take") ? rv(k, "take") : 0, nw = isS(k, "new") ? rv(k, "new") : 0, cc = isS(k, "circ") ? rv(k, "circ") : 0, ti = q.m === "kon" ? 5 : q.m === "three" ? 0 : -1, od = isS(k, "odd") ? rv(k, "odd") : atS(k, "odd") ? 1 : 0;
+    const ex = q.kind === "kon" ? nw > 0 ? NEWE[q.m] : cc > 0 ? NEW2[q.m] : [] : cc > 0 && R.wk ? [R.odd.slice(0, 2)] : [], M = tk > .5 ? dropE(N, ti) : ex.length && Math.max(nw, cc) > .5 ? { n:N.n, E:N.E.concat(ex) } : N, W = R.route, way = isS(k, "way") ? pg(k, "way", .05, .97) * W.e.length : 0;
+    drawN(sp, "n", N, P, R.nm, { r, eo:i => i === ti && tk > 0 ? 1 - .88 * tk : 1 });
+    ex.forEach((e, j) => { const Z = { n:N.n, E:N.E.concat(ex) }; sp.push(plS("nx" + j, partP(edgeP(Z, P, N.E.length + j), 0, Math.max(.02, Math.max(nw, cc))), COL.ans, { sw:u * .34, z:1, soft:true })); });
+    if(tk > .3){ const m = midP(edgeP(N, P, ti)), d = u * .5; sp.push(lnS("xa", [m[0] - d, m[1] - d], [m[0] + d, m[1] + d], COL.red, { sw:u * .26, z:4, o:tk }), lnS("xb", [m[0] - d, m[1] + d], [m[0] + d, m[1] - d], COL.red, { sw:u * .26, z:4, o:tk })); }
+    if(isS(k, "way")) walkS(sp, "w", N, P, W, way, { r, disc:longN(R.nm) }); else if(!G.card){ degIn(sp, k, M, P, R, own, od, r); }
+  }
+  function degIn(sp, k, M, P, R, own, od, r){ if(longN(R.nm)){ degN(M).forEach((x, v) => sp.push(txS("dn" + v, P[v][0], P[v][1] + r * .4, String(x), { fs:r * 1.16, cls:"ui", c:od > .5 && x % 2 ? COL.step : COL.times, fix:true, halo:false, own:true, z:4 }))); } else degT(sp, "dg", M, P, 1, isS(k, "odd") ? pg(k, "odd") : null, od > .4, r); oddS(sp, "or", M, P, od, { r }); }
+  function scSw(sp, k){
+    const R = S.R, u = G.u, P = fitP(R.P, room3(k), 1.7), N = R.N, tw = isS(k, "twice") ? rv(k, "twice") : IDX.twice != null && k > IDX.twice ? 1 : 0, M = tw > .5 ? R.N2 : N, D = R.Z.dep, od = isS(k, "odd") ? rv(k, "odd") : atS(k, "odd") ? 1 : 0;
+    const Nd = k > IDX.twice && !G.card ? R.N2 : N; N.E.forEach((e, i) => { sp.push(plS("r" + i, edgeP(N, P, i), "#dbe3ec", { sw:u * 1.5, z:0, soft:true })); });
+    netS(sp, "n", Nd, P, { nm:LET, vf:v => v === D ? "#dcfce7" : null, ec:i => i === N.E.length ? COL.ans : null, ew:i => i === N.E.length ? 1.6 : 1 }); if(tw > .003 && Nd === N) sp.push(plS("na", partP(edgeP(R.N2, P, N.E.length), 0, Math.max(.02, tw)), COL.ans, { sw:u * .32, z:1, soft:true }));
+    const p = P[D], c = P.reduce((s, z) => s + z[1], 0) / P.length, up = p[1] < c - 2 || Math.abs(p[1] - c) < 2, dy = up ? -vR() - u * .55 : vR() + u * 1.25; if(!atS(k, "way") || G.card) sp.push(txS("dep", p[0], p[1] + dy - (od > .1 ? 0 : 0), "depot", { fs:u * .86, cls:"ui", c:"#166534", z:4, pri:9, alts:[{ x:p[0], y:p[1] + vR() + u * 1.25 }, { x:p[0] + u * 2.4, y:p[1] - vR() - u * .2 }, { x:p[0] - u * 2.4, y:p[1] - vR() - u * .2 }, { x:p[0] + u * 2.4, y:p[1] + vR() + u * .9 }, { x:p[0] - u * 2.4, y:p[1] + vR() + u * .9 }] }));
+    if(isS(k, "way")) walkS(sp, "w", R.N2, P, R.route, pg(k, "way", .05, .97) * R.route.e.length, {}); else if(!G.card){ degT(sp, "dg", M, P, 1, isS(k, "odd") ? pg(k, "odd") : null, od > .4); oddS(sp, "or", M, P, od); }
+  }
+
+  /* ---------------- walking, and making a network ---------------- */
+  const netRoom = k => { const q = S.q; if(q.tab !== 5) return room3(k); const z = insetB(roomK(k), longN(S.R.nm) ? Math.min(G.u * 4.4, roomK(k).w * .16) : G.u * 2.4, G.u * 2.8); return { x:z.x, y:z.y + G.u * .9, w:z.w, h:z.h - G.u * .9 }; }, TOP = 1.6;
+  function scWalk(sp, k, id){
+    const Z = netOf(id), P = fitP(Z.P, netRoom(k), TOP), w = wOf(id), D = S.drag && S.drag.ink ? S.drag : null; G.bd = { P, N:Z.N, id }; const nmd = nameW(Z.N, w), done = S.q.tab !== 2 && nmd.full;
+    drawN(sp, "n", Z.N, P, Z.nm, { vc:v => w.s != null && v === nmd.V[nmd.n] ? COL.times : null, vf:v => w.s != null && v === nmd.V[nmd.n] ? "#ede9fe" : null });
+    const L = needLive(), t = w.mv ? w.e.length - 1 + (L.t == null ? 1 : L.t) : w.e.length; walkS(sp, "w", Z.N, P, w, t, { c:done ? COL.ans : COL.step, pin:!D, disc:longN(Z.nm) });
+    if(D && D.e != null){ sp.push(plS("ink", partP(fromE(Z.N, P, D.e, D.at), 0, clamp(D.t, .01, 1)), COL.times, { sw:G.u * .36, z:2, soft:true })); }
+    if(S.q.tab === 5 && !longN(Z.nm)) degT(sp, "dg", Z.N, P, 1, null, true);
+  }
+  function scLive(sp, k){
+    const L = needLive(), t = S.q.tab; if(t === 2 || t === 3 || t === 5 && L.mode !== "c"){ scWalk(sp, k, "live"); if(t === 5) oddS(sp, "or", netOf("live").N, G.bd.P, 1); return; }
+    const B = bOf("live"), N = B.N, P = fitP(B.P, netRoom(k), TOP), dr = S.drag && S.drag.v != null && !B.mv ? S.drag : null, p = piecesN(N).p, odd = t !== 1, lg = longN(B.nm); G.bd = { P, N, id:"live" };
+    if(dr && dr.moved) sp.push(lnS("bl", P[dr.v], dr.p, COL.times, { sw:G.u * .22, z:1, dash:"7 6" }));
+    drawN(sp, "n", N, P, B.nm, { vc:v => B.sel === v || dr && dr.v === v ? COL.times : t === 1 ? PCOL[p[v]] : null, vf:v => B.sel === v ? "#ede9fe" : t === 1 ? TINT[p[v]] : null });
+    if(B.sel != null && P[B.sel]) sp.push({ t:"cir", k:"br", x:P[B.sel][0], y:P[B.sel][1], r:vR() + G.u * .62, c:COL.times, sw:G.u * .22, o:1, z:2 });
+    if(B.show) walkS(sp, "w", N, P, B.show, L.t * B.show.e.length, { disc:longN(B.nm) }); else if(odd){ if(lg) degIn(sp, k, N, P, { nm:B.nm }, true, 1, vR()); else { degT(sp, "dg", N, P, 1, null, true); oddS(sp, "or", N, P, 1); } }
+  }
+
+  /* ---------------- the question card ---------------- */
+  function cardParts(){
+    const q = S.q, R = S.R, K = q.kind, fig = (w, h, u) => cardFig(w, h, u), task = h => `<div class="taskL">${h}</div>`;
+    if(K === "con") return { t:"In one piece?", s:"Can you get everywhere?", slot:"", fig:fig(430, 240, 13), note:"Start at A. Which vertices can you get to?" };
+    if(K === "flood") return { t:"After the flood", s:"Seven made-up towns and their roads", slot:"", fig:fig(470, 240, 13), note:"One road is under water. Which one would matter most?" };
+    if(K === "must") return { t:"Does it have to be?", s:"In one piece, or not?", slot:task(R.Z.h), note:`${SIMP} Must it be connected?` };
+    if(K === "nm") return { t:"What kind of walk?", s:q.l === "med" ? "Only the letters" : "Three questions", slot:q.l === "med" ? task(seqH(R, R.w.V)) : "", fig:fig(430, 230, 13), note:q.l === "med" ? "Follow the letters with your finger. What is a walk like this called?" : "Edge twice? Vertex twice? Back to the start?" };
+    if(K === "mw") return { t:"Make a walk", s:"Is there one?", slot:task(R.T.h), fig:fig(400, 200, 13), note:"There may be more than one answer, or none at all." };
+    if(K === "tr") return { t:"Don’t lift your pen", s:"Every line once", slot:"", fig:fig(400, 250, 13), note:"Can you trace it without lifting your pen, and without going over a line twice?" };
+    if(K === "pr") return { t:"Can it be traced?", s:"Say so before you try", slot:"", fig:fig(430, 250, 13), note:"Every edge exactly once. Don’t trace it: count." };
+    if(K === "mend") return { t:"One more edge", s:"Make it possible", slot:"", fig:fig(430, 250, 13), note:"This one can’t be traced. Add one edge so that it can." };
+    if(K === "thru") return { t:"Why?", s:"What happens at a vertex", slot:"", fig:fig(430, 240, 13), note:"Every time you go through a vertex you come in, and you go out." };
+    if(K === "dl") return { t:"Only the degrees", s:"A connected network", slot:task(`${cap(wN(q.d.length))} vertices with degrees ${listAnd(q.d.map(String))}`), note:"Can every edge be used exactly once? You don’t need to draw it." };
+    if(K === "pc") return { t:"Is that enough?", s:"Only the degrees", slot:task(`${cap(wN(R.d.length))} vertices with degrees ${listAnd(R.d.map(String))}`), note:"Can every edge be used exactly once?" };
+    if(K === "kon") return q.m === "kon" ? { t:"The seven bridges", s:"Königsberg, settled", slot:"", fig:fig(430, 268, 12), note:"Can you cross every bridge once, and none of them twice? This time, prove it." } : { t:R.M.nm, s:"A made-up town", slot:"", fig:fig(430, 268, 12), note:"Can you cross every bridge once? If not, what would you change?" };
+    if(K === "sw") return { t:"The street sweeper", s:"A made-up suburb", slot:"", fig:fig(450, 240, 13), note:`Sweep every street, and get back to the depot at ${LET[R.Z.dep]}.` };
+    if(!R.M) return { t:"Your own place", s:"Every path once", slot:"", fig:fig(470, 250, 12), note:"Can you walk every path once, and none of them twice?" };
+    return { t:R.M.nm, s:R.rm ? "A made-up house" : "A made-up town", slot:"", fig:fig(430, 268, 12), note:`Can you ${R.rm ? "go through every door" : "cross every bridge"} once, and none of them twice? Where would you start?` };
+  }
+
+  /* =====================================================================
+     EXPLORE, AND THE OTHER STEPS WHERE THINGS ARE MOVED
+     ===================================================================== */
+  function needLive(){ if(S.live && S.live.key === qKey) return S.live; S.live = { key:qKey, t:1, w:{}, b:{}, mode:"w", T:null, sh:0 }; return S.live; }
+  const endOn = () => liveOn(), nowId = () => curId() === "live" ? "live" : curId(), th5 = () => S.q.kind === "sw" ? "street" : S.R.M ? S.R.rm ? "door" : "bridge" : "path";
+  function bOf(id){
+    const L = needLive(); if(L.b[id]) return L.b[id]; const R = S.R, P = R.M ? R.M.land.map(z => [z.dot[0] / 100, z.dot[1] / 62]) : R.P; return L.b[id] = mkB(cpN(R.N), P.map(p => p.slice()), R.nm);
+  }
+  const netOf = id => id === "live" ? bOf("live") : { N:S.R.N, P:S.R.P, nm:S.R.nm }, wOf = id => { const L = needLive(); return L.w[id] || (L.w[id] = { s:null, e:[], msg:"", best:0 }); };
+  const rep = () => S.q.tab === 2, atW = (N, w) => { const V = vsW(N, w); return V[V.length - 1]; }, useE = (N, w, at) => inc(N, at).filter(([i, , s], j, A) => (rep() || !w.e.includes(i)) && A.findIndex(z => z[0] === i) === j);
+  /* a move that is still going is finished first, and then the press counts */
+  function settleW(){ const L = needLive(); if(S.go){ L.t = 1; S.go = null; } Object.values(L.w).forEach(w => { w.mv = w.play = false; }); }
+  function goW(w, N, e, quick){ w.e.push(e); w.msg = ""; w.best = Math.max(w.best, w.e.length); if(quick) return; const L = needLive(); w.mv = true; L.t = 0; goLive({ t:1 }, 420, () => { w.mv = false; }); }
+  const WMAX = 14;
+  function tapW(p){
+    settleW(); const id = nowId(), w = wOf(id), { P, N } = G.bd, nm = netOf(id).nm, v = vHit(P, p), th = S.q.tab === 5 ? th5() : "edge"; let e = v == null ? nearE(N, P, p, 15) : null;
+    if(w.s == null){ if(v != null){ w.s = v; w.msg = ""; return true; } if(e != null){ w.msg = "Click a vertex to start from."; return true; } return false; }
+    if(rep() && w.e.length >= WMAX){ w.msg = "That is a long walk. Start again."; return true; }
+    const at = atW(N, w), a = esc(nm[at]);
+    if(v != null){ const L = useE(N, w, at).filter(z => z[1] === v); if(L.length){ goW(w, N, L[0][0]); return true; } if(v === at) return false; const b = esc(nm[v]); w.msg = joined(N, at, v) ? `You’ve already used the ${th} from ${a} to ${b}.` : `There is no ${th} from ${a} to ${b}.`; if(!w.e.length && !joined(N, at, v)){ w.s = v; w.msg = ""; } return true; }
+    if(e != null){ if(!N.E[e].slice(0, 2).includes(at)) w.msg = `That ${th} isn’t at ${a}, where you are.`; else if(!rep() && w.e.includes(e)) w.msg = `You’ve already used that ${th}.`; else goW(w, N, e); return true; }
+    return false;
+  }
+  function inkMove(p){
+    const D = S.drag, w = wOf(nowId()), { P, N } = G.bd, lim = Math.max(44, G.u * 3), U = useE(N, w, D.at).filter(z => z[1] !== D.at).map(z => z[0]), far_ = v => Math.max(vR() * 1.45, 25);
+    if(rep() && w.e.length >= WMAX) return; if(dist(p, D.from) > 6) D.moved = true; const M = {}; inc(N, D.at).map(z => z[0]).filter(i => N.E[i][0] !== N.E[i][1]).forEach(i => { const [t, d] = inkE(N, P, D.at, i, p); D.wr[i] = Math.max(D.wr[i] || 0, d); M[i] = t; });
+    const best = U.filter(i => D.wr[i] < lim).sort((a, b) => D.wr[a] - D.wr[b])[0]; D.e = best == null ? null : best; D.t = best == null ? 0 : M[best];
+    if(best != null){ const f = farE(N, best, D.at); if(dist(p, P[f]) < far_(f) && M[best] > .62){ goW(w, N, best, true); D.at = f; D.wr = {}; D.e = null; } return; }
+    const used = Object.keys(M).map(Number).filter(i => !U.includes(i) && D.wr[i] < lim)[0]; if(used != null && M[used] > .3) w.msg = `You’ve already used that ${S.q.tab === 5 ? th5() : "edge"}.`;
+  }
+
+  /* ---------------- the cards ---------------- */
+  const pick1 = (act, L, cur) => `<div class="ovBtns bsB">${L.map(([v, h]) => tog(act, v === cur, `<span>${h}</span>`).replace(`data-act="${act}"`, `data-act="${act}" data-v="${v}"`)).join("")}</div>`;
+  const tagsN = w => `<div class="nmTags">${NMS.map(n => `<span class="${w.all.includes(n) ? w.best === n ? "on best" : "on" : ""}">${cap(n)}</span>`).join("")}</div>`;
+  const chalH = (T, ok) => T ? `<div class="chal${ok ? " done" : ""}">${ok ? "Done ✓" : T.h}</div>` : "", chalB = (T, ok) => chip("chal", 1, T ? ok ? "Another one" : "Skip this one" : "Give me a challenge", T && ok ? " go" : "") + (T ? chip("chal", 0, "Stop") : "");
+  function walkCard(id){
+    const Z = netOf(id), N = Z.N, w = wOf(id), nm = i => esc(Z.nm[i]), x = nameW(N, w), m = N.E.length, t = S.q.tab, at = w.s == null ? null : x.V[x.n], th = t === 5 ? th5() : "edge", L = at == null ? [] : useE(N, w, at), L_ = needLive(), T = id === "live" ? L_.T : id === "make" ? S.R.T : null, busy = w.play;
+    const pal = at == null ? `<div class="goL"><small>Start at</small>${[...Array(N.n).keys()].map(i => chip("st", i, nm(i))).join("")}</div>` : L.length && !x.full && !busy ? `<div class="goL"><small>Go to</small>${L.map(([i, v]) => chip("go", i, nm(v))).join("")}</div>` : "";
+    const btn = `<div class="ovBtns">${chip("undo", 1, "Undo", "", w.s == null || busy)}${chip("again", 1, "Start again", "", w.s == null || busy)}${id === "live" && t === 3 ? chip("shape", 1, "Another shape") + chip("show", 1, "Show me", "", !walkN(N) || busy) : ""}${id === "live" && t === 2 ? chip("shape", 1, "Another network") : ""}</div>`;
+    if(t === 2){
+      const ok = !!T && x.n > 0 && T.ok(x), say = w.msg ? vsay(w.msg, "ask") : at == null ? vsay("Where will you start?", "ask") : "", q3 = x.n ? `<div class="q3"><span>Edge twice? <b>${x.E2.length ? "Yes" : "No"}</b></span><span>Vertex twice? <b>${x.V2.length ? "Yes" : "No"}</b></span><span>Back to the start? <b>${x.cl ? "Yes" : "No"}</b></span></div>` : "";
+      const c2 = L_.cant && id === "make" ? vsay(S.R.T.no ? "You’re right. Now, why not?" : "It can be done. Keep going.", S.R.T.no ? "good" : "bad") : "";
+      return `${id === "make" ? `<div class="taskL">${T.h}</div>` : chalH(T, ok)}${id === "make" && ok ? vsay("Yes, that is one!", "good") : ""}${x.V.length ? `<div class="seqL">${x.V.map(nm).join(", ")}</div>` : ""}${say}${q3}${x.n ? tagsN(x) : ""}${c2}${pal}${btn}<div class="ovBtns">${id === "make" ? ok ? "" : chip("cant", 1, "It can’t be done") : chalB(T, ok)}</div>`;
+    }
+    const stuck = at != null && !L.length && !x.full, big = `<div class="bigN">${busy ? m : x.n} of ${m}<small>${th}s</small></div>`;
+    const say = busy ? vsay("Here is one way.", "ask") : w.msg ? vsay(w.msg, "ask") : at == null ? vsay("Where will you start?", "ask") : x.full ? vsay(x.cl ? `Every ${th} once, and back at ${nm(at)}: an Eulerian circuit!` : `Every ${th} once: an Eulerian trail!`, "good") : stuck ? vsay(`Stuck at ${nm(at)}. Every ${th} there has been used.`, "bad") : vsay(x.n ? `You are at ${nm(at)}.` : `Start at ${nm(at)}.`, "ask");
+    return `${t === 5 && id === "live" ? pick1("mode", [["w", "Walk it"], ["c", `Change the ${th}s`]], L_.mode) : ""}${big}${say}${pal}${w.best > x.n && !busy ? `<div class="tryL">Best so far: ${w.best}</div>` : ""}${btn}`;
+  }
+  const oddW = (N, nm) => { const o = oddN(N), c = piecesN({ n:N.n, E:N.E }), d = degN(N), used = [...d.keys()].filter(v => d[v]), one = new Set(used.map(v => c.p[v])).size <= 1; return { n:o.length, one, wk:N.E.length ? walkN(N) : "", L:o.map(v => esc(nm[v])) }; };
+  const T1 = [n => ({ h:"Make it fall into 3 pieces.", chk:N => piecesN(N).c === 3 }), () => ({ h:"Make it connected, with as few edges as you can.", chk:N => piecesN(N).c === 1 && N.E.length === N.n - 1 }), () => ({ h:"Make a network where taking out any one edge leaves one piece.", chk:N => N.E.length > 2 && piecesN(N).c === 1 && !cutE(N).length }), () => ({ h:"Make 2 pieces with no vertex on its own.", chk:N => piecesN(N).c === 2 && degN(N).every(x => x) })];
+  const T4 = [() => ({ h:"Make one with exactly 4 odd vertices.", min:4, chk:N => oddN(N).length === 4 }), () => ({ h:"Make one with an Eulerian circuit, and 6 edges or more.", chk:N => walkN(N) === "circuit" && N.E.length >= 6 && degN(N).every(x => x) }), (B) => { const v = rnd(0, B.N.n - 1); return { h:`Make an Eulerian trail that has to start or finish at ${esc(B.nm[v])}.`, chk:N => walkN(N) === "trail" && oddN(N).includes(v) }; }, () => ({ h:"Make every degree even, but with no Eulerian circuit.", chk:N => N.E.length > 0 && degN(N).every(x => x && x % 2 === 0) && !walkN(N) })];
+  function buildCard(){
+    const L = needLive(), B = bOf("live"), N = B.N, t = S.q.tab, m = N.E.length, nm = i => esc(B.nm[i] || LET[i]), pc = piecesN(N), T = L.T, ok = !!T && T.chk(N), th = t === 5 ? th5() : S.q.kind === "flood" ? "road" : "edge", o = oddW(N, B.nm), busy = !!B.show;
+    const head = t === 1 ? `<div class="bigN">${pc.c}<small>${pc.c === 1 ? "piece" : "pieces"}</small></div>${vsay(pc.c === 1 ? `Connected. ${cutE(N).length ? `${cap(wN(cutE(N).length))} ${cutE(N).length === 1 ? `${th} is` : `${th}s are`} the only way across.` : `Any one ${th} can go, and it stays connected.`}` : "Not connected. Each piece has its own colour.", pc.c === 1 ? "good" : "bad")}`
+      : `<div class="bigN">${o.n}<small>odd ${o.n === 1 ? "vertex" : "vertices"}</small></div>${vsay(!m ? `No ${th}s yet.` : busy ? "Here is one way." : o.wk === "circuit" ? `Every ${th} once, and back to the start: yes. Start anywhere${degN(N).some(x => !x) ? ` that has ${th === "edge" ? "an" : "a"} ${th}` : ""}.` : o.wk ? `Every ${th} once: yes. Start at ${orL(o.L)}.` : !o.one ? `No: it isn’t connected.` : `No: only 2 can be the start and the finish.`, o.wk ? "good" : "bad")}`;
+    const pal = B.mv ? vsay("Drag the dots to tidy it up.", "ask") : `<div class="goL"><small>${B.sel == null ? B.rm ? "Take out" : t === 5 ? "Build" : "Join" : `${nm(B.sel)} to`}</small>${[...Array(N.n).keys()].map(i => chip("vx", i, nm(i), i === B.sel ? " on" : "")).join("")}</div>`;
+    return `${t === 5 ? pick1("mode", [["w", "Walk it"], ["c", `Change the ${th}s`]], L.mode) : ""}${chalH(T, ok)}${head}${B.say ? vsay(B.say, "bad") : ""}${pal}<div class="ovBtns">${tog("rmB", !!B.rm, `Take out`)}${t === 5 ? "" : tog("mvB", B.mv, "Move dots")}${chip("undoB", 1, "Undo", "", !B.hist.length)}${chip("back", 1, "Put it back", "", !B.hist.length)}${t === 5 ? "" : chip("dot", -1, "− dot", "", N.n <= 3) + chip("dot", 1, "+ dot", "", N.n >= 8)}${t === 1 ? "" : chip("showB", 1, "Show me", "", !o.wk || busy)}</div>${t === 5 ? "" : `<div class="ovBtns">${chalB(T, ok)}</div>`}`;
+  }
+  const liveCard = () => { const t = S.q.tab, L = needLive(); return t === 1 || t === 4 || t === 5 && L.mode === "c" ? buildCard() : walkCard("live"); };
+  const bldOn = () => curId() === "live" && (S.q.tab === 1 || S.q.tab === 4 || S.q.tab === 5 && needLive().mode === "c");
+  function newT(){
+    const L = needLive(), was = L.T ? L.T.h : "", t = S.q.tab, B = bOf("live");
+    if(t === 2){ const x = nameW(B.N, wOf("live")), A = shuffle(["tnp", "cnc", "wnt", "cy4", "cyc", "p3"]); for(const id of A){ const T = id === "cyc" ? { h:"Make a cycle.", ok:w => w.best === "cycle" } : id === "p3" ? { h:"Make a path with 3 edges.", ok:w => w.best === "path" && w.n === 3 } : MW[id], ty = { tnp:"trail", cnc:"circuit", wnt:"walk", cy4:"cycle", cyc:"cycle", p3:"path" }[id], k = { tnp:[3, 6], cnc:[5, 8], wnt:[2, 5], cy4:[4, 4], cyc:[3, 6], p3:[3, 3] }[id]; if(T.h === was || x.n && T.ok(x) || !genW(B.N, ty, k[0], k[1], w => T.ok(w))) continue; return { h:T.h, ok:T.ok }; } return null; }
+    const A = shuffle(t === 1 ? T1 : T4); for(const f of A){ const T = f(B); if(T.h === was || T.chk(B.N)) continue; return T; } return null;
+  }
+  const SHL = ["dia", "env", "bow", "whl", "lad", "k4", "fish", "win", "five", "sqsq", "hex2", "tri3", "bo2"];
+
+  /* ---------------- hands on the board ---------------- */
+  function handDown(p){
+    if(!endOn() || !G.bd) return false;
+    if(bldOn()){
+      const B = bOf("live"); if(B.show){ settleW(); B.show = null; draw(); return false; } const v = vHit(G.bd.P, p); if(v != null){ S.drag = { v, p, from:p, moved:false, off:[G.bd.P[v][0] - p[0], G.bd.P[v][1] - p[1]] }; if(B.mv) snapB(B); return true; }
+      if(B.mv) return false; const e = nearE(B.N, G.bd.P, p, 15); if(e != null || B.sel != null){ tapB(B, null, e); chg(); draw(); } return false;
+    }
+    const w = wOf(nowId()), { P, N } = G.bd, v = vHit(P, p); if(w.play){ settleW(); draw(); return false; }
+    if(v != null && (w.s == null || v === atW(N, w))){ settleW(); if(w.s == null){ w.s = v; w.msg = ""; } S.drag = { ink:true, at:v, from:p, wr:{}, e:null, t:0, moved:false }; return true; }
+    if(tapW(p)) draw(); return false;
+  }
+  function handMove(p){ const D = S.drag; if(!D) return; if(D.ink){ inkMove(p); return; } const B = bOf("live"), q = [p[0] + D.off[0], p[1] + D.off[1]]; D.p = p; if(dist(p, D.from) > 9) D.moved = true; if(B.mv) B.P[D.v] = toU(q, fitB(netRoom(S.step), TOP)); }
+  function handUp(){
+    const D = S.drag; if(!D) return; if(D.ink){ if(!D.moved){ const w = wOf(nowId()), N = G.bd.N, l = useE(N, w, D.at).find(z => z[1] === D.at); if(l && w.e.length) goW(w, N, l[0]); } return; }
+    const B = bOf("live"); if(B.mv) return; if(!D.moved){ tapV(B, D.v); chg(); return; } const v = vHit(G.bd.P, D.p); if(v != null && v !== D.v) pairV(B, D.v, v); B.sel = null; chg();
+  }
+  /* two vertices: join them, or take out an edge between them */
+  function pairV(B, a, b){ if(!B.rm){ joinB(B, a, b); return; } const i = B.N.E.findIndex(e => e[0] === a && e[1] === b || e[0] === b && e[1] === a); B.sel = null; if(i < 0){ B.say = `Nothing joins ${esc(B.nm[a])} and ${esc(B.nm[b])}.`; return; } snapB(B); B.N.E.splice(i, 1); }
+  function tapV(B, v){ if(B.sel == null){ B.sel = v; B.say = ""; } else if(B.sel === v) B.sel = null; else pairV(B, B.sel, v); }
+  /* the network has changed: a walk on the old one means nothing now */
+  function chg(){ const L = needLive(); delete L.w.live; bOf("live").show = null; }
+  function handOver(p){
+    if(!endOn() || !G.bd) return ""; const { P, N } = G.bd, v = vHit(P, p); if(bldOn()) return v != null ? bOf("live").mv ? "grab" : "pointer" : !bOf("live").mv && nearE(N, P, p, 15) != null ? "pointer" : "";
+    return v != null || nearE(N, P, p, 15) != null ? "pointer" : "";
+  }
+  function onAct(act, v){
+    if(!endOn()) return; const L = needLive(), id = nowId(), d = +v, t = S.q.tab, w = wOf(id); settleW();
+    if(act === "mode"){ L.mode = v; bOf("live").show = null; bOf("live").sel = null; } else if(act === "chal"){ L.T = d ? newT() : null; }
+    else if(act === "st"){ w.s = d; w.msg = ""; } else if(act === "go"){ const N = netOf(id).N; if(useE(N, w, atW(N, w)).some(z => z[0] === d) && w.e.length < Math.max(WMAX, N.E.length)){ goW(w, N, d); draw(); return; } if(w.e.length >= WMAX) w.msg = "That is a long walk. Start again."; }
+    else if(act === "undo"){ w.msg = ""; if(w.e.length) w.e.pop(); else w.s = null; } else if(act === "again"){ w.s = null; w.e = []; w.msg = ""; } else if(act === "cant") L.cant = true;
+    else if(act === "shape"){ const A = t === 2 ? SHL.filter(k => k !== "k4" && k !== "win" && k !== "five" && k !== "sqsq") : SHL; const was = sigN(bOf("live").N); do L.sh = (L.sh + 1) % A.length; while(sigN(shN(A[L.sh]).N) === was); const z = shN(A[L.sh]); L.b.live = mkB(z.N, z.P, LETS); delete L.w.live; if(t === 2) L.T = null; }
+    else if(act === "show"){ const N = bOf("live").N, rt = routeN(N); if(rt){ w.s = rt.s; w.e = rt.e.slice(); w.msg = ""; w.play = true; L.t = 0; goLive({ t:1 }, 700 + 420 * rt.e.length, () => { w.play = false; }); draw(); return; } }
+    else {
+      const B = bOf("live"); if(act !== "showB") B.show = null;
+      if(act === "vx") tapV(B, d); else if(act === "mvB"){ B.mv = !B.mv; B.rm = false; B.sel = null; } else if(act === "rmB"){ B.rm = !B.rm; B.mv = false; B.sel = null; B.say = ""; } else if(act === "undoB") undoB(B); else if(act === "dot"){ dotB(B, d); B.nm = LETS; }
+      else if(act === "back"){ const T = L.T; delete L.b.live; bOf("live"); L.T = T; } else if(act === "showB"){ const rt = routeN(B.N); if(rt){ B.show = rt; L.t = 0; goLive({ t:1 }, 700 + 420 * rt.e.length, () => { B.show = null; }); draw(); return; } } if(["vx", "undoB", "dot", "back"].includes(act)) chg();
+    }
+    draw();
+  }
+  function dynText(){ return null; }
+
+  /* ---------------- your own ---------------- */
+  const OWN = { 1:["A-B, B-C, C-A, D-E, E-F, F-D"], 2:["A-B, B-C, C-D, D-A, B-D", "A, B, D, C, B"], 3:["A-B, B-C, C-D, D-A, A-C, B-D"], 4:["4, 3, 3, 2, 2"], 5:["Office-Hall, Hall-Library, Library-Office, Library-Gym, Gym-Oval, Oval-Hall"] }, canOwn = () => true;
+  function ownForm(t){
+    const inp1 = (id, v, w) => `<input id="${id}" value="${esc(v)}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="${w}">`, O_ = OWN[t], J_ = "Joins such as A\u2011B, B\u2011C, C\u2011D. Type a join twice for two edges.";
+    if(t === 1) return { title:"Your own network", html:`<span class="lab">Joins</span>${inp1("oA", O_[0], "Who is joined to whom")}`, note:J_ };
+    if(t === 2) return { title:"Your own walk", html:`<span class="lab">Joins</span>${inp1("oA", O_[0], "Who is joined to whom")}<span class="lab">Walk</span>${inp1("oB", O_[1], "The letters of the walk, in order")}`, note:"The joins first, such as A\u2011B, B\u2011C. Then the walk, letter by letter." };
+    if(t === 3) return { title:"Your own network", html:`<span class="lab">Joins</span>${inp1("oA", O_[0], "Who is joined to whom")}`, note:J_ };
+    if(t === 4) return { title:"Your own degrees", html:`<span class="lab">Degrees</span>${inp1("oA", O_[0], "A list of degrees")}`, note:"From 2 to 8 degrees, such as 4, 3, 3, 2, 2, for a network in one piece." };
+    return { title:"Your own place", html:`<span class="lab">Paths</span>${inp1("oA", O_[0], "Which places have a path between them")}`, note:"The paths between places at your school, or round your town, with a hyphen for each one. Up to 8 places." };
+  }
+  function ownWire(){}
+  /* a network in one piece with these degrees: a tree first, then the ends that are left */
+  function connD(d){
+    const n = d.length, left = d.slice(), E = [], cnt = (a, b) => E.filter(e => e[0] === Math.min(a, b) && e[1] === Math.max(a, b)).length, put = (a, b) => { E.push([Math.min(a, b), Math.max(a, b)]); left[a]--; left[b]--; }; const o = [...d.keys()].sort((a, b) => d[b] - d[a]), inT = [o[0]];
+    for(const v of o.slice(1)){ const a = inT.filter(x => left[x] > 0).sort((x, y) => left[y] - left[x])[0]; if(a == null) return null; put(a, v); inT.push(v); }
+    for(let g = 0; g < 60; g++){ const A = [...left.keys()].filter(v => left[v] > 0).sort((x, y) => left[y] - left[x]); if(!A.length) return { n, E }; const a = A[0], b = A.slice(1).sort((x, y) => cnt(a, x) - cnt(a, y) || left[y] - left[x])[0]; if(b == null){ if(left[a] < 2 || cnt(a, a) >= 2) return null; put(a, a); } else if(cnt(a, b) >= 2 && left[a] >= 2 && left[b] >= 2 && !cnt(a, a)) put(a, a); else { if(cnt(a, b) >= 3) return null; put(a, b); } } return null;
+  }
+  function ownParse(t){
+    const val = id => { const e = $(id); return e ? e.value : ""; }; OWN[t] = OWN[t].map((o, i) => $("o" + "AB"[i]) ? val("o" + "AB"[i]) : o); const base = { tab:t, l:"own", own:1 };
+    if(t === 4){ const d = readD(val("oA")); if(!d) return { err:"Type the degrees with commas between them, such as 4, 3, 3, 2, 2." }; const e = okD(d); if(e) return { err:e }; const D = sortD(d), s = sumE(D); if(s % 2) return { err:`Those add to ${s}. The degrees always add to an even number, so no network has them.` }; if(D.includes(0) || s < 2 * (D.length - 1)) return { err:"A network with those degrees can’t be in one piece. Use some bigger ones." }; const N = connD(D); if(!N) return { err:"Try smaller degrees, or more of them." }; return { q:Object.assign(base, { kind:"dl", d:D, N, P:r2(layN(N)) }) }; }
+    const A = readJ(val("oA"), t === 5 ? 14 : 2); if(A.err) return A; const N = A.N, nm = A.nm, lone = degN(N).indexOf(0); if((t === 3 || t === 5) && lone >= 0) return { err:`Join ${nm[lone]} to something, or leave it out.` };
+    if(t === 5){ if(N.E.some(e => e[0] === e[1])) return { err:"Join each place to a different one." }; return { q:Object.assign(base, { kind:"pl", N, P:r2(layN(N)), nm }) }; }
+    if(t === 3) return { q:Object.assign(base, { kind:"pr", N, P:r2(layN(N)), nm }) };
+    if(t === 1){ if(N.n < 3) return { err:"Use three names or more." }; const p = piecesN(N), P = r2(layN(N)), o = { kind:"con", yes:p.c === 1, N, P }; if(nm.join("") !== LET.slice(0, N.n)) return { err:"Use the letters A, B, C and so on, with none left out." }; if(p.c > 2) return { err:"Use one piece or two pieces." };
+      if(p.c === 1){ const c = cutE(N), z = [...N.E.keys()].filter(i => !c.includes(i) && N.E[i][0] !== N.E[i][1]); if(c.length && z.length){ o.cut = c[0]; o.not = z.filter((i, j) => z.findIndex(k => ltr(LET, N.E[k]) === ltr(LET, N.E[i])) === j).slice(0, 2); } } else { const g = gapsN(N, (a, b) => p.p[a] !== p.p[b]), seen = []; o.wr = N.E.filter(e => { if(e[0] === e[1] || seen.includes(p.p[e[0]])) return false; seen.push(p.p[e[0]]); return true; }).map(e => e.slice(0, 2)); if(o.wr.length) o.add = g[0]; } return { q:Object.assign(base, o) }; }
+    const L = val("oB").split(/[^A-Za-z0-9]+/).filter(Boolean), V = L.map(x => nm.findIndex(y => y.toLowerCase() === x.toLowerCase())); if(L.length < 3) return { err:"Type the walk, such as A, B, D, C. Use two edges or more." }; const b = V.indexOf(-1); if(b >= 0) return { err:`${L[b]} isn’t in your network.` }; if(V.length > 13) return { err:"Use a shorter walk." };
+    const W = { s:V[0], e:[] }; for(let i = 1; i < V.length; i++){ const c = inc(N, V[i - 1]).filter(z => z[1] === V[i]).map(z => z[0]); if(!c.length) return { err:`There is no edge from ${L[i - 1]} to ${L[i]}.` }; W.e.push(c.find(x => !W.e.includes(x)) != null ? c.find(x => !W.e.includes(x)) : c[0]); } const w = nameW(N, W); if(new Set(W.e).size < 2) return { err:"Use at least two different edges." }; return { q:Object.assign(base, { kind:"nm", N, P:r2(layN(N)), W, nm }) };
+  }
+
+  /* ---------------- settings, and the start ---------------- */
+  function paintRows(){ $("workTitle").textContent = "The working"; }
+  { const l = new URLSearchParams(location.search).get("level"), el = $("levSel"); if(l && [...el.options].some(o => o.value === l)) urlSet("lev", l); }
+  wireSet("levSel", "lev", "new"); wireSet("whatToggle", "what");
+  startStage({});
+
+  window.__EB__ = {
+    S, get ST(){ return ST; }, get IDX(){ return IDX; }, get WL(){ return WL; }, G, REST, REVEAL, MAPS, SH, MU, MW, PCS, SW, QW, QT, QY, QK, GAL, LET, NT, degN, oddN, inc, joined, piecesN, walkN, routeN, bestN, sameN, sigN, crossN, layN, cutE, nameW, vsW, genW, wOf, bOf, netOf, edgeP, needLive, mapN, newT, readJ, connD, shN, get RV(){ return RV; }, setRV(id, t){ RV = { id, key:qKey, t }; },
+    derive, makeQ, okQ, qSig, DEFQ, outcomeOf, sceneAt, sceneRaw, frame, ovFor, resFor, boxOf, hitB, txW, onAct, handDown, handMove, handUp, handOver, liveOn, boxAt, rowHTML, tipOf, atLev, ownParse,
+    setQuestion, next, back, again, showAll, newQ, draw, setMode, rework, openOwn, closeOwn, useOwn, setCalc, setLens, vote, get shell(){ return shell; }
+  };
+})();
+</script>
+</body>
+</html>

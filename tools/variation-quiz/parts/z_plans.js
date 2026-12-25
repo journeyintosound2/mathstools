@@ -18,3 +18,11 @@ if(typeof fkK === "function") PLANS_Q.fk = {
   medium:[fkAbs, fkBack, fkEq, fkMake, fkRule, fkTab, fkFact, fkGraph, fkTwo, fkMis],
   spicy:[fkAbs, fkFact, fkRule, fkEq, fkBack, fkMake, fkTab, fkLeave, fkGraph, fkMis]
 };
+/* conversion graphs. Sweet: units you know, and what a small square is worth. Mild: draw it, choose its scale, go past its edge. Medium:
+   both ways at once, the equation, a graph that doesn't start at zero. Spicy: two steps, and not every line is a direct variation */
+if(typeof cgRead === "function") PLANS_Q.cg = {
+  sweet:[cgMore, cgLine, cgScale, cgRead, cgBack, cgDraw, cgRead, cgEdge, cgComp, cgMis],
+  mild:[cgMore, cgRead, cgDraw, cgBack, cgFit, cgEdge, cgEq, cgCur, cgComp, cgMis],
+  medium:[cgBoth, cgDraw, cgEdge, cgZero, cgEq, cgTwo, cgTemp, cgSwap, cgComp, cgMis],
+  spicy:[cgBoth, cgDrawEq, cgEdge, cgDrawT, cgChain, cgFee, cgEq, cgSort, cgComp, cgMis]
+};
