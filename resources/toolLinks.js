@@ -5284,6 +5284,14 @@ window.MMT_TOOL_LINKS = {
       tags: ["quiz", "conversion graph", "conversion graphs", "linear conversion graph", "convert units", "read a graph both ways", "draw a conversion graph", "miles and kilometres", "inches and centimetres", "pounds and kilograms", "acres and hectares", "cups and millilitres", "currency conversion", "exchange rate", "Celsius and Fahrenheit", "direct variation", "varies directly as", "constant of variation", "y = kx", "gradient", "swap the axes", "extrapolate", "spot the mistake", "stage 5", "path"]
     },
     {
+      title: "Variation and Rates of Change: Mixed — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/ratios-rates/rates-of-change/mixed.html",
+      ideas: ["variation-problems", "variation-graphs", "solve-variation"],
+      note: "Ten questions, Sweet to Spicy, on the whole of Variation and Rates of Change: direct and inverse variation, finding k, conversion graphs, naming how something changes, and drawing it. Some questions need two ideas at once: say which variation a story is and how it is changing, decide if a claim is true for every direct or inverse variation, and find k, then compare the same step at two places. A good last quiz before a test. The teaching tools’ boards are beside the question at Sweet and Mild, on request at Medium. Saves to the student dashboard.",
+      tags: ["quiz", "mixed", "revision", "direct variation", "inverse variation", "varies directly as", "varies inversely as", "constant of variation", "find k", "conversion graph", "rates of change", "rate of change", "constant rate", "variable rate", "increasing at an increasing rate", "increasing at a decreasing rate", "decreasing at a decreasing rate", "decreasing at an increasing rate", "draw a graph from words", "distance-time graph", "travel graph", "spot the mistake", "stage 5", "path"]
+    },
+    {
       title: "Variation and Rates of Change A: Direct and Inverse Variation — Whole Topic Worksheet",
       kind: "Worksheet maker",
       url: "/worksheet-creators/stage-5/ratios-rates/variation-and-rates-a/",
@@ -5294,12 +5302,60 @@ window.MMT_TOOL_LINKS = {
 
   "MA5-RAT-P-02": [
     {
+      title: "How Is It Changing? Rates of Change",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/algebra/how-is-it-changing/",
+      ideas: ["constant-rate", "variable-rates", "construct-graphs"],
+      note: "Two questions name how anything changes: is it going up or down, and are the steps getting bigger, smaller or staying the same? The steps slide down from the graph and stand in a row, so the class can see it. Five tabs. Constant: the gradient is the rate of change, and direct variation is the one that starts at zero. Name it: a cup of tea cools, a ball is dropped, a home loan is paid off, a sunflower grows (real measurements), and the tide comes in. Take a trip: a graph, a road and a speedometer move together. 10 more: 10 km/h more saves 2 minutes at 50 km/h, but only about 33 seconds at 100 km/h, because inverse variation decreases at a decreasing rate. Draw it: draw the graph from its words with a finger or the mouse, and the tool says what to change. Three levels. Type your own rate, trip or list of measurements.",
+      tags: ["rates of change", "rate of change", "constant rate", "constant rate of change", "variable rate", "variable rates of change", "increasing at an increasing rate", "increasing at a decreasing rate", "decreasing at a decreasing rate", "decreasing at an increasing rate", "distance-time graph", "travel graph", "speedometer", "cooling curve", "home loan", "tide", "sunflower", "draw a graph from words", "sketching graphs", "gradient", "direct variation", "inverse variation", "speed and time", "predict first", "draw on the screen", "type your own", "measurements", "path", "stage 5"]
+    },
+    {
+      title: "Pour, Measure, Plot — Lesson Plan",
+      kind: "Lesson plan",
+      url: "/interactive-tools/stage-5/algebra/how-is-it-changing/lesson-plan.html",
+      ideas: ["variable-rates", "constant-rate", "construct-graphs"],
+      note: "55 minutes. Every group fills a different container, 50 mL at a time: a straight glass, a vase, a soft drink bottle, or a conical flask from Science. They measure the height, draw the graph and put it on the wall with a letter instead of a name. Then the class matches the graphs to the containers, and types a group's heights into the tool to name how each one changes. One-page plan with the graphs to expect, a student sheet, and a graph page.",
+      tags: ["lesson plan", "printable", "practical", "hands-on", "groups", "pour water", "fill a container", "filling containers", "water height graph", "conical flask", "science", "rates of change", "constant rate", "variable rate", "match graphs to containers", "sketching graphs", "student sheet", "graph paper", "predict first", "path", "stage 5"]
+    },
+    {
       title: "Walk the Graph: What Graphs Say (Fill it tab)",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-5/algebra/walk-the-graph/?tab=4",
       ideas: ["constant-rate", "variable-rates", "construct-graphs"],
       note: "The Fill it tab of Walk the Graph. A tap runs at a steady rate into a tumbler, a cone, a bottle, a flask or a round vase. Predict the graph of the water's height, watch each second's slice, and say why a narrow part makes a steep part. Then the other way: which glass has this graph? At the end drag the sides of a glass and watch its graph change. The Walk it tab has walks that get faster and faster or slower and slower, and What does steep mean? has the tax graph: three straight pieces, three rates.",
       tags: ["rates of change", "constant rate", "variable rate", "filling containers", "fill the glass", "water height graph", "which container", "cone", "shape of a graph", "sketching graphs", "faster and faster", "predict first", "tax brackets", "stage 5", "path"]
+    },
+    {
+      title: "Rates of Change — Worksheet Creator",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-5/ratios-rates/rates-of-change.html",
+      ideas: ["constant-rate", "variable-rates", "construct-graphs"],
+      note: "Printable, Sweet to Spicy, from the How Is It Changing? teaching tool, with an answer key that draws the graphs: a rate with its units, constant or not from the steps, name the change, match names, graphs and stories, where is it changing fastest, tell the story of a trip, draw the change from its words (one part, then a story in parts), containers and their graphs, 10 km/h more, direct and inverse variation side by side, spot the mistake, and quick ones. Average rates and changing the units of a rate are extensions, off until ticked. Buttons choose a set of sections.",
+      tags: ["worksheet generator", "printable", "rates of change", "rate of change", "constant rate", "variable rate", "increasing at an increasing rate", "increasing at a decreasing rate", "decreasing at a decreasing rate", "decreasing at an increasing rate", "constant rate of change", "units", "steps in a table", "distance-time graph", "travel graph", "story of a trip", "draw a graph from words", "sketching graphs", "filling containers", "water height graph", "direct variation", "inverse variation", "average rate of change", "spot the mistake", "answer key", "stage 5", "path"]
+    },
+    {
+      title: "How Is It Changing? — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/ratios-rates/rates-of-change/how-is-it-changing.html",
+      ideas: ["constant-rate", "variable-rates"],
+      note: "Ten questions, Sweet to Spicy, on naming how something changes. Two questions make the name: which way does it go, and what do its steps do? Work out a constant rate, with its units, sort lists into constant or not from their steps, give a change its name (increasing at a decreasing rate), choose the graph that fits a story, say where it is changing fastest, read each part of a trip, and put the story of a trip in order. 10 km/h more, or one more friend to share with: inverse variation changes by less and less. Medium has graphs in two parts and trips that come back. Spicy has tables with times that aren’t evenly spaced, the same story told the other way round, and direct variation against inverse. The steps are drawn on the graph at Sweet and Mild, and come on request at Medium. Saves to the student dashboard.",
+      tags: ["quiz", "rates of change", "rate of change", "constant rate", "variable rate", "increasing at an increasing rate", "increasing at a decreasing rate", "decreasing at a decreasing rate", "decreasing at an increasing rate", "constant rate of change", "units", "steps in a table", "distance-time graph", "travel graph", "story of a trip", "steepest is fastest", "direct variation", "inverse variation", "speed and time", "spot the mistake", "stage 5", "path"]
+    },
+    {
+      title: "Draw the Change — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/ratios-rates/rates-of-change/draw-the-change.html",
+      ideas: ["construct-graphs", "variable-rates"],
+      note: "Ten questions, Sweet to Spicy, on making a graph from words. Plan it first: where does it start, which way does it go, and where is it steepest? Then draw it by dragging its ends and its bend, with a mouse, a finger or the keyboard. Those three things are what is marked, so any graph that has them is right. Also: choose the graph that fits the words, plot one from its steps, finish a graph, containers that fill, stories in two or three parts, trips, the other side of a story (how much ice has melted, not how much is left), what a graph says, and what is wrong with one. The steps are drawn on the graph at Sweet and Mild, and come on request at Medium. Saves to the student dashboard.",
+      tags: ["quiz", "draw a graph from words", "sketching graphs", "construct graphs", "draw on the screen", "rates of change", "rate of change", "constant rate", "variable rate", "increasing at an increasing rate", "increasing at a decreasing rate", "decreasing at a decreasing rate", "decreasing at an increasing rate", "filling containers", "water height graph", "distance-time graph", "travel graph", "trips", "graph a story", "plan a graph", "spot the mistake", "stage 5", "path"]
+    },
+    {
+      title: "Variation and Rates of Change: Mixed — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/ratios-rates/rates-of-change/mixed.html",
+      ideas: ["constant-rate", "variable-rates", "construct-graphs"],
+      note: "Ten questions, Sweet to Spicy, on the whole of Variation and Rates of Change: direct and inverse variation, finding k, conversion graphs, naming how something changes, and drawing it. Some questions need two ideas at once: say which variation a story is and how it is changing, decide if a claim is true for every direct or inverse variation, and find k, then compare the same step at two places. A good last quiz before a test. The teaching tools’ boards are beside the question at Sweet and Mild, on request at Medium. Saves to the student dashboard.",
+      tags: ["quiz", "mixed", "revision", "direct variation", "inverse variation", "varies directly as", "varies inversely as", "constant of variation", "find k", "conversion graph", "rates of change", "rate of change", "constant rate", "variable rate", "increasing at an increasing rate", "increasing at a decreasing rate", "decreasing at a decreasing rate", "decreasing at an increasing rate", "draw a graph from words", "distance-time graph", "travel graph", "spot the mistake", "stage 5", "path"]
     },
     {
       title: "Reading Graphs — Student Quiz",
@@ -5322,7 +5378,7 @@ window.MMT_TOOL_LINKS = {
       kind: "Student quiz",
       url: "/online-quizzes/stage-5/ratios-rates/variation-and-rates-b.html",
       ideas: ["constant-rate", "variable-rates", "construct-graphs"],
-      note: "Whole-topic quiz (Path outcome): Constant and variable rates of change, travel graphs, containers filling and sketching from a story. Basic and Expected levels; question types can be chosen. Algebra is typed and set out as maths as it is read. Saves to the student dashboard.",
+      note: "Whole-topic quiz (Path outcome): Constant and variable rates of change from graphs and tables, travel graphs, trips with a variable speed, where something changes fastest, the rate of change in direct and inverse variation, containers filling and sketching from a story. Basic and Expected levels; question types can be chosen. Algebra is typed and set out as maths as it is read. Saves to the student dashboard.",
       tags: ["quiz", "whole topic", "subset builder", "stage 5", "variation and rates of change b"]
     },
     {
@@ -6693,6 +6749,54 @@ window.MMT_TOOL_LINKS = {
       ideas: ["graphs-networks"],
       note: "Arrange 1–15 so every pair of neighbours adds to a square number. Free workspace with joins, pen and shared rooms; the network view traces the graph and reasons it out.",
       tags: ["interactive", "networks", "paths", "problem solving"]
+    },
+    {
+      title: "Networks: Vertices, Edges and Degree — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/measurement-space/networks/vertices-edges-and-degree.html",
+      ideas: ["graphs-networks"],
+      note: "Path outcome. Ten questions, Sweet to Spicy, from the Only the Joins Matter teaching tool: say what a vertex, an edge and a degree stand for in a system, count vertices and edges, find a degree with loops and double edges, turn a map or a plan into a network, draw a network from a list, a story or its degrees, find edges from degrees, decide whether a set of degrees is possible, decide whether two drawings are the same network, see who is cut off, and put a mistake right. The teaching tool beside the question. Saves to the student dashboard.",
+      tags: ["quiz", "network", "networks", "graph", "graph theory", "vertex", "vertices", "edge", "edges", "degree", "node", "loop", "map to a network", "table to a network", "sum of degrees", "same graph", "find the mistake", "stage 5", "path"]
+    },
+    {
+      title: "Networks: Trails and Bridges — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/measurement-space/networks/trails-and-bridges.html",
+      ideas: ["eulerian"],
+      note: "Path outcome. Ten questions, Sweet to Spicy, from the Every Bridge Once teaching tool: decide whether a network is connected and find the edge that breaks it, name a walk as a trail, path, circuit or cycle, make one of each on the network, walk along every edge exactly once, count the odd vertices, say whether it can be done and whether you finish where you started, add an edge so that it can, find the shortest way round every street, explain the seven bridges of Königsberg, and put a mistake right. The teaching tool beside the question. Saves to the student dashboard.",
+      tags: ["quiz", "network", "networks", "connected graph", "walk", "trail", "path", "circuit", "cycle", "Eulerian trail", "Eulerian circuit", "Euler", "Königsberg", "seven bridges", "odd vertices", "find the mistake", "stage 5", "path"]
+    },
+    {
+      title: "Networks: Planar Graphs and Euler’s Formula — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/measurement-space/networks/planar-graphs-and-eulers-formula.html",
+      ideas: ["planar-euler"],
+      note: "Path outcome. Ten questions, Sweet to Spicy, from the Untangle It teaching tool: count crossings, drag the vertices until no edges cross, decide whether a graph is planar, count the faces with the outside, use v − e + f = 2 to find a missing number, say what one more edge brings, decide whether a planar graph could exist, draw one to fit, work with degrees, solids and a graph in two pieces, prove that the three houses can’t be done, and put a mistake right. The teaching tool beside the question. Saves to the student dashboard.",
+      tags: ["quiz", "network", "networks", "planar graph", "non-planar", "planar", "crossings", "faces", "regions", "Euler’s formula", "v - e + f = 2", "polyhedra", "three houses", "utilities problem", "find the mistake", "stage 5", "path"]
+    },
+    {
+      title: "Networks: Mixed — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/measurement-space/networks/mixed.html",
+      ideas: ["graphs-networks", "planar-euler", "eulerian"],
+      note: "Path outcome. Ten questions, Sweet to Spicy, from the other three Networks quizzes, with earlier topics joined in: the chance that a vertex is odd, the mean degree, equations for unknown degrees, how long a street sweeper takes, and Euler’s formula for prisms and pyramids. The teaching tool beside the question. Saves to the student dashboard.",
+      tags: ["quiz", "mixed", "network", "networks", "degree", "Eulerian trail", "planar graph", "Euler’s formula", "probability", "mean", "equations", "rates", "revision", "stage 5", "path"]
+    },
+    {
+      title: "Networks, Trails and Bridges — Worksheet Creator",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-5/measurement-space/networks-trails-and-bridges.html",
+      ideas: ["graphs-networks", "eulerian"],
+      note: "Path outcome. Printable, Sweet to Spicy, from the Only the Joins Matter and Every Bridge Once teaching tools, with an answer key that draws every network: what a vertex, an edge and a degree stand for, write the degree at each vertex, draw a network from a list, a story, a table or its degrees, from a map to a network, the same network or not, how many edges from the degrees, connected or not, name a walk and make one, every edge once, Königsberg, one more edge and the street sweeper, and spot the mistake. Off until ticked: trace each picture in one go, and quick questions.",
+      tags: ["worksheet generator", "printable", "network", "networks", "graph", "vertex", "edge", "degree", "map to a network", "same graph", "connected graph", "walk", "trail", "path", "circuit", "cycle", "Eulerian trail", "Eulerian circuit", "Königsberg", "find the mistake", "stage 5", "path"]
+    },
+    {
+      title: "Planar Graphs and Euler’s Formula — Worksheet Creator",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-5/measurement-space/planar-graphs-and-eulers-formula.html",
+      ideas: ["planar-euler"],
+      note: "Path outcome. Printable, Sweet to Spicy, from the Untangle It teaching tool, with an answer key that redraws every graph and numbers every face: draw it with no crossings, planar or non-planar, number the faces, count v, e and f and see what is always 2, add one edge at a time, find a missing number, could there be one, draw one to fit, from the degrees, solids looked at through a face, a graph in two pieces, planar graphs around us, and spot the mistake. Off until ticked: the three houses (draw the pipes, then a proof with gaps), look through a box, and quick questions.",
+      tags: ["worksheet generator", "printable", "network", "networks", "planar graph", "non-planar", "crossings", "faces", "Euler’s formula", "v - e + f = 2", "polyhedra", "three houses", "utilities problem", "proof", "hands-on", "find the mistake", "stage 5", "path"]
     },
     {
       title: "Introduction to Networks",

@@ -2606,6 +2606,30 @@ export const MMT_TOOLS = Object.freeze([
     notes: "MA5-RAT-P-01 (Path): solve-variation, variation-graphs. masteryTopic variation-conversion-graphs. Ten questions, Sweet to Spicy, on straight-line graphs that change one unit to another. Read a graph both ways with a guide line that follows the pointer, a finger or the arrow keys, work out what one small square is worth, and draw the graph from a single fact by dragging a line that turns about (0, 0). Go past the edge of the graph by multiplying, compare a distance in miles with one in kilometres, change money with the rate given in the question, swap the axes, and spot the mistake. From Medium: °C and °F, a straight line that is not direct variation. Spicy goes through two graphs in a row and has an exchange office that takes a fee first. The teaching tool One Line, Two Units beside the question at Sweet and Mild; its steps on request at Medium (recorded as model:n/total) and only after checking at Spicy. A reading or a dragged line is right within half a small square. First check scores; free nudges for an answer in another form; each known slip gets its own message. The MMT-100AU calculator docks beside the question (a switch in the top bar). Saves types[] in the object shape + level, scope, model and calc tags. No typed answer is saved."
   },
   {
+    toolId: "rates-how-is-it-changing-quiz", title: "How Is It Changing? — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "rates-how-is-it-changing-student-quiz", topics: ["ratios-rates"], stage: "Stage 5",
+    launchUrl: "/online-quizzes/stage-5/ratios-rates/rates-of-change/how-is-it-changing.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA5-RAT-P-02 (Path): constant-rate, variable-rates. masteryTopic rates-how-is-it-changing. Ten questions, Sweet to Spicy, on naming how something changes. Two questions make the name: which way does it go, and what do its steps do? Work out a constant rate, with its units, sort lists into constant or not from their steps, give a change its name (increasing at a decreasing rate), choose the graph that fits a story, say where it is changing fastest, read each part of a trip, and put the story of a trip in order. 10 km/h more, or one more friend to share with: inverse variation changes by less and less. Medium has graphs in two parts and trips that come back. Spicy has tables with times that aren’t evenly spaced, the same story told the other way round, and direct variation against inverse. The teaching tool’s own graph, with its steps, for THIS question beside it at Sweet and Mild; its steps on request at Medium (recorded as model:n/total) and only after checking at Spicy. It stops before the answer, and a wrong first answer plays it to the end. A drawing is marked on where it starts, which way it goes and where it is steepest, and nothing else. Average rates and converting units aren’t asked. First check scores; free nudges for an answer in another form; each known slip gets its own message. The MMT-100AU calculator docks beside the question (a switch in the top bar). Saves types[] in the object shape + level, scope, model and calc tags. No typed answer is saved."
+  },
+  {
+    toolId: "rates-draw-the-change-quiz", title: "Draw the Change — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "rates-draw-the-change-student-quiz", topics: ["ratios-rates"], stage: "Stage 5",
+    launchUrl: "/online-quizzes/stage-5/ratios-rates/rates-of-change/draw-the-change.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA5-RAT-P-02 (Path): construct-graphs, variable-rates. masteryTopic rates-draw-the-change. Ten questions, Sweet to Spicy, on making a graph from words. Plan it first: where does it start, which way does it go, and where is it steepest? Then draw it by dragging its ends and its bend, with a mouse, a finger or the keyboard. Those three things are what is marked, so any graph that has them is right. Also: choose the graph that fits the words, plot one from its steps, finish a graph, containers that fill, stories in two or three parts, trips, the other side of a story (how much ice has melted, not how much is left), what a graph says, and what is wrong with one. The teaching tool’s own graph, with its steps, for THIS question beside it at Sweet and Mild; its steps on request at Medium (recorded as model:n/total) and only after checking at Spicy. It stops before the answer, and a wrong first answer plays it to the end. A drawing is marked on where it starts, which way it goes and where it is steepest, and nothing else. Average rates and converting units aren’t asked. First check scores; free nudges for an answer in another form; each known slip gets its own message. The MMT-100AU calculator docks beside the question (a switch in the top bar). Saves types[] in the object shape + level, scope, model and calc tags. No typed answer is saved."
+  },
+  {
+    toolId: "variation-rates-mixed-quiz", title: "Variation and Rates of Change: Mixed — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "variation-rates-mixed-student-quiz", topics: ["ratios-rates"], stage: "Stage 5",
+    launchUrl: "/online-quizzes/stage-5/ratios-rates/rates-of-change/mixed.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA5-RAT-P-01, MA5-RAT-P-02 (Path): constant-rate, variable-rates, construct-graphs. masteryTopic variation-rates-mixed. Ten questions, Sweet to Spicy, on the whole of Variation and Rates of Change: direct and inverse variation, finding k, conversion graphs, naming how something changes, and drawing it. Some questions need two ideas at once: say which variation a story is and how it is changing, decide if a claim is true for every direct or inverse variation, and find k, then compare the same step at two places. A good last quiz before a test. The teaching tool’s own graph, with its steps, for THIS question beside it at Sweet and Mild; its steps on request at Medium (recorded as model:n/total) and only after checking at Spicy. It stops before the answer, and a wrong first answer plays it to the end. A drawing is marked on where it starts, which way it goes and where it is steepest, and nothing else. Average rates and converting units aren’t asked. First check scores; free nudges for an answer in another form; each known slip gets its own message. The MMT-100AU calculator docks beside the question (a switch in the top bar). Saves types[] in the object shape + level, scope, model and calc tags. No typed answer is saved."
+  },
+  {
     toolId: "s5-variation-and-rates-a-quiz", title: "Variation and Rates of Change A: Direct and Inverse Variation — Student Quiz", category: "Quiz",
     enabled: true, resultCollection: "achievements", richCollection: null,
     achievementToolName: "s5-variation-and-rates-a-student-quiz", topics: ["ratios-rates"], stage: "Stage 5",
@@ -2852,6 +2876,38 @@ export const MMT_TOOLS = Object.freeze([
     launchUrl: "/online-quizzes/stage-5/measurement-space/circle-geometry.html",
     supportsAdventureAttempts: false, supportsSkillBreakdown: true,
     notes: "Stage 5 whole-topic quiz (MA5-CIR-P-01, Path; Basic and Expected levels), questions from online-quizzes/stage-5/topic-quiz/s5.js on the shared engine online-quizzes/stage-4/topic-quiz/.",
+  },
+  {
+    toolId: "networks-vertices-edges-and-degree-quiz", title: "Networks: Vertices, Edges and Degree — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "networks-vertices-edges-and-degree-student-quiz", topics: ["measurement-space"], stage: "Stage 5",
+    launchUrl: "/online-quizzes/stage-5/measurement-space/networks/vertices-edges-and-degree.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA5-NET-P-01 (Path). masteryTopic networks-vertices-edges-and-degree. Path outcome. Ten questions, Sweet to Spicy, from the Only the Joins Matter teaching tool: say what a vertex, an edge and a degree stand for in a system, count vertices and edges, find a degree with loops and double edges, turn a map or a plan into a network, draw a network from a list, a story or its degrees, find edges from degrees, decide whether a set of degrees is possible, decide whether two drawings are the same network, see who is cut off, and put a mistake right. Ten questions, one mark each; first check scores. The board beside a question shows the teaching tool's own steps with other numbers, or stops before the answer: free at Sweet and Mild, on request at Medium (recorded as model:n/total), only after checking at Spicy. Some answers are made on the network itself (click, walk, drag, join): what is made is tested, so any right answer is right. A drawing that still has crossings, or a walk with edges still to use, is asked about, not marked. Never saves what was typed or drawn."
+  },
+  {
+    toolId: "networks-trails-and-bridges-quiz", title: "Networks: Trails and Bridges — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "networks-trails-and-bridges-student-quiz", topics: ["measurement-space"], stage: "Stage 5",
+    launchUrl: "/online-quizzes/stage-5/measurement-space/networks/trails-and-bridges.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA5-NET-P-01 (Path). masteryTopic networks-trails-and-bridges. Path outcome. Ten questions, Sweet to Spicy, from the Every Bridge Once teaching tool: decide whether a network is connected and find the edge that breaks it, name a walk as a trail, path, circuit or cycle, make one of each on the network, walk along every edge exactly once, count the odd vertices, say whether it can be done and whether you finish where you started, add an edge so that it can, find the shortest way round every street, explain the seven bridges of Königsberg, and put a mistake right. Ten questions, one mark each; first check scores. The board beside a question shows the teaching tool's own steps with other numbers, or stops before the answer: free at Sweet and Mild, on request at Medium (recorded as model:n/total), only after checking at Spicy. Some answers are made on the network itself (click, walk, drag, join): what is made is tested, so any right answer is right. A drawing that still has crossings, or a walk with edges still to use, is asked about, not marked. Never saves what was typed or drawn."
+  },
+  {
+    toolId: "networks-planar-graphs-and-eulers-formula-quiz", title: "Networks: Planar Graphs and Euler’s Formula — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "networks-planar-graphs-and-eulers-formula-student-quiz", topics: ["measurement-space"], stage: "Stage 5",
+    launchUrl: "/online-quizzes/stage-5/measurement-space/networks/planar-graphs-and-eulers-formula.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA5-NET-P-01 (Path). masteryTopic networks-planar-graphs-and-eulers-formula. Path outcome. Ten questions, Sweet to Spicy, from the Untangle It teaching tool: count crossings, drag the vertices until no edges cross, decide whether a graph is planar, count the faces with the outside, use v − e + f = 2 to find a missing number, say what one more edge brings, decide whether a planar graph could exist, draw one to fit, work with degrees, solids and a graph in two pieces, prove that the three houses can’t be done, and put a mistake right. Ten questions, one mark each; first check scores. The board beside a question shows the teaching tool's own steps with other numbers, or stops before the answer: free at Sweet and Mild, on request at Medium (recorded as model:n/total), only after checking at Spicy. Some answers are made on the network itself (click, walk, drag, join): what is made is tested, so any right answer is right. A drawing that still has crossings, or a walk with edges still to use, is asked about, not marked. Never saves what was typed or drawn."
+  },
+  {
+    toolId: "networks-mixed-quiz", title: "Networks: Mixed — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "networks-mixed-student-quiz", topics: ["measurement-space"], stage: "Stage 5",
+    launchUrl: "/online-quizzes/stage-5/measurement-space/networks/mixed.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA5-NET-P-01 (Path). masteryTopic networks-mixed. Path outcome. Ten questions, Sweet to Spicy, from the other three Networks quizzes, with earlier topics joined in: the chance that a vertex is odd, the mean degree, equations for unknown degrees, how long a street sweeper takes, and Euler’s formula for prisms and pyramids. Ten questions, one mark each; first check scores. The board beside a question shows the teaching tool's own steps with other numbers, or stops before the answer: free at Sweet and Mild, on request at Medium (recorded as model:n/total), only after checking at Spicy. Some answers are made on the network itself (click, walk, drag, join): what is made is tested, so any right answer is right. A drawing that still has crossings, or a walk with edges still to use, is asked about, not marked. Never saves what was typed or drawn."
   },
   {
     toolId: "s5-introduction-to-networks-quiz", title: "Introduction to Networks — Student Quiz", category: "Quiz",

@@ -168,6 +168,13 @@ window.MMT_SERIES = {
       "/interactive-tools/stage-4/measurement-space/angles-parallel-lines/"
     ]
   },
+  "variation-rates": {
+    "name": "Variation and rates of change",
+    "tools": [
+      "/interactive-tools/stage-5/algebra/one-line-two-units/",
+      "/interactive-tools/stage-5/algebra/how-is-it-changing/"
+    ]
+  },
   "ratio": {
     "name": "Ratio",
     "tools": [
@@ -285,6 +292,25 @@ window.MMT_SERIES = {
 };
 
 window.MMT_TOOL_RELATED = {
+  "/interactive-tools/stage-5/algebra/how-is-it-changing/": {
+    "related": [
+      "/interactive-tools/stage-5/algebra/walk-the-graph/",
+      "/interactive-tools/stage-5/algebra/same-graph-different-story/",
+      "/interactive-tools/stage-5/number/compound-interest/"
+    ],
+    "also": [
+      {
+        "href": "/online-quizzes/stage-5/algebra/linear-relationships/reading-graphs.html",
+        "label": "Reading Graphs quiz",
+        "small": "Medium and Spicy: speeds that change, and glasses filling"
+      },
+      {
+        "href": "/worksheet-creators/stage-5/algebra/linear-relationships.html?types=A,B&levels=medium,spicy",
+        "label": "Tell the story, and draw the graph",
+        "small": "Printable: trips and glasses, with an answer key"
+      }
+    ]
+  },
   "/interactive-tools/stage-5/algebra/one-line-two-units/": {
     "related": [
       "/interactive-tools/stage-5/algebra/same-graph-different-story/",
@@ -1426,6 +1452,62 @@ window.MMT_TOOL_RELATED = {
 };
 
 window.MMT_MENU_TEXT = {
+  "/online-quizzes/stage-5/ratios-rates/rates-of-change/how-is-it-changing.html": {
+    "label": "How Is It Changing?",
+    "small": "Which way does it go, and what do its steps do? Name the change, and tell the story of a trip"
+  },
+  "/online-quizzes/stage-5/ratios-rates/rates-of-change/draw-the-change.html": {
+    "label": "Draw the Change",
+    "small": "Plan a graph from its words, then drag it into place: start, direction, and where it is steepest"
+  },
+  "/online-quizzes/stage-5/ratios-rates/rates-of-change/mixed.html": {
+    "label": "Variation and Rates of Change: Mixed",
+    "small": "Both topics: variation, conversion graphs, rates of change, and questions that need two ideas"
+  },
+  "/worksheet-creators/stage-5/ratios-rates/rates-of-change.html": {
+    "label": "Rates of Change",
+    "small": "Printable: name the change, trips, draw it from words, containers, 10 km/h more, with an answer key"
+  },
+  "/online-quizzes/stage-5/measurement-space/networks/vertices-edges-and-degree.html": {
+    "label": "Vertices, Edges and Degree",
+    "small": "Count edge ends, draw a network, are two drawings the same?"
+  },
+  "/online-quizzes/stage-5/measurement-space/networks/trails-and-bridges.html": {
+    "label": "Trails and Bridges",
+    "small": "Name a walk, make one, every edge once, Königsberg"
+  },
+  "/online-quizzes/stage-5/measurement-space/networks/planar-graphs-and-eulers-formula.html": {
+    "label": "Planar Graphs and Euler’s Formula",
+    "small": "Untangle it, count faces, v − e + f = 2, the three houses"
+  },
+  "/online-quizzes/stage-5/measurement-space/networks/mixed.html": {
+    "label": "Mixed",
+    "small": "All three, with probability, means, equations and rates"
+  },
+  "/worksheet-creators/stage-5/measurement-space/networks-trails-and-bridges.html": {
+    "label": "Networks, Trails and Bridges",
+    "small": "Degrees, maps, same or not, name a walk, every edge once"
+  },
+  "/worksheet-creators/stage-5/measurement-space/planar-graphs-and-eulers-formula.html": {
+    "label": "Planar Graphs and Euler’s Formula",
+    "small": "Untangle, count faces, use v − e + f = 2, prove the three houses"
+  },
+  "/worksheet-creators/stage-5/measurement-space/networks-trails-and-bridges.html?types=A,B,C,D,E,F": {
+    "label": "Networks and Degrees",
+    "small": "What stands for what, degrees, maps, same or not"
+  },
+  "/worksheet-creators/stage-5/measurement-space/networks-trails-and-bridges.html?types=G,H,I,J,K,L,M": {
+    "label": "Trails and Bridges",
+    "small": "Connected, name a walk, every edge once, Königsberg"
+  },
+  "/interactive-tools/stage-5/algebra/how-is-it-changing/": {
+    "label": "How Is It Changing? Rates of Change",
+    "small": "Up or down, and what do the steps do? Name it, take a trip, draw it from words (Path)"
+  },
+  "/interactive-tools/stage-5/algebra/how-is-it-changing/lesson-plan.html": {
+    "label": "Pour, Measure, Plot",
+    "small": "A 55-minute practical lesson: fill four containers, draw the graphs, then match them"
+  },
   "/online-quizzes/stage-5/ratios-rates/direct-and-inverse-variation/conversion-graphs.html": {
     "label": "Conversion Graphs",
     "small": "Read one both ways, draw one from a single fact, and go past its edge"

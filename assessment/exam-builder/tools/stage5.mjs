@@ -11,6 +11,8 @@
      - Polynomials / solve-cubic: substitute each stated root.
      - Polynomials, the types of 2026-12-25: every answer is worked out again from
        the words (and the graphs) of the question: checkPoly.
+     - Introduction to networks: degrees, pieces, walks and their names, crossings,
+       faces and Königsberg are all worked out again from the picture: checkNet.
      - Probability: every fraction answer lies in [0, 1].
      - Circle geometry: every angle answer lies strictly between 0° and 180°.
      - Surface area / volume: every numeric answer is positive.
@@ -153,6 +155,54 @@ function checkLog(id, q) {
   return "";
 }
 
+/* networks (2026-12-25): every answer worked out again from the picture or the words, with none of the bank's own code */
+const netOf = d => { const g = d.config.graph || d.config; return { V: g.nodes.map(n => n.id), P: Object.fromEntries(g.nodes.map(n => [n.id, [n.x, n.y]])), E: g.edges.map(e => [e.from, e.to, e.label]) }; };
+const vDeg = G => Object.fromEntries(G.V.map(v => [v, G.E.reduce((s, e) => s + (e[0] === v) + (e[1] === v), 0)]));
+const pieces = G => { const r = Object.fromEntries(G.V.map(v => [v, v])), f = v => (r[v] === v ? v : f(r[v])); G.E.forEach(([a, b]) => { r[f(a)] = f(b); }); return new Set(G.V.map(f)).size; };
+const same2 = (a, b) => [...a].sort().join() === [...b].sort().join(), pairs = t => [...String(t).matchAll(/\b([A-H])–([A-H])\b/g)].map(m => [m[1], m[2]].sort().join("")), eKeys = G => G.E.map(e => [e[0], e[1]].sort().join("")).sort();
+const crossings = G => { let k = 0; const o = (a, b, c) => Math.sign((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])); G.E.forEach((e, i) => G.E.slice(0, i).forEach(f => { if (new Set([e[0], e[1], f[0], f[1]]).size < 4) return; const [a, b, c, d] = [e[0], e[1], f[0], f[1]].map(v => G.P[v]); if (o(a, b, c) !== o(a, b, d) && o(c, d, a) !== o(c, d, b)) k++; })); return k; };
+/* a walk by its letters: the edges it uses, one of them each time, a double edge counted once for each copy */
+function walkOf(G, W) { const left = {}, all = {}; eKeys(G).forEach(k => { all[k] = left[k] = (left[k] || 0) + 1; }); let twice = false; for (let i = 1; i < W.length; i++) { const k = [W[i - 1], W[i]].sort().join(""); if (!all[k]) return null; if (--left[k] < 0) twice = true; } const closed = W[0] === W[W.length - 1], inside = closed ? W.slice(0, -1) : W, again = new Set(inside).size < inside.length; return { closed, again, twice, every: Object.values(left).every(x => x === 0) && !twice, name: twice ? "walk" : closed ? (again ? "circuit" : "cycle") : again ? "trail" : "path" }; }
+const KON = drop => { const B = [["A", "B"], ["A", "B"], ["A", "C"], ["A", "C"], ["A", "D"], ["B", "D"], ["C", "D"]]; return { V: ["A", "B", "C", "D"], E: drop ? B.filter((e, i) => i !== B.findIndex(x => x.join("") === drop)) : B }; };
+const oddOf = G => { const d = vDeg(G); return G.V.filter(v => d[v] % 2); }, wordNo = { two: 2, three: 3, four: 4, five: 5, six: 6 };
+function checkNet(id, q) {
+  const P = String(q.prompt), A = String(q.answer), S = q.subparts || [], N = (P.match(/\d+/g) || []).map(Number), pair = q.diagram && q.diagram.config.graphs ? q.diagram.config.graphs.map(g => netOf({ config: g })) : null, G = q.diagram && !pair && q.diagram.config.diagramType !== "konigsberg" ? netOf(q.diagram) : null, d = G ? vDeg(G) : null, few = (q.mcDistractors || []).length === 1 ? "only one distractor" : "";
+  if (q.choices && q.choices.filter(c => c === q.answer).length !== 1) return "the answer is not one of the choices";
+  if (q.answerDiagram && G && /crossing|cross\.”|Take out/.test(P)) { const H = netOf(q.answerDiagram), out = pairs((P.match(/Take out the edge (.–.)/) || [])[1]); if (crossings(H)) return "the finished drawing still has a crossing"; if (!same2(eKeys(H), eKeys(G).filter(k => !out.includes(k)))) return "the finished drawing is another graph"; }
+  if (id === "vertices-edges-degree") {
+    if (/degree of vertex/.test(P)) return d[P.match(/vertex ([A-H])/)[1]] === Number(A) ? few : "wrong degree";
+    if (/odd degree/.test(P)) return same2(A.match(/\b[A-H]\b/g) || [], G.V.filter(v => d[v] % 2)) ? few : "wrong odd vertices";
+    if (/every vertex/.test(P)) return G.V.every(v => A.includes(`${v} ${d[v]}`)) && A.includes(`${G.E.length} edges`) ? few : "wrong degrees";
+    return A === `${G.V.length} vertices and ${G.E.length} edges` ? few : "wrong count"; }
+  if (id === "sum-of-degrees") { const s = N.reduce((a, b) => a + b, 0); return /Is it possible/.test(P) ? /^No/.test(A) === (s % 2 === 1) ? few : "wrong verdict" : Number(A) === s / 2 ? few : "wrong number of edges"; }
+  if (id === "network-from-table") { const [h, ...r] = q.table.rows; return h.length === r.length + 1 && r.every((row, i) => row[0] === h[i + 1] && row.slice(1).every((c, j) => c === r[j][i + 1]) && A.includes(`${row[0]}: ${row.slice(1).filter(c => /\d/.test(String(c))).length}`)) ? few : "wrong degrees from the table"; }
+  if (id === "same-graph-different-drawings") { const [a, b] = pair, eq = same2(eKeys(a), eKeys(b)), D = pair.map(g => Object.values(vDeg(g)).sort((x, y) => y - x).join(", "));
+    if (/Use the degrees/.test(P)) return D[0] !== D[1] && A.includes(D[0]) && A.includes(D[1]) && /^No/.test(A) ? few : "the degrees don't tell them apart";
+    if (/^No/.test(A)) { const [x, y] = pairs(A); return !eq && eKeys(a).includes(x) && !eKeys(b).includes(x) && eKeys(b).includes(y) && !eKeys(a).includes(y) ? few : "wrong reason"; } return eq && same2(pairs(A), eKeys(a)) ? few : "not the same graph"; }
+  if (id === "planar-and-non-planar") {
+    if (!G) return few; const k5 = G.V.length === 5 && G.E.length === 10, k33 = G.V.length === 6 && G.E.length === 9 && G.V.every(v => d[v] === 3) && !G.E.some(e => G.V.some(v => eKeys(G).includes([e[0], v].sort().join("")) && eKeys(G).includes([e[1], v].sort().join(""))));
+    if (/^No, it is non-planar/.test(A) || /is non-planar\. Take out/.test(P)) return k5 || k33 ? few : "not one that can never be drawn"; if (!q.answerDiagram) return "says planar and doesn't show it"; const k = P.match(/has (\d+) crossing/); return !crossings(G) || (k && Number(k[1]) !== crossings(G)) ? "wrong number of crossings" : few; }
+  if (id === "faces-and-euler-formula") {
+    if (G) { const v = G.V.length, e = G.E.length, f = 2 - v + e; if (pieces(G) !== 1 || crossings(G)) return "not a plane drawing in one piece"; return /How many faces/.test(P) ? Number(A) === f ? few : "wrong faces" : A.startsWith(`v = ${v}, e = ${e}, f = ${f},`) ? few : "wrong v, e, f"; }
+    const n = parseInt(A, 10); let v, e, f; if (/^Could/.test(P)) { [v, e, f] = N; return /^Yes/.test(A) === (v - e + f === 2) && e >= v - 1 ? few : "wrong verdict"; }
+    if (/every vertex has degree/.test(P)) { v = N[0]; e = v * N[1] / 2; f = n; } else if (/number of vertices\.$/.test(P)) { [f, e] = N; v = n; } else if (/number of faces\.$/.test(P)) { [v, e] = N; f = n; } else { [v, f] = N; e = n; } return v - e + f === 2 && e >= v - 1 && e <= 3 * v - 6 ? few : "Euler's formula fails"; }
+  if (id === "connected-walk-trail-path-cycle") {
+    if (/Which of these graphs is connected/.test(P)) { const c = pair.map(pieces); return c[Number(A[6]) - 1] === 1 && c[Number(A.match(/Graph (\d) is in/)[1]) - 1] === 2 ? few : "wrong graph"; }
+    if (/breaks it/.test(P)) { const br = G.E.filter((e, i) => pieces({ V: G.V, E: G.E.filter((x, j) => j !== i) }) > 1); return br.length === 1 && pairs(A)[0] === [br[0][0], br[0][1]].sort().join("") ? few : "wrong edge"; }
+    if (/someone goes/.test(P)) { const w = walkOf(G, P.match(/goes ((?:[A-H], )+[A-H])/)[1].split(", ")); return w && A.toLowerCase().startsWith(w.name) ? few : "wrong name"; }
+    if (/Give each of these walks/.test(P)) return S.every(p => { const w = walkOf(G, p.prompt.split(", ")); return w && w.name === p.answer; }) ? few : "wrong name";
+    if (/Use the letters/.test(P)) return S.every(p => { const w = walkOf(G, p.answer.match(/(?:[A-H], )+[A-H]/)[0].split(", ")), ends = p.prompt.match(/from ([A-H]) to ([A-H])/), V = p.answer.match(/(?:[A-H], )+[A-H]/)[0]; return w && (ends ? w.name === "path" && V[0] === ends[1] && V[V.length - 1] === ends[2] : /cycle/.test(p.prompt) && !/not/.test(p.prompt) ? w.name === "cycle" : /trail/.test(p.prompt) ? w.name === "trail" : /circuit/.test(p.prompt) ? w.name === "circuit" : false); }) ? few : "wrong walk"; return few; }
+  if (id === "eulerian-trails-circuits") {
+    if (/Which one edge could you add/.test(P)) { const o = oddOf(G), all = []; if (o.length !== 4) return "not 4 odd vertices"; o.forEach((a, i) => o.slice(0, i).forEach(b => { const k = [a, b].sort().join(""); if (!eKeys(G).includes(k)) all.push(k); })); return pieces(G) === 1 && same2(pairs(A), all) ? few : "wrong edges to add"; }
+    if (!S.length) return few; const o = G ? oddOf(G).length : N.filter(x => x % 2).length, one = G ? pieces(G) === 1 : N.reduce((a, b) => a + b, 0) >= 2 * N.length - 2; if (!one || (G ? 0 : N.reduce((a, b) => a + b, 0) % 2)) return "there is no such connected graph";
+    if (/^Yes/.test(S[0].answer) !== o <= 2 || (o <= 2 && /^Yes/.test(S[1].answer) !== (o === 0))) return "wrong verdict"; if (S[2] && o <= 2) { const w = walkOf(G, S[2].answer.match(/(?:[A-H], )+[A-H]/)[0].split(", ")); if (!w || !w.every || w.closed !== (o === 0)) return "that way doesn't use every edge once"; } return few; }
+  if (id === "konigsberg-bridges") {
+    const m = P.match(/between ([A-D]) and ([A-D])/); if (m) { const k = [m[1], m[2]].sort(), H = /taken away/.test(P) ? KON(k.join("")) : { V: ["A", "B", "C", "D"], E: KON().E.concat([k]) }, o = oddOf(H); if (/taken away/.test(P) && H.E.length !== 6) return "no such bridge"; return o.length === 2 && same2((A.match(/Start at ([A-D]) or ([A-D])/) || []).slice(1), o) ? few : "wrong start"; }
+    if (/degree of each/.test(P)) { const D = vDeg(KON()); return Object.keys(D).every(v => A.includes(`${v} ${D[v]}`)) ? few : "wrong degrees"; } if (/smallest number/.test(P)) { const add = [...A.matchAll(/from ([A-D]) to ([A-D])/g)].map(x => [x[1], x[2]]); return add.length === 2 && !oddOf({ V: ["A", "B", "C", "D"], E: KON().E.concat(add) }).length ? few : "wrong bridges"; } return few; }
+  if (/^weighted/.test(id)) { const w = Object.fromEntries(G.E.map(e => [[e[0], e[1]].sort().join(""), Number(e[2])])), len = R => R.slice(1).reduce((s, v, i) => s + w[[R[i], v].sort().join("")], 0); if (id === "weighted-route-length") return len(P.match(/route ([A-H–]+)/)[1].split("–")) === parseInt(A, 10) ? few : "wrong length"; const [a, b] = P.match(/from ([A-H]) to ([A-H])/).slice(1), D = Object.fromEntries(G.V.map(v => [v, v === a ? 0 : Infinity])); G.V.forEach(() => G.E.forEach(e => { const z = Number(e[2]); D[e[1]] = Math.min(D[e[1]], D[e[0]] + z); D[e[0]] = Math.min(D[e[0]], D[e[1]] + z); })); const R = A.match(/^([A-H–]+)/)[1].split("–"); return len(R) === D[b] && Number(A.match(/(\d+) min/)[1]) === D[b] ? few : "not the shortest"; }
+  return few;
+}
+
 for (const bank of banks) {
   const mod = await import(path.join(DIR, bank, "index.js"));
   const gen = Object.entries(mod).find(([k]) => /^generate.*Questions$/.test(k))?.[1];
@@ -188,6 +238,10 @@ for (const bank of banks) {
       if (bank === "logarithms") {
         let bad; try { bad = checkLog(t.id, q); } catch (e) { bad = `could not be checked: ${e.message}`; }
         if (!bad && texts(q).some(v => /−0(?![.\d])/.test(String(v)))) bad = "prints −0";
+        if (bad) { fail(bank, t.id, bad, q); break; }
+      }
+      if (bank === "introduction-to-networks") {
+        let bad; try { bad = checkNet(t.id, q); } catch (e) { bad = `could not be checked: ${e.message}`; }
         if (bad) { fail(bank, t.id, bad, q); break; }
       }
       if (bank === "polynomials" && t.id === "solve-cubic" && /^Solve [^(]* = 0/.test(q.prompt)) {

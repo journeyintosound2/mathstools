@@ -13,8 +13,8 @@ WSF.page({
   T(G_INTRODUCTION_TO_NETWORKS, 'basic', 'network-from-table', "Draw a network from a table", 'graphs-networks'),
   T(G_INTRODUCTION_TO_NETWORKS, 'basic', 'planar-and-non-planar', "Planar and non-planar graphs", 'planar-euler'),
   T(G_INTRODUCTION_TO_NETWORKS, 'basic', 'faces-and-euler-formula', "Faces and Euler’s formula", 'planar-euler'),
-  T(G_INTRODUCTION_TO_NETWORKS, 'basic', 'connected-walk-trail-path-cycle', "Connected graphs, walks, trails, paths and cycles", 'eulerian'),
-  T(G_INTRODUCTION_TO_NETWORKS, 'basic', 'eulerian-trails-circuits', "Eulerian trails and circuits", 'eulerian'),
+  T(G_INTRODUCTION_TO_NETWORKS, 'basic', 'connected-walk-trail-path-cycle', "Connected graphs, walks, trails, paths, circuits and cycles", 'eulerian'),
+  T(G_INTRODUCTION_TO_NETWORKS, 'basic', 'eulerian-trails-circuits', "Eulerian trails and circuits: every edge exactly once", 'eulerian'),
   T(G_INTRODUCTION_TO_NETWORKS, 'basic', 'konigsberg-bridges', "Königsberg bridges problem", 'eulerian'),
   T(G_INTRODUCTION_TO_NETWORKS, 'expected', 'network-definition', "Network, graph, vertex and edge definitions", 'graphs-networks'),
   T(G_INTRODUCTION_TO_NETWORKS, 'expected', 'vertices-edges-degree', "Identify vertices, edges and degree", 'graphs-networks'),
@@ -24,8 +24,8 @@ WSF.page({
   T(G_INTRODUCTION_TO_NETWORKS, 'expected', 'same-graph-different-drawings', "Same graph drawn in different ways", 'graphs-networks'),
   T(G_INTRODUCTION_TO_NETWORKS, 'expected', 'planar-and-non-planar', "Planar and non-planar graphs", 'planar-euler'),
   T(G_INTRODUCTION_TO_NETWORKS, 'expected', 'faces-and-euler-formula', "Faces and Euler’s formula", 'planar-euler'),
-  T(G_INTRODUCTION_TO_NETWORKS, 'expected', 'connected-walk-trail-path-cycle', "Connected graphs, walks, trails, paths and cycles", 'eulerian'),
-  T(G_INTRODUCTION_TO_NETWORKS, 'expected', 'eulerian-trails-circuits', "Eulerian trails and circuits", 'eulerian'),
+  T(G_INTRODUCTION_TO_NETWORKS, 'expected', 'connected-walk-trail-path-cycle', "Connected graphs, walks, trails, paths, circuits and cycles", 'eulerian'),
+  T(G_INTRODUCTION_TO_NETWORKS, 'expected', 'eulerian-trails-circuits', "Eulerian trails and circuits: every edge exactly once", 'eulerian'),
   T(G_INTRODUCTION_TO_NETWORKS, 'expected', 'konigsberg-bridges', "Königsberg bridges problem", 'eulerian')
   ]
 });

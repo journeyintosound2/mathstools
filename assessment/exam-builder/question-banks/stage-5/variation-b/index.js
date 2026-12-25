@@ -8,13 +8,17 @@
 
   Content:
     - constant rates: the gradient of a straight-line graph as a rate, with
-      units
+      units, and a constant rate from a table, increasing or decreasing
     - travel (distance–time) graphs: speeds of each section, rests, return
       journeys, steepest = fastest, average speed
+    - trips with a variable speed: straight parts and curved parts
     - describing variable rates: increasing/decreasing at an increasing or
-      decreasing rate
-    - matching stories to graphs and sketching graphs from stories,
-      including containers filling at a constant rate
+      decreasing rate, from a graph or from the steps in a table; where a graph
+      is changing fastest
+    - the rate of change in direct variation (constant) and in inverse
+      variation (decreasing at a decreasing rate)
+    - matching stories and descriptions to graphs, and sketching graphs from
+      stories, including containers filling at a constant rate
   Extension, not in NESA's dot points: converting rates between units, and the
   average rate of change between two points. A type marked extension is off until
   a teacher ticks it, and it is not in the online quiz.
@@ -32,12 +36,19 @@ const TOPIC = "Variation and Rates of Change B";
 
 const TYPE_LIST = [
   { id: "gradient-as-rate", label: "The gradient as a rate of change" },
+  { id: "constant-rate-table", label: "A constant rate from a table, with its units" },
   { id: "travel-graph-speeds", label: "Travel graphs: speeds of each section" },
   { id: "travel-graph-interpret", label: "Travel graphs: interpret the journey" },
   { id: "compare-rates-graph", label: "Compare two rates on one graph" },
   { id: "describe-variable-rate", label: "Describe a variable rate of change" },
+  { id: "name-from-table", label: "Name the change from the steps in a table" },
+  { id: "variable-speed-trip", label: "A trip with a variable speed" },
+  { id: "fastest-point", label: "Where is it changing fastest?" },
+  { id: "direct-inverse-rate", label: "The rate of change in direct and inverse variation" },
+  { id: "inverse-equal-steps", label: "Inverse variation: does the same step always take off the same?" },
   { id: "container-filling", label: "Containers filling: which graph?" },
   { id: "story-to-graph", label: "Match a story to a graph" },
+  { id: "graph-from-name", label: "Match a description to a graph" },
   { id: "sketch-from-story", label: "Sketch a graph from a story" },
   { id: "rates-multi-part", label: "Multi-part rates problem" },
   { id: "convert-rates", label: "Extension: convert rates between units", extension: true },
@@ -77,6 +88,31 @@ function gradientAsRateQuestion() {
     space: SPACE_SIZES.MEDIUM,
     mcDistractors: [`${num(-m)} ${c.unit}`, `${num(b)} ${c.unit}`, `${n2(1 / m)} ${c.unit}`].map(s => s),
     tags: ["gradient", "constant rate"]
+  });
+}
+
+/* a table with equal steps: the rate, with its units, and which way it goes */
+const RATE_TABLES = [
+  { s: "A tank is being emptied.", it: "The water in the tank", h: ["Time (min)", "Water (L)"], u: "L per minute", dx: [2, 4, 5], m: [-15, -20, -25, -30], c: [400, 500, 600] },
+  { s: "A tank is being filled.", it: "The water in the tank", h: ["Time (min)", "Water (L)"], u: "L per minute", dx: [2, 4, 5], m: [12, 15, 20, 35], c: [0, 40, 90] },
+  { s: "A candle is burning.", it: "The height of the candle", h: ["Time (h)", "Height (cm)"], u: "cm per hour", dx: [2], m: [-1.5, -2, -2.5], c: [24, 28, 30] },
+  { s: "A train is travelling between two towns.", it: "The distance", h: ["Time (min)", "Distance (km)"], u: "km per minute", dx: [5, 10], m: [1.5, 2, 2.5], c: [0] },
+  { s: "Ana saves the same amount every week.", it: "The total", h: ["Time (weeks)", "Total ($)"], u: "dollars per week", dx: [2, 3, 4], m: [15, 20, 25, 35], c: [60, 100, 150] }
+];
+function constantRateTableQuestion() {
+  const C = choice(RATE_TABLES); const dx = choice(C.dx); const m = choice(C.m); const c = choice(C.c);
+  const xs = [0, 1, 2, 3, 4].map(i => i * dx); const ys = xs.map(x => c + m * x);
+  if (Math.min(...ys) < 0) return constantRateTableQuestion();
+  const up = m > 0 ? "Increasing" : "Decreasing"; const dn = m > 0 ? "Decreasing" : "Increasing"; const a = Math.abs(m); const say = (w, v) => `${w} at ${n2(v)} ${C.u}`;
+  return q({
+    type: "constant-rate-table", marks: 2,
+    prompt: `${C.s} ${C.it} is changing at a constant rate. Describe the rate, with its units.`,
+    table: { headerRow: false, rows: [[C.h[0], ...xs.map(String)], [C.h[1], ...ys.map(v => n2(v))]] },
+    answer: say(up, a),
+    working: [`It goes ${m > 0 ? "up" : "down"} by ${n2(a * dx)} every step, and each step is ${dx} ${C.h[0].replace(/.*\((.*)\)/, "$1").replace("min", "minutes").replace(/^h$/, "hours")}.`, `${n2(a * dx)} ÷ ${dx} = ${n2(a)}`],
+    space: SPACE_SIZES.SMALL,
+    mcDistractors: [say(dn, a), say(up, a * dx), say(dn, a * dx)],
+    tags: ["constant rate", "table"]
   });
 }
 
@@ -244,7 +280,8 @@ const RATE_SHAPES = [
   { d: "increasing at a decreasing rate", f: t => 10 - (10 - t) ** 2 / 10 },
   { d: "decreasing at an increasing rate", f: t => 10 - t * t / 10 },
   { d: "decreasing at a decreasing rate", f: t => (10 - t) ** 2 / 10 },
-  { d: "increasing at a constant rate", f: t => t * 0.9 }
+  { d: "increasing at a constant rate", f: t => t * 0.9 },
+  { d: "decreasing at a constant rate", f: t => 9.5 - t * 0.9 }
 ];
 const sampleFn = (f, a = 0, b = 10, n = 40) => Array.from({ length: n + 1 }, (_, i) => { const t = a + ((b - a) * i) / n; return [t, f(t)]; });
 
@@ -259,6 +296,147 @@ function describeVariableRateQuestion() {
     space: SPACE_SIZES.SMALL,
     mcDistractors: RATE_SHAPES.filter((_, i) => i !== k).map(s => `${s.d[0].toUpperCase()}${s.d.slice(1)}`),
     tags: ["variable rate"]
+  });
+}
+
+const cap1 = t => t[0].toUpperCase() + t.slice(1);
+
+/* the steps in a table give both words of the name */
+const NAME_TABLES = [
+  { s: "A cup of tea cools.", it: "the temperature", h: ["Time (min)", "Temperature (°C)"], xs: [0, 10, 20, 30, 40], v: [[90, 71, 57, 47, 40], [88, 68, 54, 44, 37]], k: [-1, -1] },
+  { s: "A ball is dropped from a tower.", it: "its height", h: ["Time (s)", "Height (m)"], xs: [0, 1, 2, 3, 4], v: [[80, 75, 60, 35, 0], [125, 120, 105, 80, 45]], k: [-1, 1] },
+  { s: "A flat phone is plugged in.", it: "its charge", h: ["Time (min)", "Charge (%)"], xs: [0, 20, 40, 60, 80], v: [[0, 40, 64, 80, 90], [0, 38, 62, 78, 88]], k: [1, -1] },
+  { s: "A car pulls away from the lights.", it: "the distance it has gone", h: ["Time (s)", "Distance (m)"], xs: [0, 1, 2, 3, 4], v: [[0, 2, 8, 18, 32], [0, 1, 4, 9, 16]], k: [1, 1] },
+  { s: "The number of bacteria in a dish doubles every hour.", it: "the number of bacteria", h: ["Time (h)", "Bacteria"], xs: [0, 1, 2, 3, 4], v: [[20, 40, 80, 160, 320], [5, 10, 20, 40, 80]], k: [1, 1] },
+  { s: "Half of the medicine in the body is used up every 4 hours.", it: "the amount left", h: ["Time (h)", "Amount left (mg)"], xs: [0, 4, 8, 12, 16], v: [[80, 40, 20, 10, 5], [160, 80, 40, 20, 10]], k: [-1, -1] },
+  { s: "A pump empties a pool.", it: "the water in the pool", h: ["Time (h)", "Water (kL)"], xs: [0, 1, 2, 3, 4], v: [[90, 75, 60, 45, 30], [120, 95, 70, 45, 20]], k: [-1, 0] },
+  { s: "A tap fills a bath.", it: "the water in the bath", h: ["Time (min)", "Water (L)"], xs: [0, 2, 4, 6, 8], v: [[0, 24, 48, 72, 96], [10, 40, 70, 100, 130]], k: [1, 0] }
+];
+const rateName = ([d, t]) => `${d > 0 ? "Increasing" : "Decreasing"} at ${t > 0 ? "an increasing" : t < 0 ? "a decreasing" : "a constant"} rate`;
+function nameFromTableQuestion() {
+  const C = choice(NAME_TABLES); const v = choice(C.v); const [d, t] = C.k;
+  const steps = v.slice(1).map((y, i) => Math.abs(y - v[i])).join(", ");
+  const others = [[d, t || 1], [-d, t], [d, -t || -1], [-d, -t || 1], [d, 0], [-d, 0]].map(rateName).filter((x, i, a) => x !== rateName(C.k) && a.indexOf(x) === i).slice(0, 3);
+  return q({
+    type: "name-from-table", marks: 2,
+    prompt: `${C.s} Describe how ${C.it} is changing. Use the words “increasing” or “decreasing”, and describe the rate.`,
+    table: { headerRow: false, rows: [[C.h[0], ...C.xs.map(String)], [C.h[1], ...v.map(String)]] },
+    answer: rateName(C.k),
+    working: [`It goes ${d > 0 ? "up" : "down"}, so it is ${d > 0 ? "increasing" : "decreasing"}.`, `The steps are ${steps}. They ${t > 0 ? "get bigger" : t < 0 ? "get smaller" : "stay the same"}, so the rate is ${t > 0 ? "increasing" : t < 0 ? "decreasing" : "constant"}.`],
+    space: SPACE_SIZES.SMALL,
+    mcDistractors: others,
+    tags: ["variable rate", "table"]
+  });
+}
+
+/* a trip with straight parts and curved parts: speeding up, steady, slowing down, not moving */
+const TRIPS = [
+  ["up", "steady", "down", "stop"], ["steady", "down", "stop", "up"], ["up", "down", "stop", "back"], ["up", "steady", "stop", "back"]
+];
+const TRIP_SAY = { up: "It is speeding up: the graph is a curve that gets steeper.", steady: "It is going at a steady speed: the graph is a straight line that slopes.", down: "It is slowing down: the graph is a curve that gets flatter.", stop: "It is not moving: the graph is flat.", back: "It is coming back at a steady speed: the graph is a straight line that goes down." };
+const TRIP_MC = { up: "It is speeding up", steady: "It is going at a steady speed", down: "It is slowing down", stop: "It is not moving", back: "It is coming back at a steady speed" };
+function variableSpeedTripQuestion() {
+  const K = choice(TRIPS); const T = 20; const V = choice([5, 6, 8, 10]);
+  let d = 0; const P = K.map(k => { const d0 = d; const f = k === "up" ? t => d0 + V * t * t / (2 * T) : k === "down" ? t => d0 + V * t - V * t * t / (2 * T) : k === "steady" ? t => d0 + V * t : k === "back" ? t => d0 * (1 - t / T) : () => d0; d = f(T); return f; });
+  const top = Math.max(...P.map(f => f(T))); const step = [10, 20, 25, 50].find(v => top / v <= 8) || 100; const yMax = Math.ceil(top * 1.12 / step) * step;
+  const pts = P.flatMap((f, i) => Array.from({ length: i === P.length - 1 ? 21 : 20 }, (_, j) => [i * T + j, f(j)]));
+  const i = randInt(0, 3); const L = LETTERS; const j = choice([0, 1, 2, 3].filter(z => z !== i));
+  const sub = (z, l) => ({ label: l, prompt: `What is the bus doing in section ${L[z]}? How does the graph show this?`, marks: 2, answer: TRIP_SAY[K[z]], working: [], space: SPACE_SIZES.SMALL });
+  return q({
+    type: "variable-speed-trip", marks: 4,
+    prompt: "The graph shows a bus trip, in sections A, B, C and D.",
+    diagram: plane({ xMin: 0, xMax: 4 * T, yMin: 0, yMax, xStep: 10, yStep: step, axisNames: ["t (s)", "distance (m)"], equal: false, width: 460, height: 260, polylines: [{ pts }], segments: [1, 2, 3].map(z => ({ from: [z * T, 0], to: [z * T, yMax], dashed: true, colour: "#94a3b8" })), texts: L.map((t, z) => ({ x: (z + 0.5) * T, y: yMax * 0.95, text: t })) }),
+    subparts: [sub(i, "(a)"), sub(j, "(b)")],
+    answer: `(a) ${TRIP_MC[K[i]]}; (b) ${TRIP_MC[K[j]]}`,
+    working: [],
+    space: SPACE_SIZES.SMALL,
+    mcEligible: false,
+    tags: ["travel graph", "variable speed"]
+  });
+}
+
+/* four points on a curve: fastest is steepest, not highest */
+const FAST = [
+  { s: "a tank as it empties", it: "the depth of the water", ax: "depth", f: t => (10 - t) ** 2 / 10.5, at: [0.7, 3.5, 6.2, 9], best: 0 },
+  { s: "a battery as it charges", it: "the charge", ax: "charge", f: t => 9.6 * (1 - Math.exp(-t / 2.6)), at: [0.6, 3, 6, 9.2], best: 0 },
+  { s: "a car as it pulls away", it: "the distance", ax: "distance", f: t => t * t / 10.6, at: [0.8, 3.8, 6.6, 9.3], best: 3 },
+  { s: "a sunflower as it grows", it: "the height", ax: "height", f: t => 9.4 / (1 + Math.exp(-(t - 5) * 1.05)), at: [1, 5, 7.6, 9.5], best: 1 },
+  { s: "the water at a jetty as the tide goes out", it: "the depth of the water", ax: "depth", f: t => 5.2 + 4.2 * Math.cos(Math.PI * t / 10), at: [0.4, 2.2, 5, 9.4], best: 2 }
+];
+function fastestPointQuestion() {
+  const F = choice(FAST); const L = ["P", "Q", "R", "S"]; const ys = F.at.map(F.f); const hi = ys.indexOf(Math.max(...ys));
+  const slope = x => F.f(x + 0.05) - F.f(x - 0.05);
+  return q({
+    type: "fastest-point", marks: 2,
+    prompt: `The graph shows ${F.s}. At which of the points P, Q, R and S is ${F.it} changing fastest?`,
+    diagram: plane({ xMin: 0, xMax: 10, yMin: 0, yMax: 10, numbers: false, grid: false, axisNames: ["time", F.ax], width: 380, height: 250, equal: false, polylines: [{ pts: sampleFn(F.f) }], points: F.at.map((x, i) => ({ x, y: ys[i], label: L[i], labelPos: slope(x) > 0 ? "nw" : "ne" })) }),
+    answer: L[F.best],
+    working: [`Fastest means steepest. The graph is steepest at ${L[F.best]}.`, hi === F.best ? "How high the graph is doesn’t matter." : `${L[hi]} is the highest point, but the graph isn’t steepest there.`],
+    space: SPACE_SIZES.SMALL,
+    mcDistractors: L.filter((_, i) => i !== F.best),
+    tags: ["variable rate", "graph"]
+  });
+}
+
+/* direct variation is a constant rate; inverse variation decreases at a decreasing rate */
+const VARIES = [
+  { d: 1, s: "The cost of petrol varies directly as the number of litres.", x: "the number of litres", y: "the cost" },
+  { d: 1, s: "Pay varies directly as the hours worked.", x: "the number of hours", y: "the pay" },
+  { d: 1, s: "The mass of a pile of bricks varies directly as the number of bricks.", x: "the number of bricks", y: "the mass" },
+  { d: -1, s: "The time for a trip varies inversely as the speed.", x: "the speed", y: "the time" },
+  { d: -1, s: "The time to paint a hall varies inversely as the number of painters.", x: "the number of painters", y: "the time" },
+  { d: -1, s: "The amount each friend pays varies inversely as the number of friends.", x: "the number of friends", y: "the amount each one pays" }
+];
+function directInverseRateQuestion() {
+  const v = choice(VARIES); const ans = v.d > 0 ? rateName([1, 0]) : rateName([-1, -1]);
+  return q({
+    type: "direct-inverse-rate", marks: 1,
+    prompt: `${v.s} As ${v.x} increases, how is ${v.y} changing?`,
+    answer: ans,
+    working: v.d > 0 ? ["Direct variation is a straight line through (0, 0), so every step is the same: a constant rate."] : ["Inverse variation goes down by a lot at first, and then by less and less. Try 24 ÷ 1, 24 ÷ 2, 24 ÷ 3, 24 ÷ 4: 24, 12, 8, 6."],
+    space: SPACE_SIZES.SMALL,
+    mcDistractors: [[1, 0], [-1, 0], [-1, -1], [1, 1]].map(rateName).filter(x => x !== ans),
+    tags: ["direct variation", "inverse variation", "rate of change"]
+  });
+}
+
+/* the same step along the bottom saves less and less */
+const EQUAL_STEPS = [
+  { s: v => `A trip is ${v} km long.`, k: [10, 20, 30], f: (v, x) => v * 60 / x, P: [[10, 20], [50, 60]], x: "speed", u: "minutes", w: ([a, b]) => `How much time is saved by going at ${b} km/h, not ${a} km/h?`, it: "the time" },
+  { s: v => `Friends share a $${v} bill equally.`, k: [60, 120, 180], f: (v, x) => v / x, P: [[2, 3], [5, 6]], x: "number of friends", u: "$", w: ([a, b]) => `How much less does each friend pay if ${b} friends share it, not ${a}?`, it: "the amount each friend pays" },
+  { s: v => `Volunteers share the job of putting out ${v} chairs equally.`, k: [120, 240, 360], f: (v, x) => v / x, P: [[2, 3], [5, 6]], x: "number of volunteers", u: "chairs", w: ([a, b]) => `How many fewer chairs does each volunteer put out if there are ${b} volunteers, not ${a}?`, it: "the number of chairs that each one puts out" }
+];
+function inverseEqualStepsQuestion() {
+  const E = choice(EQUAL_STEPS); const v = choice(E.k); const m = x => (E.u === "$" ? `$${n2(x)}` : `${n2(x)} ${E.u}`);
+  const D = E.P.map(([a, b]) => E.f(v, a) - E.f(v, b));
+  return q({
+    type: "inverse-equal-steps", marks: 4,
+    prompt: E.s(v),
+    subparts: [
+      ...E.P.map((p, i) => ({ label: `(${"ab"[i]})`, prompt: E.w(p), marks: 1, answer: m(D[i]), working: [`${n2(E.f(v, p[0]))} − ${n2(E.f(v, p[1]))} = ${n2(D[i])}`] })),
+      { label: "(c)", prompt: `As the ${E.x} increases, how is ${E.it} changing? Use the words “at a … rate” or “at an … rate”.`, marks: 2, answer: rateName([-1, -1]), working: [`${n2(D[0])} is taken off first, and then only ${n2(D[1])} for the same step. It goes down by less and less.`] }
+    ],
+    answer: `(a) ${m(D[0])}; (b) ${m(D[1])}; (c) ${rateName([-1, -1]).toLowerCase()}`,
+    working: [],
+    space: SPACE_SIZES.SMALL,
+    tags: ["inverse variation", "rate of change"]
+  });
+}
+
+/* the words first: which graph is it? */
+function graphFromNameQuestion() {
+  const k = randInt(0, RATE_SHAPES.length - 1); const S = RATE_SHAPES[k]; const up = S.d.startsWith("increasing");
+  const rest = RATE_SHAPES.filter((_, i) => i !== k); const near = rest.filter(x => x.d.startsWith("increasing") === up); const far = rest.filter(x => !near.includes(x));
+  const cards = shuffle([S, ...near.slice(0, 2), choice(far)]); const correct = LETTERS[cards.indexOf(S)];
+  return q({
+    type: "graph-from-name", marks: 1,
+    prompt: `Which graph shows a quantity that is ${S.d}?`,
+    diagram: plane({ diagramType: "options", columns: 2, panels: cards.map((c, i) => ({ label: LETTERS[i], xMin: 0, xMax: 10, yMin: 0, yMax: 10, numbers: false, grid: false, equal: false, axisNames: ["time", "quantity"], polylines: [{ pts: sampleFn(c.f) }] })) }),
+    answer: correct,
+    working: [`It goes ${up ? "up" : "down"}, and ${S.d.includes("constant") ? "its steps stay the same, so it is straight" : S.d.endsWith("n increasing rate") ? "its steps get bigger, so it gets steeper" : "its steps get smaller, so it gets flatter"}.`],
+    space: SPACE_SIZES.SMALL,
+    mcDistractors: LETTERS.filter(l => l !== correct),
+    tags: ["variable rate", "graph"]
   });
 }
 
@@ -385,7 +563,14 @@ const GENERATORS = {
   "container-filling": containerFillingQuestion,
   "story-to-graph": storyToGraphQuestion,
   "sketch-from-story": sketchFromStoryQuestion,
-  "rates-multi-part": ratesMultiPartQuestion
+  "rates-multi-part": ratesMultiPartQuestion,
+  "constant-rate-table": constantRateTableQuestion,
+  "name-from-table": nameFromTableQuestion,
+  "variable-speed-trip": variableSpeedTripQuestion,
+  "fastest-point": fastestPointQuestion,
+  "direct-inverse-rate": directInverseRateQuestion,
+  "inverse-equal-steps": inverseEqualStepsQuestion,
+  "graph-from-name": graphFromNameQuestion
 };
 
 export function getVariationBQuestionTypes() { return TYPE_LIST; }

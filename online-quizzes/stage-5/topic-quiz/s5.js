@@ -38,7 +38,7 @@
    the types that need their own wording. Types that only make sense on paper
    (draw, sketch, prove in full) are in PAPER_ONLY and left to the worksheets.
 */
-import { OUTCOMES, FN } from "./s5-map.js?v=640db999";
+import { OUTCOMES, FN } from "./s5-map.js?v=2d806e40";
 export { OUTCOMES };
 
 const C = (typeof window !== "undefined" ? window : globalThis).MMTQCore;
@@ -713,6 +713,29 @@ spec("variation-a", "conversion-graph-draw", q => {
   return MULTI(q, `${f[1]}. A conversion graph is a straight line from (0, 0). Finish the numbers for it.`, [{ name: `It goes to (${e[1]}, ?)`, q: NUM(nn(e[2])) }, { name: `${u[1]} in ${u[2]}`, q: NUM(nn(a[1]), { unit: a[2] }) }, { name: "The gradient", q: NUM(nn(k[1])) }], `(${e[1]}, ${e[2]}); ${a[1]} ${a[2]}; gradient ${k[1]}`, { noDiagram: true });
 });
 spec("variation-a", "direct-or-linear", q => MCQ(q, cleanPrompt(q.prompt), String(q.answer), shuffle(q.mcDistractors)));
+spec("variation-b", "name-from-table", q => MCQ(q, cleanPrompt(q.prompt).replace(/ Use the words .*$/, ""), String(q.answer), shuffle(q.mcDistractors)));
+spec("variation-b", "variable-speed-trip", q => {
+  const G = q.subparts || []; if (!G.length) return undefined;
+  const sp = G[ri(0, G.length - 1)], sec = /section ([A-D])/.exec(sp.prompt), say = t => plain(t).split(":")[0], ALL = ["It is speeding up", "It is going at a steady speed", "It is slowing down", "It is not moving"], back = "It is coming back at a steady speed", a = say(sp.answer);
+  if (!sec) return undefined;
+  return MCQ(q, `The graph shows a bus trip, in sections A, B, C and D. What is the bus doing in section ${sec[1]}?`, a, a === back ? [ALL[0], ALL[1], ALL[2]] : ALL.filter(x => x !== a), { why: RM(sp.answer) });
+});
+spec("variation-b", "container-filling", q => {
+  /* the four graphs are the picture, so the container itself is drawn with the words */
+  const c = q.diagram && q.diagram.config, G = q.subparts || []; if (!c || !c.polygons || G.length !== 2) return undefined;
+  const P = c.polygons[0].pts.map(n => c.points[n]), W = Math.max(...P.map(z => z[0])) + 10, H = Math.max(...P.map(z => z[1])) + 10, L = ["A", "B", "C", "D"], a = String(G[0].answer);
+  const top = Math.min(...P.map(z => z[1])), rim = P.filter(z => z[1] === top), rx = rim.map(z => z[0]);
+  const svg = `<svg viewBox="0 0 ${W} ${H}" width="${Math.round(W * .62)}" height="${Math.round(H * .62)}" role="img" aria-label="Side view of the container" style="display:block;margin:12px 0 2px"><polygon points="${P.map(z => z.join(",")).join(" ")}" fill="#dbeafe" stroke="#1e3a6e" stroke-width="3" stroke-linejoin="round"/>${rim.length > 1 ? `<line x1="${Math.min(...rx) + 2}" x2="${Math.max(...rx) - 2}" y1="${top}" y2="${top}" stroke="#dbeafe" stroke-width="4"/>` : ""}</svg>`;
+  const r = mc(base(Object.assign({}, q, { diagram: G[0].diagram }), { prompt: RM(`${cleanPrompt(q.prompt)} ${G[0].prompt}`) + svg, why: RM(G[1].answer) }), a, L.filter(x => x !== a), { keepOrder: L });
+  return r;
+});
+spec("variation-b", "fastest-point", q => mc(base(q, { why: RM(q.working.join(" ")) }), String(q.answer), q.mcDistractors, { keepOrder: ["P", "Q", "R", "S"] }));
+spec("variation-b", "inverse-equal-steps", q => {
+  const G = q.subparts || []; if (G.length !== 3) return undefined;
+  if (Math.random() < 0.35) return MCQ(q, `${cleanPrompt(q.prompt)} ${plain(G[2].prompt).replace(/ Use the words .*$/, "")}`, String(G[2].answer), ["Decreasing at an increasing rate", "Decreasing at a constant rate", "Increasing at a decreasing rate"], { why: RM(G[2].working[0]) });
+  const v = G.slice(0, 2).map(g => /^(\$?)([\d. ]+?)(?: ([a-z]+))?$/.exec(plain(g.answer))); if (v.some(x => !x)) return undefined;
+  return MULTI(q, `${cleanPrompt(q.prompt)} Answer both questions, and compare the two answers.`, G.slice(0, 2).map((g, i) => ({ name: RM(g.prompt), q: NUM(nn(v[i][2]), v[i][1] ? { pre: "$" } : { unit: v[i][3] }) })), G.slice(0, 2).map(g => plain(g.answer)).join("; "), { why: RM(G.slice(0, 2).map(g => g.working[0]).join("; ") + ". " + G[2].working[0]) });
+});
 spec("variation-b", "sketch-from-story", (q, ctx) => {
   const m = /^Sketch a graph of (.+?) against time for this situation: (.+)$/.exec(plain(q.prompt)); if (!m) return undefined;
   const a = plain(q.answer), others = shuffle(ctx.pool().filter(x => x !== a)).slice(0, 3); if (others.length < 2) return null;
@@ -941,19 +964,25 @@ spec("introduction-to-networks", "network-from-table", (q, ctx) => {
   return Object.assign(base(q, { prompt: RM(`${P} How many edges does the network have?`), why: RM(`Each road is listed twice in the table. Degrees ${q.answer}: sum ${tot}, so ${tot / 2} edges.`) }), NUM(tot / 2));
 });
 spec("introduction-to-networks", "same-graph-different-drawings", (q) => {
-  if (Math.random() < 0.5) return MCQ(q, "The two diagrams show the same graph drawn in different ways. Why are they the same graph?", "They have the same vertices, and the same pairs of vertices are joined by edges", shuffle(["The vertices are in the same positions in both drawings", "Both drawings have the same overall shape", "The edges are the same length in both drawings"]), { why: RM(q.answer) });
-  const st = pick([["Two drawings show the same graph only if the vertices are in the same positions.", false], ["Moving a vertex, without changing which vertices are joined, gives a drawing of the same graph.", true], ["A graph is determined by its vertices and which pairs are joined, not by how it is drawn.", true], ["If an edge is drawn curved instead of straight, it becomes a different graph.", false]]);
-  return Object.assign(base(q, { prompt: "True or false? " + st[0] }), { mode: "tf", truth: st[1], answerHTML: st[1] ? "True" : "False" });
+  const P = plain(q.prompt), a = plain(q.answer);
+  if (Math.random() < 0.25) { const st = pick([["Two drawings show the same graph only if the vertices are in the same positions.", false], ["Moving a vertex, without changing which vertices are joined, gives a drawing of the same graph.", true], ["A graph is determined by its vertices and which pairs are joined, not by how it is drawn.", true], ["If an edge is drawn curved instead of straight, it becomes a different graph.", false]]); return Object.assign(base(q, { prompt: "True or false? " + st[0], diagram: null, noDiagram: true }), { mode: "tf", truth: st[1], answerHTML: st[1] ? "True" : "False" }); }
+  if (/^Could these/.test(P)) return MCQ(q, "Could these be two drawings of the same graph?", "No: the degrees of the vertices are different", shuffle(["No: the vertices are in different places", "Yes: they have the same number of vertices and edges", "Yes: you could move the vertices to make them match"]), { why: RM(q.answer) });
+  const no = /^No\. ([A-H].[A-H]) is an edge in Drawing 1 but not in Drawing 2/.exec(a);
+  if (no) return MCQ(q, "Are these two drawings of the same graph?", `No: ${no[1]} is an edge only in Drawing 1`, shuffle(["No: the vertices are in different places", "Yes: they have the same number of vertices and edges", "Yes: they have the same letters"]), { why: RM(q.answer) });
+  return Math.random() < 0.5 ? MCQ(q, "Are these two drawings of the same graph?", "Yes: the same pairs of vertices are joined", shuffle(["No: the vertices are in different places", "No: some of the edges are longer", "Yes: every graph with these letters is the same"]), { why: RM(q.answer) })
+    : MCQ(q, "The two diagrams show the same graph drawn in different ways. Why are they the same graph?", "The same pairs of vertices are joined by edges", shuffle(["The vertices are in the same positions in both drawings", "Both drawings have the same overall shape", "The edges are the same length in both drawings"]), { why: RM(q.answer) });
 });
 spec("introduction-to-networks", "planar-and-non-planar", q => {
   const P = plain(q.prompt);
-  if (/still planar/.test(P)) return MCQ(q, "The left drawing has edges that cross. Why is this graph still planar?", "It can be redrawn so that no two edges cross", shuffle(["Every graph with five vertices is planar", "Its edges are all straight lines", "It has the same number of vertices and edges"]), { why: RM(q.answer) });
-  if (/Define a planar graph/.test(P)) return MCQ(q, "Which statement defines a planar graph?", "A graph that can be drawn so that no two edges cross", shuffle(["A graph that is drawn with no curved edges", "A graph in which every vertex has the same degree", "A graph with more edges than vertices"]), { why: RM(q.answer) });
-  return Object.assign(base(q, { prompt: "True or false? If a drawing of a graph has two edges that cross, the graph must be non-planar." }), { mode: "tf", truth: false, answerHTML: "False" });
+  if (/^What does it mean/.test(P)) return undefined;
+  if (/^In the graph shown/.test(P)) return MCQ(q, P.replace(/ What does that mean\?$/, ""), "No: every drawing of it has a crossing", shuffle(["Yes: move one vertex, and nothing crosses", "Yes: every vertex has the same degree", "No: it has more edges than vertices"]), { why: RM(q.answer) });
+  if (/^The graph shown is non-planar/.test(P)) return MCQ(q, P.replace(/ Draw it to show how you know\.$/, ""), "Yes: now it can be drawn with no crossings", shuffle(["No: there are still crossings in the drawing", "No: it still has five vertices", "Yes: no edges cross in this drawing now"]), { why: RM(q.answer) });
+  if (Math.random() < 0.3) return Object.assign(base(q, { prompt: "True or false? If a drawing of a graph has two edges that cross, the graph must be non-planar." }), { mode: "tf", truth: false, answerHTML: "False" });
+  return MCQ(q, "Is this graph planar?", "Yes: it can be drawn again with no edges crossing", shuffle(["No: some of its edges cross", "No: it has more edges than vertices", "Yes: edges are allowed to cross in a planar graph"]), { why: "They cross in this drawing, but another drawing of the same graph has no crossings. Planar means that it can be drawn like that." });
 });
 spec("introduction-to-networks", "faces-and-euler-formula", q => {
   const P = plain(q.prompt), k = ri(0, 4);
-  if (k === 0 && /state v, e and f/.test(P)) { const m = /v = (\d+), e = (\d+), f = (\d+)/.exec(plain(q.answer)); if (m) return Object.assign(base(q, { prompt: "For the planar graph shown, state the number of vertices (<i>v</i>), edges (<i>e</i>) and faces (<i>f</i>). Count the outside region as a face." }), multi([{ name: "", q: NUM(nn(m[1]), { pre: "<i>v</i> =" }) }, { name: "", q: NUM(nn(m[2]), { pre: "<i>e</i> =" }) }, { name: "", q: NUM(nn(m[3]), { pre: "<i>f</i> =" }) }], q.answer)); }
+  if (k === 0 && /(state|write down) v, e and f/.test(P)) { const m = /v = (\d+), e = (\d+), f = (\d+)/.exec(plain(q.answer)); if (m) return Object.assign(base(q, { prompt: "For the planar graph shown, state the number of vertices (<i>v</i>), edges (<i>e</i>) and faces (<i>f</i>). Count the outside region as a face." }), multi([{ name: "", q: NUM(nn(m[1]), { pre: "<i>v</i> =" }) }, { name: "", q: NUM(nn(m[2]), { pre: "<i>e</i> =" }) }, { name: "", q: NUM(nn(m[3]), { pre: "<i>f</i> =" }) }], q.answer)); }
   if (k === 1) { const G = randGraph({ drop: 0 }), v = G.ids.length, e = G.edges.length, f = e - v + 2; return NQ("How many faces does this planar graph have? Count the outside region as a face.", G, NUM(f), `Count the regions, or use Euler’s formula: v − e + f = 2, so ${v} − ${e} + f = 2 and f = ${f}.`); }
   const v = ri(4, 12), f = ri(3, 9), e = v + f - 2, miss = pick(["f", "v", "e"]);
   if (miss === "f") return NQ(`A connected planar graph has ${v} vertices and ${e} edges. Use Euler’s formula to find the number of faces.`, null, NUM(f, { pre: "<i>f</i> =" }), `v − e + f = 2 &nbsp;·&nbsp; ${v} − ${e} + f = 2 &nbsp;·&nbsp; f = ${f}`);
@@ -988,13 +1017,14 @@ function walkOf(G, kind) {
 const WALK_OPTS = ["A walk only: an edge is repeated", "A trail, but not a path: no edge is repeated, but a vertex is", "A path: no vertex or edge is repeated", "A cycle: it returns to its start and repeats no other vertex"];
 spec("introduction-to-networks", "connected-walk-trail-path-cycle", q => {
   const P = plain(q.prompt), k = ri(0, 5);
-  if (k === 0 && /Which graph shown is connected/.test(P)) return Object.assign(base(q, { prompt: "Which graph is connected?" }), { mode: "mc", options: ["Graph A", "Graph B"], correct: 0, answerHTML: "Graph A" });
+  if (/^Which of these graphs is connected/.test(P)) { const g = +(/^Graph (\d)/.exec(plain(q.answer)) || [])[1]; return g ? Object.assign(base(q, { prompt: "Which graph is connected?", why: RM(q.answer) }), { mode: "mc", options: ["Graph 1", "Graph 2"], correct: g - 1, answerHTML: "Graph " + g }) : null; }
   if (k === 1) { const d = pick([["What is the difference between a walk and a trail?", "A trail is a walk that repeats no edge", ["A trail is a walk that visits every vertex", "A trail is a walk that ends where it starts", "A walk is a trail that repeats no vertex"]], ["What makes a path different from a trail?", "A path repeats no vertex (and so no edge)", ["A path must use every edge of the graph", "A path must start and end at the same vertex", "A path may repeat edges but not vertices"]], ["Which describes a cycle?", "It starts and ends at the same vertex and repeats no other vertex", ["It uses every edge of the graph exactly once", "It visits every vertex at least twice", "It is any walk with an even number of edges"]], ["A graph is connected when…", "there is a path between every pair of vertices", ["every vertex has the same degree", "no two edges cross", "every vertex is joined directly to every other vertex"]]]); return Object.assign({ prompt: d[0], diagram: null, why: "" }, mc({}, d[1], shuffle(d[2]))); }
   const kind = pick(["walk", "trail", "path", "cycle"]), G = randGraph({ chords: ri(2, 3), drop: 0 }), sq = walkOf(G, kind); if (!sq) return null;
   const i = ["walk", "trail", "path", "cycle"].indexOf(kind);
   return Object.assign(NQ(`In the network shown, a student travels ${seqStr(sq)}. Which is the best description of this route?`, G, {}, ["An edge is used twice, so it is a walk but not a trail.", "No edge is used twice, so it is a trail. A vertex is visited twice, so it is not a path.", "No vertex is visited twice, so it is a path.", "It ends where it began and no other vertex is repeated, so it is a cycle."][i]), { mode: "mc", options: WALK_OPTS, correct: i, answerHTML: WALK_OPTS[i] });
 });
-const EUL_OPTS = ["An Eulerian circuit (and so an Eulerian trail too)", "An Eulerian trail, but not an Eulerian circuit", "Neither"];
+const EUL_OPTS = ["Yes: every vertex has an even degree", "Yes: exactly two vertices have an odd degree", "No: more than two vertices have an odd degree"];
+const EUL_BACK = ["Yes: every vertex has an even degree", "No: you start at one odd vertex and finish at the other"];
 spec("introduction-to-networks", "eulerian-trails-circuits", () => {
   const k = ri(0, 5);
   if (k === 0) { const d = pick([["What is an Eulerian trail?", "A trail that uses every edge of the graph exactly once", ["A trail that visits every vertex exactly once", "The shortest route between two vertices", "A trail that uses every edge at least twice"]], ["What is an Eulerian circuit?", "An Eulerian trail that starts and ends at the same vertex", ["A cycle that visits every vertex exactly once", "Any walk that returns to its starting vertex", "A trail that uses half of the edges"]], ["A connected graph has an Eulerian circuit when…", "every vertex has an even degree", ["exactly two vertices have an odd degree", "every vertex has an odd degree", "it has an even number of vertices"]], ["A connected graph has an Eulerian trail that is not a circuit when…", "exactly two vertices have an odd degree", ["every vertex has an even degree", "more than two vertices have an odd degree", "it has an odd number of edges"]]]); return Object.assign({ prompt: d[0], diagram: null, why: "" }, mc({}, d[1], shuffle(d[2]))); }
@@ -1003,12 +1033,17 @@ spec("introduction-to-networks", "eulerian-trails-circuits", () => {
   if (!G) return null;
   const degs = `Degrees: ${G.ids.map(i => `${i} ${G.deg[i]}`).join(", ")}.`, c = want === 0 ? 0 : want === 2 ? 1 : 2;
   if (k === 1 && want === 2) return Object.assign(NQ("This network has an Eulerian trail. At which pair of vertices must the trail start and end?", G, {}, `${degs} An Eulerian trail starts and ends at the two vertices of odd degree: ${G.odd.join(" and ")}.`), (() => { const right = G.odd.join(" and "), others = []; for (let a = 0; a < G.ids.length; a++) for (let b = a + 1; b < G.ids.length; b++) { const p = `${G.ids[a]} and ${G.ids[b]}`; if (p !== right) others.push(p); } return mc({}, right, shuffle(others)); })());
-  return Object.assign(NQ("Does this network have an Eulerian trail, an Eulerian circuit, or neither?", G, {}, `${degs} ${want === 0 ? "Every vertex has an even degree, so there is an Eulerian circuit." : want === 2 ? "Exactly two vertices have an odd degree, so there is an Eulerian trail but no circuit." : `${want} vertices have an odd degree, so there is neither.`}`), { mode: "mc", options: EUL_OPTS, correct: c, answerHTML: EUL_OPTS[c] });
+  if (want < 4 && k === 2) return Object.assign(NQ("Every edge of this network can be used exactly once in one walk. Do you finish where you started?", G, {}, `${degs} ${want ? `${G.odd.join(" and ")} have an odd degree: start at one of them, and you finish at the other.` : "With no odd vertices, you always come back to the start."}`), { mode: "mc", options: EUL_BACK, correct: want ? 1 : 0, answerHTML: EUL_BACK[want ? 1 : 0] });
+  return Object.assign(NQ("Can every edge of this network be used exactly once in one walk?", G, {}, `${degs} ${want === 0 ? "None is odd, so it can be done from any vertex, and you finish where you started." : want === 2 ? `Two are odd, ${G.odd.join(" and ")}: one is the start, and the other is the finish.` : `${want} are odd, and only two of them could be the start and the finish.`}`), { mode: "mc", options: EUL_OPTS, correct: c, answerHTML: EUL_OPTS[c] });
 });
 spec("introduction-to-networks", "konigsberg-bridges", q => {
-  const d = (q.diagram && q.diagram.config) || {}, dia = { engine: "network-engine", config: Object.assign({}, d, { mapOnly: false }), scale: 1, maxH: 380, caption: "" }, k = ri(0, 3);
+  const dia = { engine: "network-engine", config: { diagramType: "konigsberg" }, scale: 1, maxH: 380, caption: "" }, k = ri(0, 5);
   const Q = (prompt, right, wrong, w) => Object.assign({ prompt, diagram: dia, why: w || RM(q.answer) }, mc({}, right, shuffle(wrong)));
   if (k === 0) return Q("In the network model of the Königsberg bridges problem, what do the vertices and the edges represent?", "Vertices are the land regions; edges are the bridges", ["Vertices are the bridges; edges are the land regions", "Vertices are the bridges; edges are the rivers", "Vertices are the people; edges are their walks"], "Each piece of land becomes a vertex and each bridge becomes an edge joining two of them.");
+  if (k >= 4) {   // one bridge fewer, or one more: which two pieces of land are still odd?
+    const B = ["A and B", "A and B", "A and C", "A and C", "A and D", "B and D", "C and D"], i = ri(0, 6), x = B[i].split(" and "), odd = "ABCD".split("").filter(v => !x.includes(v)), all = ["A and B", "A and C", "A and D", "B and C", "B and D", "C and D"], right = odd.join(" and "), d2 = { engine: "network-engine", config: { diagramType: "konigsberg", drop: [i] }, scale: 1, maxH: 380, caption: "" };
+    return Object.assign({ prompt: `One of the seven bridges of Königsberg, between ${B[i]}, is taken away. Now the other six can be crossed exactly once each. Between which two places does the walk go?`, diagram: d2, why: `The degrees were A 5, B 3, C 3 and D 3. ${B[i]} go down by one and are even now, so ${right} are the odd ones: start at one, and finish at the other.` }, mc({}, right, shuffle(all.filter(z => z !== right)).slice(0, 3)));
+  }
   if (k === 1) return Q("Why is it impossible to walk across each of the seven Königsberg bridges exactly once?", "All four vertices of the network have an odd degree, so it has no Eulerian trail", ["The network is not connected", "The network has an odd number of edges", "The network is not planar"], "An Eulerian trail needs exactly 0 or 2 vertices of odd degree. The Königsberg network has 4.");
   if (k === 2) return Object.assign({ prompt: "The Königsberg bridges network has 4 vertices (land regions) and 7 edges (bridges). What is the sum of the degrees of its vertices?", diagram: dia, why: "Every edge adds 2 to the sum of the degrees: 2 × 7 = 14 (the degrees are 5, 3, 3 and 3)." }, NUM(14));
   return Q("Crossing every bridge exactly once is the same as finding which of these in the network?", "An Eulerian trail", ["A cycle through every vertex", "The shortest path between two vertices", "A planar drawing of the network"], "An Eulerian trail uses every edge (bridge) exactly once.");

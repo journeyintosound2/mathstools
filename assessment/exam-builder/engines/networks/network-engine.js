@@ -204,6 +204,21 @@
     const dash = edge.dash || "";
     const curve = Number(edge.curve || 0);
 
+    // an edge from a vertex to itself: a loop, on the side where the vertex has no other edges
+    if (from === to) {
+      let sx = 0, sy = 0;
+      (opts.edges || []).forEach(other => {
+        const ends = edgeEnds(other);
+        const w = ends.from === from ? ends.to : ends.to === from ? ends.from : null;
+        const n = w && w !== from ? nodeMap.get(w) : null;
+        if (n) { const len = Math.hypot(n.x - a.x, n.y - a.y) || 1; sx += (n.x - a.x) / len; sy += (n.y - a.y) / len; }
+      });
+      const out = Math.hypot(sx, sy) > 0.05 ? Math.atan2(-sy, -sx) : -Math.PI / 2;
+      const at = (turn, d) => `${(a.x + d * Math.cos(out + turn)).toFixed(1)} ${(a.y + d * Math.sin(out + turn)).toFixed(1)}`;
+      addPath(svg, `M${a.x} ${a.y}C${at(-0.7, 98)} ${at(0.7, 98)} ${a.x} ${a.y}`, { stroke, width, dash });
+      return;
+    }
+
     if (curve) {
       addPath(svg, quadraticPath(a, b, curve), { stroke, width, dash });
     } else {
@@ -236,7 +251,8 @@
     const fill = node.highlight ? (node.fill || HIGHLIGHT) : (node.fill || opts.nodeFill || NODE_FILL);
     const stroke = node.highlight ? (node.stroke || AMBER) : (node.stroke || opts.nodeStroke || INK);
     addCircle(svg, node.x, node.y, r, { fill, stroke, width: node.width || 3 });
-    addText(svg, node.label || node.id, node.x, node.y + 1, {
+    // label: "" is a vertex with no letter
+    addText(svg, node.label === "" ? "" : (node.label || node.id), node.x, node.y + 1, {
       size: node.size || opts.nodeLabelSize || 18,
       weight: 800,
       fill: node.textFill || INK
@@ -248,7 +264,7 @@
 
   function drawGraph(svg, graph, opts = {}) {
     const { nodes, edges, nodeMap } = normaliseGraph(graph);
-    edges.forEach(edge => drawEdge(svg, nodeMap, edge, opts));
+    edges.forEach(edge => drawEdge(svg, nodeMap, edge, { ...opts, edges }));
     nodes.forEach(node => drawNode(svg, node, opts));
   }
 
@@ -543,52 +559,60 @@
     node.appendChild(svg);
   }
 
+  // Two graphs side by side, each with its own title. A letter can be in both.
+  function renderGraphPair(node, config = {}) {
+    const svg = makeSvg();
+    (config.graphs || []).slice(0, 2).forEach((item, i) => {
+      if (item.title) addTitle(svg, item.title, i ? 542 : 178, 42);
+      drawGraph(svg, item.graph || {}, config);
+    });
+    addLine(svg, 360, 70, 360, 372, { stroke: "#cbd5e1", width: 1.5, dash: "5 6" });
+    node.appendChild(svg);
+  }
+
+  // The seven bridges of Königsberg, a sketch and not to scale: A is the island, and B, C and D are the
+  // other three pieces of land, so the degrees are 5, 3, 3 and 3. On a sheet 100 by 62, the same as the
+  // map in the teaching tool Every Bridge Once (tools/relate/bridges.js).
+  const KON = {
+    land: [
+      { id: "A", at: [37, 31], p: [[20, 31], [23, 26.6], [30, 23.2], [37, 22.6], [45, 23.3], [51, 26.4], [54, 31], [51, 35.8], [45, 38.7], [37, 39.4], [30, 38.9], [23, 35.6]] },
+      { id: "B", at: [12, 7], p: [[-6, -6], [106, -6], [106, 12], [84, 12.5], [68, 14.6], [50, 13.6], [32, 14.8], [16, 13.4], [-6, 14.4]] },
+      { id: "C", at: [12, 55.6], p: [[-6, 47.6], [16, 48.6], [32, 47.2], [50, 48.4], [68, 47.4], [84, 49.5], [106, 50], [106, 68], [-6, 68]] },
+      { id: "D", at: [90, 31], p: [[62, 31], [66, 25.5], [76, 22.5], [88, 21.5], [106, 20], [106, 42], [88, 40.5], [76, 39.5], [66, 36.5]] }
+    ],
+    bridges: [["A", "B", 29, 25.4, 29, 12.4], ["A", "B", 45, 25.4, 45, 11.8], ["A", "C", 45, 36.6, 45, 50.2], ["A", "C", 29, 36.6, 29, 49.4], ["A", "D", 51.4, 31, 65, 31], ["B", "D", 78, 10.8, 78, 24.2], ["C", "D", 78, 51.2, 78, 37.8]],
+    nodes: [{ id: "A", x: 455, y: 212 }, { id: "B", x: 455, y: 95 }, { id: "C", x: 455, y: 330 }, { id: "D", x: 640, y: 212 }]
+  };
+
+  // config.mapOnly: only the map, for a question that asks for the network. config.drop: bridges left out, by number
   function renderKonigsberg(node, config = {}) {
     const svg = makeSvg();
-    const mapOnly = config.mapOnly === true;
-    const mapLayer = mapOnly ? svgEl("g", { transform: "translate(155 0)" }) : svg;
-
-    if (mapOnly) svg.appendChild(mapLayer);
-
-    // Stylised river and land regions. In assessment questions where students
-    // must create the graph model themselves, only the bridge map is shown.
-    mapLayer.appendChild(svgEl("rect", { x: 55, y: 75, width: 300, height: 260, rx: 24, fill: RIVER, stroke: "none" }));
-    addPath(mapLayer, "M195 75 C175 130 178 210 198 335", { stroke: "#93c5fd", width: 38, fill: "none" });
-    addPath(mapLayer, "M55 210 C140 192 240 205 355 185", { stroke: "#93c5fd", width: 38, fill: "none" });
-    addPoly(mapLayer, [[92, 120], [175, 110], [168, 185], [82, 178]], { fill: LAND, stroke: "#c084fc", width: 2 });
-    addPoly(mapLayer, [[235, 105], [320, 120], [310, 178], [230, 165]], { fill: LAND, stroke: "#c084fc", width: 2 });
-    addPoly(mapLayer, [[95, 250], [178, 235], [178, 308], [88, 302]], { fill: LAND, stroke: "#c084fc", width: 2 });
-    addPoly(mapLayer, [[230, 230], [315, 222], [322, 305], [238, 315]], { fill: LAND, stroke: "#c084fc", width: 2 });
-    addPoly(mapLayer, [[175, 175], [232, 168], [236, 235], [180, 242]], { fill: LAND, stroke: "#fde68a", width: 2 });
-
-    const bridges = [
-      [165, 145, 220, 135], [168, 170, 226, 160], [170, 260, 230, 248],
-      [170, 285, 235, 276], [124, 190, 180, 203], [232, 202, 298, 190], [205, 230, 208, 172]
-    ];
-    bridges.forEach(([x1, y1, x2, y2]) => addLine(mapLayer, x1, y1, x2, y2, { stroke: "#92400e", width: 5 }));
-    addTitle(mapLayer, "Königsberg bridges", 205, 50, { size: 17 });
+    const mapOnly = config.mapOnly === true, drop = Array.isArray(config.drop) ? config.drop : [];
+    const k = mapOnly ? 5.7 : 3.5, x0 = mapOnly ? 75 : 30, y0 = mapOnly ? 34 : 102, X = v => x0 + v * k, Y = v => y0 + v * k;
+    const id = `kon${Math.random().toString(36).slice(2, 8)}`, clip = svgEl("clipPath", { id });
+    clip.appendChild(svgEl("rect", { x: X(0), y: Y(0), width: 100 * k, height: 62 * k, rx: 14 }));
+    svg.appendChild(clip);
+    const map = svgEl("g", { "clip-path": `url(#${id})` });
+    svg.appendChild(map);
+    map.appendChild(svgEl("rect", { x: X(0), y: Y(0), width: 100 * k, height: 62 * k, fill: RIVER, stroke: "none" }));
+    KON.land.forEach(({ p }) => {
+      const mid = p.map((q, i) => { const r = p[(i + 1) % p.length]; return [(q[0] + r[0]) / 2, (q[1] + r[1]) / 2]; });
+      const d = `M${X(mid[p.length - 1][0]).toFixed(1)} ${Y(mid[p.length - 1][1]).toFixed(1)}` + p.map((q, i) => `Q${X(q[0]).toFixed(1)} ${Y(q[1]).toFixed(1)} ${X(mid[i][0]).toFixed(1)} ${Y(mid[i][1]).toFixed(1)}`).join("") + "Z";
+      addPath(map, d, { fill: LAND, stroke: "#92400e", width: 2 });
+    });
+    KON.bridges.forEach(([, , x1, y1, x2, y2], i) => {
+      if (drop.includes(i)) return;
+      addLine(svg, X(x1), Y(y1), X(x2), Y(y2), { stroke: INK, width: 2.5 * k, cap: "butt" });
+      addLine(svg, X(x1), Y(y1), X(x2), Y(y2), { stroke: "#ffffff", width: 1.6 * k, cap: "butt" });
+    });
+    KON.land.forEach(({ id: letter, at }) => addText(svg, letter, X(at[0]), Y(at[1]), { size: mapOnly ? 24 : 18, weight: 800 }));
 
     if (!mapOnly) {
-      // Abstract graph model. Hidden when the question asks students to draw it.
-      addTitle(svg, "Network model", 535, 50, { size: 17 });
-      const graph = {
-        nodes: [
-          { id: "A", x: 455, y: 135 },
-          { id: "B", x: 620, y: 135 },
-          { id: "C", x: 455, y: 295 },
-          { id: "D", x: 620, y: 295 }
-        ],
-        edges: [
-          { from: "A", to: "B", curve: 28 },
-          { from: "A", to: "B", curve: -28 },
-          { from: "A", to: "C", curve: 18 },
-          { from: "A", to: "C", curve: -18 },
-          { from: "B", to: "D", curve: 18 },
-          { from: "C", to: "D", curve: -18 },
-          { from: "A", to: "D" }
-        ]
-      };
-      drawGraph(svg, graph);
+      addTitle(svg, "The map", 205, 62, { size: 17 });
+      addTitle(svg, "The network", 545, 42, { size: 17 });
+      const seen = {}, all = KON.bridges.filter((b, i) => !drop.includes(i));
+      const edges = all.map(([from, to]) => { const key = from + to, n = all.filter(b => b[0] + b[1] === key).length, i = seen[key] = (seen[key] || 0) + 1; return n > 1 ? { from, to, curve: (i - (n + 1) / 2) * 60 } : { from, to }; });
+      drawGraph(svg, { nodes: KON.nodes.map(n => ({ ...n })), edges });
     }
 
     node.appendChild(svg);
@@ -663,6 +687,7 @@
     if (type === "definition") return renderDefinition(node, config);
     if (type === "degree-graph") return renderDegree(node, config);
     if (type === "same-graph-pair") return renderSameGraphPair(node, config);
+    if (type === "graph-pair") return renderGraphPair(node, config);
     if (type === "planar-redraw") return renderPlanarRedraw(node, config);
     if (type === "euler-faces") return renderEulerFaces(node, config);
     if (type === "connected-comparison") return renderConnectedComparison(node, config);

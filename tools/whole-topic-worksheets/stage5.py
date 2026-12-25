@@ -100,9 +100,9 @@ OUT = {
    'variation-graphs': 'direct-graph inverse-graph conversion-graph +direct-or-linear',
    'solve-variation': 'direct-find-k inverse-find-k complete-variation-table +conversion-graph-draw +variation-multi-part ~power-variation'}),
  'MA5-RAT-P-02': ('variation-b', 'ratios-rates/variation-and-rates-b', 'Variation and Rates of Change B: Rates of Change', 'Path', {
-   'constant-rate': 'gradient-as-rate travel-graph-speeds +travel-graph-interpret +compare-rates-graph ~convert-rates',
-   'variable-rates': 'describe-variable-rate container-filling ~average-rate-table ~average-rate-curve',
-   'construct-graphs': 'story-to-graph sketch-from-story +rates-multi-part'}),
+   'constant-rate': 'gradient-as-rate constant-rate-table travel-graph-speeds +travel-graph-interpret +compare-rates-graph ~convert-rates',
+   'variable-rates': 'describe-variable-rate name-from-table variable-speed-trip direct-inverse-rate container-filling +fastest-point +inverse-equal-steps ~average-rate-table ~average-rate-curve',
+   'construct-graphs': 'story-to-graph graph-from-name sketch-from-story +rates-multi-part'}),
  'MA5-POL-P-01': ('polynomials', 'algebra/polynomials', 'Polynomials', 'Path', {
    'define-operate': 'is-it-a-polynomial polynomial-vocabulary evaluate-polynomial add-subtract-polynomials +multiply-polynomials',
    'divide': 'parts-of-a-division divide-polynomial +divide-by-ax-b',

@@ -33,6 +33,7 @@ def repatch(name, a, b):
 repatch("c2_engine.js", "const RS = ENG.rs, DF = ENG.df;", "const SG = ENG.sg, OL = ENG.ol;")
 repatch("c2_engine.js", "window.__NLP_DEBUG__", "window.__VRQ_DEBUG__")
 repatch("c6_paper.js", "window.__NLP_DEBUG__", "window.__VRQ_DEBUG__")
+PATCH["c10_end.js"].append(('topic:"algebra"', 'topic:"ratios-rates"'))
 repatch("c10_end.js", "mmt.nonlinearPathQuiz.calc", "mmt.variationQuiz.calc")
 repatch("c10_end.js", "window.__NLQ__ = {", "window.__VRQ__ = {")
 repatch("c10_end.js", "readRoot, sameCv, ", "readRoot, readV, sameV, ")

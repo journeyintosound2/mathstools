@@ -1,0 +1,859 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>How Is It Changing? Rates of Change | Mills Maths Tools</title>
+  <meta name="description" content="Go across in equal steps and look at the step up or down: that is the rate of change. Slide the steps to the axis and see whether they stay the same, get bigger or get smaller, then name the graph: decreasing at a decreasing rate. Read a trip with straight and curved parts, compare 10 km/h more at 50 and at 100, and draw a graph from words." />
+  <style>
+/*@SHELL_CSS@*/
+/*@INC relate/stage.css@*/
+/*@INC relate/bits.css@*/
+/*@INC relate/steps.css@*/
+
+    /* ================= How Is It Changing? (2026-12-25) ================= */
+    .lvls{ display:inline-flex; gap:4px; padding:4px; border-radius:999px; background:#f1f5f9; vertical-align:middle; margin-left:8px; } .lvls button{ appearance:none; border:none; background:none; border-radius:999px; padding:7px 13px; font:900 .86rem/1.1 var(--uiFont); color:var(--muted); cursor:pointer; } .lvls button[aria-pressed="true"]{ background:#fff; color:var(--blue-dark); box-shadow:0 2px 8px rgba(15,23,42,.12); } .lvls button:focus-visible{ outline:3px solid #f59e0b; outline-offset:2px; }
+    .lvlRow{ display:block; margin-top:14px; font-size:.86rem; }
+    .ovRow .ovChip:not(.gph){ white-space:normal; max-width:100%; text-align:left; line-height:1.22; }
+    .app[data-fsz] .ovCard .ovChip{ font-size:.95em; } .app[data-fsz] .ovCard .ovBtns .ovChip{ font-size:.88em; }
+    /* the name of a graph: which way (teal), and how its steps change (orange) */
+    .nm{ font-weight:900; line-height:1.3; } .nm b{ font-family:inherit; font-size:1em; white-space:nowrap; } .nm .d{ color:var(--teal); } .nm .r{ color:var(--step); }
+    .wx .nm{ font-family:var(--uiFont); font-size:.8em; white-space:normal; } .nmL + .nmL{ margin-top:.35em; } .nmP{ display:block; font-family:var(--uiFont); font-weight:850; font-size:.62em; color:var(--muted); line-height:1.3; }
+    .nmBig{ background:#f8fafc; border:1.5px solid var(--border); border-radius:.9em; padding:.5em .7em; font-size:1.12em; text-align:center; } .nmBig small{ display:block; font-weight:800; font-size:.74em; color:var(--muted); margin-top:.15em; }
+    /* the six names: across, how the steps change; down, which way it goes */
+    .six{ display:grid; grid-template-columns:auto repeat(3,minmax(0,1fr)); gap:.3em; align-items:center; margin-top:.55em; } .six i{ font:900 .7em/1.15 var(--uiFont); color:var(--muted); text-align:center; } .six i.sd, .wx .six i.sd{ font-size:.8em; color:var(--teal); padding-right:.1em; }
+    .six button, .six span{ appearance:none; display:block; width:100%; padding:.12em; border:1.5px solid var(--border); border-radius:.6em; background:#fff; cursor:pointer; } .six span{ cursor:default; } .six svg{ display:block; width:100%; height:auto; } .six .on{ border-color:var(--step); background:#fff7ed; box-shadow:0 0 0 2px #fdba74; } .six button:focus-visible{ outline:3px solid #f59e0b; outline-offset:1px; }
+    .app[data-fsz="l"] .ovCard .nmBig{ padding:.45em .3em; font-size:1.02em; } .app[data-fsz="l"] .ovCard .six i{ font-size:.6em; } .app[data-fsz="l"] .ovCard .six i.sd{ font-size:.74em; } .app[data-fsz="l"] .ovCard .askL.two .ovChip{ padding-left:.35em; padding-right:.35em; }
+    .wx .six{ width:12.4em; margin:.1em 0; grid-template-columns:2.6em repeat(3,3em); } .six i{ white-space:normal; } .wx .six i{ font-size:.46em; }
+    /* the speedometer */
+    .dial{ text-align:center; } .dial svg{ display:block; width:min(100%,13em); height:auto; margin:0 auto -.2em; } .dial b{ display:block; font-size:1.22em; line-height:1.2; } .dial small{ display:block; font-weight:800; color:var(--muted); line-height:1.3; min-height:2.6em; }
+    /* what a drawing says, line by line */
+    .chk{ list-style:none; margin:.35em 0 0; padding:0; display:grid; gap:.32em; } .chk li{ display:grid; grid-template-columns:1.25em minmax(0,1fr); gap:.35em; font-weight:800; font-size:.95em; line-height:1.32; color:#9a3412; } .chk li::before{ content:"✗"; font-weight:900; } .chk li.y{ color:#166534; } .chk li.y::before{ content:"✓"; }
+    .words{ font-weight:850; line-height:1.38; color:var(--ink); } .words + .vSay{ margin-top:.5em; }
+    .svT{ width:100%; border-collapse:collapse; font-family:var(--mathFont); font-weight:700; } .svT th{ font:900 .7em/1.2 var(--uiFont); color:var(--muted); padding:.1em .3em .2em; } .svT td{ border-top:1px solid #e2e8f0; padding:.16em .3em; text-align:center; white-space:nowrap; } .svT td.sv{ color:var(--step); }
+    .ovChip:disabled{ opacity:.45; cursor:default; }
+    @media (max-height:745px) and (min-width:701px){ .qFig.sc{ width:min(440px,100%); } .qSlotWrap{ padding:12px 0 8px; } }
+    /* a graph keeps its size while it is dragged, however many lines the words take */
+    .ovCard .vSay.ln2{ box-sizing:border-box; } .ovCard .tiles b{ white-space:normal; overflow-wrap:anywhere; }
+    @media (max-width:980px){ .ovCard .vSay.ln2{ min-height:3.65em; } }
+    @media (max-width:700px){ .app[data-fsz="l"] .ovRow .ovChip{ font-size:1.02rem; padding-top:.42em; padding-bottom:.42em; } .app[data-fsz="l"] .ovRow .ovAsk{ font-size:1.1rem; } }
+    @media (max-width:700px){ .lvls{ margin-left:0; margin-top:6px; } .dial{ display:grid; grid-template-columns:7.5em minmax(0,1fr); align-items:center; text-align:left; column-gap:.6em; } .dial svg{ grid-row:1 / 3; margin:0; } .dial small{ min-height:2.7em; } .six{ max-width:17em; margin-left:auto; margin-right:auto; } }
+  </style>
+<!--@HEAD@-->
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="mmtTopbar">
+      <!--@BRAND@-->
+      <div class="mmtTopTitle">How Is It Changing?</div>
+      <div class="topActions">
+        <div class="menuWrap">
+          <button class="btn" id="settingsBtn" type="button" aria-haspopup="true" aria-expanded="false">Settings &#9662;</button>
+          <nav class="dropMenu settingsMenu" id="settingsMenu" aria-label="Settings">
+            <div class="settingsHead">New questions</div>
+            <label class="selRow" id="lvlRow"><span>Level</span>
+              <select id="lvlSel" aria-label="Level"><option value="a">Getting started</option><option value="b">Core</option><option value="c">Going further</option></select></label>
+            <label class="selRow" id="ctxRow"><span>Story</span>
+              <select id="ctxSel" aria-label="Story"></select></label>
+            <div class="settingsRule" role="separator"></div>
+            <div class="settingsHead">Steps</div>
+            <label class="sw" id="preRow"><input type="checkbox" id="preToggle"><span class="track"></span><span>Predict first</span></label>
+            <label class="sw" id="realRow"><input type="checkbox" id="realToggle"><span class="track"></span><span>What would change the rate?</span></label>
+            <div class="settingsRule" role="separator"></div>
+            <div class="settingsHead">On screen</div>
+            <!--@FSZ@-->
+          </nav>
+        </div>
+        <!-- mmt-links -->
+        <!-- /mmt-links -->
+        <button class="btn btn-primary" id="newBtn" type="button" title="New question (Enter)">New question</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="card boardCard" id="boardCard">
+        <div class="boardTop">
+          <div class="modeSwitch" id="modeSw" role="tablist" aria-label="Part">
+            <button class="modeBtn" id="mode1" role="tab" aria-selected="true" type="button" title="Constant rates of change (1)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16"/><path d="M4 18h5v-4.500h5V9h5V4.500"/></svg></span>
+              <span class="txt">Constant<small>the same every time</small></span>
+            </button>
+            <button class="modeBtn" id="mode2" role="tab" aria-selected="false" type="button" title="Name how it is changing (2)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16"/><path d="M5 5c1 8 5 11.500 14 12"/><path d="M8 20v-3M12 20v-2M16 20v-1" stroke-width="2.600"/></svg></span>
+              <span class="txt">Name it<small>two questions</small></span>
+            </button>
+            <button class="modeBtn" id="mode3" role="tab" aria-selected="false" type="button" title="A trip with straight and curved parts (3)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16"/><path d="M4 20c4 0 4-3 6-7s2.500-6 5-6c3 0 3 4 5 9"/></svg></span>
+              <span class="txt">Take a trip<small>straight and curved</small></span>
+            </button>
+            <button class="modeBtn" id="mode4" role="tab" aria-selected="false" type="button" title="10 more: direct and inverse variation (4)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16"/><path d="M6.500 4c.500 9 4 12 13.500 12.500"/><path d="M12 5h6M15 2v6"/></svg></span>
+              <span class="txt">10 more<small>does it save the same?</small></span>
+            </button>
+            <button class="modeBtn" id="mode5" role="tab" aria-selected="false" type="button" title="Draw a graph from words (5)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16"/><path d="M6 16c4-1 5-4 7-7"/><path d="M13 9l5.500-5.500 2 2L15 11l-2.600.600z"/></svg></span>
+              <span class="txt">Draw it<small>from words</small></span>
+            </button>
+          </div>
+          <!--@INC relate/topright.html@-->
+        </div>
+        <!--@INC relate/boardmain.html@-->
+      </section>
+
+      <!--@INC relate/side.html@-->
+    </main>
+  </div>
+
+  <!--@INC relate/qcard.html@-->
+
+<script>
+/*@SHELL_JS@*/
+</script>
+<script>
+(function(){
+  "use strict";
+/*@INC relate/util.js@*/
+
+/*@INC relate/bits.js@*/
+
+  /* =====================================================================
+     THE TOOL: its stories, levels, settings and questions
+     ===================================================================== */
+  const DEC_EXACT = true;
+  const LVN = { a:"Getting started", b:"Core", c:"Going further" }, LVL = () => S.set.lvl;
+  const STORE = "mmt.howIsItChanging.v1";
+  const TABS = [1, 2, 3, 4, 5];
+  const TAG = { 1:"Constant rates", 2:"Name the change", 3:"Take a trip", 4:"10 more", 5:"Draw it from words" };
+  const SET0 = { tab:1, lvl:"b", c1:"mix", c2:"mix", c3:"mix", c4:"mix", c5:"mix", pre:true, real:true };
+  const NBS = "\u00a0", THIN = "\u202F";
+
+  /* ---------------- the names ----------------
+     Two questions give the full name. d: is it going up (1) or down (−1)? t: are the steps getting bigger (1), smaller (−1), or staying the same (0)?
+     "Rate" is the size of the step, as in NESA's "increasing at a decreasing rate". */
+  const DW = d => d > 0 ? "increasing" : "decreasing", RW = t => t > 0 ? "an increasing rate" : t < 0 ? "a decreasing rate" : "a constant rate";
+  const NM = (d, t) => `${DW(d)} at ${RW(t)}`, NMH = (d, t) => `<span class="nm"><b class="d">${DW(d)}</b> at <b class="r">${RW(t)}</b></span>`;
+  /* the steps of a list of values, and what they do */
+  const difs = ys => ys.slice(1).map((y, i) => r6(y - ys[i]));
+  const kindD = D => { const d = Math.sign(D.reduce((a, b) => a + b, 0)), A = D.map(Math.abs), up = A.slice(1).every((v, i) => v > A[i] - 1e-9), dn = A.slice(1).every((v, i) => v < A[i] + 1e-9); return { d, t:up && dn ? 0 : up ? 1 : dn ? -1 : null }; };
+
+  /* ---------------- values and units ----------------
+     u is written after a number (%, cm); $ makes it money; k: thousands of dollars */
+  const val = (C, v, dp) => C.$ ? money(v) : C.k === true ? `$${vs(v, dp)}${NBS}000` : vs(v, dp == null ? 3 : dp) + (C.u ? (C.u === "%" ? "" : NBS) + C.u : "");
+  const sgn = (C, v, dp) => (v < 0 ? MINUS : "+") + val(C, Math.abs(v), dp);
+  const per = (C, v) => `${val(C, Math.abs(v))} per ${C.x1}`;
+  const xW = (C, x) => `${vs(x)}${NBS}${C.xs || (x === 1 ? C.x1 : C.xn)}`, wide = C => xW(C, C.dx);
+
+  /* ---------------- tab 1: constant rates ----------------
+     from c, m more for each x1, up to X, in steps of dx. real: what would change the rate, what would only change the start, and what would only change the steps you look at */
+  const CON = [
+    { id:"pay20", lv:"a", t:"Paid by the hour", s:"Money", th:"coins", say:"Kai earns $20 for every hour of work.", xn:"hours", x1:"hour", dx:1, X:6, $:true, c:0, m:20, it:"his pay", ax:"Pay ($)", Y:140, bend:["After 4 hours he is paid extra", "He is given $50 before he starts", "You look at it every half hour"], c2:50, k2:1.6, bw:"He is paid more for each hour, so the line gets steeper." },
+    { id:"bath", lv:"a", t:"Filling a bath", s:"Volume", th:"tap", say:"A tap fills a bath at the same rate all the time.", xn:"minutes", x1:"minute", dx:1, X:8, u:"L", c:0, m:12, it:"the water", ax:"Water (L)", Y:100, bend:["Someone turns the tap down", "There is already 20 L in the bath", "You look at it every 2 minutes"], c2:20, k2:.4, bw:"Less water comes out each minute, so the line gets less steep." },
+    { id:"candle", lv:"a", t:"A candle burns down", s:"Length", th:"candle", say:"A candle is 20 cm tall. It burns down by the same amount every hour.", xn:"hours", x1:"hour", dx:1, X:10, u:"cm", c:20, m:-2, it:"its height", ax:"Height (cm)", Y:26, bend:["The candle gets wider lower down", "The candle is 25 cm tall to begin with", "You measure it every 2 hours"], c2:25, k2:.45, bw:"There is more wax to burn, so it goes down more slowly." },
+    { id:"pay28", lv:"b", t:"Paid by the hour", s:"Money", th:"coins", say:"Kai earns $28 for every hour of work.", xn:"hours", x1:"hour", dx:1, X:6, $:true, c:0, m:28, it:"his pay", ax:"Pay ($)", Y:180, bend:["After 4 hours he is paid extra", "He is given $50 before he starts", "You look at it every half hour"], c2:50, k2:1.6, bw:"He is paid more for each hour, so the line gets steeper." },
+    { id:"batt", lv:"b", t:"A phone goes flat", s:"Science", th:"batt", say:"A phone is fully charged. It plays music all day.", xn:"hours", x1:"hour", dx:2, X:12, u:"%", c:100, m:-8, it:"the charge", ax:"Charge (%)", Y:110, bend:["Someone watches a video on it", "It is only half charged to begin with", "You look at it every hour"], c2:50, k2:1.7, bw:"The screen uses more charge each hour, so the line gets steeper." },
+    { id:"save", lv:"b", t:"Saving up", s:"Money", th:"coins", say:"Ruby has $60. She saves the same amount every week.", xn:"weeks", x1:"week", dx:2, X:10, $:true, c:60, m:15, it:"the total", ax:"Total ($)", Y:240, bend:["She gets a job, and saves more each week", "She has $100 to begin with", "You look at it every week"], c2:100, k2:1.9, bw:"She saves more each week, so the line gets steeper." },
+    { id:"candle2", lv:"b", t:"A candle burns down", s:"Length", th:"candle", say:"A candle is 24 cm tall. It burns down by the same amount every hour.", xn:"hours", x1:"hour", dx:2, X:16, u:"cm", c:24, m:-1.5, it:"its height", ax:"Height (cm)", Y:31, bend:["The candle gets wider lower down", "The candle is 30 cm tall to begin with", "You measure it every hour"], c2:30, k2:.45, bw:"There is more wax to burn, so it goes down more slowly." },
+    { id:"air", lv:"c", t:"Up a mountain", s:"Geography", th:"air", say:"It is 26 °C at the beach. As you climb, the air gets colder: about 6.5 °C for every kilometre.", xn:"kilometres", xs:"km", x1:"kilometre", dx:1, X:4, u:"°C", c:26, m:-6.5, it:"the temperature", ax:"Temperature (°C)", xt:"Height above the sea (km)", Y:31, bend:["You climb up into thick cloud", "It is 30 °C at the beach", "You measure it every 500 m"], c2:30, k2:.6, bw:"Inside a cloud the air usually cools more slowly as you climb." },
+    { id:"fuel", lv:"c", t:"A long drive", s:"Volume", th:"fuel", say:"A car sets off with 52 L of fuel. On the highway it uses 6.5 L for every 100 km.", xn:"kilometres", xs:"km", x1:"kilometre", dx:100, X:800, u:"L", c:52, m:-.065, it:"the fuel left", ax:"Fuel left (L)", xt:"Distance (km)", Y:56, bend:["It leaves the highway, and gets stuck in traffic", "It sets off with 40 L", "The driver looks every 50 km"], c2:40, k2:1.7, bw:"It uses more fuel for every kilometre, so the line gets steeper." },
+    { id:"bamboo", lv:"c", t:"Watch it grow", s:"Science", th:"bamboo", say:"One kind of bamboo can grow about 90 cm in a day. This one is 120 cm tall.", xn:"hours", x1:"hour", dx:4, X:24, u:"cm", c:120, m:3.75, it:"its height", ax:"Height (cm)", Y:240, bend:["The nights are colder, and it grows less", "It is 150 cm tall to begin with", "You measure it every hour"], c2:150, k2:.35, bw:"It grows less each hour, so the line gets less steep." }
+  ];
+
+  /* ---------------- tab 2: name how it is changing ----------------
+     ys the values, dx apart. go what it keeps doing · mean [what the name means, two that are wrong] · part where one part changes to the next, in a story with two parts · opp the other way of telling it (how far it has fallen) */
+  const VAR = [
+    { id:"tank", lv:"a", t:"A tank with a hole", s:"Science", th:"hole", say:"There is a hole near the bottom of a tank. The water is 36 cm deep, and it runs out.", xn:"minutes", x1:"minute", dx:1, ys:[36, 25, 16, 9, 4, 1, 0], u:"cm", it:"the depth", ax:"Depth (cm)", Y:39, sq:t => (6 - t) * (6 - t), verb:"drop",
+      mean:["It keeps emptying, more and more slowly", "It empties faster and faster", "It starts to fill up again"] },
+    { id:"tower", lv:"a c", t:"Dropped from a tower", s:"Science", th:"ball", say:"A ball is dropped from the top of a tower. It is 80 m up.", xn:"seconds", x1:"second", dx:1, ys:[80, 75, 60, 35, 0], u:"m", ab:true, it:"its height", ax:"Height (m)", Y:88, sq:t => 80 - 5 * t * t, verb:"drop",
+      mean:["It falls faster and faster", "It falls more and more slowly", "It goes back up"], opp:{ q:"how far it has fallen", ax:"Distance fallen (m)", it:"the distance fallen" } },
+    { id:"views", lv:"a", t:"A video goes viral", s:"Digital", th:"views", say:"50 people have seen a video. Every hour, the total doubles.", xn:"hours", x1:"hour", dx:1, ys:[50, 100, 200, 400, 800], u:"", it:"the total", ax:"People who have seen it", Y:860, sq:t => 50 * Math.pow(2, t), verb:"grow",
+      mean:["More new people see it every hour than the hour before", "The same number of new people see it every hour", "Fewer new people see it every hour"] },
+    { id:"charge", lv:"a b", t:"Charging a phone", s:"Science", th:"bolt", say:"A flat phone is plugged in. Someone looks at it every 20 minutes.", xn:"minutes", x1:"minute", dx:20, ys:[0, 40, 64, 80, 90, 96], u:"%", ab:true, it:"the charge", ax:"Charge (%)", Y:108, verb:"grow",
+      mean:["It keeps charging, more and more slowly", "It charges faster and faster", "It is losing charge"] },
+    { id:"tea", lv:"b", t:"A cup of tea cools", s:"Science", th:"tea", say:"A cup of tea is made with hot water. The room is at 22 °C.", xn:"minutes", x1:"minute", dx:10, ys:[90, 71, 57, 47, 40, 35], u:"°C", ab:true, it:"the temperature", ax:"Temperature (°C)", Y:98, verb:"drop",
+      mean:["It keeps cooling, more and more slowly", "It cools faster and faster", "It starts to warm up again"] },
+    { id:"cold", lv:"b", t:"Out of the fridge", s:"Science", th:"can", say:"A cold drink is taken out of the fridge. The room is at 26 °C.", xn:"minutes", x1:"minute", dx:10, ys:[4, 11, 16, 19, 21], u:"°C", ab:true, it:"the temperature", ax:"Temperature (°C)", Y:25, verb:"grow",
+      mean:["It keeps getting warmer, more and more slowly", "It gets warmer, faster and faster", "It is getting colder"] },
+    { id:"car", lv:"b", t:"Away from the lights", s:"Speed", th:"car", say:"The lights turn green, and an electric car pulls away.", xn:"seconds", x1:"second", dx:1, ys:[0, 2, 8, 18, 32, 50], u:"m", it:"the distance", ax:"Distance (m)", Y:55, sq:t => 2 * t * t, verb:"grow",
+      mean:["It goes further every second than the second before", "It goes the same distance every second", "It goes less far every second"] },
+    { id:"vase", lv:"b", t:"A vase with straight sides", s:"Volume", th:"tap", say:"A steady tap fills a vase with straight sides.", xn:"seconds", x1:"second", dx:2, ys:[0, 5, 10, 15, 20, 25], u:"cm", it:"the depth", ax:"Depth (cm)", Y:28, sq:t => 2.5 * t, verb:"grow",
+      mean:["The depth goes up by the same amount every time", "The depth stays the same", "It fills faster and faster"] },
+    { id:"loan", lv:"b c", t:"Paying off a home", s:"Money", th:"loan", say:"A family borrows $500 000 to buy a home. They pay the same amount every month for 30 years.", note:"The interest is 6% a year.", xn:"years", x1:"year", dx:5, ys:[500, 465, 418, 355, 270, 155, 0], k:true, ab:true, it:"the amount they owe", hd:"Owing", ax:"Still owing ($ thousands)", Y:540, verb:"drop",
+      mean:["They pay it off slowly at first, and then faster and faster", "They pay it off quickly at first, and then more and more slowly", "They owe more and more"], opp:{ q:"how much they have paid off", ax:"Paid off ($ thousands)", it:"what they have paid off" } },
+    { id:"sun", lv:"c", t:"A sunflower grows", s:"Science", th:"sun", say:"Scientists measured sunflowers as they grew. These heights are 14 days apart.", note:"Real data, from Reed and Holland, 1919. Day 0 is their first measurement.", xn:"days", x1:"day", dx:14, ys:[18, 68, 131, 206, 247, 254], u:"cm", it:"its height", ax:"Height (cm)", Y:275, verb:"grow", part:{ at:35, n:3, k:[[1, 1], [1, -1]], opts:["Between day 28 and day 42, where it is steepest", "At day 70, where it is tallest", "It is all one part"], why:["Yes. Up to there the steps get bigger. After it, they get smaller.", "That is the end. Look for where the steps stop getting bigger.", "The steps get bigger, and then they get smaller."] },
+      when:{ hl:[28, 42], q:"When is it growing fastest?", opts:["In the middle, where the graph is steepest", "At the end, where the graph is highest", "At the start"], why:["Yes. Steepest is fastest: about 75 cm in 14 days.", "It is tallest then. But it only grew 7 cm in the last 14 days.", "It grew 50 cm in the first 14 days. Look for the biggest step."] } },
+    { id:"tide", lv:"c", t:"The tide comes in", s:"Geography", th:"tide", say:"It is low tide at a jetty. The water rises for 6 hours, until high tide.", tipS:"Sailors estimate it like this. It is called the rule of twelfths: 1, 2, 3, 3, 2 and 1 twelfths of the rise.", xn:"hours", x1:"hour", dx:1, ys:[.4, .5, .7, 1, 1.3, 1.5, 1.6], u:"m", ab:true, it:"the depth", ax:"Depth (m)", Y:1.8, verb:"grow", part:{ at:3, n:3, k:[[1, 1], [1, -1]], opts:["After 3 hours, where it is steepest", "After 6 hours, at high tide", "It is all one part"], why:["Yes. Up to there the steps get bigger. After it, they get smaller.", "That is the end. Look for where the steps stop getting bigger.", "The steps get bigger, and then they get smaller."] },
+      when:{ hl:[2, 4], q:"When does the water rise fastest?", opts:["Halfway between low tide and high tide", "At high tide", "At low tide"], why:["Yes. That is where the graph is steepest: 0.3 m in an hour.", "The water is deepest then. But it has almost stopped rising.", "It has only just started to rise: 0.1 m in the first hour."] } },
+    { id:"hit", lv:"c", t:"Straight up", s:"Science", th:"up", say:"A ball is hit straight up. It goes up, and it comes back down.", xn:"seconds", x1:"second", dx:1, ys:[0, 25, 40, 45, 40, 25, 0], u:"m", ab:true, it:"its height", ax:"Height (m)", Y:50, sq:t => 30 * t - 5 * t * t, verb:"change", part:{ at:3, n:3, k:[[1, -1], [-1, 1]], opts:["After 3 seconds, at the top", "After 1 second, on the way up", "After 6 seconds, when it lands"], why:["Yes. It stops going up, and starts to come down.", "It is still going up after 1 second.", "That is the end. Look for where it stops going up."] },
+      when:{ hl:[2, 4], q:"When is it moving slowest?", opts:["Near the top, where the graph is nearly flat", "Just before it lands", "Just after it is hit"], why:["Yes. The smallest steps are at the top.", "Its height is low then. But the steps are the biggest there, so it is going fast.", "The first step is one of the biggest: it is going fast."] } }
+  ];
+
+  /* ---------------- tab 3: trips ----------------
+     parts [seconds, speed at the start, speed at the end, which way (1 away, −1 back)]. The speed changes evenly in a part, so a part where it changes is a curve and every other part is straight */
+  const TRIP = [
+    { id:"bus", lv:"a", t:"From stop to stop", s:"Distance", th:"bus", who:"The bus", he:"it", say:"A bus drives from one stop to the next.", from:"the first stop", ax:"Distance from the first stop (m)", d0:0, parts:[[20, 0, 15, 1], [30, 15, 15, 1], [20, 15, 0, 1]], X:80, Y:800, yg:100, xg:10 },
+    { id:"lift", lv:"a b", t:"Up and down in the lift", s:"Height", th:"lift", who:"The lift", he:"it", say:"A lift goes up, waits with its doors open, and comes down again.", from:"the ground", ax:"Height above the ground (m)", up:true, d0:0, parts:[[2, 0, 3, 1], [6, 3, 3, 1], [2, 3, 0, 1], [6, 0, 0, 0], [2, 0, 3, -1], [6, 3, 3, -1], [2, 3, 0, -1]], X:28, Y:28, yg:4, xg:2 },
+    { id:"post", lv:"b", t:"To the post box and back", s:"Distance", th:"bike", who:"Mia", he:"she", say:"Mia rides from home to the post box, posts a letter and rides home.", from:"home", ax:"Distance from home (m)", d0:0, parts:[[10, 0, 6, 1], [40, 6, 6, 1], [10, 6, 0, 1], [20, 0, 0, 0], [10, 0, 7.5, -1], [30, 7.5, 7.5, -1], [10, 7.5, 0, -1]], X:140, Y:350, yg:50, xg:10 },
+    { id:"jog", lv:"c", t:"Home from training", s:"Distance", th:"run", who:"Leo", he:"he", say:"Leo is at training, 600 m from home. He jogs, then slows down and walks.", from:"home", ax:"Distance from home (m)", d0:600, parts:[[10, 0, 3, -1], [100, 3, 3, -1], [10, 3, 1.5, -1], [170, 1.5, 1.5, -1], [10, 1.5, 0, -1]], X:320, Y:700, yg:100, xg:20 },
+    { id:"train", lv:"c", t:"Slow down for the works", s:"Distance", th:"train", who:"The train", he:"it", say:"A train leaves a station. It has to go slowly past some track works.", from:"the station", ax:"Distance from the station (m)", d0:0, parts:[[20, 0, 20, 1], [20, 20, 20, 1], [10, 20, 10, 1], [20, 10, 10, 1], [10, 10, 20, 1], [10, 20, 20, 1], [20, 20, 0, 1]], X:120, Y:1600, yg:200, xg:10 }
+  ];
+
+  /* ---------------- tab 4: the same amount more, in inverse variation (y = k ÷ x) and in direct variation (y = m x) ---------------- */
+  const HMS = m => { const s = Math.round(m * 60), a = Math.floor(s / 60), b = s % 60; return (a ? `${a}${NBS}min` : "") + (a && b ? NBS : "") + (b || !a ? `${b}${NBS}s` : ""); };
+  const INV = [
+    { id:"drive", lv:"a b c", t:"Which saves more time?", s:"Speed", say:"A trip is 10 km long.", k:600, dx:10, P:[[50, 60], [100, 110]], X:120, Y1:14, Y2:66, x0:10, xu:"km/h", xq:"speed", yq:"time", f:HMS, ax:"Time for 10 km (min)", xt:"Speed (km/h)", sign:true, more:"10 km/h more", gain:"saves", vq:"Which saves more time?", why50:"Yes. 50 km/h is 50 km in 60 minutes, so 10 km takes 60 ÷ 5.",
+      bad:[[5, "50 ÷ 10 is how many trips you could do in an hour. How long is each one?"], [50, "In 50 minutes you would go much further. In 60 minutes you go 50 km."]], dir:{ m:1, q:"Now drive for 1 hour. How much further do you go for every 10 km/h more?", ok:"10 km further, every time", w1:"Less and less far", w2:"Further and further", ax:"Distance in 1 hour (km)", Y:125, u:"km", say:"In 1 hour, 10 km/h more is always 10 km further." }, left:"At 100 km/h the whole trip only takes 6 minutes, so there isn’t much time left to save.", leftQ:"Why does the same 10 km/h save less time at high speed?", leftW:["There is not much time left to save", "The car is using more fuel", "The trip gets longer"] },
+    { id:"bill", lv:"a b", t:"Sharing a bill", s:"Money", say:"Some friends share a $60 bill equally. Then one more friend comes.", k:60, dx:1, P:[[2, 3], [5, 6]], X:8.6, Y1:36, Y2:66, x0:1, xu:"people", xq:"number of people", yq:"share", $:true, ax:"Each person pays ($)", xt:"Number of people", more:"1 more person", gain:"saves", vq:"Which saves each person more?", whole:true, why50:"Yes. $60 shared by 2 people is 60 ÷ 2.",
+      bad:[[120, "That is 60 × 2. Sharing means that you divide."], [58, "That takes 2 off. Share the $60 between 2 people."]], dir:{ m:12, q:"Now everyone orders a $12 meal. How much more is the bill for every person who comes?", ok:"$12 more, every time", w1:"Less and less more", w2:"More and more", ax:"The whole bill ($)", Y:105, u:"$", say:"At $12 a meal, 1 more person is always $12 more." }, left:"With 5 people, each pays only $12, so there isn’t much left to save.", leftQ:"Why does 1 more person save less when there are more people?", leftW:["There is not much of each share left to save", "The bill gets bigger", "Some people don’t pay"] },
+    { id:"econ", lv:"c", t:"Which change saves more fuel?", s:"Money", say:"Two families change their cars. Each new car goes 5 km further on every litre.", k:100, dx:5, P:[[5, 10], [15, 20]], X:27, Y1:23, Y2:23, x0:5, xu:"km per litre", xq:"distance on 1 litre", yq:"fuel", u:"L", ax:"Fuel for 100 km (L)", xt:"Distance on 1 litre (km)", more:"5 km more on a litre", gain:"saves", vq:"Which saves more fuel over 100 km?", why50:"Yes. 100 km ÷ 5 km for each litre is 20 L.",
+      bad:[[500, "That is 100 × 5. Every litre takes the car 5 km, so divide."], [5, "That is how far it goes on 1 litre. How many litres for 100 km?"]], dir:{ m:40, q:"Now put 40 L in the tank. How much further does it go for every 5 km more on a litre?", ok:"200 km further, every time", w1:"Less and less far", w2:"Further and further", ax:"Distance on 40 L (km)", Y:1120, u:"km", say:"On 40 L, 5 km more on a litre is always 200 km further." }, left:"A car that does 15 km on a litre only needs 6.7 L for 100 km, so there isn’t much left to save.", leftQ:"Why does the same change save less for the second family?", leftW:["Their old car didn’t use much fuel to begin with", "Their new car is heavier", "They drive further"] }
+  ];
+
+  /* ---------------- tab 5: draw it from words ----------------
+     parts [until, which way, how the steps change]; st the start: [lowest, highest] it can be, as parts of the scale; en the end, if the words say it. f a graph that works */
+  const EXPO = (a, b, L) => t => Math.abs(L) < 1e-6 ? a + (b - a) * t : a + (b - a) * (Math.exp(L * t) - 1) / (Math.exp(L) - 1);
+  const DRAW = [
+    { id:"soup", lv:"a", t:"Hot soup", s:"Temperature", w:"A bowl of hot soup is left on the bench. It cools quickly at first, and then more and more slowly.", ax:"Temperature", xt:"Time", X:6, p:[[6, -1, -1]], st:[.55, 1, "hot, near the top"], v:[.92, .3] },
+    { id:"skate", lv:"a", t:"Down the ramp", s:"Distance", w:"A skater starts from rest at the top of a ramp. She rolls faster and faster. Draw how far she has gone.", ax:"Distance gone", xt:"Time", X:6, p:[[6, 1, 1]], st:[0, .1, "at 0: she hasn’t gone anywhere yet"], v:[0, .92] },
+    { id:"pool", lv:"a", t:"Filling a pool", s:"Volume", w:"A pool is empty. A pump fills it, and the pump never speeds up or slows down. Draw how much water is in the pool.", ax:"Water in the pool", xt:"Time", X:6, p:[[6, 1, 0]], st:[0, .1, "at 0: the pool is empty"], v:[0, .88] },
+    { id:"balloon", lv:"a", t:"Let the air out", s:"Volume", w:"A blow-up mattress is full of air. When the plug is pulled out, the air rushes out at first, and then it comes out more and more slowly.", ax:"Air in the mattress", xt:"Time", X:6, p:[[6, -1, -1]], st:[.55, 1, "full, near the top"], v:[.94, .08] },
+    { id:"vase2", lv:"b", t:"A vase", s:"Depth", w:"A vase already has some water in it. The depth <b>increases at a decreasing rate</b>.", ax:"Depth of the water", xt:"Time", X:6, p:[[6, 1, -1]], st:[.08, .5, "above 0: there is already some water"], v:[.22, .9] },
+    { id:"drop2", lv:"b", t:"Dropped from a bridge", s:"Height", w:"A stone is dropped from a bridge. Its height above the river <b>decreases at an increasing rate</b>, until it hits the water.", ax:"Height above the river", xt:"Time", X:6, p:[[6, -1, 1]], st:[.55, 1, "high up, on the bridge"], en:[0, .1, "It has to end at 0: it hits the water."], v:[.92, 0] },
+    { id:"ice", lv:"b", t:"Ice in a drink", s:"Mass", w:"Some ice is put in a drink. The mass of the ice <b>decreases at a decreasing rate</b>.", ax:"Mass of the ice", xt:"Time", X:6, p:[[6, -1, -1]], st:[.45, 1, "near the top: the ice hasn’t melted yet"], v:[.9, .1] },
+    { id:"rumour", lv:"b", t:"A rumour", s:"People", w:"A few people know a rumour. The number who know it <b>increases at an increasing rate</b>.", ax:"People who know it", xt:"Time", X:6, p:[[6, 1, 1]], st:[0, .2, "near 0: only a few people know it"], v:[.05, .94] },
+    { id:"tram", lv:"c", t:"A tram", s:"Distance", w:"A tram leaves a stop. Its distance from the stop <b>increases at an increasing rate</b>, then <b>at a constant rate</b>, then <b>at a decreasing rate</b> until it stops.", ax:"Distance from the stop", xt:"Time", X:6, p:[[2, 1, 1], [4, 1, 0], [6, 1, -1]], st:[0, .1, "at 0: it is at the stop"], v:[0, .2, .72, .92], L:[2.4, 0, -2.4] },
+    { id:"rocket", lv:"c", t:"A toy rocket", s:"Height", w:"The fuel in a toy rocket runs out, and it is already above the ground. Its height <b>increases at a decreasing rate</b>, then <b>decreases at an increasing rate</b> until it lands.", ax:"Height above the ground", xt:"Time", X:6, p:[[2, 1, -1], [6, -1, 1]], st:[.1, .78, "above 0: it is already in the air"], en:[0, .1, "It has to end at 0: it lands."], v:[.69, .92, 0], L:[-2.2, 2.4], F:x => .92 - .0575 * (x - 2) * (x - 2) },
+    { id:"bean", lv:"c", t:"A bean plant", s:"Height", w:"A bean plant has just come up. Its height <b>increases at an increasing rate</b>, and then <b>at a decreasing rate</b>.", ax:"Height of the plant", xt:"Time", X:6, p:[[3, 1, 1], [6, 1, -1]], st:[0, .15, "near 0: it has just come up"], v:[.04, .48, .92], L:[2.2, -2.2] },
+    { id:"tank2", lv:"c", t:"A water tank", s:"Volume", w:"A tank is full. The water in it <b>decreases at a constant rate</b>, <b>stays the same</b> while nobody is using it, and then <b>increases at a decreasing rate</b>.", ax:"Water in the tank", xt:"Time", X:6, p:[[2, -1, 0], [4, 0, 0], [6, 1, -1]], st:[.6, 1, "near the top: the tank is full"], v:[.92, .32, .32, .86], L:[0, 0, -2.6] }
+  ];
+  const LISTS = { 1:CON, 2:VAR, 3:TRIP, 4:INV, 5:DRAW }, ctxOf = (t, id) => LISTS[t].find(z => z.id === id), onLv = (z, l) => z.lv.split(" ").includes(l);
+
+  /* ---------------- a smooth curve through values that are the same distance apart ---------------- */
+  function smooth(ys, dx){
+    const n = ys.length - 1, D = difs(ys).map(v => v / dx), m = [];
+    for(let i = 0; i <= n; i++) m[i] = i === 0 ? n > 1 ? 1.5 * D[0] - .5 * D[1] : D[0] : i === n ? n > 1 ? 1.5 * D[n - 1] - .5 * D[n - 2] : D[n - 1] : (D[i - 1] + D[i]) / 2;
+    /* a value that only goes one way stays that way between the dots */
+    for(let i = 0; i < n; i++){ if(D[i] === 0){ m[i] = m[i + 1] = 0; continue; } if(m[i] * D[i] < 0) m[i] = 0; if(m[i + 1] * D[i] < 0) m[i + 1] = 0; const a = m[i] / D[i], b = m[i + 1] / D[i], r = Math.hypot(a, b); if(r > 3){ m[i] = 3 * a / r * D[i]; m[i + 1] = 3 * b / r * D[i]; } }
+    return x => { const i = clamp(Math.floor(x / dx + 1e-9), 0, n - 1), t = clamp(x / dx - i, 0, 1), t2 = t * t, t3 = t2 * t; return (2 * t3 - 3 * t2 + 1) * ys[i] + (t3 - 2 * t2 + t) * dx * m[i] + (-2 * t3 + 3 * t2) * ys[i + 1] + (t3 - t2) * dx * m[i + 1]; };
+  }
+
+  /* ---------------- questions ---------------- */
+  const FIRST = { 1:{ a:"pay20", b:"pay28", c:"air" }, 2:{ a:"tank", b:"tea", c:"sun" }, 3:{ a:"bus", b:"post", c:"train" }, 4:{ a:"drive", b:"drive", c:"drive" }, 5:{ a:"soup", b:"vase2", c:"tram" } };
+  const DEFQ = {}; TABS.forEach(t => { DEFQ[t] = () => { const id = S.set["c" + t]; return { tab:t, kind:"q", id:id !== "mix" && ctxOf(t, id) ? id : FIRST[t][LVL()], lvl:LVL() }; }; });
+  const lastIds = {};
+  function makeQ(t, set){
+    const one = set["c" + t], L = LISTS[t].filter(z => one !== "mix" ? z.id === one : onLv(z, set.lvl)), old = lastIds[t] || [], F = L.filter(z => !old.includes(z.id)), z = pick(F.length ? F : L);
+    lastIds[t] = [z.id].concat(old).slice(0, Math.max(0, Math.min(L.length - 1, 3))); return { tab:t, kind:"q", id:z.id, lvl:set.lvl, n:one !== "mix" ? rnd(1, 1e6) : 0 };
+  }
+  /* a friendly step with at most n of them */
+  const NICE = [.01, .02, .05, .1, .2, .5, 1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 1e4, 2e4, 5e4, 1e5, 2e5, 5e5, 1e6], niceN = (top, n) => NICE.find(z => top / z <= n + 1e-9) || 1e6;
+  function derive(q){
+    if(q.tab === 1){ const C = q.own ? ownLine(q.o) : ctxOf(1, q.id), n = Math.round(C.X / C.dx), xs = Array.from({ length:n + 1 }, (_, i) => r6(i * C.dx)), f = x => C.c + C.m * x, ys = xs.map(x => r6(f(x))); return { C, n, xs, ys, f, d:Math.sign(C.m), t:0, st:r6(C.m * C.dx), D:difs(ys), X:C.X, Y:C.Y, yg:niceN(C.Y, 10), direct:C.c === 0 }; }
+    if(q.tab === 2){ const C = q.own ? ownList(q.o) : ctxOf(2, q.id), n = C.ys.length - 1, xs = C.ys.map((_, i) => r6(i * C.dx)), D = difs(C.ys), K = C.part ? null : C.own ? C.kd : kindD(D); return { C, n, xs, ys:C.ys, f:C.sq || smooth(C.ys, C.dx), D, d:K ? K.d : C.part.k[0][0], t:K ? K.t : null, two:C.part || null, X:r6(n * C.dx), Y:C.Y, yg:niceN(C.Y, 10) }; }
+    if(q.tab === 3){ const C = ctxOf(3, q.id), P = []; let t = 0, d = C.d0; C.parts.forEach(([dt, a, b, dir], i) => { const dd = r6(dir * (a + b) / 2 * dt); P.push({ i, n:"ABCDEFGH"[i], t0:t, t1:r6(t + dt), dt, a, b, dir, d0:d, d1:r6(d + dd), dd, k:dir === 0 ? "stop" : a === b ? "steady" : b > a ? "faster" : "slower" }); t = r6(t + dt); d = r6(d + dd); });
+      const at = x => P.find(p => x < p.t1 - 1e-9) || P[P.length - 1], f = x => { const p = at(clamp(x, 0, t)), s = clamp(x, p.t0, p.t1) - p.t0; return p.d0 + p.dir * (p.a * s + (p.b - p.a) * s * s / (2 * p.dt)); }, v = x => { const p = at(clamp(x, 0, t)), s = clamp(x, p.t0, p.t1) - p.t0; return p.dir ? p.a + (p.b - p.a) * s / p.dt : 0; };
+      return { C, P, T:t, f, v, at, vm:Math.max(...P.map(p => Math.max(p.a, p.b))), X:C.X, Y:C.Y, yg:C.yg, end:d }; }
+    if(q.tab === 4){ const C = q.own ? ownTrip(q.o) : ctxOf(4, q.id), f = x => C.k / x, [p1, p2] = C.P, s1 = f(p1[0]) - f(p1[1]), s2 = f(p2[0]) - f(p2[1]), xs = []; for(let x = C.x0; x <= C.X + 1e-9; x = r6(x + C.dx)) xs.push(x); return { C, f, s1, s2, xs, ys:xs.map(f), n:xs.length - 1, X:C.X, d:-1, t:-1 }; }
+    const C = ctxOf(5, q.id), P = []; let a = 0; C.p.forEach(([b, d, t], i) => { P.push({ i, a, b, d, t, y0:C.v[i], y1:C.v[i + 1], L:C.L ? C.L[i] : t * 2.4 }); a = b; }); const g = P.map(p => EXPO(p.y0, p.y1, p.d ? p.L : 0)); return { C, P, X:C.X, f:C.F || (x => { const p = P.find(z => x <= z.b + 1e-9) || P[P.length - 1]; return g[p.i](clamp((x - p.a) / (p.b - p.a), 0, 1)); }), n:6 };
+  }
+  function okQ(){ return { ok:true }; }
+  const qSig = q => JSON.stringify([q.tab, q.id, q.o || 0, q.n || 0]);
+  function outcomeOf(q){ return ["MA5-RAT-P-02", ["", "Path: analyse graphs that are increasing or decreasing at a constant rate", "Path: describe the rate of change of a graph, such as increasing at a decreasing rate", "Path: interpret distance–time graphs when the speed is variable", "Path: describe the rate of change in direct and inverse variation", "Path: draw a graph from a description of a variable rate of change"][q.tab] || "", true]; }
+
+/*@INC relate/stage.js@*/
+
+/*@INC relate/graph.js@*/
+
+/*@INC relate/steps.js@*/
+
+  /* =====================================================================
+     THE STEPS
+     ===================================================================== */
+  const REVEAL = ["step", "row", "name", "rate", "direct", "bend", "zero", "way", "size", "part", "nameA", "nameB", "opp", "when", "ends", "straight", "one", "pairB", "dir", "zoe", "fast"].concat("ABCDEFGH".split("").map(x => "p" + x));
+  const mark = (id, words, ok) => { const v = S.votes[id]; return v == null || !words[v] ? "" : ` You said ${words[v]}. ${[].concat(ok).includes(v) ? "Yes." : "Look again."}`; };
+  /* the four names, as choices: a is the right one */
+  const NAMEW = (d, t, D, d2, t2) => (d2 !== d ? `It goes ${d > 0 ? "up" : "down"}, so the first word is <b>${DW(d)}</b>. ` : "") + (t2 !== t ? t === 0 ? "The steps are all the same size, so the rate is <b>constant</b>." : `The steps get ${t > 0 ? "bigger" : "smaller"}${D ? `: ${D}` : ""}. So it is at <b>${RW(t)}</b>.` : "");
+  function nameOpts(d, t, D){
+    const o = t === 0 ? [[d, 0], [-d, 0], [d, d], [d, -d]] : [[d, t], [d, -t], [-d, t], [-d, -t]], L = "abcd";
+    return { opts:o.map(([x, y], i) => [L[i], cap(NM(x, y))]), why:Object.assign({ a:`Yes: it goes ${d > 0 ? "up" : "down"}, and the steps ${t === 0 ? "stay the same" : `get ${t > 0 ? "bigger" : "smaller"}`}.` }, Object.fromEntries(o.slice(1).map(([x, y], i) => [L[i + 1], NAMEW(d, t, D, x, y)]))) };
+  }
+  function stepsFor(add0, q, R, set){
+    const add = (id, t, tip, o) => {
+      if(o && o.ask && !o.ask.keep) o.ask.opts = shufBy(q, o.ask.opts, id);
+      if(o && o.ask) o.ask.q = NB(o.ask.q);
+      if(o && o.ask && o.w) o.w = o.w.map(x => Object.assign(typeof x === "string" ? { h:x } : x, x.gate === false ? {} : { gate:id }));
+      add0(id, t, tip, o);
+    };
+    [null, stepsCon, stepsVar, stepsTrip, stepsMore, stepsDraw][q.tab](add, q, R, set);
+  }
+  /* the table in the record: the steps are written between the rows once the class has met them */
+  const heads = C => ({ hx:C.own && !/^[a-z ]{4,}$/.test(C.xn) ? C.xn : cap(C.xn), hy:C.hd || cap(C.it.replace(/^(its|his|her|the|what) /, "").replace(/^they /, "")) + (C.k === true ? "<small>$ thousands</small>" : C.u && !C.$ ? `<small>${C.u}</small>` : C.$ ? "<small>$</small>" : "") });
+  const tabV = v => vs(v, 2);
+  function tableR(R, id){
+    const C = R.C, H = heads(C), on = id && told(id) || id && S.step > IDX[id];
+    return recTable(R.xs.map((x, i) => [x, R.ys[i]]), Object.assign(H, { st:(r, p) => on ? { h:(r[1] >= p[1] ? "+" : MINUS) + tabV(Math.abs(r6(r[1] - p[1]))), z:r[1] === p[1] } : null }));
+  }
+  const listD = D => D.map(v => tabV(Math.abs(v))).join(", ");
+  const everyT = C => C.dx === 1 ? `every ${C.x1}` : `every ${wide(C)}`;
+  const nameL = (d, t, pre) => ({ h:`${pre ? `<small class="nmP">${pre}</small>` : ""}${NMH(d, t)}`, ans:true });
+
+  /* ---------------- tab 1: the same every time ---------------- */
+  function stepsCon(add, q, R, set){
+    const C = R.C, lv = q.lvl || "b", up = R.d > 0, It = cap(C.it), st = val(C, Math.abs(R.st)), ev = everyT(C), go = up ? "up" : "down", rate = per(C, C.m), zero = C.c === 0;
+    add("draw", "Watch it change", `A dot is marked ${ev}.`, { dur:3000, lin:.12, w:[{ h:() => tableR(R, "step"), tab:true }] });
+    const y1 = R.ys[1], y2 = R.ys[2], seen = zero ? y2 : y1, sx = zero ? 2 * C.dx : C.dx;
+    add("step", "Look at the steps", `Go across ${wide(C)}, then ${go} to the next dot.`, { ask:{ ms:1900, q:`How much does ${C.it} change ${ev}?`, ok:"a", opts:[["a", `It goes ${go} by ${st}`], ["b", "By a different amount each time"], ["c", `It goes ${go} by ${val(C, seen)}`]],
+      why:{ a:"Yes: by the same amount, every time.", b:`Look at any two dots that are next to each other. It always goes ${go} by ${st}.`, c:`${val(C, seen)} is where it is after ${xW(C, sx)}. How far is it from one dot to the next?` } } });
+    const rowW = up ? { a:"Yes. It is the same step every time, so it is a <b>constant rate</b>.", b:`It is ${C.it} that gets bigger. Every step is ${st}.`, c:`Every step is ${st}.` } : { a:"Yes. It is the same step every time, so it is a <b>constant rate</b>.", b:`Every step is ${st}.`, c:`It is ${C.it} that gets smaller. Every step is ${st}.` };
+    if(set.pre) add("row", "Put the steps in a row", "Slide every step straight down, so that they all stand on the axis.", { ask:{ ms:2300, q:"What will the row look like?", ok:"a", opts:[["a", "The steps are all the same size"], ["b", "The steps get bigger"], ["c", "The steps get smaller"]], why:rowW }, w:[SENT("The same step every time: a <b>constant rate</b>.")] });
+    else add("row", "Put the steps in a row", "They are all the same size. The same step every time is a <b>constant rate</b>.", { dur:2600, w:[SENT("The same step every time: a <b>constant rate</b>.")] });
+    const nm = up ? { opts:[["a", "Increasing at a constant rate"], ["b", "Increasing at an increasing rate"], ["c", "It is constant"], ["d", "Decreasing at a constant rate"]], why:{ a:`Yes: ${C.it} goes up, and the step stays the same.`, b:`${It} increases. But the step doesn’t get any bigger, so the rate doesn’t increase.`, c:"If it were constant, the graph would be flat. It is the <b>rate</b> that is constant.", d:"The rate is constant. But it goes up, so it is increasing." } }
+      : { opts:[["a", "Decreasing at a constant rate"], ["b", "Decreasing at a decreasing rate"], ["c", "It is constant"], ["d", "Increasing at a constant rate"]], why:{ a:`Yes: ${C.it} goes down, and the step stays the same.`, b:`${It} decreases. But the step doesn’t get any smaller, so the rate doesn’t decrease.`, c:"If it were constant, the graph would be flat. It is the <b>rate</b> that is constant.", d:"The rate is constant. But it goes down, so it is decreasing." } };
+    if(lv === "a") nm.opts = nm.opts.slice(0, 3);
+    add("name", "Give it its name", "Two things to say: which way it goes, and what the step does.", { ask:{ q:`How is ${C.it} changing?`, ok:"a", opts:nm.opts, why:nm.why }, w:[nameL(R.d, 0)] });
+    const m = vs(C.m, 4), each = `${val(C, Math.abs(C.m))} every ${C.x1}`, bad = C.dx !== 1 ? [`${vs(R.st)}: it goes ${go} by ${val(C, Math.abs(R.st))} every ${C.x1}`, `${st} is for ${wide(C)}. Divide by ${vs(C.dx)} to get the change for 1 ${C.x1}.`]
+      : up ? [`${vs(R.ys[R.n])}: that is where it ends`, `The gradient isn’t a height. It is the step up for every 1 across.`] : [`${vs(-C.m)}: it goes up by ${each}`, "The line goes down from left to right, so its gradient is negative."];
+    const bad2 = zero ? ["0: it starts at 0", "That is where the line starts, not how steep it is."] : [`${vs(C.c)}: it starts at ${val(C, C.c)}`, "That is where the line starts, not how steep it is."];
+    add("rate", "The gradient is the rate", "Gradient is the step up (or down), divided by the step across.", { ask:{ ms:1000, q:"What is the gradient, and what does it tell you?", ok:"a", opts:[["a", `${m}: it goes ${go} by ${each}`], ["b", bad[0]], ["c", bad2[0]]], why:{ a:`Yes. The gradient of the line is the <b>rate of change</b>: ${rate}${up ? "" : ", going down"}.`, b:bad[1], c:bad2[1] } },
+      w:[{ h:EQ(`gradient = ${C.dx === 1 ? m : `${FR(vs(R.st), vs(C.dx))} = ${m}`}`) }, SENT(`${up ? "It increases" : "It decreases"} at <b>${rate}</b>.`)] });
+    const st0 = val(C, C.c);
+    add("direct", "Is it direct variation?", "Direct variation has a constant rate too. What else does it need?", { ask:{ ms:900, q:`Is ${C.it} in direct variation with the number of ${C.xn}?`, ok:"a", opts:zero ? [["a", "Yes: a straight line through (0, 0)"], ["b", "No: direct variation is a curve"], ["c", "No: its rate is constant"]] : [["a", `No: it doesn’t start at 0`], ["b", "Yes: it is a straight line"], ["c", "Yes: its rate is constant"]],
+      why:zero ? { a:`Yes. So direct variation always <b>increases at a constant rate</b>, and ${LV("k")} is the rate.`, b:`Direct variation, ${EQ(`${LV("y")} = ${LV("k")}${LV("x")}`)}, is a straight line. Inverse variation is the curve.`, c:"Direct variation always has a constant rate. That rate is " + LV("k") + "." } : { a:`Yes: it starts at ${st0}. The rate is constant, but it isn’t direct variation.`, b:`That isn’t enough. The line has to go through (0, 0), and this one starts at ${st0}.`, c:`That isn’t enough. It has to start at 0 as well, and this one starts at ${st0}.` } },
+      w:[SENT(zero ? "<b>Direct variation</b> increases at a constant rate, from (0, 0)." : "A constant rate, but not direct variation: it doesn’t start at 0.")] });
+    if(lv === "c" && !C.own){
+      const zx = up ? null : r6(-C.c / C.m), t = up ? r6(2 * C.X) : zx, y = up ? r6(C.c + C.m * t) : 0;
+      add("zero", "If it keeps going", "At a constant rate, you can work out what comes next. In real life, check that the rate would stay the same.", { ask:{ ms:900, q:up ? `At this rate, what is ${C.it} after ${xW(C, t)}?` : `At this rate, when does ${C.it} get to ${val(C, 0)}?`, ok:"a", opts:up ? [["a", val(C, y)], ["b", val(C, r6(2 * R.ys[R.n]))], ["c", val(C, r6(C.m * t))]] : [["a", `At ${xW(C, t)}`], ["b", `At ${xW(C, r6(t / 2))}`], ["c", "Never"]],
+        why:up ? { a:`Yes: ${val(C, C.c)} + ${vs(C.m)} × ${vs(t)}.`, b:`That doubles the ${val(C, C.c)} it started with as well. Only the change doubles.`, c:`That is how much it changes. It started at ${val(C, C.c)}.` } : { a:`Yes: ${vs(C.c)} ÷ ${vs(-C.m, 4)} = ${vs(t)}.`, b:`At that point it is still ${val(C, r6(C.c / 2))}.`, c:"A straight line that goes down gets to the axis. Read it from the graph, or divide." } }, w:[{ h:NUM(up ? `${vs(C.c)} + ${vs(C.m)} × ${vs(t)} = ${vs(y)}` : `${vs(C.c)} ÷ ${vs(-C.m, 4)} = ${vs(t)}`) }] });
+    }
+    if(set.real && C.bend) add("bend", "What would bend it?", "A constant rate is a straight line. Something changes, so choose one and watch the line.", { ask:{ ms:1500, q:"Which of these would bend the graph?", ok:"a", opts:["a", "b", "c"].map((x, i) => [x, C.bend[i]]), why:{ a:`Yes. ${C.bw}`, b:"That changes where the line starts. The rate is the same, so the line is just as steep, and just as straight.", c:"Then the dots are closer together or further apart. But they are on the same line: the rate hasn’t changed." } }, w:[SENT("If the rate changes, the graph bends.")] });
+    add("live", "Explore", "Drag the two ends of the line. When is it direct variation?", { dur:900, side:conCard, sideKey:"live" });
+  }
+
+  /* ---------------- tab 2: two questions, one name ---------------- */
+  const PLACE = { a:"at the start", b:"at the end", c:"the same all the way", d:"in the middle" };
+  const mostOf = R => { const C = R.C; if(R.two) return C.id === "hit" ? ["a", "b"] : ["d"]; return R.t === 0 ? ["c"] : R.t > 0 ? ["b"] : ["a"]; };
+  /* things that were measured are only ever about the same */
+  const aboutO = N => (Object.keys(N.why).forEach(k => { N.why[k] = N.why[k].replace("steps stay the same", "steps stay about the same").replace("are all the same size", "are all about the same size"); }), N);
+  function stepsVar(add, q, R, set){
+    const nameO = (d, t, D) => R.C.own && (R.C.part || R.C.kd && R.C.kd.rough) ? aboutO(nameOpts(d, t, D)) : nameOpts(d, t, D), C = R.C, lv = q.lvl || "b", two = R.two, ev = everyT(C), It = cap(C.it), own = !!C.own, D = listD(R.D), go = R.d > 0 ? "up" : "down", most = mostOf(R), clear = R.t != null;
+    if(set.pre && !own) add("most", "Predict first", `${It} starts at ${val(C, R.ys[0])}.`, { ask:{ hold:true, keep:true, q:`When do you think ${C.it} will change the most?`, ok:most[0], also:most, opts:[["a", "At the start"]].concat(two ? [["d", "In the middle"]] : [], [["b", "At the end"], ["c", "The same all the way"]]) } });
+    add("draw", "Watch it change", `A dot is marked ${ev}.`, { dur:4200, lin:.1, tipNow:() => `A dot is marked ${ev}.${mark("most", { a:"it changes the most " + PLACE.a, b:"it changes the most " + PLACE.b, c:"it changes the same all the way", d:"it changes the most " + PLACE.d }, most)}`, w:[{ h:() => tableR(R, IDX.steps != null ? "steps" : "size"), tab:true }] });
+    if(two){
+      const P = C.part;
+      add("part", "Find where it changes", "This graph has two parts. Something is different in the second one.", { ask:{ ms:900, q:"Where does one part change to the next?", ok:"a", opts:["a", "b", "c"].map((x, i) => [x, P.opts[i]]), why:{ a:P.why[0], b:P.why[1], c:P.why[2] } } });
+      add("steps", "Look at the steps", `Go across ${wide(C)}, then ${P.k[1][0] !== P.k[0][0] ? "up or down" : "up"} to the next dot.${C.tipS ? " " + C.tipS : ""}`, { dur:2200 });
+      [["nameA", 0, "The first part", R.D.slice(0, P.n)], ["nameB", 1, "The second part", R.D.slice(P.n2 != null ? P.n2 : P.n)]].forEach(([id, i, t, Z]) => { const [d, tt] = P.k[i], N = nameO(d, tt, listD(Z)); add(id, t, "Which way does it go? What do the steps do?", { ask:{ ms:2200, q:i ? "How is it changing after that?" : "How is it changing up to there?", ok:"a", opts:N.opts, why:N.why }, w:[nameL(d, tt, i ? "Then" : "At first")] }); });
+      const W = C.when; if(W) add("when", "Read the whole graph", "How high it is, and how fast it is changing, are two different things.", { ask:{ ms:900, q:W.q, ok:"a", opts:["a", "b", "c"].map((x, i) => [x, W.opts[i]]), why:{ a:W.why[0], b:W.why[1], c:W.why[2] } }, w:[SENT("Fastest is where the graph is <b>steepest</b>, not where it is highest.")] });
+      add("live", "Explore", "Drag the middle of the curve to bend it. Or choose one of the six.", { dur:900, side:bendCard, sideKey:"live" }); return;
+    }
+    add("way", "First question", "Read the graph from left to right.", { ask:{ ms:700, keep:true, q:"Is it going up or down?", ok:R.d > 0 ? "a" : "b", opts:[["a", "Up: it is increasing"], ["b", "Down: it is decreasing"]], why:{ a:R.d > 0 ? "Yes. That is the first word of its name." : "Read from left to right: it gets lower.", b:R.d < 0 ? "Yes. That is the first word of its name." : "Read from left to right: it gets higher." } } });
+    if(!clear){
+      add("steps", "Look at the steps", `Go across ${wide(C)}, then ${go} to the next dot.`, { dur:2200 });
+      add("row", "Put the steps in a row", "Slide every step straight down, so that they all stand on the axis.", { dur:2600, say:"Where do the steps get bigger? Where do they get smaller, or stay about the same?" });
+      add("live", "Explore", "Drag the middle of the curve to bend it. Or choose one of the six.", { dur:900, side:bendCard, sideKey:"live" }); return;
+    }
+    const rough = own && C.kd.rough ? " Measuring is never exact, so look at the whole row." : "";
+    const wrongS = { b:`Look at the row: ${D}. The steps get ${R.t > 0 ? "bigger" : "smaller"}.`, s:`Look at the row: ${D}. The steps stay ${rough ? "about " : ""}the same.` }, sOK = R.t > 0 ? "a" : R.t < 0 ? "b" : "c";
+    const why = {}; ["a", "b", "c"].forEach(x => { why[x] = x === sOK ? `Yes: ${D}.${rough}` : R.t === 0 ? wrongS.s : R.d < 0 && x === "b" ? `It is ${C.it} that gets smaller. Look at the row: the steps get bigger.` : R.d > 0 && x === "a" ? `It is ${C.it} that gets bigger. Look at the row: the steps get smaller.` : wrongS.b; });
+    if(lv === "a" || own){
+      add("steps", "Look at the steps", `Go across ${wide(C)}, then ${go} to the next dot.`, { dur:2200 });
+      add("size", "Second question", "Slide every step straight down, so that they all stand on the axis.", { ask:{ ms:2600, keep:true, q:"What happens to the size of the steps?", ok:sOK, opts:[["a", "They get bigger"], ["b", "They get smaller"], ["c", `They stay ${rough ? "about " : ""}the same`]], why } });
+    }
+    else add("size", "Second question", "The steps will show you. Say what you think first.", { ask:{ ms:4200, keep:true, q:"Is the graph getting steeper or flatter?", ok:sOK, opts:[["a", "Steeper: the steps get bigger"], ["b", "Flatter: the steps get smaller"], ["c", "Neither: the steps stay the same"]], why } });
+    const N = nameO(R.d, R.t, D);
+    add("name", "One name", "Put your two answers together: the way it goes, then what the steps do.", { ask:{ ms:900, q:`How is ${C.it} changing?`, ok:"a", opts:lv === "a" ? N.opts.slice(0, 3) : N.opts, why:N.why }, w:[nameL(R.d, R.t), { h:six(R.d, R.t), tab:true }] });
+    if(C.mean){
+      const small = `The steps get ${R.t > 0 ? "bigger" : "smaller"}: ${D}.`, dirW = `It keeps going ${go}. Only the steps get ${R.t > 0 ? "bigger" : "smaller"}.`, mw = R.t === 0 ? ["It isn’t the depth that stays the same. It is the step.", "The steps are all the same size, so it never speeds up."] : R.t > 0 && R.d > 0 ? [small, small] : [small, dirW];
+      add("mean", "What does it mean?", "The name is about the graph. Now say what is happening in the story.", { ask:{ q:"What does that tell you?", ok:"a", opts:["a", "b", "c"].map((x, i) => [x, C.mean[i]]), why:{ a:R.t === 0 ? "Yes: the same step, every time." : `Yes: every step is ${R.t > 0 ? "bigger" : "smaller"} than the one before.`, b:mw[0], c:mw[1] } }, w:[SENT(`${C.mean[0]}.`)] });
+    }
+    if(lv === "c" && C.opp){ const O2 = nameO(-R.d, R.t, D); add("opp", "The other way of telling it", "It is the same story. This time the graph shows the other side of it.", { ask:{ ms:2200, q:`Now graph ${C.opp.q} instead. What is its name?`, ok:"a", opts:O2.opts, why:Object.assign(O2.why, { a:`Yes. Now it goes ${R.d > 0 ? "down" : "up"}, so the first word changes. The steps are the same size as before.` }) }, w:[nameL(-R.d, R.t, cap(C.opp.it))] }); }
+    add("live", "Explore", "Drag the middle of the curve to bend it. Or choose one of the six.", { dur:900, side:bendCard, sideKey:"live" });
+  }
+
+  /* ---------------- tab 3: a trip with straight and curved parts ---------------- */
+  const KW = { faster:"Speeding up", slower:"Slowing down", steady:"Going at a steady speed", stop:"Not moving" };
+  const kindP = p => p.k === "stop" ? null : [p.dir, p.k === "faster" ? 1 : p.k === "slower" ? -1 : 0];
+  const farW = (C, d) => d === 0 ? C.up ? "on the ground" : `at ${C.from}` : C.up ? `${vs(d)}${NBS}m up` : `${vs(d)}${NBS}m from ${/^the /.test(C.from) ? "it" : C.from}`;
+  function stepsTrip(add, q, R, set){
+    const C = R.C, lv = q.lvl || "b", P = R.P, who = C.who, he = C.he, D = C.up ? "height" : "distance", top = Math.max(...P.map(p => Math.max(p.d0, p.d1))), end = R.end, by = n => P[n];
+    const play = first => add("play", first ? "Watch the trip" : "Now watch it", first ? "Watch the graph, the road and the speedometer." : "Check your answers against the speedometer.", { dur:9000, lin:.06, side:(k, e) => dialCard(R.T * (k === S.step ? e : 1)), sideKey:"dial" });
+    if(lv === "a") play(true);
+    const E = [[C.d0, end]], alt = [[C.d0, C.d0 === 0 && end === 0 ? top : 0], [top, 0], [0, top], [0, 0]]; alt.forEach(z => { if(E.length < 3 && !E.some(y => y[0] === z[0] && y[1] === z[1])) E.push(z); });
+    const eW = z => z[0] === z[1] ? `Both ${farW(C, z[0])}` : z[0] === 0 ? `Starts ${farW(C, z[0])}, finishes ${farW(C, z[1])}` : `Starts ${C.up || !/^the /.test(C.from) ? farW(C, z[0]) : `${vs(z[0])}${NBS}m from ${C.from}`}, finishes ${farW(C, z[1])}`;
+    add("ends", "Start and finish", "Read the height of the graph at each end.", { ask:{ ms:900, q:`Where does ${who === "Mia" || who === "Leo" ? who : who.toLowerCase()} start and finish?`, ok:"a", opts:E.map((z, i) => ["abc"[i], eW(z)]), why:{ a:"Yes. Read it from the two ends of the graph.", b:`Look at the ${E[1][0] !== C.d0 ? "first" : "last"} point. How high is it?`, c:`Look at the ${E[2][0] !== C.d0 ? "first" : "last"} point. How high is it?` } }, w:[SENT(`Start: ${vs(C.d0)} m. Finish: ${vs(end)} m.`)] });
+    const st = P.find(p => p.k === "steady"), sub = who === "Mia" || who === "Leo" ? who : who.toLowerCase();
+    const ask = (p, q1, o) => add("p" + p.n, `Part ${p.n}`, o.tip, Object.assign({ ask:{ ms:1700, q:q1, ok:"a", opts:o.opts, why:o.why } }, o.w ? { w:o.w } : {}));
+    const recP = p => { const k = kindP(p); return [{ h:`<small class="nmP">Part ${p.n}: ${KW[p.k].toLowerCase()}</small>${k ? NMH(k[0], k[1]) : `<span class="nm"><b class="d">not changing</b></span>`}` }]; };
+    const straight = (p, w) => ask(p, `Part ${p.n} is a straight line. What is ${sub} doing?`, { tip:"A straight part has the same step every time.", opts:[["a", "Going at a steady speed"], ["b", "Not moving"], ["c", C.up ? "Speeding up" : "Going along a straight road"]], why:{ a:`Yes. The same ${D} every second: a constant rate.`, b:`If ${he} had stopped, the line would be flat. Here the ${D} keeps changing.`, c:C.up ? "Then the line would get steeper. A straight line has the same step every time." : `The graph isn’t a map: it doesn’t show the bends in the road. A straight line means a steady speed.` }, w:recP(p) });
+    const curve = (p, more) => { const f = p.k === "faster", nm = NM(p.dir, f ? 1 : -1); ask(p, `Part ${p.n} is a curve. What is ${sub} doing?`, { tip:"On a curved part the steps change, so the speed is changing.", opts:[["a", KW[p.k]], ["b", KW[f ? "slower" : "faster"]], ["c", p.dir > 0 && !C.up ? "Going up a hill" : "Going at a steady speed"]], why:{ a:`Yes. The steps get ${f ? "bigger" : "smaller"}, so the ${D} is <b>${nm}</b>.`, b:`Look at the steps. They get ${f ? "bigger" : "smaller"}, so the graph gets ${f ? "steeper" : "flatter"}.`, c:p.dir > 0 && !C.up ? "The graph isn’t a picture of the road. It shows how far, and when." : "A steady speed is a straight line. This part is curved." }, w:recP(p) }); };
+    const named = p => { const N = nameOpts(p.dir, p.k === "faster" ? 1 : p.k === "slower" ? -1 : 0); ask(p, `How is the ${D} ${C.up ? "" : `from ${C.from} `}changing in part ${p.n}?`, { tip:p.dir < 0 ? "It is getting closer, so the graph goes down." : "Which way does it go? What do the steps do?", opts:N.opts, why:N.why, w:recP(p) }); };
+    if(C.id === "bus"){ straight(by(1)); curve(by(0)); curve(by(2)); }
+    else if(C.id === "lift" || C.id === "post"){ curve(by(0)); straight(by(1)); if(lv !== "a") curve(by(2)); const f = by(3); ask(f, `Part ${f.n} is flat. What is ${sub} doing?`, { tip:"A flat part has no step at all.", opts:[["a", "Not moving"], ["b", "Going at a steady speed"], ["c", C.up ? "Going back down" : "Riding on a flat road"]], why:{ a:`Yes. The ${D} doesn’t change, so ${he} has stopped.`, b:`At a steady speed the ${D} would keep changing. Here it stays at ${vs(f.d0)} m.`, c:C.up ? "Then the graph would go down." : `If she were riding, the distance would change. Here it stays at ${vs(f.d0)} m.` }, w:recP(f) }); if(lv === "a") straightBack(by(5)); else { named(by(4)); named(by(6)); } }
+    else if(C.id === "jog"){ named(by(0)); ask(by(3), "Parts B and D are both straight. How are they different?", { tip:"A straight part has the same step every time. How big is the step?", opts:[["a", "He goes more slowly in part D"], ["b", "He goes faster in part D"], ["c", "He goes at the same speed in both"]], why:{ a:"Yes. Both are constant rates. Part D is less steep, so the rate is smaller.", b:"Part D takes more time. Look at how steep it is.", c:"Two straight lines, but not equally steep. Look at the steps." }, w:recP(by(3)) }); named(by(4)); }
+    else { named(by(0)); named(by(2)); named(by(4)); }
+    function straightBack(p){ ask(p, `Now part ${p.n}. What is ${sub} doing?`, { tip:`The graph goes down, so the ${D} is getting smaller.`, opts:[["a", C.up ? "Going down at a steady speed" : "Coming back at a steady speed"], ["b", "Slowing down"], ["c", C.up ? "Going up at a steady speed" : "Going away at a steady speed"]], why:{ a:`Yes. It is a straight line, going down: <b>decreasing at a constant rate</b>.`, b:"If it were slowing down, the graph would get flatter. This part is a straight line.", c:`The graph goes down, so the ${D} is getting smaller.` }, w:recP(p) }); }
+    const vm = R.vm, F = P.filter(p => p.k === "steady" && Math.abs(p.a - vm) < 1e-9), hi = P.filter(p => p.k !== "steady"), top1 = P.reduce((a, p) => p.d1 > a.d1 ? p : a, P[0]), fw = `In part${F.length > 1 ? "s" : ""} ${listAnd(F.map(p => p.n))}, where it is steepest`, pk = C.id === "bus" || C.id === "train" ? "At the end, where it is highest" : C.id === "jog" ? "At the start, where it is highest" : `In part ${P.find(p => p.k === "stop").n}, where it is highest`;
+    add("fast", "When is it fastest?", "Speed is the step: how far in each second.", { ask:{ ms:900, q:`When is ${sub} going fastest?`, ok:"a", opts:[["a", fw], ["b", pk], ["c", `In part ${P.find(p => p.k === "faster").n}, where it is a curve`]], why:{ a:`Yes. ${C.id === "post" ? "She rides home a little faster than she rode there." : "The steepest part has the biggest steps."}`, b:`Highest is furthest ${C.up ? "up" : "away"}, not fastest. Look for the biggest steps.`, c:`There ${he} is still speeding up. ${cap(he)} gets to top speed at the end of it.` } }, w:[SENT("Fastest is where the graph is <b>steepest</b>, not where it is highest.")] });
+    if(lv !== "a") play(false);
+    add("live", "Explore", "Drag along the graph. What does the speedometer do on a curve?", { dur:900, side:tripCard, sideKey:"live" });
+  }
+
+  /* ---------------- tab 4: the same amount more ---------------- */
+  const yT = (C, v, dp) => C.f ? C.f(v) : val(C, v, dp == null ? 1 : dp), exT = (C, v) => C.f ? isInt(r6(v * 60)) : isInt(r6(v * 10)), abY = (C, v) => (exT(C, v) ? "" : "about ") + yT(C, v), xT = (C, v) => `${vs(v)}${NBS}${C.xu}`;
+  function saveT(R){
+    const C = R.C, r = (p, s) => `<tr><td>${vs(p[0])} → ${vs(p[1])}</td><td>${yT(C, R.f(p[0]))} → ${yT(C, R.f(p[1]))}</td><td class="sv">${yT(C, s)}</td></tr>`;
+    return `<table class="svT"><tr><th>${C.xu}</th><th>${C.yq}</th><th>${C.gain}</th></tr>${r(C.P[0], R.s1)}${told("pairB") ? r(C.P[1], R.s2) : ""}</table>`;
+  }
+  function stepsMore(add, q, R, set){
+    const C = R.C, lv = q.lvl || "b", [p1, p2] = C.P, f = R.f, t1 = f(p1[0]), pW = p => `${vs(p[0])} to ${vs(p[1])} ${C.xu}`, vw = { a:`${vs(p1[0])} to ${vs(p1[1])}`, b:`${vs(p2[0])} to ${vs(p2[1])}`, c:"both the same" };
+    const third = r6(Math.round(R.s1 / 2 * 60) / 60);
+    if(set.pre) add("vote", "Vote first", "There is no need to work it out yet. Which do you think?", { ask:{ hold:true, keep:true, q:`${C.say} ${C.vq}`, ok:"a", opts:[["a", `From ${pW(p1)}`], ["b", `From ${pW(p2)}`], ["c", "They save the same"]] } });
+    add("one", `Start at ${xT(C, p1[0])}`, C.f ? `${vs(p1[0])} km/h is ${vs(p1[0])} km in every 60 minutes.` : C.id === "econ" ? "Every litre takes the car 5 km." : "Share it equally.", { ask:{ ms:900, q:C.f ? `How long does ${vs(C.k / 60)} km take at ${xT(C, p1[0])}?` : C.id === "econ" ? `How much fuel does it need for 100 km, at ${xT(C, p1[0])}?` : `How much does each person pay, with ${xT(C, p1[0])}?`, ok:"a", opts:[["a", yT(C, t1)], ["b", yT(C, C.bad[0][0])], ["c", yT(C, C.bad[1][0])]], why:{ a:C.why50, b:C.bad[0][1], c:C.bad[1][1] } } });
+    add("pairA", `${vs(p1[0])} to ${vs(p1[1])}`, `${yT(C, t1)} becomes ${abY(C, f(p1[1]))}. That ${C.gain} <b>${yT(C, R.s1)}</b>.`, { dur:1800, w:[{ h:() => saveT(R), tab:true }] });
+    const wB = lv === "a" || C.id !== "drive" ? yT(C, third) : yT(C, 1);
+    add("pairB", `${vs(p2[0])} to ${vs(p2[1])}`, `It is ${C.more} again.`, { tipNow:() => `It is ${C.more} again.${mark("vote", vw, "a")}`, ask:{ ms:1500, q:`How much does ${C.more} save this time?`, ok:"a", opts:[["a", cap(abY(C, R.s2))], ["b", `${yT(C, R.s1)} again`], ["c", wB]], why:{ a:`Yes: from ${abY(C, f(p2[0]))} to ${abY(C, f(p2[1]))}. ${C.left}`, b:`The change along the bottom is the same. But look at the step down: it is much smaller.`, c:`Work out both: ${abY(C, f(p2[0]))}, then ${abY(C, f(p2[1]))}.` } }, w:[SENT(`${cap(C.more)} each time, but a much smaller saving.`)] });
+    add("row", "Every step", `Now see the whole graph, and every step of ${C.more}.`, { ask:{ ms:5200, keep:true, q:"What happens to the steps?", ok:"b", opts:[["a", "They get bigger"], ["b", "They get smaller"], ["c", "They stay the same"]], why:{ a:`It is the ${C.xq} that gets bigger. Look at the row: the steps get smaller.`, b:`Yes. Each time, ${C.more} takes off less than it did before.`, c:`Each step across is the same. Look at the row: the steps down get smaller.` } } });
+    const N = nameOpts(-1, -1);
+    add("name", "Name it", `This is <b>inverse variation</b>: the ${C.xq} goes up, and the ${C.yq} goes down.`, { ask:{ q:`How does the ${C.yq} change as the ${C.xq} goes up?`, ok:"a", opts:lv === "a" ? N.opts.slice(0, 3) : N.opts, why:Object.assign(N.why, { a:"Yes. Inverse variation always <b>decreases at a decreasing rate</b>." }) }, w:[SENT("<b>Inverse variation</b>"), nameL(-1, -1)] });
+    if(lv !== "a") add("why", "Why does that happen?", "Think about how much there is left to save.", { ask:{ q:C.leftQ, ok:"a", opts:["a", "b", "c"].map((x, i) => [x, C.leftW[i]]), why:{ a:`Yes. ${C.left}`, b:C.f ? "It might be. But that doesn’t change the time." : C.id === "bill" ? "The bill is still $60." : "Nothing in the story says that.", c:C.f ? "It is 10 km every time." : C.id === "bill" ? "They all pay the same." : "Both families drive 100 km." } } });
+    const Z = C.dir; add("dir", "And direct variation?", "The same change along the bottom, but a different question.", { ask:{ ms:2600, q:Z.q, ok:"a", opts:[["a", Z.ok], ["b", Z.w1], ["c", Z.w2]], why:{ a:`Yes. Direct variation has the <b>same step every time</b>.`, b:`That was inverse variation. Look at the row now: every step is the same.`, c:"Look at the row: every step is the same." } }, w:[SENT("<b>Direct variation</b>"), nameL(1, 0)] });
+    add("live", "Explore", `Drag along the graph. How much does ${C.more} change it there?`, { dur:900, side:moreCard, sideKey:"live" });
+  }
+
+  /* ---------------- tab 5: draw it from words ---------------- */
+  const PN5 = ["first", "second", "third"];
+  function stepsDraw(add, q, R, set){
+    const C = R.C, P = R.P, n = P.length, z = Math.max(0, P.findIndex(p => p.t !== 0)), p = P[z], zt = p.t === 0 ? 1 : -p.t, N = nameOpts(p.d, zt);
+    add("draw", "Draw it", n > 1 ? "Draw one curve, from left to right. The dotted lines show where one part changes to the next." : "Draw one curve, from the left side to the right.", { dur:900, side:handCard, sideKey:"hand", hands:true });
+    add("row", "Your steps", "Go across in equal steps. The steps stand in a row on the axis.", { dur:4200, w:[{ h:() => handName(), tab:true }] });
+    add("zoe", "Zoe’s graph", `Zoe drew this from the same words.`, { ask:{ ms:2400, q:n > 1 ? `What does Zoe’s graph say about the ${PN5[z]} part?` : "What does Zoe’s graph say?", ok:"a", opts:N.opts, why:Object.assign(N.why, { a:`Yes. Her steps get ${zt > 0 ? "bigger" : "smaller"}. The words say that they ${p.t === 0 ? "stay the same" : `get ${p.t > 0 ? "bigger" : "smaller"}`}.` }) } });
+    add("live", "Explore", "Draw any graph that goes one way. The tool gives it its name.", { dur:900, side:freeCard, sideKey:"live" });
+  }
+
+  /* =====================================================================
+     THE PICTURES
+     ===================================================================== */
+  const CT = COL.teal, CTD = COL.tealD, CO = COL.step, CP = COL.times, CS = COL.start;
+  /* how far step id has got, on step k: a plain step plays, a question moves when it has been answered */
+  const st = (k, id) => { const i = IDX[id]; return i == null || k < i ? 0 : k > i ? 1 : ST[i].ask ? rv(k, id) : G.e; };
+  const thW = () => clamp(G.W * .1, G.u * 2.9, G.u * 4.6);
+  /* a step for the numbers on an axis: a multiple of the grid, with room between them */
+  const thinN = (g, per, need) => { for(const z of [1, 2, 3, 4, 5, 6, 8, 10, 20, 50, 100, 1000]) if(g * z * per >= need) return r6(g * z); return g * 1e4; };
+  /* the frame: numbers up the side, and a column at the left for the thing itself. W = { x0, X, y0, Y, xg, yg, xt, yt }; o = { th room for the thing (0 = none), pad, yo how strong the upright title is } */
+  function frameG(sp, k, W, o){
+    o = o || {}; const u = G.u, fs = u * .84, y0 = W.y0 || 0, x0 = W.x0 || 0, nw = o.nw != null ? o.nw : sideW(y0, W.Y, W.yg, null, fs), th = o.th == null ? thW() + u * .5 : o.th, l = nw + u * .95 + th;
+    const F = plotAt(k, { x0, x1:x0 + (W.X - x0) * (o.pad || 1.05), y0, y1:W.Y }, { l, top:G.card ? 1.95 : 2.4, bot:G.card ? 2.7 : 3.15, box:o.box });
+    const xl = thinN(W.xg, F.sx, txW(vs(W.X), fs) + u * .75), yl = thinN(W.yg, F.sy, fs * 1.5);
+    axesS(sp, F, { xg:W.xg, yg:W.yg, xl:o.bare ? 0 : xl, yl:o.bare ? 0 : yl, xt:W.xt, yt:o.yo === 0 ? null : W.yt, ytx:F.x - l + u * .3, fs:o.bare ? u * .3 : fs, ts:Math.min(u * .84, 17), o:o.o, key:o.key, x0off:o.bare });
+    F.l = l; F.cx = F.x - l + u * .25 + (th - u * .5) / 2; F.tw = th - u * .5; return F;
+  }
+  /* the steps: across, then up or down; and then (s) straight down, to stand in a row on the axis. g(i) how much of a step is there, s(i) how far it has gone, lab(i) its number */
+  function barsS(sp, key, F, xs, ys, o){
+    const u = G.u, n = xs.length - 1, v = f1, base = F.y0;
+    for(let i = 0; i < n; i++){
+      const g = o.g ? o.g(i) : 1; if(g <= .002) continue; const s = o.s ? o.s(i) : 0, a = ys[i], b = ys[i + 1], up = o.dir ? o.dir(i) > 0 : b > a, H = Math.abs(b - a), lo = Math.min(a, b), X0 = F.X(xs[i]), X1 = F.X(xs[i + 1]), w = X1 - X0, bw = o.bw || lerp(clamp(w * .16, 3, u * .62), clamp(w * .42, 3, u * 1.55), s), g1 = seg(g, 0, .45), g2 = seg(g, .4, 1), c = o.c || CO;
+      if(s < 1) sp.push(lnS(`${key}x${i}`, [X0, F.Y(a)], [lerp(X0, X1, g1), F.Y(a)], c, { sw:2, dash:"5 4", o:(1 - seg(s, 0, .45)) * (o.o == null ? 1 : o.o), z:2, own:true }));
+      const y1 = (b > a ? a : a - H * g2) - (lo - base) * s, y2 = y1 + H * g2, T = F.Y(y2), B = F.Y(y1), h = B - T, m = X1 - bw / 2, t = o.lab ? o.lab(i) : null, fz = u * .86, w1 = t == null ? 1 : txW(t, 1), fs = Math.min(fz, Math.max(w * .96, bw) / w1);
+      /* its number goes above it; but where the graph runs through that place, it goes inside */
+      const cut = s >= 1 && o.f && t != null && h > fs * 2.6 && w1 * fs < bw * 1.02 && [-.5, 0, .5].some(z => { const yy = F.Y(o.f(F.ix(m + z * w1 * fs))); return yy > T - fs * 1.35 && yy < T + 2; });
+      if(g2 > 0 && h > .15){ const hd = Math.min(bw * .42, h * .42, u * .42), ln = h > u * .85; let q = `<rect x="${v(X1 - bw)}" y="${v(T)}" width="${v(bw)}" height="${v(Math.max(h, 1.6))}" rx="${v(Math.min(3, h / 3))}" fill="#fed7aa" stroke="${c}" stroke-width="${h > 5 ? 1.8 : 1.2}"/>`;
+        const T0 = cut ? T + fs * 1.15 : T; if(ln) q += up ? `<path d="M${v(m)} ${v(B - u * .22)}V${v(T0 + u * .22 + hd)}" stroke="${c}" stroke-width="2.2"/><path d="M${v(m)} ${v(T0 + u * .16)}l${v(hd)} ${v(hd * 1.35)}h${v(-2 * hd)}z" fill="${c}"/>` : `<path d="M${v(m)} ${v(T0 + u * .22)}V${v(B - u * .22 - hd)}" stroke="${c}" stroke-width="2.2"/><path d="M${v(m)} ${v(B - u * .16)}l${v(hd)} ${v(-hd * 1.35)}h${v(-2 * hd)}z" fill="${c}"/>`;
+        sp.push(rawS(`${key}b${i}`, q, { z:s > 0 ? 2 : 1, o:o.o, fi:[0, .05] })); }
+      if(t == null) continue; const op = seg(g, .75, 1) * (o.o == null ? 1 : o.o); if(fs < u * .5) continue;
+      const xR = X1 + u * .3 + w1 * fz / 2, yR = up || h > fz * 1.3 ? (T + B) / 2 + fz * .34 : T + fz * .1, yT = cut ? T + fs * 1.1 : T - fs * .38;
+      if(s <= 0) sp.push(txS(`${key}t${i}`, xR, yR, t, { fs:fz, c, o:op, pri:3.5, alts:[{ x:X1 - bw - u * .3 - w1 * fz / 2, y:yR }, { x:m, y:T - fz * .4 }, { x:m, y:B + fz * 1.05 }], z:3 }));
+      else sp.push(txS(`${key}t${i}`, lerp(xR, m, s), lerp(yR, yT, s), t, { fs:lerp(fz, fs, s), c, o:op, pri:3.5, own:true, halo:!cut, fix:s >= 1, z:3 }));
+    }
+  }
+  const stag = (t, i, n, w) => { const d = (1 - (w || .34)) / Math.max(1, n - 1 || 1); return seg(t, i * d, i * d + (w || .34)); };
+  const graphS = (sp, key, F, f, a, b, o) => { const n = 90, P = []; a = Math.max(a, F.x0); b = Math.min(b, F.x1); for(let i = 0; i <= n; i++){ const x = lerp(a, b, i / n), y = f(x); if(y <= F.y1 + (F.y1 - F.y0) * .004 && y >= F.y0 - (F.y1 - F.y0) * .004) P.push(F.P([x, y])); } if(P.length > 1) sp.push(plS(key, P, (o && o.c) || CT, Object.assign({ sw:lw() * 1.12, z:2 }, o || {}))); };
+  /* the thing itself is level with its place on the graph */
+  const levelS = (sp, F, p, o) => { if(p[1] < F.y0 + (F.y1 - F.y0) * .004) return; const x = F.cx + F.tw * .5, q = F.P(p); const s = { sw:1.6, dash:"3 5", o:o == null ? .75 : o, z:1, own:true }; if(q[0] - F.x > 4) sp.push(lnS("lev", [F.x, q[1]], q, CTD, s)); const e = F.cx + F.tw * .5 + G.u * .5; if(e < F.x) sp.push(lnS("lev0", [x, q[1]], [e, q[1]], CTD, s)); };
+  const markS = (sp, F, p, o) => sp.push(dotS("mk", F.P(p), CP, G.u * .42, { z:4, o:o == null ? 1 : o }));
+
+  /* ---------------- the things: each is as high as its value, on the same scale as the graph ---------------- */
+  const wave = (x0, x1, y, a) => { const n = 4, w = (x1 - x0) / n; let d = `M${f1(x0)} ${f1(y)}`; for(let i = 0; i < n; i++) d += `q${f1(w / 4)} ${f1(-a)} ${f1(w / 2)} 0t${f1(w / 2)} 0`; return d; };
+  const carA = (x, y, s, c, d) => { const v = f1; return `<g transform="translate(${v(x)} ${v(y)}) rotate(-90)"><rect x="${v(-s * 1.15)}" y="${v(-s * .58)}" width="${v(s * 2.3)}" height="${v(s * 1.16)}" rx="${v(s * .34)}" fill="${c}" stroke="${d}" stroke-width="1.6"/><path d="M${v(s * .28)} ${v(-s * .46)}L${v(s * .6)} ${v(-s * .38)}V${v(s * .38)}L${v(s * .28)} ${v(s * .46)}ZM${v(-s * .62)} ${v(-s * .42)}L${v(-s * .84)} ${v(-s * .34)}V${v(s * .34)}L${v(-s * .62)} ${v(s * .42)}Z" fill="#1e293b" opacity=".8"/></g>`; };
+  function thingSvg(C, F, y, t){
+    const u = G.u, v = f1, x = F.cx, w = F.tw, B = F.B, T = F.y, Y = clamp(F.Y(y), T - u, B), h = B - Y, L = x - w / 2, Rr = x + w / 2, gl = "#5b7494"; let s = "";
+    const water = (a, b, c) => h > .5 ? `<rect x="${v(a)}" y="${v(Y)}" width="${v(b - a)}" height="${v(h)}" fill="${c || "#7cc4f0"}"/><path d="M${v(a)} ${v(Y)}H${v(b)}" stroke="${COL.waterD}" stroke-width="2"/>` : "", ground = `<path d="M${v(L)} ${v(B)}H${v(Rr)}" stroke="#64748b" stroke-width="3" stroke-linecap="round"/>`;
+    switch(C.th){
+      case "candle": { const a = w * .2; s = ground + (h > 1 ? `<rect x="${v(x - a)}" y="${v(Y)}" width="${v(a * 2)}" height="${v(h)}" rx="${v(Math.min(a * .3, h / 2))}" fill="#fde9b8" stroke="#d4a94c" stroke-width="1.6"/>` : "") + `<path d="M${v(x)} ${v(Y)}v${v(-u * .35)}" stroke="#475569" stroke-width="2"/><path d="M${v(x)} ${v(Y - u * 1.5)}q${v(u * .62)} ${v(u * .75)} 0 ${v(u * 1.22)}q${v(-u * .62)} ${v(-u * .47)} 0 ${v(-u * 1.22)}z" fill="#f59e0b"/><path d="M${v(x)} ${v(Y - u * .95)}q${v(u * .3)} ${v(u * .4)} 0 ${v(u * .62)}q${v(-u * .3)} ${v(-u * .22)} 0 ${v(-u * .62)}z" fill="#fef3c7"/>`; break; }
+      case "tap": { const a = w * (C.id === "vase" ? .24 : .43), top = T + u * .2, z = u * .5; s = `<rect x="${v(x - a)}" y="${v(top)}" width="${v(a * 2)}" height="${v(B - top)}" fill="#f3f9fd"/>` + (t < 1 ? `<rect x="${v(x - u * .13)}" y="${v(top - u * .5)}" width="${v(u * .26)}" height="${v(Y - top + u * .5)}" fill="#55b3ea"/>` : "") + water(x - a, x + a) + `<path d="M${v(x - a)} ${v(top)}V${v(B)}H${v(x + a)}V${v(top)}" fill="none" stroke="${gl}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M${v(x - z * 1.9)} ${v(top - u * 1.3)}h${v(z * 1.6)}q${v(z * .8)} 0 ${v(z * .8)} ${v(u * .8)}h${v(-z)}q0 ${v(-u * .3)} ${v(-z * .5)} ${v(-u * .3)}h${v(-z * .9)}z" fill="#94a3b8" stroke="#64748b" stroke-width="1.3"/>`; break; }
+      case "hole": { const a = w * .36, xl = x - a + w * .12, xr = x + a + w * .12, top = T + u * .1, r = Math.sqrt(Math.max(0, y) / C.ys[0]) * w * .36; s = `<rect x="${v(xl)}" y="${v(top)}" width="${v(xr - xl)}" height="${v(B - top)}" fill="#f3f9fd"/>` + water(xl, xr) + (h > u * .3 ? `<path d="M${v(xl)} ${v(B - u * .55)}q${v(-r)} 0 ${v(-r)} ${v(u * 1.7)}" fill="none" stroke="#55b3ea" stroke-width="${v(u * .24)}" stroke-linecap="round"/>` : "") + `<path d="M${v(xl)} ${v(top)}V${v(B - u * .78)}M${v(xl)} ${v(B - u * .32)}V${v(B)}H${v(xr)}V${v(top)}" fill="none" stroke="${gl}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`; break; }
+      case "batt": case "bolt": { const a = w * .3, top = F.Y(100), c = y > 20 ? "#4ade80" : "#f87171"; s = `<rect x="${v(x - a * .4)}" y="${v(top - u * .42)}" width="${v(a * .8)}" height="${v(u * .42)}" rx="2" fill="#475569"/><rect x="${v(x - a)}" y="${v(top)}" width="${v(a * 2)}" height="${v(B - top)}" rx="${v(u * .3)}" fill="#fff"/>` + (h > 1 ? `<rect x="${v(x - a + 2)}" y="${v(Y)}" width="${v(a * 2 - 4)}" height="${v(Math.max(0, h - 2))}" rx="${v(Math.min(u * .2, h / 3))}" fill="${c}"/>` : "") + `<rect x="${v(x - a)}" y="${v(top)}" width="${v(a * 2)}" height="${v(B - top)}" rx="${v(u * .3)}" fill="none" stroke="#475569" stroke-width="3"/>`; if(C.th === "bolt"){ const m = (top + B) / 2, z = u * .55; s += `<path d="M${v(x + z * .3)} ${v(m - z * 1.7)}L${v(x - z)} ${v(m + z * .25)}H${v(x)}L${v(x - z * .3)} ${v(m + z * 1.7)}L${v(x + z)} ${v(m - z * .25)}H${v(x)}Z" fill="#fff" stroke="#475569" stroke-width="1.8" stroke-linejoin="round"/>`; } break; }
+      case "coins": { const a = w * .32, d = u * .5, n = Math.floor(h / d + 1e-6); s = ground; for(let i = 0; i < n; i++){ const yy = B - i * d - d; s += `<rect x="${v(x - a + (i % 3 - 1) * 1.2)}" y="${v(yy)}" width="${v(a * 2)}" height="${v(d - 1)}" rx="${v(d * .4)}" fill="${i % 2 ? "#fcd34d" : "#fbbf24"}" stroke="#b7791f" stroke-width="1"/>`; } if(h - n * d > 1.5) s += `<rect x="${v(x - a)}" y="${v(Y)}" width="${v(a * 2)}" height="${v(h - n * d)}" rx="2" fill="#fde68a" stroke="#b7791f" stroke-width="1"/>`; break; }
+      case "air": case "tea": case "can": { const a = u * .34, bt = B + u * .15; s = `<rect x="${v(x - a)}" y="${v(T)}" width="${v(a * 2)}" height="${v(B - T)}" rx="${v(a)}" fill="#fff" stroke="#64748b" stroke-width="2"/><circle cx="${v(x)}" cy="${v(bt)}" r="${v(u * .72)}" fill="#ef4444" stroke="#64748b" stroke-width="2"/><rect x="${v(x - a * .5)}" y="${v(Y)}" width="${v(a)}" height="${v(bt - Y)}" fill="#ef4444"/>`; const c = B + u * .95, z = w * .36;
+        if(C.th === "tea") s = `<path d="M${v(x + z)} ${v(c - u * 1.9)}q${v(z * .62)} ${v(u * .1)} ${v(z * .1)} ${v(u * 1.2)}" fill="none" stroke="#64748b" stroke-width="3"/>` + s + `<path d="M${v(x - z)} ${v(c - u * 2.1)}h${v(z * 2)}l${v(-z * .24)} ${v(u * 2.1)}h${v(-z * 1.52)}z" fill="#b45309" fill-opacity=".5" stroke="#64748b" stroke-width="2" stroke-linejoin="round"/>`;
+        if(C.th === "can") s += `<rect x="${v(x - z * .82)}" y="${v(c - u * 2.3)}" width="${v(z * 1.64)}" height="${v(u * 2.3)}" rx="${v(u * .28)}" fill="#38bdf8" fill-opacity=".5" stroke="#0369a1" stroke-width="2"/>`;
+        if(C.th === "air") s = `<path d="M${v(L - u * .1)} ${v(c - u * .2)}L${v(x - w * .12)} ${v(c - u * 3.6)}L${v(x + w * .08)} ${v(c - u * 2.4)}L${v(x + w * .2)} ${v(c - u * 3)}L${v(Rr)} ${v(c - u * .2)}Z" fill="#cbd5e1" stroke="#94a3b8" stroke-width="1.5" stroke-linejoin="round"/>` + s; break; }
+      case "fuel": { const a = w * .36, top = F.Y(C.c); s = `<rect x="${v(x + a * .25)}" y="${v(top - u * .55)}" width="${v(a * .5)}" height="${v(u * .55)}" fill="#475569"/><rect x="${v(x - a)}" y="${v(top)}" width="${v(a * 2)}" height="${v(B - top)}" rx="${v(u * .25)}" fill="#fff"/>` + (h > 1 ? `<rect x="${v(x - a + 2)}" y="${v(Y)}" width="${v(a * 2 - 4)}" height="${v(Math.max(0, h - 2))}" fill="#fbbf24"/><path d="M${v(x - a + 2)} ${v(Y)}h${v(a * 2 - 4)}" stroke="#b45309" stroke-width="2"/>` : "") + `<rect x="${v(x - a)}" y="${v(top)}" width="${v(a * 2)}" height="${v(B - top)}" rx="${v(u * .25)}" fill="none" stroke="#475569" stroke-width="3"/>`; break; }
+      case "bamboo": { const a = w * .13, d = u * 1.5, n = Math.ceil(h / d); s = ground; for(let i = 0; i < n; i++){ const y2 = B - i * d, y1 = Math.max(Y, y2 - d); s += `<rect x="${v(x - a)}" y="${v(y1)}" width="${v(a * 2)}" height="${v(y2 - y1)}" fill="${i % 2 ? "#86c96b" : "#74bb58"}" stroke="#3f7d2c" stroke-width="1.3"/>`; } [[-1, .1], [1, .5], [-1, 1.05]].forEach(([d, k]) => { const yy = Y + u * k; if(yy < B) s += `<path d="M${v(x)} ${v(yy)}q${v(d * w * .22)} ${v(-u * .9)} ${v(d * w * .46)} ${v(-u * .15)}q${v(-d * w * .22)} ${v(u * .4)} ${v(-d * w * .46)} ${v(u * .15)}z" fill="#4c9a35"/>`; }); break; }
+      case "sun": { const p = clamp(y / 254, 0, 1), rr = lerp(u * .18, u * 1.12, p); s = ground + `<path d="M${v(x)} ${v(B)}V${v(Y)}" stroke="#4c9a35" stroke-width="${v(lerp(2, u * .3, p))}" stroke-linecap="round"/>`; [.3, .52, .74].forEach((k, i) => { const yy = B - h * k, d = i % 2 ? 1 : -1, z = w * .4 * p; if(z > 3) s += `<path d="M${v(x)} ${v(yy)}q${v(d * z * .5)} ${v(-u * .9 * p)} ${v(d * z)} ${v(-u * .2 * p)}q${v(-d * z * .4)} ${v(u * .6 * p)} ${v(-d * z)} ${v(u * .2 * p)}z" fill="#5fae45"/>`; }); let pet = ""; for(let i = 0; i < 12; i++) pet += `<ellipse cx="${v(x)}" cy="${v(Y - rr * .82)}" rx="${v(rr * .24)}" ry="${v(rr * .46)}" fill="#fbbf24" stroke="#d97706" stroke-width=".8" transform="rotate(${i * 30} ${v(x)} ${v(Y)})"/>`; s += pet + `<circle cx="${v(x)}" cy="${v(Y)}" r="${v(rr * .58)}" fill="#7c4a1e"/>`; break; }
+      case "ball": case "up": { const r = u * .5, tw = C.th === "ball"; s = ground + (tw ? `<path d="M${v(L)} ${v(B)}V${v(F.Y(C.ys[0]))}H${v(x - r * 1.1)}" fill="none" stroke="#94a3b8" stroke-width="3"/><path d="M${v(L)} ${v(F.Y(C.ys[0]))}V${v(B)}h${v(w * .14)}V${v(F.Y(C.ys[0]))}z" fill="#e2e8f0"/>` : "") + `<circle cx="${v(x + (tw ? u * .25 : 0))}" cy="${v(Y - r)}" r="${v(r)}" fill="#f97316" stroke="#9a3412" stroke-width="1.6"/>`; break; }
+      case "views": { const d = u * .62, c = 3, n = Math.max(1, Math.round(h / d * c)), g = w * .27; s = ground; for(let i = 0; i < Math.min(n, 150); i++){ const cx = x + (i % c - 1) * g, cy = B - Math.floor(i / c) * d - d * .5; s += `<circle cx="${v(cx)}" cy="${v(cy - d * .1)}" r="${v(d * .24)}" fill="#6366f1"/><path d="M${v(cx - d * .36)} ${v(cy + d * .46)}a${v(d * .36)} ${v(d * .32)} 0 0 1 ${v(d * .72)} 0z" fill="#818cf8"/>`; } break; }
+      case "car": { const a = w * .3, z = clamp(w * .24, 8, 17); s = `<rect x="${v(x - a)}" y="${v(T - u * .4)}" width="${v(a * 2)}" height="${v(B - T + u * .4 + z * 2.4)}" fill="#94a3b8"/><path d="M${v(x)} ${v(T)}V${v(B)}" stroke="#fff" stroke-width="2" stroke-dasharray="8 8"/><path d="M${v(x - a)} ${v(B)}h${v(a * 2)}" stroke="#fff" stroke-width="4"/>` + carA(x, Y + z * 1.15, z, "#14b8a6", "#0f766e"); break; }
+      case "loan": { const a = w * .4, top = F.Y(C.ys[0]), rf = Math.min(u * 1.5, top - T + u * .8); s = `<path d="M${v(x - a * 1.18)} ${v(top)}L${v(x)} ${v(top - rf)}L${v(x + a * 1.18)} ${v(top)}Z" fill="#94a3b8" stroke="#475569" stroke-width="2" stroke-linejoin="round"/><rect x="${v(x - a)}" y="${v(top)}" width="${v(a * 2)}" height="${v(B - top)}" fill="#bbf7d0"/>` + (h > 1 ? `<rect x="${v(x - a)}" y="${v(Y)}" width="${v(a * 2)}" height="${v(h)}" fill="#fecaca"/><path d="M${v(x - a)} ${v(Y)}h${v(a * 2)}" stroke="#b91c1c" stroke-width="2"/>` : "") + `<rect x="${v(x - a * .24)}" y="${v(B - u * 1.7)}" width="${v(a * .48)}" height="${v(u * 1.7)}" fill="#fff" stroke="#475569" stroke-width="1.5"/><rect x="${v(x - a)}" y="${v(top)}" width="${v(a * 2)}" height="${v(B - top)}" fill="none" stroke="#475569" stroke-width="2.4"/>`; break; }
+      case "tide": { const top = T + u * .1; s = `<path d="M${v(L + w * .14)} ${v(top + u * .5)}V${v(B)}M${v(L + w * .5)} ${v(top + u * .5)}V${v(B)}" stroke="#92694a" stroke-width="${v(u * .32)}"/><rect x="${v(L)}" y="${v(top)}" width="${v(w * .66)}" height="${v(u * .5)}" rx="2" fill="#b98a5e" stroke="#6f4d31" stroke-width="1.3"/><path d="${wave(L, Rr, Y, u * .16)}V${v(B)}H${v(L)}Z" fill="#7cc4f0" fill-opacity=".72"/><path d="${wave(L, Rr, Y, u * .16)}" fill="none" stroke="${COL.waterD}" stroke-width="2"/>` + ground; break; }
+      default: s = ground + (h > 1 ? `<rect x="${v(x - w * .22)}" y="${v(Y)}" width="${v(w * .44)}" height="${v(h)}" rx="3" fill="#99f6e4" stroke="${CTD}" stroke-width="1.8"/>` : "");
+    }
+    return s;
+  }
+  const thingS = (sp, C, F, y, t, o) => sp.push(rawS("thing", thingSvg(C, F, y, t), { z:1, o:o == null ? 1 : o, fi:[0, .02] }));
+
+  /* =====================================================================
+     TAB 1
+     ===================================================================== */
+  function scCon(sp, k){
+    const R = S.R, C = R.C, u = G.u, id = idAt(k), live = id === "live", L = live ? k === S.step && G.e >= 1 ? needLive() : S.live && S.live.c1 != null ? S.live : { c1:C.c, e1:r6(C.c + C.m * C.X) } : null, n = R.n;
+    const F = frameG(sp, k, { X:C.X, Y:C.Y, xg:C.dx, yg:R.yg, xt:C.xt || cap(C.xn), yt:C.ax });
+    const c = L ? L.c1 : C.c, m = L ? (L.e1 - L.c1) / C.X : C.m, f = x => c + m * x, ys = R.xs.map(x => r6(f(x))), dp = k === 0 ? (G.card ? 0 : 0) : st(k, "draw"), X = C.X * dp;
+    if(k > 0 || G.card) sp.push(dotS("c0", F.P([0, c]), CS, u * .36, { z:3 }));
+    if(X > 0) graphS(sp, "cv", F, f, 0, X);
+    R.xs.forEach((x, i) => { if(i && x <= X + 1e-9) sp.push(dotS("d" + i, F.P([x, ys[i]]), CTD, u * .32, { z:3 })); });
+    const gs = st(k, "step"), sl = live ? 1 : st(k, "row"), lab = i => tabV(Math.abs(r6(ys[i + 1] - ys[i])));
+    if(gs > 0) barsS(sp, "s", F, R.xs, ys, { f, g:i => stag(gs, i, n), s:i => ease(stag(sl, i, n, .5)), lab:live ? null : i => sl > .5 ? lab(i) : (ys[i + 1] > ys[i] ? "+" : MINUS) + lab(i) });
+    if(sl > .85 && Math.abs(m) > 1e-9){ const y = Math.abs(m * C.dx); if(y < F.y1) sp.push(lnS("eq", [F.x, F.Y(y)], [F.X(C.X), F.Y(y)], CO, { sw:2.2, dash:"7 5", o:seg(sl, .85, 1) * .8, z:3, own:true })); }
+    if(id === "rate"){ const t = rv(k, "rate"); if(t > 0){ const j = C.m > 0 ? Math.min(n - 1, C.c ? 0 : 2) : 0; stepS(sp, "rt", F, [R.xs[j], ys[j]], [R.xs[j + 1], ys[j + 1]], { ax:ys[j] > 0 && txW(wide(C), u * .9) < (F.X(C.dx) - F.X(0)) * .96 ? wide(C) : null, ay:(C.m < 0 ? MINUS : "+") + val(C, Math.abs(R.st)), c:CP, o:t }); } }
+    if(id === "direct"){ const t = rv(k, "direct"); if(t > 0){ const p = F.P([0, C.c]); sp.push(txS("o0", p[0] + u * .6, R.direct ? Math.min(p[1] - u * 2.6, F.Y(Math.abs(C.m * C.dx)) - u * 1.7) : p[1] - u * .7, R.direct ? "(0, 0)" : `starts at ${val(C, C.c)}`, { a:"start", fs:u * .95, c:CS, o:t, z:4, cls:R.direct ? "mt" : "ui", bg:"#fff" })); } }
+    if(id === "zero" && C.m < 0){ const t = rv(k, "zero"), x = -C.c / C.m; if(t > 0 && x <= F.x1){ const p = F.P([x, 0]); sp.push(dotS("zz", p, COL.ans, u * .5, { o:t, z:4 }), txS("zt", p[0], Math.min(p[1] - u * 1.05, F.Y(Math.abs(C.m * C.dx)) - u * 1.75), xW(C, x), { fs:u, c:COL.ans, cls:"ui", o:t, z:4, bg:"#fff" })); } }
+    if(id === "bend"){ const t = rv(k, "bend"), v = S.votes.bend, h = C.X * .4; if(t > 0 && v === "a") graphS(sp, "b2", F, x => Math.max(0, f(h) + C.m * C.k2 * (x - h)), h, lerp(h, C.X, t), { c:CP, dash:"9 6", z:3 }); if(t > 0 && v === "b") graphS(sp, "b2", F, x => lerp(C.c, C.c2, t) + C.m * x, 0, C.X, { c:CP, dash:"9 6", z:3 }); if(t > 0 && v === "c"){ const d2 = C.dx === 1 || C.id === "fuel" ? C.dx / 2 : 1; for(let x = 0; x <= C.X + 1e-9; x = r6(x + (C.bend[2].includes("every 2") ? 2 : d2))) sp.push(dotS("e" + x, F.P([x, f(x)]), CP, u * .4, { o:t, z:4 })); } }
+    if(k > 0){ const x = live ? C.X : X; thingS(sp, C, F, clamp(f(x), 0, C.Y), dp); if(id === "draw" && dp < 1 || id === "draw"){ levelS(sp, F, [x, f(x)]); markS(sp, F, [x, f(x)]); } }
+    else if(G.card) thingS(sp, C, F, C.c, 0);
+    if(live) sp.push(hdlS("hc", F.P([0, c]), CS, u * .52), hdlS("he", F.P([C.X, L.e1]), CP, u * .52));
+    G.F = F;
+  }
+
+  /* =====================================================================
+     TAB 2
+     ===================================================================== */
+  function scVar(sp, k){
+    const R = S.R, C = R.C, u = G.u, id = idAt(k), live = id === "live", n = R.n, on = live && k === S.step && G.e >= 1, L = live ? on ? needLive() : S.live && S.live.bL != null ? S.live : live0() : null, op = live ? 0 : st(k, "opp"), inv = op > .5 && C.opp;
+    const F = frameG(sp, k, { X:R.X, Y:C.Y, xg:C.dx, yg:R.yg, xt:C.xt || cap(C.xn), yt:C.ax }, { yo:C.opp && !live ? 0 : 1 });
+    if(C.opp && !live) sp.push(txS("yt", F.x - F.l + u * .3, F.y - u * .95, inv ? C.opp.ax : C.ax, { cls:"ui", fs:Math.min(u * .84, 17), a:"start", c:COL.line, o:Math.abs(1 - 2 * op), fix:true, z:2 }));
+    if(live){
+      const f = x => EXPO(L.a, L.b, L.bL)(x / R.X), N = 6, xs = Array.from({ length:N + 1 }, (_, i) => R.X * i / N), ys = xs.map(f); graphS(sp, "cv", F, f, 0, R.X); xs.forEach((x, i) => sp.push(dotS("d" + i, F.P([x, ys[i]]), i ? CTD : CS, u * .3, { z:3 })));
+      barsS(sp, "s", F, xs, ys, { s:() => 1 }); const mid = F.P([R.X / 2, f(R.X / 2)]); thingS(sp, C, F, f(L.x), 1); levelS(sp, F, [L.x, f(L.x)]); markS(sp, F, [L.x, f(L.x)]); sp.push(hdlS("hb", mid, CO, u * .55)); pillS(sp, "px", F.X(L.x), F.B, `${vs(L.x, 1)} ${Math.round(L.x * 10) / 10 === 1 ? C.x1 : C.xn}`, CP); G.F = F; return;
+    }
+    const dp = st(k, "draw"), X = R.X * dp, y0 = C.ys[0], f = x => op > 0 ? lerp(R.f(x), y0 - R.f(x), ease(op)) : R.f(x), ys = C.ys.map(y => op > 0 ? lerp(y, y0 - y, ease(op)) : y);
+    if(id === "when" && C.when.hl){ const t = rv(k, "when"); if(t > 0) sp.push(rawS("hl", `<rect x="${f1(F.X(C.when.hl[0]))}" y="${f1(F.y)}" width="${f1(F.X(C.when.hl[1]) - F.X(C.when.hl[0]))}" height="${f1(F.h)}" fill="#fef08a" opacity="${(.6 * t).toFixed(2)}"/>`, { z:0 })); }
+    sp.push(dotS("d0", F.P([0, ys[0]]), CS, u * .36, { z:3 }));
+    if(X > 0) graphS(sp, "cv", F, f, 0, X);
+    R.xs.forEach((x, i) => { if(i && x <= X + 1e-9) sp.push(dotS("d" + i, F.P([x, ys[i]]), CTD, u * .32, { z:3 })); });
+    const zs = rv(k, "size"), has = IDX.steps != null, g = has ? st(k, "steps") : seg(zs, 0, .45), sl = R.two ? null : IDX.row != null ? st(k, "row") : has ? zs : seg(zs, .5, 1), P = C.part, tA = st(k, "nameA"), tB = st(k, "nameB");
+    const sI = i => ease(R.two ? i < P.n ? stag(tA, i, P.n, .5) : stag(tB, i - P.n, n - P.n, .5) : stag(sl, i, n, .5));
+    if(g > 0){ const y = C.ys; barsS(sp, "s", F, R.xs, op > .5 ? y.map(z => y0 - z) : y, { f, g:i => stag(g, i, n), s:i => op > 0 ? 1 : sI(i), lab:i => op > 0 && op < 1 ? null : (sI(i) > .5 ? "" : R.D[i] < 0 ? MINUS : "+") + tabV(Math.abs(R.D[i])) }); }
+    if(P){ const t = st(k, "part"); if(t > 0){ const x = F.X(P.at); sp.push(lnS("pl", [x, F.B], [x, lerp(F.B, F.y - u * .3, t)], CP, { sw:2.6, dash:"3 6", z:2, own:true })); const fs = u * .84, w1 = txW("first part", fs, "ui"), sm = x - F.x < w1 + u, a = sm ? "first" : "first part", b = txW("second part", fs, "ui") + u * .4 > F.X(R.X) - x ? txW("second", fs, "ui") + u * .4 > F.X(R.X) - x ? "then" : "second" : sm ? "second" : "second part"; sp.push(txS("p1", (F.x + x) / 2, F.y + u * .5, a, { fs, cls:"ui", c:CP, o:t, z:3, alts:[{ x:(F.x + x) / 2, y:F.y + u * 1.8 }] }), txS("p2", (x + F.X(R.X)) / 2, F.y + u * .5, b, { fs, cls:"ui", c:CP, o:t, z:3, alts:[{ x:(x + F.X(R.X)) / 2, y:F.y + u * 1.8 }, { x:(x + F.X(R.X)) / 2, y:F.y + F.h * .5 }] })); } }
+    if(!C.own || C.th){ thingS(sp, C, F, R.f(X), dp, 1 - op); if(k > 0 && (id === "draw" || id === "most")){ levelS(sp, F, [X, R.f(X)]); if(id === "draw") markS(sp, F, [X, R.f(X)]); } }
+    else if(k > 0) thingS(sp, C, F, R.f(X), dp);
+    G.F = F;
+  }
+
+  /* =====================================================================
+     TAB 3: the road, the graph and the speedometer
+     ===================================================================== */
+  const askP = k => { const id = idAt(k); return /^p[A-H]$/.test(id) ? S.R.P.find(p => p.n === id[1]) : null; };
+  function winT(k){
+    const R = S.R, C = R.C, p = askP(k), full = { x0:0, x1:C.X, y0:0, y1:C.Y }; if(!p || p.k === "steady" || p.k === "stop") return full;
+    const dt = p.dt * .5, lo = Math.min(p.d0, p.d1), hi = Math.max(p.d0, p.d1), a = Math.max(0, p.t0 - dt), b = Math.min(C.X, p.t1 + dt), ya = Math.min(R.f(a), R.f(b), lo), yb = Math.max(R.f(a), R.f(b), hi), d = (yb - ya) * .1; return { x0:a, x1:b, y0:Math.max(0, ya - d * 1.4), y1:yb + d };
+  }
+  const sameW = (a, b) => a.x0 === b.x0 && a.x1 === b.x1 && a.y0 === b.y0;
+  function vehS(C, x, y, z, dir, t, v){
+    const f = f1, dn = dir < 0;
+    if(C.th === "lift"){ const w = z * 1.15, h = z * 1.7, open = v < 1e-6 && t > 1 ? .5 : .06; return `<path d="M${f(x)} ${f(y - h)}V-20" stroke="#64748b" stroke-width="2"/><rect x="${f(x - w)}" y="${f(y - h)}" width="${f(w * 2)}" height="${f(h)}" rx="3" fill="#fef9c3" stroke="#475569" stroke-width="2.4"/><rect x="${f(x - w + 2)}" y="${f(y - h + 3)}" width="${f((w - 2) * (1 - open))}" height="${f(h - 5)}" fill="#cbd5e1" stroke="#64748b"/><rect x="${f(x + (w - 2) * open)}" y="${f(y - h + 3)}" width="${f((w - 2) * (1 - open))}" height="${f(h - 5)}" fill="#cbd5e1" stroke="#64748b"/>`; }
+    const g = `<g transform="translate(${f(x)} ${f(y)}) rotate(${dn ? 90 : -90})">`;
+    if(C.th === "bus") return g + `<rect x="${f(-z * 2.6)}" y="${f(-z * .62)}" width="${f(z * 2.6)}" height="${f(z * 1.24)}" rx="${f(z * .2)}" fill="#3b82f6" stroke="#1e40af" stroke-width="1.8"/><rect x="${f(-z * .42)}" y="${f(-z * .48)}" width="${f(z * .24)}" height="${f(z * .96)}" fill="#1e293b" opacity=".8"/><path d="M${f(-z * 2.1)} ${f(-z * .3)}h${f(z * 1.35)}M${f(-z * 2.1)} ${f(z * .3)}h${f(z * 1.35)}" stroke="#dbeafe" stroke-width="${f(z * .13)}"/></g>`;
+    if(C.th === "train") return g + [0, 1].map(i => `<rect x="${f(-z * (1.95 + i * 2.1))}" y="${f(-z * .55)}" width="${f(z * 1.95)}" height="${f(z * 1.1)}" rx="${f(z * (i ? .12 : .34))}" fill="${i ? "#94a3b8" : "#f59e0b"}" stroke="#475569" stroke-width="1.6"/><path d="M${f(-z * (1.6 + i * 2.1))} 0h${f(z * 1.2)}" stroke="#475569" stroke-width="${f(z * .12)}"/>`).join("") + "</g>";
+    if(C.th === "bike") return g + `<rect x="${f(-z * 1.15)}" y="${f(-z * .09)}" width="${f(z * .85)}" height="${f(z * .18)}" rx="3" fill="#1e293b"/><rect x="${f(z * .35)}" y="${f(-z * .09)}" width="${f(z * .85)}" height="${f(z * .18)}" rx="3" fill="#1e293b"/><path d="M${f(-z * .5)} 0H${f(z * .6)}" stroke="#475569" stroke-width="${f(z * .13)}"/><path d="M${f(z * .58)} ${f(-z * .5)}V${f(z * .5)}" stroke="#334155" stroke-width="${f(z * .13)}" stroke-linecap="round"/><ellipse cx="${f(-z * .08)}" cy="0" rx="${f(z * .33)}" ry="${f(z * .52)}" fill="#14b8a6" stroke="#0f766e" stroke-width="1.4"/><ellipse cx="${f(z * .1)}" cy="0" rx="${f(z * .34)}" ry="${f(z * .27)}" fill="#fff" stroke="#0f766e" stroke-width="1.5"/></g>`;
+    const sw = v > 1e-6 ? Math.sin(t * 5) * z * .34 : 0; return g + `<ellipse cx="${f(sw)}" cy="${f(-z * .24)}" rx="${f(z * .3)}" ry="${f(z * .15)}" fill="#334155"/><ellipse cx="${f(-sw)}" cy="${f(z * .24)}" rx="${f(z * .3)}" ry="${f(z * .15)}" fill="#334155"/><ellipse cx="0" cy="0" rx="${f(z * .32)}" ry="${f(z * .62)}" fill="#8b5cf6" stroke="#5b21b6" stroke-width="1.5"/><circle cx="${f(z * .05)}" cy="0" r="${f(z * .3)}" fill="#f1c7a0" stroke="#5b21b6" stroke-width="1.5"/></g>`;
+  }
+  function roadS(sp, C, R, F, t){
+    const u = G.u, f = f1, x = F.cx, w = F.tw * .62, T = F.y - u * .5, B = F.B + u * 2.5, clip = `rc${G.card ? "c" : "b"}`; let h = `<clipPath id="${clip}"><rect x="${f(x - F.tw * .6)}" y="${f(T)}" width="${f(F.tw * 1.2)}" height="${f(B - T)}"/></clipPath><g clip-path="url(#${clip})">`;
+    if(C.th === "lift"){ h += `<rect x="${f(x - w * .72)}" y="${f(T)}" width="${f(w * 1.44)}" height="${f(B - T)}" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2"/>`; ticks(0, F.y1, C.yg).forEach(y => { h += `<path d="M${f(x - w * .72)} ${f(F.Y(y))}h${f(w * 1.44)}" stroke="#cbd5e1" stroke-width="2"/>`; }); }
+    else { const c = { bus:"#94a3b8", bike:"#d5dbe5", run:"#e9dcc3", train:"#d6d3d1" }[C.th]; h += `<rect x="${f(x - F.tw / 2)}" y="${f(T)}" width="${f(F.tw)}" height="${f(B - T)}" fill="#dcf5e3"/><rect x="${f(x - w / 2)}" y="${f(T)}" width="${f(w)}" height="${f(B - T)}" fill="${c}"/>`;
+      if(C.th === "train"){ for(let y = T; y < B; y += u * .62) h += `<path d="M${f(x - w * .4)} ${f(y)}h${f(w * .8)}" stroke="#a8a29e" stroke-width="${f(u * .16)}"/>`; h += `<path d="M${f(x - w * .24)} ${f(T)}V${f(B)}M${f(x + w * .24)} ${f(T)}V${f(B)}" stroke="#57534e" stroke-width="2.2"/>`; } else if(C.th !== "run") h += `<path d="M${f(x)} ${f(T)}V${f(B)}" stroke="#fff" stroke-width="2" stroke-dasharray="8 8"/>`;
+      const post = (y, c) => `<path d="M${f(x + w * .5)} ${f(F.Y(y))}h${f(F.tw * .16)}" stroke="${c}" stroke-width="4" stroke-linecap="round"/><path d="M${f(x - w / 2)} ${f(F.Y(y))}h${f(w)}" stroke="${c}" stroke-width="2" opacity=".75"/>`; h += post(0, CS); const far = Math.max(...R.P.map(p => Math.max(p.d0, p.d1))); h += post(far, "#f59e0b"); }
+    const p = R.at(t), dir = p.dir || (R.P.slice(0, p.i).reverse().find(z => z.dir) || { dir:1 }).dir, z = clamp(F.tw * .25, 8, 18); h += vehS(C, x, F.Y(R.f(t)), z, dir, t, R.v(t)) + "</g>"; sp.push(rawS("road", h, { z:1, fi:[0, .02] }));
+  }
+  function scTrip(sp, k){
+    const R = S.R, C = R.C, u = G.u, id = idAt(k), live = id === "live", p = askP(k), fw = { x0:0, x1:C.X, y0:0, y1:C.Y }, A = k > 0 ? winT(k - 1) : fw, B = winT(k), e = k === S.step && G.e < 1 ? ease(seg(G.e, 0, .85)) : 1, W = e < 1 ? mixW(A, B, e) : B, z = !sameW(W, fw), xs1 = W.x1 - W.x0, ys1 = W.y1 - W.y0;
+    const F = frameG(sp, k, { x0:W.x0, X:W.x1, y0:W.y0, Y:W.y1, xg:z ? niceN(xs1, 14) : C.xg, yg:z ? niceN(ys1, 9) : C.yg, xt:"Time (seconds)", yt:C.ax }, { pad:1.02, nw:sideW(0, C.Y, C.yg, null, u * .84) });
+    const t = live ? (k === S.step && G.e >= 1 ? needLive().t : S.live && S.live.t != null ? S.live.t : 0) : id === "play" ? R.T * (k === S.step ? G.e : 1) : p ? lerp(p.t0, p.t1, rv(k, "p" + p.n)) : id === "ends" ? R.T * rv(k, "ends") : 0;
+    const vis = q => q.t1 > W.x0 + 1e-9 && q.t0 < W.x1 - 1e-9;
+    /* the parts, and the one that is asked about */
+    let g = ""; R.P.forEach(q => { if(q.i && q.t0 > W.x0 && q.t0 < W.x1) g += `<path d="M${f1(F.X(q.t0))} ${f1(F.y - u * .2)}V${f1(F.B)}" stroke="#a5b4fc" stroke-width="1.6" stroke-dasharray="2 5"/>`; });
+    if(p) g = `<rect x="${f1(F.X(Math.max(p.t0, W.x0)))}" y="${f1(F.y - u * .2)}" width="${f1(F.X(Math.min(p.t1, W.x1)) - F.X(Math.max(p.t0, W.x0)))}" height="${f1(F.B - F.y + u * .2)}" fill="#fef9c3"/>` + g; if(id !== "play" || G.card) sp.push(rawS("parts", g, { z:0, fi:[.2, .8] }));
+    if(!G.card && id !== "ends") R.P.filter(vis).forEach(q => { const a = Math.max(q.t0, W.x0), b = Math.min(q.t1, W.x1), x = F.X((a + b) / 2), on = p === q, r = u * .56, y = F.y + u * .12; sp.push(rawS("lt" + q.n, `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r)}" fill="${on ? CP : "#eef2ff"}" stroke="${on ? CP : "#a5b4fc"}" stroke-width="1.4"/><text x="${f1(x)}" y="${f1(y + u * .27)}" font-size="${f1(u * .78)}" text-anchor="middle" class="ui" fill="${on ? "#fff" : "#4338ca"}">${q.n}</text>`, { z:3 })); });
+    graphS(sp, "cv", F, R.f, 0, R.T, { n:200 });
+    if(p && p.k !== "stop"){ const v = rv(k, "p" + p.n), two = C.id === "jog" && p.n === "D", N = two ? 8 : 5, xs = Array.from({ length:N + 1 }, (_, i) => p.t0 + (two ? 20 * i : p.dt * i / N)), xb = [0, 1, 2, 3, 4, 5].map(i => 10 + 20 * i); if(v > 0 && two) barsS(sp, "r", F, xb, xb.map(R.f), { g:i => stag(seg(v, 0, .55), i, 5), s:i => ease(stag(seg(v, .55, 1), i, 5, .5)) }); if(v > 0) barsS(sp, "s", F, xs, xs.map(R.f), { g:i => stag(seg(v, 0, .55), i, N), s:i => ease(stag(seg(v, .55, 1), i, N, .5)) }); }
+    if(id === "ends"){ const v = rv(k, "ends"); if(v > 0) [["e0", 0, C.d0], ["e1", R.T, R.end]].forEach(([key, x, d], i) => { const q = F.P([x, d]); sp.push(dotS(key, q, i ? COL.ans : CS, u * .5, { o:i ? seg(v, .8, 1) : seg(v, 0, .2), z:4 }), txS(key + "t", q[0] + (i ? 0 : u * .7), q[1] - u * .85, `${vs(d)} m`, { fs:u, c:i ? COL.ans : CS, a:i ? "middle" : "start", cls:"ui", o:i ? seg(v, .8, 1) : seg(v, 0, .2), z:4, bg:"#fff", alts:[{ x:q[0] - u * .4, y:q[1] - u * 2 }, { x:q[0] - u * 2, y:q[1] - u * .7 }] })); }); }
+    if(id === "fast"){ const v = rv(k, "fast"); if(v > 0) R.P.filter(q => q.k === "steady" && Math.abs(q.a - R.vm) < 1e-9).forEach(q => { const P = [F.P([q.t0, q.d0]), F.P([q.t1, q.d1])]; sp.push(plS("fs" + q.n, [P[0], lerp2(P[0], P[1], v)], COL.ans, { sw:lw() * 2, z:3 })); }); }
+    roadS(sp, C, R, F, t); if(k > 0 && !(id === "fast")){ const q = [t, R.f(t)]; levelS(sp, F, q); if(id !== "ends" || rv(k, "ends") < 1) markS(sp, F, q); if(live) pillS(sp, "px", F.X(t), F.B, `${vs(t, 0)} s`, CP); }
+    if(z && e >= 1 && !G.card) sp.push(txS("zm", F.R, F.B - u * .5, "zoomed in", { fs:u * .8, cls:"ui", a:"end", c:COL.muted, z:2, fix:true }));
+    G.F = F;
+  }
+
+  /* =====================================================================
+     TAB 4: inverse variation, and direct variation
+     ===================================================================== */
+  function scMore(sp, k){
+    const R = S.R, C = R.C, u = G.u, id = idAt(k), live = id === "live", on = live && k === S.step && G.e >= 1, L = live ? on ? needLive() : S.live && S.live.v != null ? S.live : { v:C.P[0][0], m:0 } : null, z = k === 0 || k < IDX.row ? 0 : st(k, "row"), zw = ease(seg(z, 0, .3)), Z = C.dir, dr = live ? L.m : k === IDX.dir ? rv(k, "dir") : 0;
+    const Y = lerp(C.Y1, C.Y2, zw), yg = niceN(zw < .5 ? C.Y1 : C.Y2, 9), inO = 1 - seg(dr, 0, .4), diO = seg(dr, .3, .7), nw = Math.max(sideW(0, C.Y2, niceN(C.Y2, 9), null, u * .84), sideW(0, Z.Y, niceN(Z.Y, 9), null, u * .84)), xg = C.dx, W = { X:C.X, xg, xt:C.xt };
+    let F = null, D = null; if(inO > 0) F = frameG(sp, k, Object.assign({ Y, yg, yt:C.ax }, W), { th:0, nw, o:inO, key:"i", pad:1.04 }); if(diO > 0) D = frameG(sp, k, Object.assign({ Y:Z.Y, yg:niceN(Z.Y, 9), yt:Z.ax }, W), { th:0, nw, o:diO, key:"d", pad:1.04 });
+    const n = R.n, small = i => Math.abs(R.ys[i + 1] - R.ys[i]);
+    if(F){
+      const f = R.f, x0 = Math.max(C.x0, C.k / F.y1), a = st(k, "pairA"), b = st(k, "pairB"), full = z > 0; const vt = id === "vote" || k === 0; if(vt){ C.P.forEach((p, i) => { const y = F.B - u * .55, c = i ? COL.times : CT; sp.push(lnS("vs" + i, [F.X(p[0]), y], [F.X(p[1]), y], c, { sw:u * .42, z:3, own:true }), txS("vt" + i, F.X((p[0] + p[1]) / 2), y - u * .75, `+${vs(C.dx)}`, { fs:u * .95, c, z:3 })); }); if(!G.card) sp.push(txS("vq", F.x + F.w / 2, F.y + F.h * .5, "?", { fs:u * 4, c:"#cbd5e1", cls:"ui", z:1 })); } else graphS(sp, "cv", F, f, x0, C.X, { o:inO });
+      if(k > 0 && !live){ const o1 = st(k, "one"); if(o1 > 0) sp.push(dotS("q1", F.P([C.P[0][0], f(C.P[0][0])]), CS, u * .4, { o:o1 * inO, z:4 })); if(id === "one" && o1 > 0){ const q = F.P([C.P[0][0], f(C.P[0][0])]); sp.push(txS("q1t", q[0] + u * .5, q[1] - u * .7, yT(C, f(C.P[0][0])), { a:"start", fs:u, c:CS, cls:"ui", o:o1, z:4, bg:"#fff" })); } }
+      const pr = (key, P, t, s) => { if(t <= 0 || full && z >= .35) return; barsS(sp, key, F, P, P.map(f), { bw:u * .72, g:() => t, lab:() => yT(C, s), o:inO * (1 - seg(z, 0, .3)) }); P.forEach((x, i) => sp.push(dotS(key + "d" + i, F.P([x, f(x)]), CTD, u * .34, { o:(i ? seg(t, .7, 1) : 1) * inO, z:3 }))); };
+      if(!live){ pr("A", C.P[0], a, R.s1); pr("B", C.P[1], b, R.s2); }
+      if(!live && z > .3){ R.xs.forEach((x, i) => sp.push(dotS("d" + i, F.P([x, R.ys[i]]), CTD, u * .28, { o:seg(z, .3, .4) * inO, z:3 }))); barsS(sp, "s", F, R.xs, R.ys, { f, g:i => stag(seg(z, .32, .62), i, n), s:i => ease(stag(seg(z, .68, 1), i, n, .5)), o:inO, lab:i => small(i) * F.sy > u * .5 || i < 6 ? (z > .84 ? "" : MINUS) + vs(small(i), 1) : null }); }
+      if(live){ const xs = R.xs, v = L.v; barsS(sp, "s", F, xs, R.ys, { s:() => 1, o:inO * .55 }); barsS(sp, "A", F, [v, r6(v + C.dx)], [f(v), f(v + C.dx)], { o:inO }); [v, r6(v + C.dx)].forEach((x, i) => sp.push(i ? dotS("lv1", F.P([x, f(x)]), CTD, u * .4, { o:inO, z:4 }) : Object.assign(hdlS("hv", F.P([x, f(x)]), CP, u * .52), { o:inO }))); }
+    }
+    if(D){
+      const f = x => Z.m * x, ys = R.xs.map(f); graphS(sp, "cd", D, f, 0, C.X, { o:diO, c:CP }); const t = live ? 1 : dr; barsS(sp, "t", D, R.xs, ys, { f, g:i => stag(seg(t, .4, .75), i, n), s:i => ease(stag(seg(t, .75, 1), i, n, .5)), o:diO * (live ? .55 : 1), lab:live ? null : i => vs(Z.m * C.dx) }); R.xs.forEach((x, i) => sp.push(dotS("e" + i, D.P([x, ys[i]]), COL.times, u * .28, { o:diO * (live ? .5 : 1), z:3 })));
+      if(live){ const v = L.v; barsS(sp, "U", D, [v, r6(v + C.dx)], [f(v), f(v + C.dx)], { o:diO }); sp.push(Object.assign(hdlS("hw", D.P([v, f(v)]), CP, u * .52), { o:diO }), dotS("lw1", D.P([v + C.dx, f(v + C.dx)]), CTD, u * .4, { o:diO, z:4 })); }
+    }
+    G.F = F || D;
+    if(live && L) pillS(sp, "px", G.F.X(L.v), G.F.B, `${vs(L.v)} ${C.xu}`, CP);
+  }
+
+  /* =====================================================================
+     TAB 5: the curve that the class draws
+     ===================================================================== */
+  const HN = 240, HAND = { key:"", H:null, free:null };
+  const handOf = w => { const key = qKey + ""; if(HAND.key !== key){ HAND.key = key; HAND.H = Array(HN + 1).fill(null); HAND.free = Array(HN + 1).fill(null); HAND.done = false; HAND.show = false; } return HAND[w || "H"]; };
+  const fullH = H => H.every(v => v != null), hAt = (H, x, X) => { const i = clamp(x / X * HN, 0, HN), a = Math.floor(i), b = Math.min(HN, a + 1); return H[a] == null || H[b] == null ? null : lerp(H[a], H[b], i - a); };
+  function handCurve(sp, key, F, H, X, c, o){ let P = [], j = 0; const out = () => { if(P.length > 1) sp.push(plS(key + j++, P, c, Object.assign({ sw:lw() * 1.12, z:2 }, o || {}))); P = []; }; for(let i = 0; i <= HN; i++){ if(H[i] == null){ out(); continue; } P.push(F.P([X * i / HN, H[i]])); } out(); }
+  function scDraw(sp, k){
+    const R = S.R, C = R.C, u = G.u, id = idAt(k), live = id === "live", X = C.X, H = handOf(live ? "free" : "H"), F = frameG(sp, k, { X, Y:1.06, xg:1, yg:.2, xt:C.xt, yt:live ? "The amount" : C.ax }, { th:0, nw:u * .3, bare:true, pad:1.03 }), n = !live && R.P.length > 1 ? 12 : 6, xs = Array.from({ length:n + 1 }, (_, i) => X * i / n);
+    if(!live && R.P.length > 1) R.P.slice(1).forEach((p, i) => sp.push(lnS("pt" + i, [F.X(p.a), F.y - u * .2], [F.X(p.a), F.B], "#a5b4fc", { sw:2.2, dash:"2 6", z:1, own:true })));
+    if(k === 0 || G.card){ G.F = F; if(G.card) sp.push(txS("qm", F.x + F.w / 2, F.y + F.h * .58, "?", { fs:u * 4, c:"#cbd5e1", cls:"ui", z:1 })); return; }
+    const full = fullH(H), mine = x => full ? hAt(H, x, X) : R.f(x);
+    if(live || id === "draw" || full) handCurve(sp, "h", F, H, X, CT, id === "zoe" ? { o:.35 } : null); else graphS(sp, "h0", F, R.f, 0, X, id === "zoe" ? { o:.35 } : null);
+    if(id === "draw"){ const E = !H.some(v => v != null); if(E) sp.push(txS("hint", F.x + F.w / 2, F.y + F.h * .5, "Draw here, from left to right", { fs:u * 1.1, cls:"ui", c:COL.soft, z:1 })); if(HAND.show) graphS(sp, "sh", F, R.f, 0, X, { c:COL.ans, dash:"9 6", z:3 }); }
+    if(live && full || id === "row"){ const ys = xs.map(mine), t = live ? 1 : G.e; barsS(sp, "s", F, xs, ys, { g:i => live ? 1 : stag(seg(t, 0, .5), i, n), s:i => live ? 1 : ease(stag(seg(t, .55, 1), i, n, .5)) }); }
+    if(live && !H.some(v => v != null)) sp.push(txS("hint", F.x + F.w / 2, F.y + F.h * .5, "Draw any graph that goes one way", { fs:Math.min(u * 1.1, F.w * .9 / txW("Draw any graph that goes one way", 1, "ui")), cls:"ui", c:COL.soft, z:1 }));
+    if(id === "zoe"){ const z = Math.max(0, R.P.findIndex(p => p.t !== 0)), g = zoeF(R, z), t = rv(k, "zoe"), p = R.P[z]; graphS(sp, "z", F, g, 0, X, { c:COL.unk }); if(t > 0){ const N = R.P.length > 1 ? 4 : 6, xz = Array.from({ length:N + 1 }, (_, i) => lerp(p.a, p.b, i / N)); barsS(sp, "s", F, xz, xz.map(g), { g:i => stag(seg(t, 0, .5), i, N), s:i => ease(stag(seg(t, .55, 1), i, N, .5)) }); } }
+    G.F = F;
+  }
+  function zoeF(R, z){ return x => { const p = R.P[z]; if(x < p.a || x > p.b) return R.f(x); return EXPO(p.y0, p.y1, p.t === 0 ? 2.4 : -p.L)((x - p.a) / (p.b - p.a)); }; }
+
+  function sceneRaw(k){ const sp = []; [null, scCon, scVar, scTrip, scMore, scDraw][S.q.tab](sp, k); return sp; }
+
+  /* =====================================================================
+     THE CARDS BESIDE THE BOARD
+     ===================================================================== */
+  /* the six names as six small graphs: down the side, which way it goes; across, what the steps do. act: they are buttons */
+  const SIXT = [1, 0, -1], sixG = (d, t) => { const f = EXPO(d > 0 ? 25 : 5, d > 0 ? 5 : 25, t * 2.8), P = []; for(let i = 0; i <= 18; i++) P.push(`${(5 + i / 18 * 36).toFixed(1)},${f(i / 18).toFixed(1)}`); return `<svg viewBox="0 0 46 30" aria-hidden="true"><path d="M3 2V28H44" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><polyline points="${P.join(" ")}" fill="none" stroke="${COL.teal}" stroke-width="2.8" stroke-linecap="round"/></svg>`; };
+  function six(d, t, act){
+    return `<div class="six"><i></i><i>steps get bigger</i><i>steps stay the same</i><i>steps get smaller</i>${[1, -1].map(y => `<i class="sd">${y > 0 ? "up" : "down"}</i>` + SIXT.map(x => { const on = y === d && x === t ? " class=\"on\"" : ""; return act ? `<button type="button"${on} data-act="six" data-v="${y},${x}" aria-label="${NM(y, x)}" aria-pressed="${!!on}">${sixG(y, x)}</button>` : `<span${on}>${sixG(y, x)}</span>`; }).join("")).join("")}</div>`;
+  }
+  const tOf = L => Math.abs(L) < .2 ? 0 : L > 0 ? 1 : -1;
+  function live0(){ const R = S.R, lo = Math.min(...R.ys), hi = Math.max(...R.ys), d = R.two ? 1 : R.d, t = R.two ? -1 : R.t || 0; return { a:d > 0 ? lo : hi, b:d > 0 ? hi : lo, bL:t * 2.4, x:r6(R.X * .75) }; }
+  const stepN = (v, n) => { const k = Math.pow(10, Math.floor(Math.log10(v / n))); return r6([1, 2, 5, 10].map(z => z * k).find(z => v / z <= n + 1e-9)); };
+  /* on tab 1 the rate moves in friendly steps, and so does the start */
+  const mSt = () => { const C = S.R.C; return C.id === "air" || C.id === "candle2" ? .5 : C.id === "fuel" ? .005 : C.id === "bamboo" ? .25 : C.id === "save" ? 5 : C.id === "batt" ? 1 : C.id === "candle" ? .5 : C.id === "bath" ? 1 : C.id === "pay20" ? 5 : C.id === "pay28" ? 2 : stepN(C.Y / C.X, 20); }, cSt = () => { const C = S.R.C; return C.id === "pay28" ? 10 : C.id === "pay20" ? 10 : stepN(C.Y, 28); };
+  const snp = (v, s) => r6(Math.round(v / s) * s);
+  function needLive(){
+    if(S.live && S.live.tab === S.q.tab) return S.live; const q = S.q, R = S.R, C = R.C;
+    S.live = Object.assign({ tab:q.tab }, q.tab === 1 ? { c1:C.c, e1:r6(C.c + C.m * C.X) } : q.tab === 2 ? live0() : q.tab === 3 ? { t:0 } : q.tab === 4 ? { v:C.P[0][0], m:0 } : { goal:null });
+    return S.live;
+  }
+  function conCard(){
+    const L = needLive(), C = S.R.C, m = r6((L.e1 - L.c1) / C.X), mm = Math.round(m * 1e4) / 1e4, d = Math.sign(mm), dv = d > 0 && Math.abs(L.c1) < 1e-9, w = val(C, Math.abs(mm));
+    return `<div class="nmBig">${d ? NMH(d, 0) : `<span class="nm"><b class="d">not changing</b></span>`}</div>` + tiles([tile("start", C.own ? val(C, L.c1).replace(NBS, " ") : val(C, L.c1), "cS"), tile("rate", d ? `${d < 0 ? MINUS : ""}${vs(Math.abs(mm), 3)}` : "0", "cTimes")]) .replace('class="tiles"', 'class="tiles" style="margin-top:.55em"')
+      + vsay(d ? `The gradient is ${vs(mm, 3)}: ${w} ${d > 0 ? "more" : "less"} for every ${C.x1}.` : "A flat line: the gradient is 0.", "ln2") + vsay(dv ? `It starts at 0. This is <b>direct variation</b>.` : d > 0 ? `It starts at ${val(C, L.c1)}, so it isn’t direct variation.` : "It doesn’t increase, so it isn’t direct variation.", dv ? "good ln2" : "ln2")
+      + `<div class="ovBtns">${chip("back1", 1, "Back to the story")}</div>`;
+  }
+  function bendCard(){
+    const L = needLive(), d = L.b > L.a ? 1 : -1, t = tOf(L.bL);
+    return `<div class="nmBig">${NMH(d, t)}<small>${t === 0 ? "The steps stay the same." : `The steps get ${t > 0 ? "bigger" : "smaller"}.`}</small></div>${six(d, t, true)}`;
+  }
+  const DW3 = { faster:["Speeding up", "The graph gets steeper."], slower:["Slowing down", "The graph gets flatter."], steady:["Steady speed", "The graph is a straight line."], stop:["Stopped", "The graph is flat."] };
+  function dialSvg(z){
+    const a = -80 + 160 * clamp(z, 0, 1), r = 46, P = (g, q) => { const t = (g - 90) * Math.PI / 180; return [60 + Math.cos(t) * q, 58 + Math.sin(t) * q]; }, arc = (g0, g1, c, w) => { const p = P(g0, r), q = P(g1, r); return `<path d="M${f1(p[0])} ${f1(p[1])}A${r} ${r} 0 0 1 ${f1(q[0])} ${f1(q[1])}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`; }, n = P(a, 38);
+    let tk = ""; for(let i = 0; i <= 8; i++){ const g = -80 + i * 20, p = P(g, 40), q = P(g, 35); tk += `M${f1(p[0])} ${f1(p[1])}L${f1(q[0])} ${f1(q[1])}`; }
+    return `<svg viewBox="0 0 120 78" role="img" aria-label="A speedometer">${arc(-80, 80, "#e2e8f0", 9)}${z > .005 ? arc(-80, a, COL.teal, 9) : ""}<path d="${tk}" stroke="#94a3b8" stroke-width="1.6"/><path d="M60 58L${f1(n[0])} ${f1(n[1])}" stroke="${COL.red}" stroke-width="3.4" stroke-linecap="round"/><circle cx="60" cy="58" r="5" fill="#334155"/><text x="14" y="75" font-size="10.5" text-anchor="middle" fill="#64748b" style="font-family:var(--uiFont);font-weight:850">slow</text><text x="106" y="75" font-size="10.5" text-anchor="middle" fill="#64748b" style="font-family:var(--uiFont);font-weight:850">fast</text></svg>`;
+  }
+  const dialH = t => { const R = S.R, p = R.at(Math.min(t, R.T)), done = t >= R.T - 1e-6, D = done ? ["Stopped", "The trip is over."] : DW3[p.k], w = !done && p.dir < 0 && p.k !== "stop" ? (S.R.C.up ? "On the way down. " : "On the way back. ") : ""; return `<div class="dial">${dialSvg(R.v(t) / R.vm)}<b>${D[0]}</b><small>${w}${D[1]}</small></div>`; };
+  const dialCard = t => dialH(t);
+  function tripCard(){ const L = needLive(), R = S.R, k = kindP(R.at(Math.min(L.t, R.T))), d = R.C.up ? "height" : "distance"; return dialH(L.t) + vsay(k ? `The ${d} is ${NMH(k[0], k[1])}.` : `The ${d} is not changing.`, "ln2") + `<div class="ovBtns">${chip("play", 1, S.run && S.run.play ? "Pause" : L.t >= R.T ? "Play again" : "Play", " go")}</div>`; }
+  function moreCard(){
+    const L = needLive(), R = S.R, C = R.C, Z = C.dir, inv = L.m < .5, v = L.v, w = r6(v + C.dx), f = inv ? R.f : x => Z.m * x, y = inv ? x => yT(C, f(x)) : x => Z.u === "$" ? money(f(x)) : `${vs(f(x), 1)}${NBS}${Z.u}`, d = inv ? yT(C, f(v) - f(w)) : Z.u === "$" ? money(Z.m * C.dx) : `${vs(Z.m * C.dx, 1)}${NBS}${Z.u}`;
+    return `<div class="ovBtns" style="margin:0 0 .55em">${tog("inv", inv, "Inverse")}${tog("dir", !inv, "Direct")}</div>` + cmpT([[C.xu, ""], [inv ? C.yq : C.id === "bill" ? "the whole bill" : "distance", "cT"]], [[vs(v), y(v)], [vs(w), y(w)]]) + `<div class="vSay"><b class="cStep">${inv ? "Down" : "Up"} by ${d}</b> for ${C.more}</div>` + vsay(inv ? "Drag to the right: the step gets smaller." : "Drag to the right: the step stays the same.");
+  }
+
+  /* ---------------- reading what was drawn ----------------
+     One part of a drawing: which way it goes (d), and whether it is steeper at the end (t = 1) or at the start (−1). It is steepest at the end when the drawing sags below the straight line between its ends (or, going down, when it is above it) */
+  function readP(H, X, a, b){
+    const N = 40, y = Array.from({ length:N + 1 }, (_, i) => hAt(H, lerp(a, b, i / N), X)); if(y.some(v => v == null)) return null; const y0 = (y[0] + y[1]) / 2, y1 = (y[N] + y[N - 1]) / 2, D = y1 - y0, rg = Math.max(...y) - Math.min(...y); if(rg < .07) return { d:0, t:0, y0, y1 };
+    const d = Math.sign(D); let back = 0; for(let i = 1; i <= N; i++) if((y[i] - y[i - 1]) * d < 0) back += Math.abs(y[i] - y[i - 1]); if(back > rg * .16 || Math.abs(D) < .05) return { mixed:true, y0, y1 };
+    const dev = (i0, i1) => { let s = 0; for(let i = i0; i <= i1; i++) s += y[i] - lerp(y[i0], y[i1], (i - i0) / (i1 - i0)); return s / (i1 - i0 + 1) * d / Math.abs(D); }, c = dev(0, N), c1 = dev(0, N / 2), c2 = dev(N / 2, N);
+    return { d, t:Math.abs(c) < .055 ? 0 : c < 0 ? 1 : -1, c, two:c1 * c2 < 0 && Math.min(Math.abs(c1), Math.abs(c2)) > .035, y0, y1 };
+  }
+  const WAYT = { "-1":"it changes quickly at first, and then slowly", 1:"it changes slowly at first, and then quickly", 0:"it changes by the same amount all the time" }, STP = { "-1":"steepest at the start", 1:"steepest at the end", 0:"straight" };
+  function judge(){
+    const R = S.R, C = R.C, H = handOf("H"), out = []; let ok = true; const add = (y, t) => { out.push([y, t]); if(!y) ok = false; };
+    R.P.forEach((p, i) => {
+      const r = readP(H, C.X, p.a, p.b), pre = R.P.length > 1 ? `${cap(PN5[i])} part: ` : "", lc = pre ? x => x : cap; if(!r) return;
+      if(i === 0){ const y = r.y0 >= C.st[0] - .05 && r.y0 <= C.st[1] + .06; add(y, y ? "It starts in the right place." : `It should start ${C.st[2]}.`); }
+      if(p.d === 0) add(r.d === 0 && !r.mixed, r.d === 0 && !r.mixed ? pre + "flat, because it stays the same." : pre + "the words say that it stays the same, so it should be flat.");
+      else if(r.mixed) add(false, pre + lc(`yours goes up and down. The words say that it only goes ${p.d > 0 ? "up" : "down"}.`));
+      else if(r.d === 0) add(false, pre + lc(`yours is flat. The words say that it goes ${p.d > 0 ? "up" : "down"}.`));
+      else if(r.d !== p.d) add(false, pre + lc(`yours goes ${r.d > 0 ? "up" : "down"}. The words say that it goes ${p.d > 0 ? "up" : "down"}.`));
+      else {
+        if(!pre) add(true, `It goes ${p.d > 0 ? "up" : "down"}.`);
+        if(r.two) add(false, pre + lc("yours bends one way and then the other. Use one bend."));
+        else add(r.t === p.t, r.t === p.t ? pre + lc(`${pre ? DW(p.d) + ", and " : "it is "}${STP[p.t]}.`) : pre + lc(`yours is ${STP[r.t]}. The words say that ${WAYT[p.t]}.`));
+      }
+      if(C.en && i === R.P.length - 1){ const y = r.y1 <= C.en[1] + .05; add(y, y ? "It ends in the right place." : C.en[2]); }
+    });
+    return { ok, out };
+  }
+  /* the card doesn’t change while a graph is being drawn: on a phone that would move the graph under the finger */
+  let CARD5 = ""; const still = f => S.drag && S.drag.ink && CARD5 ? `<div style="opacity:.4">${CARD5}</div>` : (CARD5 = f());
+  const handCard = () => still(handCardH), freeCard = () => still(freeCardH);
+  function handCardH(){
+    const C = S.R.C, H = handOf("H"), full = fullH(H), any = H.some(v => v != null), J = HAND.done && full ? judge() : null;
+    return `<div class="words">${C.w}</div>` + (J ? (J.ok ? `<div class="vSay good">That graph fits the words.</div>` : "") + `<ul class="chk">${J.out.map(([y, t]) => `<li class="${y ? "y" : ""}">${t}</li>`).join("")}</ul>` : any && !full && !S.drag ? `<div class="vSay ask">Carry on to the ${H[HN] == null ? "right" : "left"} side.</div>` : "") + `<div class="ovBtns">${chip("check", 1, "Check it", " go", !full || HAND.done)}${chip("clear", 1, "Clear", "", !any)}${chip("show5", 1, HAND.show ? "Hide it" : "Show me one")}</div>`;
+  }
+  const nameP = r => !r ? "" : r.mixed || r.d === 0 ? `<span class="nm"><b class="d">${r.mixed ? "going up and down" : "staying the same"}</b></span>` : NMH(r.d, r.t);
+  function handName(){ const R = S.R, H = handOf("H"), full = fullH(H), N = R.P.map((p, i) => { const r = full ? readP(H, R.X, p.a, p.b) : { d:p.d, t:p.t }; return `<div class="nmL">${R.P.length > 1 ? `<small class="nmP">${cap(PN5[i])} part</small>` : ""}${nameP(r)}</div>`; }); return `<div><small class="nmP">${full ? "Your graph is" : "This graph is"}</small>${N.join("")}</div>`; }
+  const GOALS = [[1, 1], [1, 0], [1, -1], [-1, 1], [-1, 0], [-1, -1]];
+  function freeCardH(){
+    const L = needLive(), H = handOf("free"), full = fullH(H), r = full ? readP(H, S.R.X, 0, S.R.X) : null, g = L.goal, one = r && !r.mixed && !r.two && r.d, hit = one && g && r.d === g[0] && r.t === g[1];
+    return (g ? `<div class="vHead">Draw one that is</div><div class="nmBig">${NMH(g[0], g[1])}</div>` : `<div class="vHead">${full ? "Yours is" : "Draw a graph"}</div>`) + (r ? r.mixed ? vsay("It goes up and down. Give each part its own name.") : r.d === 0 ? vsay("It stays the same.") : r.two ? vsay("It bends one way and then the other: it has two parts.") : g ? vsay(hit ? "That’s it." : `Yours is ${NMH(r.d, r.t)}.`, hit ? "good" : "") : `<div class="nmBig">${NMH(r.d, r.t)}</div>` : "") + (g ? "" : six(one ? r.d : 9, one ? r.t : 9)) + `<div class="ovBtns">${chip("goal", 1, g ? "Another name" : "Give me a name", " go")}${chip("clear", 1, "Clear", "", !H.some(v => v != null))}</div>`;
+  }
+
+  /* =====================================================================
+     EXPLORE, AND THE HANDS ON THE BOARD
+     ===================================================================== */
+  const inF = (p, F) => F && p[0] > F.x - G.u * 1.2 && p[0] < F.R + G.u * 1.6 && p[1] > F.y - G.u * 1.2 && p[1] < F.B + G.u * 3;
+  function setE(y){ const L = needLive(), C = S.R.C, s = mSt(), m = snp((clamp(y, 0, C.Y) - L.c1) / C.X, s), e = r6(L.c1 + m * C.X); if(e >= -1e-9 && e <= C.Y + 1e-9) L.e1 = Math.max(0, e); }
+  function setC1(y){ const L = needLive(), C = S.R.C, s = mSt(), m = (L.e1 - L.c1) / C.X, c = clamp(snp(y, cSt()), 0, r6(Math.floor(C.Y / cSt() + 1e-9) * cSt())); let e = r6(c + m * C.X); if(e < 0 || e > C.Y){ const z = (clamp(e, 0, C.Y) - c) / C.X; e = r6(c + Math.trunc(z / s + (z > 0 ? 1e-9 : -1e-9)) * s * C.X); } L.c1 = c; L.e1 = Math.max(0, e); }
+  function setBend(y){ const L = needLive(), m = clamp((y - L.a) / (L.b - L.a), .05, .95), v = clamp(2 * Math.log(1 / m - 1), -5.5, 5.5); L.bL = Math.abs(v) < .3 ? 0 : v; }
+  const vSt = () => { const C = S.R.C; return C.dx === 10 ? 5 : 1; }, setV = v => { const L = needLive(), C = S.R.C; L.v = clamp(snp(v, vSt()), C.x0, r6(C.X - C.dx)); };
+  /* drawing: one height for each place across, so it is always a graph */
+  function inkTo(p){
+    const D = S.drag, F = G.F, H = handOf(curId() === "live" ? "free" : "H"), X = S.R.X, q = [clamp(F.ix(p[0]) / X * HN, 0, HN), clamp(F.iy(p[1]), 0, 1)], o = D.last || q, a = Math.min(o[0], q[0]), b = Math.max(o[0], q[0]);
+    for(let i = Math.ceil(a - .001); i <= Math.floor(b + .001); i++) H[i] = Math.abs(q[0] - o[0]) < 1e-9 ? q[1] : lerp(o[1], q[1], (i - o[0]) / (q[0] - o[0])); D.last = q;
+  }
+  function inkEnd(){
+    const H = handOf(curId() === "live" ? "free" : "H"), n = H.filter(v => v != null).length; if(!n) return; const a = H.findIndex(v => v != null), b = HN - H.slice().reverse().findIndex(v => v != null);
+    /* the ends that were nearly reached carry on the way they were going, and small gaps are filled in */
+    const g = 12, on = (i, s, n) => { if(b - a < g * 2) return H[i]; const m = (H[i + s * g] - H[i]) / g; return clamp(H[i] - m * n, 0, 1); }, A = [], Z = []; if(a <= HN * .06) for(let i = 0; i < a; i++) A[i] = on(a, 1, a - i); if(b >= HN * .94) for(let i = b + 1; i <= HN; i++) Z[i] = on(b, -1, i - b); A.forEach((v, i) => H[i] = v); Z.forEach((v, i) => H[i] = v);
+    let i = 0; while(i <= HN){ if(H[i] != null){ i++; continue; } let j = i; while(j <= HN && H[j] == null) j++; if(i > 0 && j <= HN && j - i <= HN * .08) for(let k = i; k < j; k++) H[k] = lerp(H[i - 1], H[j], (k - i + 1) / (j - i + 1)); i = j; }
+    /* a wobble in the hand is smoothed; the two ends stay where they are */
+    for(let r = 0; r < 3; r++){ const c = H.slice(); for(let k = 0; k <= HN; k++){ if(c[k] == null) continue; let s = 0, m = 0; const w = Math.min(4, k, HN - k); for(let j = -w; j <= w; j++) if(c[k + j] != null){ s += c[k + j]; m++; } H[k] = s / m; } }
+    REST.clear(); workFit = ""; topSig = "";
+  }
+  function handDown(p){
+    if(!liveOn()) return false; const F = G.F, q = S.q, L = needLive(), h = hitHandle(p); if(!inF(p, F)) return false; S.run = null;
+    if(q.tab === 5){ if(p[0] < F.x - G.u * 1.2 || p[1] > F.B + G.u * 1.4) return false; HAND.done = false; S.drag = { ink:true }; inkTo(p); return true; }
+    if(q.tab === 1){ const a = h ? h.k : p[0] < F.x + F.w * .3 ? "hc" : "he", y = a === "hc" ? L.c1 : L.e1; S.drag = { k:a, d:h ? p[1] - F.Y(y) : 0 }; if(!h) handMove(p); return true; }
+    if(q.tab === 2 && h && h.k === "hb" && p[1] < F.B){ S.drag = { k:"hb", d:p[1] - h.y }; return true; }
+    const x0 = q.tab === 2 ? L.x : q.tab === 3 ? L.t : L.v, near = Math.abs(p[0] - F.X(x0)) < 34; S.drag = { k:"x", d:near ? p[0] - F.X(x0) : 0 }; if(!near) handMove(p); return true;
+  }
+  function handMove(p){
+    const D = S.drag, F = G.F, L = needLive(); if(!D || !F) return; if(D.ink){ inkTo(p); return; }
+    if(D.k === "hc"){ setC1(F.iy(p[1] - D.d)); return; } if(D.k === "he"){ setE(F.iy(p[1] - D.d)); return; } if(D.k === "hb"){ setBend(F.iy(p[1] - D.d)); return; }
+    const x = F.ix(p[0] - D.d); if(S.q.tab === 2) L.x = clamp(r6(Math.round(x / (S.R.X / 200)) * (S.R.X / 200)), 0, S.R.X); else if(S.q.tab === 3) L.t = clamp(x, 0, S.R.T); else setV(x);
+  }
+  function handUp(){ if(S.drag && S.drag.ink) inkEnd(); }
+  const handOver = p => liveOn() && inF(p, G.F) ? S.q.tab === 5 ? "cross" : "grab" : "";
+  const rs0 = runStep;
+  runStep = dt => { if(!(S.run && S.run.play)) return rs0(dt); const L = needLive(), T = S.R.T; L.t = Math.min(T, L.t + dt / 9000 * T); return L.t < T; };
+  function onAct(act, v){
+    if(!liveOn()) return; const L = needLive(), R = S.R, C = R.C;
+    if(act === "back1"){ goLive({ c1:C.c, e1:r6(C.c + C.m * C.X) }, 600); return; }
+    if(act === "six"){ const [d, t] = v.split(",").map(Number), lo = Math.min(L.a, L.b), hi = Math.max(L.a, L.b); goLive({ a:d > 0 ? lo : hi, b:d > 0 ? hi : lo, bL:t * 2.6 }, 800); return; }
+    if(act === "play"){ if(S.run && S.run.play){ S.run = null; draw(); return; } if(L.t >= R.T) L.t = 0; S.run = { play:true }; wake(); return; }
+    if(act === "inv" || act === "dir"){ goLive({ m:act === "dir" ? 1 : 0 }, 700); return; }
+    if(act === "check"){ HAND.done = true; topSig = ""; draw(); return; }
+    if(act === "clear"){ handOf().length; const w = curId() === "live" ? "free" : "H"; HAND[w] = Array(HN + 1).fill(null); HAND.done = false; REST.clear(); workFit = ""; draw(); return; }
+    if(act === "show5"){ HAND.show = !HAND.show; draw(); return; }
+    if(act === "goal"){ const old = L.goal; let g = old; while(g === old) g = pick(GOALS); L.goal = g; HAND.free = Array(HN + 1).fill(null); draw(); return; }
+    draw();
+  }
+  function dynText(){ return null; }
+  function liveKey(e){
+    if(!liveOn()) return false; const d = e.key === "ArrowUp" ? 1 : e.key === "ArrowDown" ? -1 : 0; if(!d) return false; const L = needLive(), t = S.q.tab, R = S.R, C = R.C; S.run = null;
+    if(t === 1){ const e1 = r6(L.e1 + d * mSt() * C.X); if(e1 >= -1e-9 && e1 <= C.Y + 1e-9) L.e1 = Math.max(0, e1); } else if(t === 2){ const v = clamp(L.bL * Math.sign(L.b - L.a) - d * .4, -5.5, 5.5) * Math.sign(L.b - L.a); L.bL = Math.abs(v) < .3 ? (Math.abs(L.bL) < .05 ? Math.sign(v) * .4 : 0) : v; } else if(t === 3) L.t = clamp(L.t + d * R.T / 60, 0, R.T); else if(t === 4) setV(L.v + d * vSt()); else return false;
+    draw(); return true;
+  }
+
+  /* ---------------- the question card ---------------- */
+  const lvlH = () => `<span class="lvlRow">Level <span class="lvls" role="group" aria-label="Level">${Object.keys(LVN).map(l => `<button type="button" data-lvl="${l}" aria-pressed="${LVL() === l}">${LVN[l]}</button>`).join("")}</span></span>`;
+  $("qVeil").addEventListener("click", e => { const b = e.target.closest("[data-lvl]"); if(!b) return; S.set.lvl = b.dataset.lvl; S.set["c" + S.set.tab] = "mix"; delete urlKeep.lvl; delete urlKeep["c" + S.set.tab]; save(); $("lvlSel").value = S.set.lvl; paintRows(S.set.tab); newQ(); });
+  function cardParts(){
+    const q = S.q, R = S.R, C = R.C, fig = (w, h) => cardFig(w || 460, h || 232, 13), o = { t:C.t, s:C.s };
+    if(q.tab === 1) return Object.assign(o, { slot:C.say, fig:fig(), note:`What will the graph look like?` + lvlH() });
+    if(q.tab === 2) return Object.assign(o, { slot:C.say, fig:fig(), note:(C.note ? C.note + " " : "") + (C.own ? "How is it changing?" : "What will the graph look like?") + lvlH() });
+    if(q.tab === 3) return Object.assign(o, { slot:C.say, fig:fig(460, 240), note:"What does each part of the graph say?" + lvlH() });
+    if(q.tab === 4) return Object.assign(o, { slot:`${C.say} ${C.vq}`, fig:voteFig(C), note:"Vote before you work anything out." + lvlH() });
+    return Object.assign(o, { slot:C.w, fig:"", note:"What does the graph look like? Try it on paper first." + lvlH() });
+  }
+  function voteFig(C){ const b = (p, c) => `<div style="flex:1;border:2px solid ${c};border-radius:16px;padding:.5em .4em;font-weight:900;font-size:clamp(1rem,2vw,1.3rem);line-height:1.3;color:var(--ink)">${vs(p[0])} <span style="color:${c}">→</span> ${vs(p[1])}<small style="display:block;font-weight:800;font-size:.68em;color:var(--muted)">${C.xu}</small></div>`; return `<div style="display:flex;gap:12px;width:min(420px,96%);margin:16px auto 0;text-align:center">${b(C.P[0], COL.teal)}${b(C.P[1], COL.times)}</div>`; }
+
+  /* ---------------- your own ---------------- */
+  const OWN = { c:"5", m:"3", u:"cm", x:"minutes", ys:"0, 1.4, 2.6, 3.6, 4.4, 5.1", dx:"50", xt:"Water poured in (mL)", yt:"Height (cm)", D:"30", a:"50", b:"100" };
+  const canOwn = t => t === 1 || t === 2 || t === 4;
+  function ownForm(t){
+    if(t === 1) return { title:"Your own constant rate", note:"For a rate that goes down, type a minus sign.", html:`<span class="lab">Starts at</span>${inp("oC", OWN.c, "The start")}<span class="lab">Changes by</span>${inp("oM", OWN.m, "The change")}<span class="lab">of these</span>${inp("oU", OWN.u, "The unit, such as cm or $")}<span class="lab">every 1 of these</span>${inp("oX", OWN.x, "The unit along the bottom, such as minutes")}` };
+    if(t === 4) return { title:"Your own trip", note:"Each time, the speed goes up by 10 km/h.", html:`<span class="lab">Length (km)</span>${inp("oD", OWN.D, "The length of the trip")}<span class="lab">First from (km/h)</span>${inp("oA", OWN.a, "The first speed")}<span class="lab">Then from (km/h)</span>${inp("oB", OWN.b, "The second speed")}` };
+    return { title:"Your own measurements", note:"Measure after equal steps, such as every 50 mL. Type from 4 to 12 measurements, with commas between them.", html:`<span class="lab">Measurements</span>${inp("oY", OWN.ys, "The measurements")}<span class="lab">One every</span>${inp("oDx", OWN.dx, "How far apart they are")}<span class="lab">Along</span>${inp("oXt", OWN.xt, "The title along the bottom")}<span class="lab">Up</span>${inp("oYt", OWN.yt, "The title up the side")}` };
+  }
+  function ownWire(){}
+  const nameV = (id, n) => $(id).value.replace(/[^\p{L}\p{N} $€£%°/().-]/gu, "").replace(/\s+/g, " ").trim().slice(0, n || 26);
+  const one1 = n => /(ch|sh|x|ss)es$/i.test(n) ? n.slice(0, -2) : /[^s]s$/i.test(n) ? n.slice(0, -1) : n;
+  const topOf = v => { const g = stepN(v * 1.06, 8); return r6(Math.ceil(v * 1.06 / g - 1e-9) * g); };
+  function ownLine(o){ const X = o.X, c = o.c, m = o.m, $$ = o.u === "$", e = r6(c + m * X), C = { own:true, id:"own", t:"Your own rate", s:"A constant rate", th:$$ ? "coins" : "", xn:o.x, x1:one1(o.x), dx:1, X, $:$$, u:$$ ? "" : o.u, c, m, it:"the amount", ax:`Amount (${o.u})`, Y:topOf(Math.max(c, e)) }; C.say = `It starts at ${val(C, c)}, and goes ${m > 0 ? "up" : "down"} by ${val(C, Math.abs(m))} every ${C.x1}.`; return C; }
+  /* what the steps of some measurements do. Measuring isn’t exact, so a step can be out by a little */
+  function kindM(ys){
+    const D = difs(ys), A = D.map(Math.abs), d = Math.sign(ys[ys.length - 1] - ys[0]), mx = Math.max(...A), tol = mx * .13, up = A.slice(1).every((v, i) => v > A[i] - tol), dn = A.slice(1).every((v, i) => v < A[i] + tol), sp = mx - Math.min(...A), ch = A[A.length - 1] - A[0], ex = kindD(D);
+    const t = sp <= 2.2 * tol ? 0 : up && ch > 2 * tol ? 1 : dn && ch < -2 * tol ? -1 : null; return { d, t, rough:t != null && ex.t !== t };
+  }
+  /* a container with straight sides and then a neck: about the same step every time, and then something else. That is two parts, not one */
+  function twoM(ys){
+    const A = difs(ys).map(Math.abs), n = A.length, d = Math.sign(ys[ys.length - 1] - ys[0]);
+    for(let k = n - 1; k >= 3 && k >= n / 2; k--){
+      const p = A.slice(0, k), z = A.slice(k), m = p.reduce((s, v) => s + v, 0) / k; if(Math.max(...p) - Math.min(...p) > .2 * m) continue;
+      const up = z.every(v => v > m * 1.15) && z[z.length - 1] > m * 1.35, dn = z.every(v => v < m * .85) && z[z.length - 1] < m * .65; if(up || dn) return { d, k, t:up ? 1 : -1 };
+    }
+    return null;
+  }
+  function partM(o, uy){ const T = twoM(o.ys); if(!T) return null; const at = r6(T.k * o.dx), xu = (o.xt.match(/\(([^)]*)\)\s*$/) || [])[1] || o.xt.toLowerCase(), g = v => `${vs(v)}${NBS}${xu}`, w = T.t > 0 ? "bigger" : "smaller"; return { at, n:T.k, n2:T.k - 1, k:[[T.d, 0], [T.d, T.t]], opts:[`After ${g(at)}, where it gets ${T.t > 0 ? "steeper" : "flatter"}`, `After ${g(r6((o.ys.length - 1) * o.dx))}, at the end`, "It is all one part"], why:[`Yes. Up to there the steps are about the same. After it, they are ${w}.`, "That is the end. Look for where the steps stop being the same.", `The first steps are all about the same size. After ${g(at)}, they are ${w}.`] }; }
+  function ownList(o){ const xt = o.xt, m = xt.match(/\(([^)]*)\)\s*$/), xu = m ? m[1] : xt.toLowerCase(), it = "the " + (o.yt.replace(/\s*\([^)]*\)\s*$/, "").toLowerCase() || "amount"), uy = (o.yt.match(/\(([^)]*)\)\s*$/) || [])[1] || ""; return { own:true, id:"own", t:"Your own measurements", s:"Measured", th:"", say:`${cap(it)} was measured every ${vs(o.dx)}${NBS}${xu}.`, xn:xu, x1:one1(xu), dx:o.dx, ys:o.ys, u:uy === "$" ? "" : uy, $:uy === "$", it, ax:o.yt, xt, Y:topOf(Math.max(...o.ys)), kd:kindM(o.ys), part:partM(o) }; }
+  function ownTrip(o){ const B = ctxOf(4, "drive"), D = o.D, t = 60 * D / o.a, X = Math.max(120, o.b + 20), k = 60 * D; return Object.assign({}, B, { own:true, id:"drive", say:`A trip is ${vs(D)} km long.`, k, P:[[o.a, o.a + 10], [o.b, o.b + 10]], X, Y1:topOf(t * 1.12), Y2:topOf(k / 10), ax:`Time for ${vs(D)} km (min)`, why50:`Yes: 60 × ${vs(D)} ÷ ${vs(o.a)}.`, bad:[[r6(100 * D / o.a), `${vs(D)} ÷ ${vs(o.a)} is the time in hours. Multiply by 60 to get minutes.`], [r6(2 * t), `Check it: how far would you go in that time at ${vs(o.a)} km/h?`]], left:`At ${vs(o.b)} km/h the whole trip takes ${HMS(k / o.b)}, so there isn’t as much time left to save.`, dir:Object.assign({}, B.dir, { Y:X * 1.05 }) }); }
+  function ownParse(t){
+    if(t === 1){
+      OWN.c = $("oC").value.trim(); OWN.m = $("oM").value.trim(); OWN.u = nameV("oU", 12); OWN.x = nameV("oX", 14).toLowerCase(); const c = numV("oC"), m = numV("oM"); if(c == null || m == null) return { err:"Type a number for the start, and one for the change." }; if(!OWN.u || !OWN.x) return { err:"Say what is changing, and what goes along the bottom." };
+      if(c < 0 || c > 1e5 || Math.abs(m) > 1e5 || !isInt(r6(c * 100)) || !isInt(r6(m * 100))) return { err:"Use a start from 0 to 100 000, and two decimal places or fewer." }; if(m === 0) return { err:"If the change is 0, nothing happens. Use a number above or below 0." };
+      const X = m > 0 ? 8 : Math.min(8, Math.floor(-c / m + 1e-9)); if(X < 3) return { err:`It gets to 0 too soon. Start higher, or make the change smaller.` }; return { q:{ tab:1, kind:"own", id:"own", o:{ c, m, u:OWN.u, x:OWN.x, X }, lvl:LVL() } };
+    }
+    if(t === 4){ OWN.D = $("oD").value.trim(); OWN.a = $("oA").value.trim(); OWN.b = $("oB").value.trim(); const D = numV("oD"), a = numV("oA"), b = numV("oB"); if(D == null || a == null || b == null) return { err:"Type three numbers." }; if(D < 1 || D > 100 || !isInt(D)) return { err:"Use a whole number of kilometres, from 1 to 100." }; if([a, b].some(v => v < 10 || v > 110 || v % 10)) return { err:"Use speeds from 10 to 110 km/h that end in 0." }; if(b < a + 20) return { err:"Make the second speed at least 20 km/h more than the first." }; return { q:{ tab:4, kind:"own", id:"drive", o:{ D, a, b }, lvl:LVL() } }; }
+    OWN.ys = $("oY").value.trim(); OWN.dx = $("oDx").value.trim(); OWN.xt = nameV("oXt"); OWN.yt = nameV("oYt"); const ys = OWN.ys.split(/[,;\s]+/).filter(Boolean).map(s => s.replace(/[\u2212\u2013]/g, "-")).map(Number), dx = numV("oDx");
+    if(ys.some(v => !isFinite(v))) return { err:"Type numbers with commas between them, such as 0, 1.4, 2.6, 3.6." }; if(ys.length < 4 || ys.length > 12) return { err:"Type from 4 to 12 measurements." }; if(ys.some(v => v < 0 || v > 1e6 || !isInt(r6(v * 100)))) return { err:"Use numbers from 0 up, with two decimal places or fewer." }; if(!(dx > 0) || dx > 1e5) return { err:"Say how far apart the measurements are, such as 50." }; if(!OWN.xt || !OWN.yt) return { err:"Give both axes a title." };
+    const d = Math.sign(ys[ys.length - 1] - ys[0]), rg = Math.max(...ys) - Math.min(...ys); if(!d || rg <= 0) return { err:"These don’t change from the first to the last. Type a part that goes up, or a part that goes down." }; if(difs(ys).some(v => v * d < -rg * .02)) return { err:"This goes up and down. Type one part at a time: a part that only goes up, or only goes down." };
+    return { q:{ tab:2, kind:"own", id:"own", o:{ ys, dx, xt:OWN.xt, yt:OWN.yt }, lvl:LVL() } };
+  }
+
+  /* ---------------- settings, and the start ---------------- */
+  function paintRows(t){
+    const sel = $("ctxSel"), key = "c" + t; if(sel.dataset.t !== String(t)){ sel.dataset.t = String(t); sel.innerHTML = `<option value="mix">Any, at this level</option>` + LISTS[t].map(z => `<option value="${z.id}">${z.t}${t === 1 && z.$ && z.id !== "save" ? ` (${money(z.m)} an hour)` : t === 1 && /^candle/.test(z.id) ? ` (${vs(z.c)} cm)` : ""}</option>`).join(""); } sel.value = S.set[key]; if(sel.selectedIndex < 0){ sel.value = S.set[key] = "mix"; }
+    $("preRow").hidden = !(t === 1 || t === 2 || t === 4); $("realRow").hidden = t !== 1; $("workTitle").textContent = "The record";
+  }
+  $("ctxSel").addEventListener("change", () => { const key = "c" + S.set.tab; S.set[key] = $("ctxSel").value; delete urlKeep[key]; save(); setQuestion(S.set[key] === "mix" ? makeQ(S.set.tab, S.set) : DEFQ[S.set.tab]()); });
+  /* ?tab=2&lvl=c&id=tide opens on that story, at that level: for this visit only */
+  { const U_ = new URLSearchParams(location.search), l = U_.get("lvl"), id = U_.get("id"), t = urlTab; if(LVN[l]) urlSet("lvl", l); if(!LVN[S.set.lvl]) S.set.lvl = "b"; if(t && id && ctxOf(t, id)) urlSet("c" + t, id); }
+  wireSet("lvlSel", "lvl", () => { S.set["c" + S.set.tab] = "mix"; paintRows(S.set.tab); save(); newQ(); }); wireSet("preToggle", "pre"); wireSet("realToggle", "real");
+  startStage({ key:liveKey });
+
+  window.__HIIC__ = {
+    S, get ST(){ return ST; }, get IDX(){ return IDX; }, get WL(){ return WL; }, G, REST, vs, val, CON, VAR, TRIP, INV, DRAW, LISTS, REVEAL, HAND, HN, get RV(){ return RV; }, rvAt(t){ RV = { id:curId(), key:qKey, t }; REST.clear(); }, needLive, setE, setC1, setBend, setV, judge, readP, handOf, hAt, kindM, kindD, HMS, EXPO, OWN, tOf,
+    derive, makeQ, okQ, qSig, DEFQ, outcomeOf, sceneAt, sceneRaw, frame, ovFor, resFor, boxOf, hitB, txW, onAct, handDown, handMove, handUp, liveOn,
+    setQuestion, next, back, again, showAll, newQ, draw, setMode, rework, openOwn, closeOwn, useOwn, setCalc, setLens, vote, get shell(){ return shell; }
+  };
+})();
+</script>
+</body>
+</html>

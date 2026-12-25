@@ -29,6 +29,13 @@
    ========================================================================== */
 
 window.MMT_TOOL_FAMILIES = {
+  "/interactive-tools/stage-5/algebra/how-is-it-changing/": [
+    "/interactive-tools/stage-5/algebra/how-is-it-changing/lesson-plan.html",
+    "/worksheet-creators/stage-5/ratios-rates/rates-of-change.html",
+    "/online-quizzes/stage-5/ratios-rates/rates-of-change/how-is-it-changing.html",
+    "/online-quizzes/stage-5/ratios-rates/rates-of-change/draw-the-change.html",
+    "/online-quizzes/stage-5/ratios-rates/rates-of-change/mixed.html"
+  ],
   "/interactive-tools/stage-5/algebra/one-line-two-units/": [
     "/worksheet-creators/stage-5/ratios-rates/direct-and-inverse-variation.html",
     "/online-quizzes/stage-5/ratios-rates/direct-and-inverse-variation/conversion-graphs.html"
@@ -133,11 +140,22 @@ window.MMT_TOOL_FAMILIES = {
     "/online-quizzes/stage-5/algebra/logarithms/graphs-equations-and-scales.html",
     "/online-quizzes/stage-5/algebra/logarithms/mixed.html"
   ],
-  "/interactive-tools/stage-5/measurement-space/only-the-joins-matter/": [],
+  "/interactive-tools/stage-5/measurement-space/only-the-joins-matter/": [
+    "/worksheet-creators/stage-5/measurement-space/networks-trails-and-bridges.html?types=A,B,C,D,E,F",
+    "/online-quizzes/stage-5/measurement-space/networks/vertices-edges-and-degree.html",
+    "/online-quizzes/stage-5/measurement-space/networks/mixed.html"
+  ],
   "/interactive-tools/stage-5/measurement-space/every-bridge-once/": [
+    "/worksheet-creators/stage-5/measurement-space/networks-trails-and-bridges.html?types=G,H,I,J,K,L,M",
+    "/online-quizzes/stage-5/measurement-space/networks/trails-and-bridges.html",
+    "/online-quizzes/stage-5/measurement-space/networks/mixed.html",
     "/interactive-tools/stage-5/measurement-space/every-bridge-once/lesson-plan.html"
   ],
-  "/interactive-tools/stage-5/measurement-space/untangle-it/": [],
+  "/interactive-tools/stage-5/measurement-space/untangle-it/": [
+    "/worksheet-creators/stage-5/measurement-space/planar-graphs-and-eulers-formula.html",
+    "/online-quizzes/stage-5/measurement-space/networks/planar-graphs-and-eulers-formula.html",
+    "/online-quizzes/stage-5/measurement-space/networks/mixed.html"
+  ],
   "/interactive-tools/stage-5/algebra/what-power/": [
     "/worksheet-creators/stage-5/algebra/logarithms-meaning-graphs-and-scales.html?types=A,B,C,D,E,F,G,H,I",
     "/online-quizzes/stage-5/algebra/logarithms/what-power.html",
