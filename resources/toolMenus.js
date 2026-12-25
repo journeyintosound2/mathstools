@@ -114,7 +114,8 @@ window.MMT_SERIES = {
     "name": "Networks",
     "tools": [
       "/interactive-tools/stage-5/measurement-space/only-the-joins-matter/",
-      "/interactive-tools/stage-5/measurement-space/every-bridge-once/"
+      "/interactive-tools/stage-5/measurement-space/every-bridge-once/",
+      "/interactive-tools/stage-5/measurement-space/untangle-it/"
     ]
   },
   "logarithms": {
@@ -362,6 +363,11 @@ window.MMT_TOOL_RELATED = {
     ]
   },
   "/interactive-tools/stage-5/measurement-space/every-bridge-once/": {
+    "related": [
+      "/interactive-tools/stage-5/measurement-space/square-sum-chain/"
+    ]
+  },
+  "/interactive-tools/stage-5/measurement-space/untangle-it/": {
     "related": [
       "/interactive-tools/stage-5/measurement-space/square-sum-chain/"
     ]
@@ -1747,6 +1753,10 @@ window.MMT_MENU_TEXT = {
   "/interactive-tools/stage-5/algebra/add-the-steps/": {
     "label": "Add the Steps: Log Laws, Equations and Scales",
     "small": "Slide two rulers to find the laws, then solve equations and read earthquake, sound and pH scales"
+  },
+  "/interactive-tools/stage-5/measurement-space/untangle-it/": {
+    "label": "Untangle It: Planar Graphs and Euler’s Formula",
+    "small": "Get rid of the crossings, paint the faces, and see why v − e + f is always 2"
   },
   "/interactive-tools/stage-5/measurement-space/every-bridge-once/": {
     "label": "Every Bridge Once: Trails, Circuits and Königsberg",

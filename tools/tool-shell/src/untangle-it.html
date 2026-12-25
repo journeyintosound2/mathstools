@@ -1,0 +1,721 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Untangle It: Planar Graphs and Euler’s Formula | Mills Maths Tools</title>
+  <meta name="description" content="Drag the dots until nothing crosses: is it planar? Try the three houses and the five towns, then prove why nobody can do them. Paint the faces, find out why v − e + f is always 2, and look at a cube through one of its faces." />
+  <style>
+/*@SHELL_CSS@*/
+/*@INC relate/stage.css@*/
+/*@INC relate/bits.css@*/
+/*@INC relate/steps.css@*/
+
+    /* ================= Untangle It (2026-12-25) ================= */
+    .bigN{ font-family:var(--uiFont); font-weight:900; font-size:1.7em; line-height:1.1; color:var(--ink); margin:.05em 0 .1em; } .bigN small{ font-size:.5em; font-weight:850; color:var(--muted); margin-left:.3em; }
+    .goL{ display:flex; flex-wrap:wrap; gap:.36em; align-items:center; margin-top:.6em; } .goL > small{ font-weight:850; font-size:.8em; color:var(--muted); } .ovCard .goL .ovChip{ min-width:2.35em; justify-content:center; font-size:.92em; padding:.36em .55em; box-shadow:none; } .goL .ovChip i{ font-style:normal; font-weight:800; font-size:.78em; color:var(--muted); margin-left:.25em; }
+    .ck{ list-style:none; margin:.45em 0 0; padding:0; font-weight:800; font-size:.95em; line-height:1.32; color:var(--line); } .ck li{ display:flex; gap:.45em; padding:.16em 0; } .ck li::before{ content:"\25CB"; color:var(--muted); font-weight:900; } .ck li.y{ color:#166534; } .ck li.y::before{ content:"\2713"; color:#16a34a; }
+    .joinT{ border-collapse:collapse; font-family:var(--uiFont); font-weight:850; } .joinT td, .joinT th{ padding:.1em .5em; text-align:center; } .joinT th{ font-size:.72em; color:var(--muted); font-weight:850; } .joinT td:first-child, .joinT th:first-child{ text-align:left; padding-left:0; } .joinT tr.hot td{ color:var(--step); }
+    .wl .dg{ color:var(--times); font-weight:900; } .wl .dl{ font-family:var(--uiFont); font-weight:850; font-size:.86em; } .taskL{ font-weight:850; font-size:.98em; line-height:1.35; color:var(--ink); } .qSlot .taskL{ font-size:.86em; line-height:1.35; }
+    .chal{ border:1.5px solid #f9a8d4; background:#fdf2f8; color:#831843; border-radius:.8em; padding:.4em .65em; font-weight:850; font-size:.94em; line-height:1.4; margin-top:.5em; } .chal.done{ border-color:#86efac; background:#dcfce7; color:#14532d; }
+    .ovRow .ovChip{ white-space:normal; max-width:100%; text-align:left; line-height:1.25; }
+    .seqL{ font-family:var(--uiFont); font-weight:850; font-size:1.12em; line-height:1.3; color:var(--ink); margin:.1em 0 .25em; } .q3{ display:grid; gap:.12em; font-weight:750; font-size:.88em; color:var(--muted); margin:.35em 0 .1em; } .q3 b{ color:var(--ink); font-weight:900; }
+    .nmTags{ display:flex; flex-wrap:wrap; gap:.3em; margin:.45em 0 .1em; } .nmTags span{ font-weight:850; font-size:.84em; padding:.2em .6em; border-radius:99px; border:1.5px solid #cbd5e1; color:#64748b; } .nmTags .on{ border-color:#86efac; background:#f0fdf4; color:#166534; } .nmTags .best{ background:#16a34a; border-color:#16a34a; color:#fff; }
+    .nameT{ border-collapse:collapse; font-family:var(--uiFont); font-weight:700; font-size:.86em; line-height:1.25; width:100%; margin:.3em 0; } .nameT th{ text-align:left; font-weight:900; padding:.22em .7em .22em .4em; vertical-align:top; } .nameT td{ color:var(--muted); padding:.22em .3em .22em 0; } .nameT td:last-child{ color:#15803d; font-weight:900; width:1.2em; } .nameT tr{ border-bottom:1px solid #e2e8f0; } .nameT .fit th{ color:#15803d; } .nameT .best{ background:#dcfce7; } .nameT .best th, .nameT .best td{ color:#166534; }
+    .ruleT{ border-collapse:collapse; font-family:var(--uiFont); font-weight:800; font-size:.86em; } .ruleT th{ font-size:.82em; color:var(--muted); font-weight:850; text-align:left; } .ruleT td, .ruleT th{ padding:.12em .9em .12em 0; border-bottom:1px solid #e2e8f0; } .ruleT td:first-child{ color:var(--step); font-weight:900; }
+    .vef{ border-collapse:collapse; font-family:var(--uiFont); font-weight:850; font-size:1em; } .vef th{ font-weight:850; color:var(--muted); font-size:.92em; } .vef td, .vef th{ padding:.1em .62em; text-align:center; border-bottom:1px solid #e2e8f0; white-space:nowrap; } .vef td:last-child, .vef th:last-child{ border-left:2px solid #cbd5e1; } .vef td b{ color:#15803d; font-weight:900; } .vef .now td{ background:#eff6ff; } .vef.live{ font-size:1.08em; margin:.2em 0 .3em; } .vef .lv{ font-size:1.12em; }
+    .pzs .ovChip{ font-size:.84em; padding:.34em .6em; white-space:normal; text-align:left; line-height:1.2; } .arr .ovChip{ min-width:2.6em; } .tryL{ font-weight:800; font-size:.86em; color:var(--muted); margin-top:.4em; }
+    .qSlot.txt{ font-family:var(--uiFont); }
+</style>
+<!--@HEAD@-->
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="mmtTopbar">
+      <!--@BRAND@-->
+      <div class="mmtTopTitle">Untangle It</div>
+      <div class="topActions">
+        <div class="menuWrap">
+          <button class="btn" id="settingsBtn" type="button" aria-haspopup="true" aria-expanded="false">Settings &#9662;</button>
+          <nav class="dropMenu settingsMenu" id="settingsMenu" aria-label="Settings">
+            <div class="settingsHead">New questions</div>
+            <label class="selRow" id="levRow"><span>Level</span>
+              <select id="levSel" aria-label="Level"><option value="mix">Mixed</option><option value="sweet">Sweet: try it. Small graphs, and one crossing to undo</option><option value="mild">Mild: count it. More dots, loose ends and the five towns</option><option value="med">Medium: predict it. Say so before you try, and prove it</option><option value="spicy">Spicy: make one, or say why it can’t be done</option></select></label>
+            <div class="settingsRule" role="separator"></div>
+            <div class="settingsHead">Steps</div>
+            <label class="sw" id="whatRow"><input type="checkbox" id="whatToggle"><span class="track"></span><span>The extra questions</span></label>
+            <div class="settingsRule" role="separator"></div>
+            <div class="settingsHead">On screen</div>
+            <!--@FSZ@-->
+          </nav>
+        </div>
+        <!-- mmt-links -->
+        <!-- /mmt-links -->
+        <button class="btn btn-primary" id="newBtn" type="button" title="New question (Enter)">New question</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="card boardCard" id="boardCard">
+        <div class="boardTop">
+          <div class="modeSwitch" id="modeSw" role="tablist" aria-label="Part">
+            <button class="modeBtn" id="mode1" role="tab" aria-selected="true" type="button" title="Untangle it (1)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="6" r="2.200"/><circle cx="19" cy="6" r="2.200"/><circle cx="5" cy="18" r="2.200"/><circle cx="19" cy="18" r="2.200"/><path d="M7 7.500l10 9M17 7.500l-10 9"/></svg></span>
+              <span class="txt">Untangle it<small>nothing crosses</small></span>
+            </button>
+            <button class="modeBtn" id="mode2" role="tab" aria-selected="false" type="button" title="Never? (2)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l4.500-4.500L12 11v5H3z"/><path d="M12 14h5a2 2 0 0 0 2-2V5"/><path d="M16.500 7.500L19 5l2.500 2.500"/><path d="M15.500 17.500l5 5M20.500 17.500l-5 5"/></svg></span>
+              <span class="txt">Never?<small>houses and towns</small></span>
+            </button>
+            <button class="modeBtn" id="mode3" role="tab" aria-selected="false" type="button" title="Count the faces (3)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v14H4z"/><path d="M4 12l8-7 8 14"/><circle cx="8" cy="16" r=".8" fill="currentColor"/><circle cx="17" cy="9" r=".8" fill="currentColor"/></svg></span>
+              <span class="txt">Count the faces<small>paint them</small></span>
+            </button>
+            <button class="modeBtn" id="mode4" role="tab" aria-selected="false" type="button" title="What stays the same? (4)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="5" r="2"/><circle cx="19" cy="12" r="2"/><path d="M6.500 10.500l4-4M13.500 6.500l4 4"/><path d="M8 17h8M8 20.500h8"/></svg></span>
+              <span class="txt">What stays the same?<small>one edge at a time</small></span>
+            </button>
+            <button class="modeBtn" id="mode5" role="tab" aria-selected="false" type="button" title="Use it (5)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4.500v9L12 21l-8-4.500v-9z"/><path d="M12 12l8-4.500M12 12v9M12 12L4 7.500"/></svg></span>
+              <span class="txt">Use it<small>numbers and solids</small></span>
+            </button>
+          </div>
+          <!--@INC relate/topright.html@-->
+        </div>
+        <!--@INC relate/boardmain.html@-->
+      </section>
+
+      <!--@INC relate/side.html@-->
+    </main>
+  </div>
+
+  <!--@INC relate/qcard.html@-->
+
+<script>
+/*@SHELL_JS@*/
+</script>
+<script>
+(function(){
+  "use strict";
+/*@INC relate/util.js@*/
+
+/*@INC relate/bits.js@*/
+
+  /* =====================================================================
+     UNTANGLE IT: settings
+     ===================================================================== */
+  const STORE = "mmt.untangleIt.v1";
+  const TABS = [1, 2, 3, 4, 5];
+  const TAG = { 1:"Untangle it", 2:"Never?", 3:"Faces", 4:"What stays the same?", 5:"Use it" };
+  const SET0 = { tab:1, lev:"mix", what:true };
+
+/*@INC relate/stage.js@*/
+
+/*@INC relate/steps.js@*/
+
+/*@INC relate/net.js@*/
+
+/*@INC relate/netmake.js@*/
+
+/*@INC relate/planar.js@*/
+
+/*@INC relate/solids.js@*/
+
+/*@INC relate/pipes.js@*/
+
+  /* =====================================================================
+     THE QUESTIONS
+     ===================================================================== */
+  const LEVS = ["sweet", "mild", "med", "spicy"], LMIX = ["sweet", "mild", "mild", "med", "med", "spicy"], LETS = [...LET];
+  const W1 = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"], wN = n => W1[n] || String(n), pl = (n, w, ws) => `${n} ${n === 1 ? w : ws || w + "s"}`;
+  const ltr = (nm, e) => `${nm[Math.min(e[0], e[1])]}\u2060–\u2060${nm[Math.max(e[0], e[1])]}`, dropE = (N, i) => ({ n:N.n, E:N.E.filter((x, j) => j !== i) }), plusE = (N, e) => ({ n:N.n, E:N.E.concat([[Math.min(e[0], e[1]), Math.max(e[0], e[1])]]) }), simple = N => N.E.every(([a, b], i) => a !== b && !N.E.some(([c, d], j) => j < i && (c === a && d === b || c === b && d === a)));
+  const fOf = (v, e, c) => 1 + (c || 1) - v + e;   // how many faces: v − e + f = 1 + the number of pieces
+
+  /* ---------------- tab 1: untangle it ---------------- */
+  function mkUn(l){
+    for(let t = 0; t < 300; t++){ const z = l === "sweet" ? genPl(5, 6, { loose:0 }) : genPl(6, rnd(7, 8)); if(!z) continue; const T = l === "sweet" ? tangP(z.N, z.P, 1, 1, 2) : tangP(z.N, z.P, rnd(2, 3), 3, 4); if(!T) continue; if(T.V.every(v => dist(T.P[v], z.P[v]) < .2)) continue; return { kind:"un", N:z.N, P:T.P, S:z.P }; }
+  }
+  /* Medium: only one dot may move. The wrong ones can't do it, wherever they go */
+  function mkOne(){
+    for(let t = 0; t < 400; t++){ const z = genPl(6, rnd(7, 8), { max:4 }); if(!z) continue; const T = tangP(z.N, z.P, 1, 2, 4); if(!T) continue; const v = T.V[0], b = oneP(z.N, T.P, v, .1); if(!b) continue; const hot = new Set(xL(z.N, T.P).flatMap(x => [...z.N.E[x[0]], ...z.N.E[x[1]]])), no = [...Array(6).keys()].filter(u => u !== v && !oneP(z.N, T.P, u, 0)); if(no.length < 2) continue; const w = no.filter(u => hot.has(u)).concat(no.filter(u => !hot.has(u))).slice(0, 2), S_ = T.P.map(p => p.slice()); S_[v] = r2([b[0]])[0]; return { kind:"one", N:z.N, P:T.P, S:S_, v, no:w }; }
+  }
+  /* Spicy: make a tangle of it. The aim is one that turns up often enough to be found by hand */
+  function mkTg(){ for(let t = 0; t < 300; t++){ const z = genPl(6, rnd(8, 9), { max:4 }); if(!z) continue; const c = []; for(let k = 0; k < 200; k++) c.push(crossN(z.N, shuffle(ringP(6)).slice())); c.sort((a, b) => b - a); const k = Math.min(6, c[40]); if(k < 4) continue; const T = tangP(z.N, ringP(6), 6, k, 9) || { P:layN(z.N, { many:k }) }; const P = [T.P].concat([...Array(60)].map(() => shuffle(ringP(6)))).find(P => crossN(z.N, P) >= k && okLay(z.N, P)); if(!P) continue; return { kind:"tg", N:z.N, P:z.P, T:r2(P), k }; } }
+
+  /* ---------------- tab 2: never? ---------------- */
+  const HEXP = [[.25, .03], [.75, .03], [1, .5], [.75, .97], [.25, .97], [0, .5]], ROWP = [[0, .08], [0, .92], [.5, .08], [.5, .92], [1, .08], [1, .92]];
+  const HX = { N:NT("ABCDEF", "AB BC CD DE EF FA AD BE CF"), P:HEXP, Q:ROWP };   // the hexagon with its long diagonals: A, C, E are the houses and B, D, F the services
+  const SUBS = [{ n:6, E:"AF FB AC AD AE BC BD BE CD CE DE", from:[0, 1], P:ringP(5).concat([[.5 + .5 * Math.cos(-54 * Math.PI / 180) * .81, .5 + .5 * Math.sin(-54 * Math.PI / 180) * .81]]) }];
+
+  /* ---------------- tab 3: faces ---------------- */
+  function mkFc(l, i){
+    const J = l === "sweet" ? [[4, 5, 0], [5, 6, 0], [5, 7, 0], [4, 6, 0], [6, 7, 0]] : [[6, 7, 1], [6, 5, 2], [7, 9, 1], [6, 8, 1], [7, 8, 2], [6, 9, 0]], [n, m, k] = i === 0 ? J[0] : pick(J), z = genPl(n, m, { loose:k }); return z ? { kind:"fc", N:z.N, P:z.P } : mkFc(l, i);
+  }
+  function mkFx(){ for(let t = 0; t < 300; t++){ const n = rnd(5, 6), z = genPl(n, n + rnd(1, 3)); if(!z) continue; const T = tangP(z.N, z.P, 1, 1, 2); if(!T) continue; return { kind:"fx", N:z.N, P:T.P, S:z.P, c:T.c }; } }
+  const SIMP = "No loops and no double edges.";
+  const FM = {
+    v5f4:{ v:5, f:4 }, v6f1:{ v:6, f:1 }, v4f4:{ v:4, f:4 }, v6f5:{ v:6, f:5 }, v5f2:{ v:5, f:2 },
+    v3f3:{ v:3, f:3, no:true, y:["Why can’t it be done?", [["Three vertices have room for only 3 edges", Yes("all three joined make a triangle: 2 faces, with the outside.")], ["It would have to be in two pieces", "Try it. Is there a third face?"], ["The edges would have to cross", "Three edges between three vertices never cross."]], "Three vertices, all joined, make only 2 faces."] },
+    v4f5:{ v:4, f:5, no:true, y:["Why can’t it be done?", [["Four vertices have room for only 6 edges", Yes("all four joined make 4 faces, with the outside.")], ["The outside doesn’t count", "It does. That makes it easier, not harder."], ["It isn’t planar", "Four vertices, all joined, can be drawn with nothing crossing. Count the faces."]], "Four vertices, all joined, make only 4 faces."] }
+  };
+
+  /* ---------------- tab 4: what stays the same? ---------------- */
+  /* an order to build it in: a line of new vertices, then the first edge that closes something off, then the rest in any order */
+  function ordB(N){
+    let far = null; for(let t = 0; t < 300; t++){ const s = rnd(0, N.n - 1), in_ = new Set([s]), left = new Set(N.E.keys()), O_ = [], K = []; let shut = false;
+      while(left.size){ const nw = [...left].filter(i => in_.has(N.E[i][0]) !== in_.has(N.E[i][1])), cl = [...left].filter(i => in_.has(N.E[i][0]) && in_.has(N.E[i][1])); let i, k; if(cl.length && O_.length > 1 && (!shut || !nw.length || Math.random() < .5)){ i = pick(cl); k = "f"; shut = true; } else if(nw.length){ i = pick(nw); k = "v"; } else { i = cl[0]; k = "f"; } left.delete(i); N.E[i].forEach(v => in_.add(v)); O_.push(i); K.push(k); }
+      const c = K.indexOf("f"); if(c >= 2 && c <= 3) return { s, O:O_, K, c }; if(c > 3 && (!far || c < far.c)) far = { s, O:O_, K, c }; } return far;
+  }
+  function mkGr(l, i){ for(let t = 0; t < 300; t++){ const [n, m] = l === "sweet" ? i === 0 ? [4, 5] : pick([[4, 5], [4, 6], [5, 6]]) : pick([[5, 7], [6, 8], [6, 9]]), z = genPl(n, m, l === "sweet" ? { loose:0 } : {}); if(!z) continue; const o = ordB(z.N); if(o) return { kind:"gr", N:z.N, P:z.P, o }; } }
+  /* taking one apart: first an edge between two faces, then a loose end, and so on down to one dot */
+  function ordT(N){ let M = N.E.map((e, i) => i), V = new Set([...Array(N.n).keys()]); const O_ = [], K = [], G_ = []; const sub = L => ({ n:N.n, E:L.map(i => N.E[i]) }), dg = L => degN(sub(L)); let want = "f"; while(M.length){ const c0 = piecesN(sub(M)).c, br = M.filter(i => piecesN(sub(M.filter(j => j !== i))).c === c0), d = dg(M), lo = M.filter(i => d[N.E[i][0]] === 1 || d[N.E[i][1]] === 1); let i, k; if(want === "f" && br.length || !lo.length){ i = pick(br); k = "f"; } else { i = pick(lo); k = "v"; } M = M.filter(j => j !== i); if(k === "v"){ const v = d[N.E[i][0]] === 1 && V.size > 1 && (d[N.E[i][1]] !== 1 || N.E[i][0] > N.E[i][1]) ? N.E[i][0] : N.E[i][1]; V.delete(v); G_.push(v); } else G_.push(null); O_.push(i); K.push(k); want = K.length === 1 ? "v" : Math.random() < .5 ? "f" : "v"; } return { O:O_, K, gone:G_ }; }
+  function mkTd(){ for(let t = 0; t < 300; t++){ const z = genPl(rnd(5, 6), rnd(7, 8), { loose:1 }); if(!z) continue; const o = ordT(z.N); if(o.K[0] === "f" && o.K[1] === "v") return { kind:"td", N:z.N, P:z.P, o }; } }
+  function mkTw(i){ for(let t = 0; t < 400; t++){ const A = genPl(...pick([[3, 3], [4, 5], [4, 4]])), B = genPl(...pick([[3, 3], [3, 2], [4, 4]])); if(!A || !B) continue; const a = A.N.n, N = { n:a + B.N.n, E:A.N.E.concat(B.N.E.map(e => [e[0] + a, e[1] + a])) }, P = r2(A.P.map(p => [p[0] * .42, p[1]]).concat(B.P.map(p => [.58 + p[0] * .42, p[1]]))); if(roomP(N, P) < .09) continue; const J = []; for(let x = 0; x < a; x++) for(let y = a; y < N.n; y++){ const M = plusE(N, [x, y]); if(!crossN(M, P) && !onL({ n:N.n, E:[[x, y]] }, P, .12).length) J.push([dist(P[x], P[y]), [x, y]]); } if(!J.length) continue; J.sort((p, q) => p[0] - q[0]); return { kind:"tw", N, P, j:J[0][1] }; } void i; }
+
+  /* ---------------- tab 5: use it ---------------- */
+  function mkMf(l){ for(let t = 0; t < 300; t++){ const n = rnd(4, 8), m = rnd(n, Math.min(3 * n - 6, n + 4)), z = genPl(n, m); if(z) return { kind:"mf", ask:l === "sweet" ? "f" : pick(["v", "e"]), N:z.N, P:z.P }; } }
+  const SOLS = ["cube", "tri", "sqp", "octa", "pent", "tetra", "hex", "penp"];
+  const DG = { soccer:{ v:60, d:3 }, cube:{ v:8, d:3 }, octa:{ v:6, d:4 }, tri:{ v:6, d:3 }, pent:{ v:10, d:3 }, dode:{ v:20, d:3 } };
+  /* could there be one? In one piece, with nothing crossing */
+  const EX = { a:{ v:7, e:9, f:3 }, b:{ v:6, e:9, f:5, yes:true }, c:{ v:5, e:7, f:3 }, d:{ v:8, e:10, f:4, yes:true }, g:{ v:6, e:8, f:5 } };
+  const L5 = [["deg", "soccer"], ["ex", "a"], ["deg", "cube"], ["ex", "b"], ["deg", "octa"], ["ex", "c"], ["deg", "dode"], ["ex", "g"], ["deg", "pent"], ["ex", "d"], ["deg", "tri"]];
+
+  /* ---------------- making one, and what the steps and pictures need ---------------- */
+  let lastL = "", flip = {}; const turn = (k, n) => { flip[k] = ((flip[k] == null ? rnd(0, n - 1) : flip[k]) + 1) % n; return flip[k]; };
+  function atLev(t, l, i){
+    const base = { tab:t, l }, one = L => L[i == null ? turn(t + l, L.length) : i % L.length]; let z;
+    if(t === 1) z = l === "med" ? mkOne() : l === "spicy" ? mkTg() : mkUn(l);
+    else if(t === 2) z = l === "sweet" ? { kind:"pipe", id:one(["u33", "u32"]) } : l === "mild" ? { kind:"pipe", id:one(["k5", "k5e"]) } : l === "med" ? { kind:"pf", id:"u33" } : (k => k === "pf" ? { kind:"pf", id:"k5" } : k === "hex" ? { kind:"hex" } : { kind:"sub" })(one(["pf", "hex", "sub"]));
+    else if(t === 3) z = l === "med" ? mkFx() : l === "spicy" ? { kind:"fm", id:one(["v5f4", "v3f3", "v6f5", "v4f5", "v6f1", "v4f4", "v5f2"]) } : mkFc(l, i);
+    else if(t === 4) z = l === "med" ? mkTd() : l === "spicy" ? mkTw(i) : mkGr(l, i);
+    else z = l === "med" ? { kind:"sol", id:one(SOLS) } : l === "spicy" ? (([k, id]) => ({ kind:k, id }))(one(L5)) : mkMf(l);
+    return Object.assign(base, z);
+  }
+  function makeQ(t, set){ let l = set.lev; if(l === "mix"){ do l = pick(LMIX); while(l === lastL && Math.random() < .8); } lastL = l; return atLev(t, l); }
+  const DEFQ = {}; TABS.forEach(t => { DEFQ[t] = () => atLev(t, S.set.lev === "mix" ? "sweet" : S.set.lev, 0); });
+  const okQ = q => q && q.kind ? { ok:true } : { ok:false, msg:"Try another question." };
+  const qSig = q => JSON.stringify([q.tab, q.kind, q.id, q.own, q.N, q.P, q.S, q.v, q.k, q.o, q.j, q.ask, q.x]);
+  const outcomeOf = () => ["MA5-NET-P-01", "Path: define a planar graph and apply Euler’s formula for planar graphs", true];
+  /* the paint for the faces: the outside always has the same one */
+  const PAINT = ["#fde68a", "#bfdbfe", "#fbcfe8", "#bbf7d0", "#ddd6fe", "#fed7aa", "#99f6e4", "#fecdd3", "#d9f99d", "#c7d2fe"], OUTC = "#e2e8f0", INKF = ["#854d0e", "#1e40af", "#9d174d", "#166534", "#5b21b6", "#9a3412", "#115e59", "#9f1239", "#3f6212", "#3730a3"], OUTI = "#475569";
+  function derive(q){
+    const R = { nm:LETS }, U = (N, P) => { const F = facesD(N.n, N.E, linesP(N, P), P); return { F, v:N.n, e:N.E.length, f:F.f, c:F.pieces }; };
+    if(q.N) Object.assign(R, { N:q.N, P:q.P, v:q.N.n, e:q.N.E.length, x:q.kind === "tw" ? 0 : crossN(q.N, q.P) });
+    if(["fc", "gr", "td", "tw", "mf"].includes(q.kind)) Object.assign(R, U(q.N, q.P)); if(q.kind === "fx" || q.kind === "un" || q.kind === "one"){ const z = U(q.N, q.S); R.f = z.f; R.F = z.F; R.S = q.S; } if(q.kind === "tg"){ R.f = fOf(R.v, R.e); }
+    if(q.kind === "jn"){ R.can = isPlanar(q.N); if(q.S){ const z = U(q.N, q.S); R.F = z.F; R.f = z.f; } R.S = q.S; }
+    if(q.kind === "pipe" || q.kind === "pf"){ const z = PZ[q.id]; Object.assign(R, { z, N:{ n:z.n, E:z.E }, v:z.n, e:z.E.length, can:z.last == null, nm:z.nm, th:z.th }); const D = newPl(); z.ord.forEach(e => D.L.push({ e, pts:z.L[e] })); R.D = D; R.lastE = z.last == null ? null : z.E[z.last]; if(q.kind === "pf"){ R.f = 2 - R.v + R.e; R.g = q.id === "u33" ? 4 : 3; R.sd = 2 * R.e; R.need = R.f * R.g; } }
+    if(q.kind === "hex") Object.assign(R, { N:HX.N, P:HX.P, v:6, e:9 }); if(q.kind === "sub"){ const z = SUBS[0]; Object.assign(R, { N:NT("ABCDEF", z.E), P:z.P, v:6, e:11 }); }
+    if(q.kind === "fm"){ const T = FM[q.id]; R.T = T; R.v = T.v; R.f = T.f; R.e = T.v + T.f - 2; if(!T.no){ const z = fixPl(q.id, T.v, R.e); R.A = z; R.F = facesD(T.v, z.N.E, linesP(z.N, z.P), z.P); } else { const n = T.v, N = { n, E:[] }; for(let a = 0; a < n; a++) for(let b = a + 1; b < n; b++) N.E.push([a, b]); const P = n === 3 ? ringP(3) : [[.5, 0], [1, 1], [0, 1], [.5, .64]]; R.A = { N, P }; R.F = facesD(n, N.E, linesP(N, P), P); } }
+    if(q.kind === "sol" || q.kind === "deg"){ const s = SOL[q.id]; Object.assign(R, { s, N:s.N, v:s.V.length, e:s.N.E.length, f:s.F.length }); }
+    if(q.kind === "ex"){ const T = EX[q.id]; Object.assign(R, T); R.t = T.v - T.e + T.f; if(T.yes){ const z = fixPl("ex" + q.id, T.v, T.e); R.A = z; R.F = facesD(T.v, z.N.E, linesP(z.N, z.P), z.P); } }
+    if(q.kind === "num"){ Object.assign(R, q.x); R.ask = q.ask; const n = R.v, m = R.e; R.A = n <= 8 && m <= 3 * n - 6 && n > 2 && m <= n + 6 || n <= 3 && m === n - 1 && n > 1 ? genPl(n, m) : null; if(R.A) R.F = facesD(n, R.A.N.E, linesP(R.A.N, R.A.P), R.A.P); }
+    return R;
+  }
+  /* the same picture every time for one task */
+  const FIXP = {}; function fixPl(id, n, m){ if(!FIXP[id]) FIXP[id] = genPl(n, m, { max:4 }) || genPl(n, m); return FIXP[id]; }
+
+  /* =====================================================================
+     THE STEPS of each question
+     ===================================================================== */
+  const REVEAL = ["cr", "is", "which", "why", "lp", "sd", "cmp", "same", "cnt", "new", "cls", "a", "b", "tot", "ans", "e", "f", "out", "fix", "size", "yes", "less"];
+  const pg = (k, id, a, b) => { const i = IDX[id]; return i == null || k < i ? 0 : k > i ? 1 : seg(G.e, a || 0, b == null ? 1 : b); };
+  function stepsFor(add0, q, R, set){ ({ un:stepsUn, one:stepsOne, tg:stepsTg, jn:stepsJn, pipe:stepsPipe, pf:stepsPf, hex:stepsHex, sub:stepsSub, fc:stepsFc, fx:stepsFx, fm:stepsFm, gr:stepsGr, td:stepsTd, tw:stepsTw, mf:stepsMf, num:stepsMf, sol:stepsSol, deg:stepsDeg, ex:stepsEx }[q.kind])(netAdd(add0, q), q, R, set); }
+  const liveD = o => Object.assign({ dur:900, side:() => cardFor("live"), sideKey:"live" }, o || {}), handD = id => ({ dur:600, hands:true, sideKey:id, side:() => cardFor(id) });
+  const DL = (h, o) => Object.assign({ h:typeof h === "function" ? () => `<span class="dl">${h()}</span>` : `<span class="dl">${h}</span>` }, o || {}), MM = (h, o) => Object.assign({ h }, o || {});
+  const V_ = LV("v"), E_ = LV("e"), F_ = LV("f"), VEF = `${V_} ${MINUS} ${E_} + ${F_}`, vt = id => S.votes[id] != null || S.step > IDX[id];
+  const PLAN = "<b>Planar</b>: it can be drawn in the plane so that no 2 edges cross.", NONP = "<b>Non-planar</b>: it can never be drawn in the plane without some edges crossing.", FACE = "A <b>face</b> is a region of the drawing. The outside is a face too.", EUL = `<b>Euler’s formula</b>: ${VEF} = 2, for a planar graph in one piece.`;
+  const numOpts = (n, why, L) => [[String(n), Yes(why)]].concat(L.filter(z => z && z[0] !== n && z[0] >= 0).map(z => [String(z[0]), z[1]]));
+
+  /* ---------------- tab 1: untangle it ---------------- */
+  const askPl = () => askD("Is this graph planar?", [["Maybe: another drawing might not cross", Yes("it says it <b>can be</b> drawn, not that every drawing works.")], ["No, some of the edges cross", "They cross in this drawing. What about another one?"], ["Yes, every graph is", "Is it? The next tab has one that gives people trouble."]]);
+  function stepsUn(add, q, R, set){
+    const c = R.x, e0 = R.N.E[0];
+    add("cr", "Count the crossings", "A crossing isn’t a vertex: there is no dot there.", { ask:askD("How many crossings are there?", numOpts(c, c === 1 ? "just the one." : "each one has a number now.", [[c + 1, "Count again. A place where edges meet at a dot isn’t a crossing."], [c - 1 || c + 2, "Follow each edge from one end to the other. What does it cross?"], [c + 2, "Count again. A place where edges meet at a dot isn’t a crossing."]])) });
+    add("is", "Is it planar?", "Look at the word <b>can</b>.", { ask:askPl(), w:[SENT(PLAN)] });
+    add("try", "Untangle it", "Drag the dots. Their edges come with them.", handD("try"));
+    add("way", "One way", "There are others.", { dur:2600, lin:.1, say:"The same joins, and nothing crosses. It was planar all along. <b>Only the drawing was tangled.</b>", w:[SENT("This one is planar.", { ans:true })] });
+    if(set.what) add("same", "What changed?", "Compare it with the drawing you started with.", { ask:askD("What did moving the dots change?", [["Only where the dots are", Yes("every edge still joins the same two vertices.")], ["Which vertices are joined", `Check one: ${ltr(LETS, e0)} is still there.`], ["How many edges there are", `Count them: there are still ${R.e}.`]]) });
+    add("live", "Explore", "Drag the dots, or tangle it again.", liveD());
+  }
+  function stepsOne(add, q, R, set){
+    const n = LETS[q.v];
+    add("which", "One move", "You may move only one dot.", { ask:askD("Which dot would you move, so that nothing crosses?", [[n, Yes(`every crossing is on an edge from ${n}, and there is somewhere better for it to go.`)]].concat(q.no.map(u => [LETS[u], `Wherever ${LETS[u]} goes, something still crosses.`]))), w:[SENT(PLAN)] });
+    add("try", "Try it", "Drag the dots. Can you do it in one move?", handD("try"));
+    add("way", "One move is enough", `Only ${n} has moved.`, { dur:1800, lin:.1, say:`Move ${n}, and nothing crosses. This graph is <b>planar</b>.`, w:[SENT(`Moving ${n} is enough, so it is planar.`, { ans:true })] });
+    if(set.what) add("same", "Does it always work?", "Think about the graph, not the drawing.", { ask:askD("What if a graph can’t be untangled in one move?", [["It could still be planar", Yes("it might need two moves, or more.")], ["Then it isn’t planar", "One move is only one way to redraw it."], ["Then it has too many edges", "How many moves it takes says nothing about that."]]) });
+    add("live", "Explore", "Drag the dots, or tangle it again.", liveD());
+  }
+  function stepsTg(add, q, R, set){
+    add("tan", "Make a tangle", `Drag the dots until there are ${q.k} crossings or more.`, handD("tan"));
+    add("is", "Is it still planar?", "It is the same graph as before.", { ask:askD("It is tangled now. Is the graph still planar?", [["Yes", Yes("the joins are the same, and it was drawn with no crossings before.")], ["No, it has crossings now", "This drawing has. The graph <b>can</b> still be drawn without any."], ["Only if someone untangles it", "It says it <b>can be</b> drawn that way. Nobody has to do it."]]), w:[SENT(PLAN), SENT("Moving the dots never changes that.", { gate:"is", ans:true })] });
+    add("try", "Now swap", "Give your tangle to someone else. Can they undo it?", handD("try"));
+    add("way", "Back again", "The way it was drawn at the start.", { dur:2400, lin:.1, say:"However tangled you make it, there is always a way back." });
+    if(set.what) add("which", "What could change it?", "Think about the joins.", { ask:askD("Which of these could turn a planar graph into one that isn’t?", [["Adding an edge", Yes("a new join can force a crossing. Moving things never can.")], ["Moving a vertex", "The joins stay the same."], ["Bending an edge", "It still joins the same two vertices."]]) });
+    add("live", "Explore", "Drag the dots, or tangle it again.", liveD());
+  }
+  /* one that has been typed */
+  function stepsJn(add, q, R, set){
+    add("guess", "Predict first", "Just look. We will check it later.", { ask:askD("Can it be drawn with nothing crossing?", R.can ? [["Yes", ""], ["No", ""]] : [["No", ""], ["Yes", ""]], { hold:true }), w:[SENT(PLAN)] });
+    add("try", "Try it", "Drag the dots. Their edges come with them.", handD("try"));
+    const said = () => S.votes.guess == null ? "" : S.votes.guess === "a" ? ` You said ${R.can ? "yes" : "no"}, and that is right.` : ` You said ${R.can ? "no" : "yes"}. Have another look.`;
+    if(R.can) add("way", "One way", "There are others.", { dur:2600, lin:.1, say:() => "Nothing crosses, so it is <b>planar</b>." + said(), w:[SENT("It is planar.", { ans:true })] });
+    else add("way", "As close as we can get", "The fewest crossings the computer has found.", { dur:2600, lin:.1, say:() => `It can’t be done, wherever the dots go: it is <b>non-planar</b>.${said()}`, w:[SENT(NONP), SENT(R.e > 3 * R.v - 6 && simple(R.N) ? `It has ${R.e} edges. With ${R.v} vertices, a planar graph has ${3 * R.v - 6} at most.` : "Somewhere inside it is the puzzle of the three houses, or the one of the five towns.", { ans:true })] });
+    add("live", "Explore", "Drag the dots.", liveD());
+  }
+
+  /* ---------------- tab 2: never? ---------------- */
+  function stepsPipe(add, q, R, set){
+    const z = R.z, T = R.th, h = !!z.sv, all = R.e, [a, b] = R.lastE || [], done = R.D.L.length;
+    add("guess", "Predict first", "Just look. We will come back to it.", { ask:askD(h ? `Can every house get ${z.n - z.sv === 3 ? "all three" : "both"}, with nothing crossing?` : z.miss ? "Can all nine roads be built, with no roads crossing?" : "Can every town have a road to every other town, with no roads crossing?", R.can ? [["Yes", ""], ["No", ""]] : [["No", ""], ["Yes", ""]], { hold:true }) });
+    add("try", "Try it", h ? "Press on a house and draw a pipe to a service. Go round the outside if you like." : "Press on a town and draw a road to another one. Go round the outside if you like.", handD("try"));
+    if(R.can){
+      add("way", "One way that works", "There are others.", { dur:600 + 420 * all, lin:.08, say:() => `All ${all} ${T}s, and nothing crosses.${S.votes.guess == null ? "" : S.votes.guess === "a" ? " You said yes, and that is right." : " You said no. Have another look."}`, w:[SENT(PLAN), SENT("This one is planar.", { ans:true })] });
+      if(set.what) add("nx", h ? "And a third service?" : "And the last road?", "The puzzle everyone gets stuck on.", { ask:askD(h ? "Now every house wants gas as well. Is that sure to work too?" : `Now ${LETS[z.miss[0]]} and ${LETS[z.miss[1]]} want a road as well. Is that sure to work too?`, [["No: more joins can force a crossing", Yes("try it. New question brings it up.")], ["Yes: there is always room", `Room isn’t the problem. What if the ${T}s you have shut something in?`], ["Yes: you can go round the outside", "What if one end is shut in?"]]) });
+    } else {
+      add("near", `${cap(wN(done))} of the ${wN(all)}`, "This is as many as anyone has ever drawn.", { dur:900 + 380 * done, lin:.07, say:`${done} of the ${all} are in. The last one goes from ${nmP(q.id, a)} to ${nmP(q.id, b)}.` });
+      add("why", "Why won’t it go in?", "The regions are painted.", { ask:askD(`Why can’t the last ${T} go in?`, [[`No region touches both ${h ? "ends" : "towns"}`, Yes(`it would have to cross a ${T} to get out of the region it starts in.`)], [`The ${T}s are too wide`, `Make them as thin as you like. The regions stay where they are.`], ["There isn’t enough room on the page", `A bigger page would have the same regions.`]]) });
+      add("pf", "Is that a proof?", "Think about all the other ways to start.", { ask:askD("Does that prove that nobody ever can?", [[`No: the other ${wN(done)} could go in another way`, Yes("this shows that one drawing can’t be finished. There are many others.")], ["Yes: we tried, and it didn’t work", "Did you try every way there is?"], ["Yes: the last one is shut in", "It is, in this drawing. What about all the others?"]]), w:[SENT(NONP), SENT(`Nobody has ever drawn all ${all}. Does that make it non-planar? Trying can’t tell you.`, { ans:true, gate:"pf" }), SENT("Medium settles it, without drawing anything.", { gate:"pf" })] });
+    }
+    add("live", "Explore", h ? "Draw the pipes, or choose another puzzle." : "Draw the roads, or choose another puzzle.", liveD());
+  }
+  function stepsPf(add, q, R, set){
+    const h = q.id === "u33", { v, e, f, g, sd, need } = R, T = R.th, short = need - sd;
+    add("cnt", "Suppose it could be done", "Then Euler’s formula would be true for it.", { ask:askD(`It has ${v} vertices and ${e} edges. If nothing crossed, how many faces would there be?`, numOpts(f, `${v} ${MINUS} ${e} + ${f} = 2.`, [[e - v, `${v} ${MINUS} ${e} + ${e - v} = 0. It has to make 2.`], [f - 1, `${v} ${MINUS} ${e} + ${f - 1} = 1. It has to make 2. Did you leave out the outside?`]])), w:[SENT(EUL), MM(`${v} ${MINUS} ${e} + ${F_} = 2, so ${F_} = ${GR(f)}`, { gate:"cnt" })] });
+    add("lp", "How small can a face be?", "Start at a vertex, and get back to it. Don’t use an edge twice.", { ask:askD("What is the fewest edges that could go round a face?", h ? [["4", Yes("house, service, house, service. A house is never joined to a house, so there are no triangles.")], ["3", "A triangle needs two houses joined, or two services. There are none."], ["2", "That would need two pipes between the same house and the same service."]] : [["3", Yes("any three of the towns make a triangle.")], ["4", "Smaller. Every town is joined to every other one."], ["2", "That would need two roads between the same two towns."]]), w:[SENT(`Every face has at least ${g} edges round it.`, { gate:"lp" })] });
+    add("sd", "Count the sides", "An edge has a face on each side of it.", { ask:askD(`Every edge has 2 sides. How many sides do ${e} edges have?`, numOpts(sd, `${e} × 2 = ${sd}. That is all there is to share out between the faces.`, [[e, "Each edge has two sides, one for the face on each side of it."], [e * 4, `That is ${e} × 4.`]])), w:[SENT(`${e} edges have ${sd} sides.`, { gate:"sd" })] });
+    add("cmp", "Share them out", `${cap(wN(f))} faces, with at least ${g} sides each.`, { ask:askD(`Are ${sd} sides enough for ${f} faces?`, [[`No: they need at least ${need}`, Yes(`${f} × ${g} = ${need}, and there are only ${sd}. ${cap(wN(short))} ${short === 1 ? "is" : "are"} missing.`)], ["Yes, just enough", `${f} faces with at least ${g} sides each: that is ${f} × ${g}.`], ["We can’t tell without drawing it", `We know that there are ${f} faces, and that each has at least ${g} sides. That is enough.`]]), w:[SENT(`${f} faces need at least ${f} × ${g} = ${need} sides.`, { gate:"cmp" })] });
+    add("so", "So it can never be done", "Nobody had to try every drawing.", { dur:1100, say:`If it could be drawn, there would be sides missing. So it <b>can’t</b> be drawn, by anyone, ever. ${h ? "The three houses" : "The five towns"} can’t be done.`, w:[SENT(`${NONP}`), SENT("This one is non-planar.", { ans:true })] });
+    if(set.what) add("less", `One ${T} fewer`, "The proof only just worked.", { ask:askD(h ? "What if one house goes without one service?" : "What if two of the towns have no road between them?", [["Then it can be done", Yes(`${wN(e - 1)} ${T}s go in with nothing crossing. This is one way.`)], ["It still can’t be done", `Take one ${T} out. Is there anything left to stop the others?`], ["It depends which one", h ? "Every pipe is like every other: a house to a service." : "Every road is like every other: two of the five towns."]]) });
+    add("live", "Explore", h ? "Draw the pipes, or choose another puzzle." : "Draw the roads, or choose another puzzle.", liveD());
+  }
+  function stepsHex(add, q, R, set){
+    add("try", "Untangle it", "Drag the dots. How few crossings can you get?", handD("try"));
+    add("which", "Have you met it before?", "Compare the degrees, and who is joined to whom.", { ask:askD("Which puzzle is this really?", [["The three houses", Yes("A, C and E are the houses. Each one is joined to B, D and F.")], ["The five towns", "That one has 5 vertices, and every degree is 4."], ["Neither of them", "Every degree is 3. Split the vertices into two threes: who is joined to whom?"]]) });
+    add("way", "Move the dots", "The same joins, another drawing.", { dur:2600, lin:.1, say:"A, C and E on top. B, D and F below. Every one on top is joined to every one below: it is <b>the three houses</b>." });
+    add("same", "So is it planar?", "Being planar belongs to the graph, not to the drawing.", { ask:askD("The three houses can’t be drawn with nothing crossing. What about this one?", [["It can’t either", Yes("it is the same graph. If one of them could be drawn, so could the other.")], ["It might: it is a different drawing", "A drawing can be changed. What stays the same?"], ["It can: a hexagon has room in the middle", "Three edges go across it. One can stay inside and one can go round the outside. What about the third?"]]), w:[SENT(NONP, { gate:"same" }), SENT("This one is non-planar.", { gate:"same", ans:true })] });
+    add("live", "Explore", "Drag the dots.", liveD());
+  }
+  function stepsSub(add, q, R, set){
+    add("which", "A new town", "The road from A to B goes through F now.", { ask:askD("Does the new town make the puzzle any easier?", [["No: F is only a dot on a road", Yes("the road still goes from A to B, and it can still be crossed.")], ["Yes: there are more towns", "More towns, and the same roads to fit in."], ["Yes: the road is in two parts now", "The two parts still make one road from A to B."]]) });
+    add("try", "Try it", "Drag the dots. How few crossings can you get?", handD("try"));
+    add("way", "Rub F out", "The road is still there.", { dur:1700, lin:.12, say:"Take F away and join up its two edges: <b>the five towns</b>, which can’t be done." });
+    add("same", "So is it planar?", "If this one could be drawn, what would that mean for the five towns?", { ask:askD("Can the one with F be drawn with nothing crossing?", [["No", Yes("if it could, you would only have to rub F out to solve the five towns.")], ["Yes, there is one more dot to help", "Draw it, then rub F out. What have you drawn?"], ["We can’t tell", "Think about rubbing F out of the drawing."]]), w:[SENT(NONP, { gate:"same" }), SENT("This one is non-planar.", { gate:"same", ans:true })] });
+    add("live", "Explore", "Drag the dots.", liveD());
+  }
+
+  /* ---------------- tab 3: count the faces ---------------- */
+  const cntAsk = (R, f, o) => askD("How many faces are there?", numOpts(f, f === 1 ? "only the outside. No edges close anything off." : `${pl(f - 1, "region")} inside, and the outside.`, [(o || {}).tan ? [o.tan, "That counts the regions of the tangled drawing. A crossing makes one that isn’t a face."] : null, [f - 1, f === 1 ? "There is always the outside." : "That leaves out the outside."], [f + 1, "One too many. Count each region once, and the outside once."], [f + 2, degN(R.N).includes(1) ? "Too many. A loose end doesn’t close anything off." : "Too many. Count each region once, and the outside once."]]));
+  function stepsFc(add, q, R, set){
+    const lo = degN(R.N).filter(d => d === 1).length;
+    add("try", "Paint every face", "Click a region to pour paint into it.", handD("try"));
+    add("cnt", "How many?", "Every region, and the outside.", { ask:cntAsk(R, R.f), w:[SENT(FACE), DL(`${F_} = ${GR(R.f)}`, { gate:"cnt", ans:true })] });
+    if(lo && set.what && R.f > 1) add("same", "The loose end", "Rub it out. What happens to the regions?", { ask:askD(lo > 1 ? "Do the loose ends make any more faces?" : "Does the loose end make another face?", [["No, there is no way round it", Yes("paint would run past the end, so both sides are the same face.")], ["Yes, it cuts the region in two", "Paint would run past the end of it."], ["Yes, every edge makes a face", "Only one that closes something off."]]) });
+    if(set.what) add("ball", "Why count the outside?", "Wrap the paper round a ball.", { dur:5200, lin:.05, say:"On a ball there is no outside. The grey one is a face like any other: it was only the paper that made it look different." });
+    add("live", "Explore", "Paint another one.", liveD());
+  }
+  function stepsFx(add, q, R, set){
+    const c = q.c, r = R.f + c;
+    add("is", "Can we count them yet?", "Faces belong to a drawing with no crossings.", { ask:askD("Can you count the faces of this graph yet?", [["Not yet: some edges cross", Yes("a crossing makes extra regions that aren’t faces.")], [`Yes, there are ${r}`, `This drawing has ${r} regions. Untangle it and count again.`], ["No, it isn’t planar", "Are you sure? It might only be tangled."]]) });
+    add("try", "Untangle it first", "Drag the dots until nothing crosses.", handD("try"));
+    add("way", "One way", "There are others.", { dur:2200, lin:.1, say:"The same joins, and nothing crosses. Now the regions are faces.", w:[SENT(FACE)] });
+    add("cnt", "How many?", "Every region, and the outside.", { ask:cntAsk(R, R.f, { tan:r }), w:[DL(`${F_} = ${GR(R.f)}`, { gate:"cnt", ans:true })] });
+    if(set.what) add("same", "Someone else’s drawing", "They untangled it another way.", { ask:askD("Another class untangles it in a different way. How many faces will they count?", [[`${R.f}, the same`, Yes("the next tab shows why.")], ["It depends on the drawing", `Try it. As long as nothing crosses, you will always get ${R.f}.`], ["More, if their drawing is bigger", "The size of a drawing means nothing in a network."]]) });
+    add("live", "Explore", "Drag the dots. Count again.", liveD());
+  }
+  function stepsFm(add, q, R, set){
+    const T = R.T; add("make", "Make one", "Click two dots to join them. Click an edge to take it out.", handD("make"));
+    if(T.no) add("which", "Why not?", "However many times you try, something is always wrong.", { ask:askD(T.y[0], T.y[1]), w:[SENT("It can’t be done.", { gate:"which", ans:true }), SENT(T.y[2], { gate:"which" })] });
+    else { add("one", "One answer", "Yours might be different, and still be right.", { dur:1500, say:`${pl(R.v, "vertex", "vertices")}, ${pl(R.e, "edge")} and ${pl(R.f, "face")}, with the outside.`, w:[SENT(`${pl(R.v, "vertex", "vertices")}, ${pl(R.f, "face")}: this one has ${pl(R.e, "edge")}.`, { ans:true })] });
+      if(set.what) add("same", "How many edges?", "Compare your answer with someone else’s.", { ask:askD("Could someone else use a different number of edges?", [[`No, it is always ${R.e}`, Yes("the next tab shows why.")], ["Yes, if they join them differently", `Try it. In one piece, with ${pl(R.v, "vertex", "vertices")} and ${pl(R.f, "face")}, you always get ${R.e}.`], ["Yes, if their drawing is bigger", "The size of a drawing means nothing in a network."]]) }); }
+    add("live", "Explore", "Click two dots to join them. Click an edge to take it out.", liveD());
+  }
+
+  /* ---------------- tab 4: what stays the same? ---------------- */
+  /* the record: a row for every stage so far. The last column waits for its question */
+  const stageOf = k => { const q = S.q, o = q.o, m = o.O.length, t = (q.kind === "gr" ? { card:0, dot:0, new:1, mo:o.c, cls:o.c + 1, tot:o.c + 1 } : { card:0, cnt:0, a:1, b:2 })[idAt(k)]; return t == null ? m : t; };
+  const rowGr = t => { const K = S.q.o.K.slice(0, t), n = K.filter(x => x === "v").length, c = K.filter(x => x === "f").length; return S.q.kind === "gr" ? [1 + n, n + c, 1 + c] : [S.R.v - n, S.R.e - n - c, S.R.f - c]; };
+  function tabGr(){
+    const k = S.step, id = curId(), gate = { dot:"dot", new:"new", cls:"cls", cnt:"cnt", a:"a", b:"b" }[id], last = stageOf(k), rows = [], tot = S.q.kind === "gr" ? IDX.tot != null && vt("tot") : vt("cnt"), run = ["run", "down"].includes(id) ? Math.floor(lerp(stageOf(k - 1), last, S.pr) + 1e-6) : last;
+    for(let t = 0; t <= run; t++){ if(gate && t === last && S.votes[gate] == null) break; rows.push(rowGr(t)); } const cut = rows.length > 9 ? rows.length - 9 : 0;
+    return `<table class="vef"><tr><th>${V_}</th><th>${E_}</th><th>${F_}</th><th>${VEF}</th></tr>${rows.slice(cut).map(([v, e, f], i, A) => `<tr class="${i === A.length - 1 ? "now" : ""}"><td>${v}</td><td>${e}</td><td>${f}</td><td>${tot ? `<b>${v - e + f}</b>` : "?"}</td></tr>`).join("")}</table>`;
+  }
+  const TABL = o => Object.assign({ sent:() => tabGr(), tab:true }, o || {});
+  function stepsGr(add, q, R, set){
+    const o = q.o, c = o.c, m = R.e, [a, b] = R.N.E[o.O[c]], nx = LETS[R.N.E[o.O[0]].find(v => v !== o.s)];
+    add("dot", "Start with one dot", "Nothing is joined to it yet.", { ask:askD("One vertex, and no edges. How many faces?", [["1", Yes("the outside. There is always the outside.")], ["0", "Pour some paint. Where does it go?"], ["2", "There is nothing to cut the page in two."]]), w:[TABL()] });
+    add("new", "A new vertex", `An edge from ${LETS[o.s]} to a new vertex, ${nx}.`, { ask:askD(`Add an edge to a new vertex. What goes up?`, [[`${V_} and ${E_}`, Yes("one more vertex and one more edge. There is still only the outside.")], [`${E_} and ${F_}`, "Is anything closed off? Paint would run round the end."], [`Only ${E_}`, `There is a new vertex as well: ${nx}.`]]) });
+    if(c > 1) add("mo", c === 2 ? "Another one" : `${cap(wN(c - 1))} more like that`, "Each one brings a new vertex.", { dur:500 + 650 * (c - 1), lin:.1, say:`${V_} and ${E_} go up together. Nothing is closed off yet.` });
+    add("cls", "Join two that are there", `An edge from ${LETS[a]} to ${LETS[b]}.`, { ask:askD(`${LETS[a]} and ${LETS[b]} are there already. Join them. What goes up?`, [[`${E_} and ${F_}`, Yes("one more edge, and it closes off a new face.")], [`${V_} and ${E_}`, "There is no new vertex this time."], [`Only ${E_}`, "Look at the region it has closed off."]]) });
+    add("tot", "Look at the last column", `Work out ${VEF} for each row.`, { ask:askD(`What happens to ${VEF}?`, [["It is 2 every time", Yes("whichever kind of edge you add.")], ["It goes up by 1 each time", `Try the first two rows: 1 ${MINUS} 0 + 1, then 2 ${MINUS} 1 + 1.`], ["It goes up and down", `Try the first two rows: 1 ${MINUS} 0 + 1, then 2 ${MINUS} 1 + 1.`]]) });
+    if(m > c + 1) add("run", "Finish it", "Watch the last column.", { dur:700 + 850 * (m - c - 1), lin:.06, say:`${pl(R.v, "vertex", "vertices")}, ${pl(m, "edge")} and ${pl(R.f, "face")}: ${R.v} ${MINUS} ${m} + ${R.f} = 2.` });
+    add("why", "Why doesn’t it change?", "There are only two kinds of edge to add.", { ask:askD(`Every new edge takes 1 away from ${VEF}. What puts it back?`, [["A new vertex, or a new face", Yes("each edge brings one or the other, never both.")], ["Nothing: it goes down", "Look at the last column."], ["Another edge", "That takes away another 1."]]), w:[SENT(EUL, { gate:"why", ans:true })] });
+    add("live", "Explore", "Build one of your own. Watch the total.", liveD());
+  }
+  function stepsTd(add, q, R, set){
+    const o = q.o, E = R.N.E, e0 = E[o.O[0]], e1 = E[o.O[1]], g = LETS[o.gone[1]];
+    add("cnt", "Count first", "Every region, and the outside.", { ask:cntAsk(R, R.f), w:[TABL()] });
+    add("a", "Take out an edge", `The edge ${ltr(LETS, e0)} has a different face on each side.`, { ask:askD(`Take out ${ltr(LETS, e0)}. What goes down?`, [[`${E_} and ${F_}`, Yes("the two faces run together and make one.")], [`${V_} and ${E_}`, "Both of its vertices are still there."], [`Only ${E_}`, "What happens to the paint on each side of it?"]]) });
+    add("b", "Take off a loose end", `${g} has only one edge left.`, { ask:askD(`Take off ${g} and its edge. What goes down?`, [[`${V_} and ${E_}`, Yes("one vertex and one edge. No face was closed off by it.")], [`${E_} and ${F_}`, "The same face is on both sides of a loose end."], [`Only ${V_}`, "Its edge goes with it."]]) });
+    add("down", "Down to one dot", "One of those two moves is always possible.", { dur:700 + 700 * (o.O.length - 2), lin:.06, say:`One dot: 1 ${MINUS} 0 + 1 = 2. It was 2 all the way down.` });
+    add("which", "What does that show?", "It works backwards too.", { ask:askD("What does taking it apart show?", [["It had to be 2 at the start", Yes("nothing we did changed the total, and one dot gives 2.")], ["Only that this graph gives 2", "Any planar graph in one piece can be taken apart like this."], ["That the faces don’t matter", "Every time a face went, an edge went with it."]]), w:[SENT(EUL, { gate:"which", ans:true })] });
+    add("live", "Explore", "Build one of your own. Watch the total.", liveD());
+  }
+  function stepsTw(add, q, R, set){
+    const [a, b] = q.j, t = R.v - R.e + R.f, N2 = R.N, p = R.F.comp, va = p.filter(c => c === 0).length, ea = N2.E.filter(e => p[e[0]] === 0).length, fa = 2 - va + ea, vb = R.v - va, eb = R.e - ea, fb = 2 - vb + eb;
+    add("cnt", "Count the faces", "Two pieces, on one page.", { ask:askD("How many faces are there?", numOpts(R.f, `${pl(R.f - 1, "region")} inside, and one outside for both of them.`, [[R.f + 1, "The outside is one face. Paint would run round both pieces."], [R.f - 1, "That leaves out the outside."]])), w:[SENT(FACE), MM(`${V_} = ${R.v}, ${E_} = ${R.e}, ${F_} = ${GR(R.f)}`, { gate:"cnt" })] });
+    add("tot", "Try the formula", "It says 2.", { ask:askD(`What is ${VEF} here?`, numOpts(t, `${R.v} ${MINUS} ${R.e} + ${R.f} = ${t}.`, [[2, `Work it out: ${R.v} ${MINUS} ${R.e} + ${R.f}.`], [t + 1, `Work it out: ${R.v} ${MINUS} ${R.e} + ${R.f}.`]])), w:[MM(`${R.v} ${MINUS} ${R.e} + ${R.f} = ${O(t)}`, { gate:"tot" })] });
+    add("why", "Why 3?", "Look at each piece by itself.", { ask:askD("By itself, each piece makes 2. Why isn’t it 4 for both together?", [["They share one outside", Yes("the outside is counted once, not twice: 4 − 1 = 3.")], ["One of the pieces is smaller", "Even one dot by itself makes 2."], ["The edges don’t cross", "That is true, but it isn’t the reason. Which face belongs to both pieces?"]]), w:[SENT(`${va} ${MINUS} ${ea} + ${fa} = 2, and ${vb} ${MINUS} ${eb} + ${fb} = 2.`, { gate:"why" })] });
+    add("fix", "Join them up", `One new edge, ${ltr(LETS, q.j)}.`, { ask:askD("Join the two pieces with one edge. What changes?", [[`Only ${E_} goes up`, Yes("no new vertex, and nothing new is closed off. Now the total is 2.")], [`${E_} and ${F_} go up`, "You can still get all the way round the new edge. What does it close off?"], [`${V_} and ${E_} go up`, "Both of its vertices were there before."]]), w:[MM(`${R.v} ${MINUS} ${R.e + 1} + ${R.f} = ${GR(2)}`, { gate:"fix" }), SENT(EUL, { gate:"fix", ans:true })] });
+    if(set.what) add("which", "Three pieces?", "Each new piece brings 2, and shares the outside.", { ask:askD(`What would ${VEF} be for three pieces?`, [["4", Yes("each extra piece adds 1.")], ["6", "They all share one outside."], ["2", "That is for one piece."]]) });
+    add("live", "Explore", "Build one of your own. Watch the total.", liveD());
+  }
+
+  /* ---------------- tab 5: use it ---------------- */
+  const sub3 = (v, e, f) => `${v == null ? V_ : v} ${MINUS} ${e == null ? E_ : e} + ${f == null ? F_ : f} = 2`;
+  const WD_ = { v:["vertices", "vertex"], e:["edges", "edge"], f:["faces", "face"] };
+  function stepsMf(add, q, R, set){
+    const { v, e, f } = R, k = R.ask || q.ask, n = R[k], W = WD_[k][0], S1 = sub3(k === "v" ? null : v, k === "e" ? null : e, k === "f" ? null : f);
+    const wr = k === "f" ? [[Math.abs(e - v), `${v} ${MINUS} ${e} + ${Math.abs(e - v)} = ${vs(v - e + Math.abs(e - v))}. It has to make 2.`], [f - 1, `${v} ${MINUS} ${e} + ${f - 1} = ${vs(v - e + f - 1)}. Did you leave out the outside?`], [f + 1, `${v} ${MINUS} ${e} + ${f + 1} = 3. It has to make 2.`]] : k === "v" ? [[Math.abs(e - f), `${Math.abs(e - f)} ${MINUS} ${e} + ${f} = ${vs(Math.abs(e - f) - e + f)}. It has to make 2.`], [n + 1, `${n + 1} ${MINUS} ${e} + ${f} = 3. It has to make 2.`], [e + f - 2, `${e + f - 2} ${MINUS} ${e} + ${f} = ${vs(e + f - 2 - e + f)}. It has to make 2.`]] : [[v + f, `${v} ${MINUS} ${v + f} + ${f} = 0. It has to make 2.`], [v + f + 2, `${v} ${MINUS} ${v + f + 2} + ${f} = ${vs(-2)}. It has to make 2.`], [v + f - 1, `${v} ${MINUS} ${v + f - 1} + ${f} = 1. It has to make 2.`]];
+    const line = k === "f" ? `${v - e < 0 ? vs(v - e) : v - e} + ${F_} = 2` : k === "v" ? `${V_} ${f - e < 0 ? MINUS : "+"} ${Math.abs(f - e)} = 2` : `${v + f} ${MINUS} ${E_} = 2`;
+    add("ans", "Put the numbers in", "Which one is missing?", { ask:askD(`How many ${W} are there?`, numOpts(n, `${v} ${MINUS} ${e} + ${f} = 2.`, wr)), w:[SENT(EUL), MM(S1), MM(line, { gate:"ans" }), MM(`${LV(k)} = ${GR(n)}`, { gate:"ans", ans:true })] });
+    if(R.A || q.N) add("see", "Check it", k === "f" ? "Paint them, and count." : "Count them on the drawing.", { dur:1500, say:`${pl(v, "vertex", "vertices")}, ${pl(e, "edge")} and ${pl(f, "face")}, with the outside. ${v > 4 && e < 3 * v - 6 ? "This is one graph that fits. There are others." : "This one fits."}` });
+    add("live", "Explore", "Choose a solid, and look through one of its faces.", liveD());
+  }
+  const FRN = { tri:"the triangle at the front", sqp:"the base", tetra:"the base", penp:"the base" }, frN = id => FRN[id] || "the face at the front";
+  function stepsSol(add, q, R, set){
+    const s = R.s, { v, e, f } = R, nm = s.nm, an = /^[aeiou]/.test(nm) ? "an" : "a";
+    add("is", `A picture of ${an} ${nm}`, "Its corners are the vertices, and its edges are the edges.", { ask:askD(`In this picture some edges cross. Is the graph of ${an} ${nm} planar?`, [["Maybe: another drawing might not cross", Yes("this is only one way to draw it.")], ["No: some edges cross", "They cross in this picture. On the solid they don’t even touch."], ["No: a solid isn’t flat", "The solid isn’t, but a drawing of its edges is."]]), w:[SENT(PLAN)] });
+    add("look", "Look through one face", `Put your eye close to ${frN(q.id)}, as if it were a window.`, { dur:3600, lin:.05, say:`Nothing crosses. Every other face is inside the window, so it <b>is planar</b>.` });
+    add("out", "Where did that face go?", "Count the regions you can see inside.", { ask:askD(`You are looking through one face. Which region is it in the drawing?`, [["The outside", Yes("it goes all the way round the window frame. That is why the outside is called a <b>face</b>.")], ["The one in the middle", "That one is at the back, a long way from your eye."], ["It has disappeared", "Its edges are the frame. What is on the other side of them?"]]) });
+    add("cnt", "Count the faces", `The solid and the drawing have the same number.`, { ask:askD(`How many faces does ${an} ${nm} have?`, numOpts(f, `${f - 1} inside the frame, and the outside.`, [[f - 1, "That leaves out the outside: the face you looked through."], [f + 1, "One too many. Count each region once, and the outside once."]])), w:[DL(`${V_} = ${v}, ${E_} = ${e}, ${F_} = ${GR(f)}`, { gate:"cnt" })] });
+    add("chk", "Does it make 2?", "The same formula, for a solid.", { dur:1000, say:`${v} ${MINUS} ${e} + ${f} = 2. It works for every solid like this, because its edges can always be drawn flat.`, w:[SENT(EUL), MM(`${v} ${MINUS} ${e} + ${f} = ${GR(2)}`, { ans:true })] });
+    add("live", "Explore", "Choose a solid, and look through one of its faces.", liveD());
+  }
+  function stepsDeg(add, q, R, set){
+    const { v, e, f } = R, d = DG[q.id].d, ends = v * d, sb = q.id === "soccer", nm = R.s.nm, an = /^[aeiou]/.test(nm) ? "an" : "a";
+    add("e", "Count the edges first", "Every edge has two ends.", { ask:askD(sb ? `${v} corners, with 3 seams at each. How many seams are there?` : `${v} vertices, each of degree ${d}. How many edges are there?`, numOpts(e, `${v} × ${d} = ${ends} ends, and each ${sb ? "seam" : "edge"} has 2 of them.`, [[ends, `That counts the ends. Each ${sb ? "seam" : "edge"} has 2.`], [v + d, `Each of the ${v} has ${d}. That isn’t adding.`]])), w:[MM(`${E_} = ${v} × ${d} ÷ 2 = ${GR(e)}`, { gate:"e" })] });
+    add("f", sb ? "Now the panels" : "Now the faces", "Put the numbers in.", { ask:askD(sb ? "How many panels are there?" : "How many faces are there?", numOpts(f, `${v} ${MINUS} ${e} + ${f} = 2.`, [[e - v, `${v} ${MINUS} ${e} + ${e - v} = 0. It has to make 2.`], [f - 1, `${v} ${MINUS} ${e} + ${f - 1} = 1. It has to make 2.`]])), w:[SENT(EUL), MM(sub3(v, e, null)), MM(`${F_} = ${GR(f)}`, { gate:"f", ans:true })] });
+    add("see", sb ? "Here it is" : "Here is one", sb ? "You can see about half of it." : "Looked at through one of its faces.", { dur:sb ? 1200 : 3400, lin:sb ? undefined : .05, say:sb ? "12 black pentagons and 20 white hexagons: 32 panels, without counting one." : `${cap(an)} ${nm} has ${v} vertices, each of degree ${d}. ${cap(wN(f))} faces, with the one you look through.` });
+    add("live", "Explore", "Choose a solid, and look through one of its faces.", liveD());
+  }
+  function stepsEx(add, q, R, set){
+    const { v, e, f, t } = R, calc = `${v} ${MINUS} ${e} + ${f} = ${vs(t)}`, ok = !!R.yes, f2 = 2 - v + e;
+    add("yes", "Could there be one?", "Test it before you draw anything.", { ask:askD(`${pl(v, "vertex", "vertices")}, ${pl(e, "edge")}, ${pl(f, "face")}. Is that possible?`, ok ? [["Yes, it makes 2", Yes(`${calc}. Here is one.`)], ["No, it doesn’t make 2", `Work it out: ${v} ${MINUS} ${e} + ${f}.`], ["No, there are too many edges", "Put the numbers in the formula first."]] : [["No, it doesn’t make 2", Yes(`${calc}. In one piece, with nothing crossing, it has to make 2.`)], ["Yes, it makes 2", `Work it out: ${v} ${MINUS} ${e} + ${f}.`], ["Yes, if you draw it carefully", "However you draw it, the total has to be 2."]]), w:[SENT(EUL), MM(calc, { gate:"yes", ans:ok })] });
+    if(ok) add("see", "One that fits", "There are others.", { dur:1500, say:`${pl(v, "vertex", "vertices")}, ${pl(e, "edge")} and ${pl(f, "face")}, with the outside.` });
+    else add("size", "How many should it have?", "Keep the vertices and the edges.", { ask:askD(`With ${pl(v, "vertex", "vertices")} and ${pl(e, "edge")}, how many faces would there have to be?`, numOpts(f2, `${v} ${MINUS} ${e} + ${f2} = 2.`, [[f, `${calc}.`], [f2 + (f2 > f ? 1 : -1), `${v} ${MINUS} ${e} + ${f2 + (f2 > f ? 1 : -1)} = ${vs(v - e + f2 + (f2 > f ? 1 : -1))}.`]])), w:[MM(`${F_} = ${GR(f2)}`, { gate:"size", ans:true })] });
+    add("live", "Explore", "Choose a solid, and look through one of its faces.", liveD());
+  }
+
+  /* =====================================================================
+     THE BOARD
+     ===================================================================== */
+  function sceneRaw(k){ if(!S.q || !S.R || !ST[k]) return []; const sp = [], K = S.q.kind; if(!G.card && (isS(k, "live") || ST[k].hands)){ scHand(sp, k, idAt(k)); return sp; } ({ un:scPos, one:scPos, tg:scPos, jn:scPos, hex:scPos, sub:scPos, fx:scPos, pipe:scPipe, pf:scPf, fc:scFc, fm:scFm, gr:scGr, td:scGr, tw:scTw, mf:scMf, num:scMf, sol:scSol, deg:scDeg, ex:scEx }[K])(sp, k); return sp; }
+  const mix2 = (a, b, t) => mixC(a, b, clamp(t, 0, 1)), room3 = k => insetB(roomK(k), Math.min(G.u * 2.4, roomK(k).w * .09), G.u * 2.1), TOP = 1.6, OUTP = "#dbe4ee", paintF = i => PAINT[i % PAINT.length];
+  /* ---------------- a network with straight edges: its crossings are marked ---------------- */
+  /* o: x marks (0 to 1), num with numbers, hot colours the edges that cross, okc a colour for every edge, ec, vf, r */
+  function drawX(sp, key, N, P, o){
+    o = o || {}; const u = G.u, X = o.X || xL(N, P), hot = new Set(X.flatMap(z => [z[0], z[1]])), op = o.o == null ? 1 : o.o;
+    netS(sp, key, N, P, { nm:o.nm || LETS, r:o.r, o:op, vf:o.vf, vc:o.vc, vo:o.vo, eo:o.eo, ec:i => o.ec && o.ec(i) || o.okc || (o.hot && hot.has(i) ? mix2(COL.line, COL.step, o.hot) : null), ew:o.ew });
+    X.forEach((z, j) => { const f = seg((o.x || 0) * X.length, j, j + .8) * op; if(f <= .003) return; const fs = Math.max(10.5, u * .78), r = o.num ? fs * .8 : u * .42; sp.push({ t:"cir", k:key + "x" + j, x:z[2][0], y:z[2][1], r, c:o.num ? "#fff" : COL.step, fill:o.num ? COL.step : "#fff7ed", sw:o.num ? 1.6 : Math.max(2, u * .16), o:f, z:3 }); if(o.num) sp.push(txS(key + "y" + j, z[2][0], z[2][1] + fs * .35, String(j + 1), { fs, cls:"ui", c:"#fff", fix:true, halo:false, own:true, z:4, o:f })); });
+  }
+  /* where the dots are when step k is at rest, and on the way there */
+  function restP(k){
+    const q = S.q, id = idAt(k), R = S.R, L = !G.card && ST[k] && (ST[k].hands || id === "live") ? handP(id) : null; if(L) return L;
+    if(q.kind === "tg") return id === "is" && !G.card ? tangleP() : q.P; if(q.kind === "hex") return atS(k, "way") ? HX.Q : HX.P; if(q.kind === "sub") return R.P; return atS(k, "way") ? q.S : q.P;
+  }
+  const tangleP = () => { const L = needLive().P.tan; return L && crossN(S.q.N, L) >= S.q.k ? L : S.q.T; };
+  function posAt(k){ const b = restP(k); if(G.e >= 1 || k < 1) return b; const a = restP(k - 1), mv = b.map((p, v) => dist(p, a[v]) > .004 ? v : -1).filter(v => v >= 0); if(!mv.length) return b; const lin = ST[k].lin, t = lin ? seg(G.e, .08, .96) : seg(G.e, 0, .8), one = lin && mv.length < 5; return b.map((p, v) => { const j = mv.indexOf(v); return j < 0 ? p : lerp2(a[v], p, one ? ease(seg(t * mv.length, j, j + 1)) : ease(t)); }); }
+  function scPos(sp, k){
+    const q = S.q, R = S.R, K = q.kind, U = posAt(k), P = fitP(U, room3(k), TOP), N = R.N, X = xL(N, U).map(z => [z[0], z[1], segX(P[N.E[z[0]][0]], P[N.E[z[0]][1]], P[N.E[z[1]][0]], P[N.E[z[1]][1]])]).filter(z => z[2]), way = isS(k, "way") ? seg(G.e, .9, 1) : atS(k, "way") ? 1 : 0;
+    if(K === "sub"){ const t = isS(k, "way") ? pg(k, "way", .15, .85) : atS(k, "way") ? 1 : 0, [a, b] = SUBS[0].from, E1 = N.E.filter(e => !e.includes(5)); if(t > .5) drawX(sp, "n", { n:5, E:[[a, b]].concat(E1) }, P.slice(0, 5), { ec:i => i === 0 ? COL.step : null }); else drawX(sp, "n", N, P, { vo:v => v === 5 ? 1 - seg(t, 0, .5) : 1, vf:v => v === 5 ? "#ffedd5" : null, vc:v => v === 5 ? COL.step : null, ec:i => N.E[i].includes(5) ? COL.step : null }); return; }
+    if(K === "hex"){ const wh = isS(k, "which") ? rv(k, "which") : atS(k, "which") ? 1 : 0; drawX(sp, "n", N, P, { X, vf:v => wh > .02 ? mix2("#ffffff", v % 2 ? "#ede9fe" : "#ffedd5", wh) : null, vc:v => wh > .5 ? v % 2 ? COL.times : COL.step : null }); return; }
+    const cr = isS(k, "cr") ? rv(k, "cr") : atS(k, "cr") && !atS(k, "way") ? 1 : 0, wh = K === "one" ? isS(k, "which") ? rv(k, "which") : atS(k, "which") ? 1 : 0 : 0, clean = !X.length && way > .5 && K !== "tg" || K === "tg" && isS(k, "way") && way > .5, f3 = K === "fx" ? isS(k, "cnt") ? rv(k, "cnt") : atS(k, "cnt") ? 1 : 0 : 0;
+    if(f3 > .003) paintS(sp, "p", facesD(N.n, N.E, linesP(N, P), P), N, P, k, { t:f3, num:true });
+    drawX(sp, "n", N, P, { X, x:K === "un" ? cr : K === "tg" && isS(k, "is") ? 1 : 0, num:K === "un", hot:K === "un" ? cr : K === "one" || K === "fx" || K === "jn" || K === "tg" && isS(k, "is") ? atS(k, "card") && !G.card || K === "fx" ? 1 : 0 : 0, okc:clean && !f3 ? COL.ans : null, vf:v => wh > .02 && v === q.v ? mix2("#ffffff", "#ffedd5", wh) : null, vc:v => wh > .5 && v === q.v ? COL.step : null });
+  }
+  /* ---------------- faces, painted. o: t how much, num numbers, only the ones that are on (a map of face to paint), col(i) ---------------- */
+  function boxK(k){ const b = roomK(k), u = G.u; return insetB(b, u * .2, u * .2); }
+  const SPOT = new Map(); function spotK(F, i, C, b){ const key = [i, F.f, Math.round(b.w), Math.round(b.h), C.map(c => Math.round(c[0][0]) + "," + Math.round(c[0][1]) + "," + Math.round(c[c.length - 1][0]) + "," + Math.round(c[c.length - 1][1])).join(";")].join("|"); if(!SPOT.has(key)){ if(SPOT.size > 400) SPOT.clear(); SPOT.set(key, spotF(F, i, C, b)); } return SPOT.get(key); }
+  function numF(sp, key, p, h, i, o, r){ const fs = Math.max(8, Math.min(Math.max(11, G.u * .95), r ? r * 1.25 : 99)); sp.push(txS(key, p[0], p[1] + fs * .35, h, { fs, cls:"ui", c:i < 0 ? OUTI : INKF[i % INKF.length], fix:true, halo:false, own:true, z:2, o })); }
+  function paintS(sp, key, F, N, P, k, o){
+    const b = o.b || boxK(k), C0 = o.C || linesP(N, P), lone = N && P ? degN(N).map((d, v) => d ? null : [P[v], P[v]]).filter(Boolean) : [], C = lone.length ? C0.concat(lone) : C0, t = o.t == null ? 1 : o.t, col = o.col || (i => i === F.outer ? OUTP : paintF(i));
+    F.L.forEach((f, i) => { const on = o.on ? o.on[i] != null : true; if(!on) return; const z = f.out ? 0 : 1, a = o.on ? 1 : seg(t * F.f, i * .8, i * .8 + 1.2); if(a <= .003) return; sp.push(rawS(key + "f" + i, `<path d="${facePath(F, i, b)}" fill="${o.on ? o.on[i] : col(i)}" fill-rule="evenodd"/>`, { z:0, o:a * (o.o == null ? 1 : o.o) })); void z; if(o.num){ const s = spotK(F, i, C, b); const tight = i !== F.outer && s.r < G.u * 1.5 ? s.r - G.u * .2 : 0; if(!tight || s.r > G.u * .55) numF(sp, key + "n" + i, s.p, String((o.no ? o.no[i] : i) + 1), i === F.outer ? -1 : i, a * (o.o == null ? 1 : o.o), tight); } });
+  }
+
+  /* ---------------- tab 2: pipes and roads ---------------- */
+  const pipeR = F => Math.min(vR() * 1.12, F.w * .042 + 6), sheetK = k => sheetF(insetB(roomK(k), G.u * .5, G.u * .5));
+  function scPipe(sp, k){
+    const q = S.q, R = S.R, F = sheetK(k), r = pipeR(F), id = q.id, D = R.D, m = D.L.length, w = isS(k, "way") ? pg(k, "way", .05, .97) * m : isS(k, "near") ? pg(k, "near", .05, .97) * m : atS(k, "way") || atS(k, "near") ? m : 0;
+    if(R.lastE && atS(k, "why")){ const Z = facesPl(id, D), t = isS(k, "why") ? rv(k, "why") : 1, C = D.L.map(x => curvy(x.pts, 2).map(p => toB(F, p))), FB = Object.assign({}, Z, { L:Z.L.map(f => Object.assign({}, f, { pts:f.pts.map(p => toB(F, p)), holes:f.holes.map(o => ({ pts:o.pts.map(p => toB(F, p)) })) })) }); FB.at = p => { const j = Z.at(toW(F, p)); return j; }; paintS(sp, "p", FB, R.N, null, k, { C, t:1, o:.9, b:boxK(k) }); if(t > .01){ const c = curvy(R.z.L[R.z.last]).map(p => toB(F, p)); sp.push(plS("last", partP(c, 0, t), COL.red, { sw:Math.max(2.8, G.u * .22), z:2, dash:"8 6", soft:true })); const X = hitL(c, R.lastE, C, D.L.map(x => R.z.E[x.e]), R.z.P.map(p => toB(F, p)), r * .9); if(t > .9) X.slice(0, 1).forEach(x => { const d = G.u * .55, c2 = x[1]; sp.push(lnS("lxa", [c2[0] - d, c2[1] - d], [c2[0] + d, c2[1] + d], COL.red, { sw:G.u * .28, z:4 }), lnS("lxb", [c2[0] - d, c2[1] + d], [c2[0] + d, c2[1] - d], COL.red, { sw:G.u * .28, z:4 })); }); } }
+    pipesS(sp, "s", id, w > 0 ? D : { L:[] }, F, r, { n:w });
+    if(R.lastE && atS(k, "near") && !G.card) R.lastE.forEach(v => { const p = toB(F, R.z.P[v]), t = isS(k, "near") ? pg(k, "near", .9, 1) : 1; sp.push({ t:"cir", k:"lr" + v, x:p[0], y:p[1], r:r * 1.42, c:COL.red, sw:G.u * .2, o:t, z:2 }); });
+  }
+  /* the proof: the graph, both sides of every edge, and the faces they would have to go round */
+  const PFP = { u33:[[.06, .1], [.5, .1], [.94, .1], [.06, .84], [.5, .84], [.94, .84]], k5:ringP(5) };
+  function halfK(k, t){ const b = roomK(k), wide = b.w > b.h * .95, u = G.u; if(wide){ const w = lerp(b.w, b.w * .46, t); return [{ x:b.x, y:b.y, w, h:b.h }, { x:b.x + b.w * .49, y:b.y + u * .4, w:b.w * .5, h:b.h - u * .8 }]; } const h = lerp(b.h, b.h * .5, t); return [{ x:b.x, y:b.y, w:b.w, h }, { x:b.x + u * .4, y:b.y + b.h * .53, w:b.w - u * .8, h:b.h * .46 }]; }
+  function gonsAt(b, f, g){ const wide = b.w > b.h * 1.2; let best = null; for(let c = 1; c <= f; c++){ const r = Math.ceil(f / c), s = Math.min(b.w / c, b.h / r); if(!best || s > best.s) best = { c, r, s }; } void wide; const { c, r, s } = best; return [...Array(f).keys()].map(i => { const row = Math.floor(i / c), n = row === r - 1 ? f - c * (r - 1) : c, x = b.x + b.w / 2 + (i % c - (n - 1) / 2) * s, y = b.y + b.h / 2 + (row - (r - 1) / 2) * s, R_ = s * (g === 3 ? .4 : .42), oy = g === 3 ? s * .07 : 0; const V = [...Array(g).keys()].map(j => { const a = (g === 4 ? -135 : -90) * Math.PI / 180 + j * 2 * Math.PI / g; return [x + R_ * Math.cos(a), y + oy + R_ * Math.sin(a)]; }); return { x, y:y + oy, V }; }); }
+  function scPf(sp, k){
+    const q = S.q, R = S.R, u = G.u, z = R.z, h = q.id === "u33", half = G.card ? 0 : isS(k, "cmp") ? ease(seg(G.e, 0, .7)) : atS(k, "cmp") && !atS(k, "less") ? 1 : 0, [B1, B2] = halfK(k, half), less = isS(k, "less") ? rv(k, "less") : 0, r = Math.min(vR() * 1.1, B1.w * .055 + 4), P = fitP(PFP[q.id], insetB(B1, r * 1.5 + u * .4, r * 1.4 + u * .7), 1.7), sd = isS(k, "sd") ? rv(k, "sd") : atS(k, "sd") && !atS(k, "less") ? 1 : 0, lp = isS(k, "lp") ? rv(k, "lp") : 0, cy = h ? [0, 1, 4, 3] : [0, 1, 4];
+    if(less > .003){ const F = sheetK(k), D = R.D, r2_ = pipeR(F); pipesS(sp, "s", q.id, D, F, r2_, { o:seg(less, .4, 1) }); }
+    const op = 1 - seg(less, 0, .5); if(op <= .003) return;
+    R.N.E.forEach((e, i) => { const hot = lp > .02 && cy.includes(i); sp.push(plS("e" + i, [P[e[0]], P[e[1]]], hot ? mix2(COL.line, COL.step, lp) : sd > .02 ? "#cbd5e1" : COL.line, { sw:Math.max(2.6, u * .19) * (hot ? 1 + lp : 1), z:1, o:op, soft:true })); });
+    if(sd > .003){ const g = R.g, S_ = gonsAt(insetB(B2, u * .5, u * .8), R.f, g), t = isS(k, "cmp") ? rv(k, "cmp") : atS(k, "cmp") ? 1 : 0, dl = u * .34; let n = 0;
+      if(half > .01) S_.forEach((s, j) => { sp.push(pgS("g" + j, s.V, { fill:"#f8fafc", c:"#cbd5e1", sw:2, o:half * op, z:0 })); });
+      R.N.E.forEach((e, i) => { const a = P[e[0]], b = P[e[1]], d = unit2(a, b), nn = [-d[1], d[0]], c = r * 1.1; [1, -1].forEach((sg, w) => { const j = n++, f = seg(sd * R.sd, j * .9, j * .9 + 2), p = [a[0] + d[0] * c + nn[0] * dl * sg, a[1] + d[1] * c + nn[1] * dl * sg], s = [b[0] - d[0] * c + nn[0] * dl * sg, b[1] - d[1] * c + nn[1] * dl * sg], G_ = S_[Math.floor(j / g)], v0 = G_.V[j % g], v1 = G_.V[(j + 1) % g], m = ease(seg(t * 1.5, j / R.sd * .5, j / R.sd * .5 + 1)), A = lerp2(p, v0, m), Z = lerp2(s, v1, m); if(f > .003) sp.push(lnS("z" + j, A, Z, w ? COL.times : COL.step, { sw:Math.max(2.8, u * .24), z:2, o:f * op, soft:true })); }); });
+      if(t > .85) for(let j = R.sd; j < R.need; j++){ const G_ = S_[Math.floor(j / g)]; sp.push(lnS("m" + j, G_.V[j % g], G_.V[(j + 1) % g], COL.red, { sw:Math.max(2.8, u * .24), dash:"6 5", z:2, o:seg(t, .85, 1) * op })); }
+    }
+    P.forEach((p, v) => placeS(sp, "s", q.id, v, p, r, { o:op }));
+  }
+
+  /* ---------------- tab 3 ---------------- */
+  function scFc(sp, k){
+    const q = S.q, R = S.R, P = fitP(R.P, room3(k), TOP), N = R.N, C = linesP(N, P);
+    if(isS(k, "ball")){ const b = roomK(k), rad = Math.min(b.w, b.h) * .42, F = facesD(N.n, N.E, C, P), c0 = [P.reduce((s, p) => s + p[0], 0) / P.length, P.reduce((s, p) => s + p[1], 0) / P.length], mid = [b.x + b.w / 2, b.y + b.h / 2], e = G.e, m = ease(seg(e, .04, .4)), tr = 180 * ease(seg(e, .5, .97)), sh = p => [p[0] + (mid[0] - c0[0]) * m, p[1] + (mid[1] - c0[1]) * m], C2 = C.map(l => l.map(sh)), F2 = facesD(N.n, N.E, C2, P.map(sh)), rim = F.L[F.outer].V || [], far = (rim.length ? rim : P.map((p, i) => i)).map(v => Math.hypot(P[v][0] - c0[0], P[v][1] - c0[1])).sort((x, y) => x - y), ext = far[far.length >> 1], col = i => i === F2.outer ? "#cbd5e1" : paintF(i); void F;
+      if(m < .5){ const w = boxK(k); sp.push(rawS("pg", `<rect x="${f1(w.x)}" y="${f1(w.y)}" width="${f1(w.w)}" height="${f1(w.h)}" fill="${OUTP}"/>`, { z:0, o:1 - seg(m, .1, .5) })); } const on = ballS(sp, "b", C2, F2, { m, turn:tr, c:mid, R:rad, D:ext * .5, col });
+      P.forEach((p, v) => { const z = on(sh(p)); if(z[2] > .02) sp.push({ t:"cir", k:"bv" + v, x:z[0], y:z[1], r:G.u * lerp(.92, .42, m), c:COL.tealD, fill:mix2("#ffffff", COL.tealD, seg(m, 0, .4)), sw:2, z:3, o:1 }); });
+      const bx = boxK(k); F2.L.forEach((f, i) => { if(i === F2.outer){ const t = tr * Math.PI / 180, x = mid[0] - rad * Math.sin(t), z = -Math.cos(t); if(m > .95 && z > .1) numF(sp, "bn" + i, [x, mid[1]], String(i + 1), -1, seg(z, .1, .4)); } else { const s = spotK(F2, i, C2, bx).p, z = on(s); if(z[2] > .15) numF(sp, "bn" + i, z, String(i + 1), i, 1); } }); return; }
+    const t = isS(k, "cnt") ? rv(k, "cnt") : atS(k, "cnt") ? 1 : 0, lo = isS(k, "same") ? 1 : 0, d = degN(N); if(t > .003) paintS(sp, "p", facesD(N.n, N.E, C, P), N, P, k, { t, num:true });
+    drawX(sp, "n", N, P, { ec:i => lo && N.E[i].some(v => d[v] === 1) ? COL.step : null, ew:i => lo && N.E[i].some(v => d[v] === 1) ? 1.7 : 1 });
+  }
+  function scFm(sp, k){ const R = S.R, z = R.A, P = fitP(z.P, room3(k), TOP), no = R.T.no; if(G.card || !atS(k, "one") && !atS(k, "which")){ netS(sp, "n", { n:R.v, E:[] }, fitP(ringQ(R.v), room3(k), TOP), { nm:LETS }); return; } const t = no ? isS(k, "which") ? rv(k, "which") : 1 : isS(k, "one") ? seg(G.e, .2, 1) : 1; if(t > .003 && !(no && t < .01)) paintS(sp, "p", facesD(z.N.n, z.N.E, linesP(z.N, P), P), z.N, P, k, { t, num:true }); drawX(sp, "n", no && t < .01 ? { n:R.v, E:[] } : z.N, P, no ? { eo:() => t } : {}); }
+
+  /* ---------------- tab 4: one edge at a time ---------------- */
+  /* a face keeps its paint while the network grows: it goes by which of the last faces are in it */
+  function keepC(F, Z){ const S_ = Z.spots; return F.L.map((f, i) => { if(i === F.outer) return -1; const L = S_.map((p, j) => j !== Z.F.outer && faceAt(F, p) === i ? j : -1).filter(j => j >= 0); return L.length ? Math.min(...L) : i; }); }
+  function scGr(sp, k){
+    const q = S.q, R = S.R, o = q.o, m = o.O.length, up = q.kind === "gr", P = fitP(R.P, room3(k), TOP), N = R.N, b = stageOf(k), a = k > 0 ? stageOf(k - 1) : b, id = idAt(k), lin = ST[k].lin, x = G.card ? (up ? 0 : 0) : G.e >= 1 || a === b ? b : lin ? lerp(a, b, seg(G.e, .05, .97)) : lerp(a, b, ease(seg(G.e, .25, .85))), t0 = Math.min(Math.floor(x + 1e-6), m), fr_ = x - t0;
+    const setA = t => up ? o.O.slice(0, t) : N.E.map((e, i) => i).filter(i => !o.O.slice(0, t).includes(i)), vis = t => { const V = new Set(setA(t).flatMap(i => N.E[i])); if(up) V.add(o.s); else { const g = new Set(o.gone.slice(0, t).filter(v => v != null)); for(let v = 0; v < N.n; v++) if(!g.has(v)) V.add(v); } return V; };
+    const Z = { F:R.F, spots:null }, bx = boxK(k), all = facesD(N.n, N.E, linesP(N, P), P); Z.F = all; Z.spots = all.L.map((f, i) => spotK(all, i, linesP(N, P), bx).p);
+    const gate = { dot:"dot", cnt:"cnt" }[id], pt = gate ? rv(k, gate) : G.card ? 0 : 1, face = (t, op, key) => { const E = setA(t).map(i => N.E[i]), F = facesD(N.n, E, E.map(e => [P[e[0]], P[e[1]]]), P), c = keepC(F, Z); paintS(sp, key, F, null, P, k, { C:E.map(e => [P[e[0]], P[e[1]]]), col:i => i === F.outer ? OUTP : paintF(c[i]), o:op }); };
+    if(pt > .003){ face(t0, pt, "p"); if(fr_ > .02 && o.K[t0] === "f") face(t0 + 1, seg(fr_, .7, 1), "q"); }
+    const V = vis(t0), cur = t0 < m && fr_ > .001 ? o.O[t0] : null, on = new Set(setA(t0)), hot = (up ? { new:o.O[0], cls:o.O[o.c] } : { a:null })[id], asks = up && ["new", "cls"].includes(id);
+    N.E.forEach((e, i) => { let pts = [P[e[0]], P[e[1]]], op = on.has(i) ? 1 : 0, c = COL.line, w = 1; if(up && i === cur){ const s = V.has(e[0]) ? 0 : 1, A = P[e[s]], B = P[e[1 - s]]; pts = [A, lerp2(A, B, fr_)]; op = 1; c = COL.step; w = 1.5; if(o.K[t0] === "v") sp.push({ t:"cir", k:"tip", x:pts[1][0], y:pts[1][1], r:vR() * .8, c:COL.step, fill:"#fff", sw:2.4, z:3, o:1 }); } if(!up && i === cur){ op = 1 - fr_; c = COL.red; w = 1.4; } if(asks && i === hot && on.has(i)){ c = COL.step; w = 1.5; } if(op > .003) sp.push(plS("e" + i, pts, c, { sw:w * Math.max(2.6, G.u * .19), z:1, o:op })); });
+    if(!up && (id === "a" || id === "b") && S.votes[id] == null){ const e = N.E[o.O[id === "a" ? 0 : 1]]; sp.push(plS("gh", [P[e[0]], P[e[1]]], COL.red, { sw:Math.max(2, G.u * .15), dash:"6 6", z:1, o:.7 * (G.e >= 1 ? 1 : seg(G.e, .6, 1)), soft:true })); }
+    P.forEach((p, v) => { let op = V.has(v) ? 1 : 0; if(!up && cur != null && o.gone[t0] === v) op = 1 - fr_; if(op <= .003) return; const nw = id === "new" && v !== o.s && V.has(v), st = id === "dot"; sp.push({ t:"cir", k:"v" + v, x:p[0], y:p[1], r:vR(), c:nw || st ? COL.step : COL.tealD, fill:"#fff", sw:Math.max(2, G.u * .15), o:op, z:3, keep:{ x0:p[0] - vR(), x1:p[0] + vR(), y0:p[1] - vR(), y1:p[1] + vR() } }, txS("n" + v, p[0], p[1] + vR() * .4, LETS[v], { fs:vR() * 1.16, cls:"ui", c:COL.ink, fix:true, halo:false, own:true, z:4, o:op })); });
+  }
+  function scTw(sp, k){
+    const q = S.q, R = S.R, P = fitP(R.P, room3(k), 1.9), N = R.N, C = linesP(N, P), F = facesD(N.n, N.E, C, P), t = isS(k, "cnt") ? rv(k, "cnt") : atS(k, "cnt") ? 1 : 0, fx = isS(k, "fix") ? seg(G.e, .2, .9) : atS(k, "fix") ? 1 : 0, wh = isS(k, "why") ? rv(k, "why") : 0;
+    if(t > .003) paintS(sp, "p", F, N, P, k, { t, num:true, col:i => i === F.outer ? mix2(OUTP, "#fdba74", wh * .55) : paintF(i) }); drawX(sp, "n", N, P, {}); if(fx > .003) sp.push(plS("j", [P[q.j[0]], lerp2(P[q.j[0]], P[q.j[1]], fx)], COL.step, { sw:Math.max(3.4, G.u * .28), z:1 }));
+  }
+
+  /* ---------------- tab 5 ---------------- */
+  /* v − e + f = 2 across the board, with a number under each */
+  function eqS(sp, k, v, e, f, o){
+    const b = o.b || roomK(k), u = G.u, n = 4, w = Math.min(b.w / 5, u * 7.6), x0 = b.x + b.w / 2 - w * 1.95, y = b.y + b.h * (o.y || .5), fs = Math.min(w * .5, u * 3.1), T = [["v", v, "vertices", COL.tealD], ["e", e, "edges", COL.line], ["f", f, "faces", "#a16207"], ["", o.tot, "", COL.ans]]; void n;
+    T.forEach(([l, h, nm, c], i) => { const x = x0 + i * w * 1.3, un = o.un === l && l; if(l){ sp.push(rawS("t" + i, `<rect x="${f1(x - w * .44)}" y="${f1(y - w * .5)}" width="${f1(w * .88)}" height="${f1(w)}" rx="${f1(w * .16)}" fill="${un ? "#fdf2f8" : "#fff"}" stroke="${un ? COL.unk : "#cbd5e1"}" stroke-width="${un ? 3 : 2}"/>`, { z:0 }), txS("l" + i, x, y + w * .5 + u * 1.15, nm, { fs:u * .86, cls:"ui", c, fix:true, own:true })); }
+      sp.push(txS("h" + i, x, y + fs * .34, un && (o.t || 0) < .5 ? "?" : String(h), { fs, cls:"ui", c:un ? (o.t || 0) < .5 ? COL.unk : COL.ans : i === 3 ? o.bad ? COL.red : COL.ans : COL.ink, fix:true, own:true, halo:false })); if(i < 3) sp.push(txS("o" + i, x + w * .65, y + fs * .3, [MINUS, "+", "="][i], { fs:fs * .8, cls:"ui", c:COL.muted, fix:true, own:true, halo:false })); });
+  }
+  function scMf(sp, k){
+    const q = S.q, R = S.R, un = R.ask || q.ask, t = isS(k, "ans") ? rv(k, "ans") : atS(k, "ans") ? 1 : 0; if(!atS(k, "see")){ eqS(sp, k, R.v, R.e, R.f, { un, t:G.card ? 0 : t, tot:2 }); return; }
+    const z = R.A || { N:q.N, P:q.P }, P = fitP(z.P, room3(k), TOP), s = isS(k, "see") ? G.e : 1; paintS(sp, "p", facesD(z.N.n, z.N.E, linesP(z.N, P), P), z.N, P, k, { t:seg(s, .3, 1), num:true }); drawX(sp, "n", z.N, P, {});
+  }
+  function scEx(sp, k){ const R = S.R, t = isS(k, "yes") ? rv(k, "yes") : atS(k, "yes") ? 1 : 0; if(isS(k, "see")){ const z = R.A, P = fitP(z.P, room3(k), TOP); paintS(sp, "p", facesD(z.N.n, z.N.E, linesP(z.N, P), P), z.N, P, k, { t:seg(G.e, .3, 1), num:true }); drawX(sp, "n", z.N, P, {}); return; } const sz = isS(k, "size") ? rv(k, "size") : 0; eqS(sp, k, R.v, R.e, sz > .5 ? 2 - R.v + R.e : R.f, { tot:t > .5 ? sz > .5 ? 2 : R.t : "?", bad:!R.yes && t > .5 && sz < .5 }); }
+  /* a solid: the face you look through is grey, and so is the outside once you are close */
+  const solC = s => { let j = 0; const c = s.F.map((f, i) => i === s.front ? "#cbd5e1" : paintF(j++)); return i => c[i]; }, solBx = k => insetB(roomK(k), G.u * 2.2, G.u * 1.8);
+  function solScene(sp, k, id, m, num){
+    const s = SOL[id], bx = boxK(k), t = seg(m, .82, 1), P0 = solP(id, m, fitB(solBx(k), 1.25)); if(t > 0) sp.push(rawS("out", `<path d="M${f1(bx.x)} ${f1(bx.y)}h${f1(bx.w)}v${f1(bx.h)}h${f1(-bx.w)}Z ${dOf(s.F[s.front].map(v => P0[v]))}" fill="#cbd5e1" fill-rule="evenodd"/>`, { z:0, o:t * .85 }));
+    solS(sp, "s", id, m, fitB(solBx(k), 1.25), { c:solC(s), v:s.V.length < 24 }); if(num > .003){ const C = linesP(s.N, P0), F = facesD(s.N.n, s.N.E, C, P0); let j = 0; const small = s.F.some((f, i) => i !== s.front && F.L.length === s.F.length && spotK(F, F.at(f.reduce((a, v) => [a[0] + P0[v][0] / f.length, a[1] + P0[v][1] / f.length], [0, 0])), C, bx).r < 6.5); if(!small) s.F.forEach((f, i) => { if(i === s.front) return; const c = f.reduce((a, v) => [a[0] + P0[v][0] / f.length, a[1] + P0[v][1] / f.length], [0, 0]), ii = j++; const w = F.L.length === s.F.length ? spotK(F, F.at(c), C, bx) : null; numF(sp, "w" + i, w && (f.length === 3 || w.r < G.u * 1.3) ? w.p : c, String(ii + 1), ii, num, w ? w.r - (s.V.length < 24 ? G.u * .2 : 0) : 0); }); const sp0 = spotK(F, F.outer, C, bx); if(!small) numF(sp, "wo", sp0.p, String(s.F.length), -1, num); }
+  }
+  function scSol(sp, k){ const id = S.q.id, m = G.card ? 0 : isS(k, "look") ? ease(seg(G.e, .06, .94)) : atS(k, "look") ? 1 : 0, n = isS(k, "cnt") ? rv(k, "cnt") : atS(k, "cnt") ? 1 : 0; solScene(sp, k, id, m, n); }
+  function scDeg(sp, k){
+    const q = S.q, R = S.R, d = DG[q.id].d, u = G.u; if(isS(k, "see")){ if(q.id === "soccer"){ const b = fitB(solBx(k), 1); solB(sp, "s", "soccer", b, { o:1 }); } else solScene(sp, k, q.id, ease(seg(G.e, .1, .94)), seg(G.e, .95, 1)); return; }
+    const b = roomK(k), r = Math.min(b.h * .16, b.w * .12, u * 3), c = [b.x + b.w * .3, b.y + b.h * .5], fe = isS(k, "e") ? rv(k, "e") : atS(k, "e") ? 1 : 0; for(let j = 0; j < d; j++){ const a = -Math.PI / 2 + j * 2 * Math.PI / d, p = [c[0] + r * 2.5 * Math.cos(a), c[1] + r * 2.5 * Math.sin(a)]; sp.push(lnS("d" + j, c, p, COL.line, { sw:Math.max(3.4, u * .3), z:1 })); }
+    sp.push({ t:"cir", k:"dc", x:c[0], y:c[1], r, c:COL.tealD, fill:"#fff", sw:3, z:2 }, txS("dt", c[0], c[1] + r * .4, String(d), { fs:r * 1.15, cls:"ui", c:COL.times, fix:true, halo:false, own:true, z:3 }), txS("dx", b.x + b.w * .74, b.y + b.h * .5 + r * .1, `× ${R.v}`, { fs:r * 1.5, cls:"ui", c:COL.ink, fix:true, own:true, halo:false }), txS("dy", b.x + b.w * .74, b.y + b.h * .5 + r * 1.15, q.id === "soccer" ? "corners like this" : "vertices like this", { fs:u * .95, cls:"ui", c:COL.muted, fix:true, own:true }));
+    if(fe > .5) sp.push(txS("dz", b.x + b.w * .5, b.y + b.h - u * 1.1, `${R.v * d} ends, ${R.e} ${q.id === "soccer" ? "seams" : "edges"}`, { fs:u * 1.15, cls:"ui", c:COL.ans, fix:true, own:true, o:seg(fe, .5, 1) }));
+  }
+
+  /* =====================================================================
+     EXPLORE, AND THE OTHER STEPS WHERE THINGS ARE MOVED
+     ===================================================================== */
+  function needLive(){ if(S.live && S.live.key === qKey) return S.live; S.live = { key:qKey, t:1, P:{}, H:{}, sel:null, pipe:{}, paint:{}, bd:{}, cl:null, msg:"" }; return S.live; }
+  const endOn = () => liveOn(), nowId = () => curId();
+  /* what the hands do on this step: move dots, draw pipes, paint faces, build a network, or look at a solid */
+  function kindOf(id){ const K = S.q.kind; if(K === "pipe" || K === "pf") return "pipe"; if(K === "fc") return "paint"; if(K === "fm" || S.q.tab === 4) return "build"; if(S.q.tab === 5) return "solid"; return "drag"; }
+
+  /* ---------------- moving dots ---------------- */
+  function startP(id){ const q = S.q; if(id === "live") return q.kind === "hex" ? HX.Q : q.kind === "sub" ? S.R.P : q.kind === "tg" ? q.P : q.S; if(q.kind === "tg" && id === "try") return tangleP(); return q.kind === "hex" ? HX.P : q.kind === "sub" ? S.R.P : q.P; }
+  function handP(id){ const L = needLive(); return L.P[id] || (L.P[id] = startP(id).map(p => p.slice())); }
+  const netL = id => { const L = needLive(); return id === "live" && L.net ? L.net : S.R.N; }, solP2 = id => { const q = S.q, L = needLive(); return id === "live" && L.netS ? L.netS : q.kind === "tg" ? q.P : q.kind === "hex" || q.kind === "sub" ? null : q.kind === "jn" && !S.R.can ? null : q.S; };
+  const snapP = id => { const L = needLive(), H = L.H[id] = L.H[id] || []; H.push(JSON.stringify(handP(id))); if(H.length > 60) H.shift(); };
+  const stateP = id => { const N = netL(id), P = handP(id), c = crossN(N, P), o = c ? [] : onL(N, P, .035), t = c || o.length ? null : nearVV(N, P, .08); return { N, P, c, on:o[0], near:t, ok:!c && !o.length && !t }; };
+  function moveL(id, to, dur){ const L = needLive(); if(!L.P[id]) handP(id); L.mv = { id, a:L.P[id].map(p => p.slice()), b:to.map(p => p.slice()) }; L.t = 0; goLive({ t:1 }, dur || 700, () => { L.mv = null; }); L.P[id] = to.map(p => p.slice()); }
+  /* a move that is still going is finished first, and then the press counts */
+  function settleL(){ const L = needLive(); if(S.go){ L.t = 1; if(L.eye) L.m = L.eye; S.go = null; } L.mv = null; }
+
+  /* ---------------- building ---------------- */
+  function bOf(id){ const L = needLive(); if(L.bd[id]) return L.bd[id]; const q = S.q, R = S.R, n = q.kind === "fm" ? R.v : 0, B = id === "make" ? mkB({ n, E:[] }, r2(ringQ(n)), LETS) : q.kind === "fm" ? mkB(cpN(R.A.N), R.A.P.map(p => p.slice()), LETS) : mkB(cpN(R.N), R.P.map(p => p.slice()), LETS); return L.bd[id] = B; }
+  const NMAX = 9;
+  function joinU(B, a, b){ B.sel = null; if(a === b) return; if(joined(B.N, a, b)){ B.say = `${LETS[a]} and ${LETS[b]} are joined already.`; return; } if(B.N.E.length >= EMAX){ B.say = "That is plenty of edges. Take some out first."; return; } snapB(B); B.N.E.push([Math.min(a, b), Math.max(a, b)]); }
+  function tapVU(B, v){ if(B.sel == null){ B.sel = v; B.say = ""; } else if(B.sel === v) B.sel = null; else joinU(B, B.sel, v); }
+  function addU(B, p){ if(B.N.n >= NMAX){ B.say = "Nine dots is plenty."; return; } if(B.P.some(q => dist(p, q) < .13)){ B.say = "That is too close to another dot."; return; } snapB(B); B.P.push(p); B.N.n++; if(B.sel != null){ B.N.E.push([B.sel, B.N.n - 1]); B.sel = null; } }
+  function dropU(B, v){ if(B.N.n < 2) return; snapB(B); B.N = { n:B.N.n - 1, E:B.N.E.filter(e => e[0] !== v && e[1] !== v).map(e => e.map(x => x > v ? x - 1 : x)) }; B.P.splice(v, 1); B.sel = null; }
+  const stateB = B => { const N = B.N, c = crossN(N, B.P), on = c ? null : onL(N, B.P, .03)[0], pc = piecesN(N).c, ok = !c && !on, F = ok ? facesD(N.n, N.E, linesP(N, B.P), B.P) : null, f = ok ? F.f : fOf(N.n, N.E.length, pc); return { v:N.n, e:N.E.length, f, c, on, pc, ok, F, tot:N.n - N.E.length + f }; };
+  /* the paint stays where it was while the network changes under it */
+  function liveCol(B, F, C, P, bx){ const L = needLive(), sig = JSON.stringify([B.N, B.P]); if(L.cl && L.cl.sig === sig && L.cl.w === bx.w) return L.cl.c; const old = L.cl ? L.cl.r : [], c = [], used = new Set(), sp = F.L.map((f, i) => i === F.outer ? null : spotK(F, i, C, bx).p); F.L.forEach((f, i) => { if(i === F.outer){ c[i] = -1; return; } const r = old.find(x => !used.has(x.c) && faceAt(F, [x.p[0] * bx.w + bx.x, x.p[1] * bx.h + bx.y]) === i); if(r){ c[i] = r.c; used.add(r.c); } }); F.L.forEach((f, i) => { if(c[i] == null){ let k = 0; while(used.has(k)) k++; c[i] = k; used.add(k); } }); L.cl = { sig, w:bx.w, c, r:sp.map((p, i) => p ? { p:[(p[0] - bx.x) / bx.w, (p[1] - bx.y) / bx.h], c:c[i] } : null).filter(Boolean) }; return c; }
+  const FMT = () => { const T = S.R.T, B = bOf("make"), s = stateB(B); return { s, v:s.v === T.v, f:s.ok && s.f === T.f, one:s.pc === 1, all:s.ok && s.f === T.f && s.v === T.v && s.pc === 1 }; };
+  const T4 = [() => ({ h:"Make 5 faces.", chk:s => s.ok && s.pc === 1 && s.f === 5 }), () => ({ h:"Make one with 6 vertices and only 1 face.", chk:s => s.ok && s.pc === 1 && s.v === 6 && s.f === 1 }), () => ({ h:"Make the total 3.", chk:s => s.ok && s.tot === 3 }), () => ({ h:"5 vertices, and as many edges as you can fit in: 9.", chk:s => s.ok && s.v === 5 && s.e === 9 }), () => ({ h:"Make as many faces as vertices, in one piece.", chk:s => s.ok && s.pc === 1 && s.f === s.v && s.v > 3 })];
+  function newT(){ const L = needLive(), was = L.T ? L.T.h : "", s = stateB(bOf("live")); for(const f of shuffle(T4)){ const T = f(); if(T.h !== was && !T.chk(s)) return T; } return null; }
+
+  /* ---------------- pictures ---------------- */
+  function scHand(sp, k, id){
+    const L = needLive(), W = kindOf(id), u = G.u, D = S.drag;
+    if(W === "drag"){
+      const N = netL(id), Un = L.mv && L.mv.id === id ? L.mv.b.map((p, v) => lerp2(L.mv.a[v], p, L.t == null ? 1 : L.t)) : handP(id), bx = fitB(room3(k), TOP), P = Un.map(p => [bx.x + p[0] * bx.w, bx.y + p[1] * bx.h]), X = xL(N, Un).map(z => [z[0], z[1], segX(P[N.E[z[0]][0]], P[N.E[z[0]][1]], P[N.E[z[1]][0]], P[N.E[z[1]][1]])]).filter(z => z[2]), s = stateP(id), bad = s.on || null; G.bd = { P, N, id, bx };
+      const F3 = S.q.kind === "fx" && s.ok && !L.mv; if(F3 && id === "live") paintS(sp, "p", facesD(N.n, N.E, linesP(N, P), P), N, P, k, { num:true });
+      drawX(sp, "n", N, P, { X, x:1, hot:1, okc:s.ok && !L.mv && !(F3 && id === "live") && id !== "tan" ? COL.ans : null, ec:i => bad && bad[1] === i ? COL.unk : null, vc:v => L.sel === v || D && D.v === v ? COL.times : bad && bad[0] === v || s.near && s.near.includes(v) ? COL.unk : null, vf:v => L.sel === v || D && D.v === v ? "#ede9fe" : null }); return;
+    }
+    if(W === "pipe"){
+      const p = pzId(id), F = sheetK(k), r = pipeR(F), Q_ = plOf(id); G.bd = { F, r, P:PZ[p].P.map(x => toB(F, x)), id, pz:p };
+      if(Q_.L.length && L.fc){ const Z = facesPl(p, Q_), C = Q_.L.map(x => curvy(x.pts, 2).map(y => toB(F, y))), FB = Object.assign({}, Z, { L:Z.L.map(f => Object.assign({}, f, { pts:f.pts.map(y => toB(F, y)), holes:f.holes.map(o => ({ pts:o.pts.map(y => toB(F, y)) })) })) }); FB.at = y => Z.at(toW(F, y)); paintS(sp, "p", FB, null, null, k, { C, o:.8 }); }
+      pipesS(sp, "s", p, Q_, F, r, { hot:Q_.sel != null ? Q_.sel : D && D.pen ? D.a : null }); if(D && D.pen && D.pts.length > 1) sp.push(plS("pen", D.pts, D.hit ? COL.red : COL.times, { sw:Math.max(3, u * .26), z:2, soft:true })); return;
+    }
+    if(W === "paint"){ const z = pcOf(id), P = fitP(z.P, room3(k), TOP), C = linesP(z.N, P), F = facesD(z.N.n, z.N.E, C, P), t = ptOf(id), all = Object.keys(t.on).length === F.f; G.bd = { P, N:z.N, F, C, id, bx:boxK(k) }; paintS(sp, "p", F, z.N, P, k, { on:t.on, num:all, C }); drawX(sp, "n", z.N, P, {}); return; }
+    if(W === "build"){
+      const B = bOf(id), N = B.N, bx = fitB(room3(k), TOP), P = B.P.map(p => [bx.x + p[0] * bx.w, bx.y + p[1] * bx.h]), s = stateB(B), C = linesP(N, P); G.bd = { P, N, id, bx }; const mv = D && D.v != null && !D.move && D.moved ? D : null;
+      if(s.ok && N.n){ const F = facesD(N.n, N.E, C, P), b = boxK(k), c = liveCol(B, F, C, P, b); paintS(sp, "p", F, N, P, k, { C, col:i => i === F.outer ? OUTP : paintF(c[i]), num:true, no:F.L.map((f, i) => i) }); }
+      if(mv) sp.push(lnS("bl", P[mv.v], mv.p, COL.times, { sw:u * .22, z:1, dash:"7 6" })); if(L.ring && !S.drag) void 0;
+      drawX(sp, "n", N, P, { x:1, hot:1, vc:v => B.sel === v || D && D.v === v ? COL.times : s.on && s.on[0] === v ? COL.unk : null, vf:v => B.sel === v ? "#ede9fe" : null }); if(B.sel != null && P[B.sel]) sp.push({ t:"cir", k:"br", x:P[B.sel][0], y:P[B.sel][1], r:vR() + u * .5, c:COL.times, sw:u * .2, o:1, z:2 }); return;
+    }
+    solScene(sp, k, sidOf(), L.m == null ? 0 : L.m, seg(L.m || 0, .96, 1)); G.bd = { solid:true };
+  }
+  const sidOf = () => { const L = needLive(); return L.sid || (L.sid = S.q.kind === "sol" ? S.q.id : S.q.kind === "deg" && S.q.id !== "soccer" ? S.q.id : "cube"); };
+  const pzId = id => { const L = needLive(); return id === "live" && L.pz ? L.pz : S.q.id; }, plOf = id => { const L = needLive(), k = id + pzId(id); return L.pipe[k] || (L.pipe[k] = newPl()); };
+  const pcOf = id => { const L = needLive(); return id === "live" && L.pc ? L.pc : { N:S.R.N, P:S.R.P }; }, ptOf = id => { const L = needLive(); return L.paint[id] || (L.paint[id] = { on:{}, msg:"" }); };
+
+  /* ---------------- the cards ---------------- */
+  const big = (n, w) => `<div class="bigN">${n}<small>${w}</small></div>`, vefB = s => `<table class="vef live"><tr><th>${V_}</th><th>${E_}</th><th>${F_}</th><th>${VEF}</th></tr><tr><td>${s.v}</td><td>${s.e}</td><td>${s.ok ? s.f : "?"}</td><td>${s.ok ? `<b>${s.tot}</b>` : "?"}</td></tr></table>`;
+  const chalH = (T, ok) => T ? `<div class="chal${ok ? " done" : ""}">${ok ? "Done ✓" : T.h}</div>` : "", chalB = (T, ok) => chip("chal", 1, T ? ok ? "Another one" : "Skip this one" : "Give me a challenge", T && ok ? " go" : "") + (T ? chip("chal", 0, "Stop") : "");
+  function dragCard(id){
+    const L = needLive(), s = stateP(id), n = s.N.n, q = S.q, H = L.H[id] || [], tan = id === "tan", aim = tan && s.c >= q.k, sol = solP2(id), can = !!sol, sel = L.sel;
+    const say = L.mv ? "" : tan ? aim ? vsay(`${s.c} crossings. Tangled enough! Keep going if you like.`, "good") : vsay(`Drag the dots until there are ${q.k} or more.`, "ask") : s.c ? vsay(can || q.kind !== "jn" && q.kind !== "hex" && q.kind !== "sub" ? "Drag a dot. Its edges come with it." : s.c === 1 ? "Only one left. Can you get rid of it?" : "Drag a dot. How few can you get?", "ask") : s.on ? vsay(`${LETS[s.on[0]]} is sitting on an edge. Give it some room.`, "bad") : s.near ? vsay(`${LETS[s.near[0]]} and ${LETS[s.near[1]]} are on top of each other. Move one.`, "bad") : vsay(id === "live" && q.kind === "fx" ? `Nothing crosses: ${facesD(s.N.n, s.N.E, linesP(s.N, s.P), s.P).f} faces.` : "Nothing crosses. It is planar!", "good");
+    const arrows = sel == null ? "" : `<div class="goL arr"><small>${LETS[sel]}</small>${[["l", "←", "left"], ["r", "→", "right"], ["u", "↑", "up"], ["d", "↓", "down"]].map(([v, t, w]) => chip("nud", v, `<span aria-label="Move ${LETS[sel]} ${w}">${t}</span>`)).join("")}</div>`;
+    return `${big(s.c, s.c === 1 ? "crossing" : "crossings")}${say}<div class="goL"><small>Dot</small>${[...Array(n).keys()].map(i => chip("dsel", i, LETS[i], i === sel ? " on" : "")).join("")}</div>${arrows}<div class="ovBtns">${chip("undoP", 1, "Undo", "", !H.length)}${chip("backP", 1, "Start again", "", !H.length)}${!tan && can ? chip("hintP", 1, "Move one for me", "", s.ok) : ""}</div>${id === "live" ? `<div class="ovBtns">${can ? chip("tangle", 1, "Tangle it") : ""}${q.kind === "jn" ? "" : chip("newN", 1, "Another graph")}</div>` : ""}`;
+  }
+  const PZN = { u33:"3 houses, 3 services", u32:"3 houses, 2 services", k5:"5 towns", k5e:"5 towns, one road missing" };
+  function pipeCard(id){
+    const p = pzId(id), z = PZ[p], D = plOf(id), L = needLive(), n = D.L.length, m = z.E.length, T = z.th, all = n === m, sel = D.sel, left = z.E.filter((e, i) => !hasPl(D, i));
+    const say = D.msg ? vsay(D.msg, "bad") : all ? vsay(`All ${m}, and nothing crosses. It is planar!`, "good") : !n ? vsay(z.sv ? "Press on a house and drag to a service." : "Press on a town and drag to another.", "ask") : n === m - 1 && z.last != null ? vsay("Only one left. Can it get through?", "ask") : "";
+    const nms = v => z.nm[v], pal = all ? "" : sel == null ? `<div class="goL"><small>From</small>${[...Array(z.sv || z.n).keys()].filter(v => left.some(e => e.includes(v))).map(v => chip("pf", v, nms(v))).join("")}</div>` : `<div class="goL"><small>${nms(sel)} to</small>${[...Array(z.n).keys()].filter(v => v !== sel && pzE(p, sel, v) >= 0 && !hasPl(D, pzE(p, sel, v))).map(v => chip("pt", v, nms(v))).join("")}${chip("pf", sel, "✕")}</div>`;
+    return `${id === "live" ? `<div class="ovBtns pzs">${Object.keys(PZN).map(k => tog("pz", k === p, `<span>${PZN[k]}</span>`).replace(`data-act="pz"`, `data-act="pz" data-v="${k}"`)).join("")}</div>` : ""}${big(`${n} of ${m}`, T + "s")}${say}${pal}${D.best > n ? `<div class="tryL">Best so far: ${D.best}</div>` : ""}<div class="ovBtns">${chip("undoL", 1, "Undo", "", !D.hist.length)}${chip("clrL", 1, "Start again", "", !n)}${tog("paintL", !!L.fc, "Paint the regions")}</div>`;
+  }
+  function paintCard2(id){
+    const t = ptOf(id), F = facesOf(id), n = Object.keys(t.on).length, all = n === F.f;
+    return `${big(all ? F.f : n, all ? "faces" : "painted")}${all ? vsay(F.f === 1 ? "Only the outside. Nothing is closed off." : "Every face has its own paint, and that includes the outside.", "good") : t.msg ? vsay(t.msg, "bad") : vsay("Click a region to paint it.", "ask")}<div class="ovBtns">${chip("said", 1, "That’s all of them", "", all || !n)}${chip("pone", 1, "Paint one for me", "", all)}${chip("clrT", 1, "Start again", "", !n)}</div>${id === "live" ? `<div class="ovBtns">${chip("newF", 1, "Another one")}</div>` : ""}`;
+  }
+  const facesOf = id => { const z = pcOf(id); return facesD(z.N.n, z.N.E, linesP(z.N, z.P), z.P); };
+  function buildCard(id){
+    const B = bOf(id), s = stateB(B), L = needLive(), mk = id === "make", T = mk ? null : L.T, ok = !!T && T.chk(s), R = S.R, fm = mk ? FMT() : null;
+    const warn = B.say ? vsay(B.say, "bad") : s.c ? vsay("Some edges cross, so the faces can’t be counted yet. Move a dot, or take an edge out.", "bad") : s.on ? vsay(`${LETS[s.on[0]]} is sitting on an edge. Move it.`, "bad") : "";
+    const head = mk ? `<div class="taskL">${pl(R.v, "vertex", "vertices")} and ${pl(R.f, "face")}, in one piece. ${SIMP}</div><ul class="ck"><li class="${fm.one ? "y" : ""}">One piece</li><li class="${s.ok ? "y" : ""}">Nothing crosses</li><li class="${fm.f ? "y" : ""}">${s.ok ? `${pl(s.f, "face")} so far` : "The faces"}: ${R.f} wanted</li></ul>${fm.all ? vsay("That fits!", "good") : ""}${L.cant ? vsay(R.T.no ? "You’re right. Now, why not?" : "It can be done. Keep going.", R.T.no ? "good" : "bad") : ""}`
+      : `${chalH(T, ok)}${vefB(s)}${s.ok && s.v ? s.pc === 1 ? "" : vsay(`${cap(wN(s.pc))} pieces, so it isn’t 2.`, "ask") : ""}`;
+    const pal = B.mv ? vsay("Drag the dots to move them.", "ask") : `<div class="goL"><small>${B.sel == null ? "Join" : `${LETS[B.sel]} to`}</small>${[...Array(s.v).keys()].map(i => chip("vx", i, LETS[i], i === B.sel ? " on" : "")).join("")}</div>`;
+    return `${head}${warn}${pal}<div class="ovBtns">${tog("mvB", B.mv, "Move dots")}${mk ? "" : chip("dotU", 1, B.sel == null ? "New dot" : `New dot from ${LETS[B.sel]}`, "", s.v >= NMAX) + (B.sel == null ? "" : chip("dropU", 1, `Rub ${LETS[B.sel]} out`, "", s.v < 2))}${chip("undoB", 1, "Undo", "", !B.hist.length)}${mk ? "" : chip("oneB", 1, "Start with one dot", "", s.v === 1)}</div><div class="ovBtns">${mk ? fm.all ? "" : chip("cant", 1, "It can’t be done") : chalB(T, ok)}</div>`;
+  }
+  const SOLL = ["cube", "tri", "sqp", "tetra", "pent", "octa", "hex", "dode"];
+  function solidCard(){ const L = needLive(), id = sidOf(), s = SOL[id], v = s.V.length, e = s.N.E.length, f = s.F.length, m = L.m || 0; return `<div class="ovBtns pzs">${SOLL.map(k => tog("sid", k === id, `<span>${cap(SOL[k].nm)}</span>`).replace(`data-act="sid"`, `data-act="sid" data-v="${k}"`)).join("")}</div>${vefB({ v, e, f, ok:true, tot:v - e + f })}${vsay(m > .9 ? "Nothing crosses. The face you are looking through is the outside now." : crossN(s.N, solP(id, m, { x:0, y:0, w:300, h:240 })) ? "From here, some of the edges cross." : "From here nothing crosses, and the front face goes round all the others.", "ask")}<div class="ovBtns">${tog("eye", m < .1, "From the side").replace(`data-act="eye"`, `data-act="eye" data-v="0"`)}${tog("eye", m > .3 && m < .7, "Closer").replace(`data-act="eye"`, `data-act="eye" data-v="0.5"`)}${tog("eye", m > .9, "Look through").replace(`data-act="eye"`, `data-act="eye" data-v="1"`)}</div>`; }
+  function cardFor(id){ return { drag:dragCard, pipe:pipeCard, paint:paintCard2, build:buildCard, solid:solidCard }[kindOf(id)](id); }
+
+  /* ---------------- hands on the board ---------------- */
+  const toUq = (p, b) => [r6(clamp((p[0] - b.x) / b.w, 0, 1)), r6(clamp((p[1] - b.y) / b.h, 0, 1))];
+  function handDown(p){
+    if(!endOn() || !G.bd) return false; const id = nowId(), W = kindOf(id), L = needLive(), moving = !!S.go; settleL(); if(moving){ draw(); if(W === "solid") return false; }
+    if(W === "drag"){ const v = vHit(G.bd.P, p); if(v == null){ if(L.sel != null){ L.sel = null; draw(); } return false; } S.drag = { v, from:p, off:[G.bd.P[v][0] - p[0], G.bd.P[v][1] - p[1]], moved:false, was:JSON.stringify(handP(id)) }; return true; }
+    if(W === "pipe"){ const D = plOf(id), v = nearV(G.bd.P, p, Math.max(G.bd.r * 1.5, 24)); D.bad = null; D.msg = ""; if(v != null){ S.drag = { pen:true, a:v, pts:[G.bd.P[v].slice(), p], from:p, moved:false, hit:false }; return true; }
+      let best = null; D.L.forEach((x, i) => { const c = curvy(x.pts).map(q => toB(G.bd.F, q)), d = Math.min(...c.slice(1).map((q, j) => dSeg(p, c[j], q))); if(d < 13 && (!best || d < best[1])) best = [i, d]; }); if(best) cutPl(D, best[0]); else D.sel = null; draw(); return false; }
+    if(W === "paint"){ const t = ptOf(id), F = G.bd.F, i = faceAt(F, p); if(vHit(G.bd.P, p) != null && !(G.bd.P.length < 2)){ const v = vHit(G.bd.P, p); if(dist(G.bd.P[v], p) < vR()) return false; } t.msg = ""; if(t.on[i] != null){ if(Object.keys(t.on).length < F.f) delete t.on[i]; } else pourF(t, F, i); draw(); return false; }
+    if(W === "build"){ const B = bOf(id), v = vHit(G.bd.P, p); L.cant = false; if(v != null){ S.drag = { v, p, from:p, moved:false, move:B.mv, off:[G.bd.P[v][0] - p[0], G.bd.P[v][1] - p[1]] }; if(B.mv) snapB(B); return true; } if(B.mv) return false; const e = nearE(B.N, G.bd.P, p, 14); if(e != null){ snapB(B); B.N.E.splice(e, 1); B.sel = null; draw(); return false; } if(id === "make"){ if(B.sel != null){ B.sel = null; draw(); } return false; } const b = G.bd.bx, o = G.u * 1.2; if(p[0] < b.x - o || p[0] > b.x + b.w + o || p[1] < b.y - o || p[1] > b.y + b.h + o) return false; addU(B, toUq(p, b)); draw(); return false; }
+    return false;
+  }
+  const pourF = (t, F, i) => { const used = Object.values(t.on); t.on[i] = i === F.outer ? "#cbd5e1" : PAINT.find(c => !used.includes(c)) || PAINT[i % PAINT.length]; };
+  function handMove(p){
+    const D = S.drag, id = nowId(); if(!D) return; if(dist(p, D.from) > (D.pen ? 8 : 5)) D.moved = true;
+    if(D.pen){ const l = D.pts[D.pts.length - 1]; if(dist(l, p) > 3){ D.pts.push(p); D.hit = false; const A = G.bd.P[D.a], c = plOf(id).L; D.hit = c.some(x => { const q = curvy(x.pts, 2).map(y => toB(G.bd.F, y)); for(let i = 1; i < D.pts.length; i++) for(let j = 1; j < q.length; j++){ const h = segX(D.pts[i - 1], D.pts[i], q[j - 1], q[j]); if(h && dist(h, A) > G.bd.r && !G.bd.P.some(v => dist(v, h) < G.bd.r)) return true; } return false; }); } return; }
+    if(D.move === false){ D.p = p; return; } if(!D.moved) return; const u = toUq([p[0] + D.off[0], p[1] + D.off[1]], G.bd.bx); if(kindOf(id) === "build") bOf(id).P[D.v] = u; else handP(id)[D.v] = u;
+  }
+  function handUp(){
+    const D = S.drag, id = nowId(), L = needLive(); if(!D) return;
+    if(D.pen){ const Q_ = plOf(id), p = D.pts[D.pts.length - 1], b = nearV(G.bd.P, p, Math.max(G.bd.r * 1.7, 30)); if(!D.moved){ if(Q_.sel == null || Q_.sel === D.a) Q_.sel = Q_.sel === D.a ? null : D.a; else autoPl(G.bd.pz, Q_, Q_.sel, D.a); return; } Q_.sel = null; if(b == null || b === D.a){ if(lenL(D.pts) > G.bd.r * 3) Q_.msg = PZ[G.bd.pz].sv ? "Finish on a house or a service." : "Finish on a town."; return; } addPl(G.bd.pz, Q_, D.a, b, D.pts, G.bd.F, G.bd.r); return; }
+    if(kindOf(id) === "build"){ const B = bOf(id); if(D.move){ if(!D.moved) B.hist.pop(); return; } if(!D.moved){ tapVU(B, D.v); return; } const v = vHit(G.bd.P, D.p); if(v != null && v !== D.v) joinU(B, D.v, v); B.sel = null; return; }
+    if(!D.moved){ L.sel = L.sel === D.v ? null : D.v; return; } const H = L.H[id] = L.H[id] || []; H.push(D.was); if(H.length > 60) H.shift(); L.sel = null;
+  }
+  function handOver(p){ if(!endOn() || !G.bd) return ""; const id = nowId(), W = kindOf(id); if(W === "solid") return ""; if(W === "paint") return "pointer"; const v = vHit(G.bd.P, p); if(W === "pipe") return v != null ? "pointer" : plOf(id).L.some(x => { const c = curvy(x.pts, 2).map(q => toB(G.bd.F, q)); return c.slice(1).some((q, j) => dSeg(p, c[j], q) < 13); }) ? "pointer" : ""; if(v != null) return W === "drag" || bOf(id).mv ? "grab" : "pointer"; return W === "build" && !bOf(id).mv && nearE(G.bd.N, G.bd.P, p, 14) != null ? "pointer" : ""; }
+  function onAct(act, v){
+    if(!endOn()) return; const L = needLive(), id = nowId(), W = kindOf(id); settleL();
+    if(W === "drag"){
+      if(act === "dsel") L.sel = L.sel === +v ? null : +v; else if(act === "nud"){ if(L.sel != null){ snapP(id); const P = handP(id), d = { l:[-.07, 0], r:[.07, 0], u:[0, -.09], d:[0, .09] }[v]; P[L.sel] = [r6(clamp(P[L.sel][0] + d[0], 0, 1)), r6(clamp(P[L.sel][1] + d[1], 0, 1))]; } }
+      else if(act === "undoP"){ const H = L.H[id] || [], h = H.pop(); if(h) L.P[id] = JSON.parse(h); } else if(act === "backP"){ snapP(id); const H = L.H[id]; moveL(id, id === "live" && L.net ? L.net0 : startP(id), 500); L.H[id] = []; void H; }
+      else if(act === "hintP"){ const S_ = solP2(id), P = handP(id), c0 = crossN(netL(id), P); let best = null; P.forEach((p, i) => { const d = dist(p, S_[i]); if(d < .02) return; const Q_ = P.map(x => x.slice()), free = q => P.every((x, j) => j === i || dist(x, q) > .13); let to = S_[i], off = 0;
+          if(!free(to)){ to = null; off = 4; for(let rr = .15; rr < .5 && !to; rr += .05) for(let a = 0; a < 16 && !to; a++){ const q = [S_[i][0] + rr * Math.cos(a * Math.PI / 8), S_[i][1] + rr * Math.sin(a * Math.PI / 8)]; if(q.every(x => x >= 0 && x <= 1) && free(q)) to = q; } if(!to || dist(to, p) < .02) return; }
+          Q_[i] = to.map(r6); const s = crossN(netL(id), Q_) * 10 - d + off * 10; if(!best || s < best[0]) best = [s, Q_]; }); void c0; if(best){ snapP(id); moveL(id, best[1], 700); draw(); return; } }
+      else if(act === "tangle"){ snapP(id); const N = netL(id), S_ = solP2(id); let T = tangP(N, S_, N.n, 3, 12) || tangP(N, S_, 2, 1, 12); if(!T){ let b = null; for(let i = 0; i < 300; i++){ const P = shuffle(ringQ(N.n)), c = crossN(N, P); if(!b || c > b[0]) b = [c, P]; } T = { P:b[1] }; } L.sel = null; moveL(id, T.P, 800); draw(); return; }
+      else if(act === "newN"){ let z = null; for(let i = 0; i < 60 && !z; i++) z = genPl(rnd(5, 7), rnd(7, 8)); if(z){ L.net = z.N; L.netS = z.P; const T = tangP(z.N, z.P, 3, 2, 6) || tangP(z.N, z.P, 1, 1, 9) || { P:z.P }; L.P.live = T.P.map(p => p.slice()); L.net0 = T.P; L.H.live = []; L.sel = null; } }
+    } else if(W === "pipe"){
+      const D = plOf(id), p = pzId(id); if(act === "pz"){ L.pz = v; } else if(act === "pf"){ D.sel = D.sel === +v ? null : +v; D.msg = ""; D.bad = null; } else if(act === "pt"){ if(D.sel != null) autoPl(p, D, D.sel, +v); } else if(act === "undoL") undoPl(D); else if(act === "clrL"){ snapPl(D); D.L = []; D.msg = ""; D.bad = null; D.sel = null; } else if(act === "paintL") L.fc = !L.fc;
+    } else if(W === "paint"){
+      const t = ptOf(id), F = facesOf(id), n = Object.keys(t.on).length; if(act === "clrT"){ t.on = {}; t.msg = ""; } else if(act === "pone"){ const i = [...Array(F.f).keys()].find(j => t.on[j] == null); if(i != null) pourF(t, F, i); t.msg = ""; } else if(act === "said") t.msg = n === F.f - 1 && t.on[F.outer] == null ? "One face is still white. Look outside the lines." : "Some of it is still white."; else if(act === "newF"){ const q = mkFc(pick(["sweet", "mild"])); L.pc = { N:q.N, P:q.P }; L.paint.live = { on:{}, msg:"" }; }
+    } else if(W === "build"){
+      const B = bOf(id); L.cant = false; if(act === "vx") tapVU(B, +v); else if(act === "mvB"){ B.mv = !B.mv; B.sel = null; } else if(act === "undoB") undoB(B); else if(act === "oneB"){ snapB(B); B.N = { n:1, E:[] }; B.P = [[.5, .5]]; B.sel = null; } else if(act === "dropU"){ if(B.sel != null) dropU(B, B.sel); } else if(act === "cant") L.cant = true; else if(act === "chal") L.T = +v ? newT() : null;
+      else if(act === "dotU"){ let b = null; const fr = B.sel; for(let i = 0; i <= 14; i++) for(let j = 0; j <= 14; j++){ const p = [i / 14, j / 14], M = { n:B.N.n + 1, E:B.N.E.concat(fr == null ? [] : [[fr, B.N.n]]) }, P = B.P.concat([p]); if(crossN(M, P) > crossN(B.N, B.P)) continue; const r = Math.min(...B.P.map(q => dist(p, q)), ...B.N.E.map(e => dSegU(p, B.P[e[0]], B.P[e[1]]) * 1.6), fr == null ? 1 : 1, ...(fr == null ? [] : B.P.map((q, w) => w === fr ? 1 : dSegU(q, p, B.P[fr]) * 1.6))) - (fr == null ? 0 : dist(p, B.P[fr]) * .2); if(!b || r > b[0]) b = [r, p]; } if(b) addU(B, b[1]); }
+    } else { if(act === "sid"){ L.sid = v; if(L.m == null) L.m = 0; } else if(act === "eye"){ if(L.m == null) L.m = 0; L.eye = +v; goLive({ m:+v }, 900 + 900 * Math.abs(L.m - v), () => { L.eye = null; }); draw(); return; } }
+    draw();
+  }
+  function dynText(){ return null; }
+
+  /* ---------------- the question card ---------------- */
+  function cardParts(){
+    const q = S.q, R = S.R, K = q.kind, fig = (w, h, u) => cardFig(w, h, u), task = h => `<div class="taskL">${h}</div>`, vv = (v, e, f) => `${pl(v, "vertex", "vertices")} · ${pl(e, "edge")} · ${pl(f, "face")}`;
+    if(K === "un") return { t:"Untangle it", s:"The same joins, another drawing", slot:"", fig:fig(430, 240, 13), note:"Could you move the dots so that nothing crosses?" };
+    if(K === "one") return { t:"One move", s:"Say which before you try", slot:"", fig:fig(430, 240, 13), note:"You may move only one dot. Which one would untangle it?" };
+    if(K === "tg") return { t:"Tangle it", s:"Then swap with a partner", slot:"", fig:fig(430, 240, 13), note:`Drag the dots to make at least ${q.k} crossings. Is it still the same graph?` };
+    if(K === "jn") return { t:"Your own graph", s:"Planar, or not?", slot:"", fig:fig(430, 240, 13), note:"Can it be drawn with nothing crossing?" };
+    if(K === "pipe") return R.z.sv ? { t:R.z.n === 6 ? "The three houses" : "Three houses, two services", s:"A made-up street", slot:"", fig:fig(430, 268, 12), note:`Every house needs ${listAnd(R.z.nm.slice(3).map(x => x.toLowerCase()))}. No pipe may cross another one.` } : { t:"The five towns", s:"Five made-up towns", slot:"", fig:fig(430, 268, 12), note:R.z.miss ? `Every town needs a road to every other town, except from ${LETS[R.z.miss[0]]} to ${LETS[R.z.miss[1]]}. No roads may cross, and there are no bridges.` : "Every town needs a road to every other town. No roads may cross, and there are no bridges." };
+    if(K === "pf") return { t:q.id === "u33" ? "The three houses, settled" : "The five towns, settled", s:"Best after the tab What stays the same?", slot:"", fig:fig(430, 262, 12), note:"Nobody has ever done it. Prove that nobody ever will." };
+    if(K === "hex") return { t:"Is this one planar?", s:"A hexagon and its long diagonals", slot:"", fig:fig(430, 250, 13), note:"Can it be drawn with nothing crossing?" };
+    if(K === "sub") return { t:"One more town", s:"The five towns, with a stop on the way", slot:"", fig:fig(430, 260, 13), note:"There is a new town, F, on the road from A to B. Does it help?" };
+    if(K === "fc") return { t:"Count the faces", s:"Paint them", slot:"", fig:fig(430, 240, 13), note:"How many regions does it cut the page into?" };
+    if(K === "fx") return { t:"Count the faces", s:"But look at the crossings", slot:"", fig:fig(430, 240, 13), note:"How many faces does this graph have?" };
+    if(K === "fm") return { t:"Make one", s:"Is there one?", slot:task(`${pl(R.v, "vertex", "vertices")} and ${pl(R.f, "face")}`), note:`In one piece, with nothing crossing. ${SIMP}` };
+    if(K === "gr") return { t:"What stays the same?", s:"One edge at a time", slot:"", fig:cardGr(), note:"Build a graph up from one dot. Count the vertices, the edges and the faces as you go." };
+    if(K === "td") return { t:"Take it apart", s:"One edge at a time", slot:"", fig:fig(430, 240, 13), note:"Take it apart until there is only one dot left. What stays the same?" };
+    if(K === "tw") return { t:"Two pieces", s:"Does it still work?", slot:"", fig:fig(450, 230, 13), note:"Count the vertices, the edges and the faces. What do you get?" };
+    if(K === "mf" || K === "num"){ const k = R.ask || q.ask, w = { v:() => `${pl(R.e, "edge")} and ${pl(R.f, "face")}`, e:() => `${pl(R.v, "vertex", "vertices")} and ${pl(R.f, "face")}`, f:() => `${pl(R.v, "vertex", "vertices")} and ${pl(R.e, "edge")}` }[k](); return { t:"Find the missing number", s:"A planar graph in one piece", slot:task(cap(w)), note:`How many ${WD_[k][0]} does it have?${k === "f" ? " Count the outside." : " The outside is one of the faces."}` }; }
+    if(K === "sol") return { t:cap(R.s.nm), s:"A solid as a graph", slot:"", fig:fig(430, 240, 13), note:"Its corners are vertices. Can its edges be drawn with nothing crossing?" };
+    if(K === "deg") return q.id === "soccer" ? { t:"The soccer ball", s:"The kind with black and white panels", slot:task("60 corners, and 3 seams meet at every one"), note:"How many panels does it have? You don’t need to count them." } : { t:"Only the degrees", s:"A planar graph in one piece", slot:task(`${cap(pl(R.v, "vertex", "vertices"))}, and every degree is ${DG[q.id].d}`), note:"How many faces does it have? Count the outside." };
+    return { t:"Could there be one?", s:"A planar graph in one piece", slot:task(vv(R.v, R.e, R.f)), note:"The outside is one of the faces. Test it before you draw anything." };
+  }
+  function cardGr(){ const q = S.q, sv = q.o; void sv; return `<svg class="qFig sc" viewBox="0 0 430 90" role="img" aria-label="One dot, then a dot with one edge, then a triangle">${[[70, 0], [190, 1], [320, 3]].map(([x, n]) => n === 0 ? `<circle cx="${x}" cy="45" r="8" fill="${COL.tealD}"/>` : n === 1 ? `<path d="M${x - 26} 45h52" stroke="${COL.line}" stroke-width="4"/><circle cx="${x - 26}" cy="45" r="8" fill="${COL.tealD}"/><circle cx="${x + 26}" cy="45" r="8" fill="${COL.tealD}"/>` : `<path d="M${x} 16l32 56h-64z" fill="#fde68a" stroke="${COL.line}" stroke-width="4"/><circle cx="${x}" cy="16" r="8" fill="${COL.tealD}"/><circle cx="${x + 32}" cy="72" r="8" fill="${COL.tealD}"/><circle cx="${x - 32}" cy="72" r="8" fill="${COL.tealD}"/>`).join("")}<path d="M108 45h30M240 45h26" stroke="${COL.soft}" stroke-width="3" stroke-linecap="round"/><path d="M132 39l7 6-7 6M260 39l7 6-7 6" fill="none" stroke="${COL.soft}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`; }
+
+  /* ---------------- your own ---------------- */
+  const OWN = { 1:["A-B, B-C, C-D, D-A, A-C, C-E, E-A"], 2:["A-B, B-C, C-D, D-E, E-A, A-C, A-D, B-D, B-E"], 3:["A-B, B-C, C-D, D-A, A-C, D-E"], 4:["A-B, B-C, C-A, C-D, D-E"], 5:["7", "10", ""] }, canOwn = () => true;
+  function ownForm(t){
+    const i1 = (id, v, w, m) => `<input id="${id}" value="${esc(v)}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="${w}"${m ? ` inputmode="numeric"` : ""}>`, O_ = OWN[t], J_ = "Joins such as A\u2011B, B\u2011C, C\u2011D, with up to 8 letters. Join each pair only once.";
+    if(t === 5) return { title:"Your own numbers", html:[["v", "Vertices"], ["e", "Edges"], ["f", "Faces"]].map(([k, w], i) => `<span class="lab">${w}</span>${i1("oA" + k, O_[i], w, true)}`).join(""), note:"Type two of them, and leave the other one empty. The outside is one of the faces." };
+    return { title:"Your own graph", html:`<span class="lab">Joins</span>${i1("oA", O_[0], "Who is joined to whom")}`, note:J_ + (t === 2 ? " Can it be drawn with nothing crossing?" : "") };
+  }
+  function ownWire(){}
+  function ownParse(t){
+    const val = id => { const e = $(id); return e ? e.value : ""; }, base = { tab:t, l:"own", own:1 };
+    if(t === 5){ const T = ["v", "e", "f"].map(k => val("oA" + k).trim()); OWN[5] = T; if(T.some(x => x && !/^\d+$/.test(x))) return { err:"Use whole numbers." }; const em = T.map((x, i) => x ? -1 : i).filter(i => i >= 0); if(em.length !== 1) return { err:em.length ? "Type two of the numbers." : "Leave one of them empty, for the class to find." }; let [v, e, f] = T.map(Number); if([v, e, f].some(x => x > 500)) return { err:"Use numbers up to 500." }; const k = "vef"[em[0]]; if(k === "v") v = 2 + e - f; else if(k === "e") e = v + f - 2; else f = 2 - v + e;
+      if(v < 1) return { err:k === "v" ? `That would need ${vs(v)} vertices. Use more edges, or fewer faces.` : "Use 1 vertex or more." }; if(f < 1) return { err:k === "f" ? `With ${pl(v, "vertex", "vertices")} and ${pl(e, "edge")} it can’t be in one piece. Use ${pl(v - 1, "edge")} or more.` : "There is always 1 face, the outside." }; if(e < 0) return { err:"Try some bigger numbers." }; return { q:Object.assign(base, { kind:"num", ask:k, x:{ v, e, f } }) }; }
+    OWN[t] = [val("oA")]; const A = readJ(val("oA"), 2); if(A.err) return A; let N = A.N, nm = A.nm; if(!simple(N)) return { err:"Join each pair once, and no vertex to itself." }; if(nm.join("") !== LET.slice(0, N.n)) return { err:"Use the letters A, B, C and so on, with none left out." }; if(piecesN(N).c > 1) return { err:"Keep it in one piece: some of the letters aren’t joined up." }; if(N.n < 3) return { err:"Use three letters or more." };
+    N = { n:N.n, E:N.E.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]) }; const pln = isPlanar(N);
+    if(t <= 2){ let T = null; for(let i = 0; i < 500; i++){ const P = i % 2 ? shuffle(ringQ(N.n)) : [...Array(N.n)].map(() => [Math.random(), Math.random()]), c = crossN(N, P); if(!okLay(N, P, .1)) continue; const s = Math.abs(c - (pln ? 4 : 5)); if(!T || s < T[0]) T = [s, P, c]; } if(!T || !T[2]) return { err:"There is nothing to untangle there: it can’t even be tangled. Add some more joins." }; const S_ = pln ? flatP(N) : fewP(N); if(!S_) return { err:"Try a smaller one." }; const o = { N, P:r2(T[1]), S:r2(S_) }; return { q:Object.assign(base, t === 1 && pln ? { kind:"un" } : { kind:"jn" }, o) }; }
+    if(!pln) return { err:"That one is non-planar, so it has no faces to count. Try it on the tab Never?" }; const P = flatP(N); if(!P) return { err:"Try a smaller one." };
+    if(t === 3) return { q:Object.assign(base, { kind:"fc", N, P:r2(P) }) }; if(N.E.length < 3) return { err:"Use three joins or more." }; const o = ordB(N); if(!o) return { err:"Close something off: a triangle, for example." }; return { q:Object.assign(base, { kind:"gr", N, P:r2(P), o }) };
+  }
+
+  /* ---------------- settings, and the start ---------------- */
+  function paintRows(){ $("workTitle").textContent = "The working"; }
+  { const l = new URLSearchParams(location.search).get("level"), el = $("levSel"); if(l && [...el.options].some(o => o.value === l)) urlSet("lev", l); }
+  wireSet("levSel", "lev", "new"); wireSet("whatToggle", "what");
+  startStage({});
+
+  window.__UT__ = {
+    S, get ST(){ return ST; }, get IDX(){ return IDX; }, get WL(){ return WL; }, G, REST, REVEAL, PZ, SOL, SOLS, DG, EX, FM, L5, LET, NT, degN, piecesN, crossN, xL, onL, isPlanar, flatP, fewP, genPl, facesD, linesP, faceAt, oneP, solP, toB, toW, curvy, pzE, edgeP, needLive, handP, stateP, stateB, bOf, plOf, ptOf, pcOf, facesOf, kindOf, sidOf, newT, connD:null, readJ, get RV(){ return RV; }, setRV(id, t){ RV = { id, key:qKey, t }; },
+    derive, makeQ, okQ, qSig, DEFQ, outcomeOf, sceneAt, sceneRaw, frame, ovFor, resFor, boxOf, hitB, txW, onAct, handDown, handMove, handUp, handOver, liveOn, boxAt, rowHTML, tipOf, atLev, ownParse,
+    setQuestion, next, back, again, showAll, newQ, draw, setMode, rework, openOwn, closeOwn, useOwn, setCalc, setLens, vote, get shell(){ return shell; }
+  };
+})();
+</script>
+</body>
+</html>

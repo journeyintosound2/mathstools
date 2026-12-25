@@ -6679,6 +6679,14 @@ window.MMT_TOOL_LINKS = {
       tags: ["lesson plan", "printable", "practical", "outdoors", "active", "groups", "recording sheet", "konigsberg", "seven bridges", "chalk", "masking tape", "eulerian trail", "eulerian circuit", "odd vertex", "networks", "no devices", "predict first", "stage 5"]
     },
     {
+      title: "Untangle It: Planar Graphs and Euler’s Formula",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/measurement-space/untangle-it/",
+      ideas: ["planar-euler"],
+      note: "Path outcome. Which graphs can be drawn with nothing crossing, and what is always true of the ones that can? Five tabs. Untangle it: drag the dots until no edges cross, or say which one dot to move. Never? Three houses and three services, or five towns with a road between every two: draw the pipes yourself, then prove that nobody will ever do it. Count the faces: pour paint, and find out why the outside counts. What stays the same? Build a graph one edge at a time and see why v − e + f is always 2. Use it: missing numbers, a cube seen through one of its faces, and the panels of a soccer ball. Four levels, Sweet to Spicy. Challenges, and type your own graph.",
+      tags: ["networks", "graph theory", "planar graph", "planar graphs", "non-planar", "crossing edges", "faces of a graph", "regions", "euler", "euler's formula", "v - e + f = 2", "vertices edges faces", "three utilities problem", "three houses three services", "water gas electricity puzzle", "k3,3", "k5", "untangle", "planarity", "polyhedron", "cube", "prism", "pyramid", "octahedron", "dodecahedron", "soccer ball", "proof", "predict first", "challenge", "type your own", "path outcome", "stage 5"]
+    },
+    {
       title: "Number Sum Chain",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-5/measurement-space/square-sum-chain/",

@@ -137,6 +137,7 @@ window.MMT_TOOL_FAMILIES = {
   "/interactive-tools/stage-5/measurement-space/every-bridge-once/": [
     "/interactive-tools/stage-5/measurement-space/every-bridge-once/lesson-plan.html"
   ],
+  "/interactive-tools/stage-5/measurement-space/untangle-it/": [],
   "/interactive-tools/stage-5/algebra/what-power/": [
     "/worksheet-creators/stage-5/algebra/logarithms-meaning-graphs-and-scales.html?types=A,B,C,D,E,F,G,H,I",
     "/online-quizzes/stage-5/algebra/logarithms/what-power.html",
