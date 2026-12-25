@@ -328,8 +328,8 @@ window.MMT_SOLIDS_ENGINE = (() => {
     const ry = R * 0.3;
     g.appendChild(el("path", { d: `M ${cx - R} ${baseY} L ${cx} ${baseY - Hh} L ${cx + R} ${baseY} A ${R} ${ry} 0 0 1 ${cx - R} ${baseY}`, fill: SIDE, stroke: INK, "stroke-width": 2.4 }));
     g.appendChild(el("path", { d: `M ${cx - R} ${baseY} A ${R} ${ry} 0 0 1 ${cx + R} ${baseY}`, fill: "none", stroke: INK, "stroke-width": 1.4, "stroke-dasharray": "6 5" }));
-    if (lab.h !== undefined) { dash(g, [cx, baseY], [cx, baseY - Hh]); rightMark(g, [cx, baseY], [1, 0], [0, -1]); dimLabel(g, lab.h, cx - 18, baseY - Hh * 0.45, { anchor: "end" }); }
-    if (lab.r !== undefined) { dash(g, [cx, baseY], [cx + R, baseY]); dimLabel(g, lab.r, cx + R / 2, baseY + 18); }
+    if (lab.h !== undefined) { dash(g, [cx, baseY], [cx, baseY - Hh]); rightMark(g, [cx, baseY], [1, 0], [0, -1]); dimLabel(g, lab.h, cx - 9, baseY - Math.min(Hh * 0.42, Math.max(18, Hh * 0.3)), { anchor: "end" }); }
+    if (lab.r !== undefined) { dash(g, [cx, baseY], [cx + R, baseY]); dimLabel(g, lab.r, cx + R / 2, baseY + ry + 13); }        // under the solid, so the base's curve doesn't run through it
     if (lab.l !== undefined) dimLabel(g, lab.l, cx + R / 2 + 16, baseY - Hh / 2 - 6, { anchor: "start" });
   }
   function cylinderAt(g, cx, baseY, R, Hh, lab, topOpen = false) {
@@ -340,7 +340,7 @@ window.MMT_SOLIDS_ENGINE = (() => {
     if (!topOpen) g.appendChild(el("ellipse", { cx, cy: topY, rx: R, ry, fill: TOPF, stroke: INK, "stroke-width": 2.4 }));
     else g.appendChild(el("path", { d: `M ${cx - R} ${topY} A ${R} ${ry} 0 0 0 ${cx + R} ${topY}`, fill: "none", stroke: INK, "stroke-width": 2.4 }));
     if (lab.ch !== undefined) dimLabel(g, lab.ch, cx + R + 12, baseY - Hh / 2, { anchor: "start" });
-    if (lab.cr !== undefined) { dash(g, [cx, baseY], [cx + R, baseY]); dimLabel(g, lab.cr, cx + R / 2, baseY + 18); }
+    if (lab.cr !== undefined) { dash(g, [cx, baseY], [cx + R, baseY]); dimLabel(g, lab.cr, cx + R / 2, baseY + ry + 13); }
   }
   function hemiAt(g, cx, baseY, R, lab, up = true) {
     const ry = R * 0.3;
@@ -367,10 +367,10 @@ window.MMT_SOLIDS_ENGINE = (() => {
     } else if (kind === "sphere") {
       const R = 110;
       g.appendChild(el("circle", { cx: 170, cy: 150, r: R, fill: FACE, stroke: INK, "stroke-width": 2.6 }));
-      g.appendChild(el("path", { d: `M 60 150 A ${R} 32 0 0 0 280 150`, fill: "none", stroke: INK, "stroke-width": 1.6 }));
-      g.appendChild(el("path", { d: `M 60 150 A ${R} 32 0 0 1 280 150`, fill: "none", stroke: INK, "stroke-width": 1.2, "stroke-dasharray": "6 5" }));
+      g.appendChild(el("path", { d: `M 60 150 A ${R} 40 0 0 0 280 150`, fill: "none", stroke: INK, "stroke-width": 1.6 }));
+      g.appendChild(el("path", { d: `M 60 150 A ${R} 40 0 0 1 280 150`, fill: "none", stroke: INK, "stroke-width": 1.2, "stroke-dasharray": "6 5" }));
       g.appendChild(el("circle", { cx: 170, cy: 150, r: 3.5, fill: INK }));
-      if (lab.r !== undefined) { dash(g, [170, 150], [280, 150]); dimLabel(g, lab.r, 225, 130); }
+      if (lab.r !== undefined) { dash(g, [170, 150], [280, 150]); dimLabel(g, lab.r, 222, 133); }
       if (lab.d !== undefined) { dash(g, [60, 150], [280, 150]); dimLabel(g, lab.d, 170, 130); }
       H = 280;
     } else if (kind === "hemisphere") {
@@ -389,9 +389,28 @@ window.MMT_SOLIDS_ENGINE = (() => {
       const fm = pj([0, 0, -1]);
       if (lab.h !== undefined) { dash(g, apex, foot); g.appendChild(el("circle", { cx: r1(foot[0]), cy: r1(foot[1]), r: 2.5, fill: DIM })); dimLabel(g, lab.h, foot[0] - 14, (apex[1] + foot[1]) / 2 + 20, { anchor: "end" }); }
       if (lab.slant !== undefined) { dash(g, apex, fm, "#b91c1c"); dimLabel(g, lab.slant, (apex[0] + fm[0]) / 2 + 14, (apex[1] + fm[1]) / 2, { anchor: "start" }); }
-      if (lab.a !== undefined) { const p = pj([0, 0, -1]); const q = pj([rect ? 1.5 : 1, 0, 0]); dimLabel(g, lab.a, p[0], p[1] + 22); if (lab.b !== undefined) dimLabel(g, lab.b, q[0] + 30, q[1] + 10); }
+      if (lab.a !== undefined) { const p = pj([0, 0, -1]); const q = pj([rect ? -1.5 : -1, 0, 0]);       // the base edge on the left, which can be seen
+        dimLabel(g, lab.a, p[0], p[1] + 22); if (lab.b !== undefined) dimLabel(g, lab.b, q[0] - 10, q[1] + 14, { anchor: "end" }); }
       if (lab.edge !== undefined) { const p = pj([1.5 * (rect ? 1 : 0.667), hh / 2, -0.5]); dimLabel(g, lab.edge, p[0] + 16, p[1], { anchor: "start" }); }
       H = 320;
+    } else if (kind === "cylinder-less-cone") {
+      // a cylinder with a cone drilled out of it from the top
+      const R = 80; const Hh = clampR((d.h || 2) / (d.r || 1), 1, 2.6) * R * 0.8; const top = 40; const by = top + Hh;
+      cylinderAt(g, 160, by, R, Hh, { ch: lab.h, cr: undefined });
+      g.appendChild(el("path", { d: `M ${160 - R} ${top} L 160 ${by} L ${160 + R} ${top}`, fill: "rgba(255,255,255,.72)", stroke: "#b91c1c", "stroke-width": 1.8, "stroke-dasharray": "6 5" }));
+      g.appendChild(el("ellipse", { cx: 160, cy: top, rx: R, ry: R * 0.3, fill: TOPF, stroke: INK, "stroke-width": 2.4 }));
+      if (lab.r !== undefined) { dash(g, [160, top], [160 + R, top]); dimLabel(g, lab.r, 160 + R / 2, top - R * 0.3 - 13); }
+      H = by + 50;
+    } else if (kind === "cube-less-sphere") {
+      const s = 150, x = 70, y = 70, dx = 58, dy = -40;
+      g.appendChild(el("polygon", { points: P([[x, y], [x + s, y], [x + s, y + s], [x, y + s]]), fill: SIDE, stroke: INK, "stroke-width": 2.4 }));
+      g.appendChild(el("polygon", { points: P([[x, y], [x + dx, y + dy], [x + s + dx, y + dy], [x + s, y]]), fill: TOPF, stroke: INK, "stroke-width": 2.4 }));
+      g.appendChild(el("polygon", { points: P([[x + s, y], [x + s + dx, y + dy], [x + s + dx, y + s + dy], [x + s, y + s]]), fill: FACE, stroke: INK, "stroke-width": 2.4 }));
+      const ox = x + s / 2 + dx / 2, oy = y + s / 2 + dy / 2;
+      g.appendChild(el("circle", { cx: ox, cy: oy, r: s / 2, fill: "rgba(255,255,255,.55)", stroke: "#b91c1c", "stroke-width": 2, "stroke-dasharray": "6 5" }));
+      g.appendChild(el("ellipse", { cx: ox, cy: oy, rx: s / 2, ry: s * 0.15, fill: "none", stroke: "#b91c1c", "stroke-width": 1.3, "stroke-dasharray": "6 5" }));
+      if (lab.a !== undefined) dimLabel(g, lab.a, x + s / 2, y + s + 17);
+      H = 260;
     } else if (kind === "cone-cylinder" || kind === "hemisphere-cylinder") {
       const R = 70;
       const ch = clampR((d.ch || 2) / (d.r || 1), 0.6, 2.2) * R;
@@ -407,7 +426,8 @@ window.MMT_SOLIDS_ENGINE = (() => {
       const topY = 30 + R;
       hemiAt(g, 170, topY, R, { r: lab.r });
       g.appendChild(el("path", { d: `M ${170 - R} ${topY} L 170 ${topY + Hh} L ${170 + R} ${topY}`, fill: SIDE, stroke: INK, "stroke-width": 2.4 }));
-      if (lab.h !== undefined) { dash(g, [170, topY], [170, topY + Hh]); dimLabel(g, lab.h, 158, topY + Hh * 0.55, { anchor: "end" }); }
+      if (lab.h !== undefined) { dash(g, [170, topY], [170, topY + Hh]); dimLabel(g, lab.h, 160, topY + 30, { anchor: "end" }); }
+      if (lab.l !== undefined) dimLabel(g, lab.l, 170 + R / 2 + 14, topY + Hh / 2 + 8, { anchor: "start" });
       H = topY + Hh + 30;
     } else if (kind === "pyramid-prism") {
       const hh = clampR((d.h || 1) / ((d.a || 1) / 2), 0.7, 2.2);

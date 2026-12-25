@@ -42,7 +42,7 @@
 
   /* ---------------- tokens ---------------- */
   function normalise(raw) {
-    let s = String(raw == null ? "" : raw).normalize("NFC");
+    let s = String(raw == null ? "" : raw).normalize("NFC").replace(/[\u200b-\u200d\u2060\ufeff]/g, "");   // marks with no width, from a pasted answer
     s = s.replace(/[−–—]/g, "-").replace(/[×·•∙]/g, "*").replace(/÷/g, "/").replace(/√/g, " sqrt ").replace(/∛/g, " cbrt ").replace(/π/g, " pi ")
       .replace(/≤|=<|<=/g, "≤").replace(/≥|=>|>=/g, "≥").replace(/\+\s*-|\+\/-|\+-/g, "±").replace(/ | | /g, " ");
     s = s.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺ⁿˣ]+/g, m => "^(" + m.split("").map(c => SUP[c]).join("") + ")");
@@ -186,12 +186,14 @@
   const close = (a, b, tol = 1e-8) => Math.abs(a - b) <= tol * Math.max(1, Math.abs(a), Math.abs(b));
   /* "same" | "near" (within ½%: a rounded decimal for an exact value) | "diff" */
   function compare(a, b, shift = 0) {
-    const es = envs(new Set([...symbols(a), ...symbols(b)]), shift); let n = 0, near = true, same = true;
+    const names = new Set([...symbols(a), ...symbols(b)]), fixed = !names.size;      // fixed: numbers only, so 1.99 × 10^-12 is judged by its own size, not against 1
+    const es = envs(names, shift); let n = 0, near = true, same = true;
     for (const pm of hasPM(a) || hasPM(b) ? [1, -1] : [1]) for (const e of es) {
       const x = ev(a, e, pm), y = ev(b, e, pm);
       if (!isFinite(x) && !isFinite(y)) continue;
       if (!isFinite(x) || !isFinite(y)) return "diff";
-      n++; if (!close(x, y)) same = false; if (Math.abs(x - y) > 0.006 * Math.max(0.5, Math.abs(y))) near = false;
+      const own = fixed && y !== 0;
+      n++; if (own ? Math.abs(x - y) > 1e-8 * Math.abs(y) : !close(x, y)) same = false; if (Math.abs(x - y) > 0.006 * (own ? Math.abs(y) : Math.max(0.5, Math.abs(y)))) near = false;
     }
     if (n < 2) return shift ? "diff" : compare(a, b, 5.3);      // roots of negatives at the small points: try larger ones
     return same ? "same" : near ? "near" : "diff";
@@ -254,32 +256,59 @@
     return "";
   }
 
+  const decimal = n => any(n, x => x.t === "num" && !Number.isInteger(x.v));
+  /* a term with its multiplying still to do: 3x + 3 × 4, or 15 × x × x for 15x² */
+  const undone = n => any(n, x => { if (x.t !== "mul") return false; const fs = factorsOf(x), seen = new Set(); let nums = 0;
+    for (const f of fs) { const g = unneg(f); if (g.t === "num") { if (++nums > 1) return true; continue; } const k = g.t === "sym" ? g.n : g.t === "pow" && g.b.t === "sym" ? g.b.n : null; if (k) { if (seen.has(k)) return true; seen.add(k); } } return false; });
+
+  /* What was typed without its extras: "A = " or "P(x) = " in front, and the unit that is printed after the box
+     (216π cm³ for 216π) behind. A different unit is left on, and says so. */
+  const UNIT = /(?:^|[\s\d)π⁰¹²³⁴-⁹])((?:mm|cm|km|m|ha|kg|mg|g|t|ML|kL|mL|L|ms|min|h|s|units?|°)(?:\s*(?:\^\s*[23]|[²³]))?)\.?\s*$/;
+  const unitWord = u => String(u).replace(/<sup>\s*([23])\s*<\/sup>/g, "^$1").replace(/<[^>]+>/g, "").replace(/²/g, "^2").replace(/³/g, "^3").replace(/[\s.]/g, "");
+  function bareTyping(q, raw, letters) {
+    let s = String(raw == null ? "" : raw).trim().replace(/^[A-Za-z]\s*=\s*(?=.)/, m => (q.allowLhs ? "" : m)).replace(/^[A-Za-z]\s*\(\s*[a-z]\s*\)\s*=\s*(?=.)/, "");
+    if (!letters.has("x")) s = s.replace(/([\d)])\s*[xX]\s*(?=[\d(])/g, "$1 × ");      // 7.02 x 10^5, when there is no x in the question
+    const own = String(q.unit || "").replace(/<[^>]+>/g, "").trim();      // m/s, watts
+    if (own.length > 2 && s.length > own.length && s.endsWith(own) && /[\s\d⁰-⁹¹²³]/.test(s[s.length - own.length - 1])) return { s: s.slice(0, -own.length).trim() };
+    const u = q.unit ? UNIT.exec(s) : null;
+    if (u && u.index + u[0].length > u[1].length && ![...unitWord(u[1]).replace(/\^\d/, "")].every(c => letters.has(c))) {
+      if (unitWord(u[1]) !== unitWord(q.unit)) return { nudge: `The unit is already there (${q.unit}) — type just the ${letters.size ? "expression" : "number"}.` };
+      s = s.slice(0, s.length - (u[0].length - u[0].indexOf(u[1]))).trim();
+    }
+    return { s };
+  }
+
   /* ---------------- CHECK.expr ---------------- */
   const HOW = "Use ^ for an index (x^2), / for a fraction and brackets round a top or bottom with more than one term.";
   function exprCheck(q, raw) {
     const want = q._tree || (q._tree = parse(q.expr));
-    const s = String(raw == null ? "" : raw).trim().replace(/^[A-Za-z]\s*=\s*(?=.)/, m => (q.allowLhs ? "" : m));
+    const bt = bareTyping(q, raw, new Set([...symbols(want)].filter(v => v !== "π"))), s = bt.s;
+    if (bt.nudge) return bt;
     if (!s) return { nudge: "Type your answer." };
     const got = parse(s);
     if (!got) return { nudge: /=/.test(s) ? "Type just the expression — no equals sign." : "I can't read that. " + HOW };
-    const extra = [...symbols(got)].filter(v => !symbols(want).has(v));
-    if (extra.length && symbols(want).size) return { nudge: `This question uses ${[...symbols(want)].join(", ")} — check the letter${extra.length > 1 ? "s" : ""} you typed (${extra.join(", ")}).` };
     const cmp = compare(got, want);
-    if (cmp === "near" && !q.approx) return { nudge: q.exactHint || "Close — but give the exact value, not a rounded decimal." };
+    // a letter that is not in the answer: only a slip when the value is wrong too (18fx/45kx is equal, just not cancelled)
+    const extra = [...symbols(got)].filter(v => !symbols(want).has(v));
+    if (cmp !== "same" && extra.length && symbols(want).size) return { nudge: `This question uses ${[...symbols(want)].join(", ")} — check the letter${extra.length > 1 ? "s" : ""} you typed (${extra.join(", ")}).` };
+    // "near" is only a rounded decimal when a decimal was typed: 40x + 41 for 40x + 40 is just wrong
+    if (cmp === "near" && !q.approx) return decimal(got) ? { nudge: q.exactHint || "Close — but give the exact value, not a rounded decimal." } : { ok: false };
     if (cmp !== "same" && !(q.approx && cmp === "near")) return { ok: false };
     const f = q.form || "simplify";
     if (f === "expand") {
       if (unexpanded(got)) return { nudge: "Right so far — now expand every bracket." };
       if (termsOf(got).length > termsOf(want).length) return { nudge: "Right — now collect the like terms." };
+      if (undone(got) && !undone(want)) return { nudge: "Equal — now work out the multiplying and write each term as simply as you can." };
     } else if (f === "factor") {
       if (isSum(got)) return { nudge: unexpanded(got) ? "That is equal, but it is not one product yet — keep factorising." : "That is the expanded form — write it as a product, with brackets." };
       const sg = sumFactors(got), sw = sumFactors(want);
       if (sg.some(sharesFactor) || sg.length < sw.length || (sg.length === sw.length && letterFactors(got) < letterFactors(want))) return { nudge: "Equal, but not fully factorised — there is still a common factor to take out, or a bracket that factorises again." };
-      if (any(got, x => x.t === "div") && !any(want, x => x.t === "div")) return { nudge: "Factorise without fractions." };
+      if ((any(got, x => x.t === "div") && !any(want, x => x.t === "div")) || (decimal(got) && !decimal(want))) return { nudge: "Factorise without fractions or decimals." };
     } else if (f === "simplify") {
       if (unexpanded(got) && !unexpanded(want)) return { nudge: "Right — now expand and simplify." };
       const fr = topFraction(got);
       if (fr && cancels(fr)) return { nudge: "Right value — now cancel the common factor to simplify fully." };
+      if (undone(got) && !undone(want)) return { nudge: "Equal — now work out the multiplying and write it as simply as you can." };
       if (leaves(got) > leaves(want) + (q.slack || 0)) return { nudge: q.simplifyHint || "That is equal, but it can be written more simply." };
     }
     if (q.posIndex && any(got, x => x.t === "pow" && (x.e.t === "neg" || (x.e.t === "num" && x.e.v < 0)))) return { nudge: "Write your answer with positive indices only." };
@@ -356,7 +385,7 @@
   function parseList(raw, v) {
     let s = normalise(raw).replace(/\b(or|and)\b/gi, ",").replace(/;/g, ",");
     if (v) s = s.replace(new RegExp("\\b" + v + "\\s*[=≈]", "g"), "");
-    s = s.replace(/[A-Za-z]\s*=\s*/g, "").replace(/≈/g, "");
+    s = s.replace(/[A-Za-zα-ω]\s*[=≈]\s*/g, "").replace(/≈/g, "").replace(/(\d)\s*(?:°|(?:mm|cm|km|m|s|kg|g|h)\b(?!\s*[*(]))/g, "$1");      // x = 3 cm, 53°
     const out = [];
     for (const part of s.split(",")) { if (!part.trim()) continue; const t = parse(part); if (!t || symbols(t).size) return null; if (hasPM(t)) { out.push(ev(t, {}, 1), ev(t, {}, -1)); } else out.push(ev(t, {}, 1)); }
     return out.every(isFinite) ? out : null;
@@ -418,7 +447,7 @@
   /* what the typing was read as (shown under the box) */
   C.preview = (q, v) => {
     if (!String(v).trim()) return "";
-    if (q.mode === "expr") { const t = parse(String(v).replace(/^[A-Za-z]\s*=\s*(?=.)/, m => (q.allowLhs ? "" : m))); return t ? html(t) : ""; }
+    if (q.mode === "expr") { const w = q._tree || (q._tree = parse(q.expr)), b = bareTyping(q, v, new Set([...symbols(w)].filter(x => x !== "π"))), t = b.s ? parse(b.s) : null; return t ? html(t) : ""; }
     if (q.mode === "eqn") { const e = splitEq(v); return e ? `${html(e.l)} = ${html(e.r)}` : ""; }
     if (q.mode === "ineq") { const m = /^(.+?)\s*(≤|≥|<|>)\s*(.+)$/.exec(normalise(v)); if (!m) return ""; const l = parse(m[1]), r = parse(m[3]); return l && r ? `${html(l)} ${m[2]} ${html(r)}` : ""; }
     if (q.mode === "set") { const parts = normalise(v).replace(/\b(or|and)\b/gi, ",").replace(/;/g, ",").split(",").map(p => p.replace(/^\s*[A-Za-z]\s*=\s*/, "").trim()).filter(Boolean).map(p => parse(p)); return parts.length && parts.every(Boolean) ? parts.map(t => html(t)).join(", ") : ""; }

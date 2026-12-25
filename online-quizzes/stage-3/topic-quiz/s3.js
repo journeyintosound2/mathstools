@@ -232,8 +232,50 @@ function fromPromptMC(q, b, o = {}) {
 }
 const numberSentence = a => { const m = /^(.+?)\s*=\s*([^=]+)$/.exec(plain(a)); return m ? { lhs: m[1].trim(), rhs: m[2].trim() } : null; };
 
+/* "2 004 096" in words, and wrong readings of the same number (a zero missed, two groups swapped) */
+const W19 = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split(" "), W10 = "  twenty thirty forty fifty sixty seventy eighty ninety".split(" ");
+const w99 = n => n < 20 ? W19[n] : W10[Math.floor(n / 10)] + (n % 10 ? "-" + W19[n % 10] : "");
+const w999 = n => n < 100 ? w99(n) : `${W19[Math.floor(n / 100)]} hundred${n % 100 ? " and " + w99(n % 100) : ""}`;
+const inWords = n => [[1e6, " million"], [1e3, " thousand"], [1, ""]].map(([v, s]) => { const c = Math.floor(n / v) % 1000; return c ? w999(c) + s : ""; }).filter(Boolean).join(" ");
+/* What is always true for the sides / angles of a shape: a wrong choice here is never true for that shape. */
+const PROPS = {
+  sides: {
+    square: ["Four equal sides, with opposite sides parallel", "Exactly one pair of parallel sides", "No parallel sides", "Four sides of different lengths"],
+    rectangle: ["Opposite sides equal and parallel", "Exactly one pair of parallel sides", "No parallel sides", "All four sides must be equal"],
+    trapezium: ["Exactly one pair of parallel sides", "Two pairs of parallel sides", "No parallel sides", "All four sides must be equal"],
+    kite: ["Two pairs of equal sides next to each other", "Opposite sides must be equal", "Exactly one pair of parallel sides", "Four sides of different lengths"]
+  },
+  angles: {
+    square: ["Four right angles", "Exactly two right angles", "No right angles", "Four angles of different sizes"],
+    parallelogram: ["Opposite angles are equal", "All four angles must be equal", "There must be a right angle", "Four angles of different sizes"],
+    trapezium: ["No angles need to be equal", "All four angles must be equal", "Opposite angles must be equal", "There must be four right angles"],
+    kite: ["One pair of opposite angles is equal", "All four angles must be equal", "There must be a right angle", "Four angles of different sizes"]
+  }
+};
+PROPS.sides.rhombus = PROPS.sides.square; PROPS.sides.parallelogram = PROPS.sides.rectangle; PROPS.angles.rectangle = PROPS.angles.square; PROPS.angles.rhombus = PROPS.angles.parallelogram;
+
+/* a number plane with its axis numbers at reading size (the quiz's own plane, as in the plotting questions) */
+const planeQ = (q, out) => {
+  const c = q.diagram && q.diagram.config, four = c && (c.quadrants === 4 || (c.points || []).some(p => p.x < 0 || p.y < 0)); if (!out || !c || !c.points) return out;
+  out.diagram = { grid: { xMin: four ? -5 : 0, xMax: four ? 5 : 6, yMin: four ? -5 : 0, yMax: four ? 5 : 6, cell: four ? 34 : 46, points: c.points.map(p => ({ x: p.x, y: p.y, label: p.label, color: "#1d4ed8" })) } };
+  return out;
+};
+
 const SPEC = {
   rn: {
+    "read-millions": q => {
+      const m = /^Write ([\d ]+) in words/.exec(plain(q.prompt)); if (!m) return undefined;
+      const n = num(m[1]), g = [Math.floor(n / 1e6), Math.floor(n / 1e3) % 1000, n % 1000], mk = (a, b, c) => a * 1e6 + b * 1e3 + c, right = inWords(n);
+      const slip = x => x >= 100 ? (x % 100 ? Math.floor(x / 100) * 10 + (x % 10) : x / 10) : x * 10;                       // a place lost or a zero added
+      const wrong = [mk(g[0], g[2], g[1]), mk(g[0], slip(g[1]), g[2]), mk(g[0], g[1], slip(g[2])), mk(g[0] < 10 ? g[0] * 10 : Math.floor(g[0] / 10) || 1, g[1], g[2])].filter(x => x !== n).map(inWords);
+      return mc(base(q, { prompt: `Which words say <b>${fmt(n)}</b>?` }), right, shuffle(wrong));
+    },
+    "thermometer-negative": q => {
+      const a = plain(q.answer), m = /^(\w+), by (\d+) degrees?$/.exec(a); if (!m) return undefined;
+      const t = [...plain(q.prompt).matchAll(/([−-]?\d+)°C in (\w+)/g)].map(x => [x[2], num(x[1])]); if (t.length !== 2) return null;
+      const other = t.find(x => x[0] !== m[1])[0], v = t.map(x => Math.abs(x[1])), d = Number(m[2]), bad = [Math.abs(v[0] - v[1]), Math.max(...v), d + 5].find(x => x && x !== d);
+      return mc(base(q), a, [`${m[1]}, by ${bad} degrees`, `${other}, by ${d} degrees`, `${other}, by ${bad} degrees`]);
+    },
     "order-millions": q => orderQ(q, "rn", listAfterColon(q.prompt), plain(q.answer).split(/,\s*/), ENDS(q.prompt)),
     "place-value-large": q => auto(q, "rn", "place-value-large"),
     "integer-number-line": q => {
@@ -291,7 +333,10 @@ const SPEC = {
       return Object.assign(B, { mode: "num", value: num(parts[parts.length - 1]) });
     },
     "is-it-reasonable": q => mc(base(q, { prompt: RM(cleanPrompt(q.prompt).replace(/Use estimation to decide whether this is reasonable\.?/i, "Use estimation: is this answer reasonable?")) }), plain(q.answer), ["Reasonable", "Not reasonable"], { keepOrder: ["reasonable", "not reasonable"] }),
-    "choose-strategy": q => auto(q, "ar", "choose-strategy", { mcPool: true }),
+    "choose-strategy": q => {
+      const a = plain(q.answer), m = /^Add ([\d ]+), then subtract (\d)$/.exec(a), written = "Use a written strategy or a calculator", on = "Count on from the smaller number";
+      return mc(base(q), a, m ? [`Add ${m[1]}, then add ${m[2]}`, `Count on by ones from the bigger number`, written] : a === on ? [written, "Subtract 100, then subtract 1", "Round both numbers to the nearest 100"] : [on + " by ones", "Subtract 1000, then add 1", "Double the smaller number"]);
+    },
     "constant-difference": q => auto(q, "ar", "constant-difference", { prompt: RM(plain(q.prompt).replace(/Explain why this does not change the answer, then find the answer\.?/i, "What is the answer?")) }),
     "calculator-or-not": q => mc(base(q), plain(q.answer), ["A mental strategy", "A calculator"], { keepOrder: ["mental strategy", "calculator"] }),
     "bar-model-draw": q => {
@@ -330,7 +375,7 @@ const SPEC = {
     "estimate-quotient": q => {
       const m = /Estimate ([\d ]+) ÷ (\d+) by first rounding [\d ]+ to the nearest (ten|hundred)/.exec(plain(q.prompt)); if (!m) return null;
       const r = (m[3] === "ten" ? 10 : 100), est = Math.round(num(m[1]) / r) * r / Number(m[2]);
-      return Object.assign(base(q), { mode: "num", value: est, tol: 0.999, answerHTML: `about ${fmt(est, 1)} (${fmt(Math.round(num(m[1]) / r) * r)} ÷ ${m[2]})` });
+      return Object.assign(base(q), { mode: "num", value: est, tol: 0.999, answerHTML: `about ${fmt(Math.round(est))} (${fmt(Math.round(num(m[1]) / r) * r)} ÷ ${m[2]})` });
     },
     "multiples-pattern": q => auto(q, "mr", "multiples-pattern", { mcPool: true }),
     "common-multiples": q => /,/.test(plain(q.answer)) ? null : auto(q, "mr", "common-multiples")
@@ -372,7 +417,8 @@ const SPEC = {
       return Object.assign(base(q, { prompt: RM(plain(q.prompt).replace(/^Plot the point/, "Click the grid to plot the point").replace(/ on the number plane below\.?$/, ".")), noDiagram: true }),
         { mode: "plot", x: Number(m[1]), y: Number(m[2]), grid: { xMin: c.xMin || 0, xMax: c.xMax || 6, yMin: c.yMin || 0, yMax: c.yMax || 6 } });
     },
-    "four-quadrants": q => /quadrant/i.test(q.prompt) ? mc(base(q), plain(q.answer), ["The first quadrant", "The second quadrant", "The third quadrant", "The fourth quadrant"], { keepOrder: ["first quadrant", "second quadrant", "third quadrant", "fourth quadrant"] }) : auto(q, "gm", "four-quadrants"),
+    "read-coordinates": q => planeQ(q, auto(q, "gm", "read-coordinates")),
+    "four-quadrants": q => planeQ(q, /quadrant/i.test(q.prompt) ? mc(base(q), plain(q.answer), ["The first quadrant", "The second quadrant", "The third quadrant", "The fourth quadrant"], { keepOrder: ["first quadrant", "second quadrant", "third quadrant", "fourth quadrant"] }) : auto(q, "gm", "four-quadrants")),
     "choose-length-unit": q => fromPromptMC(q, "gm"),
     __angleType: (q, id) => mc(base(q), cap1(plain(q.answer)), ["Acute", "Right", "Obtuse", "Straight", "Reflex", "Revolution"].filter(x => normW(x) !== normW(q.answer)).sort(() => Math.random() - 0.5).slice(0, 3), { keepOrder: ["acute", "right", "obtuse", "straight", "reflex", "revolution"] }),
     "estimate-angle": q => /bigger or smaller/i.test(q.prompt)
@@ -384,10 +430,14 @@ const SPEC = {
     }
   },
   an4: {
-    "vertically-opposite": q => auto(q, "an4", "vertically-opposite", { prompt: RM(cleanPrompt(q.prompt).replace(/\s*Name the angle relationship[^.]*\./i, "").replace(/, giving a reason for your answer/i, "")) })
+    "vertically-opposite": q => auto(q, "an4", "vertically-opposite", { prompt: RM(cleanPrompt(q.prompt).replace(/\s*Name the angle relationship[^.]*\./i, "").replace(/, giving a reason for your answer| and justify your answer/i, "").replace(/\s*State the angle property[^.]*\./i, "")) })
   },
   "2d": {
     __mcpool: (q, id) => auto(q, "2d", id, { mcPool: true }),
+    "shape-properties": q => {
+      const m = /^Describe the (sides|angles) of an? (\w+)\./.exec(plain(q.prompt)), L = m && PROPS[m[1]][m[2]]; if (!L) return null;
+      return mc(base(q, { prompt: `What is always true about the ${m[1]} of a ${m[2]}?`, why: `${RM(L[0])}. ${why(q)}` }), L[0], shuffle(L.slice(1)));
+    },
     "describe-translation": q => {
       const m = /^(\d+) squares? (left|right) and (\d+) squares? (up|down)$/.exec(plain(q.answer));
       const sq = n => `${n} square${n === "1" ? "" : "s"}`;
@@ -397,7 +447,7 @@ const SPEC = {
       return mc(base(q), c, [`${sq(m[1])} ${flipH[m[2]]} and ${sq(m[3])} ${m[4]}`, `${sq(m[1])} ${m[2]} and ${sq(m[3])} ${flipV[m[4]]}`, `${sq(m[3])} ${m[2]} and ${sq(m[1])} ${m[4]}`, `${sq(m[1])} ${flipH[m[2]]} and ${sq(m[3])} ${flipV[m[4]]}`]);
     },
     "name-transformation-grid": q => mc(base(q, { prompt: RM(plain(q.prompt).replace(/ Is this a translation, a reflection or a rotation\?/, " Which transformation is this?")) }), cap1(plain(q.answer)), ["Translation", "Reflection", "Rotation"], { keepOrder: ["translation", "reflection", "rotation"] }),
-    "transformations": q => mc(base(q), cap1(plain(q.answer).replace(/^(a|an) /i, "")), ["Translation", "Reflection", "Rotation"], { keepOrder: ["translation", "reflection", "rotation"] }),
+    "transformations": q => /^(yes|no)/i.test(plain(q.answer)) ? mc(base(q), /^yes/i.test(plain(q.answer)) ? "Yes" : "No", ["Yes", "No"], { keepOrder: ["yes", "no"] }) : mc(base(q), cap1(plain(q.answer).replace(/^(a|an) /i, "")), ["Translation", "Reflection", "Rotation"], { keepOrder: ["translation", "reflection", "rotation"] }),
     "choose-unit": q => fromPromptMC(q, "2d"),
     "rows-and-columns": q => auto(q, "2d", "rows-and-columns", { prompt: "What is the area of this rectangle? Try to find it without counting every square." })
   },
@@ -407,16 +457,21 @@ const SPEC = {
     "faces-edges-vertices": q => {
       const subs = (q.subparts || []).filter(p => /^\d+$/.test(plain(p.answer))); if (!subs.length) return null;
       const p = pick(subs), what = plain(p.prompt).toLowerCase(), solid = (/This is an? ([^.]+)\./.exec(plain(q.prompt)) || [])[1] || "object";
-      return Object.assign(base(q, { prompt: `This is a ${solid}. How many <b>${what}</b> does it have?` }), { mode: "num", value: num(p.answer), why: RM(plain(q.answer)) });
+      return Object.assign(base(q, { prompt: `This is ${/^[aeiou]/i.test(solid) ? "an" : "a"} ${solid}. How many <b>${what}</b> does it have?` }), { mode: "num", value: num(p.answer), why: RM((q.subparts || []).map(s => `${plain(s.prompt).replace(/[.?]$/, "")}: ${plain(s.answer)}`).join(", ") + ".") });
     },
-    "face-shapes": q => /^\d+$/.test(plain(q.answer)) ? auto(q, "3d", "face-shapes") : auto(q, "3d", "face-shapes", { mcPool: true, poolKey: x => /^\d+$/.test(plain(x.answer)) ? "n" : "w" }),
+    "face-shapes": q => /^\d+$/.test(plain(q.answer)) ? auto(q, "3d", "face-shapes") : auto(q, "3d", "face-shapes", { mcPool: true, prompt: /^Describe/.test(q.prompt) ? RM(plain(q.prompt).replace(/^Describe the faces of (.+?): how many.*$/, "Which describes the faces of $1?")) : undefined, poolKey: x => /^\d+$/.test(plain(x.answer)) ? "n" : /faces/.test(plain(x.answer)) ? "d" : "w" }),
     "fev-pattern": q => {
       const subs = (q.subparts || []).filter(p => /^\d+$/.test(plain(p.answer)) && !/table/i.test(p.prompt)); if (!subs.length) return null;
       const p = pick(subs);
-      return Object.assign(base(q, { prompt: RM(plain(q.prompt)) + " " + RM(plain(p.prompt).replace(/ that pyramid/, " a pyramid with a base of " + ((/base with (\d+) sides/.exec(plain(q.subparts.map(x => x.prompt).join(" "))) || [])[1] || "that many") + " sides")) }), { mode: "num", value: num(p.answer) });
+      return Object.assign(base(q, { prompt: RM(plain(q.prompt)) + " Some numbers are missing. " + RM(plain(p.prompt).replace(/ that (prism|pyramid)/, " a $1 with a base of " + ((/base with (\d+) sides/.exec(plain(q.subparts.map(x => x.prompt).join(" "))) || [])[1] || "that many") + " sides")) , why: (p.working || []).map(RM).join("; ") }), { mode: "num", value: num(p.answer) });
     },
-    "cube-nets": q => { const L = (q.diagram.config.nets || []).map(n => n.label); return mc(base(q), plain(q.answer), L.filter(x => x !== plain(q.answer)), { keepOrder: L.map(normW), max: 6 }); },
-    "cube-stack-views": q => { const L = (q.diagram.config.options || []).map(n => n.label); return mc(base(q), plain(q.answer), L.filter(x => x !== plain(q.answer)), { keepOrder: L.map(normW), max: 6 }); },
+    /* "Which TWO of these nets …" is answered with a pair of letters, so every choice is a pair */
+    "cube-nets": q => {
+      const L = (q.diagram.config.nets || []).map(n => n.label), a = plain(q.answer), two = / and /.test(a), all = two ? L.flatMap((x, i) => L.slice(i + 1).map(y => `${x} and ${y}`)) : L;
+      const wrong = shuffle(all.filter(x => x !== a)).slice(0, two ? 3 : 5);
+      return mc(base(q, { scale: 1.45 }), a, wrong, { keepOrder: all.map(normW), max: 6 });
+    },
+    "cube-stack-views": q => { const L = (q.diagram.config.options || []).map(n => n.label); return mc(base(q, { scale: 1.75 }), plain(q.answer), L.filter(x => x !== plain(q.answer)), { keepOrder: L.map(normW), max: 6 }); },
     "skeletal-models": q => numAns(q.answer) && !/ and /.test(plain(q.answer)) ? auto(q, "3d", "skeletal-models") : null,
     "capacity-units": q => fromPromptMC(q, "3d") || auto(q, "3d", "capacity-units", { mcPool: true }),
     "capacity-problems": q => isWordy(q.answer) ? mc(base(q), plain(q.answer), ["Jug A", "Jug B", "Jug C"], { keepOrder: ["jug a", "jug b", "jug c"] }) : auto(q, "3d", "capacity-problems"),
@@ -424,10 +479,17 @@ const SPEC = {
   },
   mt: {
     __mcpool: (q, id) => auto(q, "mt", id, { mcPool: true }),
+    "mass-units": q => /: grams, kilograms or tonnes/.test(q.prompt) ? fromPromptMC(q, "mt") : mc(base(q), plain(q.answer), (q.mcDistractors || []).map(plain)),
+    /* the latest bus he can catch: the choices are the three buses in the timetable */
+    "timetable": q => {
+      if (!/latest bus/.test(q.prompt)) return undefined;
+      const first = (q.table.rows || [])[1] || [], L = [1, 2, 3].map(i => `Bus ${i}, leaving at ${plain(first[i])}`); if (!L.includes(plain(q.answer))) return null;
+      return mc(base(q), plain(q.answer), L, { keepOrder: L });
+    },
     "order-masses": q => orderQ(q, "mt", listAfterColon(q.prompt), plain(q.answer).split(/,\s*/), ENDS(q.prompt)),
     "read-clock": q => auto(q, "mt", "read-clock", { fmt: "clock" }),
     "finish-time": q => auto(q, "mt", "finish-time", { fmt: /12-hour/i.test(q.prompt) ? "12" : /24-hour/i.test(q.prompt) ? "24" : undefined }),
-    "start-time": q => auto(q, "mt", "start-time", { fmt: /12-hour/i.test(q.prompt) ? "12" : "24" }),
+    "start-time": q => auto(q, "mt", "start-time"),      // the answer is in the question's own time format (4:45 pm, or 16:45)
     "time-units": q => auto(q, "mt", "time-units", { hm: /hours and minutes/i.test(q.prompt) })
   },
   da: {
@@ -467,7 +529,7 @@ const SPEC = {
     }
   },
   ch: {
-    "list-outcomes": q => { const items = plain(q.answer).split(/,\s*/); return Object.assign(base(q, { prompt: RM(plain(q.prompt).replace(/\s*List (all )?the possible outcomes\.?/i, " How many different outcomes are possible?")) }), { mode: "num", value: items.length, why: `The outcomes are ${RM(plain(q.answer))}.` }); },
+    "list-outcomes": q => { const items = plain(q.answer).split(/,\s*/); return Object.assign(base(q, { prompt: RM(plain(q.prompt).replace(/\s*List (all )?the possible outcomes.*$/i, " How many different outcomes are possible?")) }), { mode: "num", value: items.length, why: `The outcomes are ${RM(plain(q.answer))}.` }); },
     "chance-words": q => { const W = ["Impossible", "Unlikely", "Even chance", "Likely", "Certain"]; return mc(base(q, { prompt: RM(plain(q.prompt).replace(/\s*Use one of:.*$/, "")) }), W.find(w => normW(w) === normW(q.answer)) || plain(q.answer), W, { keepOrder: W.map(normW), max: 5 }); },
     "probability-scale": q => { const L = (q.diagram.config.markers || []).map(m => m.label); return mc(base(q), plain(q.answer), L.filter(x => x !== plain(q.answer)), { keepOrder: L.map(normW), max: 6 }); },
     "equally-likely": q => mc(base(q, { prompt: RM(cleanPrompt(q.prompt)) }), /^no/i.test(plain(q.answer)) ? "No" : "Yes", ["Yes", "No"], { keepOrder: ["yes", "no"] }),
@@ -505,9 +567,8 @@ const x2 = s => s;
 ["compare-unit-fractions", "compare-related-fractions", "compare-with-bars"].forEach(k => { SPEC.fr[k] = SPEC.fr.__compare; });
 ["add-same-denominator", "subtract-same-denominator", "add-with-bars", "add-related-denominators", "fraction-as-division"].forEach(k => { SPEC.fr[k] = SPEC.fr.__sum; });
 ["classify-angle", "classify-angle-diagram"].forEach(k => { SPEC.gm[k] = SPEC.gm.__angleType; });
-["classify-triangle-diagram", "classify-triangle", "classify-quadrilateral-diagram", "classify-quadrilateral", "shape-properties"].forEach(k => { SPEC["2d"][k] = q => SPEC["2d"].__mcpool(q, k); });
+["classify-triangle-diagram", "classify-triangle", "classify-quadrilateral-diagram", "classify-quadrilateral"].forEach(k => { SPEC["2d"][k] = q => SPEC["2d"].__mcpool(q, k); });
 ["name-solid", "net-to-solid"].forEach(k => { SPEC["3d"][k] = q => SPEC["3d"].__mcpool(q, k); });
-["mass-units"].forEach(k => { SPEC.mt[k] = q => SPEC.mt.__mcpool(q, k); });
 ["choose-display", "choose-scale"].forEach(k => { SPEC.da[k] = q => SPEC.da.__mcpool(q, k); });
 
 /* One Revision Generator type → one quiz type generator. */
@@ -516,7 +577,8 @@ function rgType(b, id) {
   return () => {
     for (let t = 0; t < 25; t++) {
       const q = rg(b, id);
-      const out = spec ? spec(q, id) : auto(q, b, id);
+      let out = spec ? spec(q, id) : auto(q, b, id);
+      if (out === undefined && spec) out = auto(q, b, id);
       if (out && out.prompt) { out.key = b + id + plain(q.prompt) + plain(q.answer) + JSON.stringify((q.diagram && q.diagram.config) || ""); return out; }
     }
     throw new Error(`Could not make a ${b}:${id} question`);
@@ -543,10 +605,13 @@ const NATIVE = {
     label: "Grid references and coordinates",
     gen: () => {
       const k = ri(0, 3), L = "ABCDEFG"[ri(0, 6)], n = ri(1, 6), x = ri(0, 6), y = ri(0, 6);
-      if (k === 0) return mc({ prompt: `On a street map, the library is at <b>${L}${n}</b>. Does ${L}${n} name a point or an area?` }, "An area (a square on the map)", ["A point (one exact spot)"], { keepOrder: ["area (a square on the map)", "point (one exact spot)"], html: true });
-      if (k === 1) return mc({ prompt: `On a number plane, does the pair <b>(${x}, ${y})</b> name a point or an area?` }, "A point (where two grid lines cross)", ["An area (a square of the grid)"], { keepOrder: ["point (where two grid lines cross)", "area (a square of the grid)"], html: true });
-      if (k === 2) return mc({ prompt: "On a number plane, are the numbers on the axes written against the <b>lines</b> or against the <b>spaces</b> between them?" }, "Against the lines", ["Against the spaces"], { keepOrder: ["against the lines", "against the spaces"], html: true });
-      return { prompt: `${pick(["Leo", "Mia", "Sam"])} says the point (0, 0) is in the bottom-left square of the grid. Is this true or false?`, mode: "tf", truth: false, why: "(0, 0) is the origin — the point where the two axes cross, not a square." };
+      const kinds = shuffle(["house", "school", "shop", "park", "pool", "tree"]), at = shuffle(Array.from({ length: 42 }, (_, i) => i)).slice(0, 4);
+      const map = { engine: "grid-engine", config: { cols: 7, rows: 6, map: true, icons: at.map((c, i) => ({ col: c % 7, row: Math.floor(c / 7), kind: kinds[i], label: "" })) }, scale: 1.15 };
+      const numberPlane = { grid: { xMin: 0, xMax: 6, yMin: 0, yMax: 6, cell: 42 } };
+      if (k === 0) return mc({ diagram: map, why: "On a map like this one, the letters and numbers name the squares, so a reference covers the whole square.", prompt: `On a street map, the library is at <b>${L}${n}</b>. Does ${L}${n} name a point or an area?` }, "An area (a square on the map)", ["A point (one exact spot)"], { keepOrder: ["area (a square on the map)", "point (one exact spot)"], html: true });
+      if (k === 1) return mc({ diagram: numberPlane, why: "The numbers on a number plane are on the grid lines. Two lines cross at exactly one point.", prompt: `On a number plane, does the pair <b>(${x}, ${y})</b> name a point or an area?` }, "A point (where two grid lines cross)", ["An area (a square of the grid)"], { keepOrder: ["point (where two grid lines cross)", "area (a square of the grid)"], html: true });
+      if (k === 2) return mc({ why: "Each number belongs to a grid line, so a pair of numbers names the point where two lines cross.", prompt: "On a number plane, are the numbers on the axes written against the <b>lines</b> or against the <b>spaces</b> between them?" }, "Against the lines", ["Against the spaces"], { keepOrder: ["against the lines", "against the spaces"], html: true });
+      return { prompt: `${pick(["Leo", "Mia", "Sam"])} says the point (0, 0) is in the bottom-left square of the grid. Is this true or false?`, diagram: numberPlane, mode: "tf", truth: false, why: "(0, 0) is the origin. It is the point where the two axes cross, not a square." };
     }
   },
   /* MA3-GM-02 Part B: compare lengths written in different units */

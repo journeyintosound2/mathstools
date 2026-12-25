@@ -58,14 +58,17 @@ export function spaced(n) {
 }
 
 /* Round to dp places and drop trailing zeros: 12.50 → "12.5", 7.00 → "7". */
+/* half a unit rounds up, as students are taught (toFixed alone can round 635.775 down) */
+export function halfUp(value, dp = 0) { const k = 10 ** dp, n = Number(value); return Math.sign(n) * Math.round(Math.abs(n) * k + 1e-7) / k; }
+
 export function fmt(value, dp = 2) {
-  const r = Number(Number(value).toFixed(dp));
-  return spaced(String(r));
+  const r = halfUp(value, dp);
+  return spaced(String(r)).replace("-", "−");
 }
 
 /* Fixed decimal places, kept: 3.1 at 2 dp → "3.10". */
 export function fixed(value, dp = 1) {
-  return spaced(Number(value).toFixed(dp));
+  return spaced(halfUp(value, dp).toFixed(dp)).replace("-", "−");
 }
 
 /* A fraction as the renderer's stacked token, simplified unless told not to. */

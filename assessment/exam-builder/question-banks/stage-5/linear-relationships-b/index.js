@@ -74,7 +74,7 @@ function readMAndCQuestion() {
   if (v === "no-c") return q({ type: "read-m-and-c", marks: 1, prompt: `State the gradient and y-intercept of ${lineEq(m, 0)}.`, answer: `Gradient ${num(m)}, y-intercept 0`, working: ["There is no constant term, so c = 0: the line passes through the origin."], space: SPACE_SIZES.SMALL, mcDistractors: [`Gradient ${num(m)}, no y-intercept`, `Gradient 0, y-intercept ${num(m)}`], tags: ["gradient-intercept form"] });
   const d = choice([2, 3, 4]); const n = nz(-5, 5);
   if (gcd(Math.abs(n), d) !== 1) return readMAndCQuestion();
-  return q({ type: "read-m-and-c", marks: 1, prompt: `State the gradient and y-intercept of ${lineEq(new Q(n, d), c)}.`, answer: `Gradient ${rat(n, d)}, y-intercept ${num(c)}`, working: ["m is the coefficient of x."], space: SPACE_SIZES.SMALL, mcDistractors: [`Gradient ${rat(d, n)}, y-intercept ${num(c)}`, `Gradient ${num(n)}, y-intercept ${num(c)}`], tags: ["gradient-intercept form"] });
+  return q({ type: "read-m-and-c", marks: 1, prompt: `State the gradient and y-intercept of ${lineEq(new Q(n, d), c)}.`, answer: `Gradient ${rat(n, d)}, y-intercept ${num(c)}`, working: ["The gradient is the number multiplying x, and the y-intercept is the constant term."], space: SPACE_SIZES.SMALL, mcDistractors: [`Gradient ${rat(d, n)}, y-intercept ${num(c)}`, `Gradient ${num(n)}, y-intercept ${num(c)}`], tags: ["gradient-intercept form"] });
 }
 
 function rearrangeToFormQuestion() {
@@ -152,7 +152,7 @@ function interceptsQuestion() {
 
 function equationFromMCQuestion() {
   const m = nz(-5, 5); const c = nz(-8, 8);
-  return q({ type: "equation-from-m-c", marks: 1, prompt: `Write the equation of the line with gradient ${num(m)} and y-intercept ${num(c)}.`, answer: lineEq(m, c), working: ["y = mx + c"], space: SPACE_SIZES.SMALL, mcDistractors: [lineEq(c, m), lineEq(m, -c), lineEq(-m, c)], tags: ["equation of a line"] });
+  return q({ type: "equation-from-m-c", marks: 1, prompt: `Write the equation of the line with gradient ${num(m)} and y-intercept ${num(c)}.`, answer: lineEq(m, c), working: [`In y = mx + c, m is the gradient and c is the y-intercept: m = ${num(m)} and c = ${num(c)}.`], space: SPACE_SIZES.SMALL, mcDistractors: [lineEq(c, m), lineEq(m, -c), lineEq(-m, c)], tags: ["equation of a line"] });
 }
 
 function equationPointGradientQuestion() {
@@ -207,7 +207,7 @@ function perpendicularGradientQuestion() {
   const n = nz(-5, 5); const d = choice([1, 1, 2, 3]);
   if (gcd(Math.abs(n), d) !== 1) return perpendicularGradientQuestion();
   const m = new Q(n, d); const p = new Q(-d, n);
-  if (v === "find") return q({ type: "perpendicular-gradient", marks: 1, prompt: `A line has gradient ${m.toString()}. What is the gradient of a line perpendicular to it?`, answer: p.toString(), working: ["Perpendicular gradients multiply to −1: m₂ = −1/m₁", `−1 ÷ ${m.text()} = ${p.text()}`], space: SPACE_SIZES.SMALL, mcDistractors: [m.neg().toString(), new Q(d, n).toString(), m.toString()], tags: ["perpendicular"] });
+  if (v === "find") return q({ type: "perpendicular-gradient", marks: 1, prompt: `A line has gradient ${m.toString()}. What is the gradient of a line perpendicular to it?`, answer: p.toString(), working: ["Perpendicular gradients multiply to −1, so divide −1 by the gradient.", `−1 ÷ ${/^\d+$/.test(m.text()) ? m.text() : `(${m.text()})`} = ${p.text()}`], space: SPACE_SIZES.SMALL, mcDistractors: [m.neg().toString(), new Q(d, n).toString(), m.toString()], tags: ["perpendicular"] });
   const c = nz(-6, 6);
   return q({ type: "perpendicular-gradient", marks: 1, prompt: `What is the gradient of any line perpendicular to ${lineEq(m, c)}?`, answer: p.toString(), working: [`Gradient of the given line: ${m.text()}`, `Perpendicular: ${p.text()} (since ${m.text()} × ${p.text()} = −1)`], space: SPACE_SIZES.SMALL, mcDistractors: [m.neg().toString(), new Q(d, n).toString(), num(c)], tags: ["perpendicular"] });
 }
@@ -222,7 +222,7 @@ function perpendicularThroughPointQuestion() {
     type: "perpendicular-through-point", marks: 3,
     prompt: `Find the equation of the line perpendicular to ${lineEq(n, c0)} that passes through ${pt(x1, y1)}.`,
     answer: lineEq(p, c),
-    working: [`Perpendicular gradient: −1/${num(n)} = ${p.text()}`, `${num(y1)} = ${p.text()} × (${num(x1)}) + c → c = ${c.text()}`, lineEq(p, c).replace(/\[\[frac:(\d+):(\d+)\]\]/g, "$1/$2")],
+    working: [`Perpendicular gradient: −1 ÷ ${n < 0 ? `(${num(n)})` : num(n)} = ${p.text()}`, `${num(y1)} = ${p.text()} × (${num(x1)}) + c → c = ${c.text()}`, lineEq(p, c)],
     space: SPACE_SIZES.MEDIUM,
     mcEligible: false,
     tags: ["perpendicular"]
@@ -250,7 +250,7 @@ function parallelPerpendicularCheckQuestion() {
 
 function linearModelsQuestion() {
   const models = [
-    () => { const f = randInt(20, 80); const r = randInt(15, 60); return { eq: `C = ${r}h + ${f}`, ctx: `A plumber charges according to C = ${r}h + ${f}, where C is the cost in dollars and h the hours worked.`, m: `$${r} per hour (the hourly rate)`, c: `$${f} (a fixed call-out fee)` }; },
+    () => { const f = 5 * randInt(10, 24); const r = 5 * randInt(14, 26); return { eq: `C = ${r}h + ${f}`, ctx: `A plumber charges according to C = ${r}h + ${f}, where C is the cost in dollars and h the hours worked.`, m: `$${r} per hour (the hourly rate)`, c: `$${f} (a fixed call-out fee)` }; },
     () => { const s = randInt(20, 90); const r = randInt(2, 8); return { eq: `W = ${s} − ${r}t`, ctx: `The water in a tank is W = ${s} − ${r}t litres after t minutes.`, m: `−${r}: the tank loses ${r} L per minute`, c: `${s} L: the starting amount` }; },
     () => { const s = randInt(100, 300); const r = randInt(10, 40); return { eq: `B = ${s} + ${r}w`, ctx: `A savings balance is B = ${s} + ${r}w dollars after w weeks.`, m: `$${r} saved each week`, c: `$${s}: the starting balance` }; }
   ];
@@ -274,10 +274,10 @@ function multiPartLinearBQuestion() {
     prompt: `The line ℓ has equation ${lineEq(m, c)}.`,
     diagram: plane({ xMin: -6, xMax: 6, yMin: -6, yMax: 6, curves: [{ kind: "line", m, c, label: "ℓ" }] }),
     subparts: [
-      { label: "(a)", prompt: "State its gradient and y-intercept.", marks: 1, answer: `m = ${num(m)}, c = ${num(c)}`, working: ["Read from y = mx + c."] },
-      { label: "(b)", prompt: `Find the equation of the line parallel to ℓ through ${pt(x1, y1)}.`, marks: 1, answer: lineEq(m, cPar), working: [`c = ${num(y1)} − (${num(m)})(${num(x1)}) = ${num(cPar)}`] },
-      { label: "(c)", prompt: "What is the gradient of a line perpendicular to ℓ?", marks: 1, answer: new Q(-1, m).toString(), working: ["−1/m"] },
-      { label: "(d)", prompt: "Find the x-intercept of ℓ.", marks: 1, answer: new Q(-c, m).toString(), working: [`0 = ${num(m)}x + ${num(c)} → x = ${new Q(-c, m).text()}`] }
+      { label: "(a)", prompt: "State its gradient and y-intercept.", marks: 1, answer: `m = ${num(m)}, c = ${num(c)}`, working: [`In y = mx + c, m is the gradient and c is the y-intercept: m = ${num(m)}, c = ${num(c)}`] },
+      { label: "(b)", prompt: `Find the equation of the line parallel to ℓ through ${pt(x1, y1)}.`, marks: 1, answer: lineEq(m, cPar), working: [`Parallel lines have equal gradients, so m = ${num(m)}.`, `${num(y1)} = ${num(m)} × ${x1 < 0 ? `(${num(x1)})` : num(x1)} + c, so c = ${num(cPar)}`, lineEq(m, cPar)] },
+      { label: "(c)", prompt: "What is the gradient of a line perpendicular to ℓ?", marks: 1, answer: new Q(-1, m).toString(), working: [`−1 ÷ ${m < 0 ? `(${num(m)})` : num(m)} = ${new Q(-1, m).text()}`] },
+      { label: "(d)", prompt: "Find the x-intercept of ℓ.", marks: 1, answer: new Q(-c, m).toString(), working: [`Put y = 0: 0 = ${lineEq(m, c).replace(/^y = /, "")}`, `x = ${new Q(-c, m).toString()}`] }
     ],
     answer: `(a) m = ${num(m)}, c = ${num(c)}; (b) ${lineEq(m, cPar)}; (c) ${new Q(-1, m).toString()}; (d) ${new Q(-c, m).toString()}`,
     working: [],

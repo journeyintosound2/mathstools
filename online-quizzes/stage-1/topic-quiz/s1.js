@@ -199,7 +199,10 @@ const NATIVE = {};
 const spec = (b, ids, fn) => { SPEC[b] = SPEC[b] || {}; String(ids).split(/\s+/).forEach(id => { SPEC[b][id] = fn; }); };
 const paper = (b, ids) => String(ids).split(/\s+/).forEach(id => PAPER_ONLY.add(b + ":" + id));
 /* ---- words: everyday ones for those a Year 3 reader trips on; sentences a screen can't mark are dropped ---- */
-const EASY = [[/\bCalculate\b/g, "Work out"], [/\bcalculate\b/g, "work out"], [/\bDetermine\b/g, "Find"], [/\bdetermine\b/g, "find"], [/\bIdentify\b/g, "Name"], [/\bidentify\b/g, "name"], [/\bapproximately\b/g, "about"], [/\bnumeral\b/g, "number"]];
+const EASY = [[/\bCalculate\b/g, "Work out"], [/\bcalculate\b/g, "work out"], [/\bDetermine\b/g, "Find"], [/\bdetermine\b/g, "find"], [/\bIdentify\b/g, "Name"], [/\bidentify\b/g, "name"], [/\bapproximately\b/g, "about"], [/\bnumeral\b/g, "number"],
+  // what the paper asks a child to do by hand, said so that it can be done by looking
+  [/^Circle groups of /, "Look for groups of "], [/^Fold on the dashed line\./, "Imagine you fold on the dashed line."], [/^Trace the flat face of this (.+?)\. What shape do you draw\?/, "Imagine you trace round the flat face of this $1. What shape do you draw?"],
+  [/^Cut each (half|quarter) in half\./, "Each $1 is cut in half."]];
 const DROP2 = [/\s*Why\?/g, /\s*How do you know\?/g, /\s*How can you tell[^?]*\?/g, /\s*Explain\./g, /\s*Fill in the boxes\./g, /\s*Write (the|a) multiplication\./g, /\s*What do you notice\?/g];
 const tidy = p => { let s = cleanPrompt(p); DROP2.forEach(r => { s = s.replace(r, ""); }); return s.replace(/\s{2,}/g, " ").trim(); };
 /* a question that is CHOSEN must not say "write" or "list" */
@@ -332,6 +335,39 @@ const young0 = young;
 young = function (out, q) { out = natural(young0(out, q)); if (typeof out.prompt === "string") out.prompt = out.prompt.replace(/\s*Yes or no\?/i, ""); return out; };
 
 
+/* a short reason for the types whose bank question has no working (P = the question, A = the answer, in plain words) */
+const SHAPE1 = {
+  circle: "A circle is round. It has no corners.", triangle: "A triangle has 3 sides and 3 corners.", square: "A square has 4 equal sides and 4 square corners.",
+  rectangle: "A rectangle has 4 square corners. Its opposite sides are equal.", pentagon: "A pentagon has 5 sides.", hexagon: "A hexagon has 6 sides.", octagon: "An octagon has 8 sides.",
+  cube: "A cube has 6 square faces.", cylinder: "A cylinder has 2 flat circles and a curved side.", cone: "A cone has 1 flat circle and a point.", sphere: "A sphere is round all over.",
+  pyramid: "The sides of a pyramid are triangles. They meet at a point.", "rectangular prism": "The faces of a rectangular prism are rectangles."
+};
+const shape1 = s => { const k = Object.keys(SHAPE1).sort((x, y) => y.length - x.length).find(n => new RegExp("\\b" + n + "\\b", "i").test(s)); return k ? SHAPE1[k] : ""; };
+const REASON = {
+  "find-the-shape": P => shape1(P), "shape-clue": (P, A) => shape1(A), "name-object": (P, A) => shape1(A), "real-objects": (P, A) => shape1(A),
+  "straight-curved": (P, A) => /curved/i.test(A) ? "Run your finger around it. It goes round and round with no corners." : "Run your finger around it. It is straight from corner to corner.",
+  "face-shapes": () => "Look at every flat face, even the ones at the back.", "curved-face-shape": () => "The flat face is a circle.",
+  "compare-area-count": () => "Count the squares in each shape. Then take the smaller number away from the bigger number.",
+  "which-heavier": (P, A) => `${cap1(A)} has more mass. It is harder to lift.`,
+  between: P => { const m = /between the (\w+) and the (\w+)/.exec(P); return m ? `It has the ${m[1]} on one side and the ${m[2]} on the other side.` : ""; },
+  ordinal: P => /right/i.test(P) ? "Start at the right and count: 1st, 2nd, 3rd …" : "Start at the left and count: 1st, 2nd, 3rd …",
+  "longer-time": (P, A) => /day|week|hour|minute|month|year/.test(A) && /(a|an) (day|week|hour|minute|month|year)\b/.test(A)
+    ? ({ day: "A day is 24 hours.", week: "A week is 7 days.", hour: "An hour is 60 minutes.", month: "A month is about 4 weeks.", year: "A year is 12 months." })[/(day|week|hour|month|year)/.exec(A)[1]] || "" : "Think about how long each one takes.",
+  "weeks-days": P => /in 1 week/.test(P) ? "Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday." : /weekend/.test(P) ? "Monday to Friday are the 5 weekdays. The other 2 days are the weekend." : "",
+  "order-durations": () => "Think about how long each one takes you.",
+  "estimate-capacity": (P, A) => `There is more room inside ${A}.`,
+  "build-volume": (P, A) => { const a = ints(A); return a.length === 3 ? `Add ${a[0]} for each layer: ${Array(a[1]).fill(a[0]).join(" + ")} = ${a[2]}.` : ""; },
+  "groups-of": () => "Count the groups first. Then count how many are in one group.",
+  "left-over": (P, A) => { const p = ints(P), a = ints(A); return p.length > 1 && a.length > 1 ? `${p[1]} groups of ${a[0]} make ${p[1] * a[0]}. ${p[0]} is ${a[1]} more than ${p[1] * a[0]}.` : ""; },
+  "tens-ones-split": (P, A) => { const a = ints(A); return a[1] ? `${a[0] * 10 + a[1]} = ${a[0] * 10} + ${a[1]}` : `${a[0] * 10} is ${a[0] === 1 ? "1 ten" : a[0] + " tens"} and no ones.`; },
+  "hto-split": (P, A) => { const a = ints(A); return `${a[0] * 100 + a[1] * 10 + a[2]} = ${[a[0] * 100, a[1] * 10, a[2]].filter(Boolean).join(" + ")}`; },
+  "read-number-words": (P, A) => { const n = lastInt(/\d/.test(P) ? P : A); return n > 20 && n % 10 ? `${n} = ${n - n % 10} + ${n % 10}` : n > 10 && n < 20 ? `${n} = 10 + ${n - 10}` : n % 10 === 0 ? `${n} is ${n / 10} tens.` : ""; },
+  "words-to-1000": (P, A) => { const n = lastInt(/\d/.test(P) ? P : A); return n > 99 ? `${n} is ${Math.floor(n / 100)} hundred${n > 199 ? "s" : ""}${n % 100 ? ` and ${n % 100} more` : ""}.` : ""; },
+  "will-might-wont": (P, A) => /won/.test(A) ? "It can never happen." : /might/.test(A) ? "It could happen, but it might not." : "You can be sure of it.",
+  "chance-word": (P, A) => /impossible/i.test(A) ? "It can never happen." : /unlikely/i.test(A) ? "It could happen, but it does not happen often." : /likely/i.test(A) ? "It happens nearly every time." : "It always happens.",
+  "list-outcomes": P => /dice/.test(P) ? "A dice has 6 faces, and each face has a different number." : "",
+  "tally-from-list": () => "Cross off each picture when you count it."
+};
 function rgType(b, id) {
   const sp = (SPEC[b] || {})[id];
   return () => {
@@ -339,6 +375,7 @@ function rgType(b, id) {
       const q = rg(b, id);
       let out = sp ? sp(q, b, id) : auto(q, b, id);
       if (out === undefined && sp) out = auto(q, b, id);
+      if (out && out.prompt && (!out.why || /^(a circle.*|7 = 7)$/.test(plain(out.why))) && REASON[id]) out.why = REASON[id](plain(String(out.prompt).replace(/<[^>]+>/g, " ")), plain(q.answer), out) || out.why;
       if (out && out.prompt) { out.key = b + id + plain(q.prompt) + plain(q.answer) + JSON.stringify((q.diagram && q.diagram.config) || "").slice(0, 300); return young(out, q); }
     }
     throw new Error(`Could not make a ${b}:${id} question`);

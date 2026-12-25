@@ -57,7 +57,7 @@ function pyramidVolumeQuestion() {
     prompt: `Find the volume of a right pyramid with a ${rect ? `rectangular base ${b} ${u} by ${a} ${u}` : `square base of side ${a} ${u}`} and perpendicular height ${h} ${u}${Number.isInteger(V) ? "" : ", correct to 2 decimal places"}.`,
     diagram: solid("pyramid", { a: b, h: h * 0.6 }, rect ? { a: `${b} ${u}`, b: `${a} ${u}`, h: `${h} ${u}` } : { a: `${a} ${u}`, h: `${h} ${u}` }, rect ? { base: "rectangle" } : {}),
     answer: `${f2(V)} ${cu(u)}`,
-    working: ["V = ⅓Ah", `A = ${b} × ${a} = ${a * b}`, `V = ⅓ × ${a * b} × ${h} = ${f2(V)}`],
+    working: ["V = ⅓Ah", `A = ${b} × ${a} = ${a * b}`, `V = ⅓ × ${a * b} × ${h} ${Number.isInteger(V) ? "=" : "≈"} ${f2(V)}`],
     space: SPACE_SIZES.MEDIUM,
     mcDistractors: [`${f2(a * b * h)} ${cu(u)}`, `${f2(a * b * h / 2)} ${cu(u)}`, `${f2((a + b) * h / 3)} ${cu(u)}`],
     tags: ["pyramid"]
@@ -160,7 +160,7 @@ function compositeVolumeQuestion() {
   }
   const a = randInt(4, 12); const ph = randInt(3, 12); const h = randInt(3, 10);
   const V = a * a * ph + (a * a * h) / 3;
-  return q({ type: "composite-volume", marks: 3, prompt: `A square pyramid of height ${h} ${u} sits on top of a square prism of height ${ph} ${u}. Both have base edge ${a} ${u}. Find the total volume.`, diagram: solid("pyramid-prism", { a, h, ph }, { a: `${a} ${u}`, h: `${h} ${u}`, ph: `${ph} ${u}` }), answer: `${f2(V)} ${cu(u)}`, working: [`Prism ${a}² × ${ph} = ${a * a * ph}`, `Pyramid ⅓ × ${a}² × ${h} = ${f2(a * a * h / 3)}`, `Total ${f2(V)}`], space: SPACE_SIZES.LARGE, mcDistractors: [`${f2(a * a * (ph + h))} ${cu(u)}`, `${f2(a * a * (ph + h) / 3)} ${cu(u)}`], tags: ["composite"] });
+  return q({ type: "composite-volume", marks: 3, prompt: `A square pyramid of height ${h} ${u} sits on top of a square prism of height ${ph} ${u}. Both have base edge ${a} ${u}. Find the total volume${Number.isInteger(V) ? "" : ", correct to 2 decimal places"}.`, diagram: solid("pyramid-prism", { a, h, ph }, { a: `${a} ${u}`, h: `${h} ${u}`, ph: `${ph} ${u}` }), answer: `${f2(V)} ${cu(u)}`, working: [`Prism ${a}² × ${ph} = ${a * a * ph}`, `Pyramid ⅓ × ${a}² × ${h} = ${f2(a * a * h / 3)}`, `Total ${f2(V)}`], space: SPACE_SIZES.LARGE, mcDistractors: [`${f2(a * a * (ph + h))} ${cu(u)}`, `${f2(a * a * (ph + h) / 3)} ${cu(u)}`], tags: ["composite"] });
 }
 
 function volumeRemovedQuestion() {
@@ -168,11 +168,11 @@ function volumeRemovedQuestion() {
   if (v === "cube-sphere") {
     const s = choice([6, 8, 10, 12]); const r = s / 2;
     const V = s ** 3 - (4 / 3) * PI * r ** 3;
-    return q({ type: "volume-removed", marks: 3, prompt: `A sphere fits exactly inside a cube box of side ${s} cm. What volume of the box is empty space, correct to 2 decimal places?`, answer: `${f2(V)} cm³`, working: [`Cube ${s}³ = ${s ** 3}`, `Sphere r = ${r}: ⁴⁄₃π × ${r}³ ≈ ${f2((4 / 3) * PI * r ** 3)}`, `Empty ≈ ${f2(V)} cm³`], space: SPACE_SIZES.MEDIUM, mcDistractors: [`${f2(s ** 3 - PI * r * r * s)} cm³`, `${f2(s ** 3 - 4 * PI * r * r)} cm³`, `${f2((4 / 3) * PI * r ** 3)} cm³`], tags: ["removed"] });
+    return q({ type: "volume-removed", marks: 3, prompt: `A sphere fits exactly inside a cube box of side ${s} cm. What volume of the box is empty space, correct to 2 decimal places?`, diagram: solid("cube-less-sphere", {}, { a: `${s} cm` }), answer: `${f2(V)} cm³`, working: [`Cube ${s}³ = ${s ** 3}`, `Sphere r = ${r}: ⁴⁄₃π × ${r}³ ≈ ${f2((4 / 3) * PI * r ** 3)}`, `Empty ≈ ${f2(V)} cm³`], space: SPACE_SIZES.MEDIUM, mcDistractors: [`${f2(s ** 3 - PI * r * r * s)} cm³`, `${f2(s ** 3 - 4 * PI * r * r)} cm³`, `${f2((4 / 3) * PI * r ** 3)} cm³`], tags: ["removed"] });
   }
-  const r = randInt(3, 8); const h = randInt(6, 15);
+  const r = randInt(3, 8); let h; do h = randInt(6, 15); while (r * r * h % 3);        // so the number in front of π is whole
   const V = PI * r * r * h - (PI * r * r * h) / 3;
-  return q({ type: "volume-removed", marks: 2, prompt: `A cone is drilled out of a solid cylinder. Both have radius ${r} cm and height ${h} cm. Find the volume remaining, in terms of π.`, diagram: solid("cylinder", { r, h }, { r: `${r} cm`, h: `${h} cm` }), answer: `${f2(2 * r * r * h / 3)}π cm³`, working: [`Cylinder ${r * r * h}π`, `Cone ⅓ × ${r * r * h}π`, `Remaining ⅔ × ${r * r * h}π = ${f2(2 * r * r * h / 3)}π`], space: SPACE_SIZES.MEDIUM, mcDistractors: [`${f2(r * r * h / 3)}π cm³`, `${r * r * h}π cm³`], tags: ["removed"] });
+  return q({ type: "volume-removed", marks: 2, prompt: `A cone is cut out of a solid cylinder. Both have radius ${r} cm and height ${h} cm. Find the volume remaining, in terms of π.`, diagram: solid("cylinder-less-cone", { r, h }, { r: `${r} cm`, h: `${h} cm` }), answer: `${f2(2 * r * r * h / 3)}π cm³`, working: [`Cylinder ${r * r * h}π`, `Cone ⅓ × ${r * r * h}π`, `Remaining ⅔ × ${r * r * h}π = ${f2(2 * r * r * h / 3)}π`], space: SPACE_SIZES.MEDIUM, mcDistractors: [`${f2(r * r * h / 3)}π cm³`, `${r * r * h}π cm³`], tags: ["removed"] });
 }
 
 function volumeFindDimensionQuestion() {

@@ -132,7 +132,6 @@ function countUnitSquaresQuestion() {
     prompt: `What is the area of the shaded rectangle?`,
     diagram: {
       engine: "area-engine",
-      caption: "Each square is 1 cm².",
       config: { diagramType: "grid-count", cols, rows }
     },
     answer: `${cols * rows} cm${SQ}`,
@@ -160,7 +159,6 @@ function rowsAndColumnsQuestion() {
     prompt: `Explain how you could find the area of this rectangle without counting every square, then give the area.`,
     diagram: {
       engine: "area-engine",
-      caption: "Each square is 1 cm².",
       config: { diagramType: "grid-count", cols, rows }
     },
     answer: `${cols * rows} cm${SQ}`,
@@ -450,11 +448,12 @@ function hectaresQuestion() {
 
 const QUADRILATERALS = [
   { name: "square", clue: "four equal sides and four right angles" },
-  { name: "rectangle", clue: "four right angles, with opposite sides equal" },
-  { name: "parallelogram", clue: "two pairs of parallel sides, but no right angles" },
+  /* `only` is the clue that fits this shape and no other: a rhombus also has two pairs of parallel sides */
+  { name: "rectangle", clue: "four right angles, with opposite sides equal", only: "four right angles and sides of two different lengths" },
+  { name: "parallelogram", clue: "two pairs of parallel sides, but no right angles", only: "two pairs of parallel sides, sides of two different lengths and no right angles" },
   { name: "rhombus", clue: "four equal sides, but no right angles" },
   { name: "trapezium", clue: "exactly one pair of parallel sides" },
-  { name: "kite", clue: "two pairs of equal sides next to each other" }
+  { name: "kite", clue: "two pairs of equal sides next to each other", only: "two pairs of equal sides next to each other, but not all four sides equal" }
 ];
 
 function classifyQuadrilateralQuestion() {
@@ -466,7 +465,7 @@ function classifyQuadrilateralQuestion() {
     level: "mixed",
     type: "classify-quadrilateral",
     marks: 1,
-    prompt: `Which quadrilateral has ${shape.clue}?`,
+    prompt: `Which quadrilateral has ${shape.only || shape.clue}?`,
     answer: `A ${shape.name}`,
     working: [`Those properties describe a ${shape.name}.`],
     space: SPACE_SIZES.SMALL,

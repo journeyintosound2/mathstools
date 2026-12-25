@@ -60,7 +60,10 @@ const plain = v => String(v == null ? "" : v).replace(/\[\[frac:(-?[^:\]]+):([^:
 const num = s => Number(String(s).replace(/[−–]/g, "-").replace(/[\s, ]/g, ""));
 const cap1 = s => (/^[a-z][-′]/.test(s) || /^[a-z] /.test(s) ? s : s.charAt(0).toUpperCase() + s.slice(1));
 const normW = s => plain(String(s).replace(/<[^>]*>/g, " ")).toLowerCase().replace(/^(a|an|the)\s+/, "").replace(/[.\s]+$/, "").replace(/\s+/g, " ");
-const tableHTML = (t, blanks) => !t || !Array.isArray(t.rows) || !t.rows.length ? "" :
+/* a single empty cell is the one being asked about, so it shows as a yellow "?" */
+const oneGap = t => t.rows.slice(1).reduce((n, r) => n + r.filter(c => String(c).trim() === "").length, 0) === 1;
+const tableHTML = (t, gaps) => tableOf(t, gaps == null && t && Array.isArray(t.rows) ? oneGap(t) : gaps);
+const tableOf = (t, blanks) => !t || !Array.isArray(t.rows) || !t.rows.length ? "" :
   `${t.caption ? `<div class="sub">${RM(t.caption)}</div>` : ""}<div class="tabWrap"><table class="dtab">${t.rows.map((row, r) =>
     `<tr>${row.map((c, i) => { const blank = String(c).trim() === ""; const tag = (t.headerRow !== false && r === 0) || i === 0 ? "th" : "td"; return `<${tag}${blank && blanks ? ' class="q"' : ""}>${blank && blanks ? "?" : RM(c)}</${tag}>`; }).join("")}</tr>`).join("")}</table></div>`;
 /* sentences a screen can't mark: written explanations, working, drawing */
@@ -68,13 +71,16 @@ const DROP = [
   /\s*If not,[^.?]*[.?]/gi,
   /\s*Explain(?: how you know| your (?:answer|reasoning)| what this shows[^.?]*)?[.?]/gi, /\s*Give (?:a|two) reasons?(?: for your answer)?[.?]/gi, /\s*Show (?:how you|your working|your check)[^.?]*[.?]/gi,
   /\s*Justify(?: your answer)?[.?]/gi, /,? and explain (?:why|how|what)[^.?]*/gi, /,? giving reasons?/gi, /\s*If not,[^.?]*[.?]/gi, /\s*How reliable is it\?/gi, /\s*Explain, and correct it if necessary[.?]/gi,
-  /\s*(?:Hypotenuse|Opposite|Adjacent): _{3,}/g, /\s*Draw a diagram and(?= find)/gi, /\s*Draw a diagram(?: first)?[.,]?/gi, /\s*Draw a grid \(table\) of outcomes and/gi, /(?<=table of values) and graph(?= the)/gi, /,?\s*giving a reason(?: for your answer)?/gi, /\s*Show all (?:your )?working[.?]/gi, /,? and draw it/gi, /,? then graph the solution on the number line/gi
+  /\s*(?:Hypotenuse|Opposite|Adjacent): _{3,}/g, /\s*Draw a diagram and(?= (?:find|calculate))/gi, /\s*Draw a diagram(?: first)?[.,]?/gi, /\s*Draw a grid \(table\) of outcomes and/gi, /,?\s*giving a reason(?: for your answer)?/gi, /\s*Show all (?:your )?working[.?]/gi, /,? and draw it/gi, /,? then graph the solution on the number line/gi
 ];
-function cleanPrompt(p) { let s = String(p || ""); DROP.forEach(r => { s = s.replace(r, ""); }); return s.replace(/\s{2,}/g, " ").replace(/\s+([.?])/g, "$1").replace(/([.?] )(find|calculate|state|write|give|use)\b/g, (_, a, b) => a + cap1(b)).replace(/\? Explain: (.+?)\.$/, ": $1?").trim(); }
-const why = q => (q.working || []).map(RM).join(" &nbsp;·&nbsp; ");
+function cleanPrompt(p) { let s = String(p || "").replace(/table of values and graph the/gi, "table of values for the"); DROP.forEach(r => { s = s.replace(r, ""); }); return s.replace(/\s{2,}/g, " ").replace(/\s+([.?])/g, "$1").replace(/([.?] )(find|calculate|state|write|give|use)\b/g, (_, a, b) => a + cap1(b)).replace(/\? Explain: (.+?)\.$/, ": $1?").trim(); }
+/* 3/4 in a line of working is set as a fraction */
+const setFr = s => String(s).replace(/(^|[\s−+×÷=≈(,:;])(\d{1,3})\/(\d{1,3})(?![\w\/.⁰¹²³⁴⁵⁶⁷⁸⁹⁻√π(°])/g, (m, a, n, d, i, t) => (a === "(" && t[i - 1] === "^" ? m : `${a}[[frac:${n}:${d}]]`));
+const why = q => (q.working || []).map(s => RM(setFr(s))).join(" &nbsp;·&nbsp; ");
 const DSCALE = { "plane-engine": 1.05, "nonlinear-engine": 1.05, "trigonometry-engine": 1.1, "statistics-engine": 1.1, "probability-engine": 1.15, "geometry-engine": 1.15, "solids-engine": 1.1, "area-surface-engine": 1.1, "volume-engine": 1.1, "network-engine": 1.0, "algebra-engine": 1.15, "equation-engine": 1.25, "financial-engine": 1.1, "pythagoras-engine": 1.15 };
 function diag(q, o = {}) {
   if (!q.diagram || !q.diagram.engine) return null;
+  if ((q.diagram.config || {}).diagramType === "blank-diagram-space") { const d = q.diagram.config.drawn; return d ? diag({ diagram: d }, o) : null; }   // on paper students draw it; on screen it is drawn for them
   return { engine: q.diagram.engine, config: q.diagram.config || {}, scale: o.scale || DSCALE[q.diagram.engine] || 1.1, maxH: o.maxH || 380, caption: q.diagram.caption || "" };
 }
 function base(q, o = {}) {
@@ -309,7 +315,7 @@ function convert(q, ctx, o = {}) {
       const stem = cleanPrompt(q.prompt), sub = cleanPrompt(sp.prompt), bare = !/[A-Za-z]{4,}/.test(plain(sub).replace(/sqrt|frac|algfrac/g, ""));
       let text;
       const verb = /^(Simplify|Factorise|Solve|Evaluate|Expand|Calculate|Find)\b/.exec(stem);
-      if (bare && verb) text = `${verb[1]}${/fully/.test(stem) ? " fully" : ""}: ${sub}` + (/positive indices/.test(stem) ? " (write your answer with positive indices)" : "") + (/no pronumerals/.test(stem) && !/[a-z]/.test(sub.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]/g, "")) ? "" : "");
+      if (bare && verb) text = `${verb[1] === "Simplify" && !/[a-z√]|sqrt/i.test(sub.replace(/\[\[\/?[a-z]+/g, "").replace(/\]\]/g, "")) && !/surd|simplest|index form|power/i.test(stem) ? "Evaluate" : verb[1]}${/fully/.test(stem) ? " fully" : ""}: ${sub}` + (/positive indices/.test(stem) ? " (write your answer with positive indices)" : "") + (/no pronumerals/.test(stem) && !/[a-z]/.test(sub.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]/g, "")) ? "" : "");
       else if (/^(Answer each part|Expand or factorise as indicated|Solve each equation or inequality|Simplify, or evaluate)/i.test(stem)) text = bare ? `${/=|[<>≤≥]/.test(sub) ? "Solve" : /[a-z]/.test(sub) ? "Simplify" : "Evaluate"}: ${sub}` : sub;
       else text = `${stem} ${sub}`.trim();
       const out = convert({ prompt: text, answer: sp.answer, working: sp.working, diagram: sp.diagram || q.diagram, table: sp.table || q.table, mcDistractors: sp.mcDistractors }, ctx, { noSubs: true });
@@ -318,7 +324,7 @@ function convert(q, ctx, o = {}) {
     return null;
   }
   // Yes / No
-  if ((m = YESNO.exec(a)) && !/^No real|^No solution|^None/i.test(a)) return Object.assign(mc(B(), m[1], ["Yes", "No"], { keepOrder: ["yes", "no"] }), { why: RM(a) });
+  if ((m = YESNO.exec(a)) && !/^No real|^No solution|^None/i.test(a)) return Object.assign(mc(B(), m[1], ["Yes", "No"], { keepOrder: ["yes", "no"] }), /[a-z]{3}/i.test(a.replace(/^(yes|no)\b/i, "")) ? { why: RM(a) } : {});
   if ((m = /^(Correct|Incorrect|True|False)\b\s*[:—–,.-]?/i.exec(a))) { const t = /^(correct|true)/i.test(m[1]); return Object.assign(B(), { mode: "tf", truth: t, why: RM(a), tfLabels: /correct/i.test(m[1]) ? ["Correct", "Not correct"] : null }); }
   // a category the question names: "Perpendicular: …", "exponential; constant multiplier"
   { const head = plain(a).split(/\s*[:;—–]\s*|\s+\(/)[0].trim(); const opts = head && head.split(" ").length <= 3 ? promptOptions(P, head, ctx && ctx.pool ? ctx.pool().map(x => x.split(/\s*[:;—–]\s*|\s+\(/)[0].trim()) : null) : null;
@@ -366,6 +372,8 @@ const nn = s => num(String(s));
 const ORDER = (q, P, list, sorted, ends) => { const items = list.map(s => s.trim()), want = sorted.map(s => s.trim()); const correct = want.map(w => items.indexOf(w)); if (correct.some(i => i < 0) || new Set(correct).size !== items.length) return null; return Object.assign(base(q, { prompt: RM(P) }), { mode: "order", items: items.map(RM), correct, ends, answerHTML: want.map(RM).join(", &nbsp;") }); };
 
 /* --- Financial mathematics --- */
+/* the bank's empty table is for writing in on paper; on screen it can't be filled in, so it is left out */
+for (const id of ["compound-repeated-simple-interest", "depreciation-repeated"]) spec("financial-mathematics-b", id, q => { q.table = null; return undefined; });
 spec("financial-mathematics-a", "compare-payment-options", q => {
   const P = plain(q.prompt), m = /Cash price: \$([\d ]+?) • Payment plan: \$([\d ]+?) deposit plus (\d+) monthly payments of \$([\d .]+?) • Buy now, pay later: cash price plus \$([\d ]+?) in fees/.exec(P); if (!m) return null;
   const cash = nn(m[1]), dep = nn(m[2]), n = nn(m[3]), pay = nn(m[4]), fees = nn(m[5]), plan = dep + n * pay, bnpl = cash + fees;
@@ -436,7 +444,10 @@ spec("equations-c", "discriminant", q => {
 });
 spec("equations-b", "inequality-problems", (q, ctx) => {
   const a = plain(q.answer); let m;
-  if ((m = /, so (\d+) ([a-z ]+)$/.exec(a))) return Object.assign(base(q), NUM(nn(m[1]), { unit: m[2] }));
+  // one box, so one thing asked: the number. The inequality is the working.
+  const P = cleanPrompt(q.prompt).replace(/Write an inequality for the distance d km she can travel, and find the greatest whole number of kilometres\./, "Write and solve an inequality to find the greatest whole number of kilometres she can travel.")
+    .replace(/Write an inequality for the number of tickets t that must be sold to make a profit, and find the smallest number of tickets\./, "Write and solve an inequality to find the smallest number of tickets that must be sold to make a profit.");
+  if ((m = /, so (\d+) ([a-z ]+)$/.exec(a))) return Object.assign(base(q), { prompt: RM(P) }, NUM(nn(m[1]), { unit: m[2] }));
   const parts = a.split(/;\s*/); return re(q, ctx, cleanPrompt(q.prompt), parts[parts.length - 1]);
 });
 
@@ -499,6 +510,8 @@ spec("linear-relationships-c", "compare-lines-any-form", q => {
 /* --- Non-linear relationships, polynomials, functions --- */
 const upDown = up => ({ mode: "mc", options: ["Concave up (opens upwards)", "Concave down (opens downwards)"], correct: up ? 0 : 1, answerHTML: up ? "Concave up (opens upwards)" : "Concave down (opens downwards)" });
 const xInts = (list) => { const vals = list.split(/,\s*|\s+and\s+/).map(s => s.trim()).filter(Boolean); if (!vals.length || vals.some(v => isNaN(nn(v)))) return null; return { mode: "set", values: vals.map(toExpr), v: "x", pre: "<i>x</i> =", keys: ["−", ","], placeholder: vals.length > 1 ? "e.g. −4, 7" : "", sub: vals.length > 1 ? "Type every x-intercept, with a comma between them." : "", answerHTML: "x = " + RM(vals.join(", ")) }; };
+/* the table is filled on the screen; the graph is for paper, so no empty grid is shown */
+spec("non-linear-relationships-a", "nonlinear-graph-quadratic-from-table nonlinear-graph-exponential-from-table", q => { q.diagram = null; q.working = (q.working || []).filter(s => !/^Plot/.test(s)); return undefined; });
 spec("non-linear-relationships-b", "nonlinear-b-quadratic-features", q => {
   const a = plain(q.answer).replace(/-(?=\d)/g, "−"), m = /vertex \((−?[\d.]+), (−?[\d.]+)\); axis of symmetry (x = −?[\d.]+); y-intercept \((−?[\d.]+), (−?[\d.]+)\); opens (up|down)wards/.exec(a), e = /parabola (.+?), state/.exec(plain(q.prompt)); if (!m || !e) return undefined;
   const k = ri(0, 3), eq = e[1].replace(/-(?=\d|x)/g, "−"), W = RM(a);
@@ -577,7 +590,13 @@ spec("non-linear-relationships-c", "cubic-graphs", (q, ctx) => {
     const inf = /point of inflection \((−?[\d.]+), (−?[\d.]+)\)/.exec(a), yi = /y-intercept (−?[\d.]+)/.exec(a), tr = /^(.+?); y-intercept/.exec(a), k = ri(0, 2);
     if (k === 0 && inf) return Object.assign(base(q, { prompt: RM(`Find the coordinates of the point of inflection of ${e[1]}.`), why: W }), COORD(nn(inf[1]), nn(inf[2])));
     if (k === 1 && yi) return Object.assign(base(q, { prompt: RM(`What is the y-intercept of ${e[1]}?`), why: W }), NUM(nn(yi[1]), { pre: "<i>y</i> =" }));
-    if (k === 2 && tr) { const pool = [...new Set(ctx.pool().map(s => (/^(.+?); y-intercept/.exec(s) || [])[1]).filter(Boolean))].filter(t => t !== tr[1]); if (pool.length >= 2) return MCQ(q, `How is the graph of ${e[1]} related to the graph of y = x³?`, cap1(tr[1]), shuffle(pool).map(cap1), { why: W }); }
+    if (k === 2 && tr) {
+      /* the slips on this very graph: moved the other way, moved sideways, a reflection left out or put in */
+      const T = tr[1], n = (/translated (\d+) (up|down)/.exec(T) || []), flip = /reflected in the x-axis/.test(T), dil = (/Dilated vertically by factor \d+/.exec(T) || [])[0] || "";
+      const say = (r, mv) => cap1([dil, r ? "reflected in the x-axis" : "", mv].filter(Boolean).join(", ") || "Identical"), mv = n[0] || "", back = n[0] ? `translated ${n[1]} ${n[2] === "up" ? "down" : "up"}` : "translated 1 up", side = n[0] ? `translated ${n[1]} to the ${n[2] === "up" ? "right" : "left"}` : "translated 1 to the right";
+      const wrong = [say(flip, back), say(flip, side), say(!flip, mv), say(!flip, back)].filter((t, i, L) => t !== cap1(T) && L.indexOf(t) === i).slice(0, 3);
+      return MCQ(q, `How is the graph of ${e[1]} related to the graph of y = x³?`, cap1(T), wrong, { why: W });
+    }
     return null;
   }
   return undefined;
@@ -668,14 +687,14 @@ spec("probability-a", "complete-tree", (q, ctx) => {
 spec("probability-a", "with-vs-without", (q, ctx) => {
   const m = /^\(a\) (.+?); \(b\) (.+?)\. (.+)$/.exec(String(q.answer)), e = /^(.*?Find (P\([^)]+\))) \(a\)/.exec(cleanPrompt(q.prompt)); if (!m || !e) return undefined;
   const A = Math.random() < 0.5;
-  return re(q, ctx, `${e[1]} if the first ball is ${A ? "replaced before the second is drawn" : "not replaced"}.`.replace("first ball", /card/.test(e[1]) ? "first card" : /marble/.test(e[1]) ? "first marble" : /counter/.test(e[1]) ? "first counter" : "first one drawn"), A ? m[1] : m[2], { why: RM(q.answer) });
+  return re(q, ctx, `${e[1]} if the first ball is ${A ? "replaced before the second is drawn" : "not replaced"}.`.replace("first ball", /card/.test(e[1]) ? "first card" : /marble/.test(e[1]) ? "first marble" : /counter/.test(e[1]) ? "first counter" : "first one drawn"), A ? m[1] : m[2], { why: RM(setFr(`${String((q.working || [])[A ? 0 : 1] || "").replace(/^\([ab]\) /, "")} = ${A ? m[1] : m[2]}. ${A ? `Not replaced, it would be ${m[2]}: there would be fewer to choose from the second time.` : m[3] + "."}`.replace(/\.\.$/, "."))) });
 });
 
 /* --- Geometry: a proof becomes "which test?" --- */
 const TESTS = ["SSS", "SAS", "AAS", "RHS"];
 spec("geometrical-figures-c", "prove-congruent prove-then-deduce prove-quadrilateral-property prove-isosceles-property", q => {
   const a = plain(q.answer), m = /(△\w+ ≡ △\w+) \((SSS|SAS|AAS|RHS)\)/.exec(a); if (!m) return null;
-  const sents = plain(q.prompt).split(/(?<=\.)\s+/), given = sents.filter(x => !/prove/i.test(x)).concat(sents.filter(x => /^By drawing (.+?), prove/i.test(x)).map(x => cap1(/^By drawing (.+?), prove/i.exec(x)[1].replace(/^(\w+) perpendicular to (\w+)$/, "$1 is drawn perpendicular to $2")) + ".")).join(" ").replace(/\s*\(a\)\s*$/, "").trim();
+  const sents = plain(q.prompt).replace(/\.\s+/g, ".\n").split("\n"), given = sents.filter(x => !/prove/i.test(x)).concat(sents.filter(x => /^By drawing (.+?), prove/i.test(x)).map(x => cap1(/^By drawing (.+?), prove/i.exec(x)[1].replace(/^(\w+) perpendicular to (\w+)$/, "$1 is drawn perpendicular to $2")) + ".")).join(" ").replace(/\s*\(a\)\s*$/, "").trim();
   const steps = a.split(/;\s*/).filter(s => !/≡/.test(s) && !/^∴/.test(s));
   return Object.assign(base(q, { prompt: RM(`${given} A proof uses these facts:`) + `<span class="sub">${steps.map(RM).join("<br>")}</span>` + RM(`Which congruence test shows that ${m[1]}?`), why: RM(a) }), { mode: "mc", options: TESTS, correct: TESTS.indexOf(m[2]), answerHTML: m[2] });
 });
@@ -752,7 +771,9 @@ spec("non-linear-relationships-b", "nonlinear-b-compare-parabolas", q => {
   const m = /^(y = .+?) is narrower\. (y = .+?) is translated (\d+) units? (up|down) compared with (y = .+?)\.$/.exec(plain(q.answer)), e = /parabolas (y = .+?) and (y = .+?) are shown/.exec(plain(q.prompt)); if (!m || !e) return undefined;
   if (Math.random() < 0.5) return Object.assign(base(q, { prompt: RM(`The two parabolas ${e[1]} and ${e[2]} are shown. Which parabola is narrower?`), why: RM(q.answer) }), { mode: "mc", options: [RM(e[1]), RM(e[2])], correct: m[1] === e[1] ? 0 : 1, answerHTML: RM(m[1]) });
   const all = []; ["up", "down"].forEach(d => [m[3], String(nn(m[3]) + 1)].forEach(n => all.push(`${n} units ${d}`)));
-  return mc(base(q, { prompt: RM(`How is the parabola ${m[2]} translated compared with ${m[5]}?`), why: RM(q.answer) }), `${m[3]} units ${m[4]}`, all.filter(x => x !== `${m[3]} units ${m[4]}`), { keepOrder: all });
+  // the picture is of the two parabolas asked about: y = kx² and the same one moved
+  const cfg = q.diagram && q.diagram.config, mv = cfg && (cfg.functions || [])[1], pic = mv ? { ...q, diagram: { ...q.diagram, config: { ...cfg, functions: [{ ...mv, c: 0, label: m[5] }, { ...mv, label: m[2] }] } } } : q;
+  return mc(base(pic, { prompt: RM(`How is the parabola ${m[2]} translated compared with ${m[5]}?`), why: RM(q.answer) }), `${m[3]} units ${m[4]}`, all.filter(x => x !== `${m[3]} units ${m[4]}`), { keepOrder: all });
 });
 spec("non-linear-relationships-c", "parabola-transformations", q => {
   const P = plain(q.prompt), a = plain(q.answer), m = /onto (y = .+?), and state the vertex/.exec(P), v = /^(.+?)\. Vertex \((−?\d+), (−?\d+)\)\.$/.exec(a); if (!m || !v) return undefined;
@@ -800,11 +821,24 @@ spec("data-analysis-a", "interpret-sd", q => {
   const opts = ["Class A", "Class B", "They were equally consistent"];
   return Object.assign(base(q, { prompt: RM(cleanPrompt(q.prompt).replace(/What does this tell you\?/, "Which class had the more consistent results?")), why: RM(q.answer) }), { mode: "mc", options: opts, correct: opts.indexOf(m[1]), answerHTML: m[1] });
 });
+spec("data-analysis-b", "scatter-outlier", q => {
+  const m = /^The point \((.+?), (.+?)\)/.exec(plain(q.answer)), c = q.diagram && q.diagram.config; if (!m || !c) return undefined;
+  const name = p => `(${plain(String(p[0]))}, ${plain(String(p[1]))})`, right = `(${m[1]}, ${m[2]})`, rest = shuffle([...new Set(c.points.map(name))].filter(p => p !== right));
+  if (Math.random() < 0.5) return mc(base(q, { prompt: "Which point is the outlier in the scatter plot?", why: "It lies far from the trend of the other points. Without it, the association is stronger." }), right, rest.slice(0, 3));
+  const all = ["The association is stronger", "The association is weaker", "The association stays the same"];
+  return mc(base(q, { prompt: `The outlier ${right} is removed from the scatter plot. What happens to the association?`, why: "The other points lie closer to a straight line, so without the outlier the association is stronger." }), all[0], all.slice(1), { keepOrder: all });
+});
 spec("data-analysis-b", "plot-scatter", q => {
   const m = /(positive|negative), (strong|moderate|weak), linear association/.exec(plain(q.answer)); if (!m) return undefined;
   const all = []; ["positive", "negative"].forEach(d => [m[2], m[2] === "weak" ? "strong" : "weak"].forEach(st => all.push(`A ${st}, ${d}, linear association`)));
-  const right = `A ${m[2]}, ${m[1]}, linear association`;
-  return mc(base(q, { prompt: "The data in the table are plotted on a scatter plot. Which describes the association?", noDiagram: true, why: RM(q.answer.replace(/^Points plotted; /, "")) }), right, all.filter(x => x !== right), { keepOrder: all });
+  const right = `A ${m[2]}, ${m[1]}, linear association`, c = q.diagram.config, pts = c.points, name = p => `(${plain(String(p[0]))}, ${plain(String(p[1]))})`;
+  if (Math.random() < 0.6 && pts.length > 5) {                                 // on paper you plot them all: here, find the one that isn't plotted
+    const out = shuffle(pts.filter(p => pts.filter(o => name(o) === name(p)).length === 1)), gone = out[0]; if (!gone) return null;
+    const dg = Object.assign({}, q.diagram, { config: Object.assign({}, c, { blank: false, points: pts.filter(p => p !== gone) }) });
+    return mc(base(Object.assign({}, q, { diagram: dg }), { prompt: "One of the points in the table has been left off the scatter plot. Which one?", why: `Check the points in the table one at a time. There is no point at ${name(gone)}.` }), name(gone), out.slice(1, 4).map(name));
+  }
+  q.table = null; q.diagram.config.blank = false;
+  return mc(base(q, { prompt: "Which describes the association shown in the scatter plot?", why: RM(q.answer.replace(/^Points plotted; /, "")) }), right, all.filter(x => x !== right), { keepOrder: all });
 });
 spec("data-analysis-c", "population-sample", q => {
   const a = plain(q.answer), m = /^Population: (.+?); sample: (.+?)\.(?: \(.*\))?$/.exec(a), P = cleanPrompt(q.prompt).replace(/\s*Identify the population and the sample \(or say if it is a census\)\./, "");
@@ -863,7 +897,8 @@ spec("non-linear-relationships-c", "line-curve-intersection", q => {
   const a = plain(q.answer), m = /^\((−?[\d.]+), (−?[\d.]+)\) and \((−?[\d.]+), (−?[\d.]+)\)$/.exec(a); if (!m) return undefined;
   if (Array.isArray(q.mcDistractors) && q.mcDistractors.length >= 2) return MCQ(q, cleanPrompt(q.prompt), a, shuffle(q.mcDistractors));
   const neg = v => (v.startsWith("−") ? v.slice(1) : v === "0" ? "0" : "−" + v);
-  const ds = [`(${m[2]}, ${m[1]}) and (${m[4]}, ${m[3]})`, `(${neg(m[1])}, ${m[2]}) and (${neg(m[3])}, ${m[4]})`, `(${m[1]}, ${neg(m[2])}) and (${m[3]}, ${neg(m[4])})`, `(${m[3]}, ${m[4]}) only`].filter(d => normW(d) !== normW(a));
+  const pairKey = t => (t.match(/\([^)]*\)/g) || []).sort().join("|");       // the same two points in another order is the same answer
+  const ds = [`(${m[2]}, ${m[1]}) and (${m[4]}, ${m[3]})`, `(${neg(m[1])}, ${m[2]}) and (${neg(m[3])}, ${m[4]})`, `(${m[1]}, ${neg(m[2])}) and (${m[3]}, ${neg(m[4])})`, `(${m[3]}, ${m[4]}) only`, `(${m[1]}, 0) and (${m[3]}, 0)`].filter((d, i, L) => pairKey(d) !== pairKey(a) && L.findIndex(z => pairKey(z) === pairKey(d)) === i);
   return MCQ(q, cleanPrompt(q.prompt), a, shuffle([...new Set(ds)]).slice(0, 3));
 });
 /* powers, and a line with a hyperbola (2026-12-25: MA5-NLI-P-01) */
@@ -911,7 +946,7 @@ spec("probability-b", "shade-venn", (q, ctx) => {
 
 /* --- two types whose bank answer never changes: mix in statements that go the other way --- */
 spec("area-and-surface-area-a", "recognise-valid-nets", q => {
-  if (Math.random() < 0.3) return undefined;
+  if (Math.random() < 0.6) return MCQ(q, cleanPrompt(q.prompt), String(q.answer), ["A only", "B only", "Both A and B", "Neither A nor B"].filter(x => x !== q.answer), { keepOrder: ["A only", "B only", "Both A and B", "Neither A nor B"] });
   const k = ri(0, 2);
   if (k === 0) { const st = pick([["The net of a rectangular prism is made of 6 rectangles.", true], ["The net of a triangular prism is made of 2 triangles and 3 rectangles.", true], ["The net of a closed cylinder is made of 2 circles and 1 rectangle.", true], ["Any six rectangles joined edge to edge will fold into a rectangular prism.", false], ["The net of a triangular prism is made of 3 triangles and 2 rectangles.", false], ["In the net of a rectangular prism, the rectangles come in three matching pairs.", true], ["The area of a net is larger than the surface area of the solid it folds into.", false], ["The net of a cube is made of 4 squares.", false]]); return { prompt: "True or false? " + st[0], diagram: null, mode: "tf", truth: st[1], answerHTML: st[1] ? "True" : "False", why: "A net shows every face of the solid once, laid flat: its area is the surface area." }; }
   const s2 = pick([["rectangular prism", 6], ["triangular prism", 5], ["cube", 6], ["closed cylinder", 3], ["trapezoidal prism", 6], ["pentagonal prism", 7], ["hexagonal prism", 8]]);

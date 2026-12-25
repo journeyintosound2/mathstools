@@ -339,6 +339,7 @@ window.MMT_TOOL_FAMILIES = {
   "/interactive-tools/stage-4/number/order-of-operations-in-words/": [
     "/worksheet-creators/stage-4/number/order-of-operations-in-words.html"
   ],
+  "/interactive-tools/stage-4/number/which-is-bigger/": [],
   "/interactive-tools/stage-4/number/rounding-decimals/": [
     "/online-quizzes/stage-4/number/decimal-zoom.html"
   ],

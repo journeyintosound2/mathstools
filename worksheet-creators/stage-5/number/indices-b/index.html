@@ -327,8 +327,8 @@
 
   <div class="mmtFooter">This tool and more can be found at&nbsp;<a href="https://www.millsmathstools.au">www.millsmathstools.au</a></div>
 
-<script src="/online-quizzes/stage-4/topic-quiz/core.js?v=96627278"></script>
-<script src="/assessment/exam-builder/engines/plane/plane-engine.js?v=62d7f8b8"></script>
+<script src="/online-quizzes/stage-4/topic-quiz/core.js?v=a77c2f1b"></script>
+<script src="/assessment/exam-builder/engines/plane/plane-engine.js?v=52953e27"></script>
 <script>
 /* ===================== WHOLE-TOPIC WORKSHEET FRAME (v2) ==================
    Shared by every whole-topic worksheet creator. The page script after this
@@ -401,8 +401,7 @@
     for (let y = yMin; y <= yMax; y += step) if (y !== 0) el("text", { x: ox - 7, y: Y(y) + 4, class: "tk", "text-anchor": "end" }, C.fmt(y));
     if (xMin <= 0 && xMax >= 0 && yMin <= 0 && yMax >= 0) el("text", { x: X(0) - 7, y: Y(0) + 15, class: "tk", "text-anchor": "end" }, "0");
     // lines, clipped to the box
-    // Line labels go where they are farthest from other labels and from any crossing point.
-    const placed = [], cross = [];
+    const placed = [], cross = [], segs = [], toName = [];
     (o.lines || []).forEach((L, i) => (o.lines || []).slice(i + 1).forEach(M2 => { if (L.m !== M2.m) { const x = (M2.b - L.b) / (L.m - M2.m); cross.push([X(x), Y(L.m * x + L.b)]); } }));
     (o.lines || []).forEach(L => {
       const pts = [];
@@ -413,22 +412,31 @@
       if (pts.length >= 2) {
         const a = pts[0], b = pts[pts.length - 1];
         el("line", { x1: X(a[0]), y1: Y(a[1]), x2: X(b[0]), y2: Y(b[1]), class: "ln", stroke: L.color || "#be123c" });
-        if (L.label) {
-          let best = null, bestD = -1;
-          [0.85, 0.72, 0.15, 0.28, 0.5].forEach(t => {
-            const px = X(a[0] + (b[0] - a[0]) * t), py = Y(a[1] + (b[1] - a[1]) * t);
-            const d = Math.min(1e9, ...placed.concat(cross).map(q => Math.hypot(q[0] - px, q[1] - py)));
-            if (d > bestD + 0.5) { bestD = d; best = [px, py]; }
-          });
-          placed.push(best);
-          // Step off the line at right angles (on the upper side), anchored so the text runs away from it.
-          let dx = X(b[0]) - X(a[0]), dy = Y(b[1]) - Y(a[1]); const len = Math.hypot(dx, dy) || 1; dx /= len; dy /= len;
-          let nx = -dy, ny = dx; if (ny > 0) { nx = -nx; ny = -ny; }
-          const anchor = Math.abs(nx) < 0.35 ? "middle" : nx > 0 ? "start" : "end";
-          const tx = el("text", { x: best[0] + nx * 12, y: best[1] + ny * 12 + (ny > -0.5 ? 5 : 0), class: "lnl", fill: L.color || "#be123c", "text-anchor": anchor }, L.label);
-          tx.setAttribute("paint-order", "stroke");
-        }
+        if (L.label) toName.push([L, a, b]);
       }
+      if (pts.length >= 2) segs.push([X(pts[0][0]), Y(pts[0][1]), X(pts[pts.length - 1][0]), Y(pts[pts.length - 1][1])]);
+    });
+    /* Name each line where its label is clear of every line, the axis numbers, the points, any crossing and the
+       names already placed: tried along the line, on both sides of it. */
+    toName.forEach(([L, a, b]) => {
+      const x1 = X(a[0]), y1 = Y(a[1]), x2 = X(b[0]), y2 = Y(b[1]), len = Math.hypot(x2 - x1, y2 - y1) || 1, ux = (x2 - x1) / len, uy = (y2 - y1) / len;
+      const w = String(L.label).length * 7.5 + 6, h = 16; let best = null, low = 1e9;
+      for (let t = 0.08; t <= 0.93; t += 0.05) for (const side of [1, -1]) {
+        const nx = side * -uy, ny = side * ux, off = (Math.abs(nx) * w + Math.abs(ny) * h) / 2 + 5;
+        const cx = x1 + (x2 - x1) * t + nx * off, cy = y1 + (y2 - y1) * t + ny * off, box = [cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2];
+        const hits = q => box[0] < q[2] && box[2] > q[0] && box[1] < q[3] && box[3] > q[1];
+        const near = s => { for (let i = 0; i <= 60; i++) { const px = s[0] + (s[2] - s[0]) * i / 60, py = s[1] + (s[3] - s[1]) * i / 60; if (px > box[0] - 2 && px < box[2] + 2 && py > box[1] - 2 && py < box[3] + 2) return true; } return false; };
+        let cost = Math.abs(t - 0.82) * 4 + (ny > 0 ? 1 : 0);
+        if (box[0] < 2 || box[2] > W - 2 || box[1] < 2 || box[3] > H - 2) cost += 60;
+        cost += 40 * segs.filter(near).length + 60 * placed.filter(hits).length + 40 * cross.filter(c => hits([c[0] - 14, c[1] - 14, c[0] + 14, c[1] + 14])).length;
+        cost += 40 * (o.points || []).filter(p => hits([X(p.x) - 9, Y(p.y) - 22, X(p.x) + 24, Y(p.y) + 9])).length;
+        if (hits([ox - 24, 0, ox + 4, H])) cost += 25;                       // the numbers beside the y-axis
+        if (hits([0, oy - 3, W, oy + 18])) cost += 25;                      // the numbers under the x-axis
+        if (cost < low) { low = cost; best = { cx, cy, box }; }
+      }
+      placed.push(best.box);
+      const tx = el("text", { x: best.cx, y: best.cy + 4.5, class: "lnl", fill: L.color || "#be123c", "text-anchor": "middle" }, L.label);
+      tx.setAttribute("paint-order", "stroke");
     });
     (o.points || []).forEach(p => {
       el("circle", { cx: X(p.x), cy: Y(p.y), r: 6.5, class: "pt", fill: p.color || "#1d4ed8" });
@@ -1285,7 +1293,7 @@
     const lv = levelSel.value, other = levelName(lv === 'basic' ? 'expected' : 'basic');
     chkWrap.innerHTML = CFG.statements.map((s, i) => {
       const here = typesAt(lv).filter(t => t.stmt === s.id);
-      const chips = here.map(t => `<label class="chk" title="${t.paper ? 'Written for paper (not in the online quiz)' : CFG.bank ? 'Also in the whole-topic quiz' : ''}"><input type="checkbox" id="chk_${t.id}" checked> ${t.label}${t.paper ? ' <span class="wTag">paper</span>' : ''}</label>`).join('');
+      const chips = here.map(t => `<label class="chk" title="${t.paper ? 'Written for paper (not in the online quiz)' : CFG.bank ? 'Also in the whole-topic quiz' : ''}"><input type="checkbox" id="chk_${t.id}"${t.off ? '' : ' checked'}> ${t.label}${t.paper ? ' <span class="wTag">paper</span>' : ''}</label>`).join('');
       const none = `<span class="stmtNone">Covered in the ${other} paper.</span>`;
       return `<div class="stmtRow"><p class="stmtText"><span class="n">${'ABCDEFGHIJKLMNOPQRSTUVWXYZ'[i]}</span>${s.part ? `<span class="part">Part ${s.part}</span>` : ''}${s.text}</p><div class="checks">${chips || none}</div></div>`;
     }).join('');
@@ -1361,8 +1369,8 @@
 })();
 </script>
 <script type="module">
-import { renderMathText } from '/assessment/exam-builder/renderers/question-renderer.js?v=4c316f35';
-import { generateIndicesBQuestions as G_INDICES_B } from '/assessment/exam-builder/question-banks/stage-5/indices-b/index.js?v=de97241b';
+import { renderMathText } from '/assessment/exam-builder/renderers/question-renderer.js?v=d047a61f';
+import { generateIndicesBQuestions as G_INDICES_B } from '/assessment/exam-builder/question-banks/stage-5/indices-b/index.js?v=7741363f';
 /* ---- Revision Generator question → worksheet question ----
    The Revision Generator banks (assessment/exam-builder/question-banks) give
    { prompt, diagram:{engine,config}, table, choices, subparts, answer,
@@ -1430,6 +1438,8 @@ const RG = (() => {
     };
     if (pair) { if (pair.every(d => d.engine)) out.diagram = { list: pair.map(conv) }; else return null; }
     else if (q.diagram && q.diagram.engine) out.diagram = conv(q.diagram);
+    // the bank gives the finished picture (the graph drawn in): the answer key shows it
+    if (q.answerDiagram && q.answerDiagram.engine) out.keyDiagram = conv(q.answerDiagram);
     // answered by drawing on the picture: no answer box on the worksheet (the key still says what to draw)
     if (/^(construct-|draw-hands|draw-transformation|complete-symmetric|plot-point|design-generator)/.test(q.type || '')) out.noAnswerBox = true;
     // the bank asks for no answer space: the answer goes in the table or on the picture

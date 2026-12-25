@@ -109,18 +109,18 @@ function twoFractionsQuestion() {
 }
 
 const FORMULAS = [
-  { f: "v = u + at", subj: "a", ans: afrac("v − u", "t"), steps: ["v − u = at", "a = (v − u)/t"] },
-  { f: "v = u + at", subj: "u", ans: "u = v − at".slice(4), steps: ["u = v − at"] },
-  { f: "A = πr²", subj: "r", ans: "√(A/π) (r > 0)", steps: ["r² = A/π", "r = √(A/π), taking the positive root for a length"] },
-  { f: "P = 2(l + w)", subj: "w", ans: afrac("P − 2l", "2"), steps: ["P/2 = l + w", "w = P/2 − l = (P − 2l)/2"] },
-  { f: "y = mx + c", subj: "x", ans: afrac("y − c", "m"), steps: ["y − c = mx", "x = (y − c)/m"] },
-  { f: "C = 2πr", subj: "r", ans: afrac("C", "2π"), steps: ["r = C/(2π)"] },
-  { f: "S = ½n(a + l)", subj: "l", ans: afrac("2S", "n").concat(" − a"), steps: ["2S = n(a + l)", "2S/n = a + l", "l = 2S/n − a"] },
-  { f: "E = ½mv²", subj: "v", ans: "√(2E/m) (v > 0)", steps: ["2E = mv²", "v² = 2E/m", "v = √(2E/m)"] },
-  { f: "F = 9C/5 + 32", subj: "C", ans: afrac("5(F − 32)", "9"), steps: ["F − 32 = 9C/5", "5(F − 32) = 9C", "C = 5(F − 32)/9"] },
-  { f: "V = πr²h", subj: "h", ans: afrac("V", "πr²"), steps: ["h = V/(πr²)"] },
-  { f: "I = Prn", subj: "n", ans: afrac("I", "Pr"), steps: ["n = I/(Pr)"] },
-  { f: "y = (x + b)/c", subj: "x", ans: "cy − b", steps: ["cy = x + b", "x = cy − b"] }
+  { f: "v = u + at", subj: "a", ans: afrac("v − u", "t"), steps: ["Subtract u from both sides: v − u = at", "Divide both sides by t."] },
+  { f: "v = u + at", subj: "u", ans: "u = v − at".slice(4), steps: ["Subtract at from both sides: v − at = u"] },
+  { f: "A = πr²", subj: "r", ans: "√(A/π) (r > 0)", steps: ["Divide both sides by π: r² = [[algfrac:A:π]]", "Take the square root. A length is positive, so use the positive root."] },
+  { f: "P = 2(l + w)", subj: "w", ans: afrac("P − 2l", "2"), steps: ["Expand: P = 2l + 2w", "Subtract 2l from both sides: P − 2l = 2w", "Divide both sides by 2."] },
+  { f: "y = mx + c", subj: "x", ans: afrac("y − c", "m"), steps: ["Subtract c from both sides: y − c = mx", "Divide both sides by m."] },
+  { f: "C = 2πr", subj: "r", ans: afrac("C", "2π"), steps: ["Divide both sides by 2π."] },
+  { f: "S = ½n(a + l)", subj: "l", ans: afrac("2S", "n").concat(" − a"), steps: ["Multiply both sides by 2: 2S = n(a + l)", "Divide both sides by n: [[algfrac:2S:n]] = a + l", "Subtract a from both sides."] },
+  { f: "E = ½mv²", subj: "v", ans: "√(2E/m) (v > 0)", steps: ["Multiply both sides by 2: 2E = mv²", "Divide both sides by m: [[algfrac:2E:m]] = v²", "Take the square root of both sides."] },
+  { f: "F = 9C/5 + 32", subj: "C", ans: afrac("5(F − 32)", "9"), steps: ["Subtract 32 from both sides: F − 32 = [[algfrac:9C:5]]", "Multiply both sides by 5: 5(F − 32) = 9C", "Divide both sides by 9."] },
+  { f: "V = πr²h", subj: "h", ans: afrac("V", "πr²"), steps: ["Divide both sides by πr²."] },
+  { f: "I = Prn", subj: "n", ans: afrac("I", "Pr"), steps: ["Divide both sides by Pr."] },
+  { f: "y = (x + b)/c", subj: "x", ans: "cy − b", steps: ["Multiply both sides by c: cy = x + b", "Subtract b from both sides."] }
 ];
 
 function changeSubjectQuestion() {
@@ -186,7 +186,7 @@ function quadraticFormulaExactQuestion() {
       type: "quadratic-formula-exact", marks: 3,
       prompt: `Use the quadratic formula to solve ${poly([a, b, c], x)} = 0. Give exact answers.`,
       answer: `${x} = ${r[0]}`,
-      working: [`a = ${a}, b = ${num(b)}, c = ${num(c)}`, `Δ = b² − 4ac = ${b * b} ${MINUS} ${4 * a * c < 0 ? `(${num(4 * a * c)})` : 4 * a * c} = ${D}`, `${x} = (${num(-b)} ± √${D})/${2 * a}`, `= ${txt(r[0])}`],
+      working: [`a = ${a}, b = ${num(b)}, c = ${num(c)}`, `Δ = b² − 4ac = ${b * b} ${MINUS} ${4 * a * c < 0 ? `(${num(4 * a * c)})` : 4 * a * c} = ${D}`, `${x} = ${afrac(`${num(-b)} ± √${D}`, String(2 * a))}`, ...(afrac(`${num(-b)} ± √${D}`, String(2 * a)) === r[0] || (a * 2 === 1) ? [] : [`= ${r[0]}`])],
       space: SPACE_SIZES.LARGE,
       mcEligible: false,
       tags: ["quadratic", "quadratic formula"]
@@ -284,6 +284,17 @@ function pickSystem() {
 }
 const eqText = ([a, b, c]) => `${joinTerms([mono(a, { x: 1 }), mono(b, { y: 1 })])} = ${num(c)}`;
 
+/* the working for a pair of equations, by elimination */
+function elimination(S) {
+  const [a1, b1, c1] = S.e1; const [a2, b2, c2] = S.e2;
+  // eliminate x: multiply (1) by a2 and (2) by a1, then subtract
+  const k1 = a2; const k2 = a1;
+  const r1 = [a1 * k1, b1 * k1, c1 * k1]; const r2 = [a2 * k2, b2 * k2, c2 * k2];
+  const by = r1[1] - r2[1]; const cy = r1[2] - r2[2];
+  const times = (n, k, r) => (k === 1 ? `(${n}): ${eqText(r)}` : `(${n}) × ${k < 0 ? `(${num(k)})` : k}: ${eqText(r)}`);
+  return [times(1, k1, r1), times(2, k2, r2), `Subtract: ${mono(by, { y: 1 })} = ${num(cy)}, so y = ${num(S.y)}`, `Substitute into (1): ${mono(a1, { x: 1 })} ${b1 < 0 ? MINUS : "+"} ${Math.abs(b1)}(${num(S.y)}) = ${num(c1)} → x = ${num(S.x)}`];
+}
+
 function simultaneousGraphicalQuestion() {
   for (;;) {
     const X = randInt(-4, 4); const Y = randInt(-4, 4);
@@ -297,7 +308,7 @@ function simultaneousGraphicalQuestion() {
       prompt: `The graphs of ${e1} and ${e2} are shown. Use the graph to solve the equations simultaneously.`,
       diagram: plane({ xMin: -6, xMax: 6, yMin: -6, yMax: 6, curves: [{ kind: "line", m: m1, c: c1, label: e1 }, { kind: "line", m: m2, c: c2, label: e2 }] }),
       answer: `x = ${num(X)}, y = ${num(Y)}`,
-      working: [`The lines cross at (${num(X)}, ${num(Y)}).`, `Check: ${num(m1)} × ${num(X)} + ${num(c1)} = ${num(Y)}`],
+      working: [`The lines cross at (${num(X)}, ${num(Y)}).`, `Check: when x = ${num(X)}, ${lin(m1, c1)} = ${num(Y)} and ${m2 === 0 ? `y = ${num(c2)}` : `${lin(m2, c2)} = ${num(Y)}`}.`],
       space: SPACE_SIZES.SMALL,
       mcDistractors: [`x = ${num(Y)}, y = ${num(X)}`, `x = ${num(X)}, y = ${num(c1)}`, `x = ${num(-X)}, y = ${num(Y)}`],
       tags: ["simultaneous", "graphical"]
@@ -330,14 +341,7 @@ function simultaneousEliminationQuestion() {
     type: "simultaneous-elimination", marks: 3,
     prompt: `Solve simultaneously using elimination: ${eqText(S.e1)} and ${eqText(S.e2)}.`,
     answer: `x = ${num(S.x)}, y = ${num(S.y)}`,
-    working: (() => {
-      const [a1, b1, c1] = S.e1; const [a2, b2, c2] = S.e2;
-      // eliminate x: multiply (1) by a2 and (2) by a1, then subtract
-      const k1 = a2; const k2 = a1;
-      const r1 = [a1 * k1, b1 * k1, c1 * k1]; const r2 = [a2 * k2, b2 * k2, c2 * k2];
-      const by = r1[1] - r2[1]; const cy = r1[2] - r2[2];
-      return [`(1) × ${num(k1)}: ${eqText(r1)}`, `(2) × ${num(k2)}: ${eqText(r2)}`, `Subtract: ${mono(by, { y: 1 })} = ${num(cy)}, so y = ${num(S.y)}`, `Substitute into (1): ${mono(a1, { x: 1 })} ${b1 < 0 ? MINUS : "+"} ${Math.abs(b1)}(${num(S.y)}) = ${num(c1)} → x = ${num(S.x)}`];
-    })(),
+    working: elimination(S),
     space: SPACE_SIZES.LARGE,
     mcDistractors: [`x = ${num(S.y)}, y = ${num(S.x)}`, `x = ${num(-S.x)}, y = ${num(S.y)}`, `x = ${num(S.x)}, y = ${num(-S.y)}`],
     tags: ["simultaneous", "elimination"]
@@ -373,9 +377,9 @@ function multiPartEquationsCQuestion() {
     type: "multi-part-equations-c", marks: 5,
     prompt: "Answer each part.",
     subparts: [
-      { label: "(a)", prompt: "Make r the subject of C = 2πr.", marks: 1, answer: `r = ${afrac("C", "2π")}`, working: ["Divide by 2π."] },
-      { label: "(b)", prompt: `Find the discriminant of ${poly([1, b, c], x)} = 0 and state the number of real solutions.`, marks: 2, answer: `Δ = ${num(D)}; ${D > 0 ? "two" : D === 0 ? "one" : "no"} real solution${D === 0 ? "" : "s"}`, working: [`${b * b} ${MINUS} ${4 * c < 0 ? `(${num(4 * c)})` : 4 * c}`] },
-      { label: "(c)", prompt: `Solve simultaneously: ${eqText(S.e1)} and ${eqText(S.e2)}.`, marks: 2, answer: `x = ${num(S.x)}, y = ${num(S.y)}`, working: ["Elimination or substitution."] }
+      { label: "(a)", prompt: "Make r the subject of C = 2πr.", marks: 1, answer: `r = ${afrac("C", "2π")}`, working: [`Divide both sides by 2π: ${afrac("C", "2π")} = r`] },
+      { label: "(b)", prompt: `Find the discriminant of ${poly([1, b, c], x)} = 0 and state the number of real solutions.`, marks: 2, answer: `Δ = ${num(D)}; ${D > 0 ? "two" : D === 0 ? "one" : "no"} real solution${D === 0 ? "" : "s"}`, working: [`Δ = b² ${MINUS} 4ac = ${b * b} ${MINUS} ${4 * c < 0 ? `(${num(4 * c)})` : 4 * c} = ${num(D)}`, D > 0 ? "Δ > 0: two real solutions" : D === 0 ? "Δ = 0: one real solution" : "Δ < 0: no real solutions"] },
+      { label: "(c)", prompt: `Solve simultaneously: ${eqText(S.e1)} and ${eqText(S.e2)}.`, marks: 2, answer: `x = ${num(S.x)}, y = ${num(S.y)}`, working: elimination(S) }
     ],
     answer: `(a) r = ${afrac("C", "2π")}; (b) Δ = ${num(D)}; (c) x = ${num(S.x)}, y = ${num(S.y)}`,
     working: [],

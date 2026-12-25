@@ -178,14 +178,14 @@ function logLawsExpandQuestion() {
 function logLawsInTermsQuestion() {
   const b = choice(["a", "10"]);
   const opts = [
-    { x: 6, a: "p + q" }, { x: 12, a: "2p + q" }, { x: 18, a: "p + 2q" }, { x: 8, a: "3p" }, { x: "1.5", a: "q − p" }, { x: 36, a: "2p + 2q" }, { x: "(2/3)", a: "p − q" }, { x: 24, a: "3p + q" }
+    { x: 6, a: "p + q", w: "6 = 2 × 3" }, { x: 12, a: "2p + q", w: "12 = 2² × 3" }, { x: 18, a: "p + 2q", w: "18 = 2 × 3²" }, { x: 8, a: "3p", w: "8 = 2³" }, { x: "1.5", a: "q − p", w: "1.5 = 3 ÷ 2" }, { x: 36, a: "2p + 2q", w: "36 = 2² × 3²" }, { x: "(2/3)", a: "p − q", w: "[[frac:2:3]] = 2 ÷ 3" }, { x: 24, a: "3p + q", w: "24 = 2³ × 3" }
   ];
   const o = choice(opts);
   return q({
     type: "log-laws-in-terms", marks: 2,
     prompt: `If ${log(b, 2)} = p and ${log(b, 3)} = q, write ${log(b, o.x)} in terms of p and q.`,
     answer: o.a,
-    working: [`Write ${String(o.x).replace(/[()]/g, "")} using 2s and 3s, then apply the laws.`],
+    working: [`Write it with 2s and 3s: ${o.w}`, `${/÷/.test(o.w) ? "The log of a quotient is a difference" : /×/.test(o.w) ? "The log of a product is a sum" : "The log of a power is a multiple"}: ${o.a}`],
     space: SPACE_SIZES.SMALL,
     mcDistractors: shuffle(opts.filter(t => t.a !== o.a)).slice(0, 3).map(t => t.a),
     tags: ["log laws"]
@@ -251,9 +251,9 @@ function logGraphQuestion() {
       prompt: `The graph of y = ${log(b, "x")} is shown.`,
       diagram: plane({ xMin: -1, xMax: b === 10 ? 12 : 9, yMin: -3, yMax: 3, xLabelEvery: b === 10 ? 2 : 1, equal: false, width: 420, height: 240, curves: [{ kind: "log", a: 1, base: b, h: 0, k: 0, label: `y = ${log(b, "x")}` }], points: [{ x: b, y: 1, label: `(${b}, 1)`, labelPos: "se" }] }),
       subparts: [
-        { label: "(a)", prompt: "Write down the x-intercept.", marks: 1, answer: "(1, 0)", working: [`${log(b, 1)} = 0`] },
+        { label: "(a)", prompt: "Write down the x-intercept.", marks: 1, answer: "(1, 0)", working: [`The graph crosses the x-axis where y = 0. ${log(b, 1)} = 0, so x = 1.`] },
         { label: "(b)", prompt: "Write the equation of the vertical asymptote.", marks: 1, answer: "x = 0", working: ["logₐ x is only defined for x > 0."] },
-        { label: "(c)", prompt: "State the domain and range.", marks: 1, answer: "Domain x > 0; range all real y", working: [] }
+        { label: "(c)", prompt: "State the domain and range.", marks: 1, answer: "Domain x > 0; range all real y", working: ["The graph is only to the right of the y-axis, and it goes as high and as low as you like."] }
       ],
       answer: "(a) (1, 0); (b) x = 0; (c) x > 0, all real y",
       working: [],
@@ -313,7 +313,7 @@ function logGrowthDecayQuestion() {
   }
   const r = choice([4, 5, 6, 7.5, 8, 10]);
   const t = Math.log(2) / Math.log(1 + r / 100);
-  return q({ type: "log-growth-decay", marks: 2, prompt: `An investment grows at ${r}% p.a., compounded annually. How many whole years until it first doubles?`, answer: `${Math.ceil(t)} years (t ≈ ${t.toFixed(2)})`, working: [`${(1 + r / 100).toFixed(3).replace(/0$/, "")}ᵗ = 2`, `t = log 2 ÷ log ${(1 + r / 100).toFixed(3).replace(/0$/, "")} ≈ ${t.toFixed(2)}`], space: SPACE_SIZES.MEDIUM, mcDistractors: [`${Math.ceil(100 / r)} years`, `${Math.floor(t)} years`], tags: ["growth", "doubling"] });
+  return q({ type: "log-growth-decay", marks: 2, prompt: `An investment grows at ${r}% p.a., compounded annually. How many whole years until it first doubles?`, answer: `${Math.ceil(t)} years (t ≈ ${t.toFixed(2)})`, working: [`${(1 + r / 100).toFixed(3).replace(/0$/, "")}ᵗ = 2`, `t = log 2 ÷ log ${(1 + r / 100).toFixed(3).replace(/0$/, "")} ≈ ${t.toFixed(2)}`, `So it takes ${Math.ceil(t)} whole years.`], space: SPACE_SIZES.MEDIUM, mcDistractors: [`${Math.ceil(100 / r)} years`, `${Math.floor(t)} years`], tags: ["growth", "doubling"] });
 }
 
 /* ---- 2026-12-25: values, results, bases below 1, points, scales ---- */

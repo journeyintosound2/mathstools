@@ -188,7 +188,7 @@ function exponentialFeaturesQuestion() {
     prompt: `For the curve ${eq}:`,
     subparts: [
       { label: "(a)", prompt: "Find the y-intercept.", marks: 1, answer: num(yi), working: [`${base}⁰ = 1, so y = 1${addK(k)} = ${num(yi)}`] },
-      { label: "(b)", prompt: "Write the equation of the horizontal asymptote.", marks: 1, answer: `y = ${num(k)}`, working: [`${base}${neg ? "⁻ˣ" : "ˣ"} → 0 as x → ${neg ? "∞" : MINUS + "∞"}`] },
+      { label: "(b)", prompt: "Write the equation of the horizontal asymptote.", marks: 1, answer: `y = ${num(k)}`, working: [`As x ${neg ? "increases" : "decreases"}, ${base}${neg ? "⁻ˣ" : "ˣ"} gets closer and closer to 0, so y gets closer and closer to ${num(k)}.`] },
       { label: "(c)", prompt: "Is the function increasing or decreasing? Explain.", marks: 1, answer: neg ? "Decreasing: as x increases, " + base + "⁻ˣ = (1/" + base + ")ˣ gets smaller." : `Increasing: as x increases, ${base}ˣ gets larger.`, working: [] }
     ],
     diagram: Math.random() < 0.5 ? plane({ xMin: -4, xMax: 4, yMin: Math.min(-6, k - 2), yMax: 10, yLabelEvery: 2, curves: [{ kind: "exp", a: 1, base: neg ? 1 / base : base, h: 0, k, label: eq.replace("y = ", "y = ") }] }) : undefined,
@@ -227,8 +227,8 @@ function hyperbolaFeaturesQuestion() {
     prompt: `For the hyperbola ${eq}:`,
     diagram: withGraph ? plane({ xMin: -8, xMax: 8, yMin: -8, yMax: 8, xLabelEvery: 2, yLabelEvery: 2, curves: [{ kind: "hyperbola", k, h, v }] }) : undefined,
     subparts: [
-      { label: "(a)", prompt: "Write down the equations of the asymptotes.", marks: 1, answer: `x = ${num(h)} and y = ${num(v)}`, working: ["The denominator is zero at x = " + num(h) + "; the fraction → 0 so y → " + num(v)] },
-      { label: "(b)", prompt: "Find any intercepts with the axes.", marks: 2, answer: [yInt ? `y-intercept ${yInt.toString()}` : "no y-intercept (x = 0 is an asymptote)", xInt ? `x-intercept ${xInt.toString()}` : "no x-intercept (y = 0 is an asymptote)"].join("; "), working: [yInt ? `x = 0: y = ${yInt.text()}` : "", xInt ? `y = 0: ${num(k)}/(x − ${num(h)}) = ${num(-v)} → x = ${xInt.text()}` : ""].filter(Boolean) },
+      { label: "(a)", prompt: "Write down the equations of the asymptotes.", marks: 1, answer: `x = ${num(h)} and y = ${num(v)}`, working: [`The denominator is zero when x = ${num(h)}, so the graph never reaches x = ${num(h)}.`, `The fraction gets closer and closer to 0, so y gets closer and closer to ${num(v)}.`] },
+      { label: "(b)", prompt: "Find any intercepts with the axes.", marks: 2, answer: [yInt ? `y-intercept ${yInt.toString()}` : "no y-intercept (x = 0 is an asymptote)", xInt ? `x-intercept ${xInt.toString()}` : "no x-intercept (y = 0 is an asymptote)"].join("; "), working: [yInt ? `x = 0: y = ${yInt.text()}` : "", xInt ? `y = 0: [[algfrac:${num(k)}:${h === 0 ? "x" : `x ${h < 0 ? "+" : "−"} ${Math.abs(h)}`}]] = ${num(-v)}, so x = ${xInt.text()}` : ""].filter(Boolean) },
       ...(withGraph ? [] : [{ label: "(c)", prompt: "Sketch the hyperbola, showing the asymptotes as dashed lines.", marks: 1, answer: `Branches ${k > 0 ? "top-right and bottom-left" : "top-left and bottom-right"} of the asymptotes' crossing point ${pt(h, v)}.`, working: [], space: SPACE_SIZES.LARGE }])
     ],
     answer: `Asymptotes x = ${num(h)}, y = ${num(v)}`,
@@ -335,7 +335,7 @@ function cubicGraphsQuestion() {
   roots.sort((x, y) => x - y);
   const a = choice([1, -1]);
   const yi = a * -roots[0] * -roots[1] * -roots[2];
-  const f = `y = ${a < 0 ? MINUS : ""}${roots.map(shiftX).join("")}`;
+  const f = `y = ${a < 0 ? MINUS : ""}${roots.slice().sort((m, n) => (n === 0) - (m === 0) || m - n).map(shiftX).join("")}`;   // a plain x is written first
   return q({
     type: "cubic-graphs", marks: 3,
     prompt: `For the cubic ${f}, find the x- and y-intercepts, and describe the shape of the curve for large positive x.`,
@@ -413,6 +413,15 @@ function whichGraphQuestion() {
   });
 }
 
+/* wrong pairs of points: the usual slips, never the same two points in another order */
+function pairSlips(P, Q) {
+  const key = (A, B) => [pt(...A), pt(...B)].sort().join("|"), seen = new Set([key(P, Q)]), out = [];
+  for (const [A, B] of [[[-P[0], P[1]], [-Q[0], Q[1]]], [[P[0], P[1] + 1], Q], [[P[1], P[0]], [Q[1], Q[0]]], [[P[0], -P[1]], [Q[0], -Q[1]]], [[P[0], Q[1]], [Q[0], P[1]]], [P, [Q[0], Q[1] - 2]]]) {
+    if (seen.has(key(A, B)) || pt(...A) === pt(...B)) continue; seen.add(key(A, B)); out.push(`${pt(...A)} and ${pt(...B)}`);
+  }
+  return out.slice(0, 3);
+}
+
 function lineCurveIntersectionQuestion() {
   const v = choice(["parabola", "parabola", "circle"]);
   if (v === "parabola") {
@@ -426,7 +435,7 @@ function lineCurveIntersectionQuestion() {
       answer: `${pt(x1, y1)} and ${pt(x2, y2)}`,
       working: [`${poly([1, b, d])} = ${poly([m, c]) || "0"}`, `${poly([1, -(x1 + x2), x1 * x2])} = 0`, `${shiftX(x1)}${shiftX(x2)} = 0`, `x = ${num(x1)} or x = ${num(x2)}`, `Substitute into the line: ${pt(x1, y1)}, ${pt(x2, y2)}`],
       space: SPACE_SIZES.MEDIUM,
-      mcDistractors: [`${pt(x1, x1 * x1 + b * x1 + d + 1)} and ${pt(x2, y2)}`, `${pt(-x1, y1)} and ${pt(-x2, y2)}`],
+      mcDistractors: pairSlips([x1, y1], [x2, y2]),
       tags: ["simultaneous", "parabola"]
     });
   }

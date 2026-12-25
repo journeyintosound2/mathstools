@@ -185,7 +185,31 @@ Compare their widths and describe the vertical translation of ${eq2} compared wi
   });
 }
 
+/* a base between 0 and 1: the same three features, and the curve goes down */
+function exponentialDecayQuestion() {
+  const [base, word, back] = choice([[1 / 2, "½", 2], [1 / 4, "¼", 4], [1 / 3, "⅓", 3]]);
+  const eq = `y = (${word})ˣ`;
+  return nonlinearBQuestion({
+    type: "nonlinear-b-exponential-features",
+    marks: 3,
+    prompt: `For the exponential curve ${eq}, state the y-intercept, horizontal asymptote and whether the curve represents growth or decay.`,
+    diagram: {
+      engine: "nonlinear-engine",
+      config: { diagramType: "graph-grid", title: eq, xMin: back === 4 ? -2 : -3, xMax: 4, yMin: -1, yMax: back === 2 ? 9 : back === 3 ? 28 : 17, functions: [{ kind: "exponential", a: 1, base }] }
+    },
+    answer: `y-intercept (0, 1); horizontal asymptote y = 0; decay`,
+    working: [
+      `When x = 0, (${word})⁰ = 1, so y = 1.`,
+      `The curve approaches y = 0 for very large x-values.`,
+      `Since the base ${word} is between 0 and 1, the curve shows decay.`
+    ],
+    space: SPACE_SIZES.MEDIUM,
+    tags: ["exponential", "features"]
+  });
+}
+
 function exponentialFeaturesQuestion() {
+  if (Math.random() < 0.4) return exponentialDecayQuestion();
   const base = choice([2, 3]);
   const coefficient = choice([1, 2]);
   const eq = exponentialEquation({ coefficient, base });
@@ -435,7 +459,7 @@ function realLifeProblemsQuestion() {
         prompt: `A colony of bacteria starts with ${start} bacteria and doubles each hour.
 Calculate the number of bacteria after ${years} hours.`,
         answer: `${value} bacteria`,
-        working: [`This is exponential growth: ${start} × 2ˣ with x = ${years}.`, `${start} × 2^${years} = ${value}.`],
+        working: [`This is exponential growth: ${start} × 2ˣ with x = ${years}.`, `${start} × 2[[sup:${years}]] = ${value}.`],
         tags: ["exponential", "context"]
       };
     },

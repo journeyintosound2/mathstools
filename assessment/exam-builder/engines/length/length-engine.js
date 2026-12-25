@@ -527,13 +527,12 @@ window.MMT_LENGTH_ENGINE = (() => {
     if (angle >= 170 && angle <= 190) {
       label(svg, `${radius} ${unit}`, cx + r / 2, cy + 30, "shape-small-label");
     } else {
-      const sidePoint = {
-        x: cx + (a.x - cx) * 0.56,
-        y: cy + (a.y - cy) * 0.56
-      };
-      const labelDx = angle > 180 ? -28 : -42;
-      const labelDy = angle > 180 ? 18 : 6;
-      label(svg, `${radius} ${unit}`, sidePoint.x + labelDx, sidePoint.y + labelDy, "shape-small-label");
+      // Halfway along the first radius, stepped off it at right angles: outside the sector, or inside
+      // once the gap is too narrow to hold it.
+      const phi = (startAngle - 90) * Math.PI / 180, inside = angle > 230 ? -1 : 1;
+      const ox = inside * Math.sin(phi), oy = -inside * Math.cos(phi), at = inside < 0 ? 0.64 : 0.54, step = inside < 0 ? 13 : 16;
+      label(svg, `${radius} ${unit}`, cx + (a.x - cx) * at + ox * step, cy + (a.y - cy) * at + oy * step, "shape-small-label");
+      if (Math.abs(ox) > 0.35) svg.lastChild.setAttribute("style", "text-anchor:" + (ox > 0 ? "start" : "end"));
     }
 
     target.innerHTML = "";

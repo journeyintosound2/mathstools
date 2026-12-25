@@ -71,6 +71,7 @@ window.MMT_SERIES = {
     "tools": [
       "/interactive-tools/stage-4/number/fraction-bar-number-line/",
       "/interactive-tools/stage-4/number/fraction-grid-number-line/",
+      "/interactive-tools/stage-4/number/which-is-bigger/",
       "/interactive-tools/stage-4/number/adding-fractions/",
       "/interactive-tools/stage-4/number/multiplying-fractions-area-model/",
       "/interactive-tools/stage-4/number/fraction-to-percentage/"
@@ -1118,6 +1119,14 @@ window.MMT_TOOL_RELATED = {
       "/interactive-tools/stage-5/algebra/factorising/",
       "/interactive-tools/stage-5/algebra/simplifying-algebraic-fractions/",
       "/interactive-tools/stage-5/statistics-probability/venn-diagrams/"
+    ]
+  },
+  "/interactive-tools/stage-4/number/which-is-bigger/": {
+    "related": [
+      "/interactive-tools/stage-4/number/factor-circles/",
+      "/interactive-tools/stage-5/number/real-numbers/",
+      "/interactive-tools/stage-4/number/negatives-on-the-number-line/",
+      "/interactive-tools/stage-4/number/rounding-decimals/"
     ]
   },
   "/interactive-tools/stage-4/number/fraction-bar-number-line/": {
@@ -2727,6 +2736,10 @@ window.MMT_MENU_TEXT = {
   "/interactive-tools/stage-5/number/powers-ladder/?stage=4": {
     "label": "Stage 4 version",
     "small": "Down the ladder to the zero index: MA4-IND-C-01"
+  },
+  "/interactive-tools/stage-4/number/which-is-bigger/": {
+    "label": "Which Is Bigger? Comparing and Ordering",
+    "small": "What fits both, the same amount, and which is bigger on one number line"
   },
   "/interactive-tools/stage-5/number/real-numbers/?stage=4": {
     "label": "Stage 4 version",

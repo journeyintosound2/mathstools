@@ -101,7 +101,7 @@ t("ordering is correct", bad === 0, `${by("order-fractions").length} checked`);
 bad = 0;
 for (const q of by("equivalent-fractions")) {
   const [given] = fracs(q.prompt);
-  const big = Number(q.prompt.match(/□\/(\d+)/)[1]);
+  const big = Number(q.prompt.match(/□[/:](\d+)/)[1]);
   if (Math.abs(given.n / given.d - Number(q.answer) / big) > 1e-9) bad++;
 }
 t("equivalent fractions really are equivalent", bad === 0, `${by("equivalent-fractions").length} checked`);
@@ -139,7 +139,7 @@ t("explanation questions get room to write",
 t("the multi-part question exposes its parts",
   by("multi-part-fractions").every(q => q.subparts?.length === 3 && resolveAnswerSpace(q).kind === "parts"));
 t("no raw tokens leak outside fraction markup",
-  !ALL.some(q => /\[\[(?!frac:)/.test(String(q.prompt) + String(q.answer))));
+  !ALL.some(q => /\[\[(?!(?:alg)?frac:)/.test(String(q.prompt) + String(q.answer))));
 
 console.log("\nWORDING AND USEFULNESS");
 t("no plural mismatch in the sharing questions",

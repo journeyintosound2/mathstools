@@ -35,8 +35,10 @@ const TYPE_LIST = [
 ];
 
 const NAMES = ["Alex", "Amal", "Brianna", "Casey", "Dina", "Eli", "Fatima", "George", "Hannah", "Ivy", "Jamal", "Kylie", "Luca", "Mia", "Noah", "Priya", "Sam", "Tara", "Vinh", "Zoe"];
-const INVESTMENT_PURPOSES = ["holiday fund", "car fund", "home deposit", "education fund", "business equipment fund", "savings account", "term deposit", "retirement account"];
-const ASSETS = ["car", "computer", "photocopier", "delivery van", "coffee machine", "tractor", "laptop", "printer", "boat", "piece of machinery"];
+const INVESTMENT_PURPOSES = ["holiday", "car", "home deposit", "course", "caravan", "boat", "kitchen renovation", "small business"];
+/* what each one costs new, in hundreds of dollars */
+const ASSETS = { "car": [180, 450], "computer": [12, 40], "photocopier": [30, 120], "delivery van": [280, 600], "coffee machine": [25, 140], "tractor": [250, 900], "laptop": [10, 32], "printer": [20, 90], "boat": [120, 600], "piece of machinery": [80, 500] };
+const pricedAsset = () => { const asset = choice(Object.keys(ASSETS)); return [asset, randInt(...ASSETS[asset]) * 100]; };
 const GROWING_ASSETS = ["antique vase", "coin", "block of land", "artwork", "collectable watch", "rare book", "souvenir", "small business" ];
 
 function randInt(min, max) {
@@ -74,7 +76,8 @@ function makeBalancedPlan(typeIds, count) {
 }
 
 function round(value, dp = 2) {
-  return Number(Number(value).toFixed(dp));
+  const k = 10 ** dp, n = Number(value);
+  return Math.sign(n) * Math.round(Math.abs(n) * k + 1e-7) / k;       // half a unit rounds up (toFixed alone can round it down)
 }
 
 function addSpaces(value) {
@@ -98,8 +101,10 @@ function dollars(value) {
 }
 
 function percent(value) {
-  return `${Number(value).toFixed(Number.isInteger(Number(value)) ? 0 : 1)}%`;
+  return `${Number(Number(value).toFixed(4))}%`;       // the whole rate: 8.25% is not 8.3%
 }
+
+const cents = v => Math.round(v * 100 + 1e-7) / 100;
 
 function multiplier(ratePercent, growth = true) {
   return growth ? 1 + Number(ratePercent) / 100 : 1 - Number(ratePercent) / 100;
@@ -137,7 +142,7 @@ function financialBQuestion({
     prompt: normalisePromptWording(prompt),
     diagram,
     answer,
-    working,
+    working: working.map(line => line.replace(/\^\(([^()]+)\)|\^(\w+)/g, (_, a, b) => `[[sup:${a || b}]]`)),       // ^8 is set as a raised 8
     space,
     tags: ["stage-5", "financial-mathematics", "financial-mathematics-b", type, ...tags]
   });
@@ -166,21 +171,22 @@ function yearlyTableRows(principal, rate, periods, growth = true) {
 
 function compoundRepeatedSimpleInterestQuestion() {
   const name = choice(NAMES);
-  const pv = randInt(30, 180) * 100;
-  const rate = choice([4, 4.5, 5, 5.5, 6, 6.8, 7, 7.5, 8, 8.25, 9]);
-  const periods = choice([2, 3]);
-  const fv = compoundValue(pv, rate, periods);
-
-  const working = [
-    `Year 1 interest = ${money(pv)} × ${percent(rate)} = ${money(pv * rate / 100)}`
-  ];
-  let amount = pv;
-  for (let year = 1; year <= periods; year++) {
-    const interest = amount * rate / 100;
-    const closing = amount + interest;
-    working.push(`After year ${year}: ${money(amount)} + ${money(interest)} = ${money(closing)}`);
-    amount = closing;
-  }
+  /* each year is rounded to the cent, as a student does; the numbers are picked so the formula gives the same answer */
+  let pv, rate, periods, fv, working, amount;
+  do {
+    pv = randInt(30, 180) * 100;
+    rate = choice([4, 4.5, 5, 5.5, 6, 6.8, 7, 7.5, 8, 8.25, 9]);
+    periods = choice([2, 3]);
+    working = [];
+    amount = pv;
+    for (let year = 1; year <= periods; year++) {
+      const interest = cents(amount * rate / 100);
+      const closing = cents(amount + interest);
+      working.push(`Year ${year}: interest = ${percent(rate)} of ${money(amount)} = ${money(interest)}, so the value is ${money(amount)} + ${money(interest)} = ${money(closing)}`);
+      amount = closing;
+    }
+    fv = compoundValue(pv, rate, periods);
+  } while (money(fv) !== money(amount));
 
   return financialBQuestion({
     type: "compound-repeated-simple-interest",
@@ -213,7 +219,7 @@ Use repeated multiplication to calculate the value of the investment after ${yea
     answer: money(fv),
     working: [
       `The yearly multiplier is 1 + ${rate / 100} = ${m.toFixed(3).replace(/0+$/, "").replace(/\.$/, "")}.`,
-      `FV = ${money(pv, 0)} × ${m.toFixed(4)}^${years}`,
+      `FV = ${money(pv, 0)} × ${Array(years).fill(Number(m.toFixed(4))).join(" × ")}`,
       `FV = ${money(fv)}`
     ],
     space: SPACE_SIZES.MEDIUM
@@ -280,14 +286,14 @@ function compoundCompoundingFrequencyQuestion() {
   return financialBQuestion({
     type: "compound-compounding-frequency",
     marks: 3,
-    prompt: `${money(pv, 0)} is invested at ${percent(nominalRate)} pa compound interest, compounded ${option.label}, for ${years} years.
+    prompt: `${money(pv, 0)} is invested at ${percent(nominalRate)} pa compound interest, compounded ${option.label}, for ${years} ${years === 1 ? "year" : "years"}.
 Calculate the future value of the investment, correct to the nearest cent.`,
     answer: money(fv),
     working: [
       `${option.label[0].toUpperCase()}${option.label.slice(1)} compounding gives ${option.periodsPerYear} periods per year.`,
       `r per period = ${percent(nominalRate)} ÷ ${option.periodsPerYear} = ${percent(periodRate)}`,
       `n = ${years} × ${option.periodsPerYear} = ${periods}`,
-      `FV = ${money(pv, 0)}(1 + ${periodRate / 100})^${periods}`,
+      `FV = ${money(pv, 0)}(1 + ${Number((periodRate / 100).toFixed(8))})^${periods}`,
       `FV = ${money(fv)}`
     ],
     space: SPACE_SIZES.LARGE
@@ -359,7 +365,7 @@ function compoundFindRateOrTimeQuestion() {
     return financialBQuestion({
       type: "compound-find-rate-or-time",
       marks: 3,
-      prompt: `${assetName[0].toUpperCase()}${assetName.slice(1)} originally valued at ${money(pv, 0)} is worth ${money(fv, 0)} after ${years} years.
+      prompt: `${/^[aeiou]/.test(assetName) ? "An" : "A"} ${assetName} originally valued at ${money(pv, 0)} is worth ${money(fv, 0)} after ${years} years.
 Calculate the average annual compound interest rate, correct to 1 decimal place.`,
       answer: `${round(rate, 1).toFixed(1)}% pa`,
       working: [
@@ -376,7 +382,8 @@ Calculate the average annual compound interest rate, correct to 1 decimal place.
   const pv = randInt(20, 120) * 100;
   const rate = choice([4, 5, 6, 7, 8, 9, 10]);
   const years = choice([4, 5, 6, 7, 8, 9, 10]);
-  const fv = compoundValue(pv, rate, years);
+  const before = compoundValue(pv, rate, years - 1), after = compoundValue(pv, rate, years);
+  const fv = 10 * Math.floor((after - 0.2 * Math.random() * (after - before)) / 10);        // reached in year `years`, and not the year before
 
   return financialBQuestion({
     type: "compound-find-rate-or-time",
@@ -384,10 +391,9 @@ Calculate the average annual compound interest rate, correct to 1 decimal place.
     prompt: `After how many years will ${money(pv, 0)} grow to at least ${money(fv, 0)} if it earns ${percent(rate)} pa compound interest, compounded yearly?`,
     answer: `${years} years`,
     working: [
-      `FV = PV(1 + r)^n`,
-      `${money(fv, 0)} = ${money(pv, 0)}(1 + ${rate / 100})^n`,
-      `n = log(${money(fv, 0)} ÷ ${money(pv, 0)}) ÷ log(1 + ${rate / 100})`,
-      `n ≈ ${round(Math.log(fv / pv) / Math.log(1 + rate / 100), 2)} years`,
+      `FV = PV(1 + r)^n. Try values of n:`,
+      `After ${years - 1} years: ${money(pv, 0)}(1 + ${rate / 100})^${years - 1} = ${money(before)}, which is less than ${money(fv, 0)}`,
+      `After ${years} years: ${money(pv, 0)}(1 + ${rate / 100})^${years} = ${money(after)}`,
       `The investment reaches at least ${money(fv, 0)} after ${years} years.`
     ],
     space: SPACE_SIZES.LARGE
@@ -395,26 +401,27 @@ Calculate the average annual compound interest rate, correct to 1 decimal place.
 }
 
 function depreciationRepeatedQuestion() {
-  const asset = choice(ASSETS);
-  const initial = randInt(25, 240) * 100;
-  const rate = choice([8, 10, 12, 15, 18, 20, 22, 25]);
-  const years = choice([2, 3, 4]);
-  const salvage = depreciatedValue(initial, rate, years);
-
-  const working = [];
-  let value = initial;
-  for (let year = 1; year <= years; year++) {
-    const dep = value * rate / 100;
-    const closing = value - dep;
-    working.push(`After year ${year}: ${money(value)} − ${percent(rate)} of ${money(value)} = ${money(closing)}`);
-    value = closing;
-  }
+  let asset, initial, rate, years, salvage, working, value;
+  do {
+    [asset, initial] = pricedAsset();
+    rate = choice([8, 10, 12, 15, 18, 20, 22, 25]);
+    years = choice([2, 3, 4]);
+    working = [];
+    value = initial;
+    for (let year = 1; year <= years; year++) {
+      const dep = cents(value * rate / 100);
+      const closing = cents(value - dep);
+      working.push(`Year ${year}: ${percent(rate)} of ${money(value)} = ${money(dep)}, so the value is ${money(value)} − ${money(dep)} = ${money(closing)}`);
+      value = closing;
+    }
+    salvage = depreciatedValue(initial, rate, years);
+  } while (money(salvage) !== money(value));
 
   return financialBQuestion({
     type: "depreciation-repeated",
     marks: years === 2 ? 2 : 3,
     prompt: `A ${asset} is valued at ${money(initial, 0)} new and depreciates at ${percent(rate)} pa.
-Without using the depreciation formula, calculate its value after ${years} years by calculating the depreciated value year by year.`,
+Without using the depreciation formula, calculate its value after ${years} years by calculating the depreciated value year by year. Give your answer correct to the nearest cent.`,
     answer: money(salvage),
     working,
     table: {
@@ -427,8 +434,7 @@ Without using the depreciation formula, calculate its value after ${years} years
 }
 
 function depreciationFormulaValueQuestion() {
-  const asset = choice(ASSETS);
-  const initial = randInt(30, 260) * 100;
+  const [asset, initial] = pricedAsset();
   const rate = choice([6, 8, 10, 12, 14, 15, 18, 20]);
   const years = choice([3, 4, 5, 6, 8, 10]);
   const salvage = depreciatedValue(initial, rate, years);
@@ -449,8 +455,7 @@ Use S = V₀(1 − r)ⁿ to calculate its salvage value after ${years} years, co
 }
 
 function depreciationAmountQuestion() {
-  const asset = choice(ASSETS);
-  const initial = randInt(40, 300) * 100;
+  const [asset, initial] = pricedAsset();
   const rate = choice([5, 7.5, 9, 11, 12, 15, 16, 20]);
   const years = choice([1, 2, 3, 4, 5, 6]);
   const salvage = depreciatedValue(initial, rate, years);
@@ -476,8 +481,7 @@ function depreciationFindRateOrTimeQuestion() {
   const mode = choice(["time", "time", "rate"]);
 
   if (mode === "rate") {
-    const asset = choice(ASSETS);
-    const initial = randInt(40, 240) * 100;
+    const [asset, initial] = pricedAsset();
     const years = choice([3, 4, 5, 6]);
     const rate = choice([8, 10, 12, 15, 18, 20]);
     const salvage = depreciatedValue(initial, rate, years);
@@ -499,26 +503,23 @@ Calculate the annual depreciation rate, correct to 1 decimal place.`,
     });
   }
 
-  const asset = choice(ASSETS);
-  const initial = randInt(50, 250) * 100;
+  const [asset, initial] = pricedAsset();
   const rate = choice([8, 10, 12, 14, 15, 18, 20]);
-  const targetPercent = choice([0.5, 0.6, 0.7, 0.75]);
-  const rawYears = Math.log(targetPercent) / Math.log(1 - rate / 100);
-  const years = Math.ceil(rawYears);
-  const targetValue = initial * targetPercent;
+  const targetValue = Math.round(initial * choice([0.5, 0.6, 0.7, 0.75]));
+  let years = 1; while (depreciatedValue(initial, rate, years) > targetValue) years += 1;
+  const at = n => `After ${n} ${n === 1 ? "year" : "years"}: S = ${money(initial, 0)}(1 − ${rate / 100})^${n} = ${money(depreciatedValue(initial, rate, n))}`;
 
   return financialBQuestion({
     type: "depreciation-find-rate-or-time",
     marks: 3,
     prompt: `A ${asset} is valued at ${money(initial, 0)} and depreciates at ${percent(rate)} pa.
-For how long, to the nearest whole year, will it take for the ${asset} to be worth ${money(targetValue, 0)} or less?`,
-    answer: `${years} years`,
+After how many whole years will the ${asset} first be worth ${money(targetValue, 0)} or less?`,
+    answer: `${years} ${years === 1 ? "year" : "years"}`,
     working: [
-      `S = V₀(1 − r)^n`,
-      `${money(targetValue, 0)} = ${money(initial, 0)}(1 − ${rate / 100})^n`,
-      `n = log(${money(targetValue, 0)} ÷ ${money(initial, 0)}) ÷ log(1 − ${rate / 100})`,
-      `n ≈ ${round(rawYears, 2)} years`,
-      `It will take ${years} years to be worth ${money(targetValue, 0)} or less.`
+      `S = V₀(1 − r)^n. Try values of n:`,
+      ...(years > 1 ? [`${at(years - 1)}, which is more than ${money(targetValue, 0)}`] : []),
+      `${at(years)}, which is ${money(targetValue, 0)} or less`,
+      `So the ${asset} is first worth ${money(targetValue, 0)} or less after ${years} ${years === 1 ? "year" : "years"}.`
     ],
     space: SPACE_SIZES.LARGE
   });

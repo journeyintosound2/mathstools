@@ -278,7 +278,7 @@ window.MMT_TRIGONOMETRY_ENGINE = (() => {
   function drawRightAngle(svg, A, B, C) {
     const u = unitVector(A, B);
     const v = unitVector(A, C);
-    const size = 26;
+    const size = Math.min(26, distance(A, B) * 0.24, distance(A, C) * 0.24);
 
     const p1 = add(A, scale(u, size));
     const p2 = add(add(A, scale(u, size)), scale(v, size));
@@ -290,13 +290,30 @@ window.MMT_TRIGONOMETRY_ENGINE = (() => {
     }));
   }
 
+  /* half the width and height of a label, and how far its centre has to be from a line for the whole
+     label to sit clear of it (n = the unit normal of that line) */
+  const FS = { "trig-label": 28, "trig-context-label": 24, "bearing-label": 24, "trig-vertex": 24, "trig-small-label": 20 };
+  const halfOf = (label, cls = "trig-label") => ({ w: String(label ?? "").length * (FS[cls] || 24) * 0.25 + 2, h: (FS[cls] || 24) * 0.4 });
+  const clearOf = (n, label, cls = "trig-label", gap = 10) => { const b = halfOf(label, cls); return gap + Math.abs(n.x) * b.w + Math.abs(n.y) * b.h; };
+
+  /* along the bisector, the nearest place where the label is clear of both arms and of the arc */
+  function angleLabelRadius(vertex, p1, p2, label, radius, cls = "trig-label", least = 0) {
+    const a1 = angleOf(vertex, p1), d = smallestAngleDiff(a1, angleOf(vertex, p2)), mid = degToRad(a1 + d / 2), half = degToRad(Math.abs(d) / 2);
+    const need = [p1, p2].map(p => { const u = unitVector(vertex, p); return clearOf({ x: -u.y, y: u.x }, label, cls, 5) / Math.sin(half); });
+    const b = halfOf(label, cls), past = radius + 5 + Math.abs(Math.cos(mid)) * b.w + Math.abs(Math.sin(mid)) * b.h;
+    const cap = Math.min(distance(vertex, p1), distance(vertex, p2)) * 0.68;
+    return Math.max(least, past, Math.min(Math.max(...need), Math.max(cap, past)));
+  }
+
   function drawAngleArc(svg, vertex, p1, p2, label, {
     radius = 42,
-    labelRadius = 72,
+    labelRadius = null,
     cls = "trig-angle",
+    labelCls = "trig-label",
     labelDx = 0,
     labelDy = 0
   } = {}) {
+    labelRadius = angleLabelRadius(vertex, p1, p2, label, radius, labelCls);
     const a1 = angleOf(vertex, p1);
     const a2 = angleOf(vertex, p2);
     const d = smallestAngleDiff(a1, a2);
@@ -309,7 +326,7 @@ window.MMT_TRIGONOMETRY_ENGINE = (() => {
       class: cls
     }));
 
-    text(svg, label, labelPoint.x + labelDx, labelPoint.y + labelDy, "trig-label");
+    text(svg, label, labelPoint.x + labelDx, labelPoint.y + labelDy, labelCls);
   }
 
   function labelVertices(svg, points, labels = {}) {
@@ -339,7 +356,7 @@ window.MMT_TRIGONOMETRY_ENGINE = (() => {
     };
   }
 
-  function sideLabelPoint(points, side, offset = 34) {
+  function sideLabelPoint(points, side, label = "", cls = "trig-label") {
     const a = points[side[0]];
     const b = points[side[1]];
     const m = midpoint(a, b);
@@ -355,7 +372,7 @@ window.MMT_TRIGONOMETRY_ENGINE = (() => {
 
     if (d1 < d0) n = scale(n, -1);
 
-    return add(m, scale(n, offset));
+    return add(m, scale(n, clearOf(n, label, cls)));
   }
 
   function getRoleSides(referenceVertex = "B") {
@@ -460,7 +477,7 @@ window.MMT_TRIGONOMETRY_ENGINE = (() => {
 
       if (!side) return;
 
-      const point = sideLabelPoint(points, side, Number(config.sideLabelOffset ?? 40));
+      const point = sideLabelPoint(points, side, value);
       text(svg, value, point.x, point.y, "trig-label");
     });
 
@@ -496,15 +513,15 @@ window.MMT_TRIGONOMETRY_ENGINE = (() => {
     drawRightAngle(svg, A, B, C);
     drawAngleArc(svg, B, A, C, `${angle}°`, {
       radius: 26 * scaleFactor,
-      labelRadius: 48 * scaleFactor,
-      cls: "trig-angle secondary"
+      cls: "trig-angle secondary",
+      labelCls: "trig-small-label"
     });
 
     const roleSides = getRoleSides("B");
 
     Object.entries(labels).forEach(([role, value]) => {
       const side = roleSides[role];
-      const p = sideLabelPoint(points, side, 28);
+      const p = sideLabelPoint(points, side, value, "trig-small-label");
       text(svg, value, p.x, p.y, "trig-small-label");
     });
 
@@ -575,10 +592,10 @@ window.MMT_TRIGONOMETRY_ENGINE = (() => {
     }));
 
     [
-      { x: top.x, y: top.y + 18, r: 35 },
-      { x: top.x - 28, y: top.y + 42, r: 30 },
-      { x: top.x + 28, y: top.y + 42, r: 30 },
-      { x: top.x, y: top.y + 54, r: 34 }
+      { x: top.x, y: top.y + 35, r: 35 },
+      { x: top.x - 28, y: top.y + 58, r: 30 },
+      { x: top.x + 28, y: top.y + 58, r: 30 },
+      { x: top.x, y: top.y + 70, r: 34 }
     ].forEach(c => {
       svg.appendChild(el("circle", {
         cx: c.x,
@@ -671,16 +688,12 @@ window.MMT_TRIGONOMETRY_ENGINE = (() => {
 
   function drawCliff(svg, base, top) {
     svg.appendChild(el("path", {
-      d: `M ${base.x - 18} ${base.y} L ${top.x - 18} ${top.y} L ${top.x + 24} ${top.y}
-          C ${top.x + 8} ${top.y + 55}, ${base.x + 30} ${base.y - 80}, ${base.x + 6} ${base.y}
-          Z`,
-      fill: "#f1f5f9",
+      d: `M ${top.x} ${top.y} L ${base.x} ${base.y} L ${base.x - 104} ${base.y} L ${base.x - 104} ${top.y + 6} Q ${top.x - 60} ${top.y - 5} ${top.x} ${top.y} Z`,
+      fill: "#e7e5e4",
       stroke: "#111827",
       "stroke-width": 3,
       "stroke-linejoin": "round"
     }));
-
-    line(svg, top, base, "trig-dashed");
   }
 
   function drawBoat(svg, point) {
@@ -711,14 +724,11 @@ window.MMT_TRIGONOMETRY_ENGINE = (() => {
     line(svg, { x: point.x, y: point.y - 2 }, { x: point.x + 20, y: point.y + 14 }, "trig-context-stroke");
   }
 
-  function drawWater(svg, y, startX = 70, endX = 650) {
+  function drawWater(svg, y, startX = 70, endX = 650, gap = 20) {
     line(svg, { x: startX, y }, { x: endX, y }, "trig-ground");
-    for (let i = 0; i < 5; i++) {
-      const yy = y + 18 + i * 14;
-      svg.appendChild(el("path", {
-        d: `M ${startX + 230} ${yy} C ${startX + 270} ${yy - 8}, ${startX + 310} ${yy + 8}, ${startX + 350} ${yy} S ${startX + 430} ${yy - 8}, ${endX - 40} ${yy}`,
-        class: "trig-water"
-      }));
+    for (let i = 0; i < 3; i++) {
+      const yy = y + gap + i * 14, a = startX + 24 + i * 18, b = endX - 24 - i * 10, n = Math.max(2, Math.round((b - a) / 74)), s = (b - a) / n;
+      svg.appendChild(el("path", { d: `M ${a} ${yy}` + Array.from({ length: n }, () => ` q ${s / 4} -7 ${s / 2} 0 t ${s / 2} 0`).join(""), class: "trig-water" }));
     }
   }
 
@@ -731,12 +741,14 @@ window.MMT_TRIGONOMETRY_ENGINE = (() => {
     const groundY = 330;
 
     if (isDepression) {
-      const top = { x: 160, y: 120 };
-      const foot = { x: 160, y: groundY };
-      const targetPoint = { x: 555, y: groundY };
-      const horizon = { x: targetPoint.x, y: top.y };
+      /* to scale: the drop and the distance across fit the angle */
+      const across = Math.max(120, Math.min(400, 230 / Math.tan(degToRad(angle)))), drop = Math.min(across * Math.tan(degToRad(angle)), 270);
+      const top = { x: 190, y: groundY - drop };
+      const foot = { x: 190, y: groundY };
+      const targetPoint = { x: foot.x + across, y: groundY };
+      const horizon = { x: Math.max(targetPoint.x, top.x + 190), y: top.y };
 
-      drawWater(svg, groundY);
+      drawWater(svg, groundY, foot.x, targetPoint.x + 70);
 
       if (context === "lighthouse") {
         drawLighthouse(svg, foot, top);
@@ -754,8 +766,8 @@ window.MMT_TRIGONOMETRY_ENGINE = (() => {
         labelRadius: 72
       });
 
-      drawSegmentLabel(svg, foot, targetPoint, config.adjacentLabel, { dy: 28 });
-      drawSegmentLabel(svg, top, foot, config.oppositeLabel, { dx: -46 });
+      drawSegmentLabel(svg, foot, targetPoint, config.adjacentLabel, { dy: -20 });
+      drawSegmentLabel(svg, top, foot, config.oppositeLabel, { dx: context === "lighthouse" ? -52 - halfOf(config.oppositeLabel).w : -48 });
       drawSegmentLabel(svg, top, targetPoint, config.hypotenuseLabel, { dx: 22, dy: -20 });
 
       if (config.caption) {
@@ -776,19 +788,19 @@ window.MMT_TRIGONOMETRY_ENGINE = (() => {
       h = dx * Math.tan(degToRad(angle));
     }
 
-    if (dx < 150) {
-      dx = 150;
+    if (dx < 110) {
+      dx = 110;
       h = dx * Math.tan(degToRad(angle));
     }
 
-    h = Math.min(h, 245);
+    h = Math.min(h, 300);
 
     const base = { x: observer.x + dx, y: groundY };
     const top = { x: base.x, y: groundY - h };
-    const drawWaterScene = context === "lighthouse";
+    const drawWaterScene = context === "lighthouse" || context === "cliff";
 
     if (drawWaterScene) {
-      drawWater(svg, groundY);
+      drawWater(svg, groundY, 40, Math.max(520, base.x + 120), config.adjacentLabel ? 52 : 20);
     } else {
       line(svg, { x: 70, y: groundY }, { x: 650, y: groundY }, "trig-ground");
     }
@@ -807,14 +819,17 @@ window.MMT_TRIGONOMETRY_ENGINE = (() => {
         "stroke-width": 3,
         "stroke-linejoin": "round"
       }));
+    } else if (context === "cliff") {
+      svg.appendChild(el("path", { d: `M ${top.x} ${top.y} L ${base.x} ${base.y} L ${base.x + 104} ${base.y} L ${base.x + 104} ${top.y + 6} Q ${top.x + 60} ${top.y - 5} ${top.x} ${top.y} Z`, fill: "#e7e5e4", stroke: "#111827", "stroke-width": 3, "stroke-linejoin": "round" }));
+      drawBoat(svg, { x: observer.x - 34, y: groundY });
     } else if (context === "lighthouse") {
       drawLighthouse(svg, base, top);
-      drawBoat(svg, { x: observer.x + 8, y: groundY });
+      drawBoat(svg, { x: observer.x - 34, y: groundY });          // the angle is at its bow
     } else {
       drawBuilding(svg, base, top);
     }
 
-    const suppressObserver = ["ramp", "ladder", "lighthouse"].includes(context);
+    const suppressObserver = ["ramp", "ladder", "lighthouse", "cliff"].includes(context);
     if (!suppressObserver) {
       drawObserver(svg, observer);
       line(svg, base, top, "trig-guide");
@@ -829,14 +844,15 @@ window.MMT_TRIGONOMETRY_ENGINE = (() => {
     });
 
     drawSegmentLabel(svg, observer, base, config.adjacentLabel, { dy: 32 });
-    drawSegmentLabel(svg, base, top, config.oppositeLabel, { dx: 44 });
+    const wide = { tree: 60, building: 44, lighthouse: 36, ladder: 4, cliff: 14 }[context] ?? 6;
+    drawSegmentLabel(svg, base, top, config.oppositeLabel, { dx: wide + 12 + halfOf(config.oppositeLabel).w });
 
     if (context === "ramp" && config.hypotenuseLabel) {
       const m = midpoint(observer, top);
       const ang = angleOf(observer, top);
       rotatedText(svg, config.hypotenuseLabel, m.x - 12, m.y - 20, ang, "trig-context-label");
     } else {
-      drawSegmentLabel(svg, observer, top, config.hypotenuseLabel, { dx: -8, dy: -30 });
+      if (config.hypotenuseLabel) { const u = unitVector(observer, top), n = { x: u.y, y: -u.x }; drawSegmentLabel(svg, observer, top, config.hypotenuseLabel, { normalOffset: -clearOf(n, config.hypotenuseLabel, "trig-label", 18) }); }
     }
 
     if (config.caption) {
@@ -980,9 +996,12 @@ window.MMT_TRIGONOMETRY_ENGINE = (() => {
         ? -((normaliseBearing(startBearing) - normaliseBearing(endBearing) + 360) % 360)
         : shortestBearingDiff(startBearing, endBearing);
 
-    const midBearing = normaliseBearing(startBearing + diff / 2);
-    const labelPoint = bearingToPoint(origin, midBearing, radius + (options.labelOffset ?? 35));
-    text(svg, label, labelPoint.x + (options.labelDx || 0), labelPoint.y + (options.labelDy || 0), "bearing-label");
+    /* a wide sweep crosses an axis line, so its label goes in the middle of one of the quarters it covers */
+    let midBearing = normaliseBearing(startBearing + diff / 2);
+    if (diff > 90) { const q = [45, 135, 225, 315].filter(b => b > 18 && b < diff - 18).sort((a, b) => Math.abs(a - diff / 2) - Math.abs(b - diff / 2)); if (q.length) midBearing = normaliseBearing(startBearing + q[0]); }
+    const u = unitVector(origin, bearingToPoint(origin, midBearing, 1)), b = halfOf(label, "bearing-label");
+    const r = Math.abs(diff) < 90 ? angleLabelRadius(origin, bearingToPoint(origin, startBearing, 190), bearingToPoint(origin, endBearing, 190), label, radius, "bearing-label") : radius + 6 + Math.abs(u.x) * b.w + Math.abs(u.y) * b.h;
+    text(svg, label, origin.x + u.x * r, origin.y + u.y * r, "bearing-label");
   }
 
   function drawBearingRay(svg, origin, bearing, length, cls = "bearing-ray") {
@@ -990,6 +1009,13 @@ window.MMT_TRIGONOMETRY_ENGINE = (() => {
     line(svg, origin, endpoint, cls);
     drawArrowHead(svg, endpoint, bearingToScreenAngle(bearing), 13, cls);
     return endpoint;
+  }
+
+  /* the origin's letter goes in a quarter that has neither the ray nor (for a true bearing) the arc in it */
+  function originLabel(svg, origin, bearing, label, swept) {
+    const spots = [[225, -22, 24], [315, -22, -24], [135, 22, 24], [45, 22, -24]], b = normaliseBearing(bearing);
+    const free = spots.find(([q]) => Math.abs(shortestBearingDiff(q, b)) > 46 && !(swept && q < b)) || spots.find(([q]) => Math.abs(shortestBearingDiff(q, b)) > 46) || spots[0];
+    text(svg, label, origin.x + free[1], origin.y + free[2], "bearing-label");
   }
 
   function renderBearingDiagram(target, config = {}) {
@@ -1007,8 +1033,8 @@ window.MMT_TRIGONOMETRY_ENGINE = (() => {
     drawArrowHead(svg, endpoint, bearingToScreenAngle(bearing), 13, "bearing-ray");
     svg.appendChild(el("circle", { cx: endpoint.x, cy: endpoint.y, r: 6, class: "bearing-point" }));
 
-    text(svg, config.pointLabel || "O", origin.x - 22, origin.y + 24, "bearing-label");
-    text(svg, config.targetLabel || "A", endpoint.x + (config.targetDx ?? 22), endpoint.y + (config.targetDy ?? -18), "bearing-label");
+    originLabel(svg, origin, bearing, config.pointLabel || "O", config.referenceBearing == null && mode === "true");
+    { const u = unitVector(origin, endpoint); text(svg, config.targetLabel || "A", endpoint.x + u.x * 24, endpoint.y + u.y * 24, "bearing-label"); }
 
     let startBearing = Number(config.referenceBearing ?? 0);
     let arcLabel = label;
@@ -1047,20 +1073,18 @@ window.MMT_TRIGONOMETRY_ENGINE = (() => {
     const svg = makeSvg("bearing right-triangle diagram");
     const origin = { x: Number(config.originX ?? VIEW.w / 2), y: Number(config.originY ?? VIEW.h / 2 + 28) };
     const bearing = normaliseBearing(config.bearing ?? 45);
-    const rayLength = Number(config.hypotenusePx ?? 170);
+    const rayLength = Number(config.hypotenusePx ?? 160);
     const endpoint = bearingToPoint(origin, bearing, rayLength);
     const arcRadius = Number(config.arcRadius ?? 50);
     const xFoot = { x: endpoint.x, y: origin.y };
-    const yFoot = { x: origin.x, y: endpoint.y };
 
-    drawBearingAxes(svg, origin, Number(config.axisRadius ?? 116), { showAllLabels: true });
+    drawBearingAxes(svg, origin, Number(config.axisRadius ?? 158), { showAllLabels: true });
     line(svg, origin, endpoint, "bearing-ray");
     drawArrowHead(svg, endpoint, bearingToScreenAngle(bearing), 13, "bearing-ray");
     svg.appendChild(el("circle", { cx: endpoint.x, cy: endpoint.y, r: 6, class: "bearing-point" }));
 
     if (config.showProjections !== false) {
       line(svg, endpoint, xFoot, "bearing-guide");
-      line(svg, endpoint, yFoot, "bearing-guide");
 
       if (Math.abs(endpoint.x - origin.x) > 20 && Math.abs(endpoint.y - origin.y) > 20) {
         const corner = { x: endpoint.x, y: origin.y };
@@ -1076,27 +1100,28 @@ window.MMT_TRIGONOMETRY_ENGINE = (() => {
       labelDy: Number(config.angleLabelDy ?? 0)
     });
 
-    const hypotenuseNormalOffset = endpoint.x >= origin.x ? 28 : -28;
-    drawSegmentLabel(svg, origin, endpoint, config.hypotenuseLabel || config.distanceLabel, {
-      dx: Number(config.hypotenuseLabelDx ?? 0),
-      dy: Number(config.hypotenuseLabelDy ?? 0),
-      cls: "trig-label",
-      t: Number(config.hypotenuseLabelT ?? 0.66),
-      normalOffset: Number(config.hypotenuseLabelOffset ?? hypotenuseNormalOffset)
-    });
+    /* the length goes on the side of the ray with more room before the next axis line */
+    const hypLabel = config.hypotenuseLabel || config.distanceLabel;
+    if (hypLabel) {
+      const u = unitVector(origin, endpoint), past = bearing % 90; let n = { x: -u.y, y: u.x };                  // clockwise of the ray
+      const toFoot = n.x * (xFoot.x - endpoint.x) + n.y * (xFoot.y - endpoint.y) > 0;                          // with the right triangle drawn, the other side of the ray from it
+      if (config.showProjections !== false ? toFoot : past > 45) n = { x: -n.x, y: -n.y };
+      const d = clearOf(n, hypLabel, "trig-context-label", 8), t = 0.78;
+      text(svg, hypLabel, origin.x + (endpoint.x - origin.x) * t + n.x * d, origin.y + (endpoint.y - origin.y) * t + n.y * d, "trig-context-label");
+    }
 
     if (config.eastLabel || config.westLabel || config.horizontalLabel) {
       const horizontalLabel = config.eastLabel || config.westLabel || config.horizontalLabel;
-      drawSegmentLabel(svg, origin, { x: endpoint.x, y: origin.y }, horizontalLabel, { dy: endpoint.y < origin.y ? 30 : -30, cls: "trig-label" });
+      drawSegmentLabel(svg, origin, { x: endpoint.x, y: origin.y }, horizontalLabel, { dy: endpoint.y < origin.y ? 24 : -22, cls: "trig-context-label", t: 0.55 });
     }
 
     if (config.northLabel || config.southLabel || config.verticalLabel) {
       const verticalLabel = config.northLabel || config.southLabel || config.verticalLabel;
-      drawSegmentLabel(svg, { x: endpoint.x, y: origin.y }, endpoint, verticalLabel, { dx: endpoint.x >= origin.x ? 40 : -40, cls: "trig-label" });
+      drawSegmentLabel(svg, { x: endpoint.x, y: origin.y }, endpoint, verticalLabel, { dx: (endpoint.x >= origin.x ? 1 : -1) * (12 + halfOf(verticalLabel, "trig-context-label").w), cls: "trig-context-label" });
     }
 
-    text(svg, config.pointLabel || "A", origin.x - 22, origin.y + 24, "bearing-label");
-    text(svg, config.targetLabel || "B", endpoint.x + (endpoint.x >= origin.x ? 24 : -24), endpoint.y - 18, "bearing-label");
+    originLabel(svg, origin, bearing, config.pointLabel || "A", true);
+    { const u = unitVector(origin, endpoint); text(svg, config.targetLabel || "B", endpoint.x + u.x * 24, endpoint.y + u.y * 24, "bearing-label"); }
 
     if (config.caption) {
       text(svg, config.caption, VIEW.w / 2, VIEW.h - 24, "trig-caption");
@@ -1153,13 +1178,8 @@ window.MMT_TRIGONOMETRY_ENGINE = (() => {
       const away = { x: m.x - centroid.x, y: m.y - centroid.y };
       if (n.x * away.x + n.y * away.y < 0) n = { x: -n.x, y: -n.y };
 
-      text(
-        svg,
-        label,
-        m.x + n.x * Number(opts.offset ?? 42) + Number(opts.dx ?? 0),
-        m.y + n.y * Number(opts.offset ?? 42) + Number(opts.dy ?? 0),
-        opts.cls || "trig-label"
-      );
+      const off = clearOf(n, label, opts.cls || "trig-label", 12);
+      text(svg, label, m.x + n.x * off, m.y + n.y * off, opts.cls || "trig-label");
     }
 
     polygon(svg, [P.A, P.B, P.C], config.fillClass || "trig-fill");
@@ -1251,228 +1271,81 @@ window.MMT_TRIGONOMETRY_ENGINE = (() => {
   }
 
   function renderRectangularPrism3dC(target, config = {}) {
-    const svg = makeSvg(config.ariaLabel || "rectangular prism trigonometry diagram");
+    const svg = makeSvg(config.ariaLabel || "rectangular prism with a diagonal of its base and a diagonal through it");
+    const num = (s, d) => { const v = parseFloat(s); return Number.isFinite(v) ? v : d; }, l = num(config.lengthLabel, 12), w = num(config.widthLabel, 7), h = num(config.heightLabel, 6);
+    const dx = w * 0.56, dy = w * 0.36, k = Math.min(430 / (l + dx), 250 / (h + dy)), X0 = VIEW.w / 2 - (l + dx) * k / 2, Y0 = VIEW.h / 2 + (h + dy) * k / 2, at = (x, y) => ({ x: X0 + x * k, y: Y0 - y * k });
+    const P = { A: at(0, 0), B: at(l, 0), C: at(l + dx, dy), D: at(dx, dy), E: at(0, h), F: at(l, h), G: at(l + dx, h + dy), H: at(dx, h + dy) };
+    /* [the diagonal through the solid, the diagonal of the base, the corner that is straight above the base one] */
+    const [s, f, up] = { "A-G": ["AG", "AC", "CG"], "B-H": ["BH", "BD", "DH"], "C-E": ["CE", "CA", "AE"], "D-F": ["DF", "DB", "BF"] }[config.diagonalVariant] || ["AG", "AC", "CG"];
+    shape(svg, [P.B, P.C, P.G, P.F], "#f3f7ff"); shape(svg, [P.E, P.F, P.G, P.H], "#f8fbff");
+    if (config.showFaceDiagonal && config.showSpaceDiagonal) shape(svg, [P[f[0]], P[f[1]], P[s[1]]], "#dbe7ff");
+    [["D", "A"], ["D", "C"], ["D", "H"]].forEach(([a, b]) => line(svg, P[a], P[b], "trig-guide"));
+    [["A", "B"], ["B", "C"], ["C", "G"], ["G", "F"], ["F", "E"], ["E", "A"], ["B", "F"], ["E", "H"], ["H", "G"]].forEach(([a, b]) => line(svg, P[a], P[b], "trig-context-stroke"));
+    if (config.showFaceDiagonal) { line(svg, P[f[0]], P[f[1]], "trig-angle secondary"); besideLine(svg, P[f[0]], P[f[1]], config.faceDiagonalLabel || "d", P[s[1]], "trig-label", 0.42); drawRightAngle(svg, P[up[0]], P[f[0]], P[up[1]]); }
+    if (config.showSpaceDiagonal) { line(svg, P[s[0]], P[s[1]], "trig-angle"); besideLine(svg, P[s[0]], P[s[1]], config.spaceDiagonalLabel || "x", P[up[0]], "trig-label", 0.45); }
+    besideLine(svg, P.A, P.B, config.lengthLabel, P.F); besideLine(svg, P.B, P.C, config.widthLabel, P.E); besideLine(svg, P.C, P.G, config.heightLabel, P.A);
+    target.innerHTML = ""; target.appendChild(svg);
+  }
 
-    const x = Number(config.x ?? 180);
-    const y = Number(config.y ?? 150);
-    const w = Number(config.w ?? 260);
-    const h = Number(config.h ?? 110);
-    const dx = Number(config.dx ?? 88);
-    const dy = Number(config.dy ?? -62);
-
-    const A = { x, y: y + h };                 // front-bottom-left
-    const B = { x: x + w, y: y + h };          // front-bottom-right
-    const C = { x: x + w + dx, y: y + h + dy };// back-bottom-right
-    const D = { x: x + dx, y: y + h + dy };    // back-bottom-left
-    const E = { x, y };                        // front-top-left
-    const F = { x: x + w, y };                 // front-top-right
-    const G = { x: x + w + dx, y: y + dy };    // back-top-right
-    const H = { x: x + dx, y: y + dy };        // back-top-left
-
-    const points = { A, B, C, D, E, F, G, H };
-
-    const visible = [A, B, C, G, F, E, A, D, C, B, F, G, H, E];
-    for (let i = 0; i < visible.length - 1; i++) line(svg, visible[i], visible[i + 1], "trig-side");
-
-    line(svg, D, H, "trig-guide");
-    line(svg, D, A, "trig-guide");
-    line(svg, D, C, "trig-guide");
-
-    const variants = {
-      "A-G": { space: ["A", "G"], face: ["A", "C"], height: ["C", "G"], heightSide: "right" },
-      "B-H": { space: ["B", "H"], face: ["B", "D"], height: ["D", "H"], heightSide: "left" },
-      "C-E": { space: ["C", "E"], face: ["C", "A"], height: ["A", "E"], heightSide: "left" },
-      "D-F": { space: ["D", "F"], face: ["D", "B"], height: ["B", "F"], heightSide: "right" }
-    };
-
-    const variantKey = variants[config.diagonalVariant] ? config.diagonalVariant : "A-G";
-    const variant = variants[variantKey];
-    const faceA = points[variant.face[0]];
-    const faceB = points[variant.face[1]];
-    const spaceA = points[variant.space[0]];
-    const spaceB = points[variant.space[1]];
-    const heightA = points[variant.height[0]];
-    const heightB = points[variant.height[1]];
-
-    if (config.showFaceDiagonal) {
-      line(svg, faceA, faceB, "trig-angle secondary");
-      drawSegmentLabel(svg, faceA, faceB, config.faceDiagonalLabel || "face diagonal", { normalOffset: -24, cls: "trig-label" });
-    }
-
-    if (config.showSpaceDiagonal) {
-      line(svg, spaceA, spaceB, "trig-angle");
-      drawSegmentLabel(svg, spaceA, spaceB, config.spaceDiagonalLabel || "space diagonal", { normalOffset: -28, cls: "trig-label" });
-    }
-
-    if (config.lengthLabel) drawSegmentLabel(svg, A, B, config.lengthLabel, { dy: 30, cls: "trig-label" });
-    if (config.widthLabel) drawSegmentLabel(svg, B, C, config.widthLabel, { dx: 32, dy: 18, cls: "trig-label" });
-
-    if (config.heightLabel) {
-      // Keep the height dimension on the clear outside right vertical edge.
-      // It should not change position when the chosen space diagonal changes.
-      const edgeTop = G;
-      const edgeBottom = C;
-      const offsetX = Number(config.heightDimensionOffsetX ?? 60);
-      const top = { x: edgeTop.x + offsetX, y: edgeTop.y };
-      const bottom = { x: edgeBottom.x + offsetX, y: edgeBottom.y };
-      drawDoubleArrow(svg, top, bottom, config.heightLabel, {
-        cls: "bearing-north",
-        labelCls: "trig-label",
-        labelDx: 44,
-        labelDy: 0,
-        arrowSize: 9
-      });
-      line(svg, edgeTop, top, "trig-guide");
-      line(svg, edgeBottom, bottom, "trig-guide");
-    }
-
-    const vertexLabels = config.vertexLabels || {};
-    Object.entries(points).forEach(([key, point]) => {
-      if (!vertexLabels[key]) return;
-      text(svg, vertexLabels[key], point.x + Number(vertexLabels[`${key}Dx`] || 0), point.y + Number(vertexLabels[`${key}Dy`] || -18), "trig-vertex");
-    });
-
-    if (config.caption) {
-      text(svg, config.caption, VIEW.w / 2, VIEW.h - 28, "trig-caption");
-    }
-
-    target.innerHTML = "";
-    target.appendChild(svg);
+  /* ── three dimensions ───────────────────────────────────────
+     Ground points are (east, north) and heights are straight up, in real proportion. East runs across the
+     page, north runs back into it, so a bearing is read on the ground and an elevation above it. */
+  let lean = 0.36;                              // which way north leans: to the left for a bearing between north and east, so the two stay apart
+  const ground = (e, n, up = 0) => ({ x: e + lean * n, y: -(0.44 * n + up) });
+  const onBearing = (deg, r, up = 0) => ground(Math.sin(degToRad(deg)) * r, Math.cos(degToRad(deg)) * r, up);
+  function fit3d(points, W, H, centreY) {
+    const v = Object.values(points), xs = v.map(p => p.x), ys = v.map(p => p.y), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), k = Math.min(W / (x1 - x0 || 1), H / (y1 - y0 || 1));
+    const out = {}; Object.entries(points).forEach(([key, p]) => { out[key] = { x: VIEW.w / 2 + (p.x - (x0 + x1) / 2) * k, y: centreY + (p.y - (y0 + y1) / 2) * k }; }); return { P: out, k };
+  }
+  const shape = (svg, pts, fill, stroke = "none") => svg.appendChild(el("polygon", { points: pts.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" "), fill, stroke, "stroke-width": 0, "stroke-linejoin": "round" }));
+  const curve = (svg, pts, cls) => svg.appendChild(el("path", { d: pts.map((p, i) => `${i ? "L" : "M"} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(" "), class: cls }));
+  /* a label beside the line a–b, on the side away from the point "from" */
+  function besideLine(svg, a, b, label, from, cls = "trig-label", t = 0.5) {
+    if (!label) return; const u = unitVector(a, b); let n = { x: -u.y, y: u.x }; const m = { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t };
+    if (n.x * (from.x - m.x) + n.y * (from.y - m.y) > 0) n = { x: -n.x, y: -n.y }; const d = clearOf(n, label, cls, 9); text(svg, label, m.x + n.x * d, m.y + n.y * d, cls);
   }
 
   function renderTentPole3dC(target, config = {}) {
-    const svg = makeSvg(config.ariaLabel || "3D elevation and bearing diagram");
-
-    const base = { x: Number(config.baseX ?? 355), y: Number(config.baseY ?? 300) };
-    const top = { x: base.x, y: Number(config.topY ?? 105) };
-    const pegA = { x: Number(config.pegAX ?? 130), y: Number(config.pegAY ?? 358) };
-    const pegB = { x: Number(config.pegBX ?? 588), y: Number(config.pegBY ?? 358) };
-    const footB = { x: Number(config.footBX ?? 510), y: Number(config.footBY ?? 300) };
-
-    line(svg, base, top, "trig-side");
-    line(svg, base, pegA, "trig-guide");
-    line(svg, base, pegB, "trig-guide");
-    line(svg, top, pegA, "trig-side");
-    line(svg, top, pegB, "trig-side");
-    line(svg, base, footB, "trig-side");
-    line(svg, footB, pegB, "trig-side");
-
-    drawRightAngle(svg, base, { x: base.x + 38, y: base.y }, { x: base.x, y: base.y - 38 });
-    drawRightAngle(svg, base, pegA, pegB);
-
-    drawAngleArc(svg, pegA, base, top, config.angleALabel || "43°", { radius: 38, labelRadius: 66 });
-    drawAngleArc(svg, pegB, base, top, config.angleBLabel || "39°", { radius: 38, labelRadius: 66 });
-
-    drawSegmentLabel(svg, base, top, config.heightLabel || "2.1 m", { dx: 32, cls: "trig-label" });
-    drawSegmentLabel(svg, top, pegA, config.ropeALabel || "", { normalOffset: -24, cls: "trig-label" });
-    drawSegmentLabel(svg, top, pegB, config.ropeBLabel || "", { normalOffset: 24, cls: "trig-label" });
-
-    text(svg, config.topLabel || "top", top.x + 24, top.y - 16, "trig-small-label");
-    text(svg, config.baseLabel || "base", base.x + 34, base.y + 18, "trig-small-label");
-    text(svg, config.pegALabel || "peg A", pegA.x - 18, pegA.y + 24, "trig-small-label");
-    text(svg, config.pegBLabel || "peg B", pegB.x + 20, pegB.y + 24, "trig-small-label");
-
-    if (config.caption) {
-      text(svg, config.caption, VIEW.w / 2, VIEW.h - 24, "trig-caption");
-    }
-
-    target.innerHTML = "";
-    target.appendChild(svg);
+    const svg = makeSvg(config.ariaLabel || "a vertical pole held by two ropes");
+    lean = 0.36; const num = (s, d) => { const v = parseFloat(s); return Number.isFinite(v) ? v : d; }, A = num(config.angleALabel, 43), B = num(config.angleBLabel, 39);
+    const oa = 1 / Math.tan(degToRad(A)), ob = 1 / Math.tan(degToRad(B)), dirA = 220, dirB = 130;              // the two ground lines are at right angles
+    const { P, k } = fit3d({ O: ground(0, 0), T: ground(0, 0, 1), A: onBearing(dirA, oa), B: onBearing(dirB, ob) }, 500, 285, 205);
+    shape(svg, [P.O, P.A, P.B], "#eef6e8"); shape(svg, [P.O, P.A, P.T], "#e6efff"); shape(svg, [P.O, P.B, P.T], "#f3f7ff");
+    line(svg, P.O, P.A, "trig-guide"); line(svg, P.O, P.B, "trig-guide"); line(svg, P.A, P.B, "trig-side");
+    line(svg, P.T, P.A, "trig-side"); line(svg, P.T, P.B, "trig-side"); line(svg, P.O, P.T, "trig-context-stroke");
+    const at = (e, r) => { const q = onBearing(e, r); return { x: P.O.x + q.x * k, y: P.O.y + q.y * k }; }, both = { x: at(dirA, 0.13).x + at(dirB, 0.13).x - P.O.x, y: at(dirA, 0.13).y + at(dirB, 0.13).y - P.O.y };
+    curve(svg, [at(dirA, 0.13), both, at(dirB, 0.13)], "trig-right");
+    drawAngleArc(svg, P.A, P.O, P.T, config.angleALabel || "43°", { radius: 40 }); drawAngleArc(svg, P.B, P.O, P.T, config.angleBLabel || "39°", { radius: 40 });
+    text(svg, config.heightLabel || "2.1 m", P.O.x + 10 + halfOf(config.heightLabel || "2.1 m", "trig-context-label").w, P.O.y * 0.68 + P.T.y * 0.32, "trig-context-label");
+    text(svg, config.pegALabel || "A", P.A.x - 22, P.A.y + 6, "trig-vertex"); text(svg, config.pegBLabel || "B", P.B.x + 22, P.B.y + 6, "trig-vertex");
+    if (config.distanceLabel !== "") besideLine(svg, P.A, P.B, config.distanceLabel || "?", P.T);
+    target.innerHTML = ""; target.appendChild(svg);
   }
 
   function render3DBearingElevationC(target, config = {}) {
-    const svg = makeSvg(config.ariaLabel || "3D bearing and elevation diagram");
-
-    const bearing = normaliseBearing(config.bearing ?? 36);
-    let origin = {
-      x: Number(config.originX ?? VIEW.w / 2),
-      y: Number(config.originY ?? 300)
-    };
-
-    const groundLength = Number(config.groundLength ?? 142);
-    let targetPoint = (config.targetX !== undefined && config.targetY !== undefined)
-      ? { x: Number(config.targetX), y: Number(config.targetY) }
-      : bearingToPoint(origin, bearing, groundLength);
-
-    let verticalTop = {
-      x: targetPoint.x,
-      y: Number(config.topY ?? (targetPoint.y - Number(config.verticalPx ?? 118)))
-    };
-
-    let northTop = { x: origin.x, y: origin.y - 118 };
-    let eastEnd = { x: origin.x + 150, y: origin.y };
-
-    // Keep every 3D bearing/elevation diagram inside its own SVG box so it
-    // cannot spill into the answer-writing space below. This matters most for
-    // southern bearings, where the ground point is below the observer in screen
-    // coordinates.
-    if (config.autoFit !== false) {
-      const pts = [origin, targetPoint, verticalTop, northTop, eastEnd];
-      const xs = pts.map(p => p.x);
-      const ys = pts.map(p => p.y);
-      let shiftX = 0;
-      let shiftY = 0;
-      const minX = Math.min(...xs);
-      const maxX = Math.max(...xs);
-      const minY = Math.min(...ys);
-      const maxY = Math.max(...ys);
-
-      if (minX < 88) shiftX = 88 - minX;
-      if (maxX + shiftX > VIEW.w - 88) shiftX = VIEW.w - 88 - maxX;
-      if (minY < 78) shiftY = 78 - minY;
-      if (maxY + shiftY > VIEW.h - 78) shiftY = VIEW.h - 78 - maxY;
-
-      const move = p => ({ x: p.x + shiftX, y: p.y + shiftY });
-      origin = move(origin);
-      targetPoint = move(targetPoint);
-      verticalTop = move(verticalTop);
-      northTop = move(northTop);
-      eastEnd = move(eastEnd);
-    }
-
-    line(svg, origin, northTop, "bearing-north");
-    drawArrowHead(svg, northTop, -90, 13, "bearing-north");
-    line(svg, origin, eastEnd, "bearing-north");
-    drawArrowHead(svg, eastEnd, 0, 13, "bearing-north");
-    text(svg, "N", northTop.x, northTop.y - 24, "bearing-label");
-    text(svg, "E", eastEnd.x + 24, eastEnd.y, "bearing-label");
-
-    // Horizontal ground bearing from the observer to the point directly below the object.
-    line(svg, origin, targetPoint, "trig-guide");
-    // Vertical height and line of sight.
-    line(svg, targetPoint, verticalTop, "trig-side");
-    line(svg, origin, verticalTop, "trig-side");
-    drawRightAngle(svg, targetPoint, origin, verticalTop);
-
-    drawBearingAngle(svg, origin, 0, bearing, config.bearingLabel || formatBearingLabel(bearing), Number(config.bearingArcRadius ?? 56), {
-      preferClockwise: true,
-      labelOffset: Number(config.bearingLabelOffset ?? 18),
-      labelDx: Number(config.bearingLabelDx ?? 0),
-      labelDy: Number(config.bearingLabelDy ?? 0)
-    });
-
-    drawAngleArc(svg, origin, targetPoint, verticalTop, config.elevationLabel || "29°", {
-      radius: Number(config.elevationRadius ?? 42),
-      labelRadius: Number(config.elevationLabelRadius ?? 68),
-      labelDx: Number(config.elevationLabelDx ?? 0),
-      labelDy: Number(config.elevationLabelDy ?? 0)
-    });
-
-    const heightDx = targetPoint.x >= origin.x ? 40 : -40;
-    drawSegmentLabel(svg, targetPoint, verticalTop, config.heightLabel || "30 m", { dx: Number(config.heightLabelDx ?? heightDx), cls: "trig-label" });
-    drawSegmentLabel(svg, origin, targetPoint, config.horizontalLabel || "", { normalOffset: Number(config.horizontalLabelOffset ?? 28), cls: "trig-label" });
-    drawSegmentLabel(svg, origin, verticalTop, config.sightLabel || "", { normalOffset: Number(config.sightLabelOffset ?? -34), cls: "trig-label" });
-
-    text(svg, config.originLabel || "P", origin.x - 24, origin.y + 26, "bearing-label");
-    text(svg, config.targetLabel || "D", targetPoint.x + (targetPoint.x >= origin.x ? 24 : -24), targetPoint.y + 20, "bearing-label");
-    text(svg, config.topLabel || "object", verticalTop.x + (targetPoint.x >= origin.x ? 30 : -30), verticalTop.y - 14, "bearing-label");
-
-    if (config.caption) {
-      text(svg, config.caption, VIEW.w / 2, VIEW.h - 24, "trig-caption");
-    }
-
-    target.innerHTML = "";
-    target.appendChild(svg);
+    const svg = makeSvg(config.ariaLabel || "a true bearing on the ground and an angle of elevation above it");
+    const bearing = normaliseBearing(config.bearing ?? 36), el0 = parseFloat(config.elevationLabel) || 35, up = Math.tan(degToRad(el0)), N = 0.62; lean = bearing < 180 ? -0.36 : 0.36;      // north leans away from the triangle, so the bearing has room beside it
+    const flat = [[0, 0], [0, N], [N, 0], [Math.sin(degToRad(bearing)), Math.cos(degToRad(bearing))]], lo = i => Math.min(...flat.map(p => p[i])) - 0.1, hi = i => Math.max(...flat.map(p => p[i])) + 0.1;
+    const { P, k } = fit3d({ O: ground(0, 0), N: onBearing(0, N), E: onBearing(90, N), D: onBearing(bearing, 1), T: onBearing(bearing, 1, up), g0: ground(lo(0), lo(1)), g1: ground(hi(0), lo(1)), g2: ground(hi(0), hi(1)), g3: ground(lo(0), hi(1)) }, 470, 300, 210);
+    const g = (deg, r) => { const q = onBearing(deg, r); return { x: P.O.x + q.x * k, y: P.O.y + q.y * k }; };
+    shape(svg, [P.g0, P.g1, P.g2, P.g3], "#f1f7ec");
+    shape(svg, [P.O, P.D, P.T], "#e3ecff");
+    line(svg, P.O, P.N, "bearing-north"); drawArrowHead(svg, P.N, angleOf(P.O, P.N), 13, "bearing-north"); line(svg, P.O, P.E, "bearing-guide");
+    text(svg, "N", P.N.x + 8, P.N.y - 20, "bearing-label"); text(svg, "E", P.E.x + 18, P.E.y, "bearing-label");
+    line(svg, P.O, P.D, "trig-guide"); line(svg, P.D, P.T, "trig-side"); line(svg, P.O, P.T, "trig-side"); drawRightAngle(svg, P.D, P.O, P.T);
+    /* the bearing's arc lies on the ground, clockwise from north */
+    const R = 0.24, steps = Math.max(8, Math.round(bearing / 5)), pts = Array.from({ length: steps + 1 }, (_, i) => g(bearing * i / steps, R)); curve(svg, pts, "bearing-arc");
+    const lab = config.bearingLabel || formatBearingLabel(bearing);
+    if (bearing < 180) {      // the triangle stands to the right of north: the bearing goes in the space between them, above its arc
+      const n = unitVector(P.O, P.N), t = unitVector(P.O, P.T), b = unitVector({ x: 0, y: 0 }, { x: n.x + t.x, y: n.y + t.y }), half = Math.acos(Math.max(-1, Math.min(1, n.x * t.x + n.y * t.y))) / 2, d = Math.max(34 / Math.sin(half), R * k * 0.55 + 22);
+      text(svg, lab, P.O.x + b.x * d, P.O.y + b.y * d, "bearing-label");
+    } else { const m = g(Math.min(bearing / 2, 120), R), u = unitVector(P.O, m), o = clearOf(u, lab, "bearing-label", 6); text(svg, lab, m.x + u.x * o, m.y + u.y * o, "bearing-label"); }
+    drawAngleArc(svg, P.O, P.D, P.T, config.elevationLabel || "29°", { radius: Math.min(74, distance(P.O, P.D) * 0.42) });
+    besideLine(svg, P.D, P.T, config.heightLabel || "30 m", P.O); besideLine(svg, P.O, P.D, config.horizontalLabel || "", P.T, "trig-label", 0.6);
+    svg.appendChild(el("circle", { cx: P.T.x, cy: P.T.y, r: 7, class: "bearing-point" })); svg.appendChild(el("circle", { cx: P.O.x, cy: P.O.y, r: 6, class: "bearing-point" }));
+    originLabel(svg, P.O, bearing, config.originLabel || "P", true);
+    if (config.topLabel) text(svg, config.topLabel, P.T.x, P.T.y - 24, "bearing-label");
+    target.innerHTML = ""; target.appendChild(svg);
   }
 
   function render(target, config = {}) {

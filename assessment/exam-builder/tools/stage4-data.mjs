@@ -116,7 +116,7 @@ bad = 0;
 for (const q of byV("read-divided-bar")) {
   const c = q.diagram.config; const tot = c.values.reduce((s, v) => s + v, 0);
   const n = Number(/survey of (\d+)/.exec(q.prompt)[1]); const cat = /chose (.+)\?/.exec(q.prompt)[1];
-  if (num(q.answer) !== c.values[c.categories.indexOf(cat)] / tot * n) bad++;
+  if (Math.abs(num(q.answer) - c.values[c.categories.indexOf(cat)] / tot * n) > 1e-9) { bad++; if (bad < 3) console.log(q.prompt, q.answer, JSON.stringify(c)); }
 }
 t("divided bar graphs: count = part of the bar × total", bad === 0);
 bad = 0;

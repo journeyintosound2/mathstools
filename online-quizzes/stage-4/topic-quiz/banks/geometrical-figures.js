@@ -5,7 +5,7 @@
    Figures are BUILT FROM THEIR ANGLES (figure-helpers.js, shared with the
    Revision Generator), so a triangle labelled 40° and 65° really has those
    angles; the harness re-measures every labelled angle. */
-import { fitPoints, polygonFromAngles, triangleFromAngles, extendBeyond, nameVertices, measureAngle, TRIANGLE_LETTERS, QUAD_LETTERS } from "../../../../assessment/exam-builder/question-banks/_shared/figure-helpers.js";
+import { fitPoints, polygonFromAngles, triangleFromAngles, extendBeyond, nameVertices, measureAngle, roomy, TRIANGLE_LETTERS, QUAD_LETTERS } from "../../../../assessment/exam-builder/question-banks/_shared/figure-helpers.js";
 const C = window.MMTQCore;
 const { ri, pick, shuffle, fmt } = C;
 const T = [];
@@ -118,7 +118,7 @@ add("basic", "b-quad-sum", "Angle sum of a quadrilateral", () => {
     const a = [ri(12, 30) * 5, ri(12, 30) * 5, ri(12, 30) * 5]; const d = 360 - a[0] - a[1] - a[2];
     if (d < 60 || d > 150) continue;
     const angles = shuffle([...a, d]);
-    const raw = polygonFromAngles(angles, [10, ri(7, 11)]); if (!raw) continue;
+    const raw = polygonFromAngles(angles, [10, ri(7, 11)]); if (!raw || !roomy(raw)) continue;
     const letters = pick(QUAD_LETTERS), u = ri(0, 3), p = pick(PRO);
     const pts = fitPoints(nameVertices(raw, letters), { size: 280, maxH: 220, rotateBy: pick([0, 0, 15, -15]) });
     const cfg = { points: pts, polygons: [{ pts: letters }], angles: letters.map((v, i) => interior(letters, v, i === u ? p : deg(angles[i]))) };
@@ -167,7 +167,7 @@ function specialQuad(kind) {
     raw = polygonFromAngles(angles, kind === "rhombus" ? [10, 10] : [12, 7]);
     marks = kind === "rhombus" ? { ticks: [[0, 1], [1, 2], [2, 3], [3, 0]].map(([i, j]) => ({ from: letters[i], to: letters[j] })), parallel: [] } : { parallel: [{ from: letters[0], to: letters[1] }, { from: letters[3], to: letters[2] }, { from: letters[0], to: letters[3], count: 2 }, { from: letters[1], to: letters[2], count: 2 }] };
   } else if (kind === "kite") {
-    const a = ri(14, 22) * 5, g = ri(8, 14) * 5; // top and bottom angles
+    let a, g; do { a = ri(14, 22) * 5; g = ri(8, 14) * 5; } while ((a + g) % 10 || a - g > 50); // top and bottom angles: the two sides in whole degrees, and the kite not too thin for its labels
     const s1 = 6, w = s1 * Math.sin(a / 2 * Math.PI / 180), h1 = s1 * Math.cos(a / 2 * Math.PI / 180), h2 = w / Math.tan(g / 2 * Math.PI / 180);
     raw = [[0, 0], [w, -h1], [0, -h1 - h2], [-w, -h1]];
     const b = (360 - a - g) / 2; angles = [a, b, g, b];
@@ -249,7 +249,7 @@ add("expected", "e-convex", "Convex and non-convex polygons", () => {
     if (convex) { const s = (n - 2) * 180; angles = Array.from({ length: n }, () => ri(70, 165)); const tot = angles.reduce((a, b) => a + b); if (tot !== s) { const d = s - tot; angles[0] += d; if (angles[0] < 60 || angles[0] > 170) continue; } }
     else { const s = (n - 2) * 180; angles = Array.from({ length: n }, () => ri(50, 130)); angles[ri(0, n - 1)] = ri(200, 250); const tot = angles.reduce((a, b) => a + b); const i = angles.findIndex(v => v < 180); angles[i] += s - tot; if (angles[i] < 30 || angles[i] > 170) continue; }
     const sides = Array.from({ length: n - 2 }, () => ri(6, 11));
-    const raw = polygonFromAngles(angles, sides); if (!raw) continue;
+    const raw = polygonFromAngles(angles, sides); if (!raw || !roomy(raw, 0.2)) continue;
     // reject self-intersecting outlines
     const segs = raw.map((p, i) => [p, raw[(i + 1) % n]]);
     const cross = (a, b, c, d) => { const o = (p, q, r) => Math.sign((q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0])); return o(a, b, c) !== o(a, b, d) && o(c, d, a) !== o(c, d, b); };

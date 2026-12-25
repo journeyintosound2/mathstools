@@ -135,6 +135,7 @@ function similarAnglesQuestion() {
   const pair = similarPair({ k: choice([1.5, 2]) });
   const angle = (a, b, c) => Math.round(Math.acos((b * b + c * c - a * a) / (2 * b * c)) * 180 / Math.PI);
   const A = angle(pair.s[0], pair.s[1], pair.s[2]); const B = angle(pair.s[1], pair.s[2], pair.s[0]); const C = 180 - A - B;
+  if (C < 40) return similarAnglesQuestion();      // room for both base angles
   const cfg = pairDiagram(pair, [String(pair.s[0]), undefined, undefined], [n2(pair.t[0]), undefined, undefined]).config;
   cfg.angles = [{ at: "P", from: "Q", to: "R", label: `${A}°` }, { at: "Q", from: "R", to: "P", label: `${B}°` }, { at: "C", from: "A", to: "B", label: "θ" }];
   return q({
@@ -165,7 +166,7 @@ function areTheySimilarQuestion() {
 function nestedTrianglesQuestion() {
   // Big triangle ABC, D on AB, E on AC with DE ∥ BC.
   const AB = choice([6, 8, 9, 10, 12]); const f = choice([1 / 3, 1 / 2, 2 / 3, 1 / 4, 3 / 4].filter(t => Number.isInteger(AB * t)));
-  const AD = AB * f; const BC = choice([6, 9, 12, 15, 8]); const DE = BC * f;
+  const AD = AB * f; const BC = choice([6, 9, 12, 15, 8].filter(v => Math.abs(v * f * 100 - Math.round(v * f * 100)) < 1e-9)); const DE = BC * f;
   const S = 22;
   const A = [0, -8 * S * 0.9]; const B = [-4 * S, 0]; const C = [5 * S, 0];
   const D = [A[0] + (B[0] - A[0]) * f, A[1] + (B[1] - A[1]) * f]; const E = [A[0] + (C[0] - A[0]) * f, A[1] + (C[1] - A[1]) * f];
@@ -175,7 +176,7 @@ function nestedTrianglesQuestion() {
     prompt: `DE ∥ BC. AD = ${AD} cm, AB = ${AB} cm and ${askBC ? `DE = ${n2(DE)} cm. Find BC.` : `BC = ${BC} cm. Find DE.`}`,
     diagram: geo({ points: { A, B, C, D, E }, polygons: [{ pts: ["A", "B", "C"] }], segments: [{ from: "D", to: "E" }], parallel: [{ from: "D", to: "E" }, { from: "B", to: "C" }], sideLabels: [{ from: "A", to: "D", text: `${AD}` }, { from: "D", to: "E", text: askBC ? n2(DE) : "x", flip: true }, { from: "B", to: "C", text: askBC ? "x" : String(BC) }], labelOffsets: { D: [-20, 0], E: [20, 0] } }),
     answer: askBC ? `BC = ${n2(BC)} cm` : `DE = ${n2(DE)} cm`,
-    working: ["△ADE ~ △ABC (equiangular: corresponding angles on parallel lines, and ∠A common)", `Scale factor AB ÷ AD = ${AB} ÷ ${AD} = ${n2(AB / AD)}`, askBC ? `BC = ${n2(DE)} × ${n2(AB / AD)} = ${n2(BC)}` : `DE = ${BC} ÷ ${n2(AB / AD)} = ${n2(DE)}`],
+    working: ["△ADE ~ △ABC (equiangular: corresponding angles on parallel lines, and ∠A common)", "Matching sides are in the same ratio: BC ÷ DE = AB ÷ AD", askBC ? `BC = ${n2(DE)} × ${AB} ÷ ${AD} = ${n2(BC)} cm` : `DE = ${BC} × ${AD} ÷ ${AB} = ${n2(DE)} cm`],
     space: SPACE_SIZES.MEDIUM,
     mcDistractors: askBC ? [`BC = ${n2(DE * AD / AB)} cm`, `BC = ${n2(DE * AB / (AB - AD))} cm`, `BC = ${n2(DE + AB - AD)} cm`] : [`DE = ${n2(BC * AB / AD)} cm`, `DE = ${n2(BC * (AB - AD) / AB)} cm`, `DE = ${n2(Math.abs(BC - (AB - AD)))} cm`],
     tags: ["parallel", "nested"]
@@ -184,21 +185,21 @@ function nestedTrianglesQuestion() {
 
 const SCALES = [100, 200, 500, 1000, 2500, 20000, 25000, 50000, 100000];
 function realText(cm) {
-  if (cm >= 100000) return `${n2(cm / 100000)} km`;
+  if (cm >= 100000) return `${fmt(cm / 100000, 3)} km`;
   if (cm >= 100) return `${n2(cm / 100)} m`;
   return `${n2(cm)} cm`;
 }
 
 function mapScaleRealQuestion() {
   const s = choice(SCALES); const d = choice([1.5, 2, 2.5, 3, 4, 4.5, 6, 7.2, 8]);
-  const real = d * s;
+  const real = d * s, inUnit = cm => (s >= 20000 ? `${fmt(cm / 100000, 3)} km` : `${fmt(cm / 100, 3)} m`);
   return q({
     type: "map-scale-real", marks: 2,
     prompt: `A ${s >= 20000 ? "map" : "plan"} has a scale of 1 : ${spaced(s)}. Two points are ${d} cm apart on the ${s >= 20000 ? "map" : "plan"}. Find the real distance in ${s >= 20000 ? "kilometres" : "metres"}.`,
-    answer: realText(real),
-    working: [`${d} × ${spaced(s)} = ${spaced(real)} cm`, `= ${realText(real)}`],
+    answer: inUnit(real),
+    working: [`${d} × ${spaced(s)} = ${spaced(real)} cm`, `= ${inUnit(real)}`],
     space: SPACE_SIZES.SMALL,
-    mcDistractors: [realText(real * 10), realText(real / 10), realText(real / 1000 * 100)],
+    mcDistractors: [inUnit(real * 10), inUnit(real / 10), inUnit(real * 100)],
     tags: ["scale drawing"]
   });
 }
@@ -223,7 +224,7 @@ function findTheScaleQuestion() {
   const real = drawn * s;
   return q({
     type: "find-the-scale", marks: 2,
-    prompt: `On a scale drawing, a wall ${realText(real)} long is drawn ${drawn} cm long. Write the scale as a ratio 1 : n.`,
+    prompt: `On a scale drawing, a ${real <= 1000 ? "wall" : real <= 5000 ? "building" : "street"} ${realText(real)} long is drawn ${drawn} cm long. Write the scale as a ratio 1 : n.`,
     answer: `1 : ${spaced(s)}`,
     working: [`${realText(real)} = ${spaced(real)} cm`, `${drawn} : ${spaced(real)} = 1 : ${spaced(s)}`],
     space: SPACE_SIZES.SMALL,
@@ -233,16 +234,17 @@ function findTheScaleQuestion() {
 }
 
 function shadowProblemsQuestion() {
-  const p = choice([1.5, 1.6, 1.8, 2]); const ps = choice([1.2, 2, 2.4, 3]);
-  const ts = choice([8, 10, 12, 15, 18]); const T = p * ts / ps;
-  const S = 12;
-  const pts = { A: [0, 0], B: [ts * S, 0], T: [0, -T * S], _p: [ (ts - ps) * S, 0], _q: [(ts - ps) * S, -p * S] };
+  const all = [1.5, 1.6, 1.8].flatMap(a => [1.2, 2, 2.4, 3].flatMap(b => [8, 10, 12, 15, 18].map(c => [a, b, c, a * c / b])));
+  const [p, ps, ts, T] = choice(all.filter(([, , , h]) => Math.abs(h * 10 - Math.round(h * 10)) < 1e-9 && h <= 18));       // a height with one decimal place at most, so nothing needs rounding
+  const S = 260 / ts;
+  const X = (ts - ps) * S, W = ts * S;       // the person stands where both shadows end at the same tip
+  const pts = { A: [0, 0], B: [W, 0], T: [0, -T * S], _p: [X, 0], _q: [X, -p * S], _m: [0, 44], _n: [W, 44] };
   return q({
     type: "shadow-problems", marks: 3,
     prompt: `A person ${p} m tall casts a shadow ${ps} m long. At the same time, a tree casts a shadow ${ts} m long. How tall is the tree?`,
-    diagram: geo({ points: pts, polygons: [{ pts: ["A", "B", "T"], fill: "#eef4fc" }], segments: [{ from: "_p", to: "_q", width: 4 }], sideLabels: [{ from: "A", to: "B", text: `${ts} m` }, { from: "A", to: "T", text: "h" }], angles: [{ at: "A", from: "B", to: "T", right: true }], vertexLabels: false, texts: [{ x: (ts - ps) * S, y: -p * S - 16, text: `${p} m` }] }),
+    diagram: geo({ points: pts, polygons: [{ pts: ["A", "B", "T"], fill: "#eef4fc" }], segments: [{ from: "_p", to: "_q", width: 4 }, { from: "_m", to: "_n", arrows: "both" }], sideLabels: [{ from: "A", to: "T", text: "h" }], angles: [{ at: "A", from: "B", to: "T", right: true }], vertexLabels: false, texts: [{ x: X - 30, y: -p * S / 2 - 2, text: `${p} m` }, { x: X + ps * S / 2, y: 18, text: `${ps} m` }, { x: W / 2, y: 64, text: `${ts} m` }] }),
     answer: `${n2(T)} m`,
-    working: ["The sun's rays make equal angles, so the triangles are similar.", `h ÷ ${p} = ${ts} ÷ ${ps}`, `h = ${p} × ${n2(ts / ps)} = ${n2(T)} m`],
+    working: ["The sun's rays make equal angles, so the triangles are similar.", `h ÷ ${p} = ${ts} ÷ ${ps}`, `h = ${p} × ${ts} ÷ ${ps} = ${n2(T)} m`],
     space: SPACE_SIZES.MEDIUM,
     mcDistractors: [`${n2(ps * ts / p)} m`, `${n2(p + ts - ps)} m`],
     tags: ["practical", "shadows"]

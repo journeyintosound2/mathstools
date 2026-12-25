@@ -315,10 +315,10 @@ function multiPartEquationsBQuestion() {
     type: "multi-part-equations-b", marks: 4,
     prompt: "Solve each equation or inequality.",
     subparts: [
-      { label: "(a)", prompt: `${x}² = ${r * r}`, marks: 1, answer: `${x} = ±${r}`, working: [`±√${r * r}`] },
-      { label: "(b)", prompt: `${poly([1, -(a + b), a * b], x)} = 0`, marks: 1, answer: solList(x, [a, b]), working: [`${bin(1, -a, x)}${bin(1, -b, x)} = 0`] },
-      { label: "(c)", prompt: `${x}³ = ${MINUS}${r ** 3}`, marks: 1, answer: `${x} = ${MINUS}${r}`, working: [`∛(${MINUS}${r ** 3})`] },
-      { label: "(d)", prompt: `${mono(-k, { [x]: 1 })} > ${num(-k * s)}`, marks: 1, answer: `${x} < ${num(s)}`, working: ["Divide by a negative: reverse the sign."] }
+      { label: "(a)", prompt: `${x}² = ${r * r}`, marks: 1, answer: `${x} = ±${r}`, working: [`${x} = ±√${r * r} = ±${r}`] },
+      { label: "(b)", prompt: `${poly([1, -(a + b), a * b], x)} = 0`, marks: 1, answer: solList(x, [a, b]), working: [`Factorise: ${bin(1, -a, x)}${bin(1, -b, x)} = 0`, solList(x, [a, b])] },
+      { label: "(c)", prompt: `${x}³ = ${MINUS}${r ** 3}`, marks: 1, answer: `${x} = ${MINUS}${r}`, working: [`${x} = ∛(${MINUS}${r ** 3}) = ${MINUS}${r}, because (${MINUS}${r})³ = ${MINUS}${r ** 3}`] },
+      { label: "(d)", prompt: `${mono(-k, { [x]: 1 })} > ${num(-k * s)}`, marks: 1, answer: `${x} < ${num(s)}`, working: [`Divide both sides by ${MINUS}${k}. Dividing by a negative number reverses the inequality sign.`, `${x} < ${num(s)}`] }
     ],
     answer: `(a) ${x} = ±${r}; (b) ${solList(x, [a, b])}; (c) ${x} = ${MINUS}${r}; (d) ${x} < ${num(s)}`,
     working: [],

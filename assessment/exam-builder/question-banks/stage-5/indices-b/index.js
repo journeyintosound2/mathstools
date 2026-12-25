@@ -68,7 +68,7 @@ function rewritePositiveQuestion() {
     return q({ type: "rewrite-positive", marks: 1, prompt: `Write ${x}${sup(-e)} with a positive index.`, answer: afrac("1", mono(1, { [x]: e })), working: [`${x}${sup(-e)} = 1/${x}${sup(e)}`], space: SPACE_SIZES.SMALL, mcDistractors: [`${MINUS}${mono(1, { [x]: e })}`, afrac("1", `${MINUS}${mono(1, { [x]: e })}`), mono(1, { [x]: e })], tags: ["meaning"] });
   }
   if (v === "coef") {
-    return q({ type: "rewrite-positive", marks: 1, prompt: `Write ${c}${x}${sup(-e)} with a positive index.`, answer: afrac(String(c), mono(1, { [x]: e })), working: [`Only ${x} carries the index: ${c} × 1/${x}${sup(e)}`], space: SPACE_SIZES.SMALL, mcDistractors: [afrac("1", mono(c, { [x]: e })), mono(-c, { [x]: e }), afrac("1", `${c ** Math.min(e, 3)}${x}${sup(e)}`)], tags: ["meaning", "coefficient"] });
+    return q({ type: "rewrite-positive", marks: 1, prompt: `Write ${c}${x}${sup(-e)} with a positive index.`, answer: afrac(String(c), mono(1, { [x]: e })), working: [`Only ${x} carries the index: ${c} × ${afrac("1", mono(1, { [x]: e }))} = ${afrac(String(c), mono(1, { [x]: e }))}`], space: SPACE_SIZES.SMALL, mcDistractors: [afrac("1", mono(c, { [x]: e })), mono(-c, { [x]: e }), afrac("1", `${c ** Math.min(e, 3)}${x}${sup(e)}`)], tags: ["meaning", "coefficient"] });
   }
   if (v === "bracket") {
     const ee = randInt(1, 3); const cc = randInt(2, 5);
@@ -101,7 +101,7 @@ function productNegativeQuestion() {
   const c1 = randInt(2, 6); const c2 = randInt(2, 6);
   const a = -randInt(1, 5); const b = v === "coef" ? randInt(1, 6) : -randInt(1, 4);
   const s = a + b;
-  return q({ type: "product-negative", marks: 2, prompt: `Simplify ${mono(c1, { [x]: a })} × ${mono(c2, { [x]: b })}, writing your answer with positive indices.`, answer: s === 0 ? String(c1 * c2) : positiveForm(c1 * c2, { [x]: s }), working: [`${c1} × ${c2} = ${c1 * c2}; ${num(a)} + ${num(b)} = ${num(s)}`, s < 0 ? `${c1 * c2}${x}${sup(s)} = ${c1 * c2}/${x}${sup(-s)}` : ""].filter(Boolean), space: SPACE_SIZES.SMALL, mcDistractors: [afrac("1", mono(c1 * c2, { [x]: Math.abs(s) || 1 })), positiveForm(c1 + c2, { [x]: s || 1 }), positiveForm(c1 * c2, { [x]: a * b })], tags: ["product law", "coefficients"] });
+  return q({ type: "product-negative", marks: 2, prompt: `Simplify ${mono(c1, { [x]: a })} × ${mono(c2, { [x]: b })}${s === 0 ? "" : ", writing your answer with positive indices"}.`, answer: s === 0 ? String(c1 * c2) : positiveForm(c1 * c2, { [x]: s }), working: [`${c1} × ${c2} = ${c1 * c2}; ${num(a)} + ${num(b)} = ${num(s)}`, s < 0 ? `${c1 * c2}${x}${sup(s)} = ${c1 * c2}/${x}${sup(-s)}` : ""].filter(Boolean), space: SPACE_SIZES.SMALL, mcDistractors: [afrac("1", mono(c1 * c2, { [x]: Math.abs(s) || 1 })), positiveForm(c1 + c2, { [x]: s || 1 }), positiveForm(c1 * c2, { [x]: a * b })], tags: ["product law", "coefficients"] });
 }
 
 function quotientNegativeQuestion() {
@@ -219,10 +219,10 @@ function multiPartIndicesBQuestion() {
     type: "multi-part-indices-b", marks: 4,
     prompt: "Simplify, writing each answer with positive indices.",
     subparts: [
-      { label: "(a)", prompt: `${x}${sup(-a)} × ${x}${sup(b)}`, marks: 1, answer: positiveForm(1, { [x]: b - a }), working: [`${num(-a)} + ${b} = ${num(b - a)}`] },
-      { label: "(b)", prompt: `${c}${x}${sup(-b)}`, marks: 1, answer: afrac(String(c), mono(1, { [x]: b })), working: [`${c} × 1/${x}${sup(b)}`] },
-      { label: "(c)", prompt: `(${x}${sup(-b)})${sup(3)}`, marks: 1, answer: afrac("1", mono(1, { [x]: 3 * b })), working: [`${num(-b)} × 3 = ${num(-3 * b)}`] },
-      { label: "(d)", prompt: `(${afrac("2", x)})${sup(-2)}`, marks: 1, answer: afrac(`${x}²`, "4"), working: [`(${x}/2)² = ${x}²/4`] }
+      { label: "(a)", prompt: `${x}${sup(-a)} × ${x}${sup(b)}`, marks: 1, answer: positiveForm(1, { [x]: b - a }), working: [`Add the indices: ${num(-a)} + ${b} = ${num(b - a)}`, b === a ? `${x}⁰ = 1` : b > a ? "" : `${x}${sup(b - a)} = ${afrac("1", mono(1, { [x]: a - b }))}`].filter(Boolean) },
+      { label: "(b)", prompt: `${c}${x}${sup(-b)}`, marks: 1, answer: afrac(String(c), mono(1, { [x]: b })), working: [`Only ${x} has the negative index: ${c} × ${afrac("1", mono(1, { [x]: b }))} = ${afrac(String(c), mono(1, { [x]: b }))}`] },
+      { label: "(c)", prompt: `(${x}${sup(-b)})${sup(3)}`, marks: 1, answer: afrac("1", mono(1, { [x]: 3 * b })), working: [`Multiply the indices: ${num(-b)} × 3 = ${num(-3 * b)}`, `${x}${sup(-3 * b)} = ${afrac("1", mono(1, { [x]: 3 * b }))}`] },
+      { label: "(d)", prompt: `(${afrac("2", x)})${sup(-2)}`, marks: 1, answer: afrac(`${x}²`, "4"), working: [`Turn the fraction upside down and make the index positive: (${afrac(x, "2")})² = ${afrac(`${x}²`, "4")}`] }
     ],
     answer: `(a) ${positiveForm(1, { [x]: b - a })}; (b) ${afrac(String(c), mono(1, { [x]: b }))}; (c) ${afrac("1", mono(1, { [x]: 3 * b }))}; (d) ${afrac(`${x}²`, "4")}`,
     working: [],

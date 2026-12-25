@@ -806,6 +806,7 @@ function gradientTwoPointsQuestion() {
   const b = choice([-2, -1, 0, 1, 2]);
   const y1 = m * x1 + b;
   const y2 = m * x2 + b;
+  if (Math.max(Math.abs(y1), Math.abs(y2)) > 7) return gradientTwoPointsQuestion();      // both points inside the grid
 
   return linearQuestion({
     type: "gradient-two-points",

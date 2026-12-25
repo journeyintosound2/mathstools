@@ -380,6 +380,10 @@ spec("mass-time-a", "balance-compare", q => { const c = q.diagram.config, a = pl
   const b = B2(q); b.why = RM(q.answer); return mc(b, cap1(a), o.filter(x => x !== a).map(cap1), { keepOrder: o.map(cap1) }); });
 spec("mass-time-a", "balance-units", q => { const m = /^The ([a-z ]+) balances \d+ blocks\. The ([a-z ]+) balances/.exec(plain(q.prompt)), a = /^The ([a-z ]+), by (\d+)/.exec(plain(q.answer)); if (!m || !a) return null;
   return multi(q, [FM("Heavier", [cap1(m[1]), cap1(m[2])], a[1] === m[1] ? 0 : a[1] === m[2] ? 1 : -1), F("By how many", Number(a[2]), "blocks")], { why: false }); });
+/* a time in words is chosen, never typed: "25 minutes to two" is not a number with a unit */
+const timeWords = (q, p) => { const a = plain(q.answer), m = /^(\d+) minutes (past|to) (\w+)$/.exec(a), more = m ? [`${m[1]} minutes ${m[2] === "past" ? "to" : "past"} ${m[3]}`, `${30 - Number(m[1])} minutes ${m[2]} ${m[3]}`].filter(x => !/^0 /.test(x)) : []; return pickMC(q, a, (q.mcDistractors || []).map(plain).concat(more), { p }); };
+spec("mass-time-a", "past-to", q => timeWords(q, "Which words tell the time?"));
+spec("mass-time-a", "analog-digital", (q, ctx) => /in words/.test(q.prompt) ? timeWords(q, "Which words say this digital time?") : undefined);
 spec("mass-time-a", "estimate-mass", q => mcBank(q, { keep: true }));
 spec("mass-time-b", "order-masses", q => { const it = plain(q.prompt).replace(/^[^:]*:\s*/, "").split(/,\s+/).map(s => s.trim().replace(/^the /, "")), names = plain(q.answer).split(/,\s*/).map(s => s.replace(/^the /, ""));
   const so = names.map(n => it.find(x => x.startsWith(n + " "))); if (so.some(x => !x)) return null; return ord(q, it.map(cap1), so.map(cap1), ["lightest", "heaviest"], { p: "Put the animals in order. Start with the lightest." }); });
@@ -407,7 +411,7 @@ paper("chance-a", "chance-line"); paper("chance-b", "design-spinner");
 spec("chance-a", "chance-words", q => mcBank(q, { keep: true, max: 5, more: ["Impossible", "Unlikely", "Equally likely (even chance)", "Likely", "Certain"], keepOrder: ["Impossible", "Unlikely", "Equally likely (even chance)", "Likely", "Certain"], p: tidy(q.prompt).replace(/^Choose a chance word:[^.]*\.\s*/, "Choose the best chance word. ") }));
 spec("chance-a", "list-outcomes", q => { if (q.mcDistractors && q.mcDistractors.length) return mcBank(q, { keep: true });
   const cols = plain(q.answer).split(/,\s*/), extra = ["Red", "Blue", "Green", "Yellow", "Purple"].filter(c => !cols.includes(c)); if (cols.length < 2 || !extra.length) return null;
-  return pickMC(q, cols.join(", "), [cols.slice(0, -1).join(", "), cols.concat(extra[0]).join(", "), cols.slice(1).concat(extra[extra.length - 1]).join(", ")], { p: "One counter is taken from the bag without looking. Which colours could it be?" }); });
+  return pickMC(q, cols.join(", "), [cols.slice(0, -1).join(", "), cols.concat(extra[0]).join(", "), cols.slice(1).concat(extra[extra.length - 1]).join(", ")], { p: /arrow|spun/i.test(q.prompt) ? "The arrow is spun. Which list shows all the colours it could land on?" : "One counter is taken from the bag without looking. Which colours could it be?" }); });
 spec("chance-a", "can-it-happen", q => yesNo(q)); spec("chance-b", "equally-likely", q => yesNo(q));
 spec("chance-b", "fair-game", q => { const fair = /^fair/i.test(plain(q.answer)); const b = B2(q, { p: tidy(q.prompt).replace(/^Is this game fair\?\s*(.*)$/, "$1 Is this game fair?") }); b.why = RM(plain(q.answer).replace(/^(Not fair|Fair)\s*[—–]\s*/, "")); return mc(b, fair ? "Fair" : "Not fair", [fair ? "Not fair" : "Fair"], { keepOrder: ["Fair", "Not fair"] }); });
 spec("chance-b", "record-results", q => { const m = /^Heads (\d+), Tails (\d+)/.exec(plain(q.answer)); return m ? multi(q, [F("Heads (H)", Number(m[1])), F("Tails (T)", Number(m[2]))], { noDiagram: true, why: false, p: tidy(q.prompt).replace(/\s*Record the results.*$/, " Count the heads and the tails.") }) : null; });
@@ -442,6 +446,41 @@ spec("chance-b", "more-trials", q => { if (Math.random() < 0.5) return undefined
   return mcBank(Object.assign({}, q, { prompt: sw(q.prompt), answer: sw(q.answer), mcDistractors: (q.mcDistractors || []).map(sw), working: (q.working || []).map(sw) })); });
 
 
+/* a short reason for the types whose bank question has no working (P = the question, A = the answer, in plain words) */
+const SHAPE2 = {
+  circle: "A circle has one curved side, so it has no straight sides and no vertices.", triangle: "A triangle has 3 sides and 3 vertices.", square: "All 4 sides are equal and all 4 angles are right angles.",
+  rectangle: "A rectangle has 4 right angles. Its opposite sides are equal.", rhombus: "A rhombus has 4 equal sides.", parallelogram: "A parallelogram has 2 pairs of parallel sides.",
+  trapezium: "A trapezium has one pair of parallel sides.", kite: "A kite has 2 pairs of equal sides that are next to each other.", pentagon: "A pentagon has 5 sides.", hexagon: "A hexagon has 6 sides.", octagon: "An octagon has 8 sides.",
+  cube: "A cube has 6 square faces.", cylinder: "A cylinder has 2 flat faces that are circles, and 1 curved surface.", cone: "A cone has 1 flat face that is a circle, and a curved surface that comes to a point.",
+  sphere: "A sphere has 1 curved surface and no flat faces.", "rectangular prism": "A rectangular prism has 6 rectangle faces.", "triangular prism": "A triangular prism has 2 triangle faces and 3 rectangle faces.",
+  "square pyramid": "A square pyramid has a square base. Its 4 triangle faces meet at a point.", "triangular pyramid": "A triangular pyramid has 4 triangle faces."
+};
+const shape2 = s => { const k = Object.keys(SHAPE2).sort((x, y) => y.length - x.length).find(n => new RegExp("\\b" + n + "\\b", "i").test(s)); return k ? SHAPE2[k] : ""; };
+const whole = s => (String(s).replace(/(\d) (?=\d{3}\b)/g, "$1").match(/\d+/g) || []).map(Number);
+const REASON = {
+  "sides-vertices": () => "Count the sides, then count the corners. A shape with straight sides has the same number of each.",
+  "shape-riddle": (P, A) => shape2(A), "everyday-objects": (P, A) => shape2(A), "object-riddle": (P, A) => shape2(A), "flat-curved": P => shape2(P),
+  "compare-areas": () => "Both areas are measured in squares of the same size, so more squares means a bigger area.",
+  "convert-length": (P, A) => { const n = whole(P)[0]; return /metres and centimetres/.test(P) && n > 100 ? `100 cm = 1 m, so ${n} cm = ${Math.floor(n / 100) * 100} cm + ${n % 100} cm.` : ""; },
+  "balance-units": P => { const a = whole(P); return a.length > 1 ? `${Math.max(a[0], a[1])} − ${Math.min(a[0], a[1])} = ${Math.abs(a[0] - a[1])}` : ""; },
+  "compass-8": () => "Each of these points is half-way between two main points. North-east is half-way between north and east.",
+  "analog-digital": (P, A) => "The number before the dots is the hour. The number after them is the minutes past the hour.",
+  "time-facts": (P, A) => /quarter/.test(P) ? "An hour is 60 minutes. 60 ÷ 4 = 15." : /half/.test(P) ? "An hour is 60 minutes. Half of 60 is 30." : /each number/.test(P) ? "There are 12 numbers for 60 minutes. 60 ÷ 12 = 5." : /minutes in 1 hour/.test(P) ? "The minute hand goes all the way around in 60 minutes." : /hours in 1 day/.test(P) ? "The hour hand goes around twice in a day: 12 + 12 = 24." : /days in 1 week/.test(P) ? "Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday." : /months in 1 year/.test(P) ? "They start with January and end with December." : /long hand/.test(P) ? "The long hand shows the minutes. It goes all the way around once every hour, and 1 hour is 60 minutes." : "",
+  seconds: () => "1 minute is 60 seconds. 1 hour is 60 minutes.",
+  layers: (P, A) => { const h = (/(\d+) layers/.exec(P) || [])[1], a = whole(A); return h && a.length > 1 ? `${h} layers of ${a[0]} cubes: ${h} × ${a[0]} = ${h * a[0]}. Each cube is 1 cm³.` : ""; },
+  "fraction-words": P => { const m = /(\d+)\D+(\d+)/.exec(P); return m ? `The bottom number names the equal parts. The top number tells how many: ${m[1]}.` : ""; },
+  "complete-pv-chart": P => { const n = whole(P).pop(); return n > 999 ? `${fmt2(n)} = ${expand(n)}` : ""; },
+  "numerals-and-words": (P, A) => { const n = whole(A)[0]; return n ? `${fmt2(n)} = ${expand(n)}` : ""; },
+  "expanded-5-digit": P => { const n = whole(P)[0]; return n % 10 === 0 || /0/.test(String(n)) ? "Write the value of each digit. A 0 adds nothing, so it is left out." : "Write the value of each digit, then add them."; },
+  "counting-patterns": P => { const a = whole(P.replace(/^[^\d]*/, "").replace(/_+/g, "x")), d = a[1] - a[0]; return d ? `The numbers go ${d > 0 ? "up" : "down"} by ${fmt2(Math.abs(d))} each time.` : ""; },
+  "record-results": P => { const m = /(\d+) times/.exec(P); return m ? `Check: the two numbers add to ${m[1]}, the number of tosses.` : ""; },
+  "tally-from-list": () => "Cross off each answer when you count it, so that none is counted twice.",
+  "read-dot-plot": () => "Each dot is one student. Count the dots above the number, then count all the dots.",
+  "compare-groups": () => "Read both numbers, then find the difference.",
+  "dot-plot-compare": P => /smallest value and the largest/.test(P) ? "Look for the first and the last number that have a dot above them." : ""
+};
+const fmt2 = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+const expand = n => String(n).split("").map((d, i, a) => Number(d) * Math.pow(10, a.length - 1 - i)).filter(Boolean).map(fmt2).join(" + ");
 function rgType(b, id) {
   const sp = (SPEC[b] || {})[id];
   return () => {
@@ -449,6 +488,7 @@ function rgType(b, id) {
       const q = rg(b, id);
       let out = sp ? sp(q, b, id) : auto(q, b, id);
       if (out === undefined && sp) out = auto(q, b, id);
+      if (out && out.prompt && !out.why && REASON[id]) out.why = REASON[id](plain(String(out.prompt).replace(/<span class="fr"><span class="frn">([^<]*)<\/span><span class="frd">([^<]*)<\/span><\/span>/g, " $1/$2 ").replace(/<[^>]+>/g, " ")), plain(q.answer), out) || out.why;
       if (out && out.prompt) { out.key = b + id + plain(q.prompt) + plain(q.answer) + JSON.stringify((q.diagram && q.diagram.config) || "").slice(0, 300); return young(out, q); }
     }
     throw new Error(`Could not make a ${b}:${id} question`);

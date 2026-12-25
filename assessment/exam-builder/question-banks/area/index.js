@@ -134,7 +134,7 @@ function piAreaTerm(coefficient, unit = "") {
 }
 
 function approx(value, dp = 1) {
-  return Number(value.toFixed(dp)).toString();
+  return String(Math.sign(value) * Math.round(Math.abs(value) * 10 ** dp + 1e-7) / 10 ** dp);
 }
 
 function decimalArea(value, unit) {
@@ -161,7 +161,7 @@ function areaDiagram(diagramType, config = {}) {
 
 function cleanNumber(value, dp = 2) {
   if (Math.abs(value - Math.round(value)) < 1e-9) return String(Math.round(value));
-  return Number(value.toFixed(dp)).toString();
+  return String(Math.sign(value) * Math.round(Math.abs(value) * 10 ** dp + 1e-7) / 10 ** dp);
 }
 
 function money(value) {
@@ -252,7 +252,7 @@ function areaTrianglesQuestion() {
       oblique: Math.random() < 0.5
     }),
     answer: areaLabel(area, unit),
-    working: [`A = 1/2 × b × h`, `A = 1/2 × ${base} × ${height} = ${area} ${squareUnit(unit)}.`],
+    working: [`A = ½ × b × h`, `A = ½ × ${base} × ${height} = ${area} ${squareUnit(unit)}.`],
     space: SPACE_SIZES.MEDIUM
   });
 }
@@ -321,7 +321,7 @@ function compositeRectanglesTrianglesQuestion() {
       working: [
         `The parallel sides are ${left} ${unit} and ${right} ${unit}.`,
         `The perpendicular distance between them is ${distance} ${unit}.`,
-        `Area = 1/2 × (${left} + ${right}) × ${distance} = ${area} ${squareUnit(unit)}.`
+        `Area = ½ × (${left} + ${right}) × ${distance} = ${area} ${squareUnit(unit)}.`
       ],
       space: SPACE_SIZES.MEDIUM
     });
@@ -361,7 +361,7 @@ function compositeRectanglesTrianglesQuestion() {
       working: [
         `Rectangle area = ${rectWidth} × ${height} = ${rectWidth * height} ${squareUnit(unit)}.`,
         `Triangle base = ${totalWidth} − ${rectWidth} = ${triangleWidth} ${unit}.`,
-        `Triangle area = 1/2 × ${triangleWidth} × ${height} = ${triangleWidth * height / 2} ${squareUnit(unit)}.`,
+        `Triangle area = ½ × ${triangleWidth} × ${height} = ${triangleWidth * height / 2} ${squareUnit(unit)}.`,
         `Total area = ${area} ${squareUnit(unit)}.`
       ],
       space: SPACE_SIZES.MEDIUM
@@ -428,7 +428,7 @@ function compositeRectanglesTrianglesQuestion() {
       answer: areaLabel(area, unit),
       working: [
         `Outer rectangle area = ${width} × ${height} = ${width * height} ${squareUnit(unit)}.`,
-        `Triangular cut-out area = 1/2 × ${width} × ${notchDepth} = ${width * notchDepth / 2} ${squareUnit(unit)}.`,
+        `Triangular cut-out area = ½ × ${width} × ${notchDepth} = ${width * notchDepth / 2} ${squareUnit(unit)}.`,
         `Area = ${area} ${squareUnit(unit)}.`
       ],
       space: SPACE_SIZES.MEDIUM
@@ -480,7 +480,7 @@ function compositeRectanglesTrianglesQuestion() {
       answer: areaLabel(area, unit),
       working: [
         `Rectangle area = ${rectLength} × ${rectHeight} = ${rectLength * rectHeight} ${squareUnit(unit)}.`,
-        `Triangle area = 1/2 × ${triangleLength} × ${triangleHeight} = ${triangleLength * triangleHeight / 2} ${squareUnit(unit)}.`,
+        `Triangle area = ½ × ${triangleLength} × ${triangleHeight} = ${triangleLength * triangleHeight / 2} ${squareUnit(unit)}.`,
         `Total area = ${area} ${squareUnit(unit)}.`
       ],
       space: SPACE_SIZES.MEDIUM
@@ -520,7 +520,7 @@ function compositeRectanglesTrianglesQuestion() {
       }),
       answer: areaLabel(area, unit),
       working: [
-        `Each triangle area = 1/2 × ${halfWidth} × ${height} = ${halfWidth * height / 2} ${squareUnit(unit)}.`,
+        `Each triangle area = ½ × ${halfWidth} × ${height} = ${halfWidth * height / 2} ${squareUnit(unit)}.`,
         `There are two congruent triangles.`,
         `Total area = ${area} ${squareUnit(unit)}.`
       ],
@@ -561,7 +561,7 @@ function compositeRectanglesTrianglesQuestion() {
       answer: areaLabel(area, unit),
       working: [
         `Rectangle area = ${width} × ${rectHeight} = ${width * rectHeight} ${squareUnit(unit)}.`,
-        `Triangle area = 1/2 × ${width} × ${triangleHeight} = ${width * triangleHeight / 2} ${squareUnit(unit)}.`,
+        `Triangle area = ½ × ${width} × ${triangleHeight} = ${width * triangleHeight / 2} ${squareUnit(unit)}.`,
         `Total area = ${area} ${squareUnit(unit)}.`
       ],
       space: SPACE_SIZES.MEDIUM
@@ -683,7 +683,7 @@ function compositeRectanglesTrianglesQuestion() {
       answer: areaLabel(area, unit),
       working: [
         `Rectangle area = ${rectLength} × ${height} = ${rectLength * height} ${squareUnit(unit)}.`,
-        `Triangle area = 1/2 × ${triangleLength} × ${height} = ${triangleLength * height / 2} ${squareUnit(unit)}.`,
+        `Triangle area = ½ × ${triangleLength} × ${height} = ${triangleLength * height / 2} ${squareUnit(unit)}.`,
         `Total area = ${area} ${squareUnit(unit)}.`
       ],
       space: SPACE_SIZES.MEDIUM
@@ -908,8 +908,8 @@ function areaSemicirclesQuestion() {
     }),
     answer: exact ? exactAnswer : decimalAnswer,
     working: exact
-      ? [`A = 1/2 × πr²`, `A = 1/2 × π × ${radius}² = ${exactAnswer}.`]
-      : [`A = 1/2 × πr²`, `A = 1/2 × π × ${radius}²`, `A ≈ ${decimalAnswer}.`],
+      ? [`A = ½ × πr²`, `A = ½ × π × ${radius}² = ${exactAnswer}.`]
+      : [`A = ½ × πr²`, `A = ½ × π × ${radius}²`, `A ≈ ${decimalAnswer}.`],
     space: SPACE_SIZES.MEDIUM
   });
 }
@@ -934,8 +934,8 @@ function areaQuadrantsQuestion() {
     }),
     answer: exact ? exactAnswer : decimalAnswer,
     working: exact
-      ? [`A = 1/4 × πr²`, `A = 1/4 × π × ${radius}² = ${exactAnswer}.`]
-      : [`A = 1/4 × πr²`, `A = 1/4 × π × ${radius}²`, `A ≈ ${decimalAnswer}.`],
+      ? [`A = ¼ × πr²`, `A = ¼ × π × ${radius}² = ${exactAnswer}.`]
+      : [`A = ¼ × πr²`, `A = ¼ × π × ${radius}²`, `A ≈ ${decimalAnswer}.`],
     space: SPACE_SIZES.MEDIUM
   });
 }
@@ -963,7 +963,7 @@ function curvedCompositeAreaQuestion() {
       answer: exact ? exactAnswer : decimalAnswer,
       working: exact
         ? [`Square area = ${side}² = ${side * side} ${squareUnit(unit)}.`, `Quadrant area = ${piAreaTerm(side * side / 4, unit)}.`, `Shaded area = ${exactAnswer}.`]
-        : [`Square area = ${side}² = ${side * side} ${squareUnit(unit)}.`, `Quadrant area = 1/4 × π × ${side}².`, `Shaded area ≈ ${decimalAnswer}.`],
+        : [`Square area = ${side}² = ${side * side} ${squareUnit(unit)}.`, `Quadrant area = ¼ × π × ${side}².`, `Shaded area ≈ ${decimalAnswer}.`],
       space: SPACE_SIZES.LARGE
     });
   }
@@ -1013,8 +1013,8 @@ function curvedCompositeAreaQuestion() {
       }),
       answer: exact ? exactAnswer : decimalAnswer,
       working: exact
-        ? [`Radius = ${diameter} ÷ 2 = ${radius} ${unit}.`, `Area = 1/2 × π × ${radius}² = ${exactAnswer}.`]
-        : [`Radius = ${diameter} ÷ 2 = ${radius} ${unit}.`, `Area = 1/2 × π × ${radius}².`, `Area ≈ ${decimalAnswer}.`],
+        ? [`Radius = ${diameter} ÷ 2 = ${radius} ${unit}.`, `Area = ½ × π × ${radius}² = ${exactAnswer}.`]
+        : [`Radius = ${diameter} ÷ 2 = ${radius} ${unit}.`, `Area = ½ × π × ${radius}².`, `Area ≈ ${decimalAnswer}.`],
       space: SPACE_SIZES.MEDIUM
     });
   }
@@ -1144,7 +1144,7 @@ function areaRhombusesQuestion() {
       diagonalYLabel: unitLabel(y, unit)
     }),
     answer: areaLabel(area, unit),
-    working: [`A = 1/2 × x × y`, `A = 1/2 × ${x} × ${y} = ${area} ${squareUnit(unit)}.`],
+    working: [`A = ½ × x × y`, `A = ½ × ${x} × ${y} = ${area} ${squareUnit(unit)}.`],
     space: SPACE_SIZES.MEDIUM
   });
 }
@@ -1164,7 +1164,7 @@ function areaKitesQuestion() {
       diagonalYLabel: unitLabel(y, unit)
     }),
     answer: areaLabel(area, unit),
-    working: [`A = 1/2 × x × y`, `A = 1/2 × ${x} × ${y} = ${area} ${squareUnit(unit)}.`],
+    working: [`A = ½ × x × y`, `A = ½ × ${x} × ${y} = ${area} ${squareUnit(unit)}.`],
     space: SPACE_SIZES.MEDIUM
   });
 }
@@ -1193,8 +1193,8 @@ function advancedCompositeAreaQuestion(forceType = "advanced-composite-area") {
     answer: areaLabel(totalArea, unit),
     working: [
       `Split the shape into a trapezium and a triangle.`,
-      `Trapezium area = 1/2 × (${top} + ${bottom}) × ${trapeziumHeight} = ${trapeziumArea} ${squareUnit(unit)}.`,
-      `Triangle area = 1/2 × ${top} × ${triangleHeight} = ${triangleArea} ${squareUnit(unit)}.`,
+      `Trapezium area = ½ × (${top} + ${bottom}) × ${trapeziumHeight} = ${trapeziumArea} ${squareUnit(unit)}.`,
+      `Triangle area = ½ × ${top} × ${triangleHeight} = ${triangleArea} ${squareUnit(unit)}.`,
       `Total area = ${totalArea} ${squareUnit(unit)}.`
     ],
     space: SPACE_SIZES.LARGE

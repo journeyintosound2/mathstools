@@ -75,7 +75,7 @@ function estimateCapacityQuestion() {
 function compareVolumeQuestion() {
   let a; let b; do { a = [randInt(2, 4), randInt(1, 3)]; b = [randInt(2, 4), randInt(1, 3)]; } while (a[0] * a[1] === b[0] * b[1]);
   const ans = a[0] * a[1] > b[0] * b[1] ? "A" : "B";
-  return qC({ type: "compare-volume", marks: 1, prompt: `A is shown. B is made of ${b[0] * b[1]} blocks. Which has more blocks?`, diagram: vol([Array(a[0]).fill(a[1])]), answer: `${ans} (A has ${a[0] * a[1]})`, working: [`A: ${a[0] * a[1]} blocks. B: ${b[0] * b[1]} blocks.`], space: SPACE_SIZES.SMALL, mcDistractors: [`${ans === "A" ? "B" : "A"} (A has ${a[0] * a[1]})`], tags: ["volume", "compare"] });
+  return qC({ type: "compare-volume", marks: 1, prompt: `A is shown. B is made of ${b[0] * b[1]} blocks. Which has more blocks?`, diagram: vol([Array(a[0]).fill(a[1])]), answer: ans, working: [`A: ${a[0] * a[1]} blocks. B: ${b[0] * b[1]} blocks.`], space: SPACE_SIZES.SMALL, mcDistractors: [ans === "A" ? "B" : "A"], tags: ["volume", "compare"] });
 }
 
 function buildVolumeQuestion() {

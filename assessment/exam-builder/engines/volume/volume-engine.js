@@ -20,7 +20,7 @@
   const CYL_SIDE = "#f5cfc7";
   const ORANGE_FILL = "#fde3ce";
   const ORANGE_SIDE = "#fee8d6";
-  const SOFT = "#f8fafc";
+  const SOFT = "#ffffff";
 
   function svgEl(name, attrs = {}) {
     const el = document.createElementNS(SVG_NS, name);
@@ -40,15 +40,7 @@
       role: "img",
       "aria-label": label
     });
-    svg.appendChild(svgEl("rect", {
-      x: 8,
-      y: 8,
-      width: width - 16,
-      height: height - 16,
-      rx: 16,
-      fill: SOFT,
-      stroke: "none"
-    }));
+    /* no backdrop: every page trims a picture to what is drawn, and a backdrop would leave the solid small in the middle of it */
     return svg;
   }
 
@@ -1303,13 +1295,17 @@
   function renderPoolPath(node, config) {
     const svg = makeSvg();
     const { outerL, outerW, innerL, innerW, depth, unit = "m" } = config;
-    addPath(svg, "M180 105 H535 V310 H180 Z", { fill: BLUE_FILL, stroke: INK, width: 3 });
-    addPath(svg, "M250 155 H465 V260 H250 Z", { fill: "#ffffff", stroke: RED, width: 3 });
-    addText(svg, `${outerL} ${unit}`, 360, 75, { size: 20 });
-    addText(svg, `${outerW} ${unit}`, 555, 207, { size: 20 });
-    addText(svg, `${innerL} ${unit}`, 360, 135, { size: 18 });
-    addText(svg, `${innerW} ${unit}`, 232, 207, { size: 18 });
-    addText(svg, `depth ${depth} ${unit}`, 360, 340, { size: 20 });
+    // to scale: the path is grey concrete, the pool is the pale blue rectangle inside it; the pool's own measurements sit in the pool
+    const k = Math.min(400 / outerL, 250 / outerW), W = outerL * k, H = outerW * k, w = innerL * k, h = innerW * k, cx = 360, cy = 205;
+    const box = (a, b) => `M${cx - a / 2} ${cy - b / 2} h${a} v${b} h${-a} Z`;
+    addPath(svg, box(W, H), { fill: "#e2e8f0", stroke: INK, width: 3 });
+    addPath(svg, box(w, h), { fill: BLUE_FILL, stroke: INK, width: 2.4 });
+    addText(svg, `${outerL} ${unit}`, cx, cy - H / 2 - 18, { size: 20 });
+    addText(svg, `${outerW} ${unit}`, cx + W / 2 + 12, cy, { size: 20, anchor: "start" });
+    addText(svg, `${innerL} ${unit}`, cx, cy - h / 2 + 18, { size: 18 });
+    addText(svg, `${innerW} ${unit}`, cx - w / 2 + 10, cy + 8, { size: 18, anchor: "start" });
+    addText(svg, "pool", cx + 14, cy + 10, { size: 18, weight: 400 });
+    addText(svg, `path: ${depth} ${unit} deep`, cx, cy + H / 2 + 24, { size: 20 });
     node.appendChild(svg);
   }
 
@@ -1353,6 +1349,9 @@
   function render(node, config = {}) {
     clear(node);
     const type = config.diagramType || "rectangular-prism";
+    /* the solids drawn to scale by the area and surface area engine, when the page has it; the pictures below are the fallback */
+    const scaled = typeof window !== "undefined" && window.MMT_AREA_SURFACE_ENGINE;
+    if (scaled && scaled.volume && scaled.volume(node, config)) return;
 
     if (type === "rectangular-prism") return renderRectangularPrism(node, config);
     if (type === "uniform-cross-section") return renderUniformCrossSection(node, config);

@@ -76,7 +76,7 @@ function makeBalancedPlan(typeIds, count) {
 }
 
 function fmt(value, dp = 1) {
-  const rounded = Number(value.toFixed(dp));
+  const rounded = Math.round(value * 10 ** dp + 1e-7) / 10 ** dp;
   return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(dp);
 }
 
@@ -85,7 +85,7 @@ function cubicUnit(unit) {
 }
 
 function piAnswer(coefficient, unit) {
-  return `${fmt(coefficient, 1)}π ${cubicUnit(unit)}`.replace(/\.0π/, "π");
+  return `${fmt(coefficient, 2).replace(/(\.\d*?)0+$/, "$1").replace(/\.$/, "")}π ${cubicUnit(unit)}`;
 }
 
 function volumeQuestion({
@@ -188,8 +188,8 @@ function triangularPrismQuestion() {
     prompt: "Find the volume of the triangular prism.",
     answer: `${fmt(volume)} ${cubicUnit(unit)}`,
     working: [
-      `Area of triangular cross-section = 1/2 × base × height`,
-      `Area = 1/2 × ${base} × ${height} = ${fmt(area)} ${unit}²`,
+      `Area of triangular cross-section = ½ × base × height`,
+      `Area = ½ × ${base} × ${height} = ${fmt(area)} ${unit}²`,
       `Volume = ${fmt(area)} × ${length}`,
       `Volume = ${fmt(volume)} ${cubicUnit(unit)}`
     ],
@@ -215,7 +215,7 @@ function quadrilateralPrismQuestion({ variantIndex = null } = {}) {
     const volume = area * length;
     answer = `${fmt(volume)} ${cubicUnit(unit)}`;
     working = [
-      `Area of trapezium = 1/2 × (${top} + ${bottom}) × ${height}`,
+      `Area of trapezium = ½ × (${top} + ${bottom}) × ${height}`,
       `Area = ${fmt(area)} ${unit}²`,
       `Volume = ${fmt(area)} × ${length}`,
       `Volume = ${fmt(volume)} ${cubicUnit(unit)}`
@@ -243,8 +243,8 @@ function quadrilateralPrismQuestion({ variantIndex = null } = {}) {
     const volume = area * length;
     answer = `${fmt(volume)} ${cubicUnit(unit)}`;
     working = [
-      `Area of rhombus/kite = 1/2 × d₁ × d₂`,
-      `Area = 1/2 × ${d1} × ${d2} = ${fmt(area)} ${unit}²`,
+      `Area of rhombus/kite = ½ × d₁ × d₂`,
+      `Area = ½ × ${d1} × ${d2} = ${fmt(area)} ${unit}²`,
       `Volume = ${fmt(area)} × ${length}`,
       `Volume = ${fmt(volume)} ${cubicUnit(unit)}`
     ];
@@ -381,7 +381,7 @@ function partCirclePrismQuestion({ variantIndex = null } = {}) {
   const angle = kind === "sector" ? choice([60, 90, 120, 150]) : kind === "semicircle" ? 180 : 90;
   const fraction = angle / 360;
   const coefficient = fraction * radius * radius * length;
-  const exact = Math.random() < 0.55;
+  const exact = Math.random() < 0.55 && Math.abs(coefficient * 100 - Math.round(coefficient * 100)) < 1e-9;       // "in terms of π" only when the number in front of π is exact
   const answer = exact
     ? piAnswer(coefficient, unit)
     : `${fmt(Math.PI * coefficient, 1)} ${cubicUnit(unit)}`;
@@ -440,7 +440,7 @@ function compositePrismsCylindersQuestion({ variantIndex = null } = {}) {
   const length = randInt(8, 18);
   let width = randInt(4, 9);
   const height = randInt(3, 8);
-  const radius = randInt(2, 5);
+  const radius = randInt(2, Math.floor(width / 2));      // the cylinder stands on the box, so it isn't wider than it
   let cylLength = randInt(6, 16);
 
   // For a half-cylinder sitting on a rectangular prism, keep the diagram
@@ -462,7 +462,7 @@ function compositePrismsCylindersQuestion({ variantIndex = null } = {}) {
     answer = `${rectangularVolume} + ${fmt(coefficient, 1)}π ${cubicUnit(unit)}`.replace(".0π", "π");
     working = [
       `Rectangular prism volume = ${length} × ${width} × ${height} = ${rectangularVolume}`,
-      `Half-cylinder volume = 1/2 × π × ${radius}² × ${cylLength} = ${fmt(coefficient, 1)}π`,
+      `Half-cylinder volume = ½ × π × ${radius}² × ${cylLength} = ${fmt(coefficient, 1)}π`,
       `Total volume = ${answer}`
     ];
   } else {
@@ -491,9 +491,9 @@ function practicalCapacityQuestion({ variantIndex = null } = {}) {
   const template = cycleChoice(["fish-tank", "pool-path", "rainwater", "concrete", "container"], variantIndex);
 
   if (template === "fish-tank") {
-    const length = randInt(60, 120);
-    const width = randInt(25, 50);
-    const height = randInt(25, 60);
+    const length = 10 * randInt(6, 12);       // sizes that give an exact number of litres
+    const width = 10 * randInt(3, 5);
+    const height = 5 * randInt(6, 11);
     const litres = length * width * height / 1000;
     return volumeQuestion({
       type: "practical-capacity",
@@ -546,7 +546,7 @@ function practicalCapacityQuestion({ variantIndex = null } = {}) {
         `Volume = ${length} × ${width} × ${fmt(depthCm / 100, 2)}`,
         `Volume = ${fmt(volume, 2)} m³`
       ],
-      diagram: volumeDiagram("capacity-tank", { length, width, height: fmt(depthCm / 100, 2), unit: "m", context: "slab" }),
+      diagram: volumeDiagram("capacity-tank", { length, width, height: fmt(depthCm / 100, 2), heightLabel: `${depthCm} cm`, unit: "m", context: "slab" }),
       space: SPACE_SIZES.MEDIUM
     });
   }
@@ -573,9 +573,9 @@ function practicalCapacityQuestion({ variantIndex = null } = {}) {
     });
   }
 
-  const length = randInt(5, 12);
-  const width = randInt(4, 9);
-  const height = randInt(3, 8);
+  const length = randInt(3, 8);
+  const width = randInt(2, 4);
+  const height = randInt(1, 3);
   const capacity = length * width * height * 1000;
   return volumeQuestion({
     type: "practical-capacity",
@@ -621,6 +621,7 @@ export function generateVolumeAQuestions({
   const plan = makeBalancedPlan(allowed, count);
   const questions = [];
   const seenByType = {};
+  const startAt = randInt(0, 59);       // the kinds within a type take turns; without this one question at a time was always the first kind
   let safety = 0;
 
   while (questions.length < count && safety < count * 40) {
@@ -629,7 +630,7 @@ export function generateVolumeAQuestions({
     if (generator) {
       const variantIndex = seenByType[type] || 0;
       seenByType[type] = variantIndex + 1;
-      questions.push(generator({ variantIndex }));
+      questions.push(generator({ variantIndex: startAt + variantIndex }));
     }
     safety += 1;
   }

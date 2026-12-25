@@ -32,7 +32,7 @@ add("basic", "b-parallelogram", "Area of parallelograms", () => {
 add("basic", "b-circle-pi", "Area of a circle in terms of π", () => {
   const u = pick(UNITS), byD = Math.random() < 0.4, r = ri(2, 15);
   const cfg = byD ? { diagramType: "circle", given: "diameter", diameter: 2 * r, diameterLabel: `${2 * r} ${u}`, unit: u } : { diagramType: "circle", given: "radius", radius: r, radiusLabel: `${r} ${u}`, unit: u };
-  return { prompt: `Find the area of the circle. Give your answer in terms of π.`, diagram: A(cfg, 0.95), mode: "pi", k: r * r, unit: sqU(u), answerHTML: M(`${r * r}π ${sqU(u)}`), why: `${byD ? `r = ${2 * r} ÷ 2 = ${r}. ` : ""}A = πr² = π × ${r}² = ${r * r}π ${sqU(u)}.` };
+  return { prompt: `Find the area of the circle. Give your answer in terms of π.`, diagram: A(cfg, 1.25), mode: "pi", k: r * r, unit: sqU(u), answerHTML: M(`${r * r}π ${sqU(u)}`), why: `${byD ? `r = ${2 * r} ÷ 2 = ${r}. ` : ""}A = πr² = π × ${r}² = ${r * r}π ${sqU(u)}.` };
 });
 add("basic", "b-units", "Choose a unit of area", () => {
   const items = [
@@ -62,12 +62,12 @@ add("expected", "e-circle-dp", "Area of a circle (1 decimal place)", () => {
   const u = pick(UNITS), byD = Math.random() < 0.5, r = ri(2, 20) + (byD ? 0 : pick([0, 0, 0.5]));
   const f = p => p * r * r;
   const cfg = byD ? { diagramType: "circle", given: "diameter", diameter: 2 * r, diameterLabel: `${fmt(2 * r)} ${u}`, unit: u } : { diagramType: "circle", given: "radius", radius: r, radiusLabel: `${fmt(r)} ${u}`, unit: u };
-  return { prompt: `Find the area of the circle, correct to 1 decimal place.`, diagram: A(cfg, 0.95), mode: "num", value: f(Math.PI), dp: 1, alts: PI_ALTS(f, 1), unit: sqU(u), why: `${byD ? `r = ${fmt(2 * r)} ÷ 2 = ${fmt(r)}. ` : ""}A = πr² = π × ${fmt(r)}² ≈ ${round(f(Math.PI), 1).toFixed(1)} ${sqU(u)}.` };
+  return { prompt: `Find the area of the circle, correct to 1 decimal place.`, diagram: A(cfg, 1.25), mode: "num", value: f(Math.PI), dp: 1, alts: PI_ALTS(f, 1), unit: sqU(u), why: `${byD ? `r = ${fmt(2 * r)} ÷ 2 = ${fmt(r)}. ` : ""}A = πr² = π × ${fmt(r)}² ≈ ${round(f(Math.PI), 1).toFixed(1)} ${sqU(u)}.` };
 });
 add("expected", "e-sector", "Area of sectors", () => {
   const u = pick(UNITS), ang = pick([30, 45, 60, 90, 120, 135, 150, 240, 270, 300]), r = pick([2, 3, 4, 6, 8, 9, 10, 12]);
   const fr = ang / 360, k = round(fr * r * r, 6);
-  const diagram = A({ diagramType: "sector", angle: ang, radius: r, radiusLabel: `${r} ${u}`, unit: u }, 0.95);
+  const diagram = A({ diagramType: "sector", angle: ang, radius: r, radiusLabel: `${r} ${u}`, unit: u }, 1.25);
   if (Number.isInteger(k * 4) && Math.random() < 0.5) return { prompt: `Find the area of the sector. Give your answer in terms of π.`, diagram, mode: "pi", k, unit: sqU(u), answerHTML: M(`${fmt(k)}π ${sqU(u)}`), why: `A = ${ang}/360 × π × ${r}² = ${fmt(k)}π ${sqU(u)}.` };
   const f = p => fr * p * r * r;
   return { prompt: `Find the area of the sector, correct to 1 decimal place.`, diagram, mode: "num", value: f(Math.PI), dp: 1, alts: PI_ALTS(f, 1), unit: sqU(u), why: `A = ${ang}/360 × π × ${r}² ≈ ${round(f(Math.PI), 1).toFixed(1)} ${sqU(u)}.` };
@@ -75,7 +75,7 @@ add("expected", "e-sector", "Area of sectors", () => {
 add("expected", "e-semi-quad", "Area of semicircles and quadrants", () => {
   const u = pick(UNITS), shape = pick(["semicircle", "quadrant"]), r = ri(2, 18);
   const f = p => (shape === "semicircle" ? 0.5 : 0.25) * p * r * r;
-  return { prompt: `Find the area of the ${shape}, correct to 1 decimal place.`, diagram: A({ diagramType: "partial-circle", shape, radius: r, radiusLabel: `${r} ${u}`, unit: u }, 0.95), mode: "num", value: f(Math.PI), dp: 1, alts: PI_ALTS(f, 1), unit: sqU(u), why: `A = ${shape === "semicircle" ? "½" : "¼"} × π × ${r}² ≈ ${round(f(Math.PI), 1).toFixed(1)} ${sqU(u)}.` };
+  return { prompt: `Find the area of the ${shape}, correct to 1 decimal place.`, diagram: A({ diagramType: "partial-circle", shape, radius: r, radiusLabel: `${r} ${u}`, unit: u }, 1.25), mode: "num", value: f(Math.PI), dp: 1, alts: PI_ALTS(f, 1), unit: sqU(u), why: `A = ${shape === "semicircle" ? "½" : "¼"} × π × ${r}² ≈ ${round(f(Math.PI), 1).toFixed(1)} ${sqU(u)}.` };
 });
 /* L-shaped composite: drawn by the length engine with just the sides needed */
 function lShape(u) {

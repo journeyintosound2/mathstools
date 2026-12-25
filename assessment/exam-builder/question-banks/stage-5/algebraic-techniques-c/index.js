@@ -311,9 +311,9 @@ function multiPartAlgebraCQuestion() {
     type: "multi-part-algebra-c", marks: 4,
     prompt: "Factorise fully.",
     subparts: [
-      { label: "(a)", prompt: `${x}² ${MINUS} ${a * a}`, marks: 1, answer: `${bin(1, a, x)}${bin(1, -a, x)}`, working: ["Difference of two squares."] },
-      { label: "(b)", prompt: poly([1, 2 * a, a * a], x), marks: 1, answer: `${bin(1, a, x)}²`, working: ["Perfect square."] },
-      { label: "(c)", prompt: poly(n.c, x), marks: 2, answer: `${bin(n.p, n.a, x)}${bin(n.r, n.b, x)}`, working: ["Non-monic: split the middle term."] }
+      { label: "(a)", prompt: `${x}² ${MINUS} ${a * a}`, marks: 1, answer: `${bin(1, a, x)}${bin(1, -a, x)}`, working: [`Difference of two squares: ${x}² ${MINUS} ${a}² = ${bin(1, a, x)}${bin(1, -a, x)}`] },
+      { label: "(b)", prompt: poly([1, 2 * a, a * a], x), marks: 1, answer: `${bin(1, a, x)}²`, working: [`Perfect square: ${a}² = ${a * a} and 2 × ${a} = ${2 * a}`] },
+      { label: "(c)", prompt: poly(n.c, x), marks: 2, answer: `${bin(n.p, n.a, x)}${bin(n.r, n.b, x)}`, working: [`${num(n.c[0])} × ${n.c[2] < 0 ? `(${num(n.c[2])})` : n.c[2]} = ${num(n.c[0] * n.c[2])}, so find two numbers that multiply to ${num(n.c[0] * n.c[2])} and add to ${num(n.c[1])}: ${num(n.p * n.b)} and ${num(n.r * n.a)}.`, `${joinTerms([mono(n.c[0], { [x]: 2 }), mono(n.p * n.b, { [x]: 1 }), mono(n.r * n.a, { [x]: 1 }), num(n.c[2])])} = ${bin(n.p, n.a, x)}${bin(n.r, n.b, x)}`] }
     ],
     answer: `(a) ${bin(1, a, x)}${bin(1, -a, x)}; (b) ${bin(1, a, x)}²; (c) ${bin(n.p, n.a, x)}${bin(n.r, n.b, x)}`,
     working: [],

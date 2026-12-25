@@ -97,7 +97,8 @@ function atan(value) {
 }
 
 function round(value, dp = 1) {
-  return Number(value.toFixed(dp));
+  const k = 10 ** dp, n = Number(value);
+  return Math.sign(n) * Math.round(Math.abs(n) * k + 1e-7) / k;       // half a unit rounds up (toFixed alone can round it down)
 }
 
 function fmt(value, dp = 1) {
@@ -113,6 +114,9 @@ function bearingText(value) {
   const bearing = ((Math.round(value) % 360) + 360) % 360;
   return `${String(bearing).padStart(3, "0")}°`;
 }
+
+/* going back: add 180° below 180°, take it away from 180° up */
+const reverseText = b => `${bearingText(b)} ${b < 180 ? "+" : "−"} 180°`;
 
 function compassTextFromBearing(bearingValue) {
   const bearing = ((Math.round(bearingValue) % 360) + 360) % 360;
@@ -282,6 +286,7 @@ function buildPracticalProblem(type, angleType) {
     }
 
     if (context === "ramp") {
+      const angle = randInt(10, 28);             // as steep as a real ramp gets
       const horizontal = randInt(5, 16);
       const length = horizontal / cos(angle);
       return trigQuestion({
@@ -307,7 +312,7 @@ function buildPracticalProblem(type, angleType) {
       });
     }
 
-    const distance = randInt(12, 45);
+    const distance = context === "building" ? randInt(12, 45) : Math.max(4, Math.round(randInt(context === "tree" ? 7 : 18, context === "tree" ? 28 : 50) / tan(angle)));      // real heights for a tree and a lighthouse
     const height = distance * tan(angle);
     const object = context === "tree" ? "tree" : context === "lighthouse" ? "lighthouse" : "building";
     return trigQuestion({
@@ -333,7 +338,7 @@ function buildPracticalProblem(type, angleType) {
     });
   }
 
-  const height = randInt(18, 75);
+  const height = context === "lighthouse" ? randInt(18, 50) : randInt(18, 75);
   const distance = height / tan(angle);
   const place = context === "lighthouse" ? "lighthouse" : "cliff";
 
@@ -465,7 +470,7 @@ function reverseBearingQuestion() {
     }),
     answer,
     working: askReverse
-      ? [`The bearing of A from O is ${bearingText(bearing)}.`, `The reverse bearing differs by 180°: ${bearingText(bearing)} + 180° = ${answer}.`]
+      ? [`The bearing of A from O is ${bearingText(bearing)}.`, `The reverse bearing differs by 180°: ${reverseText(bearing)} = ${answer}.`]
       : [`Measured clockwise from north, the bearing of A from O is ${answer}.`],
     space: SPACE_SIZES.SMALL
   });
@@ -535,7 +540,7 @@ What is the true bearing of ${pointA} from ${pointB}?`,
       answer,
       working: [
         `The reverse bearing differs by 180°.`,
-        `${bearingText(bearing)} + 180° = ${answer}.`,
+        `${reverseText(bearing)} = ${answer}.`,
         `The true bearing of ${pointA} from ${pointB} is ${answer}.`
       ],
       space: SPACE_SIZES.MEDIUM
@@ -554,7 +559,7 @@ What is the true bearing of ${pointA} from ${pointB}?`,
         ? bearing - 180
         : 360 - bearing;
   const horizontal = component.component === "horizontal";
-  const useSine = (bearing < 90 || bearing > 270) ? horizontal : !horizontal;
+  const useSine = horizontal;          // the angle is measured from north or south, so east and west are opposite it
 
   return trigQuestion({
     type: "bearing-practical-with-diagram",

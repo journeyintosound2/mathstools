@@ -463,7 +463,7 @@ window.MMT_MANIPULATIVES_ENGINE = (() => {
       g.appendChild(el("polygon", { points: `${r1(tip[0])},${r1(tip[1])} ${r1(l[0])},${r1(l[1])} ${cx},${cy}`, fill: main ? "#1e3a8a" : "#93c5fd", stroke: INK, "stroke-width": 1 }));
       g.appendChild(el("polygon", { points: `${r1(tip[0])},${r1(tip[1])} ${r1(r[0])},${r1(r[1])} ${cx},${cy}`, fill: main ? "#93c5fd" : "#dbeafe", stroke: INK, "stroke-width": 1 }));
       const lab = c.labels && Object.prototype.hasOwnProperty.call(c.labels, d) ? c.labels[d] : d;
-      const lr = L + (main ? 28 : 26);
+      const lr = L + (main ? (i % 2 && !c.eight && lab && String(lab).length > 2 ? 12 + String(lab).length * 6.8 : 28) : 26);   // a word beside the rose (window) starts clear of the point
       labelOrBox(g, lab, cx + lr * Math.cos(a), cy + lr * Math.sin(a), { size: main ? 24 : 18, weight: 700, bw: main ? 40 : 46, bh: 30 });
     });
     return finish(target, g, 300, 300, "compass rose");

@@ -126,7 +126,8 @@ function acos(value) {
 }
 
 function round(value, dp = 1) {
-  return Number(value.toFixed(dp));
+  const k = 10 ** dp, n = Number(value);
+  return Math.sign(n) * Math.round(Math.abs(n) * k + 1e-7) / k;       // half a unit rounds up (toFixed alone can round it down)
 }
 
 function fmt(value, dp = 1) {
@@ -318,7 +319,7 @@ function sineRuleAngleQuestion() {
   const B = choice([48, 54, 60, 66, 72]);
   const unit = randomUnit();
   const a = randInt(12, 24);
-  const b = a * sin(B) / sin(A);
+  const b = Number((a * sin(B) / sin(A)).toFixed(1));      // the length as it is printed, so the answer follows from the numbers a student sees
   const { vertices } = triangleFromASA({ A, B, a });
   const rawValue = sin(A) * b / a;
   const calculatedB = asin(Math.min(1, Math.max(-1, rawValue)));
@@ -335,7 +336,7 @@ function sineRuleAngleQuestion() {
       },
       angleLabels: {
         A: angleValue(A),
-        B: "B"
+        B: "?"
       },
       vertexLabels: { A: "A", B: "B", C: "C" }
     }),
@@ -388,7 +389,7 @@ function cosineRuleAngleQuestion() {
   const b = randInt(6, 14);
   const c = randInt(7, 16);
   const A = choice([42, 55, 68, 76, 102, 118]);
-  const a = Math.sqrt(b ** 2 + c ** 2 - 2 * b * c * cos(A));
+  const a = Number(Math.sqrt(b ** 2 + c ** 2 - 2 * b * c * cos(A)).toFixed(1));      // as printed
   const unit = randomUnit();
   const { vertices } = triangleFromSAS({ A, b, c });
   const calculatedA = angleFromSides({ a, b, c });
@@ -405,7 +406,7 @@ function cosineRuleAngleQuestion() {
         c: `${c} ${unit}`
       },
       angleLabels: {
-        A: "A"
+        A: "?"
       }
     }),
     answer: angleValue(calculatedA, 0),
@@ -442,8 +443,8 @@ function areaRuleQuestion() {
     }),
     answer: `${fmt(area, 1)} ${unit}²`,
     working: [
-      `Use A = 1/2 ab sin C with the two given sides and the included angle.`,
-      `Area = 1/2 × ${b} × ${c} × sin ${A}°`,
+      `Use Area = ½ ab sin C with the two given sides and the included angle.`,
+      `Area = ½ × ${b} × ${c} × sin ${A}°`,
       `Area = ${fmt(area, 1)} ${unit}²`
     ],
     space: SPACE_SIZES.MEDIUM
@@ -469,7 +470,8 @@ function mixedPracticalSineQuestion() {
     marks: 3,
     prompt: `Two observation points P and Q are ${base} m apart. A tower R is seen so that ∠RPQ = ${angleP}° and ∠RQP = ${angleQ}°. Calculate the distance PR, correct to the nearest metre.`,
     diagram: blankDiagram({
-      caption: "Draw a labelled diagram here"
+      caption: "Draw a labelled diagram here",
+      drawn: triangleDiagram({ vertices, vertexLabels: { A: "R", B: "P", C: "Q" }, sideLabels: { a: `${base} m`, c: "?" }, angleLabels: { B: `${angleP}°`, C: `${angleQ}°` } })
     }),
     answer: `${Math.round(distFromP)} m`,
     working: [
@@ -489,14 +491,15 @@ function mixedPracticalCosineQuestion() {
   const side2 = randInt(90, 220);
   const included = choice([54, 63, 72, 83, 96, 108, 121]);
   const answer = Math.sqrt(side1 ** 2 + side2 ** 2 - 2 * side1 * side2 * cos(included));
-  const { vertices } = triangleFromSAS({ A: included, b: side1, c: side2 });
+  const { vertices } = triangleFromSAS({ A: included, b: side2, c: side1 });
 
   return trigQuestion({
     type: "mixed-non-right-trig",
     marks: 3,
-    prompt: `A surveyor walks ${side1} m from A to B and then ${side2} m from A to C. The angle BAC is ${included}°. Calculate the distance BC, correct to the nearest metre.`,
+    prompt: `From a point A, a surveyor measures ${side1} m to a point B and ${side2} m to a point C. The angle BAC is ${included}°. Calculate the distance BC, correct to the nearest metre.`,
     diagram: blankDiagram({
-      caption: "Draw a labelled diagram here"
+      caption: "Draw a labelled diagram here",
+      drawn: triangleDiagram({ vertices, sideLabels: { a: "?", b: `${side2} m`, c: `${side1} m` }, angleLabels: { A: `${included}°` } })
     }),
     answer: `${Math.round(answer)} m`,
     working: [
@@ -562,7 +565,7 @@ function bearingElevation3dQuestion() {
   const height = choice([24, 30, 36, 42, 48, 60]);
   const elevation = choice([24, 28, 32, 35, 39, 43]);
   const horizontal = height / Math.tan(degToRad(elevation));
-  const bearing = choice([28, 36, 42, 125, 202, 250, 318]);
+  const bearing = choice([48, 56, 64, 125, 202, 250, 318]);
 
   return trigQuestion({
     type: "three-dimensional-elevation-bearing",
@@ -590,11 +593,17 @@ function bearingElevation3dQuestion() {
   });
 }
 
+/* a tower seen from two points on one line through its base, to scale */
+function twoElevations(dA, dB, h, a, b) {
+  const k = 300 / Math.max(dA, h * 1.25);
+  return { engine: "geometry-engine", config: { points: { A: [0, 0], B: [(dA - dB) * k, 0], _F: [dA * k, 0], _T: [dA * k, -h * k], _m: [0, 44], _n: [(dA - dB) * k, 44] }, segments: [{ from: "A", to: "_F" }, { from: "A", to: "_T" }, { from: "B", to: "_T" }, { from: "_F", to: "_T", width: 5 }, { from: "_m", to: "_n", arrows: "both" }], angles: [{ at: "A", from: "_F", to: "_T", label: `${a}°` }, { at: "B", from: "_F", to: "_T", label: `${b}°` }, { at: "_F", from: "B", to: "_T", right: true }], sideLabels: [{ from: "_T", to: "_F", text: `${h} m` }], texts: [{ x: (dA - dB) * k / 2, y: 64, text: "?" }], labelOffsets: { A: [-18, 4], B: [0, 20] } } };
+}
+
 function bearingElevationNoDiagramQuestion(template = "horizontal-distance") {
   if (template === "two-observers") {
     const height = choice([80, 120, 150, 180, 240]);
-    const angleA = choice([28, 32, 36, 40]);
-    const angleB = choice([42, 48, 52, 58]);
+    const angleA = choice([26, 28, 32, 36]);
+    const angleB = choice([48, 52, 56, 60]);
     const distA = height / Math.tan(degToRad(angleA));
     const distB = height / Math.tan(degToRad(angleB));
     const separation = Math.abs(distA - distB);
@@ -603,7 +612,7 @@ function bearingElevationNoDiagramQuestion(template = "horizontal-distance") {
       type: "three-dimensional-elevation-bearing",
       marks: 5,
       prompt: `Two observation points A and B lie on the same straight horizontal line from the base of a tower. The angle of elevation from A to the top of the tower is ${angleA}° and the angle of elevation from B is ${angleB}°. The tower is ${height} m high. Draw a diagram and calculate the distance between A and B, correct to 1 decimal place.`,
-      diagram: blankDiagram({ caption: "Draw a labelled diagram here", size: "large" }),
+      diagram: blankDiagram({ caption: "Draw a labelled diagram here", size: "large", drawn: twoElevations(distA, distB, height, angleA, angleB) }),
       answer: `${fmt(separation, 1)} m`,
       working: [
         `Draw two right-angled triangles sharing the same vertical height of ${height} m.`,
@@ -617,7 +626,7 @@ function bearingElevationNoDiagramQuestion(template = "horizontal-distance") {
   }
 
   if (template === "height-from-distance") {
-    const bearing = choice([32, 48, 126, 204, 248, 315]);
+    const bearing = choice([52, 66, 126, 204, 248, 315]);
     const horizontal = choice([85, 120, 160, 210, 280]);
     const elevation = choice([21, 26, 31, 37, 44]);
     const height = horizontal * Math.tan(degToRad(elevation));
@@ -627,7 +636,7 @@ function bearingElevationNoDiagramQuestion(template = "horizontal-distance") {
       type: "three-dimensional-elevation-bearing",
       marks: 5,
       prompt: `From point P, the base of a ${object} is on a true bearing of ${String(bearing).padStart(3, "0")}° and is ${horizontal} m away horizontally. The angle of elevation to the top of the ${object} is ${elevation}°. Draw a diagram and calculate the height of the ${object}, correct to 1 decimal place.`,
-      diagram: blankDiagram({ caption: "Draw a labelled diagram here", size: "large" }),
+      diagram: blankDiagram({ caption: "Draw a labelled diagram here", size: "large", drawn: bearingElevationDiagram({ bearing, bearingLabel: `${String(bearing).padStart(3, "0")}°`, elevationLabel: `${elevation}°`, heightLabel: "h", horizontalLabel: `${horizontal} m`, originLabel: "P", topLabel: "" }) }),
       answer: `${fmt(height, 1)} m`,
       working: [
         `Draw a bearing diagram to locate the base, then a vertical right-angled triangle.`,
@@ -643,14 +652,14 @@ function bearingElevationNoDiagramQuestion(template = "horizontal-distance") {
   const height = choice([24, 30, 36, 42, 48, 60]);
   const elevation = choice([24, 28, 32, 35, 39, 43]);
   const horizontal = height / Math.tan(degToRad(elevation));
-  const bearing = choice([28, 36, 42, 125, 202, 250, 318]);
+  const bearing = choice([48, 56, 64, 125, 202, 250, 318]);
   const object = choice(["drone", "weather balloon", "helicopter"]);
 
   return trigQuestion({
     type: "three-dimensional-elevation-bearing",
     marks: 5,
     prompt: `A ${object} is observed from point P on a true bearing of ${String(bearing).padStart(3, "0")}°. The angle of elevation to the ${object} is ${elevation}° and the ${object} is ${height} m above level ground. Draw a diagram and calculate the horizontal distance from P to the point directly below the ${object}, correct to 1 decimal place.`,
-    diagram: blankDiagram({ caption: "Draw a labelled diagram here", size: "large" }),
+    diagram: blankDiagram({ caption: "Draw a labelled diagram here", size: "large", drawn: bearingElevationDiagram({ bearing, bearingLabel: `${String(bearing).padStart(3, "0")}°`, elevationLabel: `${elevation}°`, heightLabel: `${height} m`, horizontalLabel: "x", originLabel: "P", topLabel: object }) }),
     answer: `${fmt(horizontal, 1)} m`,
     working: [
       `Draw the true bearing from north, then draw the vertical height at the ground point below the object.`,

@@ -81,6 +81,11 @@
     @media(max-width:760px){.assignmentBuilderModal{padding:18px}.builderGrid{grid-template-columns:1fr}.builderTypes{grid-template-columns:1fr}.builderActions .btn,.firebaseActions .btn{flex:1}.levelToggle{border-radius:18px}.levelToggleBtn{border-radius:14px}}
 
 
+    /* two languages, and the answer shown after a second wrong go */
+    .bilingualStack{display:inline-flex;flex-direction:column;align-items:center;gap:4px;text-align:center}.nativeLine{display:block;direction:rtl;unicode-bidi:plaintext}.englishUnder{display:block;direction:ltr;unicode-bidi:isolate;font-size:.66em;line-height:1.25;opacity:.76;font-weight:900}
+    .rightAns{display:inline-block;margin-inline-start:10px;color:#0f172a;font-weight:800}.rightAns bdi{font-family:var(--mathFont)}
+    #ansInput,.tableInput{direction:ltr}.qBox .exprLTR,.tableHost .var{font-family:var(--mathFont)}.qBox .exprLTR .var,.qLabel .var{margin:0}.qBox.wordsBox{font-family:var(--uiFont);font-weight:850}.qBox.wordsBox .var,.qLabel .var{font-family:var(--mathFont)}.badge{white-space:normal}.hintLine,#tipLine{unicode-bidi:plaintext;text-align:center}.valueTable th{white-space:nowrap}
+
     /* MMT platform completion / XP system */
     .platformSubLine{margin-top:8px;color:#475569;font-weight:950;line-height:1.35;font-size:16px}
     .xpLine{display:none;margin-top:10px;padding:10px 12px;border-radius:14px;background:#eef2ff;color:#1d4ed8;border:1px solid rgba(37,99,235,.18);font-weight:1000;width:max-content;max-width:100%}
@@ -108,8 +113,10 @@
 <!-- /mmt-pwa -->
 <script src="/portal/shared/portalHandoff.js?v=16b9c759" data-input="#studentCodeInput" data-button="#studentCodeBtn"></script>
 <script src="/portal/shared/taskLock.js?v=936a76d6" data-restart="#resetBtn" data-hide="#teacherAssignBtn,#backBtn"></script>
-<link rel="stylesheet" href="/online-quizzes/stage-4/topic-quiz/legacy-skin.css?v=db6490a2">
-<script src="/online-quizzes/stage-4/topic-quiz/legacy-skin.js?v=21b822dc" data-title="Algebraic Techniques — Whole-topic Quiz" defer></script>
+<script src="/online-quizzes/stage-4/topic-quiz/core.js?v=a77c2f1b"></script>
+<script src="/online-quizzes/stage-4/topic-quiz/algebra.js?v=7b63de2c"></script>
+<link rel="stylesheet" href="/online-quizzes/stage-4/topic-quiz/legacy-skin.css?v=847b6ad6">
+<script src="/online-quizzes/stage-4/topic-quiz/legacy-skin.js?v=19464dc1" data-title="Algebraic Techniques — Whole-topic Quiz" defer></script>
 <link rel="stylesheet" href="/online-quizzes/stage-4/topic-quiz/start-screen.css?v=fe8bffe0">
 <script src="/online-quizzes/stage-4/topic-quiz/start-screen.js?v=54f6a44a" defer></script>
 <script src="/online-quizzes/stage-4/topic-quiz/legacy-start.js?v=b418a9eb" defer data-id="algebraic-techniques" data-title="Algebraic Techniques" data-outcome="MA4-ALG-C-01" data-basic="Algebraic notation, words to expressions, substitution, collecting like terms, multiplying and dividing terms, expanding a bracket and factorising by a number." data-expected="Multi-step expressions from words, substitution with two pronumerals, simplifying, expanding and simplifying, factorising, algebraic fractions and tables of values."></script>
@@ -124,7 +131,7 @@
         <button id="studentCodeBtn" class="btn primary" type="button">Continue</button>
         <button id="studentSkipBtn" class="btn ghost" type="button">Skip student code</button>
       </div>
-      <div id="studentLoginMsg" class="firebaseMsg info">Connecting to Firebase…</div>
+      <div id="studentLoginMsg" class="firebaseMsg info">Enter your code, or skip.</div>
     </div>
   </div>
 
@@ -140,7 +147,7 @@
     <div class="banner"><div class="logo" aria-hidden="true"><img src="../../../assets/mmt.png" alt=""></div><div id="bannerTitle" class="bannerTitle">Level: —</div></div><div id="assignmentNotice" class="assignmentNotice">Assigned practice mode: your teacher has selected the question types for this quiz.</div>
     <div class="progressRow"><div class="bar"><div id="barFill"></div></div><div id="qCounter" class="qCounter">Question 0/0</div></div>
     <div class="stage"><div class="qArea">
-      <div class="qLabel" id="qLabel">Question:</div>
+      <div class="qLabel says" id="qLabel">Question:</div>
       <div id="qBox" class="qBox">—</div>
       <div id="tableHost" class="tableHost"></div>
       <div class="answerRow" id="answerRow"><span class="ansLabel" id="ansLabel">Answer:</span><input id="ansInput" class="ansInput" type="text" autocomplete="off" inputmode="text" /></div>
@@ -219,7 +226,10 @@
   // read. The quiz's maths/UI are unchanged; only sign-in + save go through the
   // shared client. window.MMTFirebase keeps the SAME interface the quiz expects
   // (mode + saveAchievement), so the rest of the page needs no changes.
-  import { MMTQuiz } from "/portal/shared/quizClient.js";
+  /* Loaded in the BACKGROUND, not as a static import: without Google's sign-in files (offline, or a network
+     that blocks them) a static import stopped this whole script, and even "Skip student code" did nothing. */
+  let MMTQuiz = null;
+  const normaliseCode = v => MMTQuiz ? MMTQuiz.normaliseCode(v) : String(v || '').trim().toUpperCase().replace(/[^A-Z0-9-]/g,'');
 
   function isAssignmentLink(){
     const params = new URLSearchParams(window.location.search);
@@ -248,20 +258,22 @@
     setChip('Teacher builder mode');
   }
 
-  try{
+  const cloudReady = import("/portal/shared/quizClient.js").then(m => {
+    MMTQuiz = m.MMTQuiz;
     MMTQuiz.init();
     showMsg('Connected. Enter your code or skip.', 'info');
-  }catch(err){
-    console.error(err);
+  }).catch(err => {
+    console.warn(err);
     showMsg('Connection failed. You can still skip and complete the quiz.', 'bad');
-  }
+  });
 
   continueBtn.addEventListener('click', async () => {
-    const code = MMTQuiz.normaliseCode(input.value);
+    const code = normaliseCode(input.value);
     if(!code){ showMsg('Enter your student code first.', 'bad'); return; }
     continueBtn.disabled = true;
     continueBtn.textContent = 'Checking...';
-    const res = await MMTQuiz.signIn(code);
+    await cloudReady;
+    const res = MMTQuiz ? await MMTQuiz.signIn(code) : { ok:false, error:'Not connected. Use Skip for now.' };
     continueBtn.disabled = false;
     continueBtn.textContent = 'Continue';
     if(res.ok){
@@ -273,21 +285,22 @@
   });
 
   skipBtn.addEventListener('click', () => {
-    MMTQuiz.skipDemo();
+    if(MMTQuiz) MMTQuiz.skipDemo();
     setChip('Guest mode · results not saved');
     closeLogin();
   });
 
-  input.addEventListener('input', () => { input.value = MMTQuiz.normaliseCode(input.value); });
+  input.addEventListener('input', () => { input.value = normaliseCode(input.value); });
   input.addEventListener('keydown', e => { if(e.key === 'Enter') continueBtn.click(); });
 
   // Preserve the interface the quiz logic uses (mode + saveAchievement), routed
   // through the shared client. Adds this quiz's tool name + certificate text.
   window.MMTFirebase = {
-    get mode(){ return MMTQuiz.getMode(); },
-    get currentStudent(){ return MMTQuiz.getStudent(); },
+    get mode(){ return MMTQuiz ? MMTQuiz.getMode() : 'demo'; },
+    get currentStudent(){ return MMTQuiz ? MMTQuiz.getStudent() : null; },
     async saveAchievement(payload = {}){
       const score = Number(payload.score || 0), total = Number(payload.total || 0);
+      if(!MMTQuiz) return { skipped:true };
       return MMTQuiz.saveAchievement({
         ...payload,
         tool: 'Algebraic Techniques — Student Quiz',
@@ -306,20 +319,11 @@
 
   const QUIZ_LENGTH = 15;
   const I18N = {
-    en:{dir:'ltr',alt:null,languageLabel:'Language / فارسی / العربية',back:'← Back',reset:'Reset',level:'Level',question:'Question',questionLabel:'Question:',answer:'Answer:',chooseLevel:'Choose your level',basic:'Basic',expected:'Expected',basicSub:'D/E basic algebraic techniques',expectedSub:'C expected algebraic techniques',start:'Start',skip:'Skip',retry:'Retry',submit:'Submit',prev:'← Previous',next:'Next →',close:'Close',copy:'Copy to clipboard',menu:'Back to level menu',scoreBreakdown:'Score breakdown:',selectTypes:'Select question types',typesHelp:'All boxes are ticked by default. Untick any you don’t want.',selectAll:'Select all',deselectAll:'Deselect all',selectOne:'Please select at least one question type.',totalQuestions:'Total questions (min 5, max 60)',begin:'Begin',typesBack:'← Back',tip:'Tip: Press Enter to submit • After feedback, press Enter again (or Next) to move on.',hint:'Use normal algebra notation. Example: 3x, x+4, or 4x/3.',correct:'Correct ✓',incorrect:'Incorrect ✕',skipped:'Skipped (counts as wrong)',correctAnswer:'Correct answer:',partialHCF:'This is correct, but you haven’t factored the highest common factor.',qCounter:(i,n)=>`Question ${i}/${n}`,levelText:n=>`Level: ${n}`,scoreLine:(level,c,t)=>`You completed ${level} and achieved a score of ${c}/${t}.`,copyTitle:l=>`Algebraic Techniques Quiz — ${l}`,score:(c,t)=>`Score: ${c}/${t}`,typeLabels:{identify_part:'Identify coefficient / pronumeral / constant',notation:'Rewrite using correct algebraic notation',words_to_expr:'Translate words → algebraic expression',sub_one:'Substitute and evaluate (one step)',like_terms:'Collect like terms (simple)',mul_single_term:'Multiply a single term',div_single_term:'Divide a single term',expand_bracket:'Expand a single bracket',factorise_number:'Factorise by common number',factorise_expected:'Factorising',translate_rich:'Translate words → expression (multi-step)',sub_two:'Substitute and evaluate (two-step)',sub_two_vars:'Substitute and evaluate (two pronumerals)',simplify_mixed:'Simplify mixed like terms',multiply_terms:'Multiplying terms',expand_simplify:'Expand and simplify',alg_frac:'Simplify algebraic fractions',pattern_table:'Complete a table of values'},
-      coefficient:'coefficient',pronumeral:'pronumeral',constant:'constant',value:'value',
-      identify:(expr,part)=>`In ${expr}, identify the ${part}.`,rewrite:e=>`Rewrite ${e} using algebraic notation.`,words:t=>`Write an expression for: “${t}”.`,evaluate:(e,v)=>`Evaluate ${e} when ${v}.`,simplify:e=>`Simplify: ${e}`,expand:e=>`Expand: ${e}`,factorise:e=>`Factorise: ${e}`,expandSimplify:e=>`Expand and simplify: ${e}`,completeTable:e=>`Complete the table for: ${e}`,
-      stems:{more5:v=>`5 more than ${v}`,inc7:v=>`${v} increased by 7`,less3:v=>`3 less than ${v}`,dec4:v=>`${v} decreased by 4`,twice:v=>`twice ${v}`,thrice:v=>`three times ${v}`,div2:v=>`${v} divided by 2`,half:v=>`half of ${v}`,twicePlus3:v=>`three more than twice ${v}`,threeMinus5:v=>`five less than three times ${v}`,sum7times2:v=>`the sum of ${v} and 7, multiplied by 2`,halfPlus6:v=>`half of (${v} + 6)`,diff10:v=>`the difference between 10 and ${v}`}
+    en:{tell:{typeFirst:'Type your answer first, or press Skip.',fillAll:'Fill in every box first.',oneNumber:'Work it out, then type one number, such as 5 or −5.',oneLetter:'Type one letter.',cantRead:'That can’t be read. Type an expression such as 3x + 4.',noEquals:'Type only the expression, with no equals sign.',letters:'Check your letters. One of them is not in the question.',noTimes:'Right idea. Now write it without the multiplication sign.',numberFirst:'Write the number in front of the pronumeral.',usePower:'Use a power. Type x^2 for x².',asFraction:'Write the division as a fraction. Type x/3 for x divided by 3.',keepBracket:'That is expanded. Keep the brackets and just leave out the × sign.',notExpanded:'Equal, but there is still a bracket to expand.',notCollected:'Equal, but there are still like terms to collect.',notProduct:'Equal, but not factorised. Write a common factor in front of a bracket.',partialHCF:'Equal, but there is still a common factor to take out.',notSimplest:'Equal, but it can still be simplified.',exact:'Close, but give the exact answer, not a rounded decimal.',hintPower:'Type ^ for a power: x^2 is x².',hintFrac:'Type / for a fraction: (x + 3)/4, or 4x/3.'},dir:'ltr',alt:null,languageLabel:'Language / فارسی / العربية',back:'← Back',reset:'Reset',level:'Level',question:'Question',questionLabel:'Question:',answer:'Answer:',chooseLevel:'Choose your level',basic:'Basic',expected:'Expected',basicSub:'D/E basic algebraic techniques',expectedSub:'C expected algebraic techniques',start:'Start',skip:'Skip',retry:'Retry',submit:'Submit',prev:'← Previous',next:'Next →',close:'Close',copy:'Copy to clipboard',menu:'Back to level menu',scoreBreakdown:'Score breakdown:',selectTypes:'Select question types',typesHelp:'All boxes are ticked by default. Untick any you don’t want.',selectAll:'Select all',deselectAll:'Deselect all',selectOne:'Please select at least one question type.',totalQuestions:'Total questions (min 5, max 60)',begin:'Begin',typesBack:'← Back',tip:'Tip: Press Enter to submit • After feedback, press Enter again (or Next) to move on.',hint:'Use normal algebra notation. Example: 3x, x+4, or 4x/3.',correct:'Correct ✓',incorrect:'Incorrect ✕',skipped:'Skipped (counts as wrong)',correctAnswer:'Correct answer:',qCounter:(i,n)=>`Question ${i}/${n}`,levelText:n=>`Level: ${n}`,scoreLine:(level,c,t)=>`You completed ${level} and achieved a score of ${c}/${t}.`,copyTitle:l=>`Algebraic Techniques Quiz — ${l}`,score:(c,t)=>`Score: ${c}/${t}`,typeLabels:{identify_part:'Identify coefficient / pronumeral / constant',notation:'Rewrite using correct algebraic notation',words_to_expr:'Translate words → algebraic expression',sub_one:'Substitute and evaluate (one step)',like_terms:'Collect like terms (simple)',mul_single_term:'Multiply a single term',div_single_term:'Divide a single term',expand_bracket:'Expand a single bracket',factorise_number:'Factorise by common number',factorise_expected:'Factorising',translate_rich:'Translate words → expression (multi-step)',sub_two:'Substitute and evaluate (two-step)',sub_two_vars:'Substitute and evaluate (two pronumerals)',simplify_mixed:'Simplify mixed like terms',multiply_terms:'Multiplying terms',expand_simplify:'Expand and simplify',alg_frac:'Simplify algebraic fractions',pattern_table:'Complete a table of values'}
     },
-    fa:{dir:'rtl',alt:'فارسی',languageLabel:'Language / فارسی / العربية',back:'← بازگشت',reset:'بازنشانی',level:'سطح',question:'پرسش',questionLabel:'پرسش:',answer:'پاسخ:',chooseLevel:'سطح خود را انتخاب کنید',basic:'Basic',expected:'Expected',basicSub:'تکنیک‌های جبری پایه D/E',expectedSub:'تکنیک‌های جبری مورد انتظار C',start:'شروع',skip:'رد کردن',retry:'دوباره تلاش کن',submit:'ثبت پاسخ',prev:'← قبلی',next:'بعدی ←',close:'بستن',copy:'کپی در کلیپ‌بورد',menu:'بازگشت به فهرست سطح‌ها',scoreBreakdown:'ریز نمره:',selectTypes:'انتخاب نوع پرسش‌ها',typesHelp:'همه گزینه‌ها به صورت پیش‌فرض انتخاب شده‌اند. هر موردی را که نمی‌خواهید بردارید.',selectAll:'انتخاب همه',deselectAll:'لغو انتخاب همه',selectOne:'لطفاً حداقل یک نوع پرسش را انتخاب کنید.',totalQuestions:'تعداد پرسش‌ها (حداقل ۵، حداکثر ۶۰)',begin:'شروع',typesBack:'← بازگشت',tip:'نکته: برای ثبت پاسخ Enter را بزنید • پس از بازخورد، دوباره Enter یا Next را بزنید.',hint:'از نمادگذاری معمول جبر استفاده کنید. مثال: 3x، x+4، یا 4x/3.',correct:'درست ✓',incorrect:'نادرست ✕',skipped:'رد شد (نادرست حساب می‌شود)',correctAnswer:'پاسخ درست:',partialHCF:'This is correct, but you haven’t factored the highest common factor.',qCounter:(i,n)=>`پرسش ${i}/${n}`,levelText:n=>`سطح: ${n}`,scoreLine:(level,c,t)=>`شما ${level} را کامل کردید و نمرهٔ ${c}/${t} گرفتید.`,copyTitle:l=>`آزمون تکنیک‌های جبری — ${l}`,score:(c,t)=>`نمره: ${c}/${t}`,typeLabels:{identify_part:'تشخیص ضریب / حرف جبری / عدد ثابت',notation:'بازنویسی با نمادگذاری جبری',words_to_expr:'تبدیل عبارت کلامی به عبارت جبری',sub_one:'جایگذاری و محاسبه (یک مرحله)',like_terms:'جمع‌آوری جمله‌های مشابه',mul_single_term:'ضرب یک جمله',div_single_term:'تقسیم یک جمله',expand_bracket:'بسط یک پرانتز',factorise_number:'عامل‌گیری با عدد مشترک',factorise_expected:'عامل‌گیری',translate_rich:'تبدیل عبارت کلامی به عبارت جبری (چند مرحله)',sub_two:'جایگذاری و محاسبه (دو مرحله)',sub_two_vars:'جایگذاری و محاسبه (دو حرف جبری)',simplify_mixed:'ساده کردن جمله‌های مشابه',multiply_terms:'ضرب جمله‌ها',expand_simplify:'بسط و ساده کردن',alg_frac:'ساده کردن کسرهای جبری',pattern_table:'کامل کردن جدول مقدارها'},
-      coefficient:'ضریب',pronumeral:'حرف جبری',constant:'عدد ثابت',value:'مقدار',
-      identify:(expr,part)=>`در ${expr}، ${part} را مشخص کنید.`,rewrite:e=>`${e} را با نمادگذاری جبری بازنویسی کنید.`,words:t=>`برای عبارت زیر یک عبارت جبری بنویسید: «${t}».`,evaluate:(e,v)=>`${e} را وقتی ${v} محاسبه کنید.`,simplify:e=>`ساده کنید: ${e}`,expand:e=>`بسط دهید: ${e}`,factorise:e=>`عامل‌گیری کنید: ${e}`,expandSimplify:e=>`بسط دهید و ساده کنید: ${e}`,completeTable:e=>`جدول را برای ${e} کامل کنید`,
-      stems:{more5:v=>`۵ بیشتر از ${v}`,inc7:v=>`${v} به اندازهٔ ۷ افزایش یافته است`,less3:v=>`۳ کمتر از ${v}`,dec4:v=>`${v} به اندازهٔ ۴ کاهش یافته است`,twice:v=>`دو برابر ${v}`,thrice:v=>`سه برابر ${v}`,div2:v=>`${v} تقسیم بر ۲`,half:v=>`نصف ${v}`,twicePlus3:v=>`۳ بیشتر از دو برابر ${v}`,threeMinus5:v=>`۵ کمتر از سه برابر ${v}`,sum7times2:v=>`مجموع ${v} و ۷، ضربدر ۲`,halfPlus6:v=>`نصف (${v} + ۶)`,diff10:v=>`اختلاف بین ۱۰ و ${v}`}
+    fa:{tell:{typeFirst:'ابتدا پاسخ خود را بنویسید یا «رد کردن» را بزنید.',fillAll:'ابتدا همهٔ خانه‌ها را پر کنید.',oneNumber:'آن را محاسبه کنید و یک عدد بنویسید، مانند <bdi dir="ltr">5</bdi> یا <bdi dir="ltr">−5</bdi>.',oneLetter:'یک حرف بنویسید.',cantRead:'این خوانده نمی‌شود. یک عبارت بنویسید، مانند <bdi dir="ltr">3x + 4</bdi>.',noEquals:'فقط عبارت را بنویسید، بدون علامت مساوی.',letters:'حرف‌ها را بررسی کنید. یکی از آن‌ها در پرسش نیست.',noTimes:'فکر درستی است. حالا آن را بدون علامت ضرب بنویسید.',numberFirst:'عدد را پیش از حرف جبری بنویسید.',usePower:'از توان استفاده کنید. برای <bdi dir="ltr">x²</bdi> بنویسید <bdi dir="ltr">x^2</bdi>.',asFraction:'تقسیم را به صورت کسر بنویسید، مانند <bdi dir="ltr">x/3</bdi>.',keepBracket:'این بسط داده شده است. پرانتز را نگه دارید و فقط علامت <bdi dir="ltr">×</bdi> را بردارید.',notExpanded:'برابر است، اما هنوز پرانتزی برای بسط دادن مانده است.',notCollected:'برابر است، اما هنوز جمله‌های مشابه برای جمع کردن مانده است.',notProduct:'برابر است، اما عامل‌گیری نشده است. یک عامل مشترک را پیش از پرانتز بنویسید.',partialHCF:'برابر است، اما هنوز عامل مشترکی برای بیرون آوردن مانده است.',notSimplest:'برابر است، اما هنوز می‌توان آن را ساده کرد.',exact:'نزدیک است، اما پاسخ دقیق را بنویسید، نه عدد گردشده.',hintPower:'برای توان <bdi dir="ltr">^</bdi> بنویسید: <bdi dir="ltr">x^2</bdi> یعنی <bdi dir="ltr">x²</bdi>.',hintFrac:'برای کسر <bdi dir="ltr">/</bdi> بنویسید: <bdi dir="ltr">(x + 3)/4</bdi> یا <bdi dir="ltr">4x/3</bdi>.'},dir:'rtl',alt:'فارسی',languageLabel:'Language / فارسی / العربية',back:'← بازگشت',reset:'بازنشانی',level:'سطح',question:'پرسش',questionLabel:'پرسش:',answer:'پاسخ:',chooseLevel:'سطح خود را انتخاب کنید',basic:'Basic',expected:'Expected',basicSub:'تکنیک‌های جبری پایه D/E',expectedSub:'تکنیک‌های جبری مورد انتظار C',start:'شروع',skip:'رد کردن',retry:'دوباره تلاش کن',submit:'ثبت پاسخ',prev:'← قبلی',next:'بعدی ←',close:'بستن',copy:'کپی در کلیپ‌بورد',menu:'بازگشت به فهرست سطح‌ها',scoreBreakdown:'ریز نمره:',selectTypes:'انتخاب نوع پرسش‌ها',typesHelp:'همه گزینه‌ها به صورت پیش‌فرض انتخاب شده‌اند. هر موردی را که نمی‌خواهید بردارید.',selectAll:'انتخاب همه',deselectAll:'لغو انتخاب همه',selectOne:'لطفاً حداقل یک نوع پرسش را انتخاب کنید.',totalQuestions:'تعداد پرسش‌ها (حداقل ۵، حداکثر ۶۰)',begin:'شروع',typesBack:'← بازگشت',tip:'نکته: برای ثبت پاسخ Enter را بزنید • پس از بازخورد، دوباره Enter یا Next را بزنید.',hint:'از نمادگذاری معمول جبر استفاده کنید. مثال: 3x، x+4، یا 4x/3.',correct:'درست ✓',incorrect:'نادرست ✕',skipped:'رد شد (نادرست حساب می‌شود)',correctAnswer:'پاسخ درست:',qCounter:(i,n)=>`پرسش ${i}/${n}`,levelText:n=>`سطح: ${n}`,scoreLine:(level,c,t)=>`شما ${level} را کامل کردید و نمرهٔ ${c}/${t} گرفتید.`,copyTitle:l=>`آزمون تکنیک‌های جبری — ${l}`,score:(c,t)=>`نمره: ${c}/${t}`,typeLabels:{identify_part:'تشخیص ضریب / حرف جبری / عدد ثابت',notation:'بازنویسی با نمادگذاری جبری',words_to_expr:'تبدیل عبارت کلامی به عبارت جبری',sub_one:'جایگذاری و محاسبه (یک مرحله)',like_terms:'جمع‌آوری جمله‌های مشابه',mul_single_term:'ضرب یک جمله',div_single_term:'تقسیم یک جمله',expand_bracket:'بسط یک پرانتز',factorise_number:'عامل‌گیری با عدد مشترک',factorise_expected:'عامل‌گیری',translate_rich:'تبدیل عبارت کلامی به عبارت جبری (چند مرحله)',sub_two:'جایگذاری و محاسبه (دو مرحله)',sub_two_vars:'جایگذاری و محاسبه (دو حرف جبری)',simplify_mixed:'ساده کردن جمله‌های مشابه',multiply_terms:'ضرب جمله‌ها',expand_simplify:'بسط و ساده کردن',alg_frac:'ساده کردن کسرهای جبری',pattern_table:'کامل کردن جدول مقدارها'}
     },
-    ar:{dir:'rtl',alt:'العربية',languageLabel:'Language / فارسی / العربية',back:'← رجوع',reset:'إعادة ضبط',level:'المستوى',question:'السؤال',questionLabel:'السؤال:',answer:'الإجابة:',chooseLevel:'اختر مستواك',basic:'Basic',expected:'Expected',basicSub:'تقنيات جبرية أساسية D/E',expectedSub:'تقنيات جبرية متوقعة C',start:'ابدأ',skip:'تخطي',retry:'حاول مرة أخرى',submit:'إرسال',prev:'← السابق',next:'التالي ←',close:'إغلاق',copy:'نسخ إلى الحافظة',menu:'العودة إلى قائمة المستويات',scoreBreakdown:'تفصيل النتيجة:',selectTypes:'اختر أنواع الأسئلة',typesHelp:'كل المربعات محددة افتراضيًا. أزل التحديد عمّا لا تريده.',selectAll:'تحديد الكل',deselectAll:'إلغاء تحديد الكل',selectOne:'يرجى اختيار نوع سؤال واحد على الأقل.',totalQuestions:'عدد الأسئلة (الحد الأدنى ٥، الأقصى ٦٠)',begin:'ابدأ',typesBack:'← رجوع',tip:'نصيحة: اضغط Enter لإرسال الإجابة • بعد الملاحظات، اضغط Enter مرة أخرى أو Next.',hint:'استخدم الصيغة الجبرية العادية. مثال: 3x أو x+4 أو 4x/3.',correct:'صحيح ✓',incorrect:'غير صحيح ✕',skipped:'تم التخطي (يُحسب خطأ)',correctAnswer:'الإجابة الصحيحة:',partialHCF:'This is correct, but you haven’t factored the highest common factor.',qCounter:(i,n)=>`السؤال ${i}/${n}`,levelText:n=>`المستوى: ${n}`,scoreLine:(level,c,t)=>`أكملت ${level} وحققت نتيجة ${c}/${t}.`,copyTitle:l=>`اختبار التقنيات الجبرية — ${l}`,score:(c,t)=>`النتيجة: ${c}/${t}`,typeLabels:{identify_part:'تحديد المعامل / المتغير / الثابت',notation:'إعادة الكتابة بالصيغة الجبرية',words_to_expr:'تحويل الكلمات إلى تعبير جبري',sub_one:'التعويض والحساب (خطوة واحدة)',like_terms:'تجميع الحدود المتشابهة',mul_single_term:'ضرب حد واحد',div_single_term:'قسمة حد واحد',expand_bracket:'توسيع قوس واحد',factorise_number:'التحليل بعامل مشترك',factorise_expected:'التحليل إلى عوامل',translate_rich:'تحويل الكلمات إلى تعبير جبري (متعدد الخطوات)',sub_two:'التعويض والحساب (خطوتان)',sub_two_vars:'التعويض والحساب (متغيران)',simplify_mixed:'تبسيط الحدود المتشابهة',multiply_terms:'ضرب الحدود',expand_simplify:'التوسيع والتبسيط',alg_frac:'تبسيط الكسور الجبرية',pattern_table:'إكمال جدول القيم'},
-      coefficient:'المعامل',pronumeral:'المتغير',constant:'الثابت',value:'القيمة',
-      identify:(expr,part)=>`في ${expr}، حدّد ${part}.`,rewrite:e=>`أعد كتابة ${e} بالصيغة الجبرية.`,words:t=>`اكتب تعبيرًا جبريًا لـ: «${t}».`,evaluate:(e,v)=>`احسب ${e} عندما ${v}.`,simplify:e=>`بسّط: ${e}`,expand:e=>`وسّع: ${e}`,factorise:e=>`حلّل إلى عوامل: ${e}`,expandSimplify:e=>`وسّع وبسّط: ${e}`,completeTable:e=>`أكمل الجدول لـ ${e}`,
-      stems:{more5:v=>`٥ أكثر من ${v}`,inc7:v=>`${v} زاد بمقدار ٧`,less3:v=>`٣ أقل من ${v}`,dec4:v=>`${v} نقص بمقدار ٤`,twice:v=>`ضعف ${v}`,thrice:v=>`ثلاثة أمثال ${v}`,div2:v=>`${v} مقسوم على ٢`,half:v=>`نصف ${v}`,twicePlus3:v=>`٣ أكثر من ضعف ${v}`,threeMinus5:v=>`٥ أقل من ثلاثة أمثال ${v}`,sum7times2:v=>`مجموع ${v} و٧ مضروب في ٢`,halfPlus6:v=>`نصف (${v} + ٦)`,diff10:v=>`الفرق بين ١٠ و ${v}`}
+    ar:{tell:{typeFirst:'اكتب إجابتك أولًا أو اضغط «تخطي».',fillAll:'املأ كل الخانات أولًا.',oneNumber:'احسب الناتج ثم اكتب عددًا واحدًا، مثل <bdi dir="ltr">5</bdi> أو <bdi dir="ltr">−5</bdi>.',oneLetter:'اكتب حرفًا واحدًا.',cantRead:'لا يمكن قراءة هذا. اكتب تعبيرًا مثل <bdi dir="ltr">3x + 4</bdi>.',noEquals:'اكتب التعبير فقط، من دون علامة يساوي.',letters:'راجع الحروف. أحدها ليس في السؤال.',noTimes:'الفكرة صحيحة. الآن اكتبه من دون علامة الضرب.',numberFirst:'اكتب العدد قبل المتغير.',usePower:'استخدم أسًّا. اكتب <bdi dir="ltr">x^2</bdi> لكتابة <bdi dir="ltr">x²</bdi>.',asFraction:'اكتب القسمة على شكل كسر، مثل <bdi dir="ltr">x/3</bdi>.',keepBracket:'هذا موسّع. أبقِ القوسين واحذف علامة <bdi dir="ltr">×</bdi> فقط.',notExpanded:'مساوٍ، لكن ما زال هناك قوس يجب توسيعه.',notCollected:'مساوٍ، لكن ما زالت هناك حدود متشابهة يجب تجميعها.',notProduct:'مساوٍ، لكنه غير محلَّل. اكتب عاملًا مشتركًا قبل القوس.',partialHCF:'مساوٍ، لكن ما زال هناك عامل مشترك يمكن إخراجه.',notSimplest:'مساوٍ، لكن ما زال يمكن تبسيطه.',exact:'قريب، لكن اكتب الإجابة الدقيقة وليس عددًا مقربًا.',hintPower:'للأس اكتب <bdi dir="ltr">^</bdi>: <bdi dir="ltr">x^2</bdi> تعني <bdi dir="ltr">x²</bdi>.',hintFrac:'للكسر اكتب <bdi dir="ltr">/</bdi>: <bdi dir="ltr">(x + 3)/4</bdi> أو <bdi dir="ltr">4x/3</bdi>.'},dir:'rtl',alt:'العربية',languageLabel:'Language / فارسی / العربية',back:'← رجوع',reset:'إعادة ضبط',level:'المستوى',question:'السؤال',questionLabel:'السؤال:',answer:'الإجابة:',chooseLevel:'اختر مستواك',basic:'Basic',expected:'Expected',basicSub:'تقنيات جبرية أساسية D/E',expectedSub:'تقنيات جبرية متوقعة C',start:'ابدأ',skip:'تخطي',retry:'حاول مرة أخرى',submit:'إرسال',prev:'← السابق',next:'التالي ←',close:'إغلاق',copy:'نسخ إلى الحافظة',menu:'العودة إلى قائمة المستويات',scoreBreakdown:'تفصيل النتيجة:',selectTypes:'اختر أنواع الأسئلة',typesHelp:'كل المربعات محددة افتراضيًا. أزل التحديد عمّا لا تريده.',selectAll:'تحديد الكل',deselectAll:'إلغاء تحديد الكل',selectOne:'يرجى اختيار نوع سؤال واحد على الأقل.',totalQuestions:'عدد الأسئلة (الحد الأدنى ٥، الأقصى ٦٠)',begin:'ابدأ',typesBack:'← رجوع',tip:'نصيحة: اضغط Enter لإرسال الإجابة • بعد الملاحظات، اضغط Enter مرة أخرى أو Next.',hint:'استخدم الصيغة الجبرية العادية. مثال: 3x أو x+4 أو 4x/3.',correct:'صحيح ✓',incorrect:'غير صحيح ✕',skipped:'تم التخطي (يُحسب خطأ)',correctAnswer:'الإجابة الصحيحة:',qCounter:(i,n)=>`السؤال ${i}/${n}`,levelText:n=>`المستوى: ${n}`,scoreLine:(level,c,t)=>`أكملت ${level} وحققت نتيجة ${c}/${t}.`,copyTitle:l=>`اختبار التقنيات الجبرية — ${l}`,score:(c,t)=>`النتيجة: ${c}/${t}`,typeLabels:{identify_part:'تحديد المعامل / المتغير / الثابت',notation:'إعادة الكتابة بالصيغة الجبرية',words_to_expr:'تحويل الكلمات إلى تعبير جبري',sub_one:'التعويض والحساب (خطوة واحدة)',like_terms:'تجميع الحدود المتشابهة',mul_single_term:'ضرب حد واحد',div_single_term:'قسمة حد واحد',expand_bracket:'توسيع قوس واحد',factorise_number:'التحليل بعامل مشترك',factorise_expected:'التحليل إلى عوامل',translate_rich:'تحويل الكلمات إلى تعبير جبري (متعدد الخطوات)',sub_two:'التعويض والحساب (خطوتان)',sub_two_vars:'التعويض والحساب (متغيران)',simplify_mixed:'تبسيط الحدود المتشابهة',multiply_terms:'ضرب الحدود',expand_simplify:'التوسيع والتبسيط',alg_frac:'تبسيط الكسور الجبرية',pattern_table:'إكمال جدول القيم'}
     }
   };
 
@@ -339,294 +343,152 @@
     return stripHTML(s);
   }
   function lang(){return state.language} function L(){return I18N[lang()]||I18N.en} function tr(k){return L()[k]??I18N.en[k]??k} function trType(id,label){return (L().typeLabels&&L().typeLabels[id])||(I18N.en.typeLabels&&I18N.en.typeLabels[id])||label||id} function dir(){return L().dir||'ltr'}
-  function fmtInt(n){return n<0?`−${Math.abs(n)}`:`${n}`}
-  const OTHER_VARS=['a','b','c','d','e','f','y','p','w','k']; function pickVar(){return rng()<.30?'x':choice(OTHER_VARS)}
-  const vHTML=v=>`<span class="var">${v}</span>`; function fracHTML(top,bottom){return `<span class="frac"><span class="top">${top}</span><span class="bar"></span><span class="bottom">${bottom}</span></span>`}
-  function termHTML(coeff,v){if(v==null)return String(Math.abs(coeff));const abs=Math.abs(coeff);return abs===1?vHTML(v):`${abs}${vHTML(v)}`}
-  function buildExpressionHTML(terms){const parts=[];terms.forEach((t,i)=>{const neg=t.coeff<0;const sign=i===0?(neg?'− ':''):(neg?' − ':' + ');parts.push(sign+(t.v?termHTML(t.coeff,t.v):String(Math.abs(t.coeff))))});return parts.join('')}
-  function simplifyTerms(terms){const map=new Map();let csum=0;for(const t of terms){if(t.v==null)csum+=t.coeff;else map.set(t.v,(map.get(t.v)||0)+t.coeff)}for(const[k,v]of map.entries())if(v===0)map.delete(k);return{map,csum}}
-  function buildSimplifiedHTML(map,csum){const vars=Array.from(map.keys()).sort((a,b)=>a.localeCompare(b));const terms=[];for(const v of vars)terms.push({coeff:map.get(v),v});if(csum!==0||terms.length===0)terms.push({coeff:csum,v:null});return buildExpressionHTML(terms)}
-  function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){const t=b;b=a%b;a=t}return a||1}
-  function monomialHTML(coeff,vars){const sorted=(vars||[]).slice().sort((a,b)=>a.localeCompare(b));const vp=sorted.map(v=>vHTML(v)).join('');if(!sorted.length)return String(coeff);if(coeff===1)return vp;return `${coeff}${vp}`}
-  function productFactorHTML(f){return f.kind==='num'?String(f.value):vHTML(f.value)}
-  function buildMultiplyingTermsAnswer(factors){let n=1;const vars=[];for(const f of factors){if(f.kind==='num')n*=f.value;else vars.push(f.value)}vars.sort((a,b)=>a.localeCompare(b));const vp=vars.map(v=>vHTML(v)).join('');if(!vars.length)return String(n);return n===1?vp:`${n}${vp}`}
-  function valList(pairs){return pairs.map(([h,v])=>`${h} = ${fmtInt(v)}`).join(lang()==='en'?', ':'، ')}
-  function localStem(key,v){return (L().stems[key]||I18N.en.stems[key])(v)}
-  function splitPromptHTML(promptHTML){
-    const raw=String(promptHTML); const plain=stripHTML(raw).trim(); const colonIndex=raw.indexOf(':');
-    if(colonIndex>=0){const instructionHTML=raw.slice(0,colonIndex).trim();const expressionHTML=raw.slice(colonIndex+1).trim().replace(/^“/,'').replace(/”\.?$/,'');return {instructionHTML,expressionHTML:expressionHTML||raw};}
-    let m=plain.match(/^In (.*), identify the (.*)\.$/); if(m){return {instructionHTML:`Identify the ${m[2]}`,expressionHTML:raw.match(/^In (.*), identify the .*\.$/)?.[1]||m[1]};}
-    m=plain.match(/^Rewrite (.*) using algebraic notation\.$/); if(m){return {instructionHTML:'Rewrite using algebraic notation',expressionHTML:raw.match(/^Rewrite (.*) using algebraic notation\.$/)?.[1]||m[1]};}
-    m=plain.match(/^Evaluate (.*) when (.*)\.$/); if(m){return {instructionHTML:`Evaluate when ${m[2]}`,expressionHTML:raw.match(/^Evaluate (.*) when .*\.$/)?.[1]||m[1]};}
-    m=plain.match(/^در (.*)، (.*) را مشخص کنید\.$/); if(m){return {instructionHTML:`${m[2]} را مشخص کنید`,expressionHTML:raw.match(/^در (.*)، .* را مشخص کنید\.$/)?.[1]||m[1]};}
-    m=plain.match(/^(.*) را با نمادگذاری جبری بازنویسی کنید\.$/); if(m){return {instructionHTML:'با نمادگذاری جبری بازنویسی کنید',expressionHTML:raw.match(/^(.*) را با نمادگذاری جبری بازنویسی کنید\.$/)?.[1]||m[1]};}
-    m=plain.match(/^(.*) را وقتی (.*) محاسبه کنید\.$/); if(m){return {instructionHTML:`محاسبه کنید وقتی ${m[2]}`,expressionHTML:raw.match(/^(.*) را وقتی .* محاسبه کنید\.$/)?.[1]||m[1]};}
-    m=plain.match(/^في (.*)، حدّد (.*)\.$/); if(m){return {instructionHTML:`حدّد ${m[2]}`,expressionHTML:raw.match(/^في (.*)، حدّد .*\.$/)?.[1]||m[1]};}
-    m=plain.match(/^أعد كتابة (.*) بالصيغة الجبرية\.$/); if(m){return {instructionHTML:'أعد الكتابة بالصيغة الجبرية',expressionHTML:raw.match(/^أعد كتابة (.*) بالصيغة الجبرية\.$/)?.[1]||m[1]};}
-    m=plain.match(/^احسب (.*) عندما (.*)\.$/); if(m){return {instructionHTML:`احسب عندما ${m[2]}`,expressionHTML:raw.match(/^احسب (.*) عندما .*\.$/)?.[1]||m[1]};}
-    return {instructionHTML:tr('questionLabel'),expressionHTML:raw};
-  }
-  function qObj(type,promptHTML,answerHTML,alts=[],instructionHTML=null,expressionHTML=null){const split=splitPromptHTML(promptHTML);const expr=expressionHTML??split.expressionHTML;return {type,promptHTML,instructionHTML:instructionHTML??split.instructionHTML,expressionHTML:`<span class="exprLTR">${expr}</span>`,answerHTML,answerText:mathTextFromHTML(answerHTML),alts:alts.map(String)}}
+  /* ------------------------------------------------------------------ the questions
+     Rebuilt 2026-12-26. Each question keeps its words as functions of the language, so changing language redraws the SAME
+     question (it used to keep the old language). ans = the answer as typed text, form = what it must look like:
+     "num" one number · "letter" · "expand" no brackets, like terms collected · "simplify" · "factor" fully factorised ·
+     "any" any equal expression (words → expression) · "notation" exactly the algebraic way of writing it. */
+  const VARS=['a','b','c','d','f','k','p','w','y'];function pickVar(not=[]){let v;do{v=rng()<.3?'x':choice(VARS)}while(not.includes(v));return v}
+  const vHTML=v=>`<span class="var">${v}</span>`;
+  const fracHTML=(top,bottom)=>`<span class="frac"><span class="top">${top}</span><span class="bar"></span><span class="bottom">${bottom}</span></span>`;
+  const fmtInt=n=>n<0?`−${Math.abs(n)}`:`${n}`;
+  const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b)[a,b]=[b,a%b];return a||1};
+  const T=(c,...v)=>({c,v:v.slice().sort()});   // a term: T(3,'x','y') = 3xy, T(5) = 5, T(2,'x','x') = 2x²
+  function lettersHTML(v){let s='';for(let i=0;i<v.length;i++){if(v[i]===v[i+1]){s+=`${vHTML(v[i])}²`;i++}else s+=vHTML(v[i])}return s}
+  const lettersText=v=>{let s='';for(let i=0;i<v.length;i++){if(v[i]===v[i+1]){s+=`${v[i]}^2`;i++}else s+=v[i]}return s};
+  const bodyHTML=t=>t.v.length?(Math.abs(t.c)===1?'':Math.abs(t.c))+lettersHTML(t.v):String(Math.abs(t.c));   // 1x is written x
+  const bodyText=t=>t.v.length?(Math.abs(t.c)===1?'':Math.abs(t.c)+'*')+lettersText(t.v).split(/(?=[a-z])/).join('*'):String(Math.abs(t.c));
+  function sumHTML(ts){ts=ts.filter(t=>t.c);return ts.length?ts.map((t,i)=>(i?(t.c<0?' − ':' + '):(t.c<0?'−':''))+bodyHTML(t)).join(''):'0'}
+  function sumText(ts){ts=ts.filter(t=>t.c);return ts.length?ts.map((t,i)=>(t.c<0?'-':i?'+':'')+bodyText(t)).join(''):'0'}
+  function collect(ts){const m=new Map();for(const t of ts){const k=t.v.join('');m.set(k,{c:(m.has(k)?m.get(k).c:0)+t.c,v:t.v})}return [...m.values()].filter(t=>t.c).sort((a,b)=>(a.v.length?0:1)-(b.v.length?0:1)||a.v.join('').localeCompare(b.v.join('')))}
+  const bracketHTML=(k,ts)=>`${k===1?'':k===-1?'−':fmtInt(k)}(${sumHTML(ts)})`;
+  const ltr=h=>`<bdi dir="ltr">${h}</bdi>`;
+  function Q(type,ask,o){return {type,ask,box:null,words:null,hint:o.form==='num'||o.form==='letter'?'':/\^2/.test(o.ans||'')?'hintPower':/\//.test(o.ans||'')||o.frac?'hintFrac':'',...o}}
+  const algebra=(type,ask,box,ts,form)=>Q(type,ask,{box,ans:sumText(ts),ansH:sumHTML(ts),form});
+  const number=(type,ask,box,n)=>Q(type,ask,{box,ans:String(n),ansH:fmtInt(n),form:'num'});
 
-  const WORD_STEMS_DE=[{key:'more5',build:v=>`${vHTML(v)} + 5`},{key:'inc7',build:v=>`${vHTML(v)} + 7`},{key:'less3',build:v=>`${vHTML(v)} − 3`},{key:'dec4',build:v=>`${vHTML(v)} − 4`},{key:'twice',build:v=>`2${vHTML(v)}`},{key:'thrice',build:v=>`3${vHTML(v)}`},{key:'div2',build:v=>fracHTML(vHTML(v),'2')},{key:'half',build:v=>fracHTML(vHTML(v),'2')}];
-  const WORD_STEMS_C=[{key:'twicePlus3',build:v=>`2${vHTML(v)} + 3`},{key:'threeMinus5',build:v=>`3${vHTML(v)} − 5`},{key:'sum7times2',build:v=>`2(${vHTML(v)} + 7)`},{key:'halfPlus6',build:v=>fracHTML(`(${vHTML(v)} + 6)`,'2')},{key:'diff10',build:v=>`10 − ${vHTML(v)}`}];
+  /* what the question asks, in each language */
+  const ASK={
+    coefficient:{en:v=>`What is the coefficient of ${v}?`,fa:v=>`ضریب ${v} چیست؟`,ar:v=>`ما معامل ${v}؟`},
+    pronumeral:{en:()=>'What is the pronumeral?',fa:()=>'حرف جبری چیست؟',ar:()=>'ما المتغير؟'},
+    constant:{en:()=>'What is the constant term?',fa:()=>'عدد ثابت چیست؟',ar:()=>'ما الحد الثابت؟'},
+    rewrite:{en:()=>'Write this using algebraic notation.',fa:()=>'این را با نمادگذاری جبری بنویسید.',ar:()=>'اكتب هذا بالصيغة الجبرية.'},
+    words:{en:()=>'Write an algebraic expression for these words.',fa:()=>'برای این عبارت کلامی یک عبارت جبری بنویسید.',ar:()=>'اكتب تعبيرًا جبريًا لهذه الكلمات.'},
+    evaluate:{en:p=>`Evaluate when ${p.join(' and ')}.`,fa:p=>`مقدار آن را وقتی ${p.join(' و ')} محاسبه کنید.`,ar:p=>`احسب القيمة عندما ${p.join(' و ')}.`},
+    simplify:{en:()=>'Simplify.',fa:()=>'ساده کنید.',ar:()=>'بسّط.'},
+    expand:{en:()=>'Expand.',fa:()=>'بسط دهید.',ar:()=>'وسّع.'},
+    factorise:{en:()=>'Factorise fully.',fa:()=>'به طور کامل عامل‌گیری کنید.',ar:()=>'حلّل تحليلًا كاملًا.'},
+    expandSimplify:{en:()=>'Expand and simplify.',fa:()=>'بسط دهید و ساده کنید.',ar:()=>'وسّع وبسّط.'},
+    table:{en:()=>'Complete the table of values.',fa:()=>'جدول مقدارها را کامل کنید.',ar:()=>'أكمل جدول القيم.'}
+  };
+  const evalAsk=pairs=>['evaluate',pairs.map(([v,n])=>ltr(`${vHTML(v)} = ${fmtInt(n)}`))];
+  function askHTML(q){const [k,p]=q.ask,A=ASK[k];return bilingual((A[lang()]||A.en)(p),A.en(p))}
 
-
-  function varsKey(vars){return (vars||[]).slice().sort((a,b)=>a.localeCompare(b)).join('')}
-  function termFromCoeffVars(coeff,vars){return {coeff, v: varsKey(vars)||null}}
-  function signedJoinHTML(terms){return buildExpressionHTML(terms.map(t=>({coeff:t.coeff,v:t.v||null}))) }
-  function factorAnswerHTML(outside,innerTerms){
-    const inner=signedJoinHTML(innerTerms);
-    const outsideHTML=outside===1?'':outside===-1?'−':String(outside);
-    return `${outsideHTML}(${inner})`;
-  }
-  function factorAnswerPlain(outside,innerTerms){
-    return stripHTML(factorAnswerHTML(outside,innerTerms)).replace(/−/g,'-').replace(/\s+/g,'');
-  }
-  function makeFactoriseQuestion(id,exprTerms,outside,innerTerms){
-    const expr=signedJoinHTML(exprTerms);
-    const ans=factorAnswerHTML(outside,innerTerms);
-    const q=qObj(id,L().factorise(expr),ans,[factorAnswerPlain(outside,innerTerms)],(lang()==='fa'?'عامل‌گیری کنید':lang()==='ar'?'حلّل إلى عوامل':'Factorise'),expr);
-    const map={};
-    for(const t of exprTerms){map[t.v||'']=(map[t.v||'']||0)+t.coeff;}
-    q.factoriseMeta={terms:map,hcf:Math.abs(outside),v:exprTerms.find(t=>t.v)?.v||'x'};
-    if(exprTerms.length===2 && exprTerms.some(t=>!t.v)){
-      const vt=exprTerms.find(t=>t.v), ct=exprTerms.find(t=>!t.v);
-      q.factoriseMeta.A=vt.coeff; q.factoriseMeta.B=ct.coeff; q.factoriseMeta.v=vt.v;
-    }
-    return q;
-  }
+  /* words → expression. v, w are pronumerals, n, m numbers; each gives the words and what they mean. */
+  const STEMS={
+    more:(v,n)=>[`${n} more than ${v}`,`${n} بیشتر از ${v}`,`${n} أكثر من ${v}`,x=>[T(1,x),T(n)]],
+    increased:(v,n)=>[`${v} increased by ${n}`,`${v} به اندازهٔ ${n} افزایش یافته است`,`${v} زاد بمقدار ${n}`,x=>[T(1,x),T(n)]],
+    sum:(v,n)=>[`the sum of ${v} and ${n}`,`مجموع ${v} و ${n}`,`مجموع ${v} و ${n}`,x=>[T(1,x),T(n)]],
+    less:(v,n)=>[`${n} less than ${v}`,`${n} کمتر از ${v}`,`${n} أقل من ${v}`,x=>[T(1,x),T(-n)]],
+    decreased:(v,n)=>[`${v} decreased by ${n}`,`${v} به اندازهٔ ${n} کاهش یافته است`,`${v} نقص بمقدار ${n}`,x=>[T(1,x),T(-n)]],
+    twice:v=>[`twice ${v}`,`دو برابر ${v}`,`ضعف ${v}`,x=>[T(2,x)]],
+    thrice:v=>[`three times ${v}`,`سه برابر ${v}`,`ثلاثة أمثال ${v}`,x=>[T(3,x)]],
+    product:(v,n)=>[`the product of ${n} and ${v}`,`حاصل‌ضرب ${n} و ${v}`,`حاصل ضرب ${n} في ${v}`,x=>[T(n,x)]],
+    from:(v,n)=>[`${v} subtracted from ${n}`,`کم کردن ${v} از ${n}`,`طرح ${v} من ${n}`,x=>[T(n),T(-1,x)]],
+    twicePlus:(v,n)=>[`${n} more than twice ${v}`,`${n} بیشتر از دو برابر ${v}`,`${n} أكثر من ضعف ${v}`,x=>[T(2,x),T(n)]],
+    thriceLess:(v,n)=>[`${n} less than three times ${v}`,`${n} کمتر از سه برابر ${v}`,`${n} أقل من ثلاثة أمثال ${v}`,x=>[T(3,x),T(-n)]],
+    plusTwice:(v,n,m,w)=>[`${v} plus twice ${w}`,`${v} به‌علاوهٔ دو برابر ${w}`,`${v} زائد ضعف ${w}`,(x,y)=>[T(1,x),T(2,y)]]
+  };
+  function wordsQ(type,key){const v=pickVar(),w=pickVar([v]),n=randInt(2,12),m=randInt(2,6),V=ltr(vHTML(v)),W=ltr(vHTML(w));let s,ans,ansH;
+    if(key==='divide'||key==='half'){const d=key==='half'?2:randInt(3,9);s=key==='half'?[`half of ${V}`,`نصف ${V}`,`نصف ${V}`]:[`${V} divided by ${d}`,`${V} تقسیم بر ${d}`,`${V} مقسوم على ${d}`];ans=`${v}/${d}`;ansH=fracHTML(vHTML(v),d)}
+    else if(key==='sumTimes'){s=[`the sum of ${V} and ${n}, multiplied by ${m}`,`مجموع ${V} و ${n}، ضربدر ${m}`,`مجموع ${V} و ${n} مضروبًا في ${m}`];ans=`${m}(${v}+${n})`;ansH=`${m}(${vHTML(v)} + ${n})`}
+    else if(key==='halfSum'){s=[`half of the sum of ${V} and ${n}`,`نصفِ مجموع ${V} و ${n}`,`نصف مجموع ${V} و ${n}`];ans=`(${v}+${n})/2`;ansH=fracHTML(`${vHTML(v)} + ${n}`,2)}
+    else if(key==='dividePlus'){s=[`${V} divided by ${m}, then ${n} added`,`${V} تقسیم بر ${m}، سپس ${n} اضافه می‌شود`,`${V} مقسوم على ${m}، ثم يُضاف ${n}`];ans=`${v}/${m}+${n}`;ansH=`${fracHTML(vHTML(v),m)} + ${n}`}
+    else{const r=STEMS[key](V,n,m,W),ts=r[3](v,w);s=r;ans=sumText(ts);ansH=sumHTML(ts)}
+    return Q(type,['words'],{words:{en:`“${s[0]}”`,fa:`«${s[1]}»`,ar:`«${s[2]}»`},ans,ansH,form:'any',frac:/\//.test(ans)})}
 
   const TYPES=[
-    {level:'basic',id:'identify_part',label:'Identify coefficient / pronumeral / constant',gen(){const v=pickVar(),a=randInt(2,9),b=randInt(1,9),part=choice(['coefficient','pronumeral','constant']);const expr=`${a}${vHTML(v)} + ${b}`;const ans=part==='coefficient'?String(a):part==='pronumeral'?v:String(b);return qObj(this.id,L().identify(expr,tr(part)),ans)}} ,
-    {level:'basic',id:'notation',label:'Rewrite using correct algebraic notation',gen(){const v=pickVar(),a=randInt(2,9),c=randInt(1,9),kind=choice(['mult','power','bracket']);let prompt,ans,alts=[];if(kind==='mult'){prompt=L().rewrite(`${a} × ${vHTML(v)}`);ans=`${a}${v}`;alts=[`${a}*${v}`,`${a}x`.replace('x',v)]}else if(kind==='power'){prompt=L().rewrite(`${vHTML(v)} × ${vHTML(v)}`);ans=`${v}²`;alts=[`${v}^2`,`${v}2`]}else{prompt=L().rewrite(`${a} × (${vHTML(v)} + ${c})`);ans=`${a}(${v} + ${c})`;alts=[`${a}*(${v}+${c})`,`${a}(${v}+${c})`]}return qObj(this.id,prompt,ans,alts)}} ,
-    {level:'basic',id:'words_to_expr',label:'Translate words → algebraic expression',gen(){const v=pickVar(),stem=choice(WORD_STEMS_DE),expr=stem.build(v);return qObj(this.id,L().words(localStem(stem.key,v)),expr)}} ,
-    {level:'basic',id:'sub_one',label:'Substitute and evaluate (one step)',gen(){const v=pickVar(),val=randInt(-5,10),kind=choice(['av','vplus','vminus']),a=randInt(2,9),b=randInt(1,9);let expr,value;if(kind==='av'){expr=`${a}${vHTML(v)}`;value=a*val}else if(kind==='vplus'){expr=`${vHTML(v)} + ${b}`;value=val+b}else{expr=`${vHTML(v)} − ${b}`;value=val-b}return qObj(this.id,L().evaluate(expr,`${vHTML(v)} = ${fmtInt(val)}`),String(value))}} ,
-    {level:'basic',id:'like_terms',label:'Collect like terms (simple)',gen(){const v=pickVar(),a=randInt(1,9),b=randInt(1,9),op=choice(['+','-']),value=op==='+'?a+b:a-b;const expr=op==='+'?`${a}${vHTML(v)} + ${b}${vHTML(v)}`:`${a}${vHTML(v)} − ${b}${vHTML(v)}`;const ans=buildExpressionHTML([{coeff:value,v}]);return qObj(this.id,L().simplify(expr),ans)}} ,
-    {level:'basic',id:'mul_single_term',label:'Multiply a single term',gen(){const v=pickVar(),a=randInt(2,9),b=randInt(2,9);const expr=`${a}${vHTML(v)} × ${b}`,ans=buildExpressionHTML([{coeff:a*b,v}]);return qObj(this.id,L().simplify(expr),ans)}} ,
-    {level:'basic',id:'div_single_term',label:'Divide a single term',gen(){const v=pickVar(),a=randInt(2,9),b=randInt(2,9),prod=a*b;const expr=fracHTML(`${prod}${vHTML(v)}`,`${b}`),ans=buildExpressionHTML([{coeff:a,v}]);return qObj(this.id,L().simplify(expr),ans)}} ,
-    {level:'basic',id:'expand_bracket',label:'Expand a single bracket',gen(){const v=pickVar(),k=randInt(2,9),c=randInt(1,9),sign=choice(['+','-']);const expr=sign==='+'?`${k}(${vHTML(v)} + ${c})`:`${k}(${vHTML(v)} − ${c})`;const ans=buildExpressionHTML([{coeff:k,v},{coeff:sign==='+'?k*c:-(k*c),v:null}]);return qObj(this.id,L().expand(expr),ans)}} ,
-    {level:'basic',id:'factorise_number',label:'Factorise by common number',gen(){const v=pickVar(),g=randInt(2,8);let a=randInt(1,9),b=randInt(1,9),guard=0;while(gcd(a,b)!==1&&guard++<80){a=randInt(1,9);b=randInt(1,9)}const A=g*a,B=g*b,h=gcd(A,B);const expr=`${A}${vHTML(v)} + ${B}`,ans=`${h}(${A/h}${vHTML(v)} + ${B/h})`;const q=qObj(this.id,L().factorise(expr),ans,[`${h}(${A/h}${v}+${B/h})`]);q.factoriseMeta={A,B,hcf:h,v};return q}},
+    {level:'basic',id:'identify_part',label:'Identify coefficient / pronumeral / constant',gen(){const v=pickVar(),a=randInt(2,12);let b;do{b=randInt(1,12)}while(b===a);const part=choice(['coefficient','pronumeral','constant']),ts=rng()<.35?[T(b),T(a,v)]:[T(a,v),T(b)],box=sumHTML(ts);
+      if(part==='pronumeral')return Q(this.id,[part],{box,ans:v,ansH:vHTML(v),form:'letter'});return number(this.id,[part,ltr(vHTML(v))],box,part==='coefficient'?a:b)}},
+    {level:'basic',id:'notation',label:'Rewrite using correct algebraic notation',gen(){const v=pickVar(),w=pickVar([v]),a=randInt(2,9),c=randInt(1,9),x=' <span class="mulSign">×</span> ',k=choice(['mult','mult','power','bracket','two','divide']),V=vHTML(v),W=vHTML(w);
+      const o={mult:[rng()<.5?`${a}${x}${V}`:`${V}${x}${a}`,[T(a,v)]],power:[`${V}${x}${V}`,[T(1,v,v)]],two:[`${a}${x}${V}${x}${W}`,[T(a,v,w)]]}[k];
+      const q=o?algebra(this.id,['rewrite'],o[0],o[1],'notation'):k==='bracket'?Q(this.id,['rewrite'],{box:`${a}${x}(${V} + ${c})`,ans:`${a}(${v}+${c})`,ansH:`${a}(${V} + ${c})`,form:'notation'}):Q(this.id,['rewrite'],{box:`${V} ÷ ${a}`,ans:`${v}/${a}`,ansH:fracHTML(V,a),form:'notation',frac:true});q.kind=k;return q}},
+    {level:'basic',id:'words_to_expr',label:'Translate words → algebraic expression',gen(){return wordsQ(this.id,choice(['more','increased','sum','less','decreased','twice','thrice','product','divide','half']))}},
+    {level:'basic',id:'sub_one',label:'Substitute and evaluate (one step)',gen(){const v=pickVar(),k=choice(['times','plus','minus','over']),b=randInt(2,9);let n=randInt(-5,10);if(!n)n=6;if(k==='over'){n=b*randInt(2,9);return number(this.id,evalAsk([[v,n]]),fracHTML(vHTML(v),b),n/b)}
+      if(k==='times')return number(this.id,evalAsk([[v,n]]),sumHTML([T(b,v)]),b*n);return number(this.id,evalAsk([[v,n]]),sumHTML([T(1,v),T(k==='plus'?b:-b)]),k==='plus'?n+b:n-b)}},
+    {level:'basic',id:'like_terms',label:'Collect like terms (simple)',gen(){const v=pickVar(),a=randInt(1,9);let b;do{b=randInt(1,9)}while(b===a);const s=rng()<.5?1:-1,ts=[T(a,v),T(s*b,v)];if(rng()<.3)ts.push(T(randInt(1,5),v));const got=collect(ts);return got.length?algebra(this.id,['simplify'],sumHTML(ts),got,'expand'):this.gen()}},
+    {level:'basic',id:'mul_single_term',label:'Multiply a single term',gen(){const v=pickVar(),a=randInt(2,9),b=randInt(2,9),x=' <span class="mulSign">×</span> ',t=sumHTML([T(a,v)]);return algebra(this.id,['simplify'],rng()<.6?`${t}${x}${b}`:`${b}${x}${t}`,[T(a*b,v)],'simplify')}},
+    {level:'basic',id:'div_single_term',label:'Divide a single term',gen(){const v=pickVar(),a=randInt(2,9),b=randInt(2,9);return algebra(this.id,['simplify'],fracHTML(sumHTML([T(a*b,v)]),b),[T(a,v)],'simplify')}},
+    {level:'basic',id:'expand_bracket',label:'Expand a single bracket',gen(){const v=pickVar(),k=randInt(2,9),c=choice([1,-1])*randInt(1,9);return algebra(this.id,['expand'],bracketHTML(k,[T(1,v),T(c)]),[T(k,v),T(k*c)],'expand')}},
+    {level:'basic',id:'factorise_number',label:'Factorise by common number',gen(){const v=pickVar(),g=randInt(2,8);let a,b;do{a=randInt(1,7);b=randInt(1,9)}while(gcd(a,b)!==1);return factorQ(this.id,g,[],[T(a,v),T(rng()<.3?-b:b)])}},
 
-    {level:'expected',id:'translate_rich',label:'Translate words → expression (multi-step)',gen(){const v=pickVar(),stem=choice(WORD_STEMS_C),expr=stem.build(v);return qObj(this.id,L().words(localStem(stem.key,v)),expr)}} ,
-    {level:'expected',id:'factorise_expected',label:'Factorising',gen(){const template=choice(['two_vars','negative_all','negative_mixed','three_terms','three_terms_neg']);let v1=pickVar(),v2=pickVar();while(v2===v1)v2=pickVar();let g=randInt(2,9),inner=[],outside=g;if(template==='two_vars'){let a=randInt(1,7),b=randInt(1,7),guard=0;while(gcd(a,b)!==1&&guard++<50){a=randInt(1,7);b=randInt(1,7)}inner=[termFromCoeffVars(a,[v1]),termFromCoeffVars(b,[v2])];}else if(template==='negative_all'){outside=-g;let a=randInt(1,7),b=randInt(1,7),guard=0;while(gcd(a,b)!==1&&guard++<50){a=randInt(1,7);b=randInt(1,7)}inner=[termFromCoeffVars(a,[v1]),termFromCoeffVars(b,[])];}else if(template==='negative_mixed'){let a=randInt(2,7),b=randInt(1,7),guard=0;while(gcd(a,b)!==1&&guard++<50){a=randInt(2,7);b=randInt(1,7)}inner=[termFromCoeffVars(a,[v1]),termFromCoeffVars(-b,[])];}else if(template==='three_terms'){let a=randInt(1,6),b=randInt(1,6),c=randInt(1,8),guard=0;while(gcd(gcd(a,b),c)!==1&&guard++<50){a=randInt(1,6);b=randInt(1,6);c=randInt(1,8)}inner=shuffle([termFromCoeffVars(a,[v1]),termFromCoeffVars(b,[v2]),termFromCoeffVars(c,[])]);}else{let a=randInt(1,6),b=randInt(1,6),c=randInt(1,8),guard=0;while(gcd(gcd(a,b),c)!==1&&guard++<50){a=randInt(1,6);b=randInt(1,6);c=randInt(1,8)}inner=shuffle([termFromCoeffVars(a,[v1]),termFromCoeffVars(-b,[v2]),termFromCoeffVars(c,[])]);}const exprTerms=inner.map(t=>({coeff:outside*t.coeff,v:t.v}));return makeFactoriseQuestion(this.id,exprTerms,outside,inner)}} ,
-    {level:'expected',id:'sub_two',label:'Substitute and evaluate (two-step)',gen(){const v=pickVar(),xVal=randInt(-4,8),a=randInt(2,5),b=randInt(1,9),kind=choice(['a(v+b)','a(v-b)','av+b']);let expr,val;if(kind==='a(v+b)'){expr=`${a}(${vHTML(v)} + ${b})`;val=a*(xVal+b)}else if(kind==='a(v-b)'){expr=`${a}(${vHTML(v)} − ${b})`;val=a*(xVal-b)}else{expr=`${a}${vHTML(v)} + ${b}`;val=a*xVal+b}return qObj(this.id,L().evaluate(expr,`${vHTML(v)} = ${fmtInt(xVal)}`),String(val))}} ,
-    {level:'expected',id:'sub_two_vars',label:'Substitute and evaluate (two pronumerals)',gen(){let v1=pickVar(),v2=pickVar();while(v2===v1)v2=pickVar();const val1=randInt(1,10),val2=randInt(1,10),kind=choice(['sumConst','productConst','coeffSum','mixedCoeff','difference','bracketMul','varDivPlus']);let expr,val;if(kind==='sumConst'){const c=randInt(1,12);expr=`${vHTML(v1)} + ${vHTML(v2)} + ${c}`;val=val1+val2+c}else if(kind==='productConst'){const c=randInt(1,12);expr=`${vHTML(v1)}${vHTML(v2)} + ${c}`;val=val1*val2+c}else if(kind==='coeffSum'){const a=randInt(2,12);expr=`${a}${vHTML(v1)} + ${vHTML(v2)}`;val=a*val1+val2}else if(kind==='mixedCoeff'){const a=randInt(2,12),b=randInt(2,12);expr=`${a}${vHTML(v1)} + ${b}${vHTML(v2)}`;val=a*val1+b*val2}else if(kind==='difference'){const a=randInt(2,12);expr=`${a}${vHTML(v1)} − ${vHTML(v2)}`;val=a*val1-val2}else if(kind==='bracketMul'){const a=randInt(2,12);expr=`${a}(${vHTML(v1)} + ${vHTML(v2)})`;val=a*(val1+val2)}else{const divs=[2,3,4,5,6,7,8,9,10,11,12].filter(d=>val1%d===0);const d=divs.length?choice(divs):1;expr=`${fracHTML(vHTML(v1),String(d))} + ${vHTML(v2)}`;val=val1/d+val2}const vals=valList([[vHTML(v1),val1],[vHTML(v2),val2]]);return qObj(this.id,L().evaluate(expr,vals),String(val))}} ,
-    {level:'expected',id:'simplify_mixed',label:'Simplify (collect like terms — mixed order)',gen(){const total=randInt(2,6);let constTerms=Math.min(randInt(0,2),Math.max(0,total-2));const varTerms=total-constTerms,maxGroups=Math.min(3,Math.floor(varTerms/2)),groupCount=randInt(1,Math.max(1,maxGroups));const vars=[];while(vars.length<groupCount){const v=pickVar();if(!vars.includes(v))vars.push(v)}const counts=Array(groupCount).fill(2);let rem=varTerms-(2*groupCount);while(rem-->0)counts[randInt(0,groupCount-1)]++;const terms=[];for(let gi=0;gi<groupCount;gi++){for(let k=0;k<counts[gi];k++)terms.push({coeff:choice([1,-1])*randInt(1,9),v:vars[gi]})}for(let k=0;k<constTerms;k++)terms.push({coeff:choice([1,-1])*randInt(1,15),v:null});const mixed=shuffle(terms),expr=buildExpressionHTML(mixed),{map,csum}=simplifyTerms(mixed),ans=buildSimplifiedHTML(map,csum);return qObj(this.id,L().simplify(expr),ans,[],(lang()==='fa'?'ساده کنید':lang()==='ar'?'بسّط':'Simplify'),expr)}} ,
-    {level:'expected',id:'multiply_terms',label:'Multiplying terms',gen(){const pron=randInt(1,3),nums=4-pron,used=[],f=[];for(let i=0;i<nums;i++)f.push({kind:'num',value:randInt(2,9)});for(let i=0;i<pron;i++){let v=pickVar(),guard=0;while(used.includes(v)&&guard++<20)v=pickVar();used.push(v);f.push({kind:'var',value:v})}const s=shuffle(f),expr=s.map(productFactorHTML).join(' <span class="mulSign">×</span> '),ans=buildMultiplyingTermsAnswer(s);return qObj(this.id,L().simplify(expr),ans)}} ,
-    {level:'expected',id:'expand_simplify',label:'Expand and simplify',gen(){const template=choice(['c_plus_k_bracket','k_bracket_plus_var','two_var_bracket_plus','two_var_big']);let expr='',finalTerms=[];if(template==='c_plus_k_bracket'){const v=pickVar(),c0=randInt(1,9),k=randInt(2,6),b=randInt(1,9),sg=choice([1,-1]);expr=`${c0} + ${k}(${vHTML(v)} ${sg>0?'+':'−'} ${b})`;finalTerms=[{coeff:k,v},{coeff:c0+k*(sg*b),v:null}]}else if(template==='k_bracket_plus_var'){const v=pickVar(),k=randInt(2,6),b=randInt(1,9),m=randInt(1,6),addC=randInt(0,9),sgB=choice([1,-1]),sgM=choice([1,-1]);expr=`${k}(${vHTML(v)} ${sgB>0?'+':'−'} ${b}) ${sgM>0?'+':'−'} ${m}${vHTML(v)}${addC?` + ${addC}`:''}`;finalTerms=[{coeff:k+sgM*m,v},{coeff:k*(sgB*b)+addC,v:null}]}else if(template==='two_var_bracket_plus'){let v1=pickVar(),v2=pickVar();while(v2===v1)v2=pickVar();const k=randInt(2,5),a=randInt(1,4),b=randInt(1,4),e1=randInt(0,6),e2=randInt(0,6);expr=`${k}(${a}${vHTML(v1)} + ${b}${vHTML(v2)})${e2?` + ${e2}${vHTML(v2)}`:''}${e1?` + ${e1}${vHTML(v1)}`:''}`;finalTerms=[{coeff:k*a+e1,v:v1},{coeff:k*b+e2,v:v2}]}else{let v1=pickVar(),v2=pickVar();while(v2===v1)v2=pickVar();const k=randInt(2,4),a=randInt(1,5),b=randInt(1,5),c0=randInt(1,9),oa=randInt(0,5),ob=randInt(0,5);expr=`${k}(${a}${vHTML(v1)} − ${b}${vHTML(v2)} + ${c0})${oa?` + ${oa}${vHTML(v1)}`:''}${ob?` − ${ob}${vHTML(v2)}`:''}`;finalTerms=[{coeff:k*a+oa,v:v1},{coeff:-(k*b+ob),v:v2},{coeff:k*c0,v:null}]}const {map,csum}=simplifyTerms(finalTerms),ans=buildSimplifiedHTML(map,csum);return qObj(this.id,L().expandSimplify(expr),ans)}} ,
-    {level:'expected',id:'alg_frac',label:'Simplify algebraic fractions',gen(){const templates=['numOnly','oneCommonVar','twoVarsCancelOne','twoVarsCancelToVarOverVar'];for(let tries=0;tries<300;tries++){const template=choice(templates);let v1=pickVar(),v2=pickVar();while(v2===v1)v2=pickVar();let topCoeff=randInt(2,9)*randInt(2,6),botCoeff=randInt(2,9)*randInt(2,6);const g=gcd(topCoeff,botCoeff);if(g===1)continue;let topVars=[],botVars=[];if(template==='numOnly'){topVars=[v1];botVars=[]}else if(template==='oneCommonVar'){topVars=[v1];botVars=[v1]}else if(template==='twoVarsCancelOne'){topVars=[v1,v2];botVars=[v1]}else{topVars=[v1,v2];botVars=[v1,pickVar()];while(botVars[1]===v1||botVars[1]===v2)botVars[1]=pickVar()}const rt=topVars.slice(),rb=botVars.slice();for(const v of [...topVars]){const ti=rt.indexOf(v),bi=rb.indexOf(v);if(ti>=0&&bi>=0){rt.splice(ti,1);rb.splice(bi,1)}}const a=topCoeff/g,b=botCoeff/g;if(b===1&&rb.length===0)continue;const expr=fracHTML(monomialHTML(topCoeff,topVars),monomialHTML(botCoeff,botVars)),ans=fracHTML(monomialHTML(a,rt),monomialHTML(b,rb));return qObj(this.id,L().simplify(expr),ans)}return qObj(this.id,L().simplify(fracHTML(`32${vHTML('a')}${vHTML('x')}`,`24${vHTML('a')}`)),fracHTML(`4${vHTML('x')}`,'3'))}},
-    {level:'expected',id:'pattern_table',label:'Complete a table of values',gen(ctx={}){const sequence=['n_plus_b','n_minus_b','an','an_plus_b','an_minus_b'];const tableIndex=Number.isFinite(ctx.tableIndex)?ctx.tableIndex:0;const form=sequence[tableIndex%sequence.length];const m=randInt(2,6);const b=randInt(1,9);const ns=[1,2,3,4];let expr,vals;if(form==='n_plus_b'){expr=`<span class="var">n</span> + ${b}`;vals=ns.map(n=>n+b)}else if(form==='n_minus_b'){expr=`<span class="var">n</span> − ${b}`;vals=ns.map(n=>n-b)}else if(form==='an'){expr=`${m}<span class="var">n</span>`;vals=ns.map(n=>m*n)}else if(form==='an_plus_b'){expr=`${m}<span class="var">n</span> + ${b}`;vals=ns.map(n=>m*n+b)}else{expr=`${m}<span class="var">n</span> − ${b}`;vals=ns.map(n=>m*n-b)}const q=qObj(this.id,L().completeTable(expr),vals.join(','),[],(lang()==='fa'?'جدول را کامل کنید':lang()==='ar'?'أكمل الجدول':'Complete the table for'),expr);q.mode='table';q.tableForm=form;q.tableNs=ns;q.tableVals=vals;q.answerHTML=vals.join(', ');q.answerText=vals.join(',');return q}}
+    {level:'expected',id:'translate_rich',label:'Translate words → expression (multi-step)',gen(){return wordsQ(this.id,choice(['twicePlus','thriceLess','sumTimes','halfSum','from','plusTwice','dividePlus']))}},
+    {level:'expected',id:'factorise_expected',label:'Factorising',gen(){const v=pickVar(),w=pickVar([v]),k=choice(['two','negative','minus','three','three','letter','letter','square']),g=randInt(2,9);let a,b,c;
+      do{a=randInt(1,7);b=randInt(1,7);c=randInt(1,8)}while(gcd(a,b)!==1||(k==='three'&&gcd(gcd(a,b),c)!==1));
+      if(k==='two')return factorQ(this.id,g,[],[T(a,v),T(b,w)]);
+      if(k==='negative')return factorQ(this.id,-g,[],[T(a,v),T(b)]);
+      if(k==='minus')return factorQ(this.id,g,[],[T(a,v),T(-b)]);
+      if(k==='three')return factorQ(this.id,g,[],shuffle([T(a,v),T(choice([1,-1])*b,w),T(c)]));
+      const h=randInt(1,5);   // a pronumeral is a common factor too: 6xy + 9x = 3x(2y + 3), 4x² − 6x = 2x(2x − 3)
+      return factorQ(this.id,h,[v],k==='letter'?[T(a,w),T(choice([1,1,-1])*b)]:[T(a,v),T(choice([1,-1])*b)])}},
+    {level:'expected',id:'sub_two',label:'Substitute and evaluate (two-step)',gen(){const v=pickVar(),a=randInt(2,5),b=randInt(1,9)*choice([1,1,-1]);let n=randInt(-4,8);if(!n)n=5;return rng()<.6?number(this.id,evalAsk([[v,n]]),bracketHTML(a,[T(1,v),T(b)]),a*(n+b)):number(this.id,evalAsk([[v,n]]),sumHTML([T(a,v),T(b)]),a*n+b)}},
+    {level:'expected',id:'sub_two_vars',label:'Substitute and evaluate (two pronumerals)',gen(){const v=pickVar(),w=pickVar([v]),k=choice(['sum','product','one','two','minus','bracket','over']),a=randInt(2,9),b=randInt(2,9);let p=randInt(1,10),r=randInt(1,10),box,val;
+      if(k==='sum'){box=sumHTML([T(1,v),T(1,w),T(a)]);val=p+r+a}else if(k==='product'){box=sumHTML([T(1,v,w),T(a)]);val=p*r+a}else if(k==='one'){box=sumHTML([T(a,v),T(1,w)]);val=a*p+r}else if(k==='two'){box=sumHTML([T(a,v),T(b,w)]);val=a*p+b*r}else if(k==='minus'){box=sumHTML([T(a,v),T(-1,w)]);val=a*p-r}else if(k==='bracket'){box=bracketHTML(a,[T(1,v),T(1,w)]);val=a*(p+r)}else{p=a*randInt(1,6);box=`${fracHTML(vHTML(v),a)} + ${vHTML(w)}`;val=p/a+r}
+      return number(this.id,evalAsk([[v,p],[w,r]]),box,val)}},
+    {level:'expected',id:'simplify_mixed',label:'Simplify (collect like terms — mixed order)',gen(){for(;;){const v=pickVar(),w=pickVar([v]),k=choice(['two','two','const','square']),s=()=>choice([1,1,-1])*randInt(1,9);
+      const ts=k==='two'?[T(s(),v),T(s(),w),T(s(),v),T(s(),w)]:k==='const'?[T(s(),v),T(s()),T(s(),v),T(s())]:[T(s(),v,v),T(s(),v),T(s(),v,v),T(s(),v)];if(k==='two'&&rng()<.4)ts.push(T(s()));
+      const m=shuffle(ts),got=collect(m);if(got.length<2||m[0].c<0&&rng()<.6||m.every((t,i)=>!i||t.v.join('')===m[i-1].v.join('')||m[i-1].v.join('')<t.v.join('')))continue;return algebra(this.id,['simplify'],sumHTML(m),got,'expand')}}},
+    {level:'expected',id:'multiply_terms',label:'Multiplying terms',gen(){const v=pickVar(),w=pickVar([v]),x=' <span class="mulSign">×</span> ',a=randInt(2,9),b=randInt(2,9),k=choice(['pair','pair','square','mixed']);
+      if(k==='pair')return algebra(this.id,['simplify'],`${sumHTML([T(a,v)])}${x}${sumHTML([T(b,w)])}`,[T(a*b,v,w)],'simplify');
+      if(k==='square')return algebra(this.id,['simplify'],`${sumHTML([T(a,v)])}${x}${sumHTML([T(b,v)])}`,[T(a*b,v,v)],'simplify');
+      const c=randInt(2,4),d=randInt(2,5);return algebra(this.id,['simplify'],shuffle([String(c),vHTML(v),String(d),vHTML(w)]).join(x),[T(c*d,v,w)],'simplify')}},
+    {level:'expected',id:'expand_simplify',label:'Expand and simplify',gen(){for(;;){const v=pickVar(),w=pickVar([v]),k=choice(['after','before','two','three']),n=randInt(2,5),a=randInt(1,4),b=randInt(1,5),s=choice([1,-1]);let box,ts;
+      if(k==='before'){const c=randInt(1,9);box=`${c} + ${bracketHTML(n,[T(1,v),T(s*b)])}`;ts=[T(c),T(n,v),T(n*s*b)]}
+      if(k==='after'){const m=choice([1,-1])*randInt(1,6),c=randInt(0,9);box=bracketHTML(n,[T(1,v),T(s*b)])+tail([T(m,v),T(c)]);ts=[T(n,v),T(n*s*b),T(m,v),T(c)]}
+      if(k==='two'){const e=[T(randInt(0,6),w),T(randInt(1,6),v)];box=bracketHTML(n,[T(a,v),T(b,w)])+tail(e);ts=[T(n*a,v),T(n*b,w),...e]}
+      if(k==='three'){const c=randInt(1,9),e=[T(randInt(1,5),v),T(-randInt(0,5),w)];box=bracketHTML(n,[T(a,v),T(-b,w),T(c)])+tail(e);ts=[T(n*a,v),T(-n*b,w),T(n*c),...e]}
+      const got=collect(ts);if(!got.some(t=>t.v.length))continue;return algebra(this.id,['expandSimplify'],box,got,'expand')}}},
+    {level:'expected',id:'alg_frac',label:'Simplify algebraic fractions',gen(){for(;;){const v=pickVar(),w=pickVar([v]),u=pickVar([v,w]),g=randInt(2,9),a=randInt(1,7),b=randInt(1,7),k=choice(['number','one','two','both','square']);if(gcd(a,b)!==1||a===b)continue;
+      const [tv,bv,rt,rb]={number:[[v],[],[v],[]],one:[[v],[v],[],[]],two:[[v,w],[v],[w],[]],both:[[v,w],[v,u],[w],[u]],square:[[v,v],[v],[v],[]]}[k];if(b===1&&!rb.length&&k!=='two'&&k!=='square')continue;
+      const top=T(a,...rt),bot=T(b,...rb),whole=b===1&&!rb.length,ans=whole?sumText([top]):`(${sumText([top])})/(${sumText([bot])})`,ansH=whole?sumHTML([top]):fracHTML(sumHTML([top]),sumHTML([bot]));
+      return Q(this.id,['simplify'],{box:fracHTML(sumHTML([T(a*g,...tv)]),sumHTML([T(b*g,...bv)])),ans,ansH,form:'simplify',frac:true})}}},
+    {level:'expected',id:'pattern_table',label:'Complete a table of values',gen(ctx={}){const k=['plus','times','timesPlus','minus','timesMinus'][(ctx.tableIndex||0)%5],m=randInt(2,6),b=randInt(1,9),ts=k==='plus'?[T(1,'n'),T(b)]:k==='minus'?[T(1,'n'),T(-b)]:k==='times'?[T(m,'n')]:[T(m,'n'),T(k==='timesPlus'?b:-b)],ns=[1,2,3,4],vals=ns.map(n=>ts.reduce((s,t)=>s+t.c*(t.v.length?n:1),0));
+      return Q(this.id,['table'],{box:sumHTML(ts),mode:'table',tableNs:ns,tableVals:vals,ans:vals.join(','),ansH:vals.map(fmtInt).join(', '),form:'num'})}}
   ];
+  const tail=ts=>ts.filter(t=>t.c).map(t=>(t.c<0?' − ':' + ')+bodyHTML(t)).join('');
+  /* k × letters × (inside), printed multiplied out */
+  function factorQ(type,k,letters,inside){const out=inside.map(t=>T(k*t.c,...letters,...t.v)),front=T(k,...letters);
+    const f=letters.length?sumText([front]):String(k),fH=letters.length?sumHTML([front]):fmtInt(k);
+    return Q(type,['factorise'],{box:sumHTML(out),ans:`${f}*(${sumText(inside)})`,ansH:`${fH}(${sumHTML(inside)})`,form:'factor',hint:/\^2/.test(f+sumText(inside))?'hintPower':''})}
 
-  function canonical(s){return String(s).toLowerCase().trim().replace(/[−–—]/g,'-').replace(/[×·]/g,'*').replace(/÷/g,'/').replace(/[²]/g,'^2').replace(/\s+/g,'').replace(/\*/g,'').replace(/\{/g,'(').replace(/\}/g,')').replace(/\[/g,'(').replace(/\]/g,')').replace(/−/g,'-')}
-  function normalizeFractionText(s){return canonical(s).replace(/^\((.*)\)$/,'$1')}
-  function normaliseForEval(s){
-    let out=String(s||'').toLowerCase().trim()
-      .replace(/[−–—]/g,'-').replace(/[×·]/g,'*').replace(/÷/g,'/')
-      .replace(/[²]/g,'^2').replace(/\s+/g,'')
-      .replace(/\{/g,'(').replace(/\}/g,')').replace(/\[/g,'(').replace(/\]/g,')');
-    out=out.replace(/([0-9])([a-z(])/g,'$1*$2')
-      .replace(/([a-z])(?=[a-z])/g,'$1*')
-      .replace(/([a-z])([0-9])/g,'$1*$2')
-      .replace(/([a-z])\(/g,'$1*(')
-      .replace(/\)([a-z0-9(])/g,')*$1')
-      .replace(/\^/g,'**');
-    return out;
-  }
-  function evalAlgebraExpression(expr,vars,values){
-    const js=normaliseForEval(expr);
-    if(!/^[0-9a-z+\-*/().]+$/.test(js))return null;
-    if(/\*\*\*/.test(js))return null;
-    try{
-      const fn=new Function(...vars,`"use strict"; return (${js});`);
-      const val=Number(fn(...vars.map(v=>values[v])));
-      return Number.isFinite(val)?val:null;
-    }catch(e){return null;}
-  }
-  function algebraicallyEquivalent(input,target){
-    const vars=Array.from(new Set((String(input)+String(target)).toLowerCase().match(/[a-z]/g)||[])).sort();
-    if(vars.length>4)return false;
-    const tests=vars.length?[-5,-3,-1,2,4,7]:[0];
-    for(let i=0;i<Math.max(6,vars.length+2);i++){
-      const values={};
-      vars.forEach((v,j)=>{values[v]=tests[(i+j)%tests.length];});
-      const a=evalAlgebraExpression(input,vars,values);
-      const b=evalAlgebraExpression(target,vars,values);
-      if(a===null||b===null)return false;
-      if(Math.abs(a-b)>1e-9)return false;
-    }
-    return true;
-  }
-  function parseSimplifiedMonomialFactor(factor){
-    factor=String(factor||'').trim();
-    if(!factor)return null;
-    const numOnly=factor.match(/^(?:\d+(?:\.\d+)?|\.\d+)$/);
-    if(numOnly)return {coeff:Number(factor),vars:{},hasNumeric:true,simplified:true};
-    const m=factor.match(/^((?:\d+(?:\.\d+)?|\.\d+))?((?:[a-z](?:\^\d+)?)*)$/);
-    if(!m||!m[2])return null;
-    const coeff=m[1]?Number(m[1]):1;
-    if(!Number.isFinite(coeff))return null;
-    const vars={};
-    const tokenRe=/([a-z])(?:\^(\d+))?/g;
-    let tm;
-    while((tm=tokenRe.exec(m[2]))){
-      const pow=tm[2]?Number(tm[2]):1;
-      if(!Number.isInteger(pow)||pow<1||pow>9)return null;
-      vars[tm[1]]=(vars[tm[1]]||0)+pow;
-    }
-    return {coeff,vars,hasNumeric:!!m[1],simplified:true};
-  }
-  function mergeVarPowers(target,source){for(const [v,p] of Object.entries(source||{}))target[v]=(target[v]||0)+p;}
-  function varPowerKey(vars){
-    return Object.keys(vars||{}).sort((a,b)=>a.localeCompare(b)).map(v=>vars[v]===1?v:`${v}^${vars[v]}`).join('');
-  }
-  function parseSimplifiedMonomialTerm(term){
-    let t=String(term||'').trim();
-    if(!t)return null;
-    let sign=1;
-    if(t[0]==='+')t=t.slice(1);
-    else if(t[0]==='-'){sign=-1;t=t.slice(1);}
-    if(!t)return null;
-    const divParts=t.split('/');
-    if(divParts.length>2||!divParts[0]||(divParts.length===2&&!divParts[1]))return null;
-    const numParts=divParts[0].split('*').filter(Boolean);
-    if(!numParts.length)return null;
-    let coeff=sign,numericFactors=0,simplified=true;
-    const vars={};
-    for(const part of numParts){
-      const f=parseSimplifiedMonomialFactor(part);
-      if(!f)return null;
-      coeff*=f.coeff;
-      if(f.hasNumeric)numericFactors++;
-      mergeVarPowers(vars,f.vars);
-    }
-    if(numericFactors>1)simplified=false;
-    if(divParts.length===2){
-      const d=Number(divParts[1]);
-      if(!Number.isFinite(d)||d===0||!/^(?:\d+(?:\.\d+)?|\.\d+)$/.test(divParts[1]))return null;
-      coeff/=d;
-    }
-    return {coeff,key:varPowerKey(vars),simplified};
-  }
-  function splitTopLevelAddSub(s){
-    const terms=[];let start=0;
-    for(let i=1;i<s.length;i++){
-      const ch=s[i];
-      if(ch==='+'||ch==='-'){terms.push(s.slice(start,i));start=i;}
-    }
-    terms.push(s.slice(start));
-    return terms.filter(Boolean);
-  }
-  function parseSimplifiedExpression(input){
-    let s=String(input||'').toLowerCase().trim()
-      .replace(/[−–—]/g,'-').replace(/[×·]/g,'*').replace(/÷/g,'/')
-      .replace(/[²]/g,'^2').replace(/\s+/g,'')
-      .replace(/\{/g,'(').replace(/\}/g,')').replace(/\[/g,'(').replace(/\]/g,')');
-    if(!s||/[()]/.test(s)||!/^[0-9a-z+\-*/.^]+$/.test(s))return null;
-    const pieces=splitTopLevelAddSub(s);
-    if(!pieces.length)return null;
-    const map={};let simplified=true;
-    for(const piece of pieces){
-      const term=parseSimplifiedMonomialTerm(piece);
-      if(!term)return null;
-      if(Math.abs(term.coeff)<1e-12){simplified=false;continue;}
-      if(Object.prototype.hasOwnProperty.call(map,term.key))simplified=false;
-      map[term.key]=(map[term.key]||0)+term.coeff;
-      if(!term.simplified)simplified=false;
-    }
-    for(const [k,v] of Object.entries(map)){if(Math.abs(v)<1e-12){delete map[k];simplified=false;}}
-    if(!Object.keys(map).length)map['']=0;
-    return {map,simplified};
-  }
-  function sameSimplifiedExpression(input,target){
-    const a=parseSimplifiedExpression(input),b=parseSimplifiedExpression(target);
-    if(!a||!b||!a.simplified||!b.simplified)return false;
-    const keys=new Set([...Object.keys(a.map),...Object.keys(b.map)]);
-    for(const k of keys){if(Math.abs((a.map[k]||0)-(b.map[k]||0))>1e-9)return false;}
-    return true;
-  }
-  function inputLooksSimplified(input){
-    const parsed=parseSimplifiedExpression(input);
-    return parsed?parsed.simplified:true;
-  }
-  function answerOK(input,q){const raw=String(input||'');if(!raw.trim())return false;const a=canonical(raw),targets=[q.answerText,...(q.alts||[])].map(String),canonicalTargets=targets.map(canonical);
-    if(canonicalTargets.includes(a))return true;
-    const plainTarget=canonical(q.answerText).replace(/,/g,''); if(a===plainTarget)return true;
-    // allow simple fraction answers with or without parentheses around numerator/denominator
-    const af=normalizeFractionText(raw),tf=normalizeFractionText(q.answerText); if(af===tf)return true;
-    // accept x/2 for stacked fractions and coefficientless 1x variants
-    if(canonicalTargets.some(t=>t.replace(/^1([a-z])/,'$1')===a.replace(/^1([a-z])/,'$1')))return true;
-    // accept equivalent simplified algebra, including commutative multiplication such as 42fd = 42df
-    if(targets.some(t=>sameSimplifiedExpression(raw,t)))return true;
-    // fall back to numerical equivalence only when the student's expression is already simplified
-    if(inputLooksSimplified(raw)&&targets.some(t=>algebraicallyEquivalent(raw,t)))return true;
-    return false;
-  }
-  function parseSimpleFactorisation(input,v){
-    let s=canonical(input).replace(/\*/g,'');
-    const esc=String(v).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
-    const re=new RegExp('^(-?\d+)\((-?\d*)'+esc+'([+-]\d+)\)$');
-    const m=s.match(re);
-    if(!m)return null;
-    const outside=Number(m[1]);
-    let innerCoeff=m[2];
-    if(innerCoeff===''||innerCoeff==='+')innerCoeff=1;
-    else if(innerCoeff==='-')innerCoeff=-1;
-    else innerCoeff=Number(innerCoeff);
-    const innerConst=Number(m[3]);
-    if(!Number.isFinite(outside)||!Number.isFinite(innerCoeff)||!Number.isFinite(innerConst))return null;
-    return {outside,innerCoeff,innerConst,A:outside*innerCoeff,B:outside*innerConst};
-  }
-  function parseLinearFactorisation(input){
-    const s=canonical(input).replace(/\*/g,'');
-    const m=s.match(/^(-?\d+)\((.+)\)$/);
-    if(!m)return null;
-    const outside=Number(m[1]);
-    if(!Number.isFinite(outside)||outside===0)return null;
-    let inner=m[2].replace(/-/g,'+-');
-    if(inner.startsWith('+'))inner=inner.slice(1);
-    const pieces=inner.split('+').filter(Boolean);
-    if(!pieces.length)return null;
-    const terms={};
-    for(const piece of pieces){
-      const tm=piece.match(/^(-?\d*)([a-z]*)$/);
-      if(!tm)return null;
-      let coeffTxt=tm[1], vars=tm[2]||'';
-      let coeff;
-      if(coeffTxt===''||coeffTxt==='+') coeff=1;
-      else if(coeffTxt==='-') coeff=-1;
-      else coeff=Number(coeffTxt);
-      if(!Number.isFinite(coeff))return null;
-      const key=vars.split('').sort((a,b)=>a.localeCompare(b)).join('');
-      terms[key]=(terms[key]||0)+outside*coeff;
-    }
-    return {outside,terms};
-  }
-  function sameTermMap(a,b){
-    const clean=o=>Object.fromEntries(Object.entries(o||{}).filter(([,v])=>v!==0));
-    a=clean(a); b=clean(b);
-    const keys=new Set([...Object.keys(a),...Object.keys(b)]);
-    for(const k of keys){if((a[k]||0)!==(b[k]||0))return false;}
-    return true;
-  }
-  function factorisePartialHCF(input,q){
-    if(!q.factoriseMeta)return false;
-    if(q.factoriseMeta.terms){
-      const p=parseLinearFactorisation(input);
-      if(!p)return false;
-      return sameTermMap(p.terms,q.factoriseMeta.terms)&&Math.abs(p.outside)!==q.factoriseMeta.hcf;
-    }
-    const p=parseSimpleFactorisation(input,q.factoriseMeta.v);
-    if(!p)return false;
-    return p.A===q.factoriseMeta.A&&p.B===q.factoriseMeta.B&&Math.abs(p.outside)!==q.factoriseMeta.hcf;
-  }
-  function answerStatus(input,q){
-    if(answerOK(input,q))return 'ok';
-    if(factorisePartialHCF(input,q))return 'partial';
-    return 'bad';
-  }
-  function genQuestions(level,n,typeIds=null){const allowed=typeIds?new Set(typeIds):null;const types=TYPES.filter(t=>t.level===level&&(!allowed||allowed.has(t.id)));const qs=[];let safety=0;while(qs.length<n&&safety++<3000){const t=choice(types);const tableIndex=qs.filter(x=>x.type==='pattern_table').length;const q=t.gen({tableIndex,questionIndex:qs.length});const key=canonical(stripHTML(q.promptHTML))+'|'+canonical(q.answerText);if(qs.some(x=>x.key===key))continue;q.key=key;q.label=t.label;qs.push(q)}return qs}
+  /* ------------------------------------------------------------------ marking
+     An answer is right only if it is equal AND written the way the question asks. Equal but not in that form (the question
+     typed back again, a bracket left in, a common factor left inside) is a free hint: it used to be marked correct. */
+  const western=s=>String(s==null?'':s).replace(/[٠-٩]/g,d=>d.charCodeAt(0)-0x660).replace(/[۰-۹]/g,d=>d.charCodeAt(0)-0x6F0);
+  function oneNumber(raw){const s=western(raw).toLowerCase().replace(/[−–—]/g,'-').replace(/\s+/g,'').replace(/^[a-z]=/,'');return /^[+-]?(\d+(\.\d+)?|\.\d+)$/.test(s)?Number(s):null}
+  function judge(raw,q){
+    const s=western(raw).trim();if(!s)return 'typeFirst';
+    if(q.form==='letter'){const t=s.toLowerCase();return /^[a-z]$/.test(t)?t===q.ans:/^[a-z]\d*$|^\d+[a-z]?$/.test(t)?false:'oneLetter'}
+    if(q.form==='num'){const n=oneNumber(s);if(n!==null)return n===Number(q.ans);if(q.ask[0]==='coefficient'&&/^\d+[a-z]$/i.test(s))return false;return 'oneNumber'}
+    const C=window.MMTQCore,typed=s.toLowerCase();
+    if(q.form==='notation'){
+      if(q.kind==='power'&&(/^([a-z])2$/.test(typed)||/^([a-z])\1$/.test(typed)||/^([a-z])\s*[×*·]\s*\1$/.test(typed)))return 'usePower';
+      const r=C.CHECK.expr({expr:q.ans,form:'any'},s);if(!r.ok)return r.nudge?nudgeKey(r.nudge):false;
+      if(q.kind==='divide')return /÷/.test(typed)?'asFraction':true;
+      if(/[×*·•]/.test(typed))return 'noTimes';
+      if(q.kind==='bracket')return /\(/.test(typed)?true:'keepBracket';
+      return /^\(?[a-z]+\)?\d/.test(typed.replace(/\s/g,''))?'numberFirst':C.CHECK.expr({expr:q.ans,form:'simplify'},s).ok?true:'notSimplest'}
+    let r=C.CHECK.expr({expr:q.ans,form:q.form},s);
+    /* 3a/2b typed without brackets is read as 3a over 2b, the way it is said */
+    if(r.ok===false&&/\/\s*\d+[a-z]/i.test(s))r=C.CHECK.expr({expr:q.ans,form:q.form},s.replace(/\/\s*(\d+[a-z](?:\^2|²)?[a-z]*)/i,'/($1)'));
+    if(r.nudge)return nudgeKey(r.nudge);if(!r.ok)return false;
+    if(q.form==='expand'){const t=C.CHECK.expr({expr:q.ans,form:'simplify'},s);if(t.nudge)return nudgeKey(t.nudge)}
+    return true}
+  function nudgeKey(n){return /no equals/.test(n)?'noEquals':/can't read/.test(n)?'cantRead':/check the letter/.test(n)?'letters':/collect the like terms/.test(n)?'notCollected':/one product|expanded form/.test(n)?'notProduct':/fully factorised|without fractions/.test(n)?'partialHCF':/expand/.test(n)?'notExpanded':/exact value/.test(n)?'exact':'notSimplest'}
+
+  /* The chosen types are dealt out evenly, and nothing is repeated until a type has run out of new questions. */
+  function genQuestions(level,n,typeIds=null){const allowed=typeIds?new Set(typeIds):null,types=TYPES.filter(t=>t.level===level&&(!allowed||allowed.has(t.id))),qs=[],seen=new Set();let deck=[];
+    while(qs.length<n&&types.length){if(!deck.length)deck=shuffle(types);const t=deck.pop(),tableIndex=qs.filter(x=>x.type==='pattern_table').length;let q,key;for(let k=0;k<60;k++){q=t.gen({tableIndex});key=q.type+'|'+q.ask[0]+'|'+stripHTML(String(q.ask[1]||''))+'|'+mathTextFromHTML(q.box||q.words.en);if(!seen.has(key))break}seen.add(key);q.key=key;q.label=t.label;qs.push(q)}return qs}
 
   const el=id=>document.getElementById(id);
   const body=document.body,levelOverlay=el('levelOverlay'),typeOverlay=el('typeOverlay'),resultOverlay=el('resultOverlay'),levelDot=el('levelDot'),levelChipText=el('levelChipText'),bannerTitle=el('bannerTitle'),barFill=el('barFill'),qCounter=el('qCounter'),qLabel=el('qLabel'),qBox=el('qBox'),tableHost=el('tableHost'),answerRow=el('answerRow'),ansLabel=el('ansLabel'),ansInput=el('ansInput'),badge=el('badge'),hintLine=el('hintLine'),tipLine=el('tipLine'),prevBtn=el('prevBtn'),skipBtn=el('skipBtn'),retryBtn=el('retryBtn'),submitBtn=el('submitBtn'),nextBtn=el('nextBtn'),backBtn=el('backBtn'),resetBtn=el('resetBtn'),languageSelect=el('languageSelect'),startLanguageSelect=el('startLanguageSelect'),languageLabel=el('languageLabel'),startLanguageLabel=el('startLanguageLabel'),chooseLevelTitle=el('chooseLevelTitle'),basicName=el('basicName'),basicSub=el('basicSub'),expectedName=el('expectedName'),expectedSub=el('expectedSub'),selectTypesTitle=el('selectTypesTitle'),typesHelpText=el('typesHelpText'),typesGrid=el('typesGrid'),toggleAllTypesBtn=el('toggleAllTypesBtn'),countInp=el('countInp'),beginBtn=el('beginBtn'),typesBackBtn=el('typesBackBtn'),typesWarn=el('typesWarn'),typesWarnText=el('typesWarnText'),countLabel=el('countLabel'),scoreLine=el('scoreLine'),resultIcon=el('resultIcon'),resultSubLine=el('resultSubLine'),xpLine=el('xpLine'),saveResultStatus=el('saveResultStatus'),guestUpgradeCard=el('guestUpgradeCard'),scoreBreakdownLabel=el('scoreBreakdownLabel'),breakdown=el('breakdown'),copyBtn=el('copyBtn'),submitCompleteBtn=el('submitCompleteBtn'),submitMenuBtn=el('submitMenuBtn'),closeBtn=el('closeBtn'),menuBtn=el('menuBtn');
@@ -655,8 +517,11 @@
     return {percent,baseXP,xpMultiplier,xpEarned,xpRuleVersion:'v1_percentage_difficulty'};
   }
   function dual(main,alt){return alt?`<span class="dualText">${main}<span class="altLine">${alt}</span></span>`:main}
-  function localize(){document.documentElement.lang=lang();document.documentElement.dir=dir();languageLabel.textContent=tr('languageLabel');startLanguageLabel.textContent=tr('languageLabel');backBtn.textContent=tr('back');resetBtn.textContent=tr('reset');chooseLevelTitle.textContent=tr('chooseLevel');basicName.textContent=tr('basic');expectedName.textContent=tr('expected');basicSub.textContent=tr('basicSub');expectedSub.textContent=tr('expectedSub');document.querySelectorAll('.startPill').forEach(b=>b.textContent=tr('start'));prevBtn.textContent=tr('prev');skipBtn.textContent=tr('skip');retryBtn.textContent=tr('retry');submitBtn.textContent=state.answered?tr('next'):tr('submit');nextBtn.textContent=tr('next');closeBtn.textContent=tr('close');copyBtn.textContent=tr('copy');submitCompleteBtn.textContent='Submit to complete';submitMenuBtn.textContent='Submit and back to menu';menuBtn.textContent=tr('menu');scoreBreakdownLabel.textContent=tr('scoreBreakdown');selectTypesTitle.textContent=tr('selectTypes');typesHelpText.textContent=tr('typesHelp');countLabel.textContent=tr('totalQuestions');beginBtn.textContent=tr('begin');typesBackBtn.textContent=tr('typesBack');typesWarnText.textContent=tr('selectOne');ansLabel.textContent=tr('answer');updateToggleAllTypesLabel();hintLine.textContent=tr('hint');tipLine.textContent=tr('tip');updateHeader(); if(state.questions.length&&!state.answered)showQuestion();}
-  function updateHeader(){const name=levelName();levelChipText.innerHTML=dual(tr('levelText')(name),L().alt?tr('levelText')(L().alt):null);bannerTitle.innerHTML=dual(tr('levelText')(name),L().alt?tr('levelText')(L().alt):null);qCounter.innerHTML=dual(tr('qCounter')(Math.min(state.index+1,state.questions.length||0),state.questions.length||0),null);levelDot.style.background=state.level==='basic'?'var(--basic)':state.level==='expected'?'var(--expected)':'#cbd5e1'}
+  /* the chosen language on top, English underneath */
+  function bilingual(own,english){return lang()==='en'||own===english?english:`<span class="bilingualStack"><span class="nativeLine">${own}</span><span class="englishUnder">${english}</span></span>`}
+  const tell=k=>(L().tell||{})[k]||I18N.en.tell[k]||'';
+  function localize(){languageLabel.textContent=tr('languageLabel');startLanguageLabel.textContent=tr('languageLabel');backBtn.textContent=tr('back');resetBtn.textContent=tr('reset');chooseLevelTitle.textContent=tr('chooseLevel');basicName.textContent=tr('basic');expectedName.textContent=tr('expected');basicSub.textContent=tr('basicSub');expectedSub.textContent=tr('expectedSub');document.querySelectorAll('.startPill').forEach(b=>b.textContent=tr('start'));prevBtn.textContent=tr('prev');skipBtn.textContent=tr('skip');retryBtn.textContent=tr('retry');submitBtn.textContent=state.answered?tr('next'):tr('submit');nextBtn.textContent=tr('next');closeBtn.textContent=tr('close');copyBtn.textContent=tr('copy');submitCompleteBtn.textContent='Try saving again';menuBtn.textContent=tr('menu');scoreBreakdownLabel.textContent=tr('scoreBreakdown');selectTypesTitle.textContent=tr('selectTypes');typesHelpText.textContent=tr('typesHelp');countLabel.textContent=tr('totalQuestions');beginBtn.textContent=tr('begin');typesBackBtn.textContent=tr('typesBack');typesWarnText.textContent=tr('selectOne');ansLabel.innerHTML=bilingual(tr('answer'),'Answer:');updateToggleAllTypesLabel();tipLine.textContent=tr('tip');updateHeader(); if(state.questions[state.index])showQuestion();}
+  function updateHeader(){const name=levelName();levelChipText.innerHTML=dual(tr('levelText')(name),null);bannerTitle.innerHTML=dual(tr('levelText')(name),null);qCounter.innerHTML=dual(tr('qCounter')(Math.min(state.index+1,state.questions.length||0),state.questions.length||0),null);levelDot.style.background=state.level==='basic'?'var(--basic)':state.level==='expected'?'var(--expected)':'#cbd5e1'}
   function showOverlay(o){o.classList.add('show');body.classList.add('modalOpen')}function hideOverlay(o){o.classList.remove('show');if(!document.querySelector('.overlay.show'))body.classList.remove('modalOpen')}
   function typesForLevel(level){return TYPES.filter(t=>t.level===level)}
   function updateToggleAllTypesLabel(){if(!toggleAllTypesBtn)return;const boxes=Array.from(typesGrid?.querySelectorAll('input[type="checkbox"]')||[]);const all=boxes.length&&boxes.every(b=>b.checked);toggleAllTypesBtn.textContent=all?tr('deselectAll'):tr('selectAll')}
@@ -668,23 +533,35 @@
   function start(level,typeIds=state.activeTypeIds,n=state.quizLength){if(MMTSubmit)MMTSubmit.reset();reseed();state.level=level;state.questions=genQuestions(level,n,typeIds);state.index=0;state.score=0;state.answered=false;state.skips=0;state.results=[];state.records=[];state.savedResult=false;hideOverlay(levelOverlay);hideOverlay(typeOverlay);ansInput.disabled=false;showQuestion()}
   
   function buildTableInputs(q){
-    tableHost.innerHTML=`<table class="valueTable"><tr><th><span class="var">n</span></th>${q.tableNs.map(n=>`<th>${n}</th>`).join('')}</tr><tr><th>${tr('value')}</th>${q.tableNs.map((_,i)=>`<td><input class="tableInput" data-i="${i}" type="text" inputmode="numeric" autocomplete="off"></td>`).join('')}</tr></table>`;
+    const n='<span class="var">n</span>';
+    tableHost.innerHTML=`<table class="valueTable" dir="ltr"><tr><th>${n}</th>${q.tableNs.map(k=>`<th>${k}</th>`).join('')}</tr><tr><th>${q.box}</th>${q.tableNs.map((k,i)=>`<td><input class="tableInput" data-i="${i}" type="text" inputmode="text" autocomplete="off" aria-label="n = ${k}"></td>`).join('')}</tr></table>`;
     tableHost.style.display='block';
-    setTimeout(()=>tableHost.querySelector('.tableInput')?.focus(),30);
+    if(!state.records[state.index])tableHost.querySelector('.tableInput')?.focus({preventScroll:true});   // at once: a delayed focus takes the cursor out of a box already being typed in
   }
-  function tableAnswerOK(q){
-    const inputs=Array.from(tableHost.querySelectorAll('.tableInput'));
-    if(inputs.length!==q.tableVals.length)return false;
-    return inputs.every((inp,i)=>canonical(inp.value)===canonical(String(q.tableVals[i])));
-  }
+  function tableInputs(){return Array.from(tableHost.querySelectorAll('.tableInput'))}
   function setTableDisabled(disabled){
     tableHost.querySelectorAll('.tableInput').forEach(inp=>inp.disabled=disabled);
   }
 function celebrate(){const colors=['#2563eb','#16a34a','#eab308','#dc2626','#7c3aed','#06b6d4'];const cx=window.innerWidth/2,cy=Math.min(window.innerHeight*.42,360);for(let i=0;i<42;i++){const piece=document.createElement('div');piece.className='confettiPiece';piece.style.left=cx+'px';piece.style.top=cy+'px';piece.style.background=colors[i%colors.length];piece.style.setProperty('--dx',(Math.random()*520-260)+'px');piece.style.setProperty('--dy',(Math.random()*240+120)+'px');piece.style.setProperty('--rot',(Math.random()*720-360)+'deg');document.body.appendChild(piece);setTimeout(()=>piece.remove(),950)}}
-function showQuestion(){const q=state.questions[state.index];state.answered=false;ansInput.disabled=false;ansInput.value='';ansInput.classList.remove('correct','wrong','partial');badge.className='badge';badge.textContent='';retryBtn.style.display='none';submitBtn.style.display='inline-block';submitBtn.textContent=tr('submit');nextBtn.style.display='none';prevBtn.style.display=state.index>0?'inline-block':'none';skipBtn.style.display='inline-block';qLabel.innerHTML=q.instructionHTML||tr('questionLabel');qBox.innerHTML=q.expressionHTML||q.promptHTML;qBox.classList.toggle('small',stripHTML(q.expressionHTML||q.promptHTML).length>80);qBox.classList.remove('rtlPrompt');tableHost.style.display='none';tableHost.innerHTML='';answerRow.style.display='flex';if(q.mode==='table'){answerRow.style.display='none';buildTableInputs(q)}barFill.style.width=`${(state.index/state.questions.length)*100}%`;updateHeader();if(q.mode!=='table')setTimeout(()=>ansInput.focus(),30)}
-    function mark(ok,skipped=false,partial=false){if(state.answered)return;const q=state.questions[state.index];state.answered=true;if(ok||skipped){ansInput.disabled=true;setTableDisabled(true)}else{ansInput.disabled=false;setTableDisabled(false)}ansInput.classList.remove('correct','wrong','partial');ansInput.classList.add(ok?'correct':partial?'partial':'wrong');tableHost.querySelectorAll('.tableInput').forEach(inp=>{inp.classList.remove('correct','wrong','partial');inp.classList.add(ok?'correct':partial?'partial':'wrong')});if(ok)celebrate();state.records[state.index]={type:q.type,label:q.label,ok,skipped,partial,answer:q.answerText};state.results=state.records.filter(Boolean);state.score=state.results.filter(r=>r.ok).length;state.skips=state.results.filter(r=>r.skipped).length;if(MMTSubmit)MMTSubmit.refresh();badge.className='badge show '+(ok?'ok':partial?'partial':'bad');badge.innerHTML=ok?tr('correct'):(partial?tr('partialHCF'):(skipped?tr('skipped'):tr('incorrect')));skipBtn.style.display='none';submitBtn.style.display='inline-block';submitBtn.textContent=tr('next');nextBtn.style.display='none';prevBtn.style.display=state.index>0?'inline-block':'none';retryBtn.style.display=ok||skipped?'none':'inline-block';barFill.style.width=`${((state.index+1)/state.questions.length)*100}%`;if(ok||skipped)submitBtn.focus();else ansInput.focus()}
-    function submit(){if(state.answered){next();return}const q=state.questions[state.index];if(q.mode==='table'){mark(tableAnswerOK(q),false);return}const status=answerStatus(ansInput.value,q);mark(status==='ok',false,status==='partial')}
-  function retry(){delete state.records[state.index];state.results=state.records.filter(Boolean);state.score=state.results.filter(r=>r.ok).length;state.skips=state.results.filter(r=>r.skipped).length;state.answered=false;ansInput.disabled=false;ansInput.classList.remove('correct','wrong','partial');tableHost.querySelectorAll('.tableInput').forEach(inp=>inp.classList.remove('correct','wrong','partial'));badge.className='badge';badge.textContent='';retryBtn.style.display='none';submitBtn.style.display='inline-block';submitBtn.textContent=tr('submit');nextBtn.style.display='none';prevBtn.style.display=state.index>0?'inline-block':'none';skipBtn.style.display='inline-block';if(state.questions[state.index]?.mode==='table'){setTableDisabled(false);tableHost.querySelector('.tableInput')?.focus()}else{ansInput.select();ansInput.focus()}}
+function showQuestion(){const q=state.questions[state.index];state.answered=false;ansInput.disabled=false;ansInput.value='';ansInput.classList.remove('correct','wrong');badge.className='badge';badge.textContent='';retryBtn.style.display='none';submitBtn.style.display='inline-block';submitBtn.textContent=tr('submit');nextBtn.style.display='none';prevBtn.style.display=state.index>0?'inline-block':'none';skipBtn.style.display='inline-block';
+    qLabel.innerHTML=askHTML(q);qBox.innerHTML=q.words?bilingual(q.words[lang()]||q.words.en,q.words.en):`<span class="exprLTR">${q.box}</span>`;qBox.classList.toggle('wordsBox',!!q.words);qBox.classList.remove('small','rtlPrompt');qBox.style.display=q.mode==='table'?'none':'';
+    hintLine.innerHTML=q.hint?tell(q.hint):'';hintLine.style.display=q.hint?'':'none';
+    tableHost.style.display='none';tableHost.innerHTML='';answerRow.style.display='flex';if(q.mode==='table'){answerRow.style.display='none';buildTableInputs(q)}else if(!state.records[state.index])ansInput.focus({preventScroll:true});
+    if(state.records[state.index])restoreRecord();barFill.style.width=`${(state.index/state.questions.length)*100}%`;updateHeader()}
+    /* First wrong go: Retry. A second wrong go, or Skip, shows the answer and the question is finished. (Wrong answers used to be
+     open to any number of retries, and the right answer was never shown.) */
+  function resultWords(q,r){if(r.ok)return tr('correct');const base=r.skipped?tr('skipped'):tr('incorrect');return r.settled?`${base} <span class="rightAns" dir="auto">${tr('correctAnswer')} <bdi dir="ltr">${q.ansH}</bdi></span>`:base}
+  function mark(ok,skipped=false,userAnswer=''){if(state.answered)return;const q=state.questions[state.index];if(!ok&&!skipped)q.goes=(q.goes||0)+1;state.records[state.index]={type:q.type,label:q.label,ok,skipped,answer:q.ans,userAnswer,settled:ok||skipped||q.goes>=2};state.results=state.records.filter(Boolean);state.score=state.results.filter(r=>r.ok).length;state.skips=state.results.filter(r=>r.skipped).length;if(MMTSubmit)MMTSubmit.refresh();if(ok)celebrate();restoreRecord();barFill.style.width=`${((state.index+1)/state.questions.length)*100}%`;submitBtn.focus({preventScroll:true})}
+  function restoreRecord(){const q=state.questions[state.index],r=state.records[state.index];if(!r)return;state.answered=true;badge.className='badge show '+(r.ok?'ok':'bad');badge.innerHTML=resultWords(q,r);skipBtn.style.display='none';submitBtn.style.display='inline-block';submitBtn.textContent=tr('next');retryBtn.style.display=r.settled?'none':'inline-block';prevBtn.style.display=state.index>0?'inline-block':'none';
+    if(q.mode==='table')tableInputs().forEach((inp,i)=>{inp.disabled=true;inp.value=(r.userAnswer||[])[i]||'';const right=oneNumber(inp.value)===q.tableVals[i];inp.classList.add(right?'correct':'wrong')});
+    else{ansInput.disabled=true;ansInput.value=r.userAnswer||'';ansInput.classList.remove('correct','wrong');ansInput.classList.add(r.ok?'correct':'wrong')}}
+  function hintOnly(k){badge.className='badge show bad';badge.innerHTML=`<span dir="auto">${tell(k)}</span>`}
+    function submit(){if(state.answered){next();return}const q=state.questions[state.index];if(!q)return;
+    if(q.mode==='table'){const got=tableInputs().map(i=>i.value),n=got.map(oneNumber),k=n.findIndex((v,i)=>v===null);if(k>=0){hintOnly(got[k].trim()?'oneNumber':'fillAll');tableInputs()[k].focus();return}mark(n.every((v,i)=>v===q.tableVals[i]),false,got);return}
+    const got=judge(ansInput.value,q);if(typeof got==='string'){hintOnly(got);ansInput.focus();return}mark(got,false,ansInput.value)}
+  function retry(){const r=state.records[state.index],q=state.questions[state.index];delete state.records[state.index];state.results=state.records.filter(Boolean);state.score=state.results.filter(x=>x.ok).length;state.skips=state.results.filter(x=>x.skipped).length;showQuestion();
+    /* a table keeps the boxes that were right */
+    if(q.mode==='table'&&r)tableInputs().forEach((inp,i)=>{if(oneNumber((r.userAnswer||[])[i])===q.tableVals[i])inp.value=r.userAnswer[i]})}
   function next(){if(!state.answered)return;state.index++;if(state.index>=state.questions.length){finish()}else showQuestion()}
   function prev(){if(state.index<=0)return;state.index--;showQuestion()}
 
@@ -722,22 +599,21 @@ function showQuestion(){const q=state.questions[state.index];state.answered=fals
     const isRegistered=window.MMTFirebase?.mode==='registered';
     resultIcon.textContent=isRegistered?'✅':'🏆';
     resultSubLine.textContent=isRegistered
-      ? 'Your result is ready to save to your dashboard. Your teacher will be able to view this result once you submit.'
+      ? 'Your result goes to your dashboard, where your teacher can see it.'
       : 'Screenshot or copy this result if your teacher needs evidence of completion.';
     xpLine.textContent=`XP earned: ${xp.xpEarned} XP (base ${xp.baseXP} × ${xp.xpMultiplier})`;
     xpLine.classList.toggle('show',isRegistered);
     guestUpgradeCard.classList.toggle('show',!isRegistered);
     saveResultStatus.className='saveResultStatus';
     saveResultStatus.textContent='';
-    copyBtn.style.display=isRegistered?'none':'inline-block';
-    submitCompleteBtn.style.display=isRegistered?'inline-block':'none';
-    submitMenuBtn.style.display=isRegistered?'inline-block':'none';
-    closeBtn.style.display=isRegistered?'none':'inline-block';
-    menuBtn.style.display=isRegistered?'none':'inline-block';
+    copyBtn.style.display='inline-block';closeBtn.style.display='inline-block';menuBtn.style.display='inline-block';
+    submitCompleteBtn.style.display='none';submitMenuBtn.style.display='none';
     const byType=new Map();for(const r of state.results){const key=r.type||r.label;const cur=byType.get(key)||{c:0,t:0,s:0,label:r.label};cur.t++;if(r.ok)cur.c++;if(r.skipped)cur.s++;byType.set(key,cur)}
     state.pendingByType=byType;
-    breakdown.innerHTML='';for(const [id,v]of byType.entries()){const row=document.createElement('div');row.className='breakdownRow';row.innerHTML=`<span>${trType(id,v.label)}</span><span>${v.c}/${v.t}${v.s?` (skipped: ${v.s})`:''}</span>`;breakdown.appendChild(row)}
-    showOverlay(resultOverlay)
+    breakdown.innerHTML='';for(const [id,v]of byType.entries()){const row=document.createElement('div');row.className='breakdownRow';row.innerHTML=`<span>${bilingual(trType(id,v.label),I18N.en.typeLabels[id]||v.label)}</span><span>${v.c}/${v.t}${v.s?` (skipped: ${v.s})`:''}</span>`;breakdown.appendChild(row)}
+    showOverlay(resultOverlay);
+    /* The student used to have to press "Submit to complete" as well; anyone who closed the page first lost the result. */
+    if(isRegistered)submitLoggedInResult();
   }
   function copyResults(){const name=levelName();const lines=[tr('copyTitle')(name),tr('score')(state.score,state.questions.length),''];breakdown.querySelectorAll('.breakdownRow').forEach(r=>lines.push(r.textContent.trim()));navigator.clipboard?.writeText(lines.join('\n')).then(()=>{copyBtn.textContent='Copied ✓';setTimeout(()=>copyBtn.textContent=tr('copy'),1200)}).catch(()=>{})}
 
@@ -757,7 +633,7 @@ function showQuestion(){const q=state.questions[state.index];state.answered=fals
   }
   async function saveFirebaseAchievement(byType){
     if(state.savedResult)return {alreadySaved:true};
-    const typeSummary=Array.from(byType.entries()).map(([id,v])=>({typeId:id,label:trType(id,v.label),ok:v.c,total:v.t,skipped:v.s||0}));
+    const typeSummary=Array.from(byType.entries()).map(([id,v])=>({typeId:id,label:I18N.en.typeLabels[id]||v.label,ok:v.c,total:v.t,skipped:v.s||0}));
     const xp=state.pendingXP||calculateXP(state.score,state.questions.length);
     try{
       const result=await window.MMTFirebase?.saveAchievement?.({
@@ -788,26 +664,24 @@ function showQuestion(){const q=state.questions[state.index];state.answered=fals
       throw err;
     }
   }
-  async function submitLoggedInResult(backToMenu=false){
-    submitCompleteBtn.disabled=true;submitMenuBtn.disabled=true;
-    saveResultStatus.textContent='Saving result to your dashboard…';
+  async function submitLoggedInResult(){
+    if(state.saving||state.savedResult)return;
+    state.saving=true;submitCompleteBtn.style.display='none';
+    saveResultStatus.textContent='Saving your result to your dashboard…';
     saveResultStatus.className='saveResultStatus show info';
+    const failed=()=>{
+      saveResultStatus.textContent='Your result has not been saved. Check your internet connection, then press Try saving again.';
+      saveResultStatus.className='saveResultStatus show bad';
+      submitCompleteBtn.style.display='inline-block';
+    };
     try{
       const result=await saveFirebaseAchievement(state.pendingByType||new Map());
       if(result?.saved || result?.alreadySaved){
-        saveResultStatus.textContent=`Result saved. ${state.pendingXP?.xpEarned||0} XP added to this achievement.`;
+        saveResultStatus.textContent=`Saved to your dashboard. ${state.pendingXP?.xpEarned||0} XP added.`;
         saveResultStatus.className='saveResultStatus show ok';
-        if(backToMenu)setTimeout(openMenu,450);else setTimeout(()=>hideOverlay(resultOverlay),450);
-      }else{
-        saveResultStatus.textContent='Result was not saved. Please check student login and Firebase connection.';
-        saveResultStatus.className='saveResultStatus show bad';
-        submitCompleteBtn.disabled=false;submitMenuBtn.disabled=false;
-      }
-    }catch(err){
-      saveResultStatus.textContent='Could not save this result. Check Firestore rules and internet connection.';
-      saveResultStatus.className='saveResultStatus show bad';
-      submitCompleteBtn.disabled=false;submitMenuBtn.disabled=false;
-    }
+      }else failed();
+    }catch(err){ failed(); }
+    finally{ state.saving=false; }
   }
   function applyAssignmentIfPresent(){
     const assignment=readAssignmentFromURL();
@@ -869,7 +743,7 @@ function showQuestion(){const q=state.questions[state.index];state.answered=fals
   }
 
   languageSelect.addEventListener('change',()=>{state.language=languageSelect.value;startLanguageSelect.value=state.language;localize()});startLanguageSelect.addEventListener('change',()=>{state.language=startLanguageSelect.value;languageSelect.value=state.language;localize()});document.querySelectorAll('.startPill').forEach(b=>b.addEventListener('click',()=>buildTypeChooser(b.dataset.level)));
-  toggleAllTypesBtn.addEventListener('click',()=>{const boxes=Array.from(typesGrid.querySelectorAll('input[type="checkbox"]'));const all=boxes.length&&boxes.every(b=>b.checked);boxes.forEach(b=>b.checked=!all);updateToggleAllTypesLabel()});beginBtn.addEventListener('click',beginSelectedQuiz);typesBackBtn.addEventListener('click',()=>{hideOverlay(typeOverlay);showOverlay(levelOverlay)});backBtn.addEventListener('click',openMenu);resetBtn.addEventListener('click',()=>{resetQuizShell();hideOverlay(typeOverlay);showOverlay(levelOverlay)});prevBtn.addEventListener('click',prev);skipBtn.addEventListener('click',()=>mark(false,true));retryBtn.addEventListener('click',retry);submitBtn.addEventListener('click',submit);nextBtn.addEventListener('click',next);ansInput.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();submit()}});tableHost.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();submit()}});document.addEventListener('keydown',e=>{if(e.key==='Enter'&&document.activeElement!==ansInput&&!tableHost.contains(document.activeElement)&&state.questions.length){e.preventDefault();state.answered?next():submit()}});copyBtn.addEventListener('click',copyResults);submitCompleteBtn.addEventListener('click',()=>submitLoggedInResult(false));submitMenuBtn.addEventListener('click',()=>submitLoggedInResult(true));closeBtn.addEventListener('click',()=>hideOverlay(resultOverlay));menuBtn.addEventListener('click',openMenu);
+  toggleAllTypesBtn.addEventListener('click',()=>{const boxes=Array.from(typesGrid.querySelectorAll('input[type="checkbox"]'));const all=boxes.length&&boxes.every(b=>b.checked);boxes.forEach(b=>b.checked=!all);updateToggleAllTypesLabel()});beginBtn.addEventListener('click',beginSelectedQuiz);typesBackBtn.addEventListener('click',()=>{hideOverlay(typeOverlay);showOverlay(levelOverlay)});backBtn.addEventListener('click',openMenu);resetBtn.addEventListener('click',()=>{resetQuizShell();hideOverlay(typeOverlay);showOverlay(levelOverlay)});prevBtn.addEventListener('click',prev);skipBtn.addEventListener('click',()=>mark(false,true,''));retryBtn.addEventListener('click',retry);submitBtn.addEventListener('click',submit);nextBtn.addEventListener('click',next);ansInput.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();submit()}});tableHost.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();submit()}});document.addEventListener('keydown',e=>{if(e.key==='Enter'&&!(document.activeElement&&document.activeElement.closest('button,input,select,a'))&&!document.querySelector('.overlay.show,.firebaseOverlay:not(.hidden)')&&state.questions.length){e.preventDefault();state.answered?next():submit()}});copyBtn.addEventListener('click',copyResults);submitCompleteBtn.addEventListener('click',submitLoggedInResult);closeBtn.addEventListener('click',()=>hideOverlay(resultOverlay));menuBtn.addEventListener('click',openMenu);
   teacherAssignBtn?.addEventListener('click',()=>{renderBuilderTypes();showOverlay(teacherBuilderOverlay)});builderLevel?.addEventListener('change',renderBuilderTypes);document.querySelectorAll('.levelToggleBtn').forEach(btn=>btn.addEventListener('click',()=>{builderLevel.value=btn.dataset.level;renderBuilderTypes()}));builderCount?.addEventListener('input',()=>{assignmentLinkOut.value=''});builderTypes?.addEventListener('change',updateBuilderToggle);builderToggleAllBtn?.addEventListener('click',()=>{const boxes=Array.from(builderTypes.querySelectorAll('input[type="checkbox"]'));const all=boxes.length&&boxes.every(b=>b.checked);boxes.forEach(b=>b.checked=!all);updateBuilderToggle()});generateAssignmentBtn?.addEventListener('click',generateAssignmentLink);copyAssignmentBtn?.addEventListener('click',async()=>{const link=assignmentLinkOut.value||generateAssignmentLink();if(!link)return;try{await navigator.clipboard.writeText(link);copyAssignmentBtn.textContent='Copied ✓';setTimeout(()=>copyAssignmentBtn.textContent='Copy link',1200)}catch(e){window.prompt('Copy this link:',link)}});closeBuilderBtn?.addEventListener('click',()=>{ assignmentLinkOut.value=''; renderBuilderTypes(); showOverlay(teacherBuilderOverlay); });
   function openTeacherBuilderOnLoad(){
     renderBuilderTypes();

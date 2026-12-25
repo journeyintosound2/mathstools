@@ -142,7 +142,7 @@ function coneFindSlantQuestion() {
   const T = PI * r * r + PI * r * L;
   return q({
     type: "cone-find-slant", marks: 3,
-    prompt: `A solid cone has radius ${r} ${u} and perpendicular height ${h} ${u}. Find its slant height and total surface area${l ? "" : ", correct to 2 decimal places"}.`,
+    prompt: `A solid cone has radius ${r} ${u} and perpendicular height ${h} ${u}. Find its slant height, and its total surface area correct to 2 decimal places.`,
     diagram: solid("cone", { r, h }, { r: `${r} ${u}`, h: `${h} ${u}`, l: "l" }),
     answer: `l = ${l ? l : f2(L)} ${u}; SA ≈ ${f2(T)} ${sq(u)}`,
     working: [`l = √(${r}² + ${h}²) = ${l ? l : `√${r * r + h * h} ≈ ${f2(L)}`}`, `SA = π × ${r}² + π × ${r} × ${f2(L)} ≈ ${f2(T)}`],
@@ -197,7 +197,7 @@ function compositeSolidSaQuestion() {
   }
   const [r, h, l] = choice([[3, 4, 5], [5, 12, 13], [6, 8, 10]]);
   const S = 2 * PI * r * r + PI * r * l;
-  return q({ type: "composite-solid-sa", marks: 3, prompt: `A toy is a hemisphere of radius ${r} ${u} on top of a cone of the same radius with slant height ${l} ${u}. Find its surface area, correct to 2 decimal places.`, diagram: solid("cone-hemisphere", { r, h }, { r: `${r} ${u}` }), answer: `${f2(S)} ${sq(u)}`, working: [`Hemisphere curved 2πr² = ${2 * r * r}π`, `Cone curved πrl = ${r * l}π`, `Total ${2 * r * r + r * l}π ≈ ${f2(S)}`], space: SPACE_SIZES.MEDIUM, mcDistractors: [`${f2(S + PI * r * r)} ${sq(u)}`, `${f2(4 * PI * r * r + PI * r * l)} ${sq(u)}`], tags: ["composite"] });
+  return q({ type: "composite-solid-sa", marks: 3, prompt: `A toy is a hemisphere of radius ${r} ${u} on top of a cone of the same radius with slant height ${l} ${u}. Find its surface area, correct to 2 decimal places.`, diagram: solid("cone-hemisphere", { r, h }, { r: `${r} ${u}`, l: `${l} ${u}` }), answer: `${f2(S)} ${sq(u)}`, working: [`Hemisphere curved 2πr² = ${2 * r * r}π`, `Cone curved πrl = ${r * l}π`, `Total ${2 * r * r + r * l}π ≈ ${f2(S)}`], space: SPACE_SIZES.MEDIUM, mcDistractors: [`${f2(S + PI * r * r)} ${sq(u)}`, `${f2(4 * PI * r * r + PI * r * l)} ${sq(u)}`], tags: ["composite"] });
 }
 
 function saFindDimensionQuestion() {

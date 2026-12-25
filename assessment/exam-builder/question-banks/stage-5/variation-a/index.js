@@ -146,14 +146,15 @@ function directGraphQuestion() {
   const k = choice([new Q(1, 2), new Q(2, 1), new Q(3, 1), new Q(3, 2), new Q(2, 3), new Q(4, 1), new Q(5, 2)]);
   const xp = k.d * choice([2, 3, 4].filter(v => k.d * v <= 8)); const yp = (k.n * xp) / k.d;
   const yMax = Math.ceil(Math.max(yp, k.n * 8 / k.d) / 2) * 2 + 2;
+  const X = k.d === 3 ? 24 : 20;                                      // so that y is a whole number
   return q({
     type: "direct-graph", marks: 2,
-    prompt: "In this graph, y varies directly as x. Find the constant of variation and the equation connecting y and x, and use the equation to find y when x = 20.",
+    prompt: `In this graph, y varies directly as x. Find the constant of variation and the equation connecting y and x, and use the equation to find y when x = ${X}.`,
     diagram: plane({ xMin: 0, xMax: 8, yMin: 0, yMax, yLabelEvery: yMax > 12 ? 2 : 1, curves: [{ kind: "line", m: k.n / k.d, c: 0, domain: [0, 8] }], points: [{ x: xp, y: yp, label: `(${xp}, ${num(yp)})`, labelPos: "se" }] }),
-    answer: `y = ${k.d === 1 ? k.n : k.toString()}x; y = ${num((k.n * 20) / k.d)}`,
-    working: [`The line passes through the origin, so y = kx. The gradient is the constant of variation.`, `k = ${num(yp)} ÷ ${xp} = ${k.text()}`, `x = 20: y = ${k.text()} × 20 = ${num((k.n * 20) / k.d)}`],
+    answer: `y = ${k.d === 1 ? k.n : k.toString()}x; y = ${num((k.n * X) / k.d)}`,
+    working: [`The line passes through the origin, so y = kx. The gradient is the constant of variation.`, `k = ${num(yp)} ÷ ${xp} = ${k.text()}`, `x = ${X}: y = ${k.text()} × ${X} = ${num((k.n * X) / k.d)}`],
     space: SPACE_SIZES.MEDIUM,
-    mcDistractors: [`y = ${new Q(k.d, k.n).toString()}x; y = ${num(+(k.d * 20 / k.n).toFixed(2))}`, `y = x + ${num(yp - xp)}; y = ${num(20 + yp - xp)}`],
+    mcDistractors: [`y = ${new Q(k.d, k.n).toString()}x; y = ${num(+(k.d * X / k.n).toFixed(2))}`, `y = x + ${num(yp - xp)}; y = ${num(X + yp - xp)}`],
     tags: ["direct variation", "graph"]
   });
 }

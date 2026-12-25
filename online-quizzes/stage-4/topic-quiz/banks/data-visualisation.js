@@ -180,7 +180,10 @@ add("expected", "e-misleading", "Misleading graphs", () => {
   if (new Set(vals).size < 2) vals[0] += 3;
   const yMin = Math.floor((base - 2) / 2) * 2;
   const opts = shuffle(["The vertical axis does not start at zero", "The columns are different colours", "There is no title on the graph", "The categories are in alphabetical order"]);
-  return { prompt: `Why is this column graph <b>misleading</b>?`, diagram: ST({ chartType: "column", title: "Sales", xLabel: "", yLabel: "Sales", categories: cats, values: vals, yMin, yStep: 2, yMax: Math.max(...vals) + 2 }), mode: "mc", options: opts, correct: opts.indexOf("The vertical axis does not start at zero"), why: `The axis starts at ${yMin}, so small differences (${Math.min(...vals)} to ${Math.max(...vals)}) look huge.` };
+  const diagram = ST({ chartType: "column", title: "Sales", xLabel: "", yLabel: "Sales", categories: cats, values: vals, yMin, yStep: 2, yMax: Math.max(...vals) + 2 }), hi = vals.indexOf(Math.max(...vals)), lo = vals.indexOf(Math.min(...vals)), k = ri(0, 2);
+  if (k === 1) return { prompt: `The columns look very different in height. What is the real difference between the sales for ${cats[hi]} and ${cats[lo]}?`, diagram, mode: "num", value: vals[hi] - vals[lo], why: `${vals[hi]} − ${vals[lo]} = ${vals[hi] - vals[lo]}. The axis starts at ${yMin}, not zero, so a small difference looks large.` };
+  if (k === 2) { const fix = "Start the vertical axis at zero", o2 = shuffle([fix, "Make the columns wider", "Put the columns in order of height", "Colour every column differently"]); return { prompt: `This column graph is misleading. Which change would make it <b>fairer</b>?`, diagram, mode: "mc", options: o2, correct: o2.indexOf(fix), why: `The axis starts at ${yMin}, so small differences (${Math.min(...vals)} to ${Math.max(...vals)}) look huge.` }; }
+  return { prompt: `Why is this column graph <b>misleading</b>?`, diagram, mode: "mc", options: opts, correct: opts.indexOf("The vertical axis does not start at zero"), why: `The axis starts at ${yMin}, so small differences (${Math.min(...vals)} to ${Math.max(...vals)}) look huge.` };
 });
 
 MMTQ.run({

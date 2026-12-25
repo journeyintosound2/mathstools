@@ -73,9 +73,20 @@ const VOCAB = [
   ["a chord that passes through the centre", "diameter"]
 ];
 
+/* the one it is most often mixed up with */
+const WHY = {
+  chord: "A chord joins two points on the circle and stops there. A secant goes on past them.",
+  tangent: "A tangent touches the circle once. A secant cuts it twice.",
+  secant: "A secant cuts the circle at two points. A tangent only touches it at one.",
+  sector: "A sector is cut off by two radii, like a slice of pizza. A segment is cut off by a chord.",
+  segment: "A segment is cut off by a chord. A sector is cut off by two radii.",
+  arc: "An arc is a curved part of the circle itself. A chord is the straight interval that joins its ends.",
+  diameter: "A diameter is the longest chord, because it goes through the centre."
+};
+
 function circleVocabularyQuestion() {
   const [d, w] = choice(VOCAB);
-  return q({ type: "circle-vocabulary", marks: 1, prompt: `What is the name for ${d}?`, answer: w[0].toUpperCase() + w.slice(1), working: [], space: SPACE_SIZES.SMALL, mcDistractors: shuffle(VOCAB.filter(v => v[1] !== w)).slice(0, 3).map(v => v[1][0].toUpperCase() + v[1].slice(1)), tags: ["vocabulary"] });
+  return q({ type: "circle-vocabulary", marks: 1, prompt: `What is the name for ${d}?`, answer: w[0].toUpperCase() + w.slice(1), working: [WHY[w]], space: SPACE_SIZES.SMALL, mcDistractors: shuffle(VOCAB.filter(v => v[1] !== w)).slice(0, 3).map(v => v[1][0].toUpperCase() + v[1].slice(1)), tags: ["vocabulary"] });
 }
 
 function chordPerpendicularQuestion() {
@@ -270,7 +281,8 @@ function twoTangentsQuestion() {
 
 function alternateSegmentQuestion() {
   const a0 = 270; const T = on(a0);
-  const bDeg = randInt(300, 350); const cDeg = randInt(130, 230);
+  /* the angle at T is half the arc TB, so it is a whole number from 40° to 60°, wide enough for its label to sit clear of the circle */
+  const bDeg = 2 * randInt(175, 195); const cDeg = randInt(120, 222);
   const B = on(bDeg); const C = on(cDeg);
   const tx = [T[0] + 170, T[1]]; const tx2 = [T[0] - 170, T[1]];
   const pts = { T, B, C, _t: tx, _s: tx2, O: [0, 0] };

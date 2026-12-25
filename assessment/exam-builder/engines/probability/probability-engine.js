@@ -221,8 +221,11 @@ window.MMT_PROBABILITY_ENGINE = (() => {
     // written inline ("1/3") instead so the tree stays within print height.
     const hasFrac = JSON.stringify(branches).includes("/");
     const stacked = hasFrac && leaves.length <= 4;
-    const gap = c.leafGap || (stacked ? 56 : leaves.length > 6 ? 30 : 38);
-    const colW = 150;
+    const gap = c.leafGap || (stacked ? 66 : leaves.length > 6 ? 32 : 40);
+    // room for the longest label between two sets of branches, so no branch runs into a word
+    const wide = s => String(s).length * (TEXT - 1) * 0.56;
+    const maxW = (function longest(list) { return Math.max(0, ...list.map(b => Math.max(wide(b.label), longest(b.children || [])))); })(branches);
+    const colW = Math.max(150, Math.round(116 + maxW));
     const x0 = 24;
     const top = 26;
     const g = el("g");
@@ -249,10 +252,11 @@ window.MMT_PROBABILITY_ENGINE = (() => {
     function draw(list, level, fromX, fromY, path) {
       list.forEach(b => {
         const nx = x0 + (level + 1) * colW;
-        g.appendChild(el("line", { x1: r1(fromX + 8), y1: r1(fromY), x2: r1(nx - 22), y2: r1(b._y), stroke: INK, "stroke-width": 1.8 }));
-        const mx = fromX + (nx - fromX) * (stacked ? 0.5 : 0.6) - 6;
-        const off = stacked ? 18 : 12;
-        const tt = stacked ? 0.5 : 0.6;
+        const xa = fromX + 6, xb = nx - 24, slope = Math.abs((b._y - fromY) / (xb - xa));
+        g.appendChild(el("line", { x1: r1(xa), y1: r1(fromY), x2: r1(xb), y2: r1(b._y), stroke: INK, "stroke-width": 1.8 }));
+        const tt = stacked ? 0.52 : 0.6, mx = xa + (xb - xa) * tt;
+        // clear of its branch, however steep: half its height, and what the branch climbs in half its width
+        const off = stacked ? (b.p === null || b.p === undefined ? 17 + slope * 20 : 22 + slope * 11) : 10 + slope * 12;
         const my = fromY + (b._y - fromY) * tt - (b._y < fromY ? off : b._y > fromY ? -off : off);
         const flat = Math.abs(b._y - fromY) < 1;
         if (stacked || b.p === null || b.p === undefined) probText(g, b.p, mx, flat && !stacked ? fromY : my, { fill: PURPLE });
@@ -262,17 +266,17 @@ window.MMT_PROBABILITY_ENGINE = (() => {
           if (flat) g.appendChild(el("rect", { x: r1(mx - String(b.p).length * 4.5 - 3), y: r1(yy - 9), width: String(b.p).length * 9 + 6, height: 18, fill: "#fff" }));
           text(g, b.p, mx, yy, { size: TEXT - 3, weight: 700, fill: PURPLE });
         }
-        text(g, b.label, nx - 8, b._y, { weight: 700, size: TEXT - 1 });
+        text(g, b.label, nx - 18, b._y, { weight: 700, size: TEXT - 1, anchor: "start" });
         const p2 = [...path, b];
-        if (b.children && b.children.length) draw(b.children, level + 1, nx + 10, b._y, p2);
-        else if (c.outcomes) text(g, p2.map(n => n.short || n.label).join(""), x0 + (D + 1) * colW - 40, b._y, { size: TEXT - 2, anchor: "start", fill: "#374151" });
+        if (b.children && b.children.length) draw(b.children, level + 1, nx - 18 + wide(b.label), b._y, p2);
+        else if (c.outcomes) text(g, p2.map(n => n.short || n.label).join(""), x0 + D * colW + maxW + 8, b._y, { size: TEXT - 2, anchor: "start", fill: "#374151" });
       });
     }
     const rootY = (Math.min(...branches.map(b => b._y)) + Math.max(...branches.map(b => b._y))) / 2;
     g.appendChild(el("circle", { cx: x0, cy: r1(rootY), r: 3.5, fill: INK }));
     draw(branches, 0, x0, rootY, []);
-    if (Array.isArray(c.stageNames)) c.stageNames.forEach((nm, i) => text(g, nm, x0 + (i + 1) * colW - 8, 8, { size: TEXT - 3, fill: "#475569", weight: 700 }));
-    const W = x0 + (D + 1) * colW + (c.outcomes ? 60 : 10);
+    if (Array.isArray(c.stageNames)) c.stageNames.forEach((nm, i) => text(g, nm, x0 + (i + 1) * colW - 18, -8, { size: TEXT - 3, fill: "#475569", weight: 700, anchor: "start" }));
+    const W = x0 + D * colW + maxW + (c.outcomes ? 60 : 10);
     const H = top + (leaves.length - 1) * gap + 26;
     return finish(target, g, W, H, "tree diagram");
   }

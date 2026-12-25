@@ -92,6 +92,14 @@
   function watch() {
     var area = $(".qArea") || $(".stage"); if (!area) return;
     new MutationObserver(later).observe(area, { childList: true, subtree: true, characterData: true });
+    /* a new question starts at its top: on a tablet or phone the page stayed scrolled to the last one's
+       buttons, so the new question's words and picture were off the screen */
+    var qc = $("#qCounter"), stage = $(".stage"), was = qc ? qc.textContent : "";
+    if (qc && stage) new MutationObserver(function () {
+      if (qc.textContent === was) return; was = qc.textContent;
+      var bar = $(".mmtTopbar"), h = bar && getComputedStyle(bar).position === "sticky" ? bar.offsetHeight : 0, t = stage.getBoundingClientRect().top;
+      if (t < h) scrollTo(0, Math.max(0, scrollY + t - h - 10));
+    }).observe(qc, { childList: true, subtree: true, characterData: true });
     addEventListener("resize", later);
     later();
   }

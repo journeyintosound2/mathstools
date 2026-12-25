@@ -7,6 +7,8 @@
   Renderers should rely on this shape rather than topic-specific internals.
 */
 
+import { tidyQuestion } from "../utils/plain-words.js";
+
 export const QUESTION_LEVELS = Object.freeze({
   BASIC: "basic",
   EXPECTED: "expected",
@@ -78,6 +80,8 @@ export function createQuestion({
   };
 
   if (answerDiagram) question.answerDiagram = answerDiagram;
+
+  tidyQuestion(question);          // "1 parts" → "1 part", "1x" → "x", "a 8%" → "an 8%"
 
   validateQuestion(question);
   return question;

@@ -474,9 +474,12 @@ function checkTheWorkingQuestion() {
     { shown: `(3${x})${sup(2)} = 3${x}²`, ok: false, right: `9${x}²`, why: "Both factors inside the bracket are squared: 3² = 9." },
     { shown: `5${x}⁰ = 1`, ok: false, right: "5", why: `Only the ${x} is raised to the power 0; 5 × 1 = 5.` },
     { shown: `${x}${sup(a + b)} ÷ ${x}${sup(b)} = ${x}${sup(a)}`, ok: true, right: `${x}${sup(a)}`, why: "Correct: subtract the indices." },
+    { shown: `(2${x})${sup(3)} = 8${x}³`, ok: true, right: `8${x}³`, why: "Correct: both factors inside the bracket are cubed, and 2³ = 8." },
+    { shown: `${x}${sup(a)} × ${x}${sup(b)} = ${x}${sup(a + b)}`, ok: true, right: `${x}${sup(a + b)}`, why: "Correct: add the indices." },
+    { shown: `4${x}⁰ = 4`, ok: true, right: "4", why: `Correct: only the ${x} is raised to the power 0, and 4 × 1 = 4.` },
     { shown: `2${sup(-3)} = ${MINUS}8`, ok: false, right: "1/8", why: "A negative index means a reciprocal, not a negative number." }
   ];
-  const cse = choice(cases);
+  const right = Math.random() < 0.45, cse = choice(cases.filter(z => z.ok === right));   // about as often right as wrong
   return q({
     type: "check-the-working", marks: 2,
     prompt: `Is this simplification correct? ${cse.shown}. If not, give the correct answer and explain.`,
@@ -495,10 +498,10 @@ function multiPartIndicesAQuestion() {
     type: "multi-part-indices-a", marks: 4,
     prompt: "Simplify, or evaluate where there are no pronumerals.",
     subparts: [
-      { label: "(a)", prompt: `${x}${sup(a)} × ${x}${sup(b)}`, marks: 1, answer: mono(1, { [x]: a + b }), working: [`${a} + ${b} = ${a + b}`] },
-      { label: "(b)", prompt: `(${mono(c, { [x]: a })})²`, marks: 1, answer: mono(c * c, { [x]: 2 * a }), working: [`${c}² = ${c * c}; ${a} × 2 = ${2 * a}`] },
-      { label: "(c)", prompt: `${mono(7, { [x]: 0 })} + ${x}⁰`, marks: 1, answer: "8", working: ["7 × 1 + 1 = 8"] },
-      { label: "(d)", prompt: `${base}${sup(-e)}`, marks: 1, answer: rat(1, base ** e), working: [`1/${base}${sup(e)}`] }
+      { label: "(a)", prompt: `${x}${sup(a)} × ${x}${sup(b)}`, marks: 1, answer: mono(1, { [x]: a + b }), working: [`Add the indices: ${a} + ${b} = ${a + b}`] },
+      { label: "(b)", prompt: `(${mono(c, { [x]: a })})²`, marks: 1, answer: mono(c * c, { [x]: 2 * a }), working: [`Square both factors: ${c}² = ${c * c}, and ${a} × 2 = ${2 * a}`] },
+      { label: "(c)", prompt: `7${x}⁰ + ${x}⁰`, marks: 1, answer: "8", working: [`${x}⁰ = 1, so 7 × 1 + 1 = 8`] },
+      { label: "(d)", prompt: `${base}${sup(-e)}`, marks: 1, answer: rat(1, base ** e), working: [e === 1 ? `${base}${sup(-1)} means 1 ÷ ${base}` : `${base}${sup(-e)} = 1/${base}${sup(e)} = 1/${base ** e}`] }
     ],
     answer: `(a) ${mono(1, { [x]: a + b })}; (b) ${mono(c * c, { [x]: 2 * a })}; (c) 8; (d) ${rat(1, base ** e)}`,
     working: [],

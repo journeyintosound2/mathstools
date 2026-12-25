@@ -99,7 +99,7 @@ function readDotPlotQuestion() {
 }
 
 function readTableQuestion() {
-  const days = ["Mon", "Tue", "Wed", "Thu", "Fri"]; const vals = days.map(() => randInt(3, 20));
+  const days = ["Mon", "Tue", "Wed", "Thu", "Fri"]; let vals; do { vals = days.map(() => randInt(3, 20)); } while (vals.filter(x => x === Math.max(...vals)).length > 1);   // one busiest day, never a tie
   const i = randInt(0, 4); const v = choice(["read", "most", "diff"]);
   const table = { headerRow: true, rows: [["Day", ...days], ["Books", ...vals.map(String)]] };
   if (v === "read") return q2({ type: "read-table", marks: 1, prompt: `The table shows books borrowed from the library. How many books were borrowed on ${days[i]}?`, table, answer: String(vals[i]), working: [`Find ${days[i]} and read down.`], space: SPACE_SIZES.SMALL, mcDistractors: vals.filter((_, k) => k !== i).map(String).slice(0, 3), tags: ["table"] });

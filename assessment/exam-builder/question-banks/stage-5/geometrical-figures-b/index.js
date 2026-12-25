@@ -195,7 +195,7 @@ function angleReasoningIsoscelesQuestion() {
   const apex = choice([30, 40, 50, 70, 80, 100, 110, 36, 64]);
   const base = (180 - apex) / 2;
   const askApex = Math.random() < 0.4;
-  const P = triFromAngles(base, base, 140);
+  const P = triFromAngles(base, base, apex > 90 ? 240 : 170);
   return q({
     type: "angle-reasoning-isosceles", marks: 2,
     prompt: `In the isosceles triangle, AC = BC. Find x, giving reasons.`,
@@ -212,8 +212,8 @@ function angleReasoningParallelQuestion() {
   const a = randInt(35, 80);
   const kind = choice(["alternate", "corresponding", "co-interior"]);
   // two horizontal parallels and a transversal
-  const pts = { _a: [0, 0], _b: [300, 0], _c: [0, 120], _d: [300, 120] };
-  const dx = 120 / Math.tan(a * Math.PI / 180);
+  const dx = 120 / Math.tan(a * Math.PI / 180), left = Math.min(0, 40 - dx);        // both lines reach past the transversal
+  const pts = { _a: [left, 0], _b: [270, 0], _c: [left, 120], _d: [270, 120] };
   pts.E = [110, 0]; pts.F = [110 - dx, 120];
   pts._t1 = [pts.E[0] + dx * 0.5, -60]; pts._t2 = [pts.F[0] - dx * 0.5, 180];
   const given = { at: "E", from: "_b", to: "F" };
@@ -236,9 +236,10 @@ function angleReasoningParallelQuestion() {
 function angleValue(pts, target) { return angleAt(pts, target.at, target.from, target.to); }
 
 function polygonAnglesQuestion() {
-  const n = choice([5, 6, 7, 8, 9, 10, 12]);
+  let n = choice([5, 6, 7, 8, 9, 10, 12]);
   const names = { 5: "pentagon", 6: "hexagon", 7: "heptagon", 8: "octagon", 9: "nonagon", 10: "decagon", 12: "dodecagon" };
   const v = choice(["sum", "regular", "find-n"]);
+  if (n === 7 && v !== "sum") n = 8;          // 360 ÷ 7 doesn't come out exactly
   const S = (n - 2) * 180;
   if (v === "sum") return q({ type: "polygon-angles", marks: 1, prompt: `Find the sum of the interior angles of a ${names[n]}.`, answer: `${S}°`, working: [`(n − 2) × 180 = (${n} − 2) × 180 = ${S}°`], space: SPACE_SIZES.SMALL, mcDistractors: [`${n * 180}°`, `${(n - 1) * 180}°`, "360°"], tags: ["polygons"] });
   if (v === "regular") return q({ type: "polygon-angles", marks: 2, prompt: `Find the size of each interior angle of a regular ${names[n]}.`, answer: `${Math.round(S / n * 100) / 100}°`, working: [`Sum ${S}°`, `${S} ÷ ${n} = ${Math.round(S / n * 100) / 100}°`], space: SPACE_SIZES.SMALL, mcDistractors: [`${Math.round(360 / n * 100) / 100}°`, `${Math.round(n * 180 / n)}°`], tags: ["polygons"] });
@@ -248,12 +249,12 @@ function polygonAnglesQuestion() {
 
 function exteriorAngleQuestion() {
   const a = randInt(30, 70); const b = randInt(30, 70);
-  const P = triFromAngles(a, b, 140);
-  const pts = { A: P[0], B: P[1], C: P[2], _D: [P[1][0] + 70, 0] };
+  const P = triFromAngles(a, b, 210);
+  const pts = { A: P[0], B: P[1], C: P[2], D: [P[1][0] + 90, 0] };
   return q({
     type: "exterior-angle", marks: 2,
     prompt: "AB is extended to D. Find x, giving a reason.",
-    diagram: geo({ points: pts, polygons: [{ pts: ["A", "B", "C"] }], segments: [{ from: "B", to: "_D" }], angles: [{ at: "A", from: "B", to: "C", label: `${a}°` }, { at: "C", from: "A", to: "B", label: `${180 - a - b}°` }, { at: "B", from: "_D", to: "C", label: "x" }] }),
+    diagram: geo({ points: pts, polygons: [{ pts: ["A", "B", "C"] }], segments: [{ from: "B", to: "D" }], labelOffsets: { B: [0, 20], D: [16, 0] }, angles: [{ at: "A", from: "B", to: "C", label: `${a}°` }, { at: "C", from: "A", to: "B", label: `${180 - a - b}°` }, { at: "B", from: "D", to: "C", label: "x" }] }),
     answer: `x = ${a + (180 - a - b)}°`,
     working: ["The exterior angle of a triangle equals the sum of the two interior opposite angles.", `x = ${a} + ${180 - a - b} = ${180 - b}°`],
     space: SPACE_SIZES.SMALL,

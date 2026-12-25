@@ -151,8 +151,8 @@ function nameFractionBarQuestion() {
     },
     answer: askSimplest ? frac(simple.n, simple.d) : frac(n, d),
     working: askSimplest
-      ? [`${n} of the ${d} parts are shaded, and ${frac(n, d)} simplifies to ${frac(simple.n, simple.d)}.`]
-      : [`${n} of the ${d} equal parts are shaded.`],
+      ? [`${n} of the ${d} parts ${n === 1 ? "is" : "are"} shaded, and ${frac(n, d)} simplifies to ${frac(simple.n, simple.d)}.`]
+      : [`${n} of the ${d} equal parts ${n === 1 ? "is" : "are"} shaded.`],
     space: SPACE_SIZES.SMALL,
     mcEligible: false,
     tags: ["stage3", "fractions", "diagram"]
@@ -366,7 +366,7 @@ function equivalentFractionsQuestion() {
     level: "mixed",
     type: "equivalent-fractions",
     marks: 1,
-    prompt: `The bars show two equivalent fractions. Complete: ${frac(n, small)} = □/${big}`,
+    prompt: `The bars show two equivalent fractions. Complete: ${frac(n, small)} = [[algfrac:□:${big}]]`,
     diagram: {
       engine: "fdp-engine",
       config: {

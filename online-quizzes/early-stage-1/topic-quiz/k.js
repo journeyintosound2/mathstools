@@ -93,7 +93,7 @@ T("MAE-RWN-01", "instantly-name", "which-shows", "Which picture shows the number
   const [a, b, c] = diff(1, 5, 3), t = pick(THINGS);
   return mc(`Which box has ${a}?`, [a, b, c].map((n, i) => ({ h: optPic(Array(n).fill(ICON[t]()), 3, 120), s: "this box", ok: i === 0 })), { why: `That box has ${a} ${nm(t, a)}.` });
 });
-T("MAE-RWN-01", "number-patterns", "ten-frame", "How many on the ten-frame?", () => { const n = ri(1, 10); return num("How many counters?", n, { diagram: tenFrame(n), why: n > 5 ? `5 on the top row and ${n - 5} more makes ${n}.` : `There are ${n} counters.` }); });
+T("MAE-RWN-01", "number-patterns", "ten-frame", "How many on the ten-frame?", () => { const n = ri(1, 10); return num("How many counters?", n, { diagram: tenFrame(n), why: n > 5 ? `5 on the top row and ${n - 5} more makes ${n}.` : n === 1 ? "There is 1 counter." : `There are ${n} counters.` }); });
 T("MAE-RWN-01", "number-patterns", "same-number", "Which shows the same number?", () => {
   const [a, b, c] = diff(2, 6, 3), t = pick(THINGS);
   return mc("Which box has the same number as the dice?", [a, b, c].map((n, i) => ({ h: optPic(Array(n).fill(ICON[t]()), 3, 120), s: "this box", ok: i === 0 })), { diagram: dice([a]), why: `The dice shows ${a}. That box has ${a} too.` });
@@ -270,7 +270,7 @@ const lens = n => { let v; do { v = Array.from({ length: n }, () => ri(3, 12) * 
 const pencils = v => D(290, v.length * 36 + 4, v.map((L, i) => lab(14, 22 + i * 36, AB[i]) + pencil(34, 8 + i * 36, L, LC[i])).join(""), 400);
 T("MAE-GM-02", "length-compare", "longer", "Which is longer or shorter?", () => { const v = lens(2), long = pick([true, false]), ok = long ? (v[0] > v[1] ? 0 : 1) : (v[0] < v[1] ? 0 : 1); return mc(`Which pencil is ${long ? "longer" : "shorter"}?`, labChoices(2, ok), { keep: true, diagram: pencils(v), why: `They start at the same place. Pencil ${AB[ok]} ${long ? "goes further" : "stops first"}.` }); });
 T("MAE-GM-02", "length-compare", "longest", "Longest or shortest of three", () => { const v = lens(3), long = pick([true, false]), ok = v.indexOf(Math[long ? "max" : "min"](...v)); return mc(`Which pencil is the ${long ? "longest" : "shortest"}?`, labChoices(3, ok), { keep: true, diagram: pencils(v), why: `Pencil ${AB[ok]} is the ${long ? "longest" : "shortest"}.` }); });
-const tower = (x, n, col) => range(0, n - 1).map(i => `<rect x="${x}" y="${150 - (i + 1) * 22}" width="34" height="22" fill="${col}" ${st}/>`).join("");
+const tower = (x, n, col, foot = 150) => range(0, n - 1).map(i => `<rect x="${x}" y="${foot - (i + 1) * 22}" width="34" height="22" fill="${col}" ${st}/>`).join("");
 T("MAE-GM-02", "length-compare", "taller", "Which is taller?", () => {
   const [a, b] = diff(2, 6, 2), tall = pick([true, false]), ok = tall ? (a > b ? 0 : 1) : (a < b ? 0 : 1);
   return mc(`Which tower is ${tall ? "taller" : "shorter"}?`, labChoices(2, ok), { keep: true, diagram: D(200, 182, tower(34, a, COL.blue) + tower(132, b, COL.orange) + `<line x1="4" y1="151" x2="196" y2="151" stroke="${INK}" stroke-width="2"/>` + lab(51, 176, "A") + lab(149, 176, "B"), 270), why: `Tower A has ${a} blocks. Tower B has ${b} blocks.` });
@@ -298,7 +298,7 @@ T("MAE-GM-03", "half-a-length", "is-it-half", "Is it cut in half?", () => {
   return mc("Is the ribbon cut in half?", [W("Yes", half), W("No", !half)], { keep: true, diagram: D(240, 46, ribbon(10, 12, L, c), 380), why: half ? "The two parts are the same length." : "One part is longer than the other." });
 });
 T("MAE-GM-03", "half-a-length", "halfway", "Which mark is halfway?", () => {
-  const xs = shuffle([150, pick([70, 90]), pick([210, 235])]).sort((a, b) => a - b), ok = xs.indexOf(150);
+  const xs = pick([[150, 205, 250], [pick([70, 90]), 150, pick([210, 235])], [50, 98, 150]]), ok = xs.indexOf(150);   // the right mark is A, B or C
   const g = `<line x1="20" y1="40" x2="280" y2="40" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>` + at(ICON.star(), 0, 20, 0.9) + at(ICON.heart(), 264, 20, 0.9) + xs.map((x, i) => `<line x1="${x}" y1="28" x2="${x}" y2="52" stroke="${COL.red}" stroke-width="4"/>` + lab(x, 78, AB[i])).join("");
   return mc("Which mark is halfway along the path?", labChoices(3, ok), { keep: true, diagram: D(304, 86, g, 420), why: `Mark ${AB[ok]} is the same distance from each end.` });
 });
@@ -310,7 +310,7 @@ T("MAE-GM-03", "half-a-length", "half-tower", "Half of a tower", () => { const n
 const SH = ["circle", "square", "triangle", "rectangle"], SHC = () => pick(Object.keys(COL));
 const shapeBig = (s, c, rot = 0) => svg(44, 44, `<g transform="rotate(${rot} 22 22)">` + at(ICON[s](c), 2, 2) + "</g>", 120);
 T("MAE-2DS-01", "sort-describe-name", "name-shape", "Name the shape", () => { const s = pick(SH); return mc("What shape is this?", SH.map(x => W(x[0].toUpperCase() + x.slice(1), x === s)), { keep: true, diagram: { html: shapeBig(s, SHC(), s === "triangle" ? pick([0, 0, 180]) : 0), wMM: 26 }, why: `It is a ${s}.` }); });
-T("MAE-2DS-01", "sort-describe-name", "find-shape", "Find the shape", () => { const s = pick(SH), others = shuffle(SH.filter(x => x !== s)).slice(0, 2); return mc(`Which one is a ${s}?`, [s, ...others].map((x, i) => ({ h: shapeBig(x, SHC(), x === "triangle" ? pick([0, 180, 90]) : x === "square" ? 0 : 0).replace('width="120"', 'width="84"'), s: x, ok: i === 0 }))); });
+T("MAE-2DS-01", "sort-describe-name", "find-shape", "Find the shape", () => { const s = pick(SH), others = shuffle(SH.filter(x => x !== s)).slice(0, 2); const why = { circle: "A circle is round.", square: "A square has 4 sides the same.", triangle: "A triangle has 3 sides.", rectangle: "A rectangle has 2 long sides and 2 short sides." }[s]; return mc(`Which one is a ${s}?`, [s, ...others].map((x, i) => ({ h: shapeBig(x, SHC(), x === "triangle" ? pick([0, 180, 90]) : x === "square" ? 0 : 0).replace('width="120"', 'width="84"'), s: x, ok: i === 0 })), { why }); });
 const SIDES = { square: 4, triangle: 3, rectangle: 4 };
 T("MAE-2DS-01", "sort-describe-name", "sides", "Count the sides or corners", () => { const s = pick(Object.keys(SIDES)), side = pick([true, false]); return num(`How many ${side ? "sides" : "corners"} does it have?`, SIDES[s], { diagram: { html: shapeBig(s, SHC()), wMM: 26 }, why: `A ${s} has ${SIDES[s]} sides and ${SIDES[s]} corners.` }); });
 T("MAE-2DS-01", "sort-describe-name", "odd-one-out", "Sort: which one does not belong?", () => {
@@ -400,7 +400,7 @@ T("MAE-3DS-02", "filling-packing", "pack-box", "How many blocks pack the box?", 
   const r = ri(1, 2), c = ri(2, 4), s = 40;
   return num("How many blocks fill the box?", r * c, { diagram: D(c * s + 24, r * s + 24, `<rect x="4" y="4" width="${c * s + 16}" height="${r * s + 16}" rx="6" fill="#fef3c7" ${st}/>` + range(0, r * c - 1).map(i => `<rect x="${12 + (i % c) * s}" y="${12 + Math.floor(i / c) * s}" width="${s}" height="${s}" fill="${COL.green}" ${st}/>`).join(""), Math.min(360, c * 80)), why: `Count the blocks: ${r * c}.` });
 });
-T("MAE-3DS-02", "volume-building", "count-blocks", "How many blocks in the tower?", () => { const n = ri(2, 8); return num("How many blocks were used?", n, { diagram: D(120, 172, tower(43, n, COL.blue).replace(/y="(\d+)"/g, (m, y) => `y="${Number(y) + 16}"`) + `<line x1="10" y1="167" x2="110" y2="167" stroke="${INK}" stroke-width="2"/>`, 150), why: `Count the blocks: ${n}.` }); });
+T("MAE-3DS-02", "volume-building", "count-blocks", "How many blocks in the tower?", () => { const n = ri(2, 8); return num("How many blocks were used?", n, { diagram: D(120, 200, tower(43, n, COL.blue, 194) + `<line x1="10" y1="195" x2="110" y2="195" stroke="${INK}" stroke-width="2"/>`, 150), why: `Count the blocks: ${n}.` }); });
 T("MAE-3DS-02", "volume-building", "more-blocks", "Which building uses more blocks?", () => {
   const [a, b] = diff(2, 6, 2), more = pick([true, false]), ok = more ? (a > b ? 0 : 1) : (a < b ? 0 : 1);
   const build = (x, n, col) => range(0, n - 1).map(i => `<rect x="${x + (i % 2) * 34}" y="${128 - (Math.floor(i / 2) + 1) * 26}" width="34" height="26" fill="${col}" ${st}/>`).join("");
@@ -447,7 +447,7 @@ T("MAE-NSM-02", "hour-time", "match-digital", "Match the clock face to a digital
    ===================================================================================== */
 function display() {
   const ts = shuffle(THINGS).slice(0, 3); let v; do { v = [ri(1, 6), ri(1, 6), ri(1, 6)]; } while (new Set(v).size < 3);
-  const g = ts.map((t, r) => at(ICON[t](), 4, 6 + r * 46) + `<line x1="50" y1="${4 + r * 46}" x2="50" y2="${48 + r * 46}" stroke="${INK}" stroke-width="2"/>` + range(0, v[r] - 1).map(i => at(ICON[t](), 58 + i * 44, 8 + r * 46, 0.9)).join("")).join("");
+  const g = ts.map((t, r) => `<rect x="1" y="${5 + r * 46}" width="45" height="42" rx="9" fill="#dbe4f3"/>` + at(ICON[t](), 5, 7 + r * 46, 0.92) + `<line x1="50" y1="${4 + r * 46}" x2="50" y2="${48 + r * 46}" stroke="${INK}" stroke-width="2"/>` + range(0, v[r] - 1).map(i => at(ICON[t](), 58 + i * 44, 8 + r * 46, 0.9)).join("")).join("");
   return { ts, v, d: D(58 + 6 * 44, 3 * 46 + 6, g, 400) };
 }
 T("MAE-DATA-01", "organise-displays", "most", "Which has the most or the fewest?", () => { const X = display(), most = pick([true, false]), k = X.v.indexOf(Math[most ? "max" : "min"](...X.v)); return mc(`Which has the ${most ? "most" : "fewest"}?`, X.ts.map((t, i) => ({ h: one(ICON[t](), 64), s: nm(t, 2), ok: i === k })), { keep: true, diagram: X.d, why: `There are ${X.v.map((n, i) => `${n} ${nm(X.ts[i], n)}`).join(", ")}.` }); });

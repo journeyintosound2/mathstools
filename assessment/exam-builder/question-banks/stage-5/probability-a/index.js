@@ -203,8 +203,8 @@ function relativeFrequencyQuestion() {
     type: "relative-frequency", marks: 3,
     prompt: `A simulation of a game was run ${trials} times and the player won ${hits} times.`,
     subparts: [
-      { label: "(a)", prompt: "Find the relative frequency of a win.", marks: 1, answer: fr(hits, trials), working: [`${hits}/${trials}`] },
-      { label: "(b)", prompt: "Estimate how many wins there would be in 1000 games.", marks: 1, answer: String(Math.round(1000 * hits / trials)), working: [`1000 × ${ft(hits, trials)}`] },
+      { label: "(a)", prompt: "Find the relative frequency of a win.", marks: 1, answer: fr(hits, trials), working: [`${hits} wins in ${trials} games = ${fr(hits, trials)}`] },
+      { label: "(b)", prompt: "Estimate how many wins there would be in 1000 games.", marks: 1, answer: String(Math.round(1000 * hits / trials)), working: [`1000 × ${ft(hits, trials)} ${1000 * hits % trials ? "≈" : "="} ${Math.round(1000 * hits / trials)}`] },
       { label: "(c)", prompt: "How could the estimate be made more reliable?", marks: 1, answer: "Run more trials: relative frequency gets closer to the true probability as the number of trials increases.", working: [] }
     ],
     answer: `(a) ${fr(hits, trials)}; (b) ${Math.round(1000 * hits / trials)}; (c) more trials`,

@@ -174,7 +174,7 @@ function expandSurdsQuestion() {
   }
   const a = randInt(2, 4); const c = choice([2, 3, 5, 6].filter(x => x !== b)); const d = randInt(1, 5);
   const p = surdParts(b * c);
-  return q({ type: "expand-surds", marks: 2, prompt: `Expand and simplify ${s2(a, b)}(√${c} ${MINUS} ${d}√${b}).`, answer: joinTerms([s2(a * p.out, p.in), num(-a * d * b)]), working: [`${s2(a, b)} × √${c} = ${s2(a, b * c)} = ${s2(a * p.out, p.in)}`, `${s2(a, b)} × ${MINUS}${d}√${b} = ${MINUS}${a * d} × ${b} = ${num(-a * d * b)}`], space: SPACE_SIZES.MEDIUM, mcDistractors: [joinTerms([s2(a * p.out, p.in), num(-a * d)]), joinTerms([s2(a, b * c), s2(-a * d, b)])], tags: ["expand"] });
+  return q({ type: "expand-surds", marks: 2, prompt: `Expand and simplify ${s2(a, b)}(√${c} ${MINUS} ${d}√${b}).`, answer: joinTerms([s2(a * p.out, p.in), num(-a * d * b)]), working: [`${s2(a, b)} × √${c} = ${s2(a, b * c)}${p.out > 1 ? ` = ${s2(a * p.out, p.in)}` : ""}`, `${s2(a, b)} × ${MINUS}${d}√${b} = ${MINUS}${a * d} × ${b} = ${num(-a * d * b)}`], space: SPACE_SIZES.MEDIUM, mcDistractors: [joinTerms([s2(a * p.out, p.in), num(-a * d)]), joinTerms([s2(a, b * c), s2(-a * d, b)])], tags: ["expand"] });
 }
 
 function binomialSurdsQuestion() {
@@ -200,16 +200,16 @@ function rationaliseMonomialQuestion() {
   if (v === "simple") {
     const a = randInt(1, 9);
     const g = gcd(a, b);
-    return q({ type: "rationalise-monomial", marks: 1, prompt: `Rationalise the denominator of ${afrac(String(a), `√${b}`)}.`, answer: b / g === 1 ? s2(a / g, b) : afrac(s2(a / g, b), String(b / g)), working: [`Multiply by √${b}/√${b}: ${a}√${b}/${b}`, g > 1 ? "Simplify the fraction." : ""].filter(Boolean), space: SPACE_SIZES.SMALL, mcDistractors: [afrac(`√${b}`, String(a)), afrac(s2(a, b), String(b * b)), s2(a, b)], tags: ["rationalise"] });
+    return q({ type: "rationalise-monomial", marks: 1, prompt: `Rationalise the denominator of ${afrac(String(a), `√${b}`)}.`, answer: b / g === 1 ? s2(a / g, b) : afrac(s2(a / g, b), String(b / g)), working: [`Multiply top and bottom by √${b}: ${afrac(s2(a, b), String(b))}`, g > 1 ? `Divide top and bottom by ${g}: ${b / g === 1 ? s2(a / g, b) : afrac(s2(a / g, b), String(b / g))}` : ""].filter(Boolean), space: SPACE_SIZES.SMALL, mcDistractors: [afrac(`√${b}`, String(a)), afrac(s2(a, b), String(b * b)), s2(a, b)], tags: ["rationalise"] });
   }
   if (v === "multiple") {
     const k = randInt(2, 5);
-    return q({ type: "rationalise-monomial", marks: 1, prompt: `Rationalise the denominator of ${afrac(String(k * b), `√${b}`)}.`, answer: s2(k, b), working: [`${k * b}√${b}/${b} = ${s2(k, b)}`], space: SPACE_SIZES.SMALL, mcDistractors: [s2(k * b, b), afrac(`√${b}`, String(k * b)), String(k)], tags: ["rationalise"] });
+    return q({ type: "rationalise-monomial", marks: 1, prompt: `Rationalise the denominator of ${afrac(String(k * b), `√${b}`)}.`, answer: s2(k, b), working: [`Multiply top and bottom by √${b}: ${afrac(s2(k * b, b), String(b))} = ${s2(k, b)}`], space: SPACE_SIZES.SMALL, mcDistractors: [s2(k * b, b), afrac(`√${b}`, String(k * b)), String(k)], tags: ["rationalise"] });
   }
   const a = randInt(1, 7); const c = randInt(2, 5);
   const g = gcd(a, c * b);
   const top = s2(a / g, b); const bottom = (c * b) / g;
-  return q({ type: "rationalise-monomial", marks: 2, prompt: `Rationalise the denominator of ${afrac(String(a), s2(c, b))}.`, answer: bottom === 1 ? top : afrac(top, String(bottom)), working: [`Multiply by √${b}/√${b}: ${a}√${b}/(${c} × ${b}) = ${a}√${b}/${c * b}`, g > 1 ? "Simplify." : ""].filter(Boolean), space: SPACE_SIZES.SMALL, mcDistractors: [afrac(s2(a, b), String(c)), afrac(s2(a, b), String(c * b * b))], tags: ["rationalise"] });
+  return q({ type: "rationalise-monomial", marks: 2, prompt: `Rationalise the denominator of ${afrac(String(a), s2(c, b))}.`, answer: bottom === 1 ? top : afrac(top, String(bottom)), working: [`Multiply top and bottom by √${b}: ${afrac(s2(a, b), `${c} × ${b}`)} = ${afrac(s2(a, b), String(c * b))}`, g > 1 ? `Divide top and bottom by ${g}: ${bottom === 1 ? top : afrac(top, String(bottom))}` : ""].filter(Boolean), space: SPACE_SIZES.SMALL, mcDistractors: [afrac(s2(a, b), String(c)), afrac(s2(a, b), String(c * b * b))], tags: ["rationalise"] });
 }
 
 function rationaliseBinomialQuestion() {
@@ -256,7 +256,7 @@ function orderSurdsQuestion() {
     type: "order-surds", marks: 2,
     prompt: `Write these in ascending order: ${items.map(i => i.t).join(", ")}`,
     answer: sorted.map(i => i.t).join(", "),
-    working: ["Write each as an entire surd and compare:", ...items.map(i => `${i.t} = √${i.n}`)],
+    working: ["Write each as an entire surd and compare:", ...sorted.map(i => (i.t === `√${i.n}` ? i.t : `${i.t} = √${i.n}`))],
     space: SPACE_SIZES.MEDIUM,
     mcEligible: false,
     tags: ["order"]
@@ -315,24 +315,24 @@ function fractionalIndexLawsQuestion() {
   const x = choice(["x", "a", "m"]);
   const v = choice(["product", "quotient", "power", "coef"]);
   if (v === "product") {
-    const d = choice([2, 3, 4]); const a = randInt(1, 5); const b = randInt(1, 5);
+    const d = choice([2, 3, 4]); const top = [1, 2, 3, 4, 5, 7].filter(v => gcd(v, d) === 1); const a = choice(top); const b = choice(top);
     const n = a + b;
     const g = gcd(n, d);
     return q({ type: "fractional-index-laws", marks: 1, prompt: `Simplify ${x}${sup(`${a}/${d}`)} × ${x}${sup(`${b}/${d}`)}.`, answer: d / g === 1 ? mono(1, { [x]: n / g }) : `${x}${sup(`${n / g}/${d / g}`)}`, working: [`${a}/${d} + ${b}/${d} = ${n}/${d}${g > 1 ? ` = ${d / g === 1 ? n / g : `${n / g}/${d / g}`}` : ""}`], space: SPACE_SIZES.SMALL, mcDistractors: [`${x}${sup(`${a * b}/${d * d}`)}`, `${x}${sup(`${n}/${2 * d}`)}`], tags: ["fractional index", "index laws"] });
   }
   if (v === "quotient") {
-    const d = choice([2, 3]); const b = randInt(1, 4); const a = b + d * randInt(1, 2);
+    const d = choice([2, 3]); const b = choice([1, 2, 3, 4, 5].filter(v => v % d)); const a = b + d * randInt(1, 2);      // no 4/2: every index is a real fraction
     const e = (a - b) / d;
     return q({ type: "fractional-index-laws", marks: 1, prompt: `Simplify ${x}${sup(`${a}/${d}`)} ÷ ${x}${sup(`${b}/${d}`)}.`, answer: mono(1, { [x]: e }), working: [`${a}/${d} − ${b}/${d} = ${a - b}/${d} = ${e}`], space: SPACE_SIZES.SMALL, mcDistractors: [`${x}${sup(`${a + b}/${d}`)}`, mono(1, { [x]: e + 1 })], tags: ["fractional index", "index laws"] });
   }
   if (v === "power") {
-    const d = choice([2, 3, 4]); const a = randInt(1, 3); const p = d * randInt(1, 3);
+    const d = choice([2, 3, 4]); const a = choice([1, 2, 3].filter(v => gcd(v, d) === 1)); const p = d * randInt(1, 3);
     const e = (a * p) / d;
     return q({ type: "fractional-index-laws", marks: 1, prompt: `Simplify (${x}${sup(`${a}/${d}`)})${sup(p)}.`, answer: mono(1, { [x]: e }), working: [`${a}/${d} × ${p} = ${e}`], space: SPACE_SIZES.SMALL, mcDistractors: [`${x}${sup(`${a + p}/${d}`)}`, mono(1, { [x]: a * p })], tags: ["fractional index", "index laws"] });
   }
   const R = choice([{ c: 8, n: 3, r: 2 }, { c: 27, n: 3, r: 3 }, { c: 16, n: 2, r: 4 }, { c: 25, n: 2, r: 5 }, { c: 9, n: 2, r: 3 }]);
   const k = randInt(1, 2);
-  return q({ type: "fractional-index-laws", marks: 2, prompt: `Simplify (${R.c}${x}${sup(R.n * k)})${sup(`1/${R.n}`)}.`, answer: mono(R.r, { [x]: k }), working: [`${R.c}${sup(`1/${R.n}`)} = ${R.r}`, `(${x}${sup(R.n * k)})${sup(`1/${R.n}`)} = ${x}${sup(k)}`], space: SPACE_SIZES.SMALL, mcDistractors: [mono(Math.round(R.c / R.n), { [x]: k }), mono(R.r, { [x]: R.n * k })], tags: ["fractional index", "index laws"] });
+  return q({ type: "fractional-index-laws", marks: 2, prompt: `Simplify (${R.c}${x}${sup(R.n * k)})${sup(`1/${R.n}`)}.`, answer: mono(R.r, { [x]: k }), working: [`${R.c}${sup(`1/${R.n}`)} = ${R.r}`, `(${x}${sup(R.n * k)})${sup(`1/${R.n}`)} = ${mono(1, { [x]: k })}`], space: SPACE_SIZES.SMALL, mcDistractors: [mono(Math.round(R.c / R.n), { [x]: k }), mono(R.r, { [x]: R.n * k })], tags: ["fractional index", "index laws"] });
 }
 
 function surdMeasurementQuestion() {
@@ -369,10 +369,10 @@ function multiPartSurdsQuestion() {
     type: "multi-part-surds", marks: 4,
     prompt: "Simplify each expression.",
     subparts: [
-      { label: "(a)", prompt: `√${m * m * b}`, marks: 1, answer: s2(m, b), working: [`√${m * m} × √${b}`] },
-      { label: "(b)", prompt: `√${m * m * b} + √${b}`, marks: 1, answer: s2(m + 1, b), working: [`${s2(m, b)} + √${b}`] },
+      { label: "(a)", prompt: `√${m * m * b}`, marks: 1, answer: s2(m, b), working: [`√${m * m * b} = √${m * m} × √${b} = ${s2(m, b)}`] },
+      { label: "(b)", prompt: `√${m * m * b} + √${b}`, marks: 1, answer: s2(m + 1, b), working: [`√${m * m * b} = ${s2(m, b)}`, `${s2(m, b)} + √${b} = ${s2(m + 1, b)}`] },
       { label: "(c)", prompt: `√${b} × √${m * m * b}`, marks: 1, answer: String(m * b), working: [`√${m * m * b * b} = ${m * b}`] },
-      { label: "(d)", prompt: `${afrac(String(b), `√${b}`)}`, marks: 1, answer: `√${b}`, working: [`${b}√${b}/${b}`] }
+      { label: "(d)", prompt: `${afrac(String(b), `√${b}`)}`, marks: 1, answer: `√${b}`, working: [`Multiply top and bottom by √${b}: ${afrac(`${b}√${b}`, String(b))} = √${b}`] }
     ],
     answer: `(a) ${s2(m, b)}; (b) ${s2(m + 1, b)}; (c) ${m * b}; (d) √${b}`,
     working: [],

@@ -338,7 +338,8 @@ function graphWindow(roots, a) {
   const M = Math.max(4, Math.abs(lo), Math.abs(hi)) * 1.3;
   const step = M > 50 ? 10 : M > 24 ? 5 : M > 12 ? 2 : 1;
   const Y = Math.ceil(M / step) * step;
-  return { xMin: Math.floor(lo0 - 1), xMax: Math.ceil(hi0 + 1), yMin: -Y, yMax: Y, yStep: step, yLabelEvery: Y / step > 4 ? 2 : 1, equal: false, width: 400, height: 280 };
+  // the y-axis is always in the picture, or the y-intercept has nowhere to go when both roots are on one side
+  return { xMin: Math.floor(Math.min(lo0, 0) - 1), xMax: Math.ceil(Math.max(hi0, 0) + 1), yMin: -Y, yMax: Y, yStep: step, yLabelEvery: Y / step > 4 ? 2 : 1, equal: false, width: 400, height: 280 };
 }
 
 function polynomialGraphFeaturesQuestion() {
@@ -629,10 +630,16 @@ function sketchByFactorisingQuestion() {
   });
 }
 
+/* between two zeros the curve must visibly leave the axis, or nobody can see where it touches and where it crosses */
+function showsBetween(roots, a, Z) {
+  const f = x => a * roots.reduce((p, r) => p * (x - r), 1), Y = graphWindow(roots, a).yMax;
+  return Z.slice(1).every((z, i) => { let top = 0; for (let x = Z[i]; x <= z; x += 0.05) top = Math.max(top, Math.abs(f(x))); return top >= 0.07 * Y; });
+}
+
 function polynomialFromTouchingGraphQuestion() {
   const kind = choice([[2, 1], [1, 2], [2, 2], [3, 1], [1, 2, 1]]); let Z; do { Z = shuffle([-3, -2, -1, 1, 2, 3]).slice(0, kind.length).sort((x, y) => x - y); } while (Z[Z.length - 1] - Z[0] > 5);
   const roots = Z.flatMap((z, i) => Array(kind[i]).fill(z)); const a = choice([1, -1, 1]); const yi = fromRoots(a, roots).pop();
-  if (Math.abs(yi) > 18) return polynomialFromTouchingGraphQuestion();
+  if (Math.abs(yi) > 18 || !showsBetween(roots, a, Z)) return polynomialFromTouchingGraphQuestion();
   const deg = roots.length; const ans = `P(x) = ${factored(a, roots)}`;
   return q({
     type: "polynomial-from-touching-graph", marks: 3,

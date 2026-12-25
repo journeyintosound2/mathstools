@@ -118,11 +118,11 @@ function exactValuesQuestion() {
     return q({ type: "exact-values", marks: 1, prompt: `Write the exact value of ${fn} ${t}°.`, answer: EXACT[fn][t], working: ["Use the exact-value triangles (1, 1, √2) and (1, √3, 2)."], space: SPACE_SIZES.SMALL, mcDistractors: shuffle(["[[frac:1:2]]", "[[algfrac:√3:2]]", "[[algfrac:1:√2]]", "√3", "[[algfrac:1:√3]]", "1"].filter(x => x !== EXACT[fn][t])).slice(0, 3), tags: ["exact values"] });
   }
   const exprs = [
-    ["sin 30° + cos 60°", "1"], ["2 sin 45° cos 45°", "1"], ["tan 45° − sin 30°", "[[frac:1:2]]"], ["sin² 60° + cos² 60°", "1"],
-    ["tan 60° × tan 30°", "1"], ["cos² 45°", "[[frac:1:2]]"], ["4 sin 30° cos 60°", "1"], ["sin 60° ÷ cos 60°", "√3"], ["2 cos 30°", "√3"]
+    ["sin 30° + cos 60°", "1", "½ + ½"], ["2 sin 45° cos 45°", "1", "2 × [[algfrac:1:√2]] × [[algfrac:1:√2]]"], ["tan 45° − sin 30°", "[[frac:1:2]]", "1 − ½"], ["sin² 60° + cos² 60°", "1", "[[frac:3:4]] + [[frac:1:4]]"],
+    ["tan 60° × tan 30°", "1", "√3 × [[algfrac:1:√3]]"], ["cos² 45°", "[[frac:1:2]]", "([[algfrac:1:√2]])²"], ["4 sin 30° cos 60°", "1", "4 × ½ × ½"], ["sin 60° ÷ cos 60°", "√3", "[[algfrac:√3:2]] ÷ ½"], ["2 cos 30°", "√3", "2 × [[algfrac:√3:2]]"]
   ];
-  const [e, a] = choice(exprs);
-  return q({ type: "exact-values", marks: 2, prompt: `Find the exact value of ${e}.`, answer: a, working: ["Substitute the exact values and simplify."], space: SPACE_SIZES.SMALL, mcDistractors: ["0", "2", "[[algfrac:√3:2]]", "[[frac:1:4]]"].filter(x => x !== a).slice(0, 3), tags: ["exact values"] });
+  const [e, a, w] = choice(exprs);
+  return q({ type: "exact-values", marks: 2, prompt: `Find the exact value of ${e}.`, answer: a, working: [`Substitute the exact values: ${w} = ${a}`], space: SPACE_SIZES.SMALL, mcDistractors: ["0", "2", "[[algfrac:√3:2]]", "[[frac:1:4]]"].filter(x => x !== a).slice(0, 3), tags: ["exact values"] });
 }
 
 function exactValuesAnyAngleQuestion() {
@@ -177,9 +177,9 @@ function trigGraphFeaturesQuestion() {
     prompt: `The graph of ${eq} is shown for 0° ≤ x ≤ 360°.`,
     diagram: plane({ xMin: 0, xMax: 360, yMin: -Math.max(1.5, a + 0.5), yMax: Math.max(1.5, a + 0.5), xStep: 30, xLabelEvery: 3, yStep: a >= 2 ? 1 : 0.5, degrees: true, equal: false, width: 440, height: 240, curves: [{ kind: fn, a, b, c: 0 }] }),
     subparts: [
-      { label: "(a)", prompt: "State the amplitude.", marks: 1, answer: String(a), working: ["The height of the wave from its centre line."] },
-      { label: "(b)", prompt: "State the period.", marks: 1, answer: `${period}°`, working: [`360° ÷ ${b}`] },
-      { label: "(c)", prompt: "State the maximum value and the first x-value where it occurs.", marks: 1, answer: `${a} at x = ${fn === "sin" ? 90 / b : 0}°`, working: [] }
+      { label: "(a)", prompt: "State the amplitude.", marks: 1, answer: String(a), working: [`The amplitude is the height of the wave above its centre line. The highest value is ${a}.`] },
+      { label: "(b)", prompt: "State the period.", marks: 1, answer: `${period}°`, working: [`360° ÷ ${b} = ${period}°`] },
+      { label: "(c)", prompt: "State the maximum value and the first x-value where it occurs.", marks: 1, answer: `${a} at x = ${fn === "sin" ? 90 / b : 0}°`, working: ["Find the first highest point of the graph."] }
     ],
     answer: `(a) ${a}; (b) ${period}°; (c) max ${a}`,
     working: [],

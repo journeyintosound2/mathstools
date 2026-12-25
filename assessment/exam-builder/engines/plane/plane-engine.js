@@ -142,6 +142,49 @@ window.MMT_PLANE_ENGINE = (() => {
     return out;
   }
 
+  /* ── where the names go ────────────────────────────────────
+     Everything drawn is remembered in `field`: the ink of every curve (as dots a few pixels apart), the numbers
+     on the axes and the names already placed. A name is tried at many spots beside its own curve or point and
+     goes where it touches the least. A config can still fix one (labelDx / labelDy, labelPos). */
+  const wide = (v, size) => { let w = 0; for (const ch of String(v)) w += /[⁰¹²³⁴-⁹⁻ⁿˣʸ₀-₉]/.test(ch) ? 0.34 : /[mwMW]/.test(ch) ? 0.82 : /[ .,()il1|]/.test(ch) ? 0.36 : 0.56; return w * size; };
+  const boxAt = (cx, cy, w, h) => [cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2];
+  const over = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
+  function costOf(b, field, own) {
+    const F = field.frame; let cost = 0;
+    if (b[0] < F[0] - 4 || b[2] > F[2] + 4 || b[1] < F[1] - 14 || b[3] > F[3] + 4) cost += 80;
+    field.names.forEach(n => { if (over(b, n)) cost += 120; });
+    field.numbers.forEach(n => { if (over(b, n)) cost += 45; });
+    field.dots.forEach(n => { if (over(b, n)) cost += 45; });
+    const line = own === null ? 20 : 14;      // the name of a point on an axis goes beside the axis, not across it
+    if (b[0] < field.axisX && b[2] > field.axisX) cost += line;
+    if (b[1] < field.axisY && b[3] > field.axisY) cost += line;
+    if (b[1] < F[1]) cost += 9;
+    field.dots.forEach(n => { if (over([b[0] - 5, b[1] - 5, b[2] + 5, b[3] + 5], n)) cost += own === null ? 0 : 9; });
+    const touched = new Set(); let close = 0, snug = 0;
+    for (const [x, y, id] of field.ink) {
+      if (x > b[0] - 1 && x < b[2] + 1 && y > b[1] + 1 && y < b[3] - 1) touched.add(id);
+      else if (id === own && x > b[0] - 3 && x < b[2] + 3 && y > b[1] - 2 && y < b[3] + 2) snug = 1;
+      else if (id !== own && x > b[0] - 9 && x < b[2] + 9 && y > b[1] - 7 && y < b[3] + 7) close = 1;
+    }
+    return cost + 40 * touched.size + 10 * close + 5 * snug;
+  }
+  function nameCurves(g, field) {
+    field.wanted.forEach(({ c, i, colour, cands }) => {
+      const size = TEXT - 1, w = wide(c.label, size), h = size + 3; let best = null, low = Infinity;
+      cands.forEach(([px, py], k) => {
+        for (const [ax, ay] of [[1, 0], [-1, 0], [0, -1], [0, 1], [1, -1], [-1, -1], [1, 1], [-1, 1]]) {
+          const cx = px + ax * (w / 2 + 8), cy = py + ay * (h / 2 + 6), t = k / Math.max(1, cands.length - 1);
+          const cost = costOf(boxAt(cx, cy, w, h), field, i) + 6 * Math.abs(t - (Number(i) % 2 ? 0.14 : 0.86)) + (ax && ay ? 1 : 0);
+          if (cost < low) { low = cost; best = [cx, cy]; }
+        }
+      });
+      if (!best) return;
+      const t = text(g, c.label, best[0], best[1], { weight: 700, fill: colour, size });
+      t.setAttribute("stroke", "#fff"); t.setAttribute("stroke-width", "4"); t.setAttribute("paint-order", "stroke");
+      field.names.push(boxAt(best[0], best[1], w, h));
+    });
+  }
+
   /* ── one plane, drawn into group g inside box {x, y, w, h} ─ */
   function drawPlane(g, cfg, box, small = false) {
     const win = {
@@ -166,6 +209,8 @@ window.MMT_PLANE_ENGINE = (() => {
     const xEvery = cfg.xLabelEvery || (xr / xStep > 10 ? 2 : 1);
     const yEvery = cfg.yLabelEvery || (yr / yStep > 10 ? 2 : 1);
     const clipId = `mmtpl${++uid}`;
+    const field = { ink: [], names: [], numbers: [], dots: [], wanted: [], frame: [X(win.xMin), Y(win.yMax), X(win.xMax), Y(win.yMin)] };
+    const run = (P1, P2, id) => { const L = Math.hypot(P2[0] - P1[0], P2[1] - P1[1]), n = Math.max(1, Math.ceil(L / 5)); for (let k = 0; k <= n; k++) field.ink.push([P1[0] + (P2[0] - P1[0]) * k / n, P1[1] + (P2[1] - P1[1]) * k / n, id]); };
     const defs = el("defs");
     const cp = el("clipPath", { id: clipId });
     cp.appendChild(el("rect", { x: r2(X(win.xMin)), y: r2(Y(win.yMax)), width: r2(W), height: r2(H) }));
@@ -186,7 +231,7 @@ window.MMT_PLANE_ENGINE = (() => {
       cfg.regions.forEach(rg => {
         const strict = rg.op === "<" || rg.op === ">";
         const line = rg.b === 0 ? { kind: "line", x: -rg.c / rg.a } : { kind: "line", a: rg.a, b: rg.b, c: rg.c };
-        drawCurve(g, { ...line, dashed: strict, colour: INK }, win, X, Y, clipId, 0);
+        drawCurve(g, { ...line, dashed: strict, colour: INK }, win, X, Y, clipId, 0, field, `r${field.ink.length}`);
       });
     }
 
@@ -201,6 +246,7 @@ window.MMT_PLANE_ENGINE = (() => {
     text(g, nx, X(win.xMax) + 22, Y(y0) + 14, { italic: true, anchor: "start", size: TEXT + 1 });
     text(g, ny, X(x0) + 12, Y(win.yMax) - 16, { italic: true, anchor: "start", size: TEXT + 1 });
 
+    field.axisX = X(x0); field.axisY = Y(y0);
     // ticks and numbers
     const fs = small ? TEXT - 3 : TEXT - 2;
     if (cfg.numbers !== false) {
@@ -208,14 +254,14 @@ window.MMT_PLANE_ENGINE = (() => {
       for (let x = Math.ceil(win.xMin / xStep) * xStep; x <= win.xMax + 1e-9; x += xStep, i++) {
         if (Math.abs(x) < 1e-9) continue;
         g.appendChild(el("line", { x1: r2(X(x)), y1: r2(Y(y0) - 4), x2: r2(X(x)), y2: r2(Y(y0) + 4), stroke: AXIS, "stroke-width": 1.5 }));
-        if (Math.round(x / xStep) % xEvery === 0) text(g, tickText(x, cfg.degrees), X(x), Y(y0) + 15, { size: fs });
+        if (Math.round(x / xStep) % xEvery === 0) { const v = tickText(x, cfg.degrees); text(g, v, X(x), Y(y0) + 15, { size: fs }); field.numbers.push(boxAt(X(x), Y(y0) + 15, wide(v, fs), fs)); }
       }
       for (let y = Math.ceil(win.yMin / yStep) * yStep; y <= win.yMax + 1e-9; y += yStep) {
         if (Math.abs(y) < 1e-9) continue;
         g.appendChild(el("line", { x1: r2(X(x0) - 4), y1: r2(Y(y)), x2: r2(X(x0) + 4), y2: r2(Y(y)), stroke: AXIS, "stroke-width": 1.5 }));
-        if (Math.round(y / yStep) % yEvery === 0) text(g, tickText(y), X(x0) - 8, Y(y), { size: fs, anchor: "end" });
+        if (Math.round(y / yStep) % yEvery === 0) { const v = tickText(y), w = wide(v, fs); text(g, v, X(x0) - 8, Y(y), { size: fs, anchor: "end" }); field.numbers.push(boxAt(X(x0) - 8 - w / 2, Y(y), w, fs)); }
       }
-      if (win.xMin <= 0 && win.xMax >= 0 && win.yMin <= 0 && win.yMax >= 0) text(g, "0", X(0) - 8, Y(0) + 14, { size: fs, anchor: "end" });
+      if (win.xMin <= 0 && win.xMax >= 0 && win.yMin <= 0 && win.yMax >= 0) { text(g, "0", X(0) - 8, Y(0) + 14, { size: fs, anchor: "end" }); field.numbers.push(boxAt(X(0) - 8 - wide("0", fs) / 2, Y(0) + 14, wide("0", fs), fs)); }
     }
 
     // asymptotes then curves
@@ -223,16 +269,18 @@ window.MMT_PLANE_ENGINE = (() => {
       if (Number.isFinite(a.x)) { if (a.x >= win.xMin && a.x <= win.xMax) g.appendChild(el("line", { x1: r2(X(a.x)), y1: r2(Y(win.yMin)), x2: r2(X(a.x)), y2: r2(Y(win.yMax)), stroke: "#6b7280", "stroke-width": 1.6, "stroke-dasharray": "6 5" })); }
       else if (a.y >= win.yMin && a.y <= win.yMax) g.appendChild(el("line", { x1: r2(X(win.xMin)), y1: r2(Y(a.y)), x2: r2(X(win.xMax)), y2: r2(Y(a.y)), stroke: "#6b7280", "stroke-width": 1.6, "stroke-dasharray": "6 5" }));
     }));
-    (cfg.curves || []).forEach((c, i) => drawCurve(g, c, win, X, Y, clipId, i));
+    (cfg.curves || []).forEach((c, i) => drawCurve(g, c, win, X, Y, clipId, i, field, i));
 
     // segments
-    (cfg.segments || []).forEach(s => {
+    (cfg.segments || []).forEach((s, si) => {
+      run([X(s.from[0]), Y(s.from[1])], [X(s.to[0]), Y(s.to[1])], `s${si}`);
       g.appendChild(el("line", { x1: r2(X(s.from[0])), y1: r2(Y(s.from[1])), x2: r2(X(s.to[0])), y2: r2(Y(s.to[1])), stroke: s.colour || COLOURS[0], "stroke-width": 2.6, "stroke-dasharray": s.dashed ? "7 5" : null, "clip-path": `url(#${clipId})` }));
       if (s.label) text(g, s.label, (X(s.from[0]) + X(s.to[0])) / 2 + 12, (Y(s.from[1]) + Y(s.to[1])) / 2 - 12, { weight: 700, fill: s.colour || COLOURS[0] });
     });
 
     // polylines (piecewise graphs: travel graphs, filling containers)
-    (cfg.polylines || []).forEach(pl => {
+    (cfg.polylines || []).forEach((pl, pi) => {
+      pl.pts.slice(1).forEach((p, k) => run([X(pl.pts[k][0]), Y(pl.pts[k][1])], [X(p[0]), Y(p[1])], `p${pi}`));
       g.appendChild(el("polyline", { points: pl.pts.map(p => `${r2(X(p[0]))},${r2(Y(p[1]))}`).join(" "), fill: "none", stroke: pl.colour || COLOURS[0], "stroke-width": 2.6, "stroke-linejoin": "round", "stroke-dasharray": pl.dashed ? "7 5" : null, "clip-path": `url(#${clipId})` }));
       if (pl.label) { const e = pl.pts[pl.pts.length - 1]; text(g, pl.label, X(e[0]) + 8, Y(e[1]) - 10, { anchor: "start", weight: 700, fill: pl.colour || COLOURS[0] }); }
     });
@@ -241,26 +289,42 @@ window.MMT_PLANE_ENGINE = (() => {
     const OFF = { ne: [8, -12, "start"], nw: [-8, -12, "end"], se: [8, 14, "start"], sw: [-8, 14, "end"], n: [0, -16, "middle"], s: [0, 18, "middle"], e: [10, 0, "start"], w: [-10, 0, "end"] };
     (cfg.points || []).forEach(p => {
       g.appendChild(el("circle", { cx: r2(X(p.x)), cy: r2(Y(p.y)), r: 4.5, fill: p.hollow ? "#fff" : INK, stroke: INK, "stroke-width": 1.8 }));
-      if (p.label) {
-        const [dx, dy, anchor] = OFF[p.labelPos || "ne"];
-        text(g, p.label, X(p.x) + dx, Y(p.y) + dy, { anchor, weight: 700, size: TEXT - 1 });
-      }
+      field.dots.push(boxAt(X(p.x), Y(p.y), 10, 10));
     });
+    (cfg.points || []).forEach(p => {
+      if (!p.label) return;
+      // The usual spot (or the one asked for) unless it lands on a curve, a number or another name.
+      const size = TEXT - 1, w = wide(p.label, size), first = p.labelPos || "ne"; let best = first, low = Infinity;
+      [first, "ne", "nw", "se", "sw", "n", "s", "e", "w"].forEach((k, n) => {
+        const [dx, dy, anchor] = OFF[k], cx = X(p.x) + dx + (anchor === "start" ? w / 2 : anchor === "end" ? -w / 2 : 0);
+        const cost = costOf(boxAt(cx, Y(p.y) + dy, w, size), field, null) + (n ? 4 + n * 0.1 : 0);
+        if (cost < low) { low = cost; best = k; }
+      });
+      const [dx, dy, anchor] = OFF[best];
+      const t = text(g, p.label, X(p.x) + dx, Y(p.y) + dy, { anchor, weight: 700, size });
+      t.setAttribute("stroke", "#fff"); t.setAttribute("stroke-width", "3.5"); t.setAttribute("paint-order", "stroke");
+      field.names.push(boxAt(X(p.x) + dx + (anchor === "start" ? w / 2 : anchor === "end" ? -w / 2 : 0), Y(p.y) + dy, w, size));
+    });
+    nameCurves(g, field);
 
     (cfg.texts || []).forEach(t => text(g, t.text, X(t.x), Y(t.y), { weight: 700, fill: t.colour || INK, size: t.size || TEXT }));
     return { w: W, h: H, ox, oy };
   }
 
-  function drawCurve(g, c, win, X, Y, clipId, i) {
+  function drawCurve(g, c, win, X, Y, clipId, i, field, id) {
+    const cands0 = [], inside = (px, py) => px >= X(win.xMin) - 1 && px <= X(win.xMax) + 1 && py >= Y(win.yMax) - 1 && py <= Y(win.yMin) + 1;
+    const seen = (px, py) => { if (!inside(px, py)) return; if (field) field.ink.push([px, py, id]); const e = cands0[cands0.length - 1]; if (!e || Math.hypot(e[0] - px, e[1] - py) > 9) cands0.push([px, py]); };
     const colour = c.colour || COLOURS[i % COLOURS.length];
     const style = { fill: "none", stroke: colour, "stroke-width": 2.6, "stroke-dasharray": c.dashed ? "8 6" : null, "stroke-linejoin": "round", "clip-path": `url(#${clipId})` };
     let labelAt = null;
     if (c.kind === "circle") {
       g.appendChild(el("ellipse", { ...style, cx: r2(X(c.h || 0)), cy: r2(Y(c.k || 0)), rx: r2(X((c.h || 0) + c.r) - X(c.h || 0)), ry: r2(Y(c.k || 0) - Y((c.k || 0) + c.r)) }));
       labelAt = [X((c.h || 0) + c.r * 0.72), Y((c.k || 0) + c.r * 0.72)];
+      for (let k = 0; k <= 240; k++) { const w = Math.PI * 2 * k / 240; seen(X((c.h || 0) + c.r * Math.cos(w)), Y((c.k || 0) + c.r * Math.sin(w))); }
     } else if (c.kind === "line" && Number.isFinite(c.x)) {
       g.appendChild(el("line", { ...style, x1: r2(X(c.x)), y1: r2(Y(win.yMin)), x2: r2(X(c.x)), y2: r2(Y(win.yMax)) }));
       labelAt = [X(c.x) + 8, Y(win.yMax) + 14];
+      for (let py = Y(win.yMin); py >= Y(win.yMax); py -= 5) seen(X(c.x), py);
     } else {
       const [a, b] = c.domain || [win.xMin, win.xMax];
       const n = 600;
@@ -268,17 +332,20 @@ window.MMT_PLANE_ENGINE = (() => {
       let d = "";
       let pen = false;
       let prev = null;
+      let last = null;
       const cands = [];
       for (let k = 0; k <= n; k++) {
         const x = a + (b - a) * k / n;
         const y = evalCurve(c, x);
         const ok = Number.isFinite(y) && y > win.yMin - pad && y < win.yMax + pad;
         const jump = prev !== null && ok && Math.abs(y - prev) > (win.yMax - win.yMin) * 1.5;
-        if (!ok || jump) { pen = false; prev = ok ? y : null; if (!ok) continue; }
+        if (!ok || jump) { pen = false; last = null; prev = ok ? y : null; if (!ok) continue; }
         d += `${pen ? "L" : "M"}${r2(X(x))} ${r2(Y(y))} `;
         pen = true;
         prev = y;
         if (y <= win.yMax && y >= win.yMin && k % 6 === 0) cands.push([x, y]);
+        if (last) { const n = Math.min(40, Math.ceil(Math.hypot(X(x) - last[0], Y(y) - last[1]) / 5)); for (let z = 1; z < n; z++) seen(last[0] + (X(x) - last[0]) * z / n, last[1] + (Y(y) - last[1]) * z / n); }
+        seen(X(x), Y(y)); last = [X(x), Y(y)];
       }
       if (d) g.appendChild(el("path", { ...style, d }));
       // Label where the curve is furthest from both axes and the frame (so it
@@ -295,7 +362,9 @@ window.MMT_PLANE_ENGINE = (() => {
         if (score > best) { best = score; labelAt = [px, py]; }
       });
     }
-    if (c.label && labelAt) {
+    if (c.label && field && c.labelDx === undefined && c.labelDy === undefined && cands0.length) {
+      field.wanted.push({ c, i: id, colour, cands: cands0 });          // placed once everything else is drawn
+    } else if (c.label && labelAt) {
       // Write the label on the far side of the point from the y-axis, unless
       // that would run off the right-hand edge.
       const axisX = X(Math.min(Math.max(0, win.xMin), win.xMax));
@@ -327,11 +396,11 @@ window.MMT_PLANE_ENGINE = (() => {
     const cols = cfg.columns || panels.length;
     const pw = cfg.panelWidth || (cols <= 2 ? 230 : 190);
     const ph = cfg.panelHeight || (cols <= 2 ? 190 : 150);
-    const cw = pw + 44; const rh = ph + 50;
+    const cw = pw + 62; const rh = ph + 56;          // room for one panel's axis name before the next panel's letter
     panels.forEach((p, i) => {
       const cx = 10 + (i % cols) * cw; const cy = Math.floor(i / cols) * rh;
       const sub = el("g");
-      text(sub, p.label, cx + 2, cy + 16, { weight: 700, size: TEXT + 4, anchor: "start" });
+      text(sub, p.label, cx - 4, cy + 16, { weight: 700, size: TEXT + 4, anchor: "start" });
       drawPlane(sub, { numbers: false, grid: false, ...p }, { x: cx + 22, y: cy + 26, w: pw, h: ph }, true);
       g.appendChild(sub);
     });

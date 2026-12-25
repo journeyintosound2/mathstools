@@ -191,7 +191,7 @@ function missingReasonQuestion() {
   const idxs = P.steps.map((s, i) => i).filter(i => P.steps[i][1] && !/^given/.test(P.steps[i][1]) && !/^(SSS|SAS|AAS|RHS)$/.test(P.steps[i][1]));
   if (!idxs.length) return missingReasonQuestion();
   const k = choice(idxs);
-  const rows = P.steps.map(([s, r], i) => [s, i === k ? "" : r || ""]);
+  const rows = P.steps.map(([s, r], i) => [s, i === k ? "" : r || "from the lines above"]);
   const correct = P.steps[k][1];
   return q({
     type: "missing-reason", marks: 1,
@@ -207,17 +207,23 @@ function missingReasonQuestion() {
 }
 
 const QPROPS = [
-  ["The diagonals of a parallelogram bisect each other.", true], ["The diagonals of a parallelogram are equal.", false],
-  ["The diagonals of a rectangle are equal.", true], ["The diagonals of a rhombus meet at right angles.", true],
-  ["The diagonals of a rectangle meet at right angles.", false], ["A square is a special rhombus.", true],
-  ["Every rhombus is a square.", false], ["The diagonals of a kite meet at right angles.", true],
-  ["Both pairs of opposite angles of a kite are equal.", false], ["The diagonals of a rhombus bisect its angles.", true],
-  ["A trapezium has two pairs of parallel sides.", false], ["The diagonals of a square are equal and meet at right angles.", true]
+  ["The diagonals of a parallelogram bisect each other.", true, "Each diagonal cuts the other in half. This is true for every parallelogram."],
+  ["The diagonals of a parallelogram are equal.", false, "They bisect each other, but they are equal only when the parallelogram is a rectangle."],
+  ["The diagonals of a rectangle are equal.", true, "The two right-angled triangles on the same side of the rectangle are congruent (SAS), so their hypotenuses are equal."],
+  ["The diagonals of a rhombus meet at right angles.", true, "A rhombus has four equal sides, so its diagonals cut it into four congruent right-angled triangles."],
+  ["The diagonals of a rectangle meet at right angles.", false, "They are equal and bisect each other, but they meet at right angles only when the rectangle is a square."],
+  ["A square is a special rhombus.", true, "A rhombus has four equal sides. So does a square, which has right angles as well."],
+  ["Every rhombus is a square.", false, "A rhombus has four equal sides, but its angles don’t have to be right angles."],
+  ["The diagonals of a kite meet at right angles.", true, "One diagonal is an axis of symmetry of the kite, so it cuts the other diagonal at right angles."],
+  ["Both pairs of opposite angles of a kite are equal.", false, "Only one pair is equal: the angles between the unequal sides."],
+  ["The diagonals of a rhombus bisect its angles.", true, "Each diagonal is an axis of symmetry of the rhombus, so it cuts two of the angles in half."],
+  ["A trapezium has two pairs of parallel sides.", false, "A quadrilateral with two pairs of parallel sides is a parallelogram."],
+  ["The diagonals of a square are equal and meet at right angles.", true, "A square is a rectangle, so its diagonals are equal. It is also a rhombus, so they meet at right angles."]
 ];
 
 function quadrilateralPropertiesQuestion() {
-  const [s, t] = choice(QPROPS);
-  return q({ type: "quadrilateral-properties", marks: 1, prompt: `True or false? ${s}`, answer: t ? "True" : "False", working: [], space: SPACE_SIZES.SMALL, mcDistractors: [t ? "False" : "True"], tags: ["quadrilaterals"] });
+  const [s, t, w] = choice(QPROPS);
+  return q({ type: "quadrilateral-properties", marks: 1, prompt: `True or false? ${s}`, answer: t ? "True" : "False", working: [w], space: SPACE_SIZES.SMALL, mcDistractors: [t ? "False" : "True"], tags: ["quadrilaterals"] });
 }
 
 const PTESTS = [
@@ -234,7 +240,7 @@ function parallelogramTestsQuestion() {
     return q({ type: "parallelogram-tests", marks: 1, prompt: `A quadrilateral has this property: "${s}" Is that enough to prove it is a parallelogram?`, answer: t ? "Yes" : "No", working: [t ? "This is one of the tests for a parallelogram." : "A quadrilateral that is not a parallelogram can also have this property (e.g. a kite or an isosceles trapezium)."], space: SPACE_SIZES.SMALL, mcDistractors: [t ? "No" : "Yes"], tags: ["parallelogram tests"] });
   }
   const good = choice(PTESTS.filter(p => p[1])); const bad = shuffle(PTESTS.filter(p => !p[1])).slice(0, 3);
-  return q({ type: "parallelogram-tests", marks: 1, prompt: "Which property is enough, on its own, to prove that a quadrilateral is a parallelogram?", answer: good[0], working: [], space: SPACE_SIZES.SMALL, mcDistractors: bad.map(b => b[0]), tags: ["parallelogram tests"] });
+  return q({ type: "parallelogram-tests", marks: 1, prompt: "Which property is enough, on its own, to prove that a quadrilateral is a parallelogram?", answer: good[0], working: ["This is one of the tests for a parallelogram. Each of the others can also be true of a quadrilateral that is not a parallelogram."], space: SPACE_SIZES.SMALL, mcDistractors: bad.map(b => b[0]), tags: ["parallelogram tests"] });
 }
 
 const GENERATORS = {

@@ -100,8 +100,7 @@
     for (let y = yMin; y <= yMax; y += step) if (y !== 0) el("text", { x: ox - 7, y: Y(y) + 4, class: "tk", "text-anchor": "end" }, C.fmt(y));
     if (xMin <= 0 && xMax >= 0 && yMin <= 0 && yMax >= 0) el("text", { x: X(0) - 7, y: Y(0) + 15, class: "tk", "text-anchor": "end" }, "0");
     // lines, clipped to the box
-    // Line labels go where they are farthest from other labels and from any crossing point.
-    const placed = [], cross = [];
+    const placed = [], cross = [], segs = [], toName = [];
     (o.lines || []).forEach((L, i) => (o.lines || []).slice(i + 1).forEach(M2 => { if (L.m !== M2.m) { const x = (M2.b - L.b) / (L.m - M2.m); cross.push([X(x), Y(L.m * x + L.b)]); } }));
     (o.lines || []).forEach(L => {
       const pts = [];
@@ -112,22 +111,31 @@
       if (pts.length >= 2) {
         const a = pts[0], b = pts[pts.length - 1];
         el("line", { x1: X(a[0]), y1: Y(a[1]), x2: X(b[0]), y2: Y(b[1]), class: "ln", stroke: L.color || "#be123c" });
-        if (L.label) {
-          let best = null, bestD = -1;
-          [0.85, 0.72, 0.15, 0.28, 0.5].forEach(t => {
-            const px = X(a[0] + (b[0] - a[0]) * t), py = Y(a[1] + (b[1] - a[1]) * t);
-            const d = Math.min(1e9, ...placed.concat(cross).map(q => Math.hypot(q[0] - px, q[1] - py)));
-            if (d > bestD + 0.5) { bestD = d; best = [px, py]; }
-          });
-          placed.push(best);
-          // Step off the line at right angles (on the upper side), anchored so the text runs away from it.
-          let dx = X(b[0]) - X(a[0]), dy = Y(b[1]) - Y(a[1]); const len = Math.hypot(dx, dy) || 1; dx /= len; dy /= len;
-          let nx = -dy, ny = dx; if (ny > 0) { nx = -nx; ny = -ny; }
-          const anchor = Math.abs(nx) < 0.35 ? "middle" : nx > 0 ? "start" : "end";
-          const tx = el("text", { x: best[0] + nx * 12, y: best[1] + ny * 12 + (ny > -0.5 ? 5 : 0), class: "lnl", fill: L.color || "#be123c", "text-anchor": anchor }, L.label);
-          tx.setAttribute("paint-order", "stroke");
-        }
+        if (L.label) toName.push([L, a, b]);
       }
+      if (pts.length >= 2) segs.push([X(pts[0][0]), Y(pts[0][1]), X(pts[pts.length - 1][0]), Y(pts[pts.length - 1][1])]);
+    });
+    /* Name each line where its label is clear of every line, the axis numbers, the points, any crossing and the
+       names already placed: tried along the line, on both sides of it. */
+    toName.forEach(([L, a, b]) => {
+      const x1 = X(a[0]), y1 = Y(a[1]), x2 = X(b[0]), y2 = Y(b[1]), len = Math.hypot(x2 - x1, y2 - y1) || 1, ux = (x2 - x1) / len, uy = (y2 - y1) / len;
+      const w = String(L.label).length * 7.5 + 6, h = 16; let best = null, low = 1e9;
+      for (let t = 0.08; t <= 0.93; t += 0.05) for (const side of [1, -1]) {
+        const nx = side * -uy, ny = side * ux, off = (Math.abs(nx) * w + Math.abs(ny) * h) / 2 + 5;
+        const cx = x1 + (x2 - x1) * t + nx * off, cy = y1 + (y2 - y1) * t + ny * off, box = [cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2];
+        const hits = q => box[0] < q[2] && box[2] > q[0] && box[1] < q[3] && box[3] > q[1];
+        const near = s => { for (let i = 0; i <= 60; i++) { const px = s[0] + (s[2] - s[0]) * i / 60, py = s[1] + (s[3] - s[1]) * i / 60; if (px > box[0] - 2 && px < box[2] + 2 && py > box[1] - 2 && py < box[3] + 2) return true; } return false; };
+        let cost = Math.abs(t - 0.82) * 4 + (ny > 0 ? 1 : 0);
+        if (box[0] < 2 || box[2] > W - 2 || box[1] < 2 || box[3] > H - 2) cost += 60;
+        cost += 40 * segs.filter(near).length + 60 * placed.filter(hits).length + 40 * cross.filter(c => hits([c[0] - 14, c[1] - 14, c[0] + 14, c[1] + 14])).length;
+        cost += 40 * (o.points || []).filter(p => hits([X(p.x) - 9, Y(p.y) - 22, X(p.x) + 24, Y(p.y) + 9])).length;
+        if (hits([ox - 24, 0, ox + 4, H])) cost += 25;                       // the numbers beside the y-axis
+        if (hits([0, oy - 3, W, oy + 18])) cost += 25;                      // the numbers under the x-axis
+        if (cost < low) { low = cost; best = { cx, cy, box }; }
+      }
+      placed.push(best.box);
+      const tx = el("text", { x: best.cx, y: best.cy + 4.5, class: "lnl", fill: L.color || "#be123c", "text-anchor": "middle" }, L.label);
+      tx.setAttribute("paint-order", "stroke");
     });
     (o.points || []).forEach(p => {
       el("circle", { cx: X(p.x), cy: Y(p.y), r: 6.5, class: "pt", fill: p.color || "#1d4ed8" });
@@ -143,7 +151,7 @@
         if (x < xMin || x > xMax || y < yMin || y > yMax) return null;
         return [x, y];
       };
-      svg.addEventListener("pointermove", ev => { const p = toLattice(ev); if (p) { ghost.setAttribute("cx", X(p[0])); ghost.setAttribute("cy", Y(p[1])); } });
+      svg.addEventListener("pointermove", ev => { if (svg.classList.contains("locked")) return; const p = toLattice(ev); if (p) { ghost.setAttribute("cx", X(p[0])); ghost.setAttribute("cy", Y(p[1])); } });
       svg.addEventListener("pointerleave", () => { ghost.setAttribute("cx", -50); });
       svg.addEventListener("click", ev => {
         if (svg.classList.contains("locked")) return;
@@ -152,7 +160,7 @@
         o.onPick && o.onPick(p[0], p[1]);
       });
       svg.markAnswer = (pt, ok, truth) => {
-        svg.classList.add("locked");
+        svg.classList.add("locked"); ghost.setAttribute("cx", -50);
         if (pt) mine.setAttribute("class", "mine " + (ok ? "good" : "bad"));
         if (!ok && truth) el("circle", { cx: X(truth[0]), cy: Y(truth[1]), r: 9, class: "truth" });
       };
@@ -203,6 +211,93 @@
     });
   }
 
+  /* ======================= Polish =================================== */
+  /* The last look over every question before it is asked (added after the 2026-12-26 scan of all 125 quizzes).
+     Words only, never the maths: signs, brackets round a negative after another sign, steps that say the same
+     thing twice, a capital to start, and choices that ARE letters (A, B, C) kept in order. */
+  /* the words themselves: a copy of assessment/exam-builder/utils/plain-words.js (keep the two in step) */
+  const ALGEBRA = /-(ALG|EQU|IND|POL|LOG|FNC|LIN|NLI|RAT)-/;
+  const VOWEL = "octagon|octagonal|office|education|equilateral|isosceles|obtuse|acute|object|angle|arc|ellipse|even|odd|exterior|interior|equal|estimate|expression|equation|eight|eleven|eighteen|eighty|area|average|amount|apple|orange|egg|ice|umbrella|animal|adult|island|electrician|elevation|asymptote|axis|index|integer|improper|outlier|ounce|hour|event|experiment|example|increase|interest|investment|item|onion|oven|avocado|athlete|artist|aeroplane|oval|igloo|insect|open|old|empty|extra|unknown|unequal|initial|annual|overall|upright|elephant|emu|echidna|iPad|email|input|output|answer|arrow|array|addition|enlargement|image|irrational|exponential|inverse|intercept|interval|orchard|engineer|architect";
+  const MANY = { parts: "part", months: "month", years: "year", weeks: "week", days: "day", hours: "hour", minutes: "minute", seconds: "second", students: "student", cubes: "cube", units: "unit", squares: "square", counters: "counter", people: "person", tens: "ten", ones: "one", hundreds: "hundred", thousands: "thousand", tenths: "tenth", hundredths: "hundredth", thousandths: "thousandth", times: "time", groups: "group", metres: "metre", centimetres: "centimetre", kilometres: "kilometre", litres: "litre", grams: "gram", kilograms: "kilogram", dollars: "dollar", cents: "cent", sides: "side", faces: "face", edges: "edge", vertices: "vertex", books: "book", boxes: "box", marbles: "marble", cards: "card", spins: "spin", outcomes: "outcome", ways: "way", steps: "step", layers: "layer", rows: "row", columns: "column", degrees: "degree", coins: "coin", stickers: "sticker", pencils: "pencil", apples: "apple", children: "child", items: "item", trays: "tray", buses: "bus", minibuses: "minibus", blocks: "block", quarters: "quarter", halves: "half", thirds: "third", fifths: "fifth", sixths: "sixth", eighths: "eighth", twelfths: "twelfth" };
+  const ONE_THING = new RegExp(`(^|[^\\w.,/:−-]|\\b(?:is|of|for|to|and|than|exactly|after|only|about|by) )1( |\\u00a0)(${Object.keys(MANY).join("|")})(?![\\w-])`, "g");
+  const NAMED = /(?:Term|Week|Year|Stage|Bus|Day|Class|Group|Bag|Room|Level|Unit|Part|Question|Option|Set|Table|Team|Round|Game|Figure|Step|Row|Column|Box|Player|Spinner|Machine|Shop|Tank) $/;
+  const ARTICLE = new RegExp(`(^|[^\\w'’])([Aa]) (?=(?:\\$?(?:8|11|18)(?![\\d.]*\\d)|\\$?8[\\d.]|\\$?(?:11|18)(?:\\.\\d| 000)|(?:${VOWEL})\\b))`, "g");
+  const AN_WRONG = /(^|[^\w'’])([Aa])n (?=(?:\$?[2-79](?![ \u00a0]000)|\$?1\d\d|\$?1[02-79]\b)|(?:regular|triang|square|rect|pentag|hexag|circle|cube|cylind|cone|sphere|prism|pyramid|kite|rhomb|trapez|parallelog|right|straight|reflex|uni|used|eu)\w*)/g;
+
+  function tidyWords(text, algebra) {
+    if (typeof text !== "string" || !text) return text;
+    let s = text;
+    if (algebra) {
+      s = s.replace(/(^|[^\w.,)\]}²³⁰¹⁴⁵⁶⁷⁸⁹√])1\((\d+(?:\.\d+)?)\)/g, "$1$2")
+        .replace(/(^|[=:,;] ?|· )1\((−\d+(?:\.\d+)?)\)/g, "$1$2")
+        .replace(/(^|[^\w.,)\]}²³⁰¹⁴⁵⁶⁷⁸⁹√])1(?=\([^)]*[a-zA-Z(])/g, "$1")
+        .replace(/(^|[^\w.,)\]}²³⁰¹⁴⁵⁶⁷⁸⁹√])1(?=[√∛π])/g, "$1")
+        .replace(/(^|[=+−×÷(:<>≤≥±] ?|\band |\bor |· |, )1(?=[a-zA-Z](?![a-zA-Z]))/g, "$1");
+    }
+    return s.replace(ONE_THING, (m, a, sp, w, at, all) => (NAMED.test(all.slice(0, at + a.length)) ? m : `${a}1${sp}${MANY[w]}`))
+      .replace(ARTICLE, (m, b, a, at, all) => (a === "A" && /\w[ \u00a0]$/.test(all.slice(0, at + b.length)) ? m : `${b}${a}n `)).replace(AN_WRONG, "$1$2 ")
+      .replace(/(\$\d[\d ,]*\.\d)(?![\d%])/g, x => `${x}0`)
+      .replace(/\d+\.\d*?(?:0{6,}|9{6,})\d{0,4}(?!\d)/g, x => (x.length > 12 ? String(Number(Number(x).toPrecision(12))) : x));
+  }
+  const bare = h => String(h).replace(/<[^>]*>/g, "").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
+  /* a long sum or number sentence may go onto a second line on a phone, before a sign: 20 000 + 9 000 + 800 + … */
+  const foldable = o => { const t = String(o); return bare(t).length > 24 ? t.replace(/(?:&nbsp;|\u00a0)([+−×÷=])(?=(?:&nbsp;|\u00a0))/g, " $1") : t; };
+  /* a line of text never ends with an operator, and never breaks inside (x − 3), y = … or 0 ≤ x ≤ 4 */
+  const NB = "\u00a0";
+  const glue = t => t.replace(/(\d) (?=(?:mm|cm|m|km|mg|g|kg|t|mL|L|kL|ML|ha|s|min|h|km\/h|m\/s|°C)[²³]?(?![\w/]))/g, "$1" + NB).replace(/\(([^()]{1,16})\)/g, (m, i) => (/[+−×÷=]/.test(i) && !/[a-zA-Z]{3,}/.test(i) ? `(${i.replace(/ /g, NB)})` : m))
+    .replace(/([a-z]) ([a-zA-Zθ][²³]?)(?=[.,?]|$)/g, (m, a, b) => a + NB + b)                    // "Find x." keeps its x
+    .replace(/(\S+) (&lt;|≤) ([a-zA-Z]) (&lt;|≤) (\S+)/g, [1, 2, 3, 4, 5].map(k => "$" + k).join(NB))
+    .replace(/(^|[\s(“])((?:[A-Z]{2,3}|∠[A-Z]{1,3}|[a-zA-Z])(?:\([a-zA-Z]\)|[₀-₉])?) (=|&lt;|&gt;|≤|≥) (?=\S)/g, `$1$2${NB}$3${NB}`)
+    .replace(/ ([+−×÷=≈≤≥]|&lt;|&gt;) (?=[^\s·])/g, ` $1${NB}`)
+    .replace(/[^\s·:,;]+(?: [+−×÷]\u00a0[^\s·]+)+/g, m => (m.replace(/&\w+;/g, "x").length <= 20 ? m.replace(/ /g, NB) : m))   // a short sum stays on one line
+    .replace(/[^ ()]*(?:\([^ ()]{1,18}\)){2,}/g, m => (m.length <= 28 ? m.replace(/\)\(/g, ")\u2060(") : m));   // and so does a product of brackets
+  function tidyText(html, choice) {
+    const alg = !choice && ALGEBRA.test((BANK && BANK.outcome) || "");
+    return String(html).replace(/(<svg[\s\S]*?<\/svg>)|(<[^>]*>)|([^<]+)/g, (m, sv, tag, tx, at, all) => {
+      if (tx == null) return m;
+      const next = all.slice(at + m.length, at + m.length + 5);
+      return glue(tidyWords(tx, alg).replace(/(^|[\s(=,:;×÷+−\/≤≥\[])-(?=[\d.(√]|[a-z](?![a-z]))/g, "$1−")
+        .replace(/([+−×÷]) −(\d[\d.]*|[a-z](?![a-z]))(?![\d⁰¹²³⁴-⁹⁻])/g, (z, op, v, k, whole) => k + z.length === whole.length && next.startsWith("<sup") ? z : `${op} (−${v})`));
+    });
+  }
+  function tidyWhy(h) {
+    if (/^(yes|no|true|false)\.?$/i.test(bare(h))) return "";
+    const out = [];
+    tidyText(h).split(/(?:\s|&nbsp;)*·(?:\s|&nbsp;)+/).forEach(s => {
+      s = s.trim(); if (!s) return;
+      const last = out.length ? out[out.length - 1] : "", lb = bare(last), sb = bare(s);
+      if (sb === lb || (/^= /.test(sb) && lb.endsWith(sb))) return;                       // the same step again
+      if (/^[=≈] /.test(sb) && last && !/[.!?:]$/.test(lb)) { out[out.length - 1] = last + " " + s; return; }   // "= …" carries on the line before
+      if (/^= /.test(sb) && /[.!?]$/.test(lb)) s = s.replace(/^((?:<[^>]*>)*)= /, "$1This gives ");
+      out.push(s);
+    });
+    /* a worked solution of three or more steps goes down the page, one step a line */
+    if (out.length > 2 && out.filter(s => /[=≈→]/.test(bare(s))).length > 1) return out.map(s => `<span class="wl">${foldable(s).replace(/^((?:<[^>]*>)*)([a-z])(?=[a-z]{2,})(?!(?:in|os|an|og)\b)/, (m, a, c) => a + c.toUpperCase())}</span>`).join(" ");
+    if (out.length === 2 && bare(out[0]).length + bare(out[1]).length > 72 && !/[.!?:;]$/.test(bare(out[0]))) return out.map(s => `<span class="wl">${foldable(s)}</span>`).join(" ");
+    let w = ""; out.forEach((s, i) => { w += (i ? (/[.!?:;]$/.test(bare(out[i - 1])) ? " " : " &nbsp;·&nbsp; ") : "") + s; });
+    return w.replace(/^((?:<[^>]*>)*)([a-z])(?=[a-z]{2,})(?!(?:in|os|an|og)\b)/, (m, a, c) => a + c.toUpperCase());
+  }
+  function letterOrder(q) {
+    const L = q.options.map(o => (/^(?:(.+) )?([A-Z])$/.exec(bare(o)) || [])), pre = L.filter(x => x[2]).map(x => x[1] || "");
+    if (pre.length < 2 || pre.some(x => x !== pre[0])) return;
+    const ix = q.options.map((_, i) => i), on = ix.filter(i => L[i][2]).sort((a, b) => (L[a][2] < L[b][2] ? -1 : 1)), order = on.concat(ix.filter(i => !L[i][2]));
+    if (order.some((v, i) => v !== i)) { q.options = order.map(i => q.options[i]); q.correct = order.indexOf(q.correct); if (Array.isArray(q.speakOptions)) q.speakOptions = order.map(i => q.speakOptions[i]); }
+    q.lettered = !pre[0];
+  }
+  function polish(q) {
+    if (!q || q._pol) return q; q._pol = true;
+    if (typeof q.prompt === "string") q.prompt = tidyText(q.prompt);
+    if (typeof q.why === "string") q.why = tidyWhy(q.why);
+    if (typeof q.answerHTML === "string") q.answerHTML = tidyText(q.answerHTML);
+    if (Array.isArray(q.options)) { q.options = q.options.map(o => typeof o === "string" ? tidyText(o, true) : o); if (q.mode === "mc") letterOrder(q); }
+    if (Array.isArray(q.fields)) q.fields.forEach(f => { if (typeof f.name === "string") f.name = tidyText(f.name); if (f.q) polish(f.q); });
+    /* true bearings are written with three digits; a four-digit answer is spaced the way its question is */
+    const said = bare(String(q.prompt || "").replace(/<svg[\s\S]*?<\/svg>/g, "")) + " " + bare(q.why || "");
+    if (q.mode === "num" && q.unit === "°" && /true bearing/i.test(said)) q.pad3 = true;
+    if (q.mode === "num" && Math.abs(q.value) >= 1000 && Math.abs(q.value) < 10000) { const m = /\d([\u2009\u202f\u00a0 ])\d{3}(?!\d)/.exec(said); if (m) q.group4 = m[1] === " " ? "\u2009" : m[1]; }
+    return q;
+  }
+
   /* ======================= Paper ==================================== */
   function typesFor(level) { return BANK.types.filter(t => (t.levels || [t.level]).includes(level)); }
   function buildPaper(level, typeIds, n) {
@@ -217,7 +312,7 @@
     plan.forEach(t => {
       let q = null;
       for (let tries = 0; tries < 40; tries++) {
-        const c = t.gen();
+        const c = polish(t.gen());
         const key = t.id + "|" + (c.key || c.prompt + JSON.stringify(c.diagram && (c.diagram.config || c.diagram.grid || c.diagram.html) || "") + JSON.stringify(c.options || ""));
         q = c;
         if (!seen.has(key)) { seen.add(key); break; }
@@ -295,12 +390,15 @@
   const padFor = q => BANK.numPad && (q.mode === "num" ? Number.isInteger(q.value) && q.value >= 0 : q.mode === "multi" && q.fields.every(f => f.q.mode !== "num" || (Number.isInteger(f.q.value) && f.q.value >= 0)) && q.fields.some(f => f.q.mode === "num"));
   /* ---- multi: an answer in two or more parts, a box (or a choice) for each ---- */
   function multiUI(q, rec, chk) {
-    const box = document.createElement("div"); box.className = "multi" + (q.fields.some(f => f.name) ? "" : " noLab");
+    const box = document.createElement("div"); 
+    /* "Q₁ =" stands in the label's place when there is no other label, so the boxes line up */
+    const preLab = !q.fields.some(f => f.name && f.q.pre), labOf = f => f.name || (preLab && f.q.pre ? `<span class="aff">${f.q.pre}</span>` : "");
+    box.className = "multi" + (q.fields.some(labOf) ? "" : " noLab") + (q.fields.some(f => bare(labOf(f)).length > 24) ? " longLab" : "");
     S.multi = q.fields.map((f, i) => (rec && rec.input ? rec.input[i] : null));
     let last = null; const keys = [];
     q.fields.forEach((f, i) => {
       const fq = f.q, row = document.createElement("div"); row.className = "mRow"; row.dataset.i = i;
-      const lab = `<span class="mLab">${f.name || ""}</span>`;
+      const lab = `<span class="mLab">${labOf(f)}</span>`;
       if (fq.mode === "mc" || fq.mode === "tf") {
         const opts = fq.mode === "tf" ? ["True", "False"] : fq.options;
         row.innerHTML = lab + `<span class="mIn"><span class="seg" role="group"></span></span>`;
@@ -309,7 +407,7 @@
           if (S.multi[i] === val) b.classList.add("sel");
           b.addEventListener("click", () => { if (S.recs[S.i]) return; S.multi[i] = val; seg.querySelectorAll(".segBtn").forEach(x => x.classList.toggle("sel", x === b)); clearNudge(); }); seg.appendChild(b); });
       } else {
-        row.innerHTML = lab + `<span class="mIn">${fq.pre ? `<span class="aff">${fq.pre}</span>` : ""}<input class="ans mAns" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="${fq.mode === "num" ? "decimal" : "text"}" placeholder="${C.esc(fq.placeholder || "")}" aria-label="${C.esc((f.name || "") + " " + String(fq.pre || "").replace(/<[^>]+>/g, ""))}">${fq.unit ? `<span class="aff">${fq.unit}</span>` : ""}<span class="preview mPv"></span></span>`;
+        row.innerHTML = lab + `<span class="mIn">${fq.pre && !preLab ? `<span class="aff">${fq.pre}</span>` : ""}<input class="ans mAns" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="${fq.mode === "num" ? "decimal" : "text"}" placeholder="${C.esc(fq.placeholder || "")}" aria-label="${C.esc((f.name || "") + " " + String(fq.pre || "").replace(/<[^>]+>/g, ""))}">${fq.unit ? `<span class="aff">${fq.unit}</span>` : ""}<span class="preview mPv"></span></span>`;
         const inp = row.querySelector("input"), pv = row.querySelector(".mPv");
         if (S.multi[i] != null) inp.value = S.multi[i];
         const paint = () => { pv.innerHTML = previewHTML(fq, inp.value); };
@@ -318,7 +416,7 @@
         inp.addEventListener("keydown", e => { if (e.key !== "Enter") return; e.preventDefault(); e.stopPropagation(); if (S.recs[S.i]) return next();
           const all = [...box.querySelectorAll("input.mAns")], empty = all.find(x => !x.value.trim()); if (empty && empty !== inp) empty.focus(); else submit(); });
         paint();
-        (fq.keys || DEFAULT_KEYS[fq.mode] || (fq.mode === "coord" ? ["(", ",", ")", "−"] : fq.mode === "num" || fq.mode === "frac" ? ["−"] : [])).forEach(k => { if (!keys.includes(k)) keys.push(k); });
+        (fq.keys || DEFAULT_KEYS[fq.mode] || (fq.mode === "coord" ? ["(", ",", ")", "−"] : (fq.mode === "num" || fq.mode === "frac") && !BANK.young ? ["−"] : [])).forEach(k => { if (!keys.includes(k)) keys.push(k); });
       }
       box.appendChild(row);
     });
@@ -326,6 +424,7 @@
     const typed = box.querySelector("input.mAns");
     if (keys.length && typed) foot.appendChild(keyBar(keys.filter(k => k !== "−" || keys.length > 1 || true), () => last || typed));
     foot.appendChild(chk); box.appendChild(foot);
+    if (q.fields.length > 1 && q.fields.every(f => ["num", "frac", "mc", "tf"].includes(f.q.mode)) && (q.fields.length > 3 || $("qBody").classList.contains("wideDiag"))) box.classList.add("cols");
     if (padFor(q) && typed) { box.querySelectorAll("input.mAns").forEach(x => { if (COARSE) x.setAttribute("inputmode", "none"); }); box.appendChild(numPad(() => last || [...box.querySelectorAll("input.mAns")].find(x => !x.value) || typed)); box.classList.add("hasPad"); }
     return box;
   }
@@ -346,9 +445,9 @@
       dh._nl = numberLine(dh, q, !rec);
     } else if (q.mode === "plot") {
       dh.innerHTML = "";
-      const g = grid(Object.assign({}, q.grid || {}, { interactive: !rec, onPick: (x, y) => { S.plotPt = [x, y]; $("plotRead").textContent = `Your point: (${C.fmt(x)}, ${C.fmt(y)})`; clearNudge(); } }));
+      const g = grid(Object.assign({}, q.grid || {}, { interactive: true, onPick: (x, y) => { S.plotPt = [x, y]; $("plotRead").textContent = `Your point: (${C.fmt(x)}, ${C.fmt(y)})`; clearNudge(); } }));
       dh.appendChild(g);
-      if (rec) { g.setPoint && g.setPoint(rec.input); }
+      if (rec) { g.classList.add("locked"); g.setPoint && g.setPoint(rec.input); }   // the marks (theirs, and the right point) come from markAnswer
       dh._grid = g;
     } else drawDiagram(dh, q.diagram);
     // A long, flat picture (a number line, a bar model, a time line) reads better across the
@@ -362,14 +461,20 @@
     const chk = $("checkBtn"); $("nextBtn").before(chk);
     area.innerHTML = "";
     area.className = "answerArea mode-" + q.mode;
+    body.classList.toggle("picOpts", q.mode === "mc" && q.options.every(o => /<svg/.test(o)));
     if (q.mode === "mc") {
-      const wrap = document.createElement("div"); wrap.className = "choices" + (q.options.some(o => String(o).length > 38) ? " long" : "");
+      /* how long a choice is = its words, not its markup (a fraction is a lot of markup and few words);
+         picture choices sit side by side, as wide as the widest picture needs */
+      const words = o => String(o).replace(/<svg[\s\S]*?<\/svg>/g, "").replace(/<[^>]*>/g, "").replace(/&#?\w+;/g, "x").length;
+      const pics = body.classList.contains("picOpts");
+      const wrap = document.createElement("div"); wrap.className = "choices" + (q.lettered ? " letters" : "") + (pics ? " pics" : q.options.some(o => words(o) > 38) ? " long" : "");
       q.options.forEach((o, k) => {
-        const b = document.createElement("button"); b.type = "button"; b.className = "choice"; b.innerHTML = `<span class="cl">${"ABCDEF"[k]}</span><span class="ct">${o}</span>`;
+        const b = document.createElement("button"); b.type = "button"; b.className = "choice"; b.innerHTML = `<span class="cl">${"ABCDEF"[k]}</span><span class="ct">${foldable(o)}</span>`;
         b.addEventListener("click", () => { if (S.recs[S.i]) return; S.mcPick = k; wrap.querySelectorAll(".choice").forEach((x, j) => x.classList.toggle("sel", j === k)); clearNudge(); submit(); });
         wrap.appendChild(b);
       });
       area.appendChild(wrap);
+      if (pics) wrap.style.setProperty("--pw", Math.ceil(Math.max(...[...wrap.querySelectorAll("svg")].map(s => parseFloat(s.getAttribute("width")) || s.getBoundingClientRect().width || 60))) + "px");
     } else if (q.mode === "tf") {
       const wrap = document.createElement("div"); wrap.className = "choices tf";
       [["True", true], ["False", false]].forEach(([t, v]) => {
@@ -389,7 +494,7 @@
       area.appendChild(row);
     } else if (q.mode === "plot") {
       const p = document.createElement("div"); p.className = "plotRead"; p.id = "plotRead";
-      p.textContent = rec ? `Your point: (${C.fmt(rec.input[0])}, ${C.fmt(rec.input[1])})` : "Click the grid to place your point.";
+      p.textContent = !rec ? "Click the grid to place your point." : rec.input ? `Your point: (${C.fmt(rec.input[0])}, ${C.fmt(rec.input[1])})` : "";
       const row = document.createElement("div"); row.className = "inRow"; row.appendChild(p); row.appendChild(chk);
       area.appendChild(row);
     } else {
@@ -556,11 +661,17 @@
   function clearNudge() { const n = $("nudge"); n.hidden = true; n.textContent = ""; }
   function nudge(t) { const n = $("nudge"); n.hidden = false; n.textContent = t; }
 
+  function numText(q) {
+    let s = C.fmt(q.value, q.dp == null ? 4 : q.dp, q.dp != null && q.dp > 0);
+    if (q.pad3 && /^\d{1,2}$/.test(s)) s = s.padStart(3, "0");
+    if (q.group4) s = s.replace(/(\d)(\d{3})(?=$|\.)/, "$1" + q.group4 + "$2");
+    return s;
+  }
   function answerText(q) {
     if (q.answerHTML) return q.answerHTML;
     if (q.mode === "mc") return q.options[q.correct];
     if (q.mode === "tf") return q.truth ? "True" : "False";
-    if (q.mode === "num") return (q.pre || "") + C.fmt(q.value, q.dp == null ? 4 : q.dp, q.dp != null && q.dp > 0) + (q.unit ? (q.unit === "°" ? "°" : " " + q.unit) : "");
+    if (q.mode === "num") return (q.pre ? q.pre + (/[=≈]$/.test(bare(q.pre)) ? " " : "") : "") + numText(q) + (q.unit ? (/^[°%]/.test(q.unit) ? q.unit : " " + (+q.value === 1 && MANY[q.unit] ? MANY[q.unit] : q.unit)) : "");
     if (q.mode === "coord" || q.mode === "plot") return `(${C.fmt(q.x)}, ${C.fmt(q.y)})`;
     if (q.mode === "order") return q.correct.map(i => q.items[i]).join(", ");
     if (q.mode === "nline") return q.valueHTML || C.fmt(q.value);
@@ -600,7 +711,7 @@
     fb.className = "feedback " + (r.ok ? "good" : r.fixed ? "fixed" : "bad");
     const head = r.ok ? pickPraise() : r.fixed ? "You got it on your second go!" : r.skipped ? "Skipped — here is the answer" : r.swapped ? "Not quite — check the order: x first, then y" : "Not quite";
     fb.innerHTML = `<div class="fbHead">${r.ok || r.fixed ? "✓" : "✕"} ${head}</div>` +
-      (r.ok || r.fixed ? "" : `<div class="fbAns">Answer: <b>${answerText(q)}</b></div>`) +
+      (r.ok || r.fixed || q.mode === "multi" ? "" : `<div class="fbAns">Answer: <b>${answerText(q)}</b></div>`) +
       (q.why ? `<div class="fbWhy">${q.why}</div>` : "");
     const inp = $("ans"); if (inp) { inp.disabled = true; inp.classList.add(r.ok || r.fixed ? "good" : "bad"); }
     if (q.mode === "multi") area.querySelectorAll(".mRow").forEach((row, i) => {
@@ -625,19 +736,45 @@
   /* The card is the page (2026-12-01): a question that would run past the bottom of a laptop screen
      is drawn a little tighter (smaller gaps and keys), then its picture a little smaller, so the
      buttons along the foot of the card stay on screen. Never below 150 px for a picture. */
+  /* A table wider than its place (mostly on a phone): smaller cells first; then a table of a few long rows is turned on its
+     side (10 games across become 10 rows), so no number is ever out of sight; only then very small cells. */
+  function fitTables() {
+    document.querySelectorAll("#qCard .dtab").forEach(t => {
+      if (t._was) { t.innerHTML = t._was; t._was = null; }
+      t.classList.remove("t1", "t2", "turned");
+      const box = t.closest(".tabWrap") || t.parentElement, wide = () => t.offsetWidth > box.clientWidth + 1;
+      if (!wide()) return;
+      t.classList.add("t1"); if (!wide()) return;
+      const rows = [...t.rows].map(r => [...r.cells]), n = rows.length, k = rows[0].length;
+      if (n <= 4 && k > n && rows.every(r => r.length === k && r.every(c => c.colSpan === 1 && c.rowSpan === 1))) {
+        t._was = t.innerHTML; t.classList.remove("t1"); t.classList.add("turned");
+        t.innerHTML = rows[0].map((_, j) => `<tr>${rows.map(r => r[j].outerHTML).join("")}</tr>`).join("");
+        if (wide()) t.classList.add("t1");
+      }
+      if (wide()) t.classList.add("t2");
+    });
+  }
   function fitCard() {
     const card = $("qCard"); if (!card) return;
     const svgs = [...$("qDiagram").querySelectorAll("svg")].filter(v => !v.closest(".numPad"));
     svgs.forEach(v => { v.style.maxHeight = ""; });
-    card.classList.remove("tight", "tighter");
-    if (innerWidth <= 900 || innerHeight < 600 || $("quizMain").hidden) return;
+    card.classList.remove("tight", "tighter", "wideText", "most");
+    if ($("quizMain").hidden) return;
+    if (innerWidth <= 900 || innerHeight < 600) { fitTables(); return; }
     const over = () => document.documentElement.scrollHeight - innerHeight;
+    /* a table wider than its half of the card: the words and the table get more of the width, then smaller type */
+    const cut = () => [...card.querySelectorAll(".tabWrap")].some(t => t.scrollWidth > t.clientWidth + 1);
+    if (cut()) { card.classList.add("tighter"); if (cut()) card.classList.add("wideText"); }
+    fitTables();
     if (over() <= 1) return;
     card.classList.add("tight");
     const o = over(); if (o <= 1) return;
     const big = svgs.map(v => [v, v.getBoundingClientRect().height]).filter(x => x[1] > 150).sort((a, b) => b[1] - a[1])[0];
     if (big) big[0].style.maxHeight = Math.max(150, Math.floor(big[1] - o - 2)) + "px";
     if (over() > 1) card.classList.add("tighter");
+    /* still too tall (a proof set out in a table): give the words more of the width, if that makes it shorter */
+    const left = over();
+    if (left > 1) { card.classList.add("wideText", "most"); if (over() >= left) card.classList.remove("most", ...(cut() ? [] : ["wideText"])); }
   }
   let fitT = 0;
   addEventListener("resize", () => { clearTimeout(fitT); fitT = setTimeout(() => { if (S.qs && S.qs[S.i]) fitCard(); }, 120); });

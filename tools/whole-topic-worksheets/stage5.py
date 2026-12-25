@@ -203,6 +203,7 @@ def engines_of(banks):
             if f.endswith('.js'):
                 names |= set(re.findall(r'engine:\s*"([a-z-]+)"', open(os.path.join(d, f), encoding='utf-8').read()))
     names.add('plane-engine')
+    if 'volume-engine' in names: names.add('area-surface-engine')      # draws the volume engine's solids to scale
     out = []
     for n in sorted(names):
         key = n if n.endswith('-engine') else n + '-engine'

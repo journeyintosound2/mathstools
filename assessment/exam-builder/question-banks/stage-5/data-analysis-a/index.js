@@ -129,8 +129,8 @@ function readBoxPlotQuestion() {
     prompt: `The box plot shows ${c.name}.`,
     diagram: chart({ chartType: "box-plot", plots: [{ label: "", ...B }], ...niceAxis(B.min, B.max) }),
     subparts: [
-      { label: "(a)", prompt: "Find the median.", marks: 1, answer: String(B.median), working: [] },
-      { label: "(b)", prompt: "Find the range and the interquartile range.", marks: 2, answer: `Range ${B.max - B.min}; IQR ${B.q3 - B.q1}`, working: [`${B.max} − ${B.min}`, `${B.q3} − ${B.q1}`] },
+      { label: "(a)", prompt: "Find the median.", marks: 1, answer: String(B.median), working: ["The line inside the box marks the median."] },
+      { label: "(b)", prompt: "Find the range and the interquartile range.", marks: 2, answer: `Range ${B.max - B.min}; IQR ${B.q3 - B.q1}`, working: [`Range = ${B.max} − ${B.min} = ${B.max - B.min}`, `IQR = ${B.q3} − ${B.q1} = ${B.q3 - B.q1}`] },
       { label: "(c)", prompt: `What percentage of the data is above ${B.q3}?`, marks: 1, answer: "25%", working: ["A quarter of the data lies above the upper quartile."] }
     ],
     answer: `(a) ${B.median}; (b) range ${B.max - B.min}, IQR ${B.q3 - B.q1}; (c) 25%`,
@@ -159,12 +159,12 @@ function outliersQuestion() {
   const base = dataset(randInt(9, 12), 20, 40); const out = choice([randInt(70, 90), randInt(0, 4)]);
   const data = [...base, out]; const Qs = quartiles(data); const iqr = Qs.q3 - Qs.q1;
   const lo = Qs.q1 - 1.5 * iqr; const hi = Qs.q3 + 1.5 * iqr;
-  const outs = sortN(data).filter(v => v < lo || v > hi);
+  const outs = sortN(data).filter(v => v < lo || v > hi), nz = v => d2(v).replace(/\.?0+$/, "");      // 12, not 12.00
   return q({
     type: "outliers", marks: 3,
     prompt: `Use the 1.5 × IQR rule to decide whether the data ${shuffle(data).join(", ")} contains any outliers.`,
-    answer: outs.length ? `Outlier${outs.length > 1 ? "s" : ""}: ${outs.join(", ")} (outside ${d2(lo)} to ${d2(hi)})` : `No outliers (all within ${d2(lo)} to ${d2(hi)})`,
-    working: [`Q₁ = ${d1(Qs.q1)}, Q₃ = ${d1(Qs.q3)}, IQR = ${d1(iqr)}`, `Lower fence ${d1(Qs.q1)} − 1.5 × ${d1(iqr)} = ${d2(lo)}`, `Upper fence ${d1(Qs.q3)} + 1.5 × ${d1(iqr)} = ${d2(hi)}`],
+    answer: outs.length ? `Outlier${outs.length > 1 ? "s" : ""}: ${outs.join(", ")} (outside ${nz(lo)} to ${nz(hi)})` : `No outliers (all within ${nz(lo)} to ${nz(hi)})`,
+    working: [`Q₁ = ${d1(Qs.q1)}, Q₃ = ${d1(Qs.q3)}, IQR = ${d1(iqr)}`, `Lower fence ${d1(Qs.q1)} − 1.5 × ${d1(iqr)} = ${nz(lo)}`, `Upper fence ${d1(Qs.q3)} + 1.5 × ${d1(iqr)} = ${nz(hi)}`],
     space: SPACE_SIZES.MEDIUM,
     mcEligible: false,
     tags: ["outliers"]
@@ -183,8 +183,8 @@ function parallelBoxPlotsQuestion() {
     prompt: "The parallel box plots show the test marks of two classes.",
     diagram: chart({ chartType: "box-plot", plots: [{ label: "Class A", ...PA }, { label: "Class B", ...PB }], ...ax, xLabel: "Mark" }),
     subparts: [
-      { label: "(a)", prompt: "Which class has the higher median? By how much?", marks: 1, answer: higher === "neither" ? "They are equal." : `${higher}, by ${Math.abs(PB.median - PA.median)}`, working: [`Medians: A ${PA.median}, B ${PB.median}`] },
-      { label: "(b)", prompt: "Compare the spread of the two classes using the IQR.", marks: 1, answer: `IQR A = ${iA}, IQR B = ${iB}: ${iA === iB ? "the same spread" : `Class ${iA > iB ? "A" : "B"} is more spread out in its middle 50%`}.`, working: [] },
+      { label: "(a)", prompt: "Which class has the higher median? By how much?", marks: 1, answer: higher === "neither" ? "They are equal." : `${higher}, by ${Math.abs(PB.median - PA.median)}`, working: [`The medians are ${PA.median} (Class A) and ${PB.median} (Class B).`, `${Math.max(PA.median, PB.median)} − ${Math.min(PA.median, PB.median)} = ${Math.abs(PB.median - PA.median)}`] },
+      { label: "(b)", prompt: "Compare the spread of the two classes using the IQR.", marks: 1, answer: `IQR A = ${iA}, IQR B = ${iB}: ${iA === iB ? "the same spread" : `Class ${iA > iB ? "A" : "B"} is more spread out in its middle 50%`}.`, working: [`Class A: ${PA.q3} − ${PA.q1} = ${iA}`, `Class B: ${PB.q3} − ${PB.q1} = ${iB}`] },
       { label: "(c)", prompt: `What percentage of Class B scored more than ${PB.median}?`, marks: 1, answer: "50%", working: ["Half the data lies above the median."] }
     ],
     answer: `(a) ${higher}; (b) IQR A ${iA}, B ${iB}; (c) 50%`,
@@ -244,7 +244,7 @@ function effectOnStatisticsQuestion() {
 }
 
 function compareDatasetsQuestion() {
-  const A = dataset(10, 40, 70); const B = dataset(10, 50, 90);
+  const A = dataset(10, 8, 22); const B = dataset(10, 6, 34);
   const mA = mean(A); const mB = mean(B); const sA = sdPop(A); const sB = sdPop(B);
   return q({
     type: "compare-datasets", marks: 3,

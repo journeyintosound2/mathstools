@@ -349,6 +349,8 @@ function compositeAreaDiagramQuestion() {
   const unit = choice(["cm", "m"]);
   const W = randInt(8, 16); const H = randInt(6, 12);
   const w = randInt(3, W - 3); const h = randInt(2, H - 3);   // the cut-out corner (top right)
+  const k = Math.min(280 / W, 190 / H);
+  if ((W - w) * k < 100 && (H - h) * k < 66) return compositeAreaDiagramQuestion();   // room in the corner for both its lengths
   const area = W * H - (W - w) * (H - h);
   // y-up points: L-shape with the notch at the top right
   const named = { A: [0, 0], B: [W, 0], C: [W, h], D: [w, h], E: [w, H], F: [0, H] };

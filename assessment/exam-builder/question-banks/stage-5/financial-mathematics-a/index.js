@@ -39,12 +39,14 @@ const TYPE_LIST = [
   { id: "best-financial-option", label: "Best financial option" }
 ];
 
+/* Resident rates for 2026–27 (ATO), without the Medicare levy. Update TAX_YEAR and the rows together each July. */
+const TAX_YEAR = "2026–27";
 const RESIDENT_TAX_TABLE = [
   { min: 0, max: 18200, base: 0, rate: 0, threshold: 0, label: "$0 to $18 200", rule: "Nil" },
-  { min: 18201, max: 45000, base: 0, rate: 0.16, threshold: 18200, label: "$18 201 to $45 000", rule: "16c for each $1 over $18 200" },
-  { min: 45001, max: 135000, base: 4288, rate: 0.30, threshold: 45000, label: "$45 001 to $135 000", rule: "$4 288 plus 30c for each $1 over $45 000" },
-  { min: 135001, max: 190000, base: 31288, rate: 0.37, threshold: 135000, label: "$135 001 to $190 000", rule: "$31 288 plus 37c for each $1 over $135 000" },
-  { min: 190001, max: Infinity, base: 51638, rate: 0.45, threshold: 190000, label: "over $190 000", rule: "$51 638 plus 45c for each $1 over $190 000" }
+  { min: 18201, max: 45000, base: 0, rate: 0.15, threshold: 18200, label: "$18 201 to $45 000", rule: "15c for each $1 over $18 200" },
+  { min: 45001, max: 135000, base: 4020, rate: 0.30, threshold: 45000, label: "$45 001 to $135 000", rule: "$4 020 plus 30c for each $1 over $45 000" },
+  { min: 135001, max: 190000, base: 31020, rate: 0.37, threshold: 135000, label: "$135 001 to $190 000", rule: "$31 020 plus 37c for each $1 over $135 000" },
+  { min: 190001, max: Infinity, base: 51370, rate: 0.45, threshold: 190000, label: "over $190 000", rule: "$51 370 plus 45c for each $1 over $190 000" }
 ];
 
 const NAMES = ["Alex", "Amal", "Brianna", "Casey", "Dina", "Eli", "Fatima", "George", "Hannah", "Ivy", "Jamal", "Kylie", "Luca", "Mia", "Noah", "Priya", "Sam", "Tara", "Vinh", "Zoe"];
@@ -90,7 +92,8 @@ function makeBalancedPlan(typeIds, count) {
 }
 
 function round(value, dp = 2) {
-  return Number(Number(value).toFixed(dp));
+  const k = 10 ** dp, n = Number(value);
+  return Math.sign(n) * Math.round(Math.abs(n) * k + 1e-7) / k;       // half a unit rounds up (toFixed alone can round it down)
 }
 
 function formatPlain(value, dp = 2) {
@@ -114,7 +117,7 @@ function dollars(value) {
 }
 
 function percent(value) {
-  return `${Number(value).toFixed(Number.isInteger(Number(value)) ? 0 : 1)}%`;
+  return `${Number(Number(value).toFixed(4))}%`;       // the whole rate: 8.25% is not 8.3%
 }
 
 function decimalRate(percentValue) {
@@ -123,7 +126,7 @@ function decimalRate(percentValue) {
 
 function taxTableStimulus() {
   return {
-    caption: "Resident income tax table",
+    caption: `Resident income tax table ${TAX_YEAR} (Medicare levy not included)`,
     className: "financial-tax-table",
     headerRow: true,
     rows: [
@@ -222,7 +225,7 @@ function hourlyWagesQuestion() {
 
 function overtimePenaltyQuestion() {
   const name = choice(NAMES);
-  const normalRate = round(randInt(1800, 3400) / 100, 2);
+  const normalRate = round(2 * randInt(1240, 1700) / 100, 2);       // an even number of cents, so time and a half is a whole number of cents
   const normalHours = choice([20, 24, 28, 30, 32, 35, 38]);
   const overtimeHours = choice([2, 3, 4, 5, 6, 8]);
   const multiplier = choice([1.5, 2]);
@@ -256,7 +259,7 @@ function salaryConversionsQuestion() {
   return financialQuestion({
     type: "salary-conversions",
     marks: 1,
-    prompt: `${name} earns an annual salary of ${money(annual, 0)}.\nFind ${name}'s ${conversion} pay. Assume 1 year = 52 weeks.`,
+    prompt: `${name} earns an annual salary of ${money(annual, 0)}.\nFind ${name}'s ${conversion} pay, to the nearest cent.${conversion === "monthly" ? "" : " Assume 1 year = 52 weeks."}`,
     answer: money(answer),
     working: [
       `${conversion[0].toUpperCase() + conversion.slice(1)} pay = ${money(annual, 0)} ÷ ${divisor}`,
@@ -335,15 +338,15 @@ function pieceworkRoyaltiesQuestion() {
   }
 
   const name = choice(NAMES);
-  const item = choice(["boxes of fruit", "shirts", "gift cards", "ceramic mugs", "leather belts", "buttons"]);
-  const rate = round(randInt(45, 375) / 100, 2);
-  const count = randInt(40, 260);
+  const [one, item, lo, hi, most] = choice([["box of fruit", "boxes of fruit", 250, 900, 90], ["shirt", "shirts", 180, 750, 120], ["gift card", "gift cards", 20, 90, 260], ["ceramic mug", "ceramic mugs", 150, 600, 120], ["leather belt", "leather belts", 250, 900, 80], ["cushion cover", "cushion covers", 150, 500, 140]]);
+  const rate = round(randInt(lo, hi) / 100, 2);
+  const count = randInt(30, most);
   const earnings = rate * count;
 
   return financialQuestion({
     type: "piecework-royalties",
     marks: 1,
-    prompt: `${name} is paid a piecework rate of ${money(rate)} for each ${item.slice(0, -1)} completed.\nHow much does ${name} earn for completing ${count} ${item}?`,
+    prompt: `${name} is paid a piecework rate of ${money(rate)} for each ${one} completed.\nHow much does ${name} earn for completing ${count} ${item}?`,
     answer: money(earnings),
     working: [
       `Earnings = piecework rate × number completed`,
@@ -378,7 +381,7 @@ function leaveLoadingQuestion() {
 function taxableIncomeQuestion() {
   const name = choice(NAMES);
   const gross = randInt(45, 110) * 1000 + randInt(0, 9) * 100;
-  const otherIncome = randInt(0, 45) * 100;
+  const otherIncome = randInt(3, 45) * 100;
   const deductions = randInt(8, 60) * 100;
   const taxable = gross + otherIncome - deductions;
 
@@ -397,7 +400,7 @@ function taxableIncomeQuestion() {
 }
 
 function taxPayableQuestion() {
-  const income = choice([0, randInt(22, 44) * 1000, randInt(46, 130) * 1000, randInt(138, 185) * 1000, randInt(195, 240) * 1000]);
+  const income = choice([randInt(9, 18) * 1000, randInt(22, 44) * 1000, randInt(46, 130) * 1000, randInt(138, 185) * 1000, randInt(195, 240) * 1000]);
   const tax = calculateTax(income);
 
   return financialQuestion({
@@ -466,12 +469,11 @@ function simpleInterestTimeConversionQuestion() {
   return financialQuestion({
     type: "simple-interest-time-conversion",
     marks: 2,
-    prompt: `Find the simple interest earned on ${money(principal, 0)} invested at ${percent(rate)} pa for ${timeValue} ${timeType}.`,
+    prompt: `Find the simple interest earned on ${money(principal, 0)} invested at ${percent(rate)} pa for ${timeValue} ${timeType}${Math.abs(interest * 100 - Math.round(interest * 100)) < 1e-6 ? "" : ", to the nearest cent"}.`,
     answer: money(interest),
     working: [
-      `Convert the time to years: n = ${timeValue}/${timeType === "months" ? 12 : timeType === "weeks" ? 52 : 365}`,
-      `n = ${n.toFixed(4)} years`,
-      `I = Prn = ${money(principal, 0)} × ${rate / 100} × ${n.toFixed(4)}`,
+      `Convert the time to years: n = ${timeValue} ÷ ${timeType === "months" ? 12 : timeType === "weeks" ? 52 : 365}`,
+      `I = Prn = ${money(principal, 0)} × ${rate / 100} × ${timeValue} ÷ ${timeType === "months" ? 12 : timeType === "weeks" ? 52 : 365}`,
       `I = ${money(interest)}`
     ],
     space: SPACE_SIZES.MEDIUM
@@ -578,10 +580,11 @@ function simpleInterestCompareQuestion() {
 }
 
 function simpleInterestTableGraphQuestion() {
-  const principal = randInt(10, 60) * 100;
-  const rate = choice([4, 5, 6, 7, 8]);
-  const years = choice([3, 4, 5, 6]);
-  const amount = principal * (1 + decimalRate(rate) * years);
+  /* the line starts and ends on gridlines, so both amounts can be read off the graph */
+  const [principal, step, yearly] = choice([[1000, 100, 50], [1200, 100, 50], [1500, 100, 100], [2000, 200, 100], [2000, 100, 100], [2400, 200, 100], [3000, 200, 200], [4000, 200, 200], [5000, 500, 250], [6000, 200, 200], [6000, 500, 500]]);
+  const years = choice([2, 3, 4, 5, 6, 8].filter(n => (yearly * n) % step === 0 && (yearly * n) / step <= 9));
+  const rate = 100 * yearly / principal;
+  const amount = principal + yearly * years;
   const interest = amount - principal;
 
   return financialQuestion({
@@ -592,7 +595,8 @@ function simpleInterestTableGraphQuestion() {
       diagramType: "simple-interest-graph",
       principal,
       ratePercent: rate,
-      years
+      years,
+      step
     }),
     answer: money(interest),
     working: [
@@ -656,9 +660,9 @@ function comparePaymentOptionsQuestion() {
 }
 
 function shortTermLoanQuestion() {
-  const amount = randInt(3, 18) * 100;
-  const fee = randInt(35, 120);
-  const rate = choice([3, 4, 5, 6, 8]);
+  const amount = randInt(4, 20) * 100;
+  const fee = Math.round(amount * choice([0.05, 0.08, 0.1, 0.12, 0.15, 0.2]));       // inside the legal limits for small loans: up to 20% to set up, up to 4% a month
+  const rate = choice([2, 3, 4]);
   const months = choice([1, 2, 3, 4, 6]);
   const interest = amount * decimalRate(rate) * months;
   const total = amount + fee + interest;
@@ -666,7 +670,7 @@ function shortTermLoanQuestion() {
   return financialQuestion({
     type: "short-term-loans",
     marks: 2,
-    prompt: `A short-term loan of ${money(amount, 0)} has an establishment fee of ${money(fee, 0)} and interest of ${percent(rate)} per month.\nFind the total amount to be repaid after ${months} months.`,
+    prompt: `A short-term loan of ${money(amount, 0)} has an establishment fee of ${money(fee, 0)} and interest of ${percent(rate)} per month.\nFind the total amount to be repaid after ${months} ${months === 1 ? "month" : "months"}.`,
     answer: money(total),
     working: [
       `Interest = ${money(amount, 0)} × ${rate / 100} × ${months} = ${money(interest)}`,
@@ -679,11 +683,11 @@ function shortTermLoanQuestion() {
 }
 
 function bestFinancialOptionQuestion() {
-  const amount = randInt(10, 60) * 100;
+  const amount = randInt(10, 40) * 100;
   const feeA = randInt(20, 100);
-  const rateA = choice([3, 4, 5, 6]);
+  const rateA = choice([2, 3, 4]);
   const feeB = feeA + randInt(20, 90);
-  const rateB = Math.max(1, rateA - choice([1, 2]));
+  const rateB = Math.max(1, rateA - choice([1, 1, 2]));
   const months = choice([2, 3, 4, 6]);
   const totalA = amount + feeA + amount * decimalRate(rateA) * months;
   const totalB = amount + feeB + amount * decimalRate(rateB) * months;

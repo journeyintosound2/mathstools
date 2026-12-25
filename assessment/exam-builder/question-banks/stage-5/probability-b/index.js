@@ -63,9 +63,9 @@ function readVennQuestion() {
     prompt: `The Venn diagram shows ${T} ${P.who} and whether they ${P.verbA} or ${P.verbB}.`,
     diagram: prob({ diagramType: "venn", sets: [P.A, P.B], counts: c }),
     subparts: [
-      { label: "(a)", prompt: `How many ${P.verbA} but not ${P.verbB.replace(/^\w+ /, "")}?`, marks: 1, answer: String(c.A), working: [] },
-      { label: "(b)", prompt: `How many ${P.verbA} or ${P.verbB} (or both)?`, marks: 1, answer: String(c.A + c.B + c.AB), working: [`${c.A} + ${c.AB} + ${c.B}`] },
-      { label: "(c)", prompt: "How many do neither?", marks: 1, answer: String(c.none), working: [] }
+      { label: "(a)", prompt: `How many ${P.verbA} but not ${P.verbB.replace(/^\w+ /, "")}?`, marks: 1, answer: String(c.A), working: [`Read the part of the ${P.A} circle that is outside the ${P.B} circle.`] },
+      { label: "(b)", prompt: `How many ${P.verbA} or ${P.verbB} (or both)?`, marks: 1, answer: String(c.A + c.B + c.AB), working: [`Add the three parts inside the circles: ${c.A} + ${c.AB} + ${c.B} = ${c.A + c.AB + c.B}`] },
+      { label: "(c)", prompt: "How many do neither?", marks: 1, answer: String(c.none), working: ["Read the number outside both circles."] }
     ],
     answer: `(a) ${c.A}; (b) ${c.A + c.B + c.AB}; (c) ${c.none}`,
     working: [],
@@ -108,16 +108,16 @@ function vennProbabilityQuestion() {
 }
 
 const REGIONS = [
-  [["AB"], "A ∩ B (A and B)"], [["A", "B", "AB"], "A ∪ B (A or B)"], [["A"], "A only (A and not B)"], [["B", "none"], "not A (A′)"], [["none"], "neither A nor B"], [["A", "B"], "exactly one of A or B"]
+  [["AB"], "A ∩ B (A and B)", "“And” means in both circles at once: the overlap."], [["A", "B", "AB"], "A ∪ B (A or B)", "“Or” means in A, in B or in both: everything inside the two circles."], [["A"], "A only (A and not B)", "Inside circle A, but outside circle B."], [["B", "none"], "not A (A′)", "Everything outside circle A."], [["none"], "neither A nor B", "Outside both circles."], [["A", "B"], "exactly one of A or B", "Inside one circle but not the other, so the overlap is left out."]
 ];
 
 function shadeVennQuestion() {
-  const [regs, desc] = choice(REGIONS);
+  const [regs, desc, w] = choice(REGIONS);
   const describe = Math.random() < 0.5;
   if (describe) {
-    return q({ type: "shade-venn", marks: 1, prompt: "Describe the shaded region in words or set notation.", diagram: prob({ diagramType: "venn", sets: ["A", "B"], counts: {}, shade: regs }), answer: desc, working: [], space: SPACE_SIZES.SMALL, mcDistractors: shuffle(REGIONS.filter(r => r[1] !== desc)).slice(0, 3).map(r => r[1]), tags: ["Venn", "notation"] });
+    return q({ type: "shade-venn", marks: 1, prompt: "Describe the shaded region in words or set notation.", diagram: prob({ diagramType: "venn", sets: ["A", "B"], counts: {}, shade: regs }), answer: desc, working: [w], space: SPACE_SIZES.SMALL, mcDistractors: shuffle(REGIONS.filter(r => r[1] !== desc)).slice(0, 3).map(r => r[1]), tags: ["Venn", "notation"] });
   }
-  return q({ type: "shade-venn", marks: 1, prompt: `Shade the region ${desc} on the Venn diagram.`, diagram: prob({ diagramType: "venn", sets: ["A", "B"], counts: {} }), answer: `Shade: ${regs.map(r => ({ AB: "the overlap", A: "A only", B: "B only", none: "outside both circles" }[r])).join(", ")}`, working: [], space: "none", mcEligible: false, tags: ["Venn", "notation"] });
+  return q({ type: "shade-venn", marks: 1, prompt: `Shade the region ${desc} on the Venn diagram.`, diagram: prob({ diagramType: "venn", sets: ["A", "B"], counts: {} }), answer: `Shade: ${regs.map(r => ({ AB: "the overlap", A: "A only", B: "B only", none: "outside both circles" }[r])).join(", ")}`, working: [w], space: "none", mcEligible: false, tags: ["Venn", "notation"] });
 }
 
 function threeSetVennQuestion() {
@@ -152,7 +152,7 @@ function twoWayTableQuestion() {
     table: { headerRow: true, rows },
     subparts: [
       { label: "(a)", prompt: "Complete the table.", marks: 2, answer: `Year 7 Other ${t.b}; Year 8 Walk ${t.c}; Year 8 total ${t.c + t.d}; Other total ${t.b + t.d}`, working: ["Each row and column must add to its total."] },
-      { label: "(b)", prompt: "A student is chosen at random. Find P(Year 8 and walks).", marks: 1, answer: fr(t.c, T), working: [`${t.c}/${T}`] }
+      { label: "(b)", prompt: "A student is chosen at random. Find P(Year 8 and walks).", marks: 1, answer: fr(t.c, T), working: [`${t.c} of the ${T} students are in Year 8 and walk.`] }
     ],
     answer: `(b) ${fr(t.c, T)}`,
     working: [],

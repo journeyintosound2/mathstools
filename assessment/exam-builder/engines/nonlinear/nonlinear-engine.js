@@ -12,6 +12,10 @@
   - "graph-grid"       coordinate grid with optional functions/points
   - "graph-options"    A-D graph cards for matching/identifying curves
   - "relationship-card" compact visual for real-world contexts
+
+  Graphs are drawn by the shared number plane (engines/plane/plane-engine.js) when the page has it:
+  readable axis numbers, true minus signs, curves kept inside their frame and every name clear of the
+  curves. The drawing code below is the fallback for a page that loads this file alone.
 */
 
 window.MMT_NONLINEAR_ENGINE = (() => {
@@ -227,13 +231,13 @@ window.MMT_NONLINEAR_ENGINE = (() => {
     if (cfg.showScale !== false) {
       for (let x = firstTick(s.xMin, xLabelStep); x <= s.xMax + 1e-9; x += xLabelStep) {
         if (Math.abs(x) < 1e-9) continue;
-        const label = Number.isInteger(x) ? String(x) : String(Number(x.toFixed(2)));
+        const label = (Number.isInteger(x) ? String(x) : String(Number(x.toFixed(2)))).replace("-", "−");
         addText(svg, label, s.sx(x), xTickLabelY, "nl-small");
       }
 
       for (let y = firstTick(s.yMin, yLabelStep); y <= s.yMax + 1e-9; y += yLabelStep) {
         if (Math.abs(y) < 1e-9) continue;
-        const label = Number.isInteger(y) ? String(y) : String(Number(y.toFixed(2)));
+        const label = (Number.isInteger(y) ? String(y) : String(Number(y.toFixed(2)))).replace("-", "−");
         addText(svg, label, yTickLabelX, s.sy(y), "nl-small", { "text-anchor": "end" });
       }
 
@@ -362,7 +366,7 @@ window.MMT_NONLINEAR_ENGINE = (() => {
         xLabel: "",
         yLabel: ""
       };
-      drawGrid(svg, localCfg, graphBox);
+      localCfg.clipId = drawGrid(svg, localCfg, graphBox).clipId;       // the curve stays inside its own card
       (card.functions || []).forEach((fn, fnIndex) => drawFunction(svg, localCfg, graphBox, fn, fnIndex));
       if (card.equationLabel) addText(svg, card.equationLabel, pos.x + pos.w / 2, pos.y + pos.h - 16, "nl-small");
     });
@@ -386,8 +390,42 @@ window.MMT_NONLINEAR_ENGINE = (() => {
     target.appendChild(svg);
   }
 
+  /* ── the same graph on the shared number plane ────────────── */
+  const KIND = {
+    quadratic: f => ({ kind: "quadratic", a: Number(f.a ?? 1), b: Number(f.b ?? 0), c: Number(f.c ?? 0) }),
+    exponential: f => ({ kind: "exp", a: Number(f.a ?? 1), base: Number(f.base ?? 2), h: 0, k: Number(f.c ?? 0), asymptotes: false }),
+    linear: f => ({ kind: "line", m: Number(f.m ?? 1), c: Number(f.c ?? 0) }),
+    hyperbola: f => ({ kind: "hyperbola", k: Number(f.a ?? 1), h: 0, v: Number(f.c ?? 0), asymptotes: false }),
+    cubic: f => ({ kind: "poly", coeffs: [Number(f.a ?? 1), Number(f.b ?? 0), Number(f.c ?? 0), Number(f.d ?? 0)] })
+  };
+  const nameOf = s => String(s || "").replace(/-(?=[\dx])/g, "−");
+  /* a step for the y-axis that gives between about 6 and 15 grid lines */
+  const stepFor = (lo, hi, most) => [1, 2, 5, 10, 20, 25, 50, 100, 200, 500].find(s => (hi - lo) / s <= most) || Math.ceil((hi - lo) / most);
+  function planeConfig(c, small) {
+    const xMin = Number(c.xMin ?? -5), xMax = Number(c.xMax ?? 5), yMin = Number(c.yMin ?? -5), yMax = Number(c.yMax ?? 10), fns = c.functions || [];
+    if (fns.some(f => !KIND[f.kind])) return null;
+    const blank = !fns.length, yStep = Number(c.yStep) || stepFor(yMin, yMax, small ? 9 : 16), rows = (yMax - yMin) / yStep;
+    return {
+      xMin, xMax, yMin: Math.floor(yMin / yStep) * yStep, yMax: Math.ceil(yMax / yStep) * yStep, xStep: Number(c.xStep) || 1, yStep, xLabelEvery: (xMax - xMin) > 12 ? 2 : 1, yLabelEvery: small ? 2 : rows > 14 ? 2 : 1,
+      equal: false, grid: true, numbers: true, axisNames: [c.xLabel || "x", c.yLabel || "y"], ...(small ? {} : { width: blank ? 480 : 400, height: blank ? 330 : 310 }),
+      curves: fns.map(f => ({ ...KIND[f.kind](f), label: nameOf(f.label) || undefined, colour: f.color })),
+      points: (c.points || []).map(p => ({ x: Number(p.x), y: Number(p.y), label: p.label || undefined }))
+    };
+  }
+  function onPlane(target, config, type) {
+    const P = typeof window !== "undefined" && window.MMT_PLANE_ENGINE; if (!P) return false;
+    if (type === "graph-grid") { const c = planeConfig(config); if (!c) return false; P.render(target, c); return true; }
+    if (type === "graph-options") {
+      const panels = (config.cards || []).slice(0, 4).map((k, i) => { const c = planeConfig({ xMin: config.xMin ?? -4, xMax: config.xMax ?? 4, yMin: config.yMin ?? -2, yMax: config.yMax ?? 10, ...k }, true); return c && { ...c, label: k.option || String.fromCharCode(65 + i) }; });
+      if (!panels.length || panels.some(p => !p)) return false;
+      P.render(target, { diagramType: "options", columns: 2, panelWidth: 240, panelHeight: 190, panels }); return true;
+    }
+    return false;
+  }
+
   function render(target, config = {}) {
     const type = String(config.diagramType || "graph-grid");
+    if (onPlane(target, config, type)) return;
 
     if (type === "graph-options") {
       renderGraphOptions(target, config);

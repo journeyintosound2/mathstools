@@ -112,8 +112,10 @@ window.MMT_ANGLE_ENGINE = (() => {
       .protTickMid{stroke:#111827;stroke-width:1;stroke-linecap:round}
       .protTickMajor{stroke:#111827;stroke-width:1.65;stroke-linecap:round}
       .protRadial{stroke:#111827;stroke-width:1;stroke-linecap:round;opacity:.68}
-      .protNumber{font-family:"Cambria Math","Times New Roman",serif;font-weight:800;font-size:12.5px;fill:#111827;text-anchor:middle;dominant-baseline:middle;paint-order:stroke;stroke:rgba(255,255,255,.98);stroke-width:5px;stroke-linejoin:round}
-      .protNumber.big{font-size:18px;font-weight:950}
+      .protNumber{font-family:"Cambria Math","Times New Roman",serif;font-weight:800;font-size:12px;fill:#111827;text-anchor:middle;dominant-baseline:middle;paint-order:stroke;stroke:rgba(255,255,255,.98);stroke-width:5px;stroke-linejoin:round}
+      .protNumber.big{font-size:17px;font-weight:950}
+      .protNumber.inner{font-size:9.8px}
+      .protNumber.inner.big{font-size:12.5px}
       .protOrigin{fill:#fff;stroke:#111827;stroke-width:2}
       .protT{font-family:"Cambria Math","Times New Roman",serif;font-weight:900;font-size:12px;fill:#475569;text-anchor:middle;dominant-baseline:middle}
     `;
@@ -598,7 +600,7 @@ window.MMT_ANGLE_ENGINE = (() => {
       const outerText = 180 - d;
       const innerText = d;
       const outerCls = d === 90 ? "protNumber big" : "protNumber";
-      const innerCls = d === 90 ? "protNumber big" : "protNumber";
+      const innerCls = d === 90 ? "protNumber inner big" : "protNumber inner";
 
       if (d !== 0 && d !== 180) {
         rotatedLabel(s, outerText, outerLabel.x, outerLabel.y, rotation, outerCls);
@@ -607,7 +609,7 @@ window.MMT_ANGLE_ENGINE = (() => {
         const outerBase = point(cx, cy, d, 139);
         const innerBase = point(cx, cy, d, 112);
         label(s, outerText, outerBase.x, outerBase.y, "protNumber");
-        label(s, innerText, innerBase.x, innerBase.y, "protNumber");
+        label(s, innerText, innerBase.x, innerBase.y, "protNumber inner");
       }
     }
 

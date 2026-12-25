@@ -114,7 +114,7 @@ function dotPlotCompareQuestion() {
   if (v === "more-than") { const k = randInt(3, 5); const n = data.filter(x => x > k).length; return q2({ type: "dot-plot-compare", marks: 1, prompt: `How many students did more than ${k} hours of sport?`, diagram, answer: String(n), working: [`Count the dots to the right of ${k}.`], space: SPACE_SIZES.SMALL, mcDistractors: [String(n + (counts[k] || 1)), String(data.length - n), String(n + 1)].filter(x => x !== String(n)), tags: ["dot plot"] }); }
   if (v === "range") { const lo = Math.min(...data); const hi = Math.max(...data); return q2({ type: "dot-plot-compare", marks: 1, prompt: "What is the smallest value and the largest value shown?", diagram, answer: `smallest ${lo}, largest ${hi}`, working: ["Find the dots furthest left and furthest right."], space: SPACE_SIZES.SMALL, mcEligible: false, tags: ["dot plot"] }); }
   const minC = Math.min(...Object.values(counts)); const f = Object.keys(counts).filter(k => counts[k] === minC);
-  return q2({ type: "dot-plot-compare", marks: 1, prompt: "Which value(s) had the fewest dots (not counting values with no dots)?", diagram, answer: f.join(" and "), working: ["Find the shortest stack(s)."], space: SPACE_SIZES.SMALL, mcEligible: false, tags: ["dot plot"] });
+  return q2({ type: "dot-plot-compare", marks: 1, prompt: f.length > 1 ? "Which values had the fewest dots? (Don’t count values with no dots.)" : "Which value had the fewest dots? (Don’t count values with no dots.)", diagram, answer: f.join(" and "), working: ["Look for the shortest stack of dots."], space: SPACE_SIZES.SMALL, mcEligible: false, tags: ["dot plot"] });
 }
 
 const GENERATORS = {

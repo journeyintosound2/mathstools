@@ -59,7 +59,7 @@ function mostLikelyColourQuestion() {
 function sortEventsQuestion() {
   const [e, a] = choice(EVENTS.filter(x => x[1] !== "might happen").concat([["You will play outside today.", "might happen"], ["You will read a book today.", "might happen"]]));
   const yes = a !== "won't happen";
-  return q({ type: "sort-events", marks: 1, prompt: `Could this happen? Yes or no? "${e}"`, answer: yes ? "Yes" : "No", working: [a], space: SPACE_SIZES.SMALL, mcDistractors: [yes ? "No" : "Yes"], tags: ["possible"] });
+  return q({ type: "sort-events", marks: 1, prompt: `Could this happen? Yes or no? "${e}"`, answer: yes ? "Yes" : "No", working: [`It ${a}.`], space: SPACE_SIZES.SMALL, mcDistractors: [yes ? "No" : "Yes"], tags: ["possible"] });
 }
 
 function biggerPartQuestion() {

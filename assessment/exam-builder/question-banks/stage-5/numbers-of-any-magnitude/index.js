@@ -97,20 +97,20 @@ function siPrefixesQuestion() {
 
 function convertPrefixesQuestion() {
   const pairs = [
-    { from: "nm", to: "m", e: -9, ctx: "The wavelength of a light ray is" },
-    { from: "μm", to: "m", e: -6, ctx: "A dust mite is" },
-    { from: "mm", to: "m", e: -3, ctx: "A grain of sand is" },
-    { from: "GB", to: "bytes", e: 9, ctx: "A file is" },
-    { from: "TB", to: "bytes", e: 12, ctx: "A hard drive holds" },
-    { from: "MW", to: "watts", e: 6, ctx: "A wind turbine produces" },
-    { from: "km", to: "m", e: 3, ctx: "A road is" }
+    { from: "nm", to: "m", e: -9, ctx: "The wavelength of a ray of light is", r: [390, 700] },
+    { from: "μm", to: "m", e: -6, ctx: "A dust mite is", tail: " long", r: [180, 420] },
+    { from: "mm", to: "m", e: -3, ctx: "A paper clip is", tail: " long", r: [25, 55] },
+    { from: "GB", to: "bytes", e: 9, ctx: "A video file is", r: [2, 48] },
+    { from: "TB", to: "bytes", e: 12, ctx: "A hard drive holds", r: [2, 24] },
+    { from: "MW", to: "watts", e: 6, ctx: "A wind farm produces", r: [35, 450] },
+    { from: "km", to: "m", e: 3, ctx: "A road is", tail: " long", r: [12, 950] }
   ];
   const P = choice(pairs);
-  let m = randInt(12, 950);
+  let m = randInt(...P.r);
   if (m % 10 === 0) m += 1;
   return q({
     type: "convert-prefixes", marks: 1,
-    prompt: `${P.ctx} ${m} ${P.from}. Write this in ${P.to}, using scientific notation.`,
+    prompt: `${P.ctx} ${m} ${P.from}${P.tail || ""}. Write this in ${P.to}, using scientific notation.`,
     answer: `${sci(m, P.e)} ${P.to}`,
     working: [`1 ${P.from} = 10${sup(P.e)} ${P.to}`, `${m} × 10${sup(P.e)} = ${sci(m, P.e)} ${P.to}`],
     space: SPACE_SIZES.SMALL,
@@ -160,7 +160,7 @@ function calculatorDisplayQuestion() {
     type: "calculator-display", marks: 1,
     prompt: `A calculator display shows ${shown}. Write this number in scientific notation.`,
     answer: sci(m, e),
-    working: [`E${n} means × 10${sup(n)}.`],
+    working: [`E${n < 0 ? "−" : ""}${Math.abs(n)} means × 10${sup(n)}.`],
     space: SPACE_SIZES.SMALL,
     mcDistractors: [`${d[0]}.${d.slice(1)}${sup(n)}`, sci(m, -e - 2 * (d.length - 1)), `${d[0]}.${d.slice(1)} × ${n}`],
     tags: ["scientific notation", "calculator"]

@@ -1,6 +1,6 @@
 /* Written by tools/build-pwa.mjs — do not edit by hand. */
 self.MMT_PRECACHE = {
- "version": "89d4b48ccb",
+ "version": "bc0d9523e5",
  "files": [
   "./",
   "assessment/exam-builder/app.js",
@@ -183,6 +183,7 @@ self.MMT_PRECACHE = {
   "assessment/exam-builder/utils/exam-editor.js",
   "assessment/exam-builder/utils/marking-criteria.js",
   "assessment/exam-builder/utils/multiple-choice.js",
+  "assessment/exam-builder/utils/plain-words.js",
   "assessment/exam-builder/utils/solution-formatters.js",
   "assessment/exam-builder/utils/translation.js",
   "assessment/exam-builder/utils/worked-solution-builder.js",
@@ -896,6 +897,7 @@ self.MMT_PRECACHE = {
   "interactive-tools/stage-4/number/negatives-on-the-number-line/index.html",
   "interactive-tools/stage-4/number/order-of-operations-in-words/index.html",
   "interactive-tools/stage-4/number/rounding-decimals/index.html",
+  "interactive-tools/stage-4/number/which-is-bigger/index.html",
   "interactive-tools/stage-4/ratios-rates/divide-a-ratio/index.html",
   "interactive-tools/stage-4/ratios-rates/stacked-bar-ratio/index.html",
   "interactive-tools/stage-4/statistics-probability/bin-toss/index.html",

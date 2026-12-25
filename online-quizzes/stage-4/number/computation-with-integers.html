@@ -453,6 +453,9 @@
       transition: opacity .15s ease, transform .15s ease;
     }
     .badge.show{ opacity:1; transform: translateY(0); }
+    .badge .rightAns{ display:inline-block; margin-inline-start:10px; color:#0f172a; font-weight:800; }
+    .btn.signBtn{ min-width:46px; padding-left:12px; padding-right:12px; font-size:1.15rem; }
+    .nlHelper .nlSvg{ height:auto; max-height:170px; }
     .badge.ok{ border-color: rgba(22,163,74,.45); background: rgba(22,163,74,.08); color: var(--ok); }
     .badge.bad{ border-color: rgba(220,38,38,.45); background: rgba(220,38,38,.08); color: var(--bad); }
 
@@ -755,8 +758,8 @@
 <!-- /mmt-pwa -->
 <script src="/portal/shared/portalHandoff.js?v=16b9c759" data-input="#studentCodeInput" data-button="#studentCodeBtn"></script>
 <script src="/portal/shared/taskLock.js?v=936a76d6" data-hide="#teacherAssignBtn,#backBtn"></script>
-<link rel="stylesheet" href="/online-quizzes/stage-4/topic-quiz/legacy-skin.css?v=db6490a2">
-<script src="/online-quizzes/stage-4/topic-quiz/legacy-skin.js?v=21b822dc" data-title="Computation with Integers — Whole-topic Quiz" defer></script>
+<link rel="stylesheet" href="/online-quizzes/stage-4/topic-quiz/legacy-skin.css?v=847b6ad6">
+<script src="/online-quizzes/stage-4/topic-quiz/legacy-skin.js?v=19464dc1" data-title="Computation with Integers — Whole-topic Quiz" defer></script>
 <link rel="stylesheet" href="/online-quizzes/stage-4/topic-quiz/start-screen.css?v=fe8bffe0">
 <script src="/online-quizzes/stage-4/topic-quiz/start-screen.js?v=54f6a44a" defer></script>
 <script src="/online-quizzes/stage-4/topic-quiz/legacy-start.js?v=b418a9eb" defer data-id="integers" data-title="Computation with Integers" data-outcome="MA4-INT-C-01" data-basic="Place integers on a number line, add and subtract with a number line, compare and order integers, and multiply and divide integers." data-expected="Integers on a number line, calculations with all four operations, comparing expressions, combining signs and the order of operations."></script>
@@ -928,7 +931,7 @@
 
       <div class="modalBtns">
         <button id="copyBtn" class="btn primary" type="button">Copy to clipboard</button>
-        <button id="loggedSubmitBtn" class="btn submitBlue" type="button" style="display:none;">Submit to complete</button>
+        <button id="loggedSubmitBtn" class="btn submitBlue" type="button" style="display:none;">Try saving again</button>
         <button id="loggedSubmitMenuBtn" class="btn submitGreen" type="button" style="display:none;">Submit and back to menu</button>
         <button id="closeBtn" class="btn" type="button">Close</button>
         <button id="menuBtn" class="btn" type="button" style="background:#fee2e2;color:#991b1b;">Back to level menu</button>
@@ -938,12 +941,21 @@
 
 
 <script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
-  import { getAuth } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
-  import { getFirestore, doc, getDoc, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
-  import { getFunctions } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-functions.js";
-  // Phase 4A.1: secure code exchange (no anonymous auth, no direct students/{code} read).
-  import { exchangeOnApp } from "/portal/shared/quizClient.js";
+  /* The sign-in files are loaded in the BACKGROUND, not as static imports: without them (offline, or a
+     network that blocks Google's files) a static import stopped this whole script, so even
+     "Skip student code" did nothing and the quiz could not be started. */
+  let initializeApp, getAuth, getFirestore, collection, addDoc, serverTimestamp, getFunctions, exchangeOnApp;
+  const cloudFiles = Promise.all([
+    import("https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js"),
+    import("https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js"),
+    import("https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js"),
+    import("https://www.gstatic.com/firebasejs/10.12.5/firebase-functions.js"),
+    // Phase 4A.1: secure code exchange (no anonymous auth, no direct students/{code} read).
+    import("/portal/shared/quizClient.js")
+  ]).then(([a, b, c, d, e]) => {
+    ({ initializeApp } = a); ({ getAuth } = b); ({ getFirestore, collection, addDoc, serverTimestamp } = c);
+    ({ getFunctions } = d); ({ exchangeOnApp } = e);
+  });
 
   const firebaseConfig = {
     apiKey: "AIzaSyDYoJuHGslYY-cvV2rtuLkL6bE_hRDOESw",
@@ -983,16 +995,16 @@
   function setChip(text){ if(!chip || !chipText) return; chipText.textContent = text; chip.classList.add('show'); }
   function closeLogin(){ if(overlay) overlay.classList.add('hidden'); window.dispatchEvent(new Event('mmt-student-access-ready')); }
 
-  try{
+  const cloudReady = cloudFiles.then(() => {
     const app = initializeApp(firebaseConfig);
     auth = getAuth(app);
     db = getFirestore(app);
     functions = getFunctions(app, 'us-central1');
     showMsg('Connected. Enter your code or skip.', 'info');
-  }catch(err){
-    console.error(err);
+  }).catch(err => {
+    console.warn(err);
     showMsg('Connection failed. You can still skip and complete the quiz.', 'bad');
-  }
+  });
 
   if(builderMode){
     closeLogin();
@@ -1006,10 +1018,11 @@
     const code = normaliseCode(codeInput?.value || '');
     if(codeInput) codeInput.value = code;
     if(!code){ showMsg('Enter your student code first, or choose Skip student code.', 'bad'); return; }
-    if(!functions || !auth){ showMsg('Not connected. Use Skip for now.', 'bad'); return; }
     loginBtn.disabled = true;
     loginBtn.textContent = 'Checking...';
     try{
+      await cloudReady;
+      if(!functions || !auth) throw new Error('Not connected. Use Skip for now.');
       const student = await exchangeOnApp({ functions, auth }, code);
       window.MMTStudent.mode = 'registered';
       window.MMTStudent.currentStudent = student;
@@ -1167,7 +1180,9 @@ function scaleHardExpressions(){
     return a;
   };
   const fmtInt = (n) => String(Math.trunc(n));
-  const tok = (n) => (n < 0 ? `(${fmtInt(n)})` : fmtInt(n));
+  /* how a number is SHOWN: a real minus sign; fmtInt is still used to compare answers */
+  const showInt = (n) => (n < 0 ? `−${Math.abs(Math.trunc(n))}` : String(Math.trunc(n)));
+  const tok = (n) => (n < 0 ? `(${showInt(n)})` : showInt(n));
   const randSign = () => (rng() < 0.5 ? -1 : 1);
 
   function uniqPush(arr, item, keyFn){
@@ -1258,7 +1273,8 @@ function scaleHardExpressions(){
     return out;
   }
 
-  function genPlace(){ return { type:"place", mode:"numberline", v: randInt(PLACE_RANGE.min, PLACE_RANGE.max) }; }
+  /* never −10, 0 or 10: those three are printed on the line */
+  function genPlace(){ let v = 0; while (v === 0 || Math.abs(v) === 10) v = randInt(PLACE_RANGE.min, PLACE_RANGE.max); return { type:"place", mode:"numberline", v }; }
 
   function genCalc(){
     const a = randInt(CALC_A_RANGE.min, CALC_A_RANGE.max);
@@ -1266,7 +1282,8 @@ function scaleHardExpressions(){
     const op = rng() < 0.5 ? "+" : "−";
     const ans = (op === "+") ? (a + b) : (a - b);
     if (ans < -20 || ans > 20) return genCalc();
-    return { type:"calc", mode:"input", prompt:`${fmtInt(a)} ${op} ${fmtInt(b)}`, answer: fmtInt(ans) };
+    /* lineFrom: the number line this type is about, with the first number marked on it */
+    return { type:"calc", mode:"input", lineFrom:a, prompt:`${showInt(a)} ${op} ${showInt(b)}`, answer: fmtInt(ans) };
   }
 
   function genIneq(){
@@ -1296,7 +1313,7 @@ function scaleHardExpressions(){
     const a = randInt(MULT_RANGE.min, MULT_RANGE.max);
     const b = randInt(MULT_RANGE.min, MULT_RANGE.max);
     if (a === 0 && b === 0) return genMult();
-    return { type:"mult", mode:"input", prompt:`${fmtInt(a)} × ${fmtInt(b)}`, answer: fmtInt(a*b) };
+    return { type:"mult", mode:"input", prompt:`${showInt(a)} × ${tok(b)}`, answer: fmtInt(a*b) };
   }
 
   function genDiv(){
@@ -1305,7 +1322,7 @@ function scaleHardExpressions(){
     const b = rng() < 0.5 ? -bAbs : bAbs;
     const c = rng() < 0.5 ? -cAbs : cAbs;
     const a = b * c;
-    return { type:"div", mode:"input", prompt:`${fmtInt(a)} ÷ ${fmtInt(b)}`, answer: fmtInt(c) };
+    return { type:"div", mode:"input", prompt:`${showInt(a)} ÷ ${tok(b)}`, answer: fmtInt(c) };
   }
 
   function tooClose(a,b,step){ return Math.abs(a-b) < 2*step; }
@@ -1453,8 +1470,8 @@ function scaleHardExpressions(){
       const ans = (op === "+") ? (a + b) : (a - b);
       if (Math.abs(ans) > CS_CAP) continue;
 
-      const bStr = b >= 0 ? `(+${fmtInt(b)})` : `(${fmtInt(b)})`;
-      const aStr = a >= 0 ? fmtInt(a) : `(${fmtInt(a)})`;
+      const bStr = b >= 0 ? `(+${showInt(b)})` : `(${showInt(b)})`;
+      const aStr = tok(a);
       const exprStr = `${aStr} ${op} ${bStr}`;
 
       return { type:"signs_ce", mode:"input", prompt: exprStr, answer: fmtInt(ans) };
@@ -1557,9 +1574,10 @@ function scaleHardExpressions(){
       else if (form === "paren_axb_div_c"){
         const cAbs = randInt(2,12);
         const c = cAbs * randSign();
-        const q = randInt(-12,12);
-        const a = q;
-        const b = c;
+        /* the product divides exactly, but not by simply undoing the multiplication */
+        const a = pickNonZeroInt(-12,12);
+        const b = pickNonZeroInt(-12,12);
+        if ((a * b) % c !== 0 || Math.abs(b) === cAbs || Math.abs(a) === cAbs) continue;
         ans = (a * b) / c;
         expr = `(${tok(a)} × ${tok(b)}) ÷ ${tok(c)}`;
       }
@@ -1617,6 +1635,7 @@ function scaleHardExpressions(){
       }
 
       if (!withinOOLimit(ans)) continue;
+      if (/(^|[^\d])0([^\d]|$)/.test(expr)) continue;   // a 0 in the question takes the thinking out of it
       return { type:"oop_ce", mode:"input", prompt: expr, answer: fmtInt(ans) };
     }
 
@@ -2022,21 +2041,21 @@ function scaleHardExpressions(){
       langName:"English", alt:null, languageLabel:"Language / زبان / اللغة", back:"← Back", reset:"Reset", level:"Level", question:"Question", questionLabel:"Question:", chooseLevel:"Choose your level", selectTypes:"Select question types", typesHelp:"All boxes are ticked by default. Untick any you don’t want.", totalQuestions10:"Total questions (min 10, max 60)", totalQuestionsAB:"Total questions (min 3, max 24)", begin:"Begin", start:"Start", skip:"Skip", retry:"Retry", next:"Next →", close:"Close", copy:"Copy to clipboard", menu:"Back to level menu", scoreBreakdown:"Score breakdown:", selectOne:"Please select at least one question type.", selectAll:"Select all", deselectAll:"Deselect all",
       tipDefault:"Tip: Press Enter to submit • After feedback, press Enter again (or Next) to move on.",
       tipNumberLine:"Click a tick mark to place the dot • Press Enter to submit • Enter again to move on.", tipChoice:"Select a symbol • Press Enter to submit • Enter again to move on.", tipOrder:"Drag the numbers into the 5 boxes • Press Enter to submit • Enter again to move on.", tipInput:"Type your answer • Press Enter to submit • Enter again to move on.",
-      place:v=>`Place ${fmtInt(v)} on the number line.`, chooseCompare:(a,b)=>`Choose <, >, or = to make this true:  ${fmtInt(a)}  __  ${fmtInt(b)}`, chooseExpr:(l,r)=>`Choose <, >, or = :  ${l}  __  ${r}`, order:(dir, nums)=>`Order these integers (${dir}): ${nums.map(fmtInt).join(", ")}`, hardCalc:"Use order of operations to calculate.", calculate:p=>`Calculate: ${p}`, qCounter:(i,n)=>`Question ${i}/${n}`, levelText:name=>`Level: ${name}`, scoreLine:(level,correct,total)=>`You completed ${level} and achieved a score of ${correct}/${total}.`, skipped:n=>` (skipped: ${n})`, copyTitle:level=>`Integers Practice — ${level}`, score:(c,t)=>`Score: ${c}/${t}`, typeScore:(label,c,t,s)=>`${label}: ${c}/${t} (skipped: ${s})`, correct:"Correct ✓", incorrect:"Incorrect ✕", skippedWrong:"Skipped (counts as wrong)",
+      place:v=>`Place ${showInt(v)} on the number line.`, chooseCompare:(a,b)=>`Choose <, >, or = to make this true:  ${showInt(a)}  __  ${showInt(b)}`, chooseExpr:(l,r)=>`Choose <, >, or = :  ${l}  __  ${r}`, order:(dir, nums)=>`Order these integers (${dir}): ${nums.map(showInt).join(", ")}`, hardCalc:"Use order of operations to calculate.", calculate:p=>`Calculate: ${p}`, qCounter:(i,n)=>`Question ${i}/${n}`, levelText:name=>`Level: ${name}`, scoreLine:(level,correct,total)=>`You completed ${level} and achieved a score of ${correct}/${total}.`, skipped:n=>` (skipped: ${n})`, copyTitle:level=>`Integers Practice — ${level}`, score:(c,t)=>`Score: ${c}/${t}`, typeScore:(label,c,t,s)=>`${label}: ${c}/${t} (skipped: ${s})`, correct:"Correct ✓", incorrect:"Incorrect ✕", skippedWrong:"Skipped (counts as wrong)",
       levels:{basic:"Basic", expected:"Expected"}, dirs:{ascending:"ascending", descending:"descending"},
       types:{place:"Place an integer on a number line", calc:"Use a number line to calculate", ineq:"Compare integers (< > =)", order:"Ordering integers", mult:"Multiplying integers", div:"Dividing integers", place_ce:"Place an integer on a number line", calc_ce:"Integer calculations", comp_ce:"Comparing integers (< > =)", signs_ce:"Combining signs", oop_ce:"Order of operations"}
     },
     fa: {
       langName:"فارسی", languageLabel:'Language / زبان / اللغة', back:'← Back<span class="altLine">بازگشت</span>', reset:'Reset<span class="altLine">شروع دوباره</span>', level:'Level<span class="altLine">سطح</span>', question:'Question<span class="altLine">سؤال</span>', questionLabel:'Question:<span class="altLine">سؤال:</span>', chooseLevel:'Choose your level<span class="altLine">سطح خود را انتخاب کنید</span>', selectTypes:'Select question types<span class="altLine">نوع سؤال‌ها را انتخاب کنید</span>', typesHelp:'All boxes are ticked by default. Untick any you don’t want.<span class="altLine">همه گزینه‌ها به طور پیش‌فرض انتخاب شده‌اند. هر کدام را نمی‌خواهید بردارید.</span>', totalQuestions10:'Total questions (min 10, max 60)<span class="altLine">تعداد کل سؤال‌ها (حداقل ۱۰، حداکثر ۶۰)</span>', totalQuestionsAB:'Total questions (min 3, max 24)<span class="altLine">تعداد کل سؤال‌ها (حداقل ۳، حداکثر ۲۴)</span>', begin:'Begin<span class="altLine">شروع</span>', start:'Start<span class="altLine">شروع</span>', skip:'Skip<span class="altLine">رد کردن</span>', retry:'Retry<span class="altLine">تلاش دوباره</span>', next:'Next →<span class="altLine">بعدی</span>', close:'Close<span class="altLine">بستن</span>', copy:'Copy to clipboard<span class="altLine">کپی کردن</span>', menu:'Back to level menu<span class="altLine">بازگشت به منوی سطح‌ها</span>', scoreBreakdown:'Score breakdown:<span class="altLine">جزئیات امتیاز:</span>', selectOne:'Please select at least one question type.<span class="altLine">لطفاً حداقل یک نوع سؤال را انتخاب کنید.</span>', selectAll:'Select all<span class="altLine">انتخاب همه</span>', deselectAll:'Deselect all<span class="altLine">برداشتن همه</span>',
       tipDefault:'Tip: Press Enter to submit • After feedback, press Enter again (or Next) to move on.<span class="altLine">نکته: برای ثبت Enter را بزنید. بعد از بازخورد، دوباره Enter یا Next را بزنید.</span>', tipNumberLine:'Click a tick mark to place the dot • Press Enter to submit • Enter again to move on.<span class="altLine">روی یک نشانه کلیک کنید تا نقطه را قرار دهید. برای ثبت Enter را بزنید.</span>', tipChoice:'Select a symbol • Press Enter to submit • Enter again to move on.<span class="altLine">یک نماد انتخاب کنید. برای ثبت Enter را بزنید.</span>', tipOrder:'Drag the numbers into the 5 boxes • Press Enter to submit • Enter again to move on.<span class="altLine">عددها را به ۵ کادر بکشید. برای ثبت Enter را بزنید.</span>', tipInput:'Type your answer • Press Enter to submit • Enter again to move on.<span class="altLine">پاسخ را تایپ کنید. برای ثبت Enter را بزنید.</span>',
-      place:v=>`Place ${fmtInt(v)} on the number line.<span class="altLine">عدد ${fmtInt(v)} را روی خط اعداد قرار دهید.</span>`, chooseCompare:(a,b)=>`Choose <, >, or = to make this true: ${fmtInt(a)} __ ${fmtInt(b)}<span class="altLine">برای درست شدن عبارت، یکی از <، > یا = را انتخاب کنید.</span>`, chooseExpr:(l,r)=>`Choose <, >, or = : ${l} __ ${r}<span class="altLine">یکی از <، > یا = را انتخاب کنید.</span>`, order:(dir, nums)=>`Order these integers (${dir}): ${nums.map(fmtInt).join(", ")}<span class="altLine">این اعداد صحیح را مرتب کنید (${dir === "ascending" ? "صعودی" : "نزولی"}).</span>`, hardCalc:'Use order of operations to calculate.<span class="altLine">با ترتیب انجام عملیات محاسبه کنید.</span>', calculate:p=>`Calculate: ${p}<span class="altLine">محاسبه کنید.</span>`, qCounter:(i,n)=>`Question ${i}/${n}<span class="altLine">سؤال ${i} از ${n}</span>`, levelText:name=>`Level: ${name}<span class="altLine">سطح: ${name}</span>`, scoreLine:(level,correct,total)=>`You completed ${level} and achieved a score of ${correct}/${total}.<span class="altLine">شما سطح ${level} را کامل کردید و امتیاز ${correct} از ${total} گرفتید.</span>`, skipped:n=>` <span class="muted">(رد شده: ${n})</span>`, copyTitle:level=>`Integers Practice — ${level}`, score:(c,t)=>`Score: ${c}/${t}`, typeScore:(label,c,t,s)=>`${label}: ${c}/${t} (skipped: ${s})`, correct:'Correct ✓<span class="altLine">درست</span>', incorrect:'Incorrect ✕<span class="altLine">نادرست</span>', skippedWrong:'Skipped (counts as wrong)<span class="altLine">رد شد (اشتباه حساب می‌شود)</span>',
+      place:v=>`Place ${showInt(v)} on the number line.<span class="altLine">عدد ${showInt(v)} را روی خط اعداد قرار دهید.</span>`, chooseCompare:(a,b)=>`Choose <, >, or = to make this true: ${showInt(a)} __ ${showInt(b)}<span class="altLine">برای درست شدن عبارت، یکی از <، > یا = را انتخاب کنید.</span>`, chooseExpr:(l,r)=>`Choose <, >, or = : ${l} __ ${r}<span class="altLine">یکی از <، > یا = را انتخاب کنید.</span>`, order:(dir, nums)=>`Order these integers (${dir}): ${nums.map(showInt).join(", ")}<span class="altLine">این اعداد صحیح را مرتب کنید (${dir === "ascending" ? "صعودی" : "نزولی"}).</span>`, hardCalc:'Use order of operations to calculate.<span class="altLine">با ترتیب انجام عملیات محاسبه کنید.</span>', calculate:p=>`Calculate: ${p}<span class="altLine">محاسبه کنید.</span>`, qCounter:(i,n)=>`Question ${i}/${n}<span class="altLine">سؤال ${i} از ${n}</span>`, levelText:name=>`Level: ${name}<span class="altLine">سطح: ${name}</span>`, scoreLine:(level,correct,total)=>`You completed ${level} and achieved a score of ${correct}/${total}.<span class="altLine">شما سطح ${level} را کامل کردید و امتیاز ${correct} از ${total} گرفتید.</span>`, skipped:n=>` <span class="muted">(رد شده: ${n})</span>`, copyTitle:level=>`Integers Practice — ${level}`, score:(c,t)=>`Score: ${c}/${t}`, typeScore:(label,c,t,s)=>`${label}: ${c}/${t} (skipped: ${s})`, correct:'Correct ✓<span class="altLine">درست</span>', incorrect:'Incorrect ✕<span class="altLine">نادرست</span>', skippedWrong:'Skipped (counts as wrong)<span class="altLine">رد شد (اشتباه حساب می‌شود)</span>',
       levels:{basic:'Basic<span class="altLine">پایه</span>', expected:'Expected<span class="altLine">مورد انتظار</span>'}, dirs:{ascending:'صعودی', descending:'نزولی'},
       types:{place:'Place an integer on a number line<span class="altLine">قرار دادن عدد صحیح روی خط اعداد</span>', calc:'Use a number line to calculate<span class="altLine">محاسبه با خط اعداد</span>', ineq:'Compare integers (< > =)<span class="altLine">مقایسه اعداد صحیح</span>', order:'Ordering integers<span class="altLine">مرتب کردن اعداد صحیح</span>', mult:'Multiplying integers<span class="altLine">ضرب اعداد صحیح</span>', div:'Dividing integers<span class="altLine">تقسیم اعداد صحیح</span>', place_ce:'Place an integer on a number line<span class="altLine">قرار دادن عدد صحیح روی خط اعداد</span>', calc_ce:'Integer calculations<span class="altLine">محاسبات اعداد صحیح</span>', comp_ce:'Comparing integers (< > =)<span class="altLine">مقایسه اعداد صحیح</span>', signs_ce:'Combining signs<span class="altLine">ترکیب علامت‌ها</span>', oop_ce:'Order of operations<span class="altLine">ترتیب انجام عملیات</span>'}
     },
     ar: {
       langName:"العربية", languageLabel:'Language / زبان / اللغة', back:'← Back<span class="altLine">رجوع</span>', reset:'Reset<span class="altLine">إعادة البدء</span>', level:'Level<span class="altLine">المستوى</span>', question:'Question<span class="altLine">السؤال</span>', questionLabel:'Question:<span class="altLine">السؤال:</span>', chooseLevel:'Choose your level<span class="altLine">اختر مستواك</span>', selectTypes:'Select question types<span class="altLine">اختر أنواع الأسئلة</span>', typesHelp:'All boxes are ticked by default. Untick any you don’t want.<span class="altLine">كل الخيارات محددة افتراضياً. أزل التحديد عن أي نوع لا تريده.</span>', totalQuestions10:'Total questions (min 10, max 60)<span class="altLine">عدد الأسئلة الكلي (الحد الأدنى ١٠، الحد الأقصى ٦٠)</span>', totalQuestionsAB:'Total questions (min 3, max 24)<span class="altLine">عدد الأسئلة الكلي (الحد الأدنى ٣، الحد الأقصى ٢٤)</span>', begin:'Begin<span class="altLine">ابدأ</span>', start:'Start<span class="altLine">ابدأ</span>', skip:'Skip<span class="altLine">تخطَّ</span>', retry:'Retry<span class="altLine">حاول مرة أخرى</span>', next:'Next →<span class="altLine">التالي</span>', close:'Close<span class="altLine">إغلاق</span>', copy:'Copy to clipboard<span class="altLine">نسخ</span>', menu:'Back to level menu<span class="altLine">الرجوع إلى قائمة المستويات</span>', scoreBreakdown:'Score breakdown:<span class="altLine">تفصيل الدرجة:</span>', selectOne:'Please select at least one question type.<span class="altLine">يرجى اختيار نوع واحد على الأقل من الأسئلة.</span>', selectAll:'Select all<span class="altLine">تحديد الكل</span>', deselectAll:'Deselect all<span class="altLine">إلغاء تحديد الكل</span>',
       tipDefault:'Tip: Press Enter to submit • After feedback, press Enter again (or Next) to move on.<span class="altLine">نصيحة: اضغط Enter للإرسال، ثم اضغط Enter مرة أخرى أو Next للانتقال.</span>', tipNumberLine:'Click a tick mark to place the dot • Press Enter to submit • Enter again to move on.<span class="altLine">انقر على علامة لوضع النقطة. اضغط Enter للإرسال.</span>', tipChoice:'Select a symbol • Press Enter to submit • Enter again to move on.<span class="altLine">اختر رمزاً، ثم اضغط Enter للإرسال.</span>', tipOrder:'Drag the numbers into the 5 boxes • Press Enter to submit • Enter again to move on.<span class="altLine">اسحب الأعداد إلى المربعات الخمسة، ثم اضغط Enter للإرسال.</span>', tipInput:'Type your answer • Press Enter to submit • Enter again to move on.<span class="altLine">اكتب إجابتك، ثم اضغط Enter للإرسال.</span>',
-      place:v=>`Place ${fmtInt(v)} on the number line.<span class="altLine">ضع العدد ${fmtInt(v)} على خط الأعداد.</span>`, chooseCompare:(a,b)=>`Choose <, >, or = to make this true: ${fmtInt(a)} __ ${fmtInt(b)}<span class="altLine">اختر < أو > أو = لتجعل العبارة صحيحة.</span>`, chooseExpr:(l,r)=>`Choose <, >, or = : ${l} __ ${r}<span class="altLine">اختر < أو > أو =.</span>`, order:(dir, nums)=>`Order these integers (${dir}): ${nums.map(fmtInt).join(", ")}<span class="altLine">رتّب هذه الأعداد الصحيحة (${dir === "ascending" ? "تصاعدياً" : "تنازلياً"}).</span>`, hardCalc:'Use order of operations to calculate.<span class="altLine">استخدم ترتيب العمليات للحساب.</span>', calculate:p=>`Calculate: ${p}<span class="altLine">احسب.</span>`, qCounter:(i,n)=>`Question ${i}/${n}<span class="altLine">السؤال ${i} من ${n}</span>`, levelText:name=>`Level: ${name}<span class="altLine">المستوى: ${name}</span>`, scoreLine:(level,correct,total)=>`You completed ${level} and achieved a score of ${correct}/${total}.<span class="altLine">أكملت مستوى ${level} وحصلت على ${correct} من ${total}.</span>`, skipped:n=>` <span class="muted">(تم التخطي: ${n})</span>`, copyTitle:level=>`Integers Practice — ${level}`, score:(c,t)=>`Score: ${c}/${t}`, typeScore:(label,c,t,s)=>`${label}: ${c}/${t} (skipped: ${s})`, correct:'Correct ✓<span class="altLine">صحيح</span>', incorrect:'Incorrect ✕<span class="altLine">غير صحيح</span>', skippedWrong:'Skipped (counts as wrong)<span class="altLine">تم التخطي (يُحسب خطأ)</span>',
+      place:v=>`Place ${showInt(v)} on the number line.<span class="altLine">ضع العدد ${showInt(v)} على خط الأعداد.</span>`, chooseCompare:(a,b)=>`Choose <, >, or = to make this true: ${showInt(a)} __ ${showInt(b)}<span class="altLine">اختر < أو > أو = لتجعل العبارة صحيحة.</span>`, chooseExpr:(l,r)=>`Choose <, >, or = : ${l} __ ${r}<span class="altLine">اختر < أو > أو =.</span>`, order:(dir, nums)=>`Order these integers (${dir}): ${nums.map(showInt).join(", ")}<span class="altLine">رتّب هذه الأعداد الصحيحة (${dir === "ascending" ? "تصاعدياً" : "تنازلياً"}).</span>`, hardCalc:'Use order of operations to calculate.<span class="altLine">استخدم ترتيب العمليات للحساب.</span>', calculate:p=>`Calculate: ${p}<span class="altLine">احسب.</span>`, qCounter:(i,n)=>`Question ${i}/${n}<span class="altLine">السؤال ${i} من ${n}</span>`, levelText:name=>`Level: ${name}<span class="altLine">المستوى: ${name}</span>`, scoreLine:(level,correct,total)=>`You completed ${level} and achieved a score of ${correct}/${total}.<span class="altLine">أكملت مستوى ${level} وحصلت على ${correct} من ${total}.</span>`, skipped:n=>` <span class="muted">(تم التخطي: ${n})</span>`, copyTitle:level=>`Integers Practice — ${level}`, score:(c,t)=>`Score: ${c}/${t}`, typeScore:(label,c,t,s)=>`${label}: ${c}/${t} (skipped: ${s})`, correct:'Correct ✓<span class="altLine">صحيح</span>', incorrect:'Incorrect ✕<span class="altLine">غير صحيح</span>', skippedWrong:'Skipped (counts as wrong)<span class="altLine">تم التخطي (يُحسب خطأ)</span>',
       levels:{basic:'Basic<span class="altLine">أساسي</span>', expected:'Expected<span class="altLine">متوقع</span>'}, dirs:{ascending:'تصاعدياً', descending:'تنازلياً'},
       types:{place:'Place an integer on a number line<span class="altLine">وضع عدد صحيح على خط الأعداد</span>', calc:'Use a number line to calculate<span class="altLine">استخدام خط الأعداد للحساب</span>', ineq:'Compare integers (< > =)<span class="altLine">مقارنة الأعداد الصحيحة</span>', order:'Ordering integers<span class="altLine">ترتيب الأعداد الصحيحة</span>', mult:'Multiplying integers<span class="altLine">ضرب الأعداد الصحيحة</span>', div:'Dividing integers<span class="altLine">قسمة الأعداد الصحيحة</span>', place_ce:'Place an integer on a number line<span class="altLine">وضع عدد صحيح على خط الأعداد</span>', calc_ce:'Integer calculations<span class="altLine">حسابات الأعداد الصحيحة</span>', comp_ce:'Comparing integers (< > =)<span class="altLine">مقارنة الأعداد الصحيحة</span>', signs_ce:'Combining signs<span class="altLine">دمج الإشارات</span>', oop_ce:'Order of operations<span class="altLine">ترتيب العمليات</span>'}
     }
@@ -2044,7 +2063,7 @@ function scaleHardExpressions(){
 
   function L(){ return I18N[language] || I18N.en; }
   function isTranslated(){ return language !== "en"; }
-  function stripTags(html){ const d=document.createElement('div'); d.innerHTML=html; return d.textContent || d.innerText || ''; }
+  function stripTags(html){ const d=document.createElement('div'); d.innerHTML=String(html).replace(/(\S)</g,'$1 <'); return (d.textContent || d.innerText || '').replace(/\s+/g,' ').trim(); }
   function levelLabelHTML(key){ return L().levels[key] || LEVELS[key]?.label || key; }
   function levelLabelPlain(key){ return stripTags(levelLabelHTML(key)); }
   function typeLabelHTML(id){ return L().types[id] || id; }
@@ -2088,7 +2107,7 @@ function scaleHardExpressions(){
     if(currentLevel){
       setLevelUI(currentLevel);
       if(typeOverlay.classList.contains('show')) renderTypesForLevel(currentLevel);
-      if(questions.length && !levelOverlay.classList.contains('show') && !typeOverlay.classList.contains('show') && !resultOverlay.classList.contains('show')) renderQuestion();
+      if(questions.length && !levelOverlay.classList.contains('show') && !typeOverlay.classList.contains('show') && !resultOverlay.classList.contains('show')){ if(hasMarked) undoMark(); renderQuestion(); }
     }else{
       resetShell();
     }
@@ -2310,16 +2329,19 @@ function scaleHardExpressions(){
   function hideActionButtons(){
     retryBtn.style.display = "none";
     nextBtn.style.display = "none";
+    skipBtn.style.display = "";
   }
 
-  function showPostMarkButtons(){
-    retryBtn.style.display = "inline-flex";
+  function showPostMarkButtons(canRetry){
+    retryBtn.style.display = canRetry ? "inline-flex" : "none";
     nextBtn.style.display = "inline-flex";
+    skipBtn.style.display = "none";
   }
 
   function initScoreMap(){
     if (MMTSubmit) MMTSubmit.reset();
     scoreByType = new Map();
+    lastMark = null; wrongTries = 0; triesFor = -1;
     for (const t of selectedTypes){
       scoreByType.set(t, { correct:0, total:0, skipped:0 });
     }
@@ -2425,7 +2447,7 @@ function scaleHardExpressions(){
     signsPos.forEach((pos,j)=>signsByIdx.set(pos, signsFormPlan[j]));
 
     const qs = [];
-    let safety = 0;
+    let safety = 0, dry = 0;
 
     while (qs.length < totalQuestions && safety++ < 50000){
       const t = plan[qs.length];
@@ -2459,7 +2481,8 @@ function scaleHardExpressions(){
         if (x.type==="oop_ce")   return `oop:${x.prompt}`;
         return JSON.stringify(x);
       });
-      if (!ok) continue;
+      if (ok){ dry = 0; continue; }
+      if (++dry > 400){ qs.push(q); dry = 0; }   // every different one has been used: allow a repeat
     }
 
     return qs;
@@ -2482,7 +2505,7 @@ function scaleHardExpressions(){
     const inp = document.createElement("input");
     inp.className = "ansInput";
     inp.placeholder = "Type...";
-    inp.inputMode = "numeric";
+    inp.inputMode = "text";   // the number pad on a phone has no minus sign
     inp.autocomplete = "off";
     inp.spellcheck = false;
 
@@ -2491,10 +2514,19 @@ function scaleHardExpressions(){
     btn.type = "button";
     btn.textContent = "Enter";
 
+    const sign = document.createElement("button");
+    sign.className = "btn signBtn"; sign.type = "button"; sign.textContent = "±";
+    sign.setAttribute("aria-label", "Change the sign of your answer"); sign.title = "Change the sign";
+    sign.addEventListener("click", () => {
+      const v = inp.value.trim();
+      inp.value = /^[-−]/.test(v) ? v.slice(1) : `−${v.replace(/^\+/, "")}`;
+      currentAnswer = inp.value; inp.focus();
+    });
     inp.addEventListener("input", () => { currentAnswer = inp.value; });
     btn.addEventListener("click", () => handleEnter());
 
     row.appendChild(lab);
+    row.appendChild(sign);
     row.appendChild(inp);
     row.appendChild(btn);
 
@@ -2503,10 +2535,47 @@ function scaleHardExpressions(){
     setTimeout(() => inp.focus(), 0);
 
     return {
-      setDisabled(dis){ inp.disabled = dis; btn.disabled = dis; },
+      setDisabled(dis){ inp.disabled = dis; btn.disabled = dis; sign.disabled = dis; },
       focus(){ inp.focus(); },
       setValue(v){ inp.value=v; currentAnswer=v; }
     };
+  }
+
+  /* The number line for "Use a number line to calculate": the first number is marked, and tapping a
+     tick draws the jump from it. It is working only; the answer is still typed. */
+  function buildLineHelper(from){
+    const wrap = document.createElement("div");
+    wrap.className = "nlWrap nlHelper";
+    const svg = elNS("svg", { viewBox:"0 0 1000 170", class:"nlSvg", role:"img", "aria-label":`Number line from −20 to 20 with ${showInt(from)} marked` });
+    const left = 40, right = 960, yLine = 104, x = (v) => left + ((v + 20) / 40) * (right - left);
+    svg.appendChild(elNS("line", { x1:left, y1:yLine, x2:right, y2:yLine, stroke:"var(--nlLine)", "stroke-width":"5", "stroke-linecap":"round" }));
+    const jump = elNS("g"), top = elNS("g");
+    const draw = (to) => {
+      jump.innerHTML = "";
+      if (to === from) return;
+      const a = x(from), b = x(to), h = Math.min(74, 26 + Math.abs(b - a) * 0.22), n = Math.abs(to - from);
+      jump.appendChild(elNS("path", { d:`M${a} ${yLine - 12} Q${(a + b) / 2} ${yLine - 12 - 2 * h * 0.8} ${b} ${yLine - 12}`, fill:"none", stroke:"#ea580c", "stroke-width":"4", "stroke-linecap":"round" }));
+      jump.appendChild(elNS("circle", { cx:b, cy:yLine, r:"9", fill:"#ea580c" }));
+      jump.appendChild(textNS(`${n} ${to > from ? "→" : "←"}`, { x:(a + b) / 2, y:Math.max(20, yLine - 18 - h * 0.8), "text-anchor":"middle", fill:"#c2410c", "font-size":"24", "font-weight":"800" }));
+    };
+    for (let v = -20; v <= 20; v++){
+      const big = v % 5 === 0;
+      svg.appendChild(elNS("line", { x1:x(v), y1:yLine - (big ? 17 : 10), x2:x(v), y2:yLine + (big ? 17 : 10), stroke:big ? "var(--nlTick)" : "var(--nlTickMinor)", "stroke-width":big ? "4" : "2.5", "stroke-linecap":"round" }));
+      if (big) svg.appendChild(textNS(showInt(v), { x:x(v), y:"150", "text-anchor":"middle", fill:"#111827", "font-size":"24", "font-weight":"700", "font-family":'"Cambria Math","STIX Two Math","STIXGeneral","Times New Roman",serif' }));
+      const hit = elNS("rect", { x:x(v) - 11.5, y:"50", width:"23", height:"110", fill:"transparent", cursor:"pointer" });
+      hit.addEventListener("click", () => draw(v));
+      top.appendChild(hit);
+    }
+    svg.appendChild(jump);
+    svg.appendChild(elNS("circle", { cx:x(from), cy:yLine, r:"10", fill:"#1d4ed8" }));
+    if (from % 5 !== 0) svg.appendChild(textNS(showInt(from), { x:x(from), y:"150", "text-anchor":"middle", fill:"#1d4ed8", "font-size":"24", "font-weight":"800", stroke:"#fff", "stroke-width":"7", "paint-order":"stroke", "font-family":'"Cambria Math","STIX Two Math","STIXGeneral","Times New Roman",serif' }));
+    svg.appendChild(top);
+    wrap.appendChild(svg);
+    const help = document.createElement("div");
+    help.className = "nlHelp";
+    help.textContent = `Start at ${showInt(from)}. Tap the line to draw your jump, then type the answer.`;
+    wrap.appendChild(help);
+    interactionHost.appendChild(wrap);
   }
 
   function buildHardABInteraction(exprHTML){
@@ -2627,7 +2696,7 @@ function scaleHardExpressions(){
       svg.appendChild(hit);
 
       if (isMajor){
-        svg.appendChild(textNS(fmtInt(v), {
+        svg.appendChild(textNS(showInt(v), {
           x: xi, y: labelY, "text-anchor":"middle", fill:"#111827",
           "font-size":"26", "font-weight":"700",
           "font-family":'"Cambria Math","STIX Two Math","STIXGeneral","Times New Roman",serif'
@@ -2658,6 +2727,10 @@ function scaleHardExpressions(){
     return { setDisabled(dis){
       enterBtn.disabled = dis;
       svg.style.pointerEvents = dis ? "none" : "auto";
+    }, showAnswer(v){
+      const xi = x(v);
+      svg.appendChild(elNS("circle", { cx:xi, cy:yLine, r:"15", fill:"none", stroke:"#16a34a", "stroke-width":"5" }));
+      svg.appendChild(textNS(showInt(v), { x:xi, y:"40", "text-anchor":"middle", fill:"#15803d", "font-size":"28", "font-weight":"800", stroke:"#fff", "stroke-width":"7", "paint-order":"stroke" }));
     }};
   }
 
@@ -2668,7 +2741,7 @@ function scaleHardExpressions(){
     const title = document.createElement("div");
     title.className = "muted";
     title.style.fontSize = "14px";
-    title.textContent = `Drag the numbers into the 5 boxes in ${dir} order.`;
+    title.textContent = `Tap the numbers in ${dir} order (${dir === "ascending" ? "smallest" : "largest"} first), or drag them into the 5 boxes.`;
     wrap.appendChild(title);
 
     const tokenRow = document.createElement("div");
@@ -2685,8 +2758,12 @@ function scaleHardExpressions(){
       for (const v of poolNow){
         const t = document.createElement("div");
         t.className = "token";
-        t.textContent = v;
+        t.textContent = showInt(Number(v));
         t.draggable = true;
+        t.tabIndex = 0; t.setAttribute("role", "button");
+        const put = () => { const free = slots.indexOf(null); if (free === -1) return; slots[free] = v; render(); };
+        t.addEventListener("click", put);   // a tap sends it to the next empty box (dragging is awkward on a touch screen)
+        t.addEventListener("keydown", (e) => { if (e.key === " ") { e.preventDefault(); put(); } });
         t.dataset.val = v;
         t.addEventListener("dragstart", (e) => {
           e.dataTransfer.setData("text/plain", v);
@@ -2700,7 +2777,7 @@ function scaleHardExpressions(){
         const s = document.createElement("div");
         s.className = "slot";
         s.dataset.idx = String(i);
-        s.textContent = slots[i] ?? "";
+        s.textContent = slots[i] === null ? "" : showInt(Number(slots[i]));
         s.addEventListener("dragover", (e) => { e.preventDefault(); s.classList.add("over"); });
         s.addEventListener("dragleave", () => s.classList.remove("over"));
         s.addEventListener("drop", (e) => {
@@ -2726,6 +2803,7 @@ function scaleHardExpressions(){
         });
 
         if (slots[i] !== null){
+          s.addEventListener("click", () => { slots[i] = null; render(); });   // tap a filled box to take the number back
           s.draggable = true;
           s.addEventListener("dragstart", (e) => {
             e.dataTransfer.setData("text/plain", slots[i]);
@@ -2841,6 +2919,7 @@ function scaleHardExpressions(){
 }
     qBox.classList.remove("small");
     qBox.innerHTML = L().calculate(q.prompt);
+    if (q.lineFrom !== undefined) buildLineHelper(q.lineFrom);
     interactionApi = buildInputInteraction();
     tipLine.innerHTML = L().tipInput;
     lastBuiltMode = q.mode;
@@ -2849,12 +2928,41 @@ function scaleHardExpressions(){
   function normalizeAns(a){
     if (a === null || a === undefined) return "";
     if (Array.isArray(a)) return a.map(String);
-    return String(a).trim();
+    /* −9, - 9, +9 and 9.0 are all the number they say */
+    const t = String(a).replace(/\s+/g, "").replace(/[−–—]/g, "-").replace(/^\+/, "").replace(/\.0+$/, "");
+    return /^-?\d+$/.test(t) ? String(Number(t)) : t;
+  }
+
+  /* nothing chosen or typed yet: say so, and don't use up the attempt */
+  function unanswered(q){
+    if (q.mode === "order") return !Array.isArray(currentAnswer) || currentAnswer.some(v => v === null || v === "");
+    return normalizeAns(currentAnswer) === "" || normalizeAns(currentAnswer) === "-";
+  }
+  const CORRECT_ANSWER = { en:"Correct answer:", fa:"پاسخ درست:", ar:"الإجابة الصحيحة:" };
+  function shownAnswer(q){
+    if (q.mode === "numberline" || q.mode === "numberline_ce") return "";
+    if (q.mode === "choice" || q.mode === "choice_expr") return esc(q.sym);
+    if (q.mode === "order") return q.answer.map(showInt).join(", ");
+    return showInt(Number(q.answer));
+  }
+  /* the mark just given for this question, so that Retry (or a change of language) can take it back */
+  let lastMark = null, wrongTries = 0, triesFor = -1;
+  function undoMark(){
+    if (!lastMark) return;
+    const o = scoreByType.get(lastMark.type);
+    if (o){ o.total -= 1; if (lastMark.correct) o.correct -= 1; if (lastMark.skipped) o.skipped -= 1; }
+    lastMark = null; hasMarked = false;
+    if (MMTSubmit) MMTSubmit.refresh();
   }
 
   function markCurrent(isSkip=false){
     const q = questions[idx];
     const type = q.type;
+    if (!isSkip && unanswered(q)){
+      showBadge("bad", ({ en:"Answer first, or press Skip.", fa:"ابتدا پاسخ دهید یا Skip را بزنید.", ar:"أجب أولًا أو اضغط Skip." })[language]);
+      return;
+    }
+    if (triesFor !== idx){ triesFor = idx; wrongTries = 0; }
 
     bump(type, "total");
 
@@ -2889,19 +2997,29 @@ function scaleHardExpressions(){
         bump(type, "correct");
         showBadge("ok", L().correct);
       } else {
+        wrongTries++;
         showBadge("bad", L().incorrect);
       }
+    }
+    lastMark = { type, correct, skipped:isSkip };
+    /* a skipped question, or a second wrong go, shows the answer (and then there is no more Retry) */
+    const settled = correct || isSkip || wrongTries >= 2;
+    if (!correct && settled){
+      if (interactionApi && interactionApi.showAnswer) interactionApi.showAnswer(q.mode === "numberline" ? q.v : q.answer);
+      const a = shownAnswer(q);
+      if (a) showBadge("bad", `${isSkip ? L().skippedWrong : L().incorrect} <span class="rightAns" dir="auto">${CORRECT_ANSWER[language]} <bdi dir="ltr">${a}</bdi></span>`);
     }
 
     if (interactionApi && typeof interactionApi.setDisabled === "function") interactionApi.setDisabled(true);
 
     hasMarked = true;
-    showPostMarkButtons();
+    showPostMarkButtons(!settled);
     if (MMTSubmit) MMTSubmit.refresh();
   }
 
   function goNext(){
     if (!hasMarked) return;
+    lastMark = null;
     idx++;
     if (idx >= questions.length){
       finish();
@@ -2912,9 +3030,9 @@ function scaleHardExpressions(){
 
   function retry(){
     if (!hasMarked) return;
+    undoMark();   // the earlier try is replaced, not added: the quiz is still out of its own number of questions
     clearBadge();
     hideActionButtons();
-    hasMarked = false;
     renderQuestion();
   }
 
@@ -2942,7 +3060,7 @@ function scaleHardExpressions(){
     for (const cfg of LEVELS[currentLevel].types){
       if (!scoreByType.has(cfg.id)) continue;
       const o = scoreByType.get(cfg.id);
-      out.push({ typeId:cfg.id, label:typeLabelPlain(cfg.id), ok:o.correct, correct:o.correct, total:o.total, skipped:o.skipped || 0 });
+      out.push({ typeId:cfg.id, label:stripTags(I18N.en.types[cfg.id] || cfg.id), ok:o.correct, correct:o.correct, total:o.total, skipped:o.skipped || 0 });
     }
     return out;
   }
@@ -2971,11 +3089,13 @@ function scaleHardExpressions(){
     }
     if(saveStatus){ saveStatus.textContent=''; saveStatus.className='saveStatus'; }
     if(registered){
-      if(platformSub) platformSub.textContent = `Result ready to save to your dashboard. Your teacher will be able to view this result.`;
+      if(platformSub) platformSub.textContent = `Your result goes to your dashboard, where your teacher can see it.`;
       if(guestPrompt) guestPrompt.style.display = 'none';
-      if(copyBtn) copyBtn.style.display = 'none';
-      if(loggedSubmitBtn) loggedSubmitBtn.style.display = 'inline-block';
-      if(loggedSubmitMenuBtn) loggedSubmitMenuBtn.style.display = 'inline-block';
+      if(copyBtn) copyBtn.style.display = 'inline-block';
+      if(loggedSubmitBtn) loggedSubmitBtn.style.display = 'none';
+      if(loggedSubmitMenuBtn) loggedSubmitMenuBtn.style.display = 'none';
+      /* The student used to have to press "Submit to complete" as well; anyone who closed the page first lost the result. */
+      submitLoggedResult();
     }else{
       if(platformSub) platformSub.textContent = `Screenshot this result or copy it to share with your teacher.`;
       if(guestPrompt){ guestPrompt.style.display = 'block'; guestPrompt.textContent = `Next time, enter your student code to save your progress online.`; }
@@ -2985,20 +3105,22 @@ function scaleHardExpressions(){
     }
     return xp;
   }
-  async function submitLoggedResult(backToMenuAfter=false){
-    if(achievementSaveStarted){ if(backToMenuAfter) hardBackToMenu(); else setModalState(null); return; }
+  async function submitLoggedResult(){
+    if(achievementSaveStarted) return;
+    achievementSaveStarted = true;
+    if(loggedSubmitBtn) loggedSubmitBtn.style.display = 'none';
     const { total, correct } = currentScoreTotals();
     const xp = calculateXP(correct,total);
     // A part-finished attempt earns XP for what was done, not for the whole quiz.
     const xpEarned = MMTSubmit ? MMTSubmit.scaleXP(xp.xpEarned) : xp.xpEarned;
     const attemptShape = MMTSubmit ? MMTSubmit.fields() : { completion:'complete' };
-    if(saveStatus){ saveStatus.textContent = 'Saving result...'; saveStatus.className = 'saveStatus show info'; }
+    if(saveStatus){ saveStatus.textContent = 'Saving your result to your dashboard…'; saveStatus.className = 'saveStatus show info'; }
     try{
       if(!window.MMTFirebase || window.MMTFirebase.mode !== 'registered') throw new Error('No student code is active.');
       await window.MMTFirebase.saveAchievement({
         topic: QUIZ_TOPIC,
         tool: QUIZ_TOOL_ID,
-        level: levelLabelPlain(currentLevel),
+        level: stripTags(I18N.en.levels[currentLevel] || currentLevel),
         levelKey: currentLevel,
         score: correct,
         total,
@@ -3015,14 +3137,14 @@ function scaleHardExpressions(){
         assignedTypes: window.MMTAssignment?.types || [],
         assignedCount: window.MMTAssignment?.count || 0,
         types: achievementTypeSummary(),
-        certificateText: `${L().copyTitle(levelLabelPlain(currentLevel))} - ${correct}/${total}`
+        certificateText: `${I18N.en.copyTitle(stripTags(I18N.en.levels[currentLevel] || currentLevel))} - ${correct}/${total}`
       });
-      achievementSaveStarted = true;
-      if(saveStatus){ saveStatus.textContent = `Result saved to your dashboard. XP earned: ${xpEarned}.`; saveStatus.className = 'saveStatus show ok'; }
-      setTimeout(() => { if(backToMenuAfter) hardBackToMenu(); else setModalState(null); }, 450);
+      if(saveStatus){ saveStatus.textContent = `Saved to your dashboard. ${xpEarned} XP added.`; saveStatus.className = 'saveStatus show ok'; }
     }catch(err){
       console.error(err);
-      if(saveStatus){ saveStatus.textContent = 'Could not save this result. Check Firebase rules and internet connection.'; saveStatus.className = 'saveStatus show bad'; }
+      achievementSaveStarted = false;
+      if(saveStatus){ saveStatus.textContent = 'Your result has not been saved. Check your internet connection, then press Try saving again.'; saveStatus.className = 'saveStatus show bad'; }
+      if(loggedSubmitBtn) loggedSubmitBtn.style.display = 'inline-block';
     }
   }
 
@@ -3164,8 +3286,7 @@ function scaleHardExpressions(){
   resetBtn.addEventListener("click", resetRun);
 
   copyBtn.addEventListener("click", copyResults);
-  loggedSubmitBtn?.addEventListener("click", () => submitLoggedResult(false));
-  loggedSubmitMenuBtn?.addEventListener("click", () => submitLoggedResult(true));
+  loggedSubmitBtn?.addEventListener("click", submitLoggedResult);
   closeBtn.addEventListener("click", () => setModalState(null));
   menuBtn.addEventListener("click", hardBackToMenu);
 

@@ -36,12 +36,14 @@ function polyFig(kind, s) {
 function rectilinear(kind) {
   let pts, sides, perim;
   if (kind === "L") {
-    const W = ri(8, 20), H = ri(6, 16), cw = ri(2, W - 3), ch = ri(2, H - 3);
+    let W, H, cw, ch, k;   // a step wide enough for a label under it and one beside it
+    do { W = ri(8, 20); H = ri(6, 16); cw = ri(2, W - 3); ch = ri(2, H - 3); k = Math.min(420 / W, 300 / H); } while (cw * k < 62 || ch * k < 30 || (H - ch) * k < 46);
     pts = [[0, 0], [W - cw, 0], [W - cw, ch], [W, ch], [W, H], [0, H]];
     perim = 2 * (W + H);
     sides = [W - cw, ch, cw, H - ch, W, H];
   } else {
-    const W = ri(14, 24), H = ri(8, 16), a = ri(3, 6), nw = ri(5, W - a - 4), nd = ri(2, H - 4);
+    let W, H, a, nw, nd, k;   // a notch wide enough for a label against each wall
+    do { W = ri(14, 24); H = ri(8, 16); a = ri(3, 6); nw = ri(5, W - a - 4); nd = ri(2, H - 4); k = Math.min(420 / W, 300 / H); } while (nw * k < 132 || nd * k < 34 || (H - nd) * k < 46);
     pts = [[0, 0], [a, 0], [a, nd], [a + nw, nd], [a + nw, 0], [W, 0], [W, H], [0, H]];
     perim = 2 * (W + H) + 2 * nd;
     sides = [a, nd, nw, nd, W - a - nw, H, W, H];
@@ -62,8 +64,8 @@ function rectDiagram(r, unit, show) {
     // clockwise in y-down: outward normal is (dy, -dx)
     const nx = dy / len, ny = -dx / len;
     // inner edges of a notch (outward normal pointing back over the shape) sit closer
-    const inner = r.kind === "U" && (i === 1 || i === 3);
-    edgeLabels.push({ edge: [i, (i + 1) % n], text: `${r.sides[i]} ${unit}`, dx: nx * (Math.abs(nx) > 0.5 ? (inner ? 46 : 62) : 0), dy: ny * (Math.abs(ny) > 0.5 ? 40 : 0), className: "shape-label" });
+    const inner = r.kind === "U" && (i === 1 || i === 3), floor = i === 2;   // the step, or the floor of the notch, is labelled just under it: beside it there is another label
+    edgeLabels.push({ edge: [i, (i + 1) % n], text: `${r.sides[i]} ${unit}`, dx: nx * (Math.abs(nx) > 0.5 ? (inner ? 46 : 62) : 0), dy: ny * (Math.abs(ny) > 0.5 ? (floor ? -28 : 40) : 0), className: "shape-label" });
   }
   return { engine: "length-engine", config: { diagramType: "composite-rectilinear", points, edgeLabels, labelOffsetScale: 0.72 }, scale: 1.0, maxH: 330 };
 }
@@ -149,7 +151,7 @@ add("expected", "e-from-circumference", "Find the radius or diameter from the ci
 add("expected", "e-arc", "Arc length", () => {
   const u = pick(UNITS), ang = pick([30, 45, 60, 90, 120, 135, 150, 180, 210, 240, 270, 300]), r = pick([4, 6, 8, 9, 10, 12, 15, 18, 20, 24]);
   const frac = ang / 360, k = round(2 * r * frac, 6);
-  const diagram = { engine: "length-engine", config: { diagramType: "sector", radius: r, angle: ang, unit: u }, scale: 0.95 };
+  const diagram = { engine: "length-engine", config: { diagramType: "sector", radius: r, angle: ang, unit: u }, scale: 1.25 };
   if (Number.isInteger(k * 2) && Math.random() < 0.5) return { prompt: `Find the length of the arc. Give your answer in terms of π.`, diagram, mode: "pi", k, unit: u, answerHTML: M(`${fmt(k)}π ${u}`), why: `Arc = ${ang}/360 × 2π × ${r} = ${fmt(k)}π ${u}.` };
   const f = p => frac * 2 * p * r;
   return { prompt: `Find the length of the arc, correct to 1 decimal place.`, diagram, mode: "num", value: f(Math.PI), dp: 1, alts: PI_ALTS(f, 1), unit: u, why: `Arc = ${ang}/360 × 2π × ${r} ≈ ${round(f(Math.PI), 1).toFixed(1)} ${u}.` };
@@ -157,13 +159,13 @@ add("expected", "e-arc", "Arc length", () => {
 add("expected", "e-semi-quad", "Perimeter of semicircles and quadrants", () => {
   const u = pick(UNITS), shape = pick(["semicircle", "quadrant"]), r = ri(3, 20);
   const f = p => shape === "semicircle" ? p * r + 2 * r : p * r / 2 + 2 * r;
-  return { prompt: `Find the perimeter of the ${shape}, correct to 1 decimal place.`, diagram: { engine: "length-engine", config: { diagramType: "partial-circle", shape, radius: r, unit: u }, scale: 0.95 }, mode: "num", value: f(Math.PI), dp: 1, alts: PI_ALTS(f, 1), unit: u,
+  return { prompt: `Find the perimeter of the ${shape}, correct to 1 decimal place.`, diagram: { engine: "length-engine", config: { diagramType: "partial-circle", shape, radius: r, unit: u }, scale: 1.25 }, mode: "num", value: f(Math.PI), dp: 1, alts: PI_ALTS(f, 1), unit: u,
     why: shape === "semicircle" ? `Curved part = ½ × 2π × ${r} = ${fmt(Math.PI * r, 3)}…; plus the diameter ${2 * r}. Total ≈ ${round(f(Math.PI), 1).toFixed(1)} ${u}.` : `Curved part = ¼ × 2π × ${r} = ${fmt(Math.PI * r / 2, 3)}…; plus two radii, 2 × ${r}. Total ≈ ${round(f(Math.PI), 1).toFixed(1)} ${u}.` };
 });
 add("expected", "e-sector-perimeter", "Perimeter of a sector", () => {
   const u = pick(UNITS), ang = pick([40, 60, 72, 100, 120, 150, 200, 240]), r = ri(4, 18);
   const f = p => ang / 360 * 2 * p * r + 2 * r;
-  return { prompt: `Find the perimeter of the sector, correct to 1 decimal place.`, diagram: { engine: "length-engine", config: { diagramType: "sector", radius: r, angle: ang, unit: u }, scale: 0.95 }, mode: "num", value: f(Math.PI), dp: 1, alts: PI_ALTS(f, 1), unit: u, why: `Arc = ${ang}/360 × 2π × ${r} ≈ ${fmt(f(Math.PI) - 2 * r, 2)}. Add the two radii: + ${2 * r}. Perimeter ≈ ${round(f(Math.PI), 1).toFixed(1)} ${u}.` };
+  return { prompt: `Find the perimeter of the sector, correct to 1 decimal place.`, diagram: { engine: "length-engine", config: { diagramType: "sector", radius: r, angle: ang, unit: u }, scale: 1.25 }, mode: "num", value: f(Math.PI), dp: 1, alts: PI_ALTS(f, 1), unit: u, why: `Arc = ${ang}/360 × 2π × ${r} ≈ ${fmt(f(Math.PI) - 2 * r, 2)}. Add the two radii: + ${2 * r}. Perimeter ≈ ${round(f(Math.PI), 1).toFixed(1)} ${u}.` };
 });
 add("expected", "e-wheel", "Circumference problems", () => {
   if (Math.random() < 0.5) {

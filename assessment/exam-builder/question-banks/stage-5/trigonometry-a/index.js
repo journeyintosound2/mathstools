@@ -105,7 +105,8 @@ function atan(value) {
 }
 
 function round(value, dp = 1) {
-  return Number(value.toFixed(dp));
+  const k = 10 ** dp, n = Number(value);
+  return Math.sign(n) * Math.round(Math.abs(n) * k + 1e-7) / k;       // half a unit rounds up (toFixed alone can round it down)
 }
 
 function fmt(value, dp = 1) {
@@ -729,6 +730,7 @@ Give your answer correct to 1 decimal place.`,
   }
 
   if (context === "ramp") {
+    const angle = randInt(8, 28);           // as steep as a real ramp gets
     const run = randInt(4, 15);
     const length = run / cos(angle);
 
@@ -744,7 +746,7 @@ Find the length of the ramp correct to 1 decimal place.`,
         angleLabel: `${angle}°`,
         adjacentLabel: `${run} m`,
         oppositeLabel: "",
-        hypotenuseLabel: "ramp",
+        hypotenuseLabel: variable,
         caption: ""
       }),
       answer: unitValue(length, "m"),
@@ -758,7 +760,7 @@ Find the length of the ramp correct to 1 decimal place.`,
   }
 
   if (context === "tree") {
-    const distance = randInt(8, 30);
+    const distance = Math.max(4, Math.round(randInt(7, 28) / tan(angle)));       // a tree of 7 to 28 m
     const height = distance * tan(angle);
 
     return trigQuestion({
@@ -840,7 +842,7 @@ Find the height of the cliff correct to 1 decimal place.`,
   }
 
   if (context === "lighthouse") {
-    const distance = randInt(40, 120);
+    const distance = Math.max(8, Math.round(randInt(18, 50) / tan(angle)));     // a lighthouse of 18 to 50 m
     const height = distance * tan(angle);
     const angleType = choice(["depression", "elevation"]);
 
@@ -905,7 +907,8 @@ Find the height of the lighthouse correct to 1 decimal place.`,
 The boat is ${distance} m from the base of the cliff.
 Find the height of the cliff correct to 1 decimal place.`,
     diagram: practicalDiagram({
-      context: "boat",
+      context: "cliff",
+      angleType: "elevation",
       angle,
       angleLabel: `${angle}°`,
       adjacentLabel: `${distance} m`,

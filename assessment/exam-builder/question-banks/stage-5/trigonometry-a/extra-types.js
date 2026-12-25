@@ -38,7 +38,7 @@ function pythagorasThenRatioQuestion() {
     prompt: `Find the missing side, then write ${fn} θ as a fraction.`,
     diagram: geo({ points: pts, polygons: [{ pts: ["A", "B", "C"] }], angles: [{ at: "B", from: "A", to: "C", right: true }, { at: "A", from: "B", to: "C", label: "θ" }], sideLabels: [{ from: "A", to: "B", text: missing === "leg" ? String(b) : String(b) }, { from: "B", to: "C", text: missing === "leg" ? "x" : String(a) }, { from: "C", to: "A", text: missing === "hyp" ? "x" : String(c) }] }),
     answer: `x = ${missing === "hyp" ? c : a}; ${fn} θ = ${val}`,
-    working: [missing === "hyp" ? `x² = ${a}² + ${b}² = ${c * c}, x = ${c}` : `x² = ${c}² − ${b}² = ${a * a}, x = ${a}`, `${fn} θ = ${fn === "sin" ? "opp/hyp" : fn === "cos" ? "adj/hyp" : "opp/adj"}`],
+    working: [missing === "hyp" ? `x² = ${a}² + ${b}² = ${c * c}, x = ${c}` : `x² = ${c}² − ${b}² = ${a * a}, x = ${a}`, `${fn} θ = ${fn === "sin" ? "opposite ÷ hypotenuse" : fn === "cos" ? "adjacent ÷ hypotenuse" : "opposite ÷ adjacent"} = ${val}`],
     space: SPACE_SIZES.MEDIUM,
     mcDistractors: [`x = ${missing === "hyp" ? c : a}; ${fn} θ = ${{ sin: `[[frac:${b}:${c}]]`, cos: `[[frac:${a}:${c}]]`, tan: `[[frac:${b}:${a}]]` }[fn]}`, `x = ${missing === "hyp" ? a + b : c - b}; ${fn} θ = ${val}`],
     tags: ["Pythagoras", "ratios"]
@@ -48,12 +48,12 @@ function pythagorasThenRatioQuestion() {
 function sharedSideTrianglesQuestion() {
   const B = randInt(25, 45); const C = randInt(50, 70); const BD = randInt(8, 20);
   const AD = BD * Math.tan(B * RAD); const DC = AD / Math.tan(C * RAD);
-  const S = 160 / (BD + DC);
+  const S = 240 / (BD + DC);
   const pts = { B: [0, 0], D: [BD * S, 0], C: [(BD + DC) * S, 0], A: [BD * S, -AD * S] };
   return q({
     type: "shared-side-triangles", marks: 4,
-    prompt: `AD ⊥ BC, BD = ${BD} m, ∠ABD = ${B}° and ∠ACD = ${C}°. Find AD, then find x = DC. Give answers to 1 decimal place.`,
-    diagram: geo({ points: pts, polygons: [{ pts: ["A", "B", "C"] }], segments: [{ from: "A", to: "D" }], angles: [{ at: "D", from: "C", to: "A", right: true }, { at: "B", from: "D", to: "A", label: `${B}°` }, { at: "C", from: "A", to: "D", label: `${C}°` }], sideLabels: [{ from: "B", to: "D", text: `${BD} m` }, { from: "D", to: "C", text: "x" }], labelOffsets: { D: [0, 20] } }, true),
+    prompt: `AD ⊥ BC, BD = ${BD} m, ∠ABD = ${B}° and ∠ACD = ${C}°. Find AD, then use its unrounded value to find x = DC. Give both answers to 1 decimal place.`,
+    diagram: geo({ points: pts, polygons: [{ pts: ["A", "B", "C"] }], segments: [{ from: "A", to: "D" }], angles: [{ at: "D", from: "B", to: "A", right: true }, { at: "B", from: "D", to: "A", label: `${B}°` }, { at: "C", from: "A", to: "D", label: `${C}°` }], sideLabels: [{ from: "B", to: "D", text: `${BD} m` }, { from: "D", to: "C", text: "x" }], labelOffsets: { D: [0, 20] } }, true),
     answer: `AD ≈ ${d1(AD)} m; x ≈ ${d1(DC)} m`,
     working: [`In △ABD: AD = ${BD} tan ${B}° ≈ ${d2(AD)}`, `In △ACD: tan ${C}° = AD ÷ x, so x = ${d2(AD)} ÷ tan ${C}° ≈ ${d1(DC)}`],
     space: SPACE_SIZES.LARGE,
@@ -65,13 +65,13 @@ function sharedSideTrianglesQuestion() {
 function isoscelesSplitQuestion() {
   const s = randInt(8, 25); const apex = choice([40, 50, 60, 70, 80, 100, 110, 120]);
   const base = 2 * s * Math.sin((apex / 2) * RAD); const h = s * Math.cos((apex / 2) * RAD);
-  const S = 170 / Math.max(base, h * 1.2);
+  const S = 220 / Math.max(base, h * 1.2);
   const pts = { A: [0, -h * S], B: [-base / 2 * S, 0], C: [base / 2 * S, 0], M: [0, 0] };
-  const ask = choice(["base", "height"]);
+  const ask = choice(["base", "height"]), t = Math.tan((apex / 2) * RAD), down = Math.min(h * S * 0.55, Math.max(50, 30 / t));      // the angle's label sits beside the altitude, not on it
   return q({
     type: "isosceles-split", marks: 3,
     prompt: `AB = AC = ${s} cm and ∠BAC = ${apex}°. By drawing the altitude AM, find the ${ask === "base" ? "length of BC" : "height AM"}, to 1 decimal place.`,
-    diagram: geo({ points: pts, polygons: [{ pts: ["A", "B", "C"] }], segments: [{ from: "A", to: "M", dashed: true }], ticks: [{ from: "A", to: "B" }, { from: "A", to: "C" }], angles: [{ at: "A", from: "B", to: "C", label: `${apex}°` }], sideLabels: [{ from: "A", to: "B", text: `${s} cm` }], labelOffsets: { M: [0, 20] } }),
+    diagram: geo({ points: pts, polygons: [{ pts: ["A", "B", "C"] }], segments: [{ from: "A", to: "M", dashed: true }], ticks: [{ from: "A", to: "B" }, { from: "A", to: "C" }], angles: [{ at: "A", from: "B", to: "C", label: false }], texts: [{ x: down * t / 2 + 2, y: -h * S + down, text: `${apex}°` }], sideLabels: [{ from: "A", to: "B", text: `${s} cm` }], labelOffsets: { M: [0, 20] } }),
     answer: ask === "base" ? `BC ≈ ${d1(base)} cm` : `AM ≈ ${d1(h)} cm`,
     working: ["AM bisects the apex angle and the base (isosceles triangle).", `∠BAM = ${apex / 2}°`, ask === "base" ? `BM = ${s} sin ${apex / 2}° ≈ ${d2(base / 2)}, BC = 2 × BM ≈ ${d1(base)}` : `AM = ${s} cos ${apex / 2}° ≈ ${d1(h)}`],
     space: SPACE_SIZES.MEDIUM,

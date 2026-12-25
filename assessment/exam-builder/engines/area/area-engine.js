@@ -131,6 +131,20 @@ window.MMT_AREA_ENGINE = (() => {
     }
   }
 
+  /* The shape is drawn close to its own proportions: a side of 8 m is longer than one of 4 m. The ratio
+     is read from the two labels (numbers with units); a letter, a "?" or no label keeps the usual shape.
+     It is held between lo and hi, so a very long shape still leaves room for its labels. */
+  const TO_M = { mm: 0.001, cm: 0.01, m: 1, km: 1000 };
+  function lengthOf(text) {
+    const m = /^\s*(\d+(?:[ \u00a0]\d{3})*(?:\.\d+)?)\s*(mm|cm|km|m)?\s*$/.exec(String(text == null ? "" : text));
+    return m ? Number(m[1].replace(/[ \u00a0]/g, "")) * (TO_M[m[2]] || 1) : null;
+  }
+  function ratioOf(top, bottom, usual, lo, hi) {
+    const a = lengthOf(top), b = lengthOf(bottom);
+    return a && b ? Math.max(lo, Math.min(hi, a / b)) : usual;
+  }
+  const r1 = v => Math.round(v * 10) / 10;
+
   function heightBeside(svg, x, y1, y2, text) {
     // The height is labelled beside its own dashed line, inside the shape, on a white halo,
     // so nothing crosses a sloping side.
@@ -193,10 +207,11 @@ window.MMT_AREA_ENGINE = (() => {
   function renderRectangle(target, config = {}) {
     const square = config.shape === "square";
     const svg = makeSvg(720, 420, square ? "square area diagram" : "rectangle area diagram");
-    const w = square ? 240 : 330;
-    const h = square ? 240 : 190;
+    const k = square ? 1 : ratioOf(config.widthLabel, config.lengthLabel, 190 / 330, 0.4, 1.35);
+    const w = square ? 240 : r1(Math.min(330, 240 / k));
+    const h = square ? 240 : r1(w * k);
     const x = (720 - w) / 2;
-    const y = square ? 95 : 115;
+    const y = square ? 95 : r1(210 - h / 2);
 
     svg.appendChild(el("rect", {
       x,
@@ -233,11 +248,11 @@ window.MMT_AREA_ENGINE = (() => {
   function renderTriangle(target, config = {}) {
     const svg = makeSvg(720, 430, "triangle area diagram");
 
-    const a = { x: 165, y: 320 };
-    const b = { x: 565, y: 320 };
-    const c = config.oblique
-      ? { x: 430, y: 95 }
-      : { x: 365, y: 95 };
+    const k = ratioOf(config.heightLabel, config.baseLabel, 225 / 400, 0.4, 1.15);
+    const w = r1(Math.min(400, 245 / k)), h = r1(w * k);
+    const a = { x: r1(365 - w / 2), y: 320 };
+    const b = { x: r1(365 + w / 2), y: 320 };
+    const c = { x: r1(a.x + w * (config.oblique ? 0.66 : 0.5)), y: r1(320 - h) };
 
     svg.appendChild(el("path", {
       d: pathFromPoints([a, b, c]),
@@ -252,7 +267,7 @@ window.MMT_AREA_ENGINE = (() => {
       y2: foot.y,
       class: "area-dash"
     }));
-    rightAngle(svg, foot.x, foot.y, c.x >= 365 ? "bottom-left" : "bottom-right");
+    rightAngle(svg, foot.x, foot.y, "bottom-left", w < 260 ? 18 : 24);
 
     sideLabel(svg, config.baseLabel || "", a, b, 0, 36);
     if (config.heightLabel) {
@@ -265,10 +280,12 @@ window.MMT_AREA_ENGINE = (() => {
 
   function renderParallelogram(target, config = {}) {
     const svg = makeSvg(720, 430, "parallelogram area diagram");
-    const a = { x: 170, y: 310 };
-    const b = { x: 550, y: 310 };
-    const c = { x: 465, y: 115 };
-    const d = { x: 85, y: 115 };
+    const k = ratioOf(config.heightLabel, config.baseLabel, 195 / 380, 0.36, 1);
+    const w = r1(Math.min(380, 235 / k)), h = r1(w * k), lean = r1(Math.min(85, h * 0.45));
+    const a = { x: r1(360 - (w - lean) / 2), y: 310 };
+    const b = { x: r1(a.x + w), y: 310 };
+    const c = { x: r1(b.x - lean), y: r1(310 - h) };
+    const d = { x: r1(a.x - lean), y: c.y };
 
     svg.appendChild(el("path", {
       d: pathFromPoints([a, b, c, d]),
@@ -469,9 +486,11 @@ window.MMT_AREA_ENGINE = (() => {
     if (angle < 75) label(svg, `${angle}°`, cx, cy + 26, "area-small-label");
     else label(svg, `${angle}°`, cx, cy - 58, "area-small-label");
     // Radius label: halfway along the first radius, stepped off it on the side away from the sector.
+    // Once the gap is narrow (a sector over 230°) there is no room on that side, so it goes inside.
     {
-      const phi = (startAngle - 90) * Math.PI / 180, ox = Math.sin(phi), oy = -Math.cos(phi);
-      const mx = (cx + a.x) / 2 + ox * 22, my = (cy + a.y) / 2 + oy * 22;
+      const phi = (startAngle - 90) * Math.PI / 180, inside = angle > 230 ? -1 : 1, ox = inside * Math.sin(phi), oy = -inside * Math.cos(phi);
+      const at = inside < 0 ? 0.62 : 0.5, step = inside < 0 ? 14 : 22;
+      const mx = cx + (a.x - cx) * at + ox * step, my = cy + (a.y - cy) * at + oy * step;
       label(svg, config.radiusLabel || "", mx, my);
       if (config.radiusLabel && Math.abs(ox) > 0.35) svg.lastChild.setAttribute("style", "text-anchor:" + (ox > 0 ? "start" : "end"));
     }
@@ -642,21 +661,27 @@ window.MMT_AREA_ENGINE = (() => {
 
   function renderTrapezium(target, config = {}) {
     const svg = makeSvg(720, 430, "trapezium area diagram");
+    // Parallel sides and height close to their own proportions (the longer parallel side underneath, as labelled).
+    const kt = Math.max(0.3, ratioOf(config.topLabel, config.bottomLabel, 230 / 420, 0.3, 3));
+    const kh = ratioOf(config.heightLabel, config.bottomLabel, 200 / 420, 0.3, 2);
+    const wide = Math.max(1, kt), bw = r1(Math.min(420 / wide, 240 / kh)), tw = r1(bw * (kt > 0.9 && kt < 1.12 ? (kt < 1 ? 0.86 : 1.16) : kt)), ht = r1(bw * kh);
+    const bx = r1(360 - bw / 2), over = r1((bw - tw) * 0.47);
     const pts = [
-      { x: 150, y: 310 },
-      { x: 570, y: 310 },
-      { x: 480, y: 110 },
-      { x: 250, y: 110 }
+      { x: bx, y: 310 },
+      { x: r1(bx + bw), y: 310 },
+      { x: r1(bx + bw - over), y: r1(310 - ht) },
+      { x: r1(bx + bw - over - tw), y: r1(310 - ht) }
     ];
 
     svg.appendChild(el("path", { d: pathFromPoints(pts), class: "area-fill area-line" }));
-    svg.appendChild(el("line", { x1: 480, y1: 110, x2: 480, y2: 310, class: "area-dash" }));
-    rightAngle(svg, 480, 310, "bottom-left");
+    const hx = over >= 0 ? pts[2].x : pts[1].x, right = Math.max(pts[1].x, pts[2].x);
+    svg.appendChild(el("line", { x1: hx, y1: pts[2].y, x2: hx, y2: 310, class: "area-dash" }));
+    rightAngle(svg, hx, over >= 0 ? 310 : pts[2].y, over >= 0 ? "bottom-left" : "top-left", ht < 110 ? 16 : 24);
 
     sideLabel(svg, config.bottomLabel || "", pts[0], pts[1], 0, 38);
     sideLabel(svg, config.topLabel || "", pts[2], pts[3], 0, -34);
     if (config.heightLabel) {
-      dimensionArrow(svg, { x: 600, y: 110 }, { x: 600, y: 310 }, config.heightLabel, 16, true);
+      dimensionArrow(svg, { x: right + 30, y: pts[2].y }, { x: right + 30, y: 310 }, config.heightLabel, 16, true);
     }
 
     target.innerHTML = "";
@@ -665,20 +690,22 @@ window.MMT_AREA_ENGINE = (() => {
 
   function renderRhombus(target, config = {}) {
     const svg = makeSvg(720, 430, "rhombus area diagram");
-    const top = { x: 360, y: 75 };
-    const right = { x: 555, y: 215 };
-    const bottom = { x: 360, y: 355 };
-    const left = { x: 165, y: 215 };
+    const k = ratioOf(config.diagonalYLabel, config.diagonalXLabel, 280 / 390, 0.42, 1.5);
+    const hw = r1(Math.min(195, 150 / k)), hh = r1(hw * k);
+    const top = { x: 360, y: 215 - hh };
+    const right = { x: 360 + hw, y: 215 };
+    const bottom = { x: 360, y: 215 + hh };
+    const left = { x: 360 - hw, y: 215 };
 
     svg.appendChild(el("path", { d: pathFromPoints([top, right, bottom, left]), class: "area-fill area-line" }));
     svg.appendChild(el("line", { x1: left.x, y1: left.y, x2: right.x, y2: right.y, class: "area-diagonal" }));
     svg.appendChild(el("line", { x1: top.x, y1: top.y, x2: bottom.x, y2: bottom.y, class: "area-diagonal" }));
-    rightAngle(svg, 360, 215, "bottom-right", 24);
+    rightAngle(svg, 360, 215, "bottom-right", hh < 90 || hw < 110 ? 16 : 24);
 
     // Each diagonal's length sits on that diagonal: the horizontal one above its left half,
     // the vertical one beside its lower half.
-    label(svg, config.diagonalXLabel || "", (165 + 360) / 2, 215 - 16, "area-small-label");
-    label(svg, config.diagonalYLabel || "", 372, (215 + 355) / 2, "area-small-label");
+    label(svg, config.diagonalXLabel || "", 360 - hw / 2 + 8, 215 - 13, "area-small-label");
+    label(svg, config.diagonalYLabel || "", 370, 215 + hh / 2 + 2, "area-small-label");
     if (config.diagonalYLabel) svg.lastChild.setAttribute("style", "text-anchor:start");
 
     target.innerHTML = "";
@@ -687,15 +714,18 @@ window.MMT_AREA_ENGINE = (() => {
 
   function renderKite(target, config = {}) {
     const svg = makeSvg(720, 430, "kite area diagram");
+    const k = ratioOf(config.diagonalYLabel, config.diagonalXLabel, 300 / 360, 0.6, 1.7);
+    const hw = r1(Math.min(180, 150 / k)), hh = r1(hw * 2 * k);
+    const cy = r1(65 + hh * 0.38);
     const top = { x: 360, y: 65 };
-    const right = { x: 540, y: 190 };
-    const bottom = { x: 360, y: 365 };
-    const left = { x: 180, y: 190 };
+    const right = { x: 360 + hw, y: cy };
+    const bottom = { x: 360, y: 65 + hh };
+    const left = { x: 360 - hw, y: cy };
 
     svg.appendChild(el("path", { d: pathFromPoints([top, right, bottom, left]), class: "area-fill area-line" }));
     svg.appendChild(el("line", { x1: left.x, y1: left.y, x2: right.x, y2: right.y, class: "area-diagonal" }));
     svg.appendChild(el("line", { x1: top.x, y1: top.y, x2: bottom.x, y2: bottom.y, class: "area-diagonal" }));
-    rightAngle(svg, 360, 190, "bottom-right", 24);
+    rightAngle(svg, 360, cy, "bottom-right", hw < 120 ? 16 : 24);
     drawTickMark(svg, top, right, 1);
     drawTickMark(svg, left, top, 1);
     drawTickMark(svg, right, bottom, 2);
@@ -703,8 +733,8 @@ window.MMT_AREA_ENGINE = (() => {
 
     // Each diagonal's length sits on that diagonal: the horizontal one above its left half,
     // the vertical one beside its lower half.
-    label(svg, config.diagonalXLabel || "", (180 + 360) / 2, 190 - 16, "area-small-label");
-    label(svg, config.diagonalYLabel || "", 372, (190 + 365) / 2, "area-small-label");
+    label(svg, config.diagonalXLabel || "", 360 - hw / 2 + 8, cy - 13, "area-small-label");
+    label(svg, config.diagonalYLabel || "", 370, (cy + 65 + hh) / 2 - 8, "area-small-label");
     if (config.diagonalYLabel) svg.lastChild.setAttribute("style", "text-anchor:start");
 
     target.innerHTML = "";

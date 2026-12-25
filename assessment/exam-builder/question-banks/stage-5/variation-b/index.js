@@ -159,9 +159,9 @@ function travelGraphSpeedsQuestion() {
     prompt: "The travel graph shows a cyclist's journey away from home and back, in sections A, B, C and D.",
     diagram: travelPlane(j),
     subparts: [
-      { label: "(a)", prompt: "Find the speed in section A.", marks: 1, answer: `${j.s1} km/h`, working: [`${j.d1} km ÷ ${j.t1} h`] },
+      { label: "(a)", prompt: "Find the speed in section A.", marks: 1, answer: `${j.s1} km/h`, working: [`${j.d1} km ÷ ${j.t1} h = ${j.s1} km/h`] },
       { label: "(b)", prompt: "What is happening in section B?", marks: 1, answer: `The cyclist is resting (stopped) for ${j.rest === 0.5 ? "30 minutes" : "1 hour"}.`, working: ["The graph is horizontal: distance does not change."] },
-      { label: "(c)", prompt: "Find the speed in section D, the journey home.", marks: 1, answer: `${n2(j.sb)} km/h`, working: [`${j.d2} km ÷ ${j.back} h`] },
+      { label: "(c)", prompt: "Find the speed in section D, the journey home.", marks: 1, answer: `${n2(j.sb)} km/h`, working: [`${j.d2} km ÷ ${j.back} h = ${n2(j.sb)} km/h`] },
       { label: "(d)", prompt: "In which section was the cyclist travelling fastest? Explain.", marks: 1, answer: `${["A", "C", "D"][[j.s1, j.s2, j.sb].indexOf(Math.max(j.s1, j.s2, j.sb))]}: it is the steepest section (${n2(Math.max(j.s1, j.s2, j.sb))} km/h).`, working: [`Speeds: A ${j.s1}, C ${j.s2}, D ${n2(j.sb)} km/h`] }
     ],
     answer: `(a) ${j.s1} km/h; (b) resting; (c) ${n2(j.sb)} km/h`,
@@ -180,9 +180,9 @@ function travelGraphInterpretQuestion() {
     prompt: "The travel graph shows a cyclist's round trip from home.",
     diagram: travelPlane(j),
     subparts: [
-      { label: "(a)", prompt: "How far from home did the cyclist travel?", marks: 1, answer: `${j.d2} km`, working: [] },
-      { label: "(b)", prompt: "What was the total time for the trip, including rests?", marks: 1, answer: `${n2(j.T)} hours`, working: [] },
-      { label: "(c)", prompt: "Find the average speed for the whole trip.", marks: 1, answer: `${n2(avg)} km/h`, working: [`total distance ${total} km ÷ ${n2(j.T)} h = ${n2(avg)} km/h`] }
+      { label: "(a)", prompt: "How far from home did the cyclist travel?", marks: 1, answer: `${j.d2} km`, working: ["Read the greatest height of the graph."] },
+      { label: "(b)", prompt: "What was the total time for the trip, including rests?", marks: 1, answer: `${n2(j.T)} hours`, working: ["The trip ends where the graph comes back to the time axis."] },
+      { label: "(c)", prompt: `Find the average speed for the whole trip${Number.isInteger(+(avg * 100).toFixed(6)) ? "" : ", correct to 2 decimal places"}.`, marks: 1, answer: `${n2(avg)} km/h`, working: [`Total distance = 2 × ${j.d2} = ${total} km`, `${total} km ÷ ${n2(j.T)} h ${Number.isInteger(+(avg * 100).toFixed(6)) ? "=" : "≈"} ${n2(avg)} km/h`] }
     ],
     answer: `(a) ${j.d2} km; (b) ${n2(j.T)} h; (c) ${n2(avg)} km/h`,
     working: [],
@@ -206,7 +206,7 @@ function compareRatesGraphQuestion() {
       prompt: `Car A leaves town at time 0. Car B leaves the same town ${delay === 1 ? "1 hour" : "30 minutes"} later along the same road. The graph shows both journeys.`,
       diagram: plane({ xMin: 0, xMax: T, yMin: 0, yMax, xStep: 0.5, xLabelEvery: 2, yStep: 25, yLabelEvery: 2, axisNames: ["t (h)", "distance (km)"], equal: false, width: 440, height: 260, polylines: [{ pts: [[0, 0], [T, sA * T]], label: "A" }, { pts: [[delay, 0], [Math.min(T, delay + yMax / sB), Math.min(yMax, sB * (T - delay))]], label: "B", colour: "#b91c1c" }] }),
       subparts: [
-        { label: "(a)", prompt: "Find the speed of each car.", marks: 1, answer: `A: ${sA} km/h; B: ${sB} km/h`, working: ["Speed = gradient of each line."] },
+        { label: "(a)", prompt: "Find the speed of each car.", marks: 1, answer: `A: ${sA} km/h; B: ${sB} km/h`, working: ["The speed is the gradient of each line.", `Car A: ${n2(dMeet)} km ÷ ${n2(tMeet)} h = ${sA} km/h`, `Car B: ${n2(dMeet)} km ÷ ${n2(tMeet - delay)} h = ${sB} km/h`] },
         { label: "(b)", prompt: "When and where does car B catch up to car A?", marks: 2, answer: `After ${n2(tMeet)} hours, ${n2(dMeet)} km from town.`, working: [`${sA}t = ${sB}(t − ${delay})`, `t = ${n2(tMeet)}`, `d = ${sA} × ${n2(tMeet)} = ${n2(dMeet)}`] }
       ],
       answer: `(a) A ${sA} km/h, B ${sB} km/h; (b) t = ${n2(tMeet)} h, ${n2(dMeet)} km`,
@@ -510,11 +510,11 @@ function storyToGraphQuestion() {
 }
 
 const SKETCH_STORIES = [
-  { s: "A bath is filled at a constant rate, someone gets in (the level jumps up), and after a while they get out and the plug is pulled so the bath empties steadily.", ax: ["time", "water level"], a: "Straight rising line; a sudden vertical jump; horizontal section; a sudden drop; straight falling line to zero." },
-  { s: "A car accelerates away from traffic lights, travels at a constant speed, then slows to a stop at the next lights.", ax: ["time", "speed"], a: "Rising section from 0; horizontal section; falling section back to 0." },
-  { s: "The temperature of a cup of hot coffee left on a bench, measured over an hour.", ax: ["time", "temperature"], a: "Decreasing at a decreasing rate, levelling off at room temperature (not reaching 0)." },
-  { s: "A plant's height as it grows from a seedling: slowly at first, then quickly, then slowing as it reaches full size.", ax: ["time", "height"], a: "S-shaped curve: flat, then steep, then levelling off." },
-  { s: "The height above the ground of a person on a Ferris wheel over two full rotations, starting at the bottom.", ax: ["time", "height"], a: "A smooth wave: rises to the top and back down, twice, never below the starting height." }
+  { s: "A bath is filled at a constant rate, someone gets in (the level jumps up), and after a while they get out and the plug is pulled so the bath empties steadily.", ax: ["time", "water level"], w: "A constant rate makes a straight line. The level changes all at once when someone gets in or out.", a: "Straight rising line; a sudden vertical jump; horizontal section; a sudden drop; straight falling line to zero." },
+  { s: "A car accelerates away from traffic lights, travels at a constant speed, then slows to a stop at the next lights.", ax: ["time", "speed"], w: "The graph rises while the car speeds up, is horizontal while its speed is constant, and falls while it slows down.", a: "Rising section from 0; horizontal section; falling section back to 0." },
+  { s: "The temperature of a cup of hot coffee left on a bench, measured over an hour.", ax: ["time", "temperature"], w: "The coffee cools quickly at first, and more and more slowly as it gets close to the temperature of the room.", a: "Decreasing at a decreasing rate, levelling off at room temperature (not reaching 0)." },
+  { s: "A plant's height as it grows from a seedling: slowly at first, then quickly, then slowing as it reaches full size.", ax: ["time", "height"], w: "The faster the plant grows, the steeper the graph.", a: "S-shaped curve: flat, then steep, then levelling off." },
+  { s: "The height above the ground of a person on a Ferris wheel over two full rotations, starting at the bottom.", ax: ["time", "height"], w: "In each rotation the person goes up to the top once and back down to the bottom.", a: "A smooth wave: rises to the top and back down, twice, never below the starting height." }
 ];
 
 function sketchFromStoryQuestion() {
@@ -524,7 +524,7 @@ function sketchFromStoryQuestion() {
     prompt: `Sketch a graph of ${s.ax[1]} against ${s.ax[0]} for this situation: ${s.s}`,
     diagram: plane({ xMin: 0, xMax: 10, yMin: 0, yMax: 8, numbers: false, grid: false, equal: false, width: 380, height: 220, axisNames: s.ax }),
     answer: s.a,
-    working: [],
+    working: [s.w],
     space: "none",
     mcEligible: false,
     tags: ["story", "sketch"]
@@ -540,7 +540,7 @@ function ratesMultiPartQuestion() {
     type: "rates-multi-part", marks: 5,
     prompt: `A pool holding ${start} L is drained. For the first ${t1} minutes it drains at ${r1} L/min; then a second pump is switched on and it drains at ${r2} L/min until empty.`,
     subparts: [
-      { label: "(a)", prompt: `How much water is left after ${t1} minutes?`, marks: 1, answer: `${left} L`, working: [`${start} − ${r1} × ${t1}`] },
+      { label: "(a)", prompt: `How much water is left after ${t1} minutes?`, marks: 1, answer: `${left} L`, working: [`${start} − ${r1} × ${t1} = ${left}`] },
       { label: "(b)", prompt: "How long does the pool take to empty altogether?", marks: 2, answer: `${n2(T)} minutes`, working: [`${left} ÷ ${r2} = ${n2(t2)} min`, `${t1} + ${n2(t2)} = ${n2(T)}`] },
       { label: "(c)", prompt: "Draw a graph of volume against time, labelling key points.", marks: 2, answer: `Straight line from (0, ${start}) to (${t1}, ${left}), then a steeper line to (${n2(T)}, 0).`, working: [], space: "none", diagram: plane({ xMin: 0, xMax: Math.ceil(T / 5) * 5, yMin: 0, yMax: start, xStep: 5, yStep: start / 4, axisNames: ["t (min)", "V (L)"], equal: false, width: 420, height: 240 }) }
     ],

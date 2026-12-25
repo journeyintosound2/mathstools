@@ -97,7 +97,7 @@ function verticalLineTestQuestion() {
       prompt: "Use the vertical line test to decide whether the graph shows a function.",
       diagram: plane({ xMin: -5, xMax: 5, yMin: -5, yMax: 5, curves: g.c ? [g.c] : [], polylines: g.pl ? [{ pts: g.pl }] : [] }),
       answer: g.f ? "Function: every vertical line meets the graph at most once." : "Not a function: some vertical lines meet the graph more than once.",
-      working: [],
+      working: [g.f ? "For every value of x there is at most one value of y." : g.n === "vertical line" ? "The vertical line x = 2 meets the graph at every one of its points, so x = 2 has more than one value of y." : "Imagine a vertical line through the middle of the graph. It meets the graph twice, so one value of x has two values of y."],
       space: SPACE_SIZES.SMALL,
       mcDistractors: [g.f ? "Not a function: some vertical lines meet the graph more than once." : "Function: every vertical line meets the graph at most once."],
       tags: ["vertical line test"]
@@ -130,9 +130,9 @@ function randomF() {
 const ev = (c, x) => c.reduce((a, k) => a * x + k, 0);
 
 function evaluateFunctionQuestion() {
-  const F = randomF(); const a = randInt(-4, 4); const b = randInt(-4, 4);
+  const F = randomF(); const a = randInt(-4, 4); let b = randInt(-4, 4); while (b === a) b = randInt(-4, 4);      // f(−4) − f(−4) asks nothing
   const v = choice(["one", "two"]);
-  if (v === "one") return q({ type: "evaluate-function", marks: 1, prompt: `If f(x) = ${F.txt}, find f(${num(a)}).`, answer: num(ev(F.c, a)), working: [`f(${num(a)}) = ${F.txt.replace(/x/g, paren(a))}`, `= ${num(ev(F.c, a))}`], space: SPACE_SIZES.SMALL, mcDistractors: [num(ev(F.c, -a)), num(ev(F.c, a) + 1), num(a)], tags: ["evaluate"] });
+  if (v === "one") return q({ type: "evaluate-function", marks: 1, prompt: `If f(x) = ${F.txt}, find f(${num(a)}).`, answer: num(ev(F.c, a)), working: [`f(${num(a)}) = ${F.txt.replace(/(\d)x/g, `$1(${num(a)})`).replace(/x/g, paren(a))}`, `= ${num(ev(F.c, a))}`], space: SPACE_SIZES.SMALL, mcDistractors: [num(ev(F.c, -a)), num(ev(F.c, a) + 1), num(a)], tags: ["evaluate"] });
   return q({ type: "evaluate-function", marks: 2, prompt: `If f(x) = ${F.txt}, find f(${num(a)}) − f(${num(b)}).`, answer: num(ev(F.c, a) - ev(F.c, b)), working: [`f(${num(a)}) = ${num(ev(F.c, a))}`, `f(${num(b)}) = ${num(ev(F.c, b))}`, `Difference ${num(ev(F.c, a) - ev(F.c, b))}`], space: SPACE_SIZES.SMALL, mcDistractors: [num(ev(F.c, a - b)), num(ev(F.c, a) + ev(F.c, b))], tags: ["evaluate"] });
 }
 
@@ -222,7 +222,8 @@ function domainRangeGraphQuestion() {
 }
 
 /* ---------- transformations: y = k f(a(x − b)) + c, with one or two of the four numbers changed ---------- */
-const HALF = "½", nf = v => (v === 0.5 ? HALF : v === -0.5 ? `${MINUS}${HALF}` : num(v));
+const third = v => !Number.isInteger(v * 2) && Math.abs(v * 3 - Math.round(v * 3)) < 1e-9;   // a slip can give thirds: written as a fraction
+const HALF = "½", nf = v => (v === 0.5 ? HALF : v === -0.5 ? `${MINUS}${HALF}` : third(v) ? `${v < 0 ? MINUS : ""}[[frac:${Math.abs(Math.round(v * 3))}:3]]` : num(v));
 const mvRule = ({ a = 1, b = 0, k = 1, c = 0 }) => {
   const inner = `${a === 1 ? "x" : a === -1 ? `${MINUS}x` : `${nf(a)}x`}${b ? ` ${b > 0 ? MINUS : "+"} ${Math.abs(b)}` : ""}`;
   return `${k === 1 ? "" : k === -1 ? MINUS : nf(k)}f(${inner})${c ? ` ${c > 0 ? "+" : MINUS} ${Math.abs(c)}` : ""}`;
@@ -350,7 +351,7 @@ function equationAfterMoveQuestion() {
 
 function domainRangeAfterMoveQuestion() {
   const x1 = 2 * randInt(-4, 0); const x2 = x1 + 2 * randInt(2, 5); const y1 = 2 * randInt(-4, 1); const y2 = y1 + 2 * randInt(2, 5);
-  const V = aMove(true); const io = (lo, hi, v) => `${nf(Math.min(lo, hi)) === "½" ? HALF : num(Math.min(lo, hi))} ≤ ${v} ≤ ${num(Math.max(lo, hi))}`;
+  const V = aMove(true); const io = (lo, hi, v) => `${nf(Math.min(lo, hi))} ≤ ${v} ≤ ${nf(Math.max(lo, hi))}`;
   const say = W => { const A = mvPoint(W, [x1, y1]); const Z = mvPoint(W, [x2, y2]); return `Domain: ${io(A[0], Z[0], "x")}; range: ${io(A[1], Z[1], "y")}`; };
   const both = V.b !== undefined && V.c !== undefined; const ans = say(V);
   const wrong = (both ? [{ b: -V.b, c: V.c }, { b: V.c, c: V.b }, { b: V.b }] : mvSlips(V)).map(say).concat([`Domain: ${io(x1, x2, "x")}; range: ${io(y1, y2, "y")}`]);
@@ -470,13 +471,13 @@ function functionMultiPartQuestion() {
   const r1 = randInt(-4, 0); const r2 = r1 + randInt(2, 6);
   const c = [1, -(r1 + r2), r1 * r2];
   const h = (r1 + r2) / 2; const k = ev(c, h);
-  const t = randInt(-3, 3);
+  const t = randInt(-3, 3), T = t < 0 ? `(${num(t)})` : String(t);
   return q({
     type: "function-multi-part", marks: 5,
     prompt: `Let f(x) = ${poly(c)}.`,
     subparts: [
-      { label: "(a)", prompt: `Find f(${num(t)}).`, marks: 1, answer: num(ev(c, t)), working: [] },
-      { label: "(b)", prompt: "Solve f(x) = 0.", marks: 2, answer: `x = ${num(r1)} or x = ${num(r2)}`, working: [`${poly(c)} = (x ${r1 < 0 ? "+" : MINUS} ${Math.abs(r1)})(x ${r2 < 0 ? "+" : MINUS} ${Math.abs(r2)})`.replace(/\(x [+−] 0\)/, "x")] },
+      { label: "(a)", prompt: `Find f(${num(t)}).`, marks: 1, answer: num(ev(c, t)), working: [`f(${num(t)}) = ${T}²${c[1] ? ` ${c[1] < 0 ? MINUS : "+"} ${Math.abs(c[1]) === 1 ? "" : `${Math.abs(c[1])} × `}${T}` : ""}${c[2] ? ` ${c[2] < 0 ? MINUS : "+"} ${Math.abs(c[2])}` : ""} = ${num(ev(c, t))}`] },
+      { label: "(b)", prompt: "Solve f(x) = 0.", marks: 2, answer: `x = ${num(r1)} or x = ${num(r2)}`, working: [`${poly(c)} = (x ${r1 < 0 ? "+" : MINUS} ${Math.abs(r1)})(x ${r2 < 0 ? "+" : MINUS} ${Math.abs(r2)})`.replace(/(\(x [+−] \d+\))?\(x [+−] 0\)/, "x$1") + ", which is 0 when either factor is 0"] },
       { label: "(c)", prompt: "State the range of f.", marks: 2, answer: `y ≥ ${num(k)}`, working: [`Vertex at x = ${num(h)}, f(${num(h)}) = ${num(k)}`, "Concave up, so the minimum is the vertex."] }
     ],
     answer: `(a) ${num(ev(c, t))}; (b) x = ${num(r1)}, ${num(r2)}; (c) y ≥ ${num(k)}`,

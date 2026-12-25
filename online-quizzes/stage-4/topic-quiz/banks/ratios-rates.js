@@ -172,13 +172,13 @@ add("expected", "e-best-buy", "Best buys", () => {
   for (let t = 0; t < 100; t++) {
     const s1 = pick([250, 500, 600, 750, 1000]), s2 = pick([1250, 1500, 2000, 2500, 3000]);
     const u1 = pick([0.4, 0.45, 0.5, 0.55, 0.6, 0.7]), u2 = pick([0.4, 0.45, 0.5, 0.55, 0.6, 0.7]);
-    if (u1 === u2) continue;
+    if (u1 === u2 || s1 * u1 % 5 || s2 * u2 % 5 || Math.round(s1 * u1) !== s1 * u1) continue;       // real prices, and a cost per 100 in whole cents
     const p1 = Math.round(s1 * u1) / 100, p2 = Math.round(s2 * u2) / 100;
     const r1 = p1 / s1, r2 = p2 / s2; if (Math.abs(r1 - r2) / Math.min(r1, r2) < 0.06) continue;
     const better = r1 < r2 ? 0 : 1;
     const opts = [`A: ${s1} ${item[1]} for $${p1.toFixed(2)}`, `B: ${s2} ${item[1]} for $${p2.toFixed(2)}`];
     return { prompt: `Which ${item[2]} of ${item[0]} is the better buy?`, mode: "mc", options: [opts[0], opts[1]], correct: better, keepOrder: true,
-      why: `Cost per 100 ${item[1]}: A = $${(r1 * 100).toFixed(3).replace(/0$/, "")}, B = $${(r2 * 100).toFixed(3).replace(/0$/, "")}. ${better ? "B" : "A"} is cheaper per ${item[1]}.` };
+      why: `Cost per 100 ${item[1]}: A = $${u1.toFixed(2)}, B = $${u2.toFixed(2)}. ${better ? "B" : "A"} is cheaper per ${item[1]}.` };
   }
 });
 add("expected", "e-sdt", "Speed, distance and time", () => {

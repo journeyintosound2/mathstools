@@ -309,7 +309,9 @@ window.MMT_GEOMETRY_ENGINE = (() => {
       const cc = centreFor(spec.from, spec.to);
       // Push the label AWAY from the figure's centre, unless told otherwise.
       if ((n[0] * (mid[0] - cc[0]) + n[1] * (mid[1] - cc[1]) < 0) !== Boolean(spec.flip)) n = mul(n, -1);
-      const pos = add(mid, mul(n, spec.offset || 22));
+      // far enough out for the words, not just their middle: "12 cm" beside an upright side used to touch it
+      const wide = String(spec.text).replace(/<[^>]+>/g, "").length * TEXT * 0.52;
+      const pos = add(mid, mul(n, spec.offset || Math.max(22, Math.abs(n[0]) * wide / 2 + Math.abs(n[1]) * TEXT * 0.42 + 7)));
       txt(g, spec.text, pos[0], pos[1], { weight: 700, fill: ACCENT });
     });
 

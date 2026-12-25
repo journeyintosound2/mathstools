@@ -773,7 +773,7 @@ function countCubesQuestion() {
     diagram: vol("cube-array", { heights }),
     answer: cm ? `${total} cm³` : `${total} cubes`,
     working: shape === "box"
-      ? [`${heights[0].length} × ${heights.length} = ${heights[0].length * heights.length} cubes in each layer`, `${heights[0][0]} ${plural(heights[0][0], "layer")}: ${total} cubes`]
+      ? [`${heights[0].length} × ${heights.length} = ${heights[0].length * heights.length} cubes in each layer`, `${plural(heights[0][0], "layer")}: ${total} cubes`]
       : ["Count each column of cubes and add.", `${heights.map(r => r.join(" + ")).join(" + ")} = ${total}`],
     space: SPACE_SIZES.SMALL,
     mcDistractors: cm ? [`${total + 2} cm³`, `${total - 1} cm³`, `${total} cm²`, `${total + heights[0].length} cm³`] : [`${total + 2} cubes`, `${total - 1} cubes`, `${total + heights.length} cubes`],

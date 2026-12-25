@@ -56,17 +56,17 @@ function populationSampleQuestion() {
 }
 
 const METHODS = [
-  ["Every student's name is put into a computer, which chooses 30 names at random.", "Simple random sampling"],
-  ["Starting from a random person, every 10th customer through the door is surveyed.", "Systematic sampling"],
-  ["The school has 40% juniors and 60% seniors, so 20 juniors and 30 seniors are chosen at random.", "Stratified sampling"],
-  ["A reporter asks the first 50 people who walk past the station.", "Convenience sampling"],
-  ["A website asks visitors to click a link and complete a poll.", "Self-selected (voluntary) sampling"]
+  ["Every student's name is put into a computer, which chooses 30 names at random.", "Simple random sampling", "Every student has the same chance of being chosen."],
+  ["Starting from a random person, every 10th customer through the door is surveyed.", "Systematic sampling", "After a random start, people are chosen at regular intervals."],
+  ["The school has 40% juniors and 60% seniors, so 20 juniors and 30 seniors are chosen at random.", "Stratified sampling", "Each group is sampled in proportion to its size."],
+  ["A reporter asks the first 50 people who walk past the station.", "Convenience sampling", "The people are chosen because they are easy to reach."],
+  ["A website asks visitors to click a link and complete a poll.", "Self-selected (voluntary) sampling", "The people choose for themselves whether to take part."]
 ];
 const MNAMES = METHODS.map(m => m[1]);
 
 function samplingMethodQuestion() {
-  const [d, a] = choice(METHODS);
-  return q({ type: "sampling-method", marks: 1, prompt: `Name the sampling method: ${d}`, answer: a, working: [], space: SPACE_SIZES.SMALL, mcDistractors: shuffle(MNAMES.filter(n => n !== a)).slice(0, 3), tags: ["sampling"] });
+  const [d, a, w] = choice(METHODS);
+  return q({ type: "sampling-method", marks: 1, prompt: `Name the sampling method: ${d}`, answer: a, working: [w], space: SPACE_SIZES.SMALL, mcDistractors: shuffle(MNAMES.filter(n => n !== a)).slice(0, 3), tags: ["sampling"] });
 }
 
 function stratifiedSampleQuestion() {
@@ -96,7 +96,7 @@ function systematicSampleQuestion() {
     type: "systematic-sample", marks: 2,
     prompt: `A systematic sample of ${n} is taken from a list of ${N} names. The first name chosen is number ${start}. What is the sampling interval, and what are the next three numbers chosen?`,
     answer: `Every ${k}th name: ${start + k}, ${start + 2 * k}, ${start + 3 * k}`,
-    working: [`Interval ${N} ÷ ${n} = ${k}`],
+    working: [`The sampling interval is ${N} ÷ ${n} = ${k}.`, `Start at the first number chosen, and add ${k} each time.`],
     space: SPACE_SIZES.SMALL,
     mcDistractors: [`Every ${n}th name: ${start + n}, ${start + 2 * n}, ${start + 3 * n}`, `Every ${k}th name: ${start * 2}, ${start * 3}, ${start * 4}`],
     tags: ["systematic"]

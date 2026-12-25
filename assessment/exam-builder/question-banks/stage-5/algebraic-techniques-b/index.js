@@ -101,7 +101,7 @@ function multiplyAlgebraicFractionsQuestion() {
     type: "multiply-algebraic-fractions", marks: 2,
     prompt: `Simplify ${afrac(mono(k1, { [x]: a }), mono(k2, { [y]: b }))} × ${afrac(mono(k3, { [y]: c }), mono(k4, { [x]: d }))}.`,
     answer: fracOf(k1 * k3, k2 * k4, { [x]: ex, [y]: ey }),
-    working: [`Multiply numerators and denominators: ${mono(k1 * k3, { [x]: a, [y]: c })} over ${mono(k2 * k4, { [x]: d, [y]: b })}`, `Cancel: ${k1 * k3}/${k2 * k4}, ${x}${sup(a)}/${x}${sup(d)}, ${y}${sup(c)}/${y}${sup(b)}`],
+    working: [`Multiply the numerators, and multiply the denominators: ${afrac(mono(k1 * k3, { [x]: a, [y]: c }), mono(k2 * k4, { [x]: d, [y]: b }))}`, `Divide the top and the bottom by their common factors: ${fracOf(k1 * k3, k2 * k4, { [x]: ex, [y]: ey })}`],
     space: SPACE_SIZES.MEDIUM,
     mcDistractors: [fracOf(k1 * k3, k2 * k4, { [x]: a + d, [y]: b + c }), fracOf(k1 * k4, k2 * k3, { [x]: ex, [y]: ey })],
     tags: ["algebraic fractions", "multiply"]
@@ -290,10 +290,10 @@ function multiPartAlgebraBQuestion() {
     type: "multi-part-algebra-b", marks: 4,
     prompt: "Expand or factorise as indicated.",
     subparts: [
-      { label: "(a)", prompt: `Expand ${bin(1, a, x)}${bin(1, b, x)}.`, marks: 1, answer: poly([1, a + b, a * b], x), working: ["FOIL"] },
-      { label: "(b)", prompt: `Factorise ${poly([1, a + b, a * b], x)}.`, marks: 1, answer: a === b ? `${bin(1, a, x)}²` : `${bin(1, Math.min(a, b), x)}${bin(1, Math.max(a, b), x)}`, working: ["Reverse of (a)."] },
-      { label: "(c)", prompt: `Factorise ${joinTerms([mono(g * p, { [x]: 2 }), mono(g * r, { [x]: 1 })])}.`, marks: 1, answer: `${mono(g, { [x]: 1 })}(${lin(p, r, x)})`, working: [`HCF ${g}${x}`] },
-      { label: "(d)", prompt: `Simplify ${afrac("3", x)} + ${afrac("2", `${x}²`)}.`, marks: 1, answer: afrac(lin(3, 2, x), `${x}²`), working: [`Common denominator ${x}²`] }
+      { label: "(a)", prompt: `Expand ${bin(1, a, x)}${bin(1, b, x)}.`, marks: 1, answer: poly([1, a + b, a * b], x), working: [`${bin(1, a, x)}${bin(1, b, x)} = ${joinTerms([mono(1, { [x]: 2 }), mono(b, { [x]: 1 }), mono(a, { [x]: 1 }), num(a * b)])}`, `= ${poly([1, a + b, a * b], x)}`] },
+      { label: "(b)", prompt: `Factorise ${poly([1, a + b, a * b], x)}.`, marks: 1, answer: a === b ? `${bin(1, a, x)}²` : `${bin(1, Math.min(a, b), x)}${bin(1, Math.max(a, b), x)}`, working: [`${num(a)} × ${num(b)} = ${num(a * b)} and ${num(a)} + ${num(b)} = ${num(a + b)}`.replace(/([×+]) (−\d+)/g, "$1 ($2)")] },
+      { label: "(c)", prompt: `Factorise ${joinTerms([mono(g * p, { [x]: 2 }), mono(g * r, { [x]: 1 })])}.`, marks: 1, answer: `${mono(g, { [x]: 1 })}(${lin(p, r, x)})`, working: [`The highest common factor is ${g}${x}.`, `${mono(g * p, { [x]: 2 })} = ${g}${x} × ${mono(p, { [x]: 1 })} and ${mono(g * r, { [x]: 1 })} = ${g}${x} × ${r}`] },
+      { label: "(d)", prompt: `Simplify ${afrac("3", x)} + ${afrac("2", `${x}²`)}.`, marks: 1, answer: afrac(lin(3, 2, x), `${x}²`), working: [`Common denominator ${x}²: ${afrac("3", x)} = ${afrac(`3${x}`, `${x}²`)}`, `${afrac(`3${x}`, `${x}²`)} + ${afrac("2", `${x}²`)} = ${afrac(lin(3, 2, x), `${x}²`)}`] }
     ],
     answer: `(a) ${poly([1, a + b, a * b], x)}; (b) ${a === b ? `${bin(1, a, x)}²` : `${bin(1, Math.min(a, b), x)}${bin(1, Math.max(a, b), x)}`}; (c) ${mono(g, { [x]: 1 })}(${lin(p, r, x)}); (d) ${afrac(lin(3, 2, x), `${x}²`)}`,
     working: [],

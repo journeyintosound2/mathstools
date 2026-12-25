@@ -130,6 +130,11 @@ function nonlinearAQuestion({ type, marks = 1, prompt, answer, working = [], tab
   return question;
 }
 
+/* y worked out at one value of x: "x = −2: y = 2 × (−2)² − 3 = 5" */
+const minus = v => String(v).replace("-", "−");
+const quadraticAt = (a, c, x) => `x = ${minus(x)}: y = ${a === 1 ? "" : a === -1 ? "−" : `${minus(a)} × `}${x < 0 ? `(${minus(x)})` : x}²${c ? ` ${c > 0 ? "+" : "−"} ${Math.abs(c)}` : ""} = ${minus(a * x * x + c || 0)}`;
+const exponentialAt = (k, base, x) => `x = ${x}: y = ${k === 1 ? "" : `${k} × `}${base}${sup(x)} = ${k * Math.pow(base, x)}`;
+
 function quadraticTableValuesQuestion() {
   const a = choice([-2, -1, 1, 2, 3]);
   const c = choice([-3, -2, -1, 0, 1, 2, 4]);
@@ -150,7 +155,7 @@ function quadraticTableValuesQuestion() {
       ]
     },
     answer: `y-values: ${formatList(ys)}`,
-    working: xs.map(x => `When x = ${x}, y = ${a}(${x})² ${c >= 0 ? "+" : "−"} ${Math.abs(c)} = ${a * x * x + c}`),
+    working: xs.map(x => quadraticAt(a, c, x)),
     space: SPACE_SIZES.NONE,
     tags: ["table", "quadratic", "parabola"]
   });
@@ -176,7 +181,7 @@ function exponentialTableValuesQuestion() {
       ]
     },
     answer: `y-values: ${formatList(ys)}`,
-    working: xs.map((x, index) => `When x = ${x}, y = ${exponentialSubstitution({ coefficient, base, x })} = ${ys[index]}`),
+    working: xs.map(x => exponentialAt(coefficient, base, x)),
     space: SPACE_SIZES.NONE,
     tags: ["table", "exponential"]
   });
@@ -217,7 +222,7 @@ function graphQuadraticFromTableQuestion() {
     },
     answer: `The completed y-values are ${formatList(ys)}. The graph is a parabola.`,
     working: [
-      `Substitute each x-value into ${eq}.`,
+      ...xs.map(x => quadraticAt(a, c, x)),
       `Plot the points (${xs.map((x, i) => `${x}, ${ys[i]}`).join("), (")}) and draw a smooth parabola.`
     ],
     space: SPACE_SIZES.NONE,
@@ -260,7 +265,7 @@ function graphExponentialFromTableQuestion() {
     },
     answer: `The completed y-values are ${formatList(ys)}. The graph is an exponential curve.`,
     working: [
-      `Substitute each x-value into ${eq}.`,
+      ...xs.map(x => exponentialAt(coefficient, base, x)),
       `Plot the points (${xs.map((x, i) => `${x}, ${ys[i]}`).join("), (")}) and draw a smooth increasing curve.`
     ],
     space: SPACE_SIZES.NONE,

@@ -113,7 +113,7 @@ function generalFormQuestion() {
   const a = nz(-6, 6); const b = nz(-6, 6); const c = nz(-9, 9);
   const [A, B, C] = normGeneral(a, b, c);
   const m = new Q(-A, B); const k = new Q(-C, B);
-  return q({ type: "general-form", marks: 2, prompt: `Find the gradient and y-intercept of the line ${generalForm(a, b, c)}.`, answer: `gradient ${m.toString()}, y-intercept ${k.toString()}`, working: [`${mono(B, { y: 1 })} = ${joinTerms([mono(-A, { x: 1 }), num(-C)])}`, `y = ${m.text()}x + ${k.text()}`.replace("+ -", "− ").replace("+ −", "− ")], space: SPACE_SIZES.MEDIUM, mcDistractors: [`gradient ${new Q(A, B).toString()}, y-intercept ${new Q(C, B).toString()}`, `gradient ${new Q(-B, A).toString()}, y-intercept ${k.toString()}`, `gradient ${m.toString()}, y-intercept ${new Q(C, B).toString()}`], tags: ["general form", "gradient"] });
+  return q({ type: "general-form", marks: 2, prompt: `Find the gradient and y-intercept of the line ${generalForm(a, b, c)}.`, answer: `gradient ${m.toString()}, y-intercept ${k.toString()}`, working: [`${mono(B, { y: 1 })} = ${joinTerms([mono(-A, { x: 1 }), num(-C)])}`, `Divide every term by ${num(B)}: y = ${m.toString()}x + ${k.toString()}`.replace("+ -", "− ").replace("+ −", "− ").replace(/y = 1x/, "y = x").replace(/y = −1x/, "y = −x").replace(/ [+−] 0$/, "")], space: SPACE_SIZES.MEDIUM, mcDistractors: [`gradient ${new Q(A, B).toString()}, y-intercept ${new Q(C, B).toString()}`, `gradient ${new Q(-B, A).toString()}, y-intercept ${k.toString()}`, `gradient ${m.toString()}, y-intercept ${new Q(C, B).toString()}`], tags: ["general form", "gradient"] });
 }
 
 function normGeneral(a, b, c) {
@@ -488,10 +488,10 @@ function multiPartCoordinateQuestion() {
     type: "multi-part-coordinate", marks: 5,
     prompt: `A is ${pt(...A)} and B is ${pt(...B)}.`,
     subparts: [
-      { label: "(a)", prompt: "Find the midpoint M of AB.", marks: 1, answer: pt(...M), working: ["Average the coordinates."] },
-      { label: "(b)", prompt: "Find the gradient of AB.", marks: 1, answer: m.toString(), working: [`${num(B[1] - A[1])}/${num(B[0] - A[0])}`] },
-      { label: "(c)", prompt: "Find the exact length of AB.", marks: 1, answer: exact(d2), working: [`√${d2}`] },
-      { label: "(d)", prompt: "Find the equation of the line AB in general form.", marks: 2, answer: generalForm(B[1] - A[1], -(B[0] - A[0]), -(B[1] - A[1]) * A[0] + (B[0] - A[0]) * A[1]), working: ["Point–gradient form, then rearrange."] }
+      { label: "(a)", prompt: "Find the midpoint M of AB.", marks: 1, answer: pt(...M), working: [`x: (${num(A[0])} + ${B[0] < 0 ? `(${num(B[0])})` : num(B[0])}) ÷ 2 = ${num(M[0])}`, `y: (${num(A[1])} + ${B[1] < 0 ? `(${num(B[1])})` : num(B[1])}) ÷ 2 = ${num(M[1])}`] },
+      { label: "(b)", prompt: "Find the gradient of AB.", marks: 1, answer: m.toString(), working: [`Gradient = rise ÷ run = ${num(B[1] - A[1])} ÷ ${num(B[0] - A[0])} = ${m.toString()}`] },
+      { label: "(c)", prompt: "Find the exact length of AB.", marks: 1, answer: exact(d2), working: [`√(${(B[0] - A[0]) ** 2} + ${(B[1] - A[1]) ** 2}) = √${d2}${exact(d2) === `√${d2}` ? "" : ` = ${exact(d2)}`}`] },
+      { label: "(d)", prompt: "Find the equation of the line AB in general form.", marks: 2, answer: generalForm(B[1] - A[1], -(B[0] - A[0]), -(B[1] - A[1]) * A[0] + (B[0] - A[0]) * A[1]), working: [`The gradient is ${m.toString()}. ${`y ${MINUS} ${A[1] < 0 ? `(${num(A[1])})` : A[1]}`} = ${m.toString()}(x ${MINUS} ${A[0] < 0 ? `(${num(A[0])})` : A[0]})`.replace(/− \(−(\d+)\)/g, "+ $1").replace(/y − 0 =/, "y =").replace(/= 1\(x/, "= (x").replace(/= −1\(x/, "= −(x"), "Then move every term to one side."] }
     ],
     answer: `(a) ${pt(...M)}; (b) ${m.toString()}; (c) ${exact(d2)}; (d) ${generalForm(B[1] - A[1], -(B[0] - A[0]), -(B[1] - A[1]) * A[0] + (B[0] - A[0]) * A[1])}`,
     working: [],

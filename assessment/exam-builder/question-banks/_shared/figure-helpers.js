@@ -80,6 +80,12 @@ export function polygonFromAngles(angles, firstSides) {
   return pts;
 }
 
+/* No side much shorter than the others: when two corners nearly meet, their letters and angles land on top of each other. */
+export function roomy(points, least = 0.35) {
+  const n = points.length, sides = points.map((p, k) => Math.hypot(p[0] - points[(k + 1) % n][0], p[1] - points[(k + 1) % n][1]));
+  return Math.min(...sides) >= least * Math.max(...sides);
+}
+
 /* Triangle with angles a at the first vertex and b at the second. */
 export function triangleFromAngles(a, b, base = 10) {
   return polygonFromAngles([a, b, 180 - a - b], [base]);

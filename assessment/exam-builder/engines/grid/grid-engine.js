@@ -30,7 +30,7 @@
     north    true → a north arrow to the right of the grid (Stage 2 maps)
     countable  true → grid lines are redrawn over the shapes so the squares
              inside can be counted (area by counting)
-    shapes[].labelAt [x,y] places a shape's label (default: vertex average)
+    shapes[].labelAt [x,y] places a shape's label (default: the roomiest spot inside it)
     path     [[x,y],…] a route drawn as a thick arrowed line (grid units)
 */
 
@@ -54,6 +54,20 @@ window.MMT_GRID_ENGINE = (() => {
     const t = el("text", { x: r1(x), y: r1(y), "font-family": FONT, "font-size": o.size || TEXT, "text-anchor": o.anchor || "middle", "dominant-baseline": "middle", "font-weight": o.weight || 400, fill: o.fill || INK });
     t.textContent = String(v);
     g.appendChild(t);
+  }
+
+  /* the point inside a shape farthest from its edges (an L-shape's average corner sits on an edge) */
+  function roomiest(pts) {
+    const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]), n = pts.length;
+    const mx = xs.reduce((a, v) => a + v, 0) / n, my = ys.reduce((a, v) => a + v, 0) / n;
+    const inside = (x, y) => { let hit = false; for (let i = 0, j = n - 1; i < n; j = i++) { const [a, b] = pts[i], [c, d] = pts[j]; if ((b > y) !== (d > y) && x < ((c - a) * (y - b)) / (d - b) + a) hit = !hit; } return hit; };
+    const edge = (x, y) => Math.min(...pts.map(([a, b], i) => { const [c, d] = pts[(i + 1) % n], L = (c - a) ** 2 + (d - b) ** 2 || 1, t = Math.max(0, Math.min(1, ((x - a) * (c - a) + (y - b) * (d - b)) / L)); return Math.hypot(x - a - t * (c - a), y - b - t * (d - b)); }));
+    let best = [mx, my], score = -1;
+    for (let x = Math.min(...xs); x <= Math.max(...xs) + 1e-9; x += 0.25) for (let y = Math.min(...ys); y <= Math.max(...ys) + 1e-9; y += 0.25) {
+      if (!inside(x + 1e-6, y + 1e-6)) continue;
+      const s = edge(x, y) - 0.02 * Math.hypot(x - mx, y - my); if (s > score) { score = s; best = [x, y]; }
+    }
+    return best;
   }
 
   function icon(g, kind, x, y, s) {
@@ -108,8 +122,7 @@ window.MMT_GRID_ENGINE = (() => {
         "stroke-linejoin": "round"
       }));
       if (sh.label) {
-        const cx = sh.labelAt ? sh.labelAt[0] : sh.pts.reduce((a, p) => a + p[0], 0) / sh.pts.length;
-        const cy = sh.labelAt ? sh.labelAt[1] : sh.pts.reduce((a, p) => a + p[1], 0) / sh.pts.length;
+        const at = sh.labelAt || roomiest(sh.pts), cx = at[0], cy = at[1];
         text(g, sh.label, X(cx), Y(cy), { size: 18, weight: 700 });
       }
     });

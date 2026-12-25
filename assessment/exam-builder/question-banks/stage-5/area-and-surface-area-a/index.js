@@ -73,7 +73,8 @@ function makeBalancedPlan(typeIds, count) {
 }
 
 function round(value, dp = 1) {
-  return Number(Number(value).toFixed(dp));
+  const k = 10 ** dp, n = Number(value);
+  return Math.sign(n) * Math.round(Math.abs(n) * k + 1e-7) / k;       // half a unit rounds up (toFixed alone can round it down)
 }
 
 function fmt(value, dp = 1) {
@@ -141,7 +142,8 @@ function rectilinearCompositeAreaQuestion() {
   const H = choice([20, 24, 28, 32]);
   const cutW = choice([8, 10, 12]);
   const cutH = choice([8, 10, 12, 14]);
-  const area = W * H - cutW * cutH;
+  const gap = H - cutH;                       // the missing piece is cutW across and H − cutH down
+  const area = W * H - cutW * gap;
 
   return areaSurfaceQuestion({
     type: "rectilinear-composite-area",
@@ -153,13 +155,13 @@ function rectilinearCompositeAreaQuestion() {
       right: `${H} ${unit}`,
       bottom: `${W - cutW} ${unit}`,
       left: `${cutH} ${unit}`,
-      inner: `${H - cutH} ${unit}`
+      inner: `${gap} ${unit}`
     }),
     answer: `${addSpaces(area)} ${areaUnit(unit)}`,
     working: [
       `Outer rectangle area = ${W} × ${H} = ${W * H} ${areaUnit(unit)}`,
-      `Missing rectangle area = ${cutW} × ${cutH} = ${cutW * cutH} ${areaUnit(unit)}`,
-      `Composite area = ${W * H} − ${cutW * cutH} = ${area} ${areaUnit(unit)}`
+      `The missing corner is ${W} − ${W - cutW} = ${cutW} ${unit} by ${gap} ${unit}, so its area = ${cutW} × ${gap} = ${cutW * gap} ${areaUnit(unit)}`,
+      `Composite area = ${W * H} − ${cutW * gap} = ${area} ${areaUnit(unit)}`
     ],
     space: SPACE_SIZES.MEDIUM
   });
@@ -195,8 +197,8 @@ function shadedAreaQuestion() {
 }
 
 function compositeAreaCirclesQuestion() {
-  const width = choice([2.4, 3.2, 4.8]);
-  const rectHeight = choice([5.5, 6.8, 7.2]);
+  const width = choice([1.2, 1.6, 1.8, 2.4]);
+  const rectHeight = choice([1.5, 1.8, 2.1, 2.5]);
   const radius = width / 2;
   const area = width * rectHeight + 0.5 * Math.PI * radius * radius;
 
@@ -212,9 +214,9 @@ function compositeAreaCirclesQuestion() {
     answer: `${fmt(area)} m²`,
     working: [
       `Radius of semicircle = ${fmt(width)} ÷ 2 = ${fmt(radius)} m`,
-      `Rectangle area = ${fmt(width)} × ${fmt(rectHeight)} = ${fmt(width * rectHeight)} m²`,
-      `Semicircle area = 1/2 × π × ${fmt(radius)}² = ${fmt(0.5 * Math.PI * radius * radius)} m²`,
-      `Total area = ${fmt(area)} m²`
+      `Rectangle area = ${fmt(width)} × ${fmt(rectHeight)} = ${fmt(width * rectHeight, 2)} m²`,
+      `Semicircle area = ½ × π × ${fmt(radius)}² ≈ ${fmt(0.5 * Math.PI * radius * radius, 2)} m²`,
+      `Total area ≈ ${fmt(area)} m²`
     ],
     space: SPACE_SIZES.MEDIUM
   });
@@ -230,7 +232,7 @@ function practicalAreaQuestion() {
   const area = c.width * c.length;
   const total = area * (c.unitCost + c.labour);
   const costPhrase = c.labour
-    ? `${c.material} costs $${fmt(c.unitCost, 2)}/m² and labour costs $${fmt(c.labour, 2)}/m²`
+    ? `${c.material} ${c.material === "tiles" ? "cost" : "costs"} $${fmt(c.unitCost, 2)}/m² and labour costs $${fmt(c.labour, 2)}/m²`
     : `${c.material} is spread at ${fmt(c.unitCost, 2)} kg/m²`;
   const prompt = c.labour
     ? `A rectangular ${c.item} measures ${fmt(c.length)} m by ${fmt(c.width)} m.
@@ -245,9 +247,9 @@ Calculate how much ${c.material} is needed if it is spread at ${fmt(c.unitCost, 
     answer: c.labour ? `$${addSpaces(fmt(total, 2))}` : `${fmt(total, 1)} kg`,
     working: c.labour
       ? [
-          `Area = ${fmt(c.length)} × ${fmt(c.width)} = ${fmt(area)} m²`,
+          `Area = ${fmt(c.length)} × ${fmt(c.width)} = ${fmt(area, 2)} m²`,
           `Cost per square metre = $${fmt(c.unitCost, 2)} + $${fmt(c.labour, 2)} = $${fmt(c.unitCost + c.labour, 2)}`,
-          `Total cost = ${fmt(area)} × $${fmt(c.unitCost + c.labour, 2)} = $${addSpaces(fmt(total, 2))}`
+          `Total cost = ${fmt(area, 2)} × $${fmt(c.unitCost + c.labour, 2)} = $${addSpaces(fmt(total, 2))}`
         ]
       : [
           `Area = ${fmt(c.length)} × ${fmt(c.width)} = ${fmt(area)} m²`,
@@ -258,13 +260,14 @@ Calculate how much ${c.material} is needed if it is spread at ${fmt(c.unitCost, 
 }
 
 function identifyPrismFacesQuestion() {
+  const [l, w, h] = [choice([15, 16, 18, 20]), choice([9, 12, 14]), choice([5, 6, 8, 10])];
   return areaSurfaceQuestion({
     type: "identify-prism-faces",
     marks: 1,
     prompt: "For the rectangular prism below, identify the number of faces and name the three different edge lengths shown.",
-    diagram: areaDiagram({ diagramType: "rectangular-prism", length: "18 cm", width: "12 cm", height: "10 cm" }),
-    answer: "6 faces; edge lengths 18 cm, 12 cm and 10 cm",
-    working: ["A rectangular prism has 6 rectangular faces.", "The labelled edge lengths are 18 cm, 12 cm and 10 cm."],
+    diagram: areaDiagram({ diagramType: "rectangular-prism", length: `${l} cm`, width: `${w} cm`, height: `${h} cm` }),
+    answer: `6 faces; edge lengths ${l} cm, ${w} cm and ${h} cm`,
+    working: ["A rectangular prism has 6 rectangular faces.", `The labelled edge lengths are ${l} cm, ${w} cm and ${h} cm.`],
     space: SPACE_SIZES.SMALL
   });
 }
@@ -293,22 +296,21 @@ function rectangularPrismSurfaceAreaQuestion() {
 
 function triangularPrismSurfaceAreaQuestion() {
   const unit = "cm";
-  const base = choice([6, 8, 10, 12]);
-  const height = choice([4, 6, 8]);
-  const hyp = Math.sqrt(base*base + height*height);
+  const [p, q, hyp] = choice([[3, 4, 5], [6, 8, 10], [9, 12, 15], [5, 12, 13], [8, 15, 17]]);
+  const [base, height] = Math.random() < 0.5 ? [p, q] : [q, p];
   const length = choice([12, 15, 18, 20]);
   const sa = 2 * (0.5 * base * height) + length * (base + height + hyp);
 
   return areaSurfaceQuestion({
     type: "triangular-prism-surface-area",
     marks: 2,
-    prompt: "Calculate the surface area of the triangular prism below, correct to 1 decimal place.",
+    prompt: "Calculate the surface area of the triangular prism below.",
     diagram: areaDiagram({ diagramType: "triangular-prism", base: `${base} ${unit}`, height: `${height} ${unit}`, side: `${fmt(hyp)} ${unit}`, length: `${length} ${unit}` }),
     answer: `${fmt(sa)} ${areaUnit(unit)}`,
     working: [
-      `Area of two triangular ends = 2 × 1/2 × ${base} × ${height} = ${base * height} ${areaUnit(unit)}`,
+      `Area of two triangular ends = 2 × ½ × ${base} × ${height} = ${base * height} ${areaUnit(unit)}`,
       `Area of rectangular faces = ${length} × (${base} + ${height} + ${fmt(hyp)}) = ${fmt(length * (base + height + hyp))} ${areaUnit(unit)}`,
-      `Surface area = ${fmt(sa)} ${areaUnit(unit)}`
+      `Surface area = ${base * height} + ${length * (base + height + hyp)} = ${fmt(sa)} ${areaUnit(unit)}`
     ],
     space: SPACE_SIZES.MEDIUM
   });
@@ -316,10 +318,9 @@ function triangularPrismSurfaceAreaQuestion() {
 
 function trapezoidalPrismSurfaceAreaQuestion() {
   const unit = "cm";
-  const a = choice([10, 11, 12]);
-  const b = choice([16, 18, 20]);
-  const h = choice([6, 8]);
-  const side = choice([7.2, 7.7, 8.5]);
+  const [e, h, side] = choice([[3, 4, 5], [6, 8, 10], [5, 12, 13], [4.5, 6, 7.5], [2.5, 6, 6.5]]);   // side² = h² + e², where e is how far each side slopes in
+  const a = choice([6, 7, 8, 9]);
+  const b = a + 2 * e;
   const length = choice([14, 16, 18]);
   const endArea = 0.5 * (a + b) * h;
   const perimeter = a + b + 2 * side;
@@ -328,13 +329,13 @@ function trapezoidalPrismSurfaceAreaQuestion() {
   return areaSurfaceQuestion({
     type: "trapezoidal-prism-surface-area",
     marks: 2,
-    prompt: "Calculate the surface area of the trapezoidal prism below, correct to 1 decimal place.",
+    prompt: "Calculate the surface area of the trapezoidal prism below. Its two sloping sides are equal.",
     diagram: areaDiagram({ diagramType: "trapezoidal-prism", top: `${a} ${unit}`, bottom: `${b} ${unit}`, height: `${h} ${unit}`, side: `${fmt(side)} ${unit}`, length: `${length} ${unit}` }),
     answer: `${fmt(sa)} ${areaUnit(unit)}`,
     working: [
-      `Area of one trapezium = 1/2 × (${a} + ${b}) × ${h} = ${fmt(endArea)} ${areaUnit(unit)}`,
+      `Area of one trapezium = ½ × (${a} + ${b}) × ${h} = ${fmt(endArea)} ${areaUnit(unit)}`,
       `Area of rectangular faces = ${length} × (${a} + ${b} + ${fmt(side)} + ${fmt(side)}) = ${fmt(perimeter * length)} ${areaUnit(unit)}`,
-      `Surface area = ${fmt(sa)} ${areaUnit(unit)}`
+      `Surface area = ${fmt(2 * endArea)} + ${fmt(perimeter * length)} = ${fmt(sa)} ${areaUnit(unit)}`
     ],
     space: SPACE_SIZES.MEDIUM
   });
@@ -342,37 +343,53 @@ function trapezoidalPrismSurfaceAreaQuestion() {
 
 function compositePrismSurfaceAreaQuestion() {
   const unit = "cm";
-  const frontArea = 36 * 34 - 28 * 18;
-  const perimeter = 36 + 16 + 28 + 18 + 8 + 16 + 16 + 34;
-  const depth = 20;
+  const [W, top] = choice([[20, 8], [24, 10], [30, 12], [36, 14]]);       // the whole width, and the width of the tall part
+  const [H, low] = choice([[18, 8], [20, 9], [24, 10], [28, 12]]);        // the whole height, and the height of the low part
+  const depth = choice([10, 12, 15, 20]);
+  const frontArea = W * H - (W - top) * (H - low);
+  const perimeter = 2 * (W + H);
   const sa = 2 * frontArea + perimeter * depth;
 
   return areaSurfaceQuestion({
     type: "composite-prism-surface-area",
     marks: 3,
     prompt: "Calculate the surface area of the composite prism below.",
-    diagram: areaDiagram({ diagramType: "composite-prism", length: "36 cm", height: "34 cm", step: "28 cm", depth: "20 cm" }),
+    diagram: areaDiagram({ diagramType: "composite-prism", length: `${W} ${unit}`, height: `${H} ${unit}`, top: `${top} ${unit}`, right: `${low} ${unit}`, depth: `${depth} ${unit}` }),
     answer: `${addSpaces(sa)} ${areaUnit(unit)}`,
     working: [
-      `Front area = 36 × 34 − 28 × 18 = ${frontArea} ${areaUnit(unit)}`,
-      `Perimeter of front face = ${perimeter} ${unit}`,
-      `Surface area = 2 × ${frontArea} + ${perimeter} × ${depth}`,
-      `Surface area = ${addSpaces(sa)} ${areaUnit(unit)}`
+      `Front area = ${W} × ${H} − ${W - top} × ${H - low} = ${frontArea} ${areaUnit(unit)}`,
+      `Perimeter of the front face = 2 × (${W} + ${H}) = ${perimeter} ${unit}: a step in a corner doesn't change it`,
+      `Surface area = 2 × ${frontArea} + ${perimeter} × ${depth} = ${addSpaces(sa)} ${areaUnit(unit)}`
     ],
     space: SPACE_SIZES.LARGE
   });
 }
 
+/* Nets of a rectangular prism: four faces in a strip, and an end on each side of it. The strip's order
+   and the ends' places can change; these three faults are the ones worth looking for. */
+const NET_ROWS = (h, w) => [[["back", h], ["base", w], ["front", h], ["top", w]], [["base", w], ["front", h], ["top", w], ["back", h]]];
+function netForm(ok, w, h) {
+  const rows = choice(NET_ROWS(h, w)), names = rows.map(r => r[0]);
+  if (ok) return { form: { rows, ends: [["left", choice(names)], ["right", choice(names)]] }, why: "folds into the prism: four faces wrap around, and there is one end for each side" };
+  const k = choice(["same side", "order", "five"]), side = choice(["left", "right"]);
+  if (k === "same side") { const [a, b] = choice([[0, 2], [1, 3]]); return { form: { rows, ends: [[side, names[a]], [side, names[b]]] }, why: "can't fold into the prism: both ends are on the same side, so they overlap and the other side stays open" }; }
+  if (k === "order") return { form: { rows: [["back", h], ["front", h], ["base", w], ["top", w]], ends: [["left", "base"], ["right", "base"]] }, why: "can't fold into the prism: the two matching faces in the strip are next to each other, but they have to be opposite" };
+  return { form: { rows, ends: [[side, choice(names)]] }, why: "can't fold into a closed prism: it has only 5 faces" };
+}
 function recogniseValidNetsQuestion() {
+  const [l, w, h] = choice([[6, 4, 2], [7, 4, 2], [6, 5, 3], [8, 5, 3]]);
+  const okA = Math.random() < 0.5, okB = Math.random() < 0.5, A = netForm(okA, w, h);
+  let B = netForm(okB, w, h);
+  for (let i = 0; i < 20 && JSON.stringify(B.form) === JSON.stringify(A.form); i++) B = netForm(okB, w, h);
   return areaSurfaceQuestion({
     type: "recognise-valid-nets",
     kind: "multiple-choice",
     marks: 1,
-    prompt: "Which diagram is a valid net of a rectangular prism?",
-    diagram: areaDiagram({ diagramType: "net-comparison" }),
+    prompt: "Which diagram is a net of a closed rectangular prism?",
+    diagram: areaDiagram({ diagramType: "net-comparison", length: `${l}`, width: `${w}`, height: `${h}`, forms: [A.form, B.form] }),
     choices: ["A only", "B only", "Both A and B", "Neither A nor B"],
-    answer: "A only",
-    working: ["Diagram A has six faces arranged so they can fold to form a rectangular prism.", "Diagram B cannot fold without overlapping faces."],
+    answer: okA && okB ? "Both A and B" : okA ? "A only" : okB ? "B only" : "Neither A nor B",
+    working: [`Diagram A ${A.why}.`, `Diagram B ${B.why}.`],
     space: SPACE_SIZES.NONE
   });
 }
@@ -450,14 +467,13 @@ function cylinderNetSurfaceAreaQuestion() {
     type: "cylinder-net-surface-area",
     marks: 2,
     prompt: "The net below forms a closed cylinder. Calculate the total surface area correct to 1 decimal place.",
-    diagram: areaDiagram({ diagramType: "cylinder-net", width: `${fmt(2 * Math.PI * r)} cm`, height: `${h} cm` }),
+    diagram: areaDiagram({ diagramType: "cylinder-net", radius: `${r} cm`, height: `${h} cm` }),
     answer: `${fmt(sa)} cm²`,
     working: [
-      `Rectangle width = circumference = ${fmt(2 * Math.PI * r)} cm`,
-      `So 2πr = ${fmt(2 * Math.PI * r)}, giving r = ${r} cm`,
-      `Curved surface area = 2πrh = 2π × ${r} × ${h} = ${fmt(2 * Math.PI * r * h)} cm²`,
-      `Area of two circular bases = 2πr² = 2π × ${r}² = ${fmt(2 * Math.PI * r * r)} cm²`,
-      `Total surface area = ${fmt(sa)} cm²`
+      `The rectangle is as long as the circumference of a circle: 2πr = 2π × ${r}`,
+      `Curved surface area = 2πrh = 2π × ${r} × ${h} ≈ ${fmt(2 * Math.PI * r * h, 2)} cm²`,
+      `Area of the two circles = 2πr² = 2π × ${r}² ≈ ${fmt(2 * Math.PI * r * r, 2)} cm²`,
+      `Total surface area ≈ ${fmt(sa)} cm²`
     ],
     space: SPACE_SIZES.MEDIUM
   });
@@ -472,15 +488,15 @@ function halfCylinderSurfaceAreaQuestion() {
   return areaSurfaceQuestion({
     type: "half-cylinder-surface-area",
     marks: 3,
-    prompt: "The solid below is a half-cylinder with both semicircular ends included. Calculate its total surface area correct to 1 decimal place.",
+    prompt: "The solid below is a closed half-cylinder: a curved surface, a flat rectangular base and two semicircular ends. Calculate its total surface area correct to 1 decimal place.",
     diagram: areaDiagram({ diagramType: "half-cylinder", diameter: `${diameter} cm`, length: `${length} cm` }),
     answer: `${fmt(sa)} cm²`,
     working: [
       `Radius = ${diameter} ÷ 2 = ${r} cm`,
-      `Curved half-cylinder area = πrh = π × ${r} × ${length} = ${fmt(Math.PI * r * length)} cm²`,
+      `Curved area = half of 2πrh = πrh = π × ${r} × ${length} ≈ ${fmt(Math.PI * r * length, 2)} cm²`,
       `Rectangular base area = ${diameter} × ${length} = ${diameter * length} cm²`,
-      `Two semicircular ends = one circle = πr² = ${fmt(Math.PI * r * r)} cm²`,
-      `Total surface area = ${fmt(sa)} cm²`
+      `Two semicircular ends = one circle = πr² ≈ ${fmt(Math.PI * r * r, 2)} cm²`,
+      `Total surface area ≈ ${fmt(sa)} cm²`
     ],
     space: SPACE_SIZES.LARGE
   });
@@ -500,11 +516,10 @@ function compositeCylinderSurfaceAreaQuestion() {
     diagram: areaDiagram({ diagramType: "composite-cylinder", largeDiameter: `${2*R} cm`, smallDiameter: `${2*r} cm`, smallHeight: `${h} cm`, largeHeight: `${H} cm` }),
     answer: `${fmt(sa)} cm²`,
     working: [
-      `The joined circular face is not exposed.`,
-      `Large cylinder exposed area = curved area + bottom + exposed top annulus`,
-      `This simplifies to 2πRH + 2πR² = 2π × ${R} × ${H} + 2π × ${R}²`,
-      `Small cylinder exposed curved area = 2πrh = 2π × ${r} × ${h}`,
-      `Total exposed surface area = ${fmt(sa)} cm²`
+      `Seen from above, the small cylinder's top and the ring around it make one full large circle`,
+      `Large cylinder: two circles and its curved surface = 2πR² + 2πRH = 2π × ${R}² + 2π × ${R} × ${H}`,
+      `Small cylinder: its curved surface = 2πrh = 2π × ${r} × ${h}`,
+      `Total exposed surface area ≈ ${fmt(sa)} cm²`
     ],
     space: SPACE_SIZES.LARGE
   });
@@ -525,8 +540,8 @@ The label costs $${cost.toFixed(2)} per cm² to print. Calculate the printing co
     diagram: areaDiagram({ diagramType: "cylinder", diameter: `${2*radius} cm`, height: `${height} cm` }),
     answer: `$${fmt(total, 2)}`,
     working: [
-      `Curved surface area = 2πrh = 2π × ${radius} × ${height} = ${fmt(csa)} cm²`,
-      `Cost = ${fmt(csa)} × $${cost.toFixed(2)} = $${fmt(total, 2)}`
+      `Curved surface area = 2πrh = 2π × ${radius} × ${height} ≈ ${fmt(csa, 3)} cm²`,
+      `Cost ≈ ${fmt(csa, 3)} × $${cost.toFixed(2)} = $${fmt(total, 2)}`
     ],
     space: SPACE_SIZES.MEDIUM
   });

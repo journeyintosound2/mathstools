@@ -63,58 +63,28 @@
     return el;
   }
 
+  /* The amount in an account over time. It starts near the principal (the axis is broken below it), one gridline
+     every `step` dollars, so the first and last amounts can be read from the graph. */
   function renderSimpleInterestGraph(node, config = {}) {
     clear(node);
-    const width = 720;
-    const height = 430;
-    const margin = { left: 86, right: 34, top: 34, bottom: 76 };
-    const svg = svgEl("svg", { viewBox: `0 0 ${width} ${height}`, role: "img", "aria-label": "Simple interest graph" });
-
-    const principal = Number(config.principal || 1000);
-    const rate = Number(config.ratePercent || config.rate || 5);
-    const years = Number(config.years || 5);
-    const maxYears = Math.max(1, years);
-    const amountAtEnd = principal * (1 + rate / 100 * maxYears);
-    const yMax = Math.ceil(amountAtEnd / 500) * 500 || amountAtEnd + 100;
-
-    const plotW = width - margin.left - margin.right;
-    const plotH = height - margin.top - margin.bottom;
-    const xScale = value => margin.left + (value / maxYears) * plotW;
-    const yScale = value => margin.top + plotH - (value / yMax) * plotH;
-
-    const background = svgEl("rect", { x: 8, y: 8, width: width - 16, height: height - 16, rx: 18, fill: "#f8fafc" });
-    svg.appendChild(background);
-
-    // Grid and axes
-    for (let i = 0; i <= maxYears; i++) {
-      const x = xScale(i);
-      addLine(svg, x, margin.top, x, margin.top + plotH, { stroke: i === 0 ? "#111827" : "#cbd5e1", width: i === 0 ? 2.5 : 1 });
-      addText(svg, String(i), x, margin.top + plotH + 26, { size: 13, weight: 700 });
-    }
-
-    const ySteps = 5;
-    for (let i = 0; i <= ySteps; i++) {
-      const value = (yMax / ySteps) * i;
-      const y = yScale(value);
-      addLine(svg, margin.left, y, margin.left + plotW, y, { stroke: i === 0 ? "#111827" : "#cbd5e1", width: i === 0 ? 2.5 : 1 });
-      addText(svg, money(value), margin.left - 10, y + 5, { size: 12, anchor: "end" });
-    }
-
-    // Simple interest line
-    const x1 = xScale(0);
-    const y1 = yScale(principal);
-    const x2 = xScale(maxYears);
-    const y2 = yScale(amountAtEnd);
-    addLine(svg, x1, y1, x2, y2, { stroke: "#1d4ed8", width: 4 });
-    svg.appendChild(svgEl("circle", { cx: x1, cy: y1, r: 5, fill: "#1d4ed8" }));
-    svg.appendChild(svgEl("circle", { cx: x2, cy: y2, r: 5, fill: "#1d4ed8" }));
-
-    addText(svg, "Time (years)", margin.left + plotW / 2, height - 24, { size: 16, weight: 700 });
-    const yLabel = addText(svg, "Amount ($)", 28, margin.top + plotH / 2, { size: 16, weight: 700 });
-    yLabel.setAttribute("transform", `rotate(-90 28 ${margin.top + plotH / 2})`);
-
-    addText(svg, `P = ${money(principal)}; r = ${rate}% pa`, margin.left + plotW / 2, 24, { size: 15, weight: 700 });
-
+    const principal = Number(config.principal || 1000), rate = Number(config.ratePercent || config.rate || 5), years = Math.max(1, Number(config.years || 5));
+    const end = principal * (1 + rate / 100 * years), rise = end - principal;
+    const step = Number(config.step) || [10, 20, 50, 100, 200, 250, 500, 1000, 2000, 5000].find(v => rise / v <= 9) || rise / 5;
+    const low = Math.floor(principal / step - 1e-9) * step, top = (Math.floor(end / step + 1e-9) + 1) * step, broken = low > 0;
+    const lines = Math.round((top - low) / step), gap = Math.max(30, Math.min(52, 330 / lines)), L = 84, T = 26, W = 440, H = lines * gap + (broken ? 34 : 0);
+    const svg = svgEl("svg", { viewBox: `0 0 ${L + W + 34} ${T + H + 62}`, role: "img", "aria-label": "Graph of the amount in an account earning simple interest" });
+    const X = v => L + v / (years + 0.4) * W, Y = v => T + (top - v) / step * gap, base = T + H;
+    for (let i = 1; i <= years; i++) { addLine(svg, X(i), T, X(i), base, { stroke: "#cbd5e1", width: 1.2 }); addText(svg, String(i), X(i), base + 22, { size: 17, weight: 600 }); }
+    for (let v = low; v <= top + 1e-6; v += step) { if (v > low || !broken) { addLine(svg, L, Y(v), L + W, Y(v), { stroke: "#cbd5e1", width: 1.2 }); } if (v > 0 || !broken) addText(svg, money(v).replace("$", ""), L - 10, Y(v) + 6, { size: 17, anchor: "end", weight: 600 }); }
+    if (broken) { addLine(svg, L, Y(low), L + W, Y(low), { stroke: "#cbd5e1", width: 1.2 }); addText(svg, "0", L - 10, base + 6, { size: 17, anchor: "end", weight: 600 }); }
+    addLine(svg, L, base, L + W + 14, base, { width: 2.4 });
+    if (broken) { const m = base - 17; addLine(svg, L, T - 12, L, m - 9, { width: 2.4 }); addLine(svg, L, m + 9, L, base, { width: 2.4 }); const z = svgEl("polyline", { points: `${L},${m - 9} ${L + 7},${m - 4} ${L - 7},${m + 4} ${L},${m + 9}`, fill: "none", stroke: "#111827", "stroke-width": 2.2 }); svg.appendChild(z); }
+    else { addLine(svg, L, T - 12, L, base, { width: 2.4 }); addText(svg, "0", L, base + 22, { size: 17, weight: 600 }); }
+    if (broken) addText(svg, "0", L, base + 22, { size: 17, weight: 600 });
+    addLine(svg, X(0), Y(principal), X(years), Y(end), { stroke: "#1d4ed8", width: 3.6 });
+    [[0, principal], [years, end]].forEach(([a, b]) => svg.appendChild(svgEl("circle", { cx: X(a), cy: Y(b), r: 5.5, fill: "#1d4ed8" })));
+    addText(svg, "Time (years)", L + W / 2, base + 50, { size: 18, weight: 700 });
+    const yl = addText(svg, "Amount ($)", 18, T + H / 2, { size: 18, weight: 700 }); yl.setAttribute("transform", `rotate(-90 18 ${T + H / 2})`);
     node.appendChild(svg);
   }
 

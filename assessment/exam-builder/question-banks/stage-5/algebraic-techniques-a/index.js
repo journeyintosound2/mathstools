@@ -290,7 +290,7 @@ function addSubtractAlgebraicFractionsQuestion() {
     resultConst += sign * term.constant * scale;
   });
 
-  if (resultCoef === 0 && resultConst === 0) return addSubtractAlgebraicFractionsQuestion();
+  if (resultCoef === 0 || terms.some(notLowest)) return addSubtractAlgebraicFractionsQuestion();
 
   const renderedTerms = terms.map(term => formatLinearFractionTerm(term.coef, term.constant, term.denominator, variable));
   let expression = renderedTerms[0];
@@ -309,12 +309,17 @@ function addSubtractAlgebraicFractionsQuestion() {
     answer,
     working: [
       `Use a common denominator of ${commonDenominator}.`,
-      `${expression} = ${formatMathFraction(commonNumerator, commonDenominator)}`,
+      renamedLine(terms, operations, commonDenominator, variable),
+      `= ${formatMathFraction(commonNumerator, commonDenominator)}`,
       `= ${answer}`
-    ],
+    ].filter((line, i, all) => line !== all[i - 1]),
     space: SPACE_SIZES.MEDIUM
   });
 }
+
+/* 4a/2 is not a fraction to start from: every fraction in a question is in its lowest terms */
+const notLowest = t => gcd(gcd(Math.abs(t.coef), Math.abs(t.constant)), t.denominator) !== 1;
+const renamedLine = (terms, operations, lcd, variable) => "= " + terms.map((t, i) => `${i ? (operations[i - 1] > 0 ? " + " : " − ") : ""}${formatMathFraction(formatLinear(t.coef * lcd / t.denominator, t.constant * lcd / t.denominator, variable), lcd)}`).join("");
 
 function multiplyAlgebraicFractionsQuestion() {
   const variable = choice(VARIABLES);
@@ -322,6 +327,7 @@ function multiplyAlgebraicFractionsQuestion() {
   const d2 = choice([2, 3, 4, 5, 6, 10]);
   const c1 = randInt(2, 9);
   const c2 = randInt(2, 9);
+  if (gcd(c1, d1) !== 1 || gcd(c2, d2) !== 1) return multiplyAlgebraicFractionsQuestion();
   const result = mulFrac(frac(c1, d1), frac(c2, d2));
   const left = formatNumeratorOverDen(c1, variable, d1);
   const right = formatMathFraction(c2, d2);
@@ -334,7 +340,8 @@ function multiplyAlgebraicFractionsQuestion() {
     answer,
     working: [
       `Multiply the numerators and multiply the denominators.`,
-      `${left} × ${right} = ${answer}`
+      `${left} × ${right} = ${formatMathFraction(`${c1 * c2}${variable}`, d1 * d2)}`,
+      `= ${answer}`
     ],
     space: SPACE_SIZES.SMALL
   });
@@ -346,6 +353,7 @@ function divideAlgebraicFractionsQuestion() {
   const d2 = choice([2, 3, 4, 5, 6]);
   const c1 = randInt(2, 9);
   const c2 = randInt(2, 9);
+  if (gcd(c1, d1) !== 1 || gcd(c2, d2) !== 1) return divideAlgebraicFractionsQuestion();
   const result = divFrac(frac(c1, d1), frac(c2, d2));
   const left = formatNumeratorOverDen(c1, variable, d1);
   const right = formatMathFraction(c2, d2);
@@ -358,7 +366,8 @@ function divideAlgebraicFractionsQuestion() {
     answer,
     working: [
       `Dividing by ${right} is the same as multiplying by its reciprocal.`,
-      `${left} ÷ ${right} = ${answer}`
+      `${left} × ${formatMathFraction(d2, c2)} = ${formatMathFraction(`${c1 * d2}${variable}`, d1 * c2)}`,
+      `= ${answer}`
     ],
     space: SPACE_SIZES.SMALL
   });
@@ -390,7 +399,7 @@ function mixedAlgebraicFractionsQuestion() {
     resultConst += sign * term.constant * scale;
   });
 
-  if (resultCoef === 0 && resultConst === 0) return mixedAlgebraicFractionsQuestion();
+  if (resultCoef === 0 || terms.some(notLowest)) return mixedAlgebraicFractionsQuestion();
 
   const renderedTerms = terms.map(term => formatLinearFractionTerm(term.coef, term.constant, term.denominator, variable));
   let expression = renderedTerms[0];
@@ -408,9 +417,10 @@ function mixedAlgebraicFractionsQuestion() {
     answer,
     working: [
       `Use a common denominator of ${commonDenominator}.`,
-      `${expression} = ${formatMathFraction(commonNumerator, commonDenominator)}`,
+      renamedLine(terms, operations, commonDenominator, variable),
+      `= ${formatMathFraction(commonNumerator, commonDenominator)}`,
       `= ${answer}`
-    ],
+    ].filter((line, i, all) => line !== all[i - 1]),
     space: SPACE_SIZES.MEDIUM
   });
 }
@@ -552,7 +562,7 @@ function mixedExpansionSimplificationQuestion() {
   const b = choice([2, 3, 4, -2, -3]);
   const extraConstant = choice([2, 3, 4, -2, -3]);
   // 3(r + 3) − 3(r + 2) − 3 is 0: nothing to write
-  if (c1 === c2 && c1 * a - c2 * b + extraConstant === 0) return mixedExpansionSimplificationQuestion();
+  if (c1 === c2) return mixedExpansionSimplificationQuestion();
   const answer = formatLinear(c1 - c2, c1 * a - c2 * b + extraConstant, variable);
 
   return algebraQuestion({

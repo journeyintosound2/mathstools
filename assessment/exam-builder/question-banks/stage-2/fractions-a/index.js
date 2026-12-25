@@ -99,7 +99,7 @@ function countFractionsQuestion() {
 
 function fractionWordsQuestion() {
   const d = choice(DENS); const n = randInt(1, d - 1);
-  if (Math.random() < 0.5) return q({ type: "fraction-words", marks: 1, prompt: `Write "${wordsFor(n, d)}" as a fraction.`, answer: f(n, d), working: [`${n} parts out of ${d}`], space: SPACE_SIZES.SMALL, mcDistractors: [f(d, n), f(n, d + 1)].filter(x => !x.startsWith(`[[frac:${d}:${n}]]`) || true), tags: ["words"] });
+  if (Math.random() < 0.5) return q({ type: "fraction-words", marks: 1, prompt: `Write "${wordsFor(n, d)}" as a fraction.`, answer: f(n, d), working: [`${n} ${n === 1 ? "part" : "parts"} out of ${d}`], space: SPACE_SIZES.SMALL, mcDistractors: [f(d, n), f(n, d + 1)].filter(x => !x.startsWith(`[[frac:${d}:${n}]]`) || true), tags: ["words"] });
   return q({ type: "fraction-words", marks: 1, prompt: `Write ${f(n, d)} in words.`, answer: wordsFor(n, d), working: [], space: SPACE_SIZES.SMALL, mcDistractors: [wordsFor(d - n > 0 ? d - n : 1, d), `${numWord(d)} ${n === 1 ? NAMES[d][0] : NAMES[d][1]}`].filter(x => x !== wordsFor(n, d)), tags: ["words"] });
 }
 
@@ -107,7 +107,7 @@ function fractionOfStripQuestion() {
   const d = choice([2, 4, 8, 3, 6]); const n = randInt(1, d - 1);
   const len = choice([24, 48, 12]) * (d === 3 || d === 6 ? 1 : 1);
   if (len % d) return fractionOfStripQuestion();
-  return q({ type: "fraction-of-strip", marks: 2, prompt: `The whole ribbon is ${len} cm long. How long is the shaded part?`, diagram: mani({ diagramType: "fraction-strip", strips: [{ den: d, shaded: n }] }), answer: `${(len / d) * n} cm (${f(n, d)} of ${len} cm)`, working: [`One part is ${len} ÷ ${d} = ${len / d} cm`, `${n} parts = ${(len / d) * n} cm`], space: SPACE_SIZES.SMALL, mcDistractors: [`${len / d} cm`, `${len - (len / d) * n} cm`, `${len * n} cm`].filter(x => !x.startsWith(`${(len / d) * n} cm`)), tags: ["length"] });
+  return q({ type: "fraction-of-strip", marks: 2, prompt: `The whole ribbon is ${len} cm long. How long is the shaded part?`, diagram: mani({ diagramType: "fraction-strip", strips: [{ den: d, shaded: n }] }), answer: `${(len / d) * n} cm (${f(n, d)} of ${len} cm)`, working: [`One part is ${len} ÷ ${d} = ${len / d} cm`].concat(n > 1 ? [`${n} parts = ${n} × ${len / d} = ${(len / d) * n} cm`] : []), space: SPACE_SIZES.SMALL, mcDistractors: [`${len / d} cm`, `${len - (len / d) * n} cm`, `${len * n} cm`].filter(x => !x.startsWith(`${(len / d) * n} cm`)), tags: ["length"] });
 }
 
 const GENERATORS = {

@@ -28,7 +28,7 @@
   const chance = p => Math.random() < p;
   function gcd(a, b) { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a || 1; }
   const lcm = (a, b) => Math.abs(a * b) / gcd(a, b);
-  const round = (v, dp = 0) => { const k = Math.pow(10, dp); return Math.round((v + Math.sign(v) * 1e-12) * k) / k; };
+  const round = (v, dp = 0) => { const k = Math.pow(10, dp); return (Math.sign(v) * Math.round(Math.abs(v) * k + 1e-7)) / k; };
 
   /* ---------- formatting ---------- */
   const MINUS = "−";
@@ -85,7 +85,7 @@
     if (!s) return NaN;
     let pct = false;
     if (/%\s*$/.test(s)) { pct = true; s = s.replace(/%\s*$/, ""); }
-    s = s.replace(/^[a-z]\s*=\s*/i, "");          // "x = 12"
+    s = s.replace(/^(?:[a-zθαβ]|[A-Z]{2,4})\s*[=≈]\s*/i, "");          // "x = 12", "AM ≈ 6.9"
     s = s.replace(/^\$\s*/, "").replace(/^(-)\s*\$\s*/, "$1");
     // a trailing unit: cm, m^2, km/h, mL, °, "cups", "hours" …
     s = s.replace(/\s*[a-zμ°]+(\^[23])?(\/[a-z]+)?\.?\s*$/i, "");
@@ -120,7 +120,7 @@
   /* frac: q.n/q.d exact. q.form "fraction" | "decimal" | "percent" | null (any).
      q.simplest → an unsimplified fraction is a nudge, not a wrong answer. */
   CHECK.frac = (q, raw) => {
-    const s = dropGroups(clean(raw).replace(/\s+(?=[/%])|(?<=\/)\s+/g, ""));
+    const s = dropGroups(clean(raw).replace(/\s+/g, " ").replace(/\s+(?=[/%])/g, "").replace(/\/\s+/g, "/"));
     if (!s) return { nudge: "Type your answer." };
     const target = q.n / q.d;
     const isFrac = /^-?\d+\s*\/\s*\d+$/.test(s) || /^-?\d+ \d+\/\d+$/.test(s);
@@ -229,7 +229,7 @@
   }
   function isPrime(n) { if (n < 2) return false; for (let i = 2; i * i <= n; i++) if (n % i === 0) return false; return true; }
   CHECK.mono = (q, raw) => {
-    const toks = parseMono(raw);
+    const toks = parseMono(String(raw == null ? "" : raw).replace(/^\s*[\d\s]+=\s*(?=.)/, ""));      // 1575 = 3^2 × 5^2 × 7
     if (!toks) return { nudge: q.kind === "alg" ? "Type a term like 6a^5 (use ^ for the index)." : "Type something like 2^3 × 5 (use ^ for an index)." };
     const want = q.factors;
     if (q.kind === "alg") {
@@ -247,6 +247,8 @@
         if (dup) return { nudge: "Right — now collect each pronumeral into one power." };
         return { ok: true };
       }
+      const caps = Object.keys(map).filter(k => !(k in want) && (k.toLowerCase() in want));      // W^4 for w^4: a phone's capital letter, not a slip in the maths
+      if (caps.length) return { nudge: `Use the same letter as the question: ${caps.map(k => k.toLowerCase()).join(", ")}, not ${caps.join(", ")}.` };
       return { ok: false };
     }
     // numeric bases

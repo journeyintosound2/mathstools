@@ -57,7 +57,8 @@ function gauss() { return (Math.random() + Math.random() + Math.random() - 1.5) 
 function makeScatter(P, noiseLevel, n = 12) {
   const [a, b] = P.xr;
   const span = Math.abs(P.m) * (b - a);
-  const pts = Array.from({ length: n }, () => { const x = +(a + Math.random() * (b - a)).toFixed(P.xs < 1 ? 1 : 0); const y = +(P.m * x + P.c + gauss() * span * noiseLevel).toFixed(P.ys < 5 ? 1 : 0); return [x, y]; });
+  const seen = new Set();
+  const pts = Array.from({ length: n }, function point() { const x = +(a + Math.random() * (b - a)).toFixed(P.xs < 1 ? 1 : 0); const y = +(P.m * x + P.c + gauss() * span * noiseLevel).toFixed(P.ys < 5 ? 1 : 0); if (seen.has(x) && Math.random() < 0.97) return point(); seen.add(x); return [x, y]; });       // (almost) no two points above one another
   return pts;
 }
 function scatterCfg(P, pts, extra = {}) {
@@ -115,8 +116,8 @@ function readScatterQuestion() {
     prompt: "Use the scatter plot.",
     diagram: scatterCfg(P, pts),
     subparts: [
-      { label: "(a)", prompt: `How many data points have ${P.x.replace(/ \(.*\)/, "").toLowerCase()} greater than ${thr}?`, marks: 1, answer: String(cnt), working: [] },
-      { label: "(b)", prompt: `What is the ${P.x.replace(/ \(.*\)/, "").toLowerCase()} of the point with the greatest ${P.y.replace(/ \(.*\)/, "").toLowerCase()}?`, marks: 1, answer: n1(best[0]), working: [] }
+      { label: "(a)", prompt: `How many data points have ${P.x.replace(/ \(.*\)/, "").toLowerCase()} greater than ${thr}?`, marks: 1, answer: String(cnt), working: [`Count the points to the right of ${thr} on the horizontal axis.`] },
+      { label: "(b)", prompt: `What is the ${P.x.replace(/ \(.*\)/, "").toLowerCase()} of the point with the greatest ${P.y.replace(/ \(.*\)/, "").toLowerCase()}?`, marks: 1, answer: n1(best[0]), working: [`The highest point on the plot is (${n1(best[0])}, ${n1(best[1])}). Read its value on the horizontal axis.`] }
     ],
     answer: `(a) ${cnt}; (b) ${n1(best[0])}`,
     working: [],

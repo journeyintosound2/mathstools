@@ -774,8 +774,8 @@ function shadedFractionCircleQuestion() {
     },
     answer: frac(simple.n, simple.d),
     working: needs
-      ? [`${numerator} of ${denominator} parts are shaded.`, `${frac(numerator, denominator)} = ${frac(simple.n, simple.d)}.`]
-      : [`${numerator} of ${denominator} equal parts are shaded.`, `Fraction shaded = ${frac(numerator, denominator)}.`],
+      ? [`${numerator} of ${denominator} parts ${numerator === 1 ? "is" : "are"} shaded.`, `${frac(numerator, denominator)} = ${frac(simple.n, simple.d)}.`]
+      : [`${numerator} of ${denominator} equal parts ${numerator === 1 ? "is" : "are"} shaded.`, `Fraction shaded = ${frac(numerator, denominator)}.`],
     space: SPACE_SIZES.SMALL
   });
 }
@@ -844,7 +844,7 @@ function equivalentFractionVisualQuestion() {
     level: "mixed",
     type: "equivalent-fraction-visual",
     marks: 1,
-    prompt: `The bars show two equivalent fractions. Complete: ${frac(base.n, base.d)} = □/${eq.d}`,
+    prompt: `The bars show two equivalent fractions. Complete: ${frac(base.n, base.d)} = [[algfrac:□:${eq.d}]]`,
     diagram: {
       engine: "fdp-engine",
       config: { diagramType: "equivalent-bars", fracs: [base, eq], showLabel: false }

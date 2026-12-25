@@ -2933,6 +2933,14 @@ window.MMT_TOOL_LINKS = {
 
   "MA4-FRC-C-01": [
     {
+      title: "Which Is Bigger? Comparing and Ordering",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-4/number/which-is-bigger/",
+      ideas: ["equivalence", "order-fdp", "fdp-conversions"],
+      note: "Fractions, decimals and percentages: you can only count parts that are the same size. Four tabs. What fits both? Cut two ropes into equal pieces and find the longest that fits both: the highest common factor, and what it is for. Same amount: cut the parts of a bar or join them up, find a missing number, simplify in steps or all at once, and go past one whole (11/4, 2 3/4, 2.75). Which is bigger? Decide first, look for a quick way (a half, how far from 1), then make the parts the same size; two decimals are the same question. Put them in order: drag fractions, mixed numbers, decimals and percentages onto one number line, above and below zero, and zoom in when they are close. Four levels, Sweet to Spicy. Challenges, and type your own.",
+      tags: ["compare fractions", "order fractions", "comparing decimals", "ordering", "fractions decimals percentages", "fdp", "equivalent fractions", "simplify fractions", "simplest form", "highest common factor", "hcf", "common factors", "lowest common denominator", "common denominator", "numerator", "denominator", "improper fractions", "mixed numbers", "number line", "negative fractions", "recurring decimals", "percentages", "greater than", "less than", "which is bigger", "benchmark", "half", "bar model", "longer is larger", "density", "between", "predict first", "challenge", "type your own", "stage 4"]
+    },
+    {
       title: "Fraction of an Amount \u2014 Divide, Then Multiply",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-3/number/fraction-of-amount-division/",

@@ -792,7 +792,7 @@ function formatFraction(n, d) {
 function parseNumberWithSuffix(value) {
   const text = String(value)
     .replaceAll("−", "-")
-    .replace(/(?<=\d)[ ,](?=\d{3}(\D|$))/g, "")
+    .replace(/(\d)[ ,](?=\d{3}(\D|$))/g, "$1")
     .trim();
 
   if (text.includes(":")) return null;

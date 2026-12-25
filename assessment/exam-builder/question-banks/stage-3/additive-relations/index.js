@@ -387,12 +387,12 @@ function isItReasonableQuestion() {
 function chooseStrategyQuestion() {
   const forms = [
     () => {
-      const near = choice([99, 199, 299, 998, 1999]);
+      const near = choice([99, 199, 299, 998, 1999]); const gap = near === 998 ? 2 : 1;   // 998 is 2 less than 1 000
       const other = randInt(120, 900);
       return {
         prompt: `Which is the most efficient way to work out ${spaced(other)} + ${spaced(near)}?`,
-        answer: `Add ${spaced(near + 1)}, then subtract 1`,
-        note: `${spaced(near)} is 1 less than ${spaced(near + 1)}, so add the friendly number and adjust.`
+        answer: `Add ${spaced(near + gap)}, then subtract ${gap}`,
+        note: `${spaced(near)} is ${gap} less than ${spaced(near + gap)}, so add the friendly number and adjust.`
       };
     },
     () => {
@@ -404,8 +404,8 @@ function chooseStrategyQuestion() {
       };
     },
     () => {
-      const a = randInt(2000, 6000);
-      const b = randInt(1000, a - 500);
+      let a; let b;
+      do { a = randInt(2000, 6000); b = randInt(1000, a - 500); } while ([a, b].some(x => x % 100 < 13 || x % 100 > 87));   // neither may sit beside a friendly number
       return {
         prompt: `Which is the most efficient way to work out ${spaced(a)} − ${spaced(b)}?`,
         answer: "Use a written strategy or a calculator",

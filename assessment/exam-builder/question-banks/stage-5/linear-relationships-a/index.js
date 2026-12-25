@@ -50,6 +50,7 @@ const TYPE_LIST = [
 const q = spec => makeQuestion(TOPIC, { ...spec, tags: ["stage5", "linear", ...(spec.tags || [])] });
 const plane = config => ({ engine: "plane-engine", config });
 const pt = (x, y) => `(${num(x)}, ${num(y)})`;
+const pn = v => (v < 0 ? `(${num(v)})` : num(v));                       // a negative number after a sign goes in brackets
 const half = v => (Number.isInteger(v) ? num(v) : `${v < 0 ? MINUS : ""}${Math.abs(v)}`);
 const ptH = (x, y) => `(${half(x)}, ${half(y)})`;
 const exactLen = d2 => { const p = surdParts(d2); return p.in === 1 ? String(p.out) : surdText(p.out, p.in); };
@@ -128,7 +129,7 @@ function gradientFromGraphQuestion() {
       prompt: "Find the gradient of the line through A and B.",
       diagram: plane({ xMin: -7, xMax: 7, yMin: -7, yMax: 7, curves: [{ kind: "line", m: rise / run, c: y1 - (rise / run) * x1 }], points: [{ x: x1, y: y1, label: "A", labelPos: "nw" }, { x: x2, y: y2, label: "B", labelPos: "se" }], segments: [{ from: [x1, y1], to: [x2, y1], dashed: true, colour: "#6b7280" }, { from: [x2, y1], to: [x2, y2], dashed: true, colour: "#6b7280" }] }),
       answer: m,
-      working: [`Run (across) from A to B: ${run}; rise (up or down): ${num(rise)}`, `Gradient = rise/run = ${num(rise)}/${run} = ${m.replace(/\[\[frac:(\d+):(\d+)\]\]/, "$1/$2")}`],
+      working: [`Run (across) from A to B: ${run}; rise (up or down): ${num(rise)}`, `Gradient = rise ÷ run = ${num(rise)} ÷ ${run} = ${m.replace(/\[\[frac:(\d+):(\d+)\]\]/, "$1/$2")}`],
       space: SPACE_SIZES.SMALL,
       mcDistractors: [rat(run, rise), rat(-rise, run), rat(rise + 1, run)],
       tags: ["gradient", "graph"]
@@ -286,7 +287,7 @@ function parallelLinesQuestion() {
 function gradientInContextQuestion() {
   const v = choice(["ramp", "roof", "road"]);
   if (v === "ramp") {
-    const run = choice([4, 5, 6, 8, 10, 12]); const rise = choice([0.5, 1, 1.5]);
+    const [rise, run] = choice([[0.5, 7], [0.5, 8], [0.5, 10], [1, 14], [1, 16], [1, 20], [1.5, 21], [1.5, 24], [1.5, 30]]);       // no steeper than a ramp may be (1 in 14)
     return q({ type: "gradient-in-context", marks: 1, prompt: `A wheelchair ramp rises ${rise} m over a horizontal distance of ${run} m. What is its gradient, as a fraction?`, answer: rat(rise * 2, run * 2), working: [`Gradient = rise/run = ${rise}/${run} = ${rat(rise * 2, run * 2).replace(/\[\[frac:(\d+):(\d+)\]\]/, "$1/$2")}`], space: SPACE_SIZES.SMALL, mcDistractors: [rat(run * 2, rise * 2), rat(rise * 2, run), rat(rise * 2 + 2, run * 2)], tags: ["gradient", "context"] });
   }
   if (v === "roof") {
@@ -305,8 +306,8 @@ function multiPartIntervalQuestion() {
     prompt: "The interval AB is shown.",
     diagram: intervalPlane(x1, y1, x2, y2),
     subparts: [
-      { label: "(a)", prompt: "Find the midpoint of AB.", marks: 1, answer: pt((x1 + x2) / 2, (y1 + y2) / 2), working: ["Average the coordinates."] },
-      { label: "(b)", prompt: "Find the gradient of AB.", marks: 1, answer: rat(y2 - y1, x2 - x1), working: [`${num(y2 - y1)}/${num(x2 - x1)}`] },
+      { label: "(a)", prompt: "Find the midpoint of AB.", marks: 1, answer: pt((x1 + x2) / 2, (y1 + y2) / 2), working: [`x: (${num(x1)} + ${pn(x2)}) ÷ 2 = ${num((x1 + x2) / 2)}`, `y: (${num(y1)} + ${pn(y2)}) ÷ 2 = ${num((y1 + y2) / 2)}`] },
+      { label: "(b)", prompt: "Find the gradient of AB.", marks: 1, answer: rat(y2 - y1, x2 - x1), working: [`Gradient = rise ÷ run = ${num(y2 - y1)} ÷ ${pn(x2 - x1)} = ${rat(y2 - y1, x2 - x1)}`] },
       { label: "(c)", prompt: "Find the exact length of AB.", marks: 2, answer: exactLen(d2), working: [`√(${(x2 - x1) ** 2} + ${(y2 - y1) ** 2}) = √${d2}`] }
     ],
     answer: `(a) ${pt((x1 + x2) / 2, (y1 + y2) / 2)}; (b) ${rat(y2 - y1, x2 - x1)}; (c) ${exactLen(d2)}`,

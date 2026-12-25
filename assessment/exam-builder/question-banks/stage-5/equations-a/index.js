@@ -197,7 +197,7 @@ function oneStepEquationQuestion() {
 
   if (template === "subtract") {
     const c = randInt(2, 15);
-    const prompt = `Solve: ${v} − ${c} = ${x - c}`;
+    const prompt = `Solve: ${v} − ${c} = ${fmt(x - c)}`;
     return equationQuestion({
       type: "linear-one-step",
       prompt,
@@ -208,12 +208,12 @@ function oneStepEquationQuestion() {
   }
 
   const c = randInt(12, 30);
-  const prompt = `Solve: ${c} − ${v} = ${c - x}`;
+  const prompt = `Solve: ${c} − ${v} = ${fmt(c - x)}`;
   return equationQuestion({
     type: "linear-one-step",
     prompt,
     answer: equationAnswer(v, x),
-    working: [`Rearrange or add ${v} to both sides.`, `${v} = ${x}`],
+    working: [`Add ${v} to both sides: ${c} = ${fmt(c - x)} + ${v}`, `${v} = ${x}`],
     space: SPACE_SIZES.SMALL
   });
 }
@@ -319,7 +319,7 @@ function pronumeralsBothSidesQuestion(type = "pronumerals-both-sides", forceNega
     answer: equationAnswer(v, x),
     working: [
       `Collect the ${v} terms on one side and constants on the other side.`,
-      `${a - c}${v} = ${fmt((a - c) * x)}`,
+      `${formatLinear(Math.abs(a - c), 0, v)} = ${fmt(Math.abs(a - c) * x)}`,
       `${v} = ${fmt(x)}`
     ],
     space: SPACE_SIZES.MEDIUM
@@ -380,7 +380,7 @@ function bracketsBothSidesQuestion(type = "equations-brackets-both-sides") {
   const b = choice([-5, -3, -2, 2, 3, 4, 5]);
   const d = (a * (x + b) / c) - x;
 
-  if (!Number.isInteger(d) || d === 0 || Math.abs(d) > 10) {
+  if (!Number.isInteger(d) || d === 0 || d === b || Math.abs(d) > 10) {
     return bracketsBothSidesQuestion(type);
   }
 
@@ -410,7 +410,8 @@ function expandSimplifySolveQuestion(type = "expand-simplify-solve") {
   const d = choice([-4, -2, 2, 3, 4]);
   const e = choice([-7, -5, 3, 4, 6, 8]);
   const f = a * (x + b) + e - c * (x + d);
-  const prompt = `Solve: ${a}(${v} ${formatSignedConstant(b)}) ${formatSignedConstant(e)} = ${c}(${v} ${formatSignedConstant(d)}) ${formatSignedConstant(f)}`;
+  if (f === 0 || c * d + f === 0 || a * b + e === 0) return expandSimplifySolveQuestion(type);
+  const prompt = `Solve: ${a}(${v} ${formatSignedConstant(b)}) ${formatSignedConstant(e)} = ${c === 1 ? "" : c}(${v} ${formatSignedConstant(d)}) ${formatSignedConstant(f)}`;
 
   return equationQuestion({
     type,
@@ -599,15 +600,16 @@ function numberWordProblem() {
   }
 
   if (template === "fraction") {
-    const x = randInt(12, 60);
-    const b = randInt(4, 20);
-    const result = x - b;
+    /* x − b is p/s of x, so b is (s − p)/s of x */
+    const [p, s] = choice([[1, 2], [1, 3], [2, 3], [1, 4], [3, 4], [2, 5], [3, 5]]);
+    const x = s * randInt(3, 12);
+    const b = x * (s - p) / s;
     return equationQuestion({
       type: "number-word-problems",
       marks: 2,
-      prompt: `When ${b} is subtracted from a number, the result is ${formatMathFraction("1", "2")} of the number. Calculate the number.`,
+      prompt: `When ${b} is subtracted from a number, the result is ${formatMathFraction(p, s)} of the number. Calculate the number.`,
       answer: `${x}`,
-      working: [`Let the number be n.`, `n − ${b} = ${formatMathFraction("n", "2")}`, `n = ${x}`],
+      working: [`Let the number be n.`, `n − ${b} = ${formatMathFraction(p === 1 ? "n" : `${p}n`, s)}`, `${s}n − ${s * b} = ${p === 1 ? "" : p}n`, `${s - p === 1 ? "" : s - p}n = ${s * b}`, `n = ${x}`].filter((line, i, all) => i === 0 || line !== all[i - 1]),
       space: SPACE_SIZES.LARGE
     });
   }
@@ -651,7 +653,7 @@ function geometryWordProblem() {
       marks: 2,
       prompt: `The angles in a triangle are x°, 2x° and (x + ${c})°. Calculate the size of the smallest angle.`,
       answer: `${x}°`,
-      working: [`x + 2x + x + ${c} = 180`, `4x = ${180 - c}`, `x = ${x}`],
+      working: [`x + 2x + x + ${c} = 180`, `4x = ${180 - c}`, `x = ${x}`, `The angles are ${x}°, ${2 * x}° and ${x + c}°, so the smallest is ${x}°.`],
       space: SPACE_SIZES.LARGE
     });
   }
