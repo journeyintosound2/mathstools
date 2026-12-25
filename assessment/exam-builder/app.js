@@ -2469,7 +2469,8 @@ function addTopicWithDefaults(stageId, topicId) {
   const working = ensureWorkingTopics(stageId);
   working[topicId] = {
     count: Number(DEFAULT_TOPIC_COUNTS[topicId] || 6),
-    allowedTypes: getTopicTypes(topicId, stageId).map(type => type.id)
+    // a type marked extension (beyond the syllabus dot points) is off until it is ticked
+    allowedTypes: getTopicTypes(topicId, stageId).filter(type => !type.extension).map(type => type.id)
   };
 }
 
@@ -2760,7 +2761,7 @@ function cloneSelectedTopics(selectedTopics = {}) {
 }
 
 function getRecommendedTypeIds(topicId, stage = activeTopicStage || "stage4") {
-  const types = getTopicTypes(topicId, stage);
+  const types = getTopicTypes(topicId, stage).filter(type => !type.extension);
   const priorityWords = [
     "graph",
     "solve",

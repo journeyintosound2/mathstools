@@ -125,6 +125,34 @@ function checkPoly(id, q) {
   return null;
 }
 
+/* logarithms (2026-12-25): the new types, worked out again from their words */
+const SUBD = { "₀": 0, "₁": 1, "₂": 2, "₃": 3, "₄": 4, "₅": 5, "₆": 6, "₇": 7, "₈": 8, "₉": 9 }, SUPD = { ...SUPS, "⁶": 6, "⁷": 7, "⁸": 8, "⁹": 9, "⁻": "-" };
+const frVal = t => { t = String(t).replace(/−/g, "-").replace(/(\d) (?=\d{3})/g, "$1").replace(/[()]/g, "").trim(); let m; if ((m = t.match(/^(-?)\[\[frac:(\d+):(\d+)\]\]$/))) return (m[1] ? -1 : 1) * m[2] / m[3]; if ((m = t.match(/^(\d+)\/(\d+)$/))) return m[1] / m[2]; if ((m = t.match(/^√(\d+)$/))) return Math.sqrt(m[1]); if ((m = t.match(/^(\d+)([⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+)$/))) return Number(m[1]) ** Number([...m[2]].map(c => SUPD[c]).join("")); return Number(t); };
+function logOf(t) { const m = String(t).match(/log(?:\[\[sub:([^\]]+)\]\]|([₀-₉]+)) (.+)$/); return m ? { b: m[1] ? frVal(m[1]) : Number([...m[2]].map(c => SUBD[c]).join("")), x: m[3] } : null; }
+const near = (a, b, e = 1e-9) => Math.abs(a - b) < e;
+function checkLog(id, q) {
+  const P = String(q.prompt), A = String(q.answer), D = q.mcDistractors || [], few = n => (D.length < n ? "too few distractors" : "");
+  if (id === "log-has-a-value") { const L = logOf(P.match(/(log.*?)(?: have a value| to give)/)[1]), x = frVal(L.x), v = Math.log(x) / Math.log(L.b), yes = x > 0 && L.b !== 1; if (/^Yes/.test(A) !== yes) return "wrong verdict"; if (yes && !near(v, toNum(A.match(/It is (−?\d+)/)[1]))) return "wrong value"; return few(3); }
+  if (id === "log-between-integers") { const L = logOf(P.match(/that (log.*?) is between/)[1]), v = Math.log(frVal(L.x)) / Math.log(L.b), [a, b] = A.split(" and ").map(toNum); return a < v && v < b && b === a + 1 ? few(3) : `${v} is not between ${A}`; }
+  if (id === "log-base-below-one") { const L = logOf(P.match(/Evaluate (.*)\.$/)[1]); return L.b < 1 && near(Math.log(frVal(L.x)) / Math.log(L.b), toNum(A)) ? few(2) : "wrong value"; }
+  if (id === "log-results") { const body = P.match(/(?:Simplify|find) (.*)\.$/)[1].replace(/ₐ/g, "₇").replace(/algfrac/g, "frac").replace(/a(?!c:)/g, "7"); const u = body.match(/^(\d+)\[\[sup:(.*)\]\]$/); let v; if (u) { const L = logOf(u[2]); v = Number(u[1]) ** (Math.log(frVal(L.x)) / Math.log(L.b)); } else { const L = logOf(body); v = Math.log(frVal(L.x)) / Math.log(L.b); } return near(v, frVal(A)) ? few(2) : `expected ${v}`; }
+  if (id === "log-equation-with-laws") { const x = toNum(A.match(/= (.*)$/)[1]), side = t => { let sum = 0, sg = 1; for (const k of t.split(/ (?=[+−] )/)) { let u = k; if (/^[+−] /.test(u)) { sg = u[0] === "+" ? 1 : -1; u = u.slice(2); } else sg = 1; const m = u.match(/^(\d+) ?(log.*)$/), c = m ? Number(m[1]) : 1, L = logOf(m ? m[2] : u); sum += sg * (L ? c * Math.log(L.x === "x" ? x : frVal(L.x)) / Math.log(L.b) : frVal(u)); } return sum; }; const [l, r] = P.match(/^Solve (.*)\.$/)[1].split(" = "); return near(side(l), side(r)) ? few(2) : "x does not fit"; }
+  if (id === "exponential-log-points") { const [p, r] = [P, A].map(t => t.match(/\((−?[\d.]+), (−?[\d.]+)\)/).slice(1).map(toNum)); if (p[0] !== r[1] || p[1] !== r[0]) return "not the swapped point"; const m = P.match(/y = (\d+)ˣ/), pow = P.indexOf("ˣ") < P.indexOf("Which"), [e, n] = pow ? p : r; return near(Number(m[1]) ** e, n) ? few(2) : "the point is not on the graph"; }
+  if (id === "log-increasing-decreasing") { const L = logOf(P.match(/y = (log.*? x)/)[1]); return /^Decreasing/.test(A) === (L.b < 1) && A.includes(L.b < 1 ? "between 0 and 1" : "more than 1") ? few(3) : "wrong way"; }
+  if (id === "log-base-from-graph") { const a = Number(A.replace("a = ", "")), { curves: [c], points: [p] } = q.diagram.config; return c.base === a && near(p.x, a ** p.y) && p.x < q.diagram.config.xMax && Math.abs(p.y) < q.diagram.config.yMax ? few(2) : "wrong base"; }
+  if (id === "log-scales") {
+    const n = t => Number(String(t).replace(/(\d) (?=\d{3})/g, "$1")), last = P.replace(/^.*?(?:distance|intense|acidic|by 10|1 cm)\. /, ""), N = (last.match(/\d[\d ]*(?:\.\d+)?/g) || []).map(t => n(t.trim()));
+    if (/magnitude \d+ as at/.test(P)) return n(A.replace(" times", "")) === 10 ** (N[0] - N[1]) ? few(2) : "wrong";
+    if (/dB as a sound of/.test(P)) return n(A.replace(" times", "")) === 10 ** ((N[0] - N[1]) / 10) ? few(2) : "wrong";
+    if (/pH of/.test(P)) return n(A.replace(" times", "")) === 10 ** (N[1] - N[0]) ? few(2) : "wrong";
+    if (/What is its magnitude/.test(P)) return near(Number(A), N[0] + Math.log10(N[1]), 1e-6) ? few(2) : "wrong";
+    if (/How many decibels/.test(P)) return parseFloat(A) === Math.round(N[0] + 10 * Math.log10(/twice/.test(P) ? 2 : N[1])) ? few(2) : "wrong";
+    if (/halfway/.test(P)) return near(n(A.replace("≈ ", "")), Math.sqrt(N[0] * N[1]), 0.0500001) ? few(1) : "wrong";
+    return near(parseFloat(A), Math.log10(N[0]), 0.0500001) ? few(2) : "wrong";
+  }
+  return "";
+}
+
 for (const bank of banks) {
   const mod = await import(path.join(DIR, bank, "index.js"));
   const gen = Object.entries(mod).find(([k]) => /^generate.*Questions$/.test(k))?.[1];
@@ -154,6 +182,11 @@ for (const bank of banks) {
       }
       if (bank === "polynomials") {
         let bad; try { bad = checkPoly(t.id, q); } catch (e) { bad = `could not be checked: ${e.message}`; }
+        if (!bad && texts(q).some(v => /−0(?![.\d])/.test(String(v)))) bad = "prints −0";
+        if (bad) { fail(bank, t.id, bad, q); break; }
+      }
+      if (bank === "logarithms") {
+        let bad; try { bad = checkLog(t.id, q); } catch (e) { bad = `could not be checked: ${e.message}`; }
         if (!bad && texts(q).some(v => /−0(?![.\d])/.test(String(v)))) bad = "prints −0";
         if (bad) { fail(bank, t.id, bad, q); break; }
       }

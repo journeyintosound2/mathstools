@@ -6,13 +6,18 @@
   NSW Mathematics K–10 (2022), Stage 5, MA5-RAT-P-01 (Path):
     solves problems involving direct and inverse variation.
 
-  Content:
+  Content (NESA's dot points):
+    - the language: y varies directly as x, is directly proportional to x, is
+      proportional to x; y varies inversely as x, is inversely proportional to
+      x, is proportional to the reciprocal of x; k is the constant of variation
     - direct variation y = kx: find the constant, use it, graphs through
       the origin, the constant as the gradient
-    - inverse variation y = k/x: find the constant, use it, hyperbola graphs
+    - inverse variation y = k/x: find the constant, use it, graphs
     - recognise direct or inverse variation from tables, graphs and context
-    - variation with powers: y ∝ x², y ∝ x³, y ∝ 1/x², y ∝ √x
     - the effect of changing x (doubling, halving, tripling) on y
+  Extension, not in the dot points: variation with powers (y ∝ x², x³, 1/x²,
+  √x). A type marked extension is off until a teacher ticks it, and it is not
+  in the online quiz.
 
   Graphs come from the plane engine; tables use the shared table spec.
 */
@@ -25,6 +30,7 @@ import { num, MINUS, Q } from "../../_shared/algebra-helpers.js";
 const TOPIC = "Variation and Rates of Change A";
 
 const TYPE_LIST = [
+  { id: "variation-language", label: "Words and equations: varies directly as, inversely as" },
   { id: "direct-find-k", label: "Direct variation: find k and use it" },
   { id: "direct-context", label: "Direct variation in context" },
   { id: "direct-graph", label: "Direct variation from a graph" },
@@ -33,16 +39,61 @@ const TYPE_LIST = [
   { id: "inverse-graph", label: "Inverse variation graphs" },
   { id: "identify-variation-table", label: "Direct, inverse or neither? (tables)" },
   { id: "identify-variation-context", label: "Direct or inverse? (contexts)" },
-  { id: "power-variation", label: "Variation with powers (y ∝ x², 1/x², …)" },
-  { id: "change-effect", label: "Effect of changing x on y" },
+    { id: "change-effect", label: "Effect of changing x on y" },
   { id: "complete-variation-table", label: "Complete a variation table" },
-  { id: "variation-multi-part", label: "Multi-part variation problem" }
+  { id: "variation-multi-part", label: "Multi-part variation problem" },
+  { id: "power-variation", label: "Extension: variation with powers (y ∝ x², 1/x², …)", extension: true }
 ];
 
 const q = spec => makeQuestion(TOPIC, { ...spec, tags: ["stage5", "variation", ...(spec.tags || [])] });
 const plane = config => ({ engine: "plane-engine", config });
 const d2 = v => fmt(v, 2).replace(/^-/, MINUS);
 const kTxt = k => (Number.isInteger(k) ? String(k) : d2(k));
+
+/* NESA's three sentences for each kind. They mean the same thing. */
+const SAY_DIRECT = ["varies directly as", "is directly proportional to", "is proportional to"];
+const SAY_INVERSE = ["varies inversely as", "is inversely proportional to", "is proportional to the reciprocal of"];
+
+/* ── the language ─────────────────────────────────────────── */
+
+const LETTER_PAIRS = {
+  direct: [["C", "n"], ["d", "t"], ["F", "a"], ["m", "V"], ["y", "x"]],
+  inverse: [["T", "s"], ["P", "V"], ["I", "R"], ["f", "L"], ["y", "x"]]
+};
+const eqDirect = (Y, X) => `${Y} = k${X}`;
+const eqInverse = (Y, X) => `${Y} = [[algfrac:k:${X}]]`;
+
+function variationLanguageQuestion() {
+  const direct = Math.random() < 0.5;
+  const [Y, X] = choice(LETTER_PAIRS[direct ? "direct" : "inverse"]);
+  const say = direct ? SAY_DIRECT : SAY_INVERSE; const other = direct ? SAY_INVERSE : SAY_DIRECT;
+  const right = direct ? eqDirect(Y, X) : eqInverse(Y, X); const wrong = direct ? eqInverse(Y, X) : eqDirect(Y, X);
+  const why = direct ? `${Y} is k times ${X}. Twice ${X} gives twice ${Y}.` : `${Y} is k times the reciprocal of ${X}. Twice ${X} gives half of ${Y}.`;
+  if (Math.random() < 0.6) {
+    const h = choice(say);
+    return q({
+      type: "variation-language", marks: 1,
+      prompt: `${Y} ${h} ${X}. Write this as an equation. Use k for the constant of variation.`,
+      answer: right,
+      working: [why],
+      space: SPACE_SIZES.SMALL,
+      mcDistractors: [wrong, `${Y} = ${X} + k`, `${Y} = k ${MINUS} ${X}`],
+      tags: ["language"]
+    });
+  }
+  const [h1, h2] = shuffle(say).slice(0, 2);
+  return q({
+    type: "variation-language", marks: 1,
+    prompt: `${Y} ${h1} ${X}. Say the same thing in different words.`,
+    answer: `${Y} ${h2} ${X}`,
+    working: [`These mean the same: ${say.join(", ")}.`],
+    space: SPACE_SIZES.SMALL,
+    mcDistractors: shuffle(other).slice(0, 2).map(h => `${Y} ${h} ${X}`).concat(direct ? `${Y} is always k more than ${X}` : `${Y} goes down by the same amount each time ${X} goes up by 1`),
+    tags: ["language"]
+  });
+}
+
+/* ── direct variation ─────────────────────────────────────── */
 
 function directFindKQuestion() {
   const k = choice([2, 3, 4, 5, 6, 1.5, 2.5, 0.4, 0.8, 12]);
@@ -52,8 +103,8 @@ function directFindKQuestion() {
   return q({
     type: "direct-find-k", marks: 3,
     prompt: ask === "y"
-      ? `y varies directly with x, and y = ${kTxt(y1)} when x = ${x1}. Find the constant of variation k, then find y when x = ${x2}.`
-      : `y is directly proportional to x, and y = ${kTxt(y1)} when x = ${x1}. Find k, then find x when y = ${kTxt(y2)}.`,
+      ? `y ${choice(SAY_DIRECT)} x, and y = ${kTxt(y1)} when x = ${x1}. Find the constant of variation k, then find y when x = ${x2}.`
+      : `y ${choice(SAY_DIRECT)} x, and y = ${kTxt(y1)} when x = ${x1}. Find the constant of variation k, then find x when y = ${kTxt(y2)}.`,
     answer: ask === "y" ? `k = ${kTxt(k)}; y = ${kTxt(y2)}` : `k = ${kTxt(k)}; x = ${x2}`,
     working: ["y = kx", `${kTxt(y1)} = k × ${x1}, so k = ${kTxt(k)}`, ask === "y" ? `y = ${kTxt(k)} × ${x2} = ${kTxt(y2)}` : `${kTxt(y2)} = ${kTxt(k)}x, so x = ${x2}`],
     space: SPACE_SIZES.MEDIUM,
@@ -63,11 +114,11 @@ function directFindKQuestion() {
 }
 
 const DIRECT_CONTEXTS = [
-  { set: "The cost C of petrol varies directly with the number of litres L bought.", v: ["L", "C"], unit: ["L", "$"], k: [1.8, 1.9, 2.1, 2.2], xs: [20, 30, 40, 45, 50, 60] },
-  { set: "The distance d travelled at a constant speed varies directly with the time t.", v: ["t", "d"], unit: ["h", "km"], k: [60, 70, 80, 90], xs: [2, 3, 4, 5, 1.5, 2.5] },
-  { set: "The mass m of a steel rod varies directly with its length ℓ.", v: ["ℓ", "m"], unit: ["m", "kg"], k: [3, 4, 5, 7.5], xs: [2, 4, 6, 8, 10, 12] },
-  { set: "A worker's pay P varies directly with the number of hours h worked.", v: ["h", "P"], unit: ["h", "$"], k: [24, 26, 28, 32], xs: [5, 8, 10, 12, 15, 20] },
-  { set: "The stretch s of a spring varies directly with the mass m hung from it.", v: ["m", "s"], unit: ["kg", "cm"], k: [1.5, 2, 2.5, 4], xs: [2, 3, 4, 6, 8, 10] }
+  { set: h => `The cost C of petrol ${h} the number of litres L bought.`, v: ["L", "C"], unit: ["L", "$"], k: [1.8, 1.9, 2.1, 2.2], xs: [20, 30, 40, 45, 50, 60] },
+  { set: h => `At a constant speed, the distance d travelled ${h} the time t.`, v: ["t", "d"], unit: ["h", "km"], k: [60, 70, 80, 90], xs: [2, 3, 4, 5, 1.5, 2.5] },
+  { set: h => `The mass m of a steel rod ${h} its length ℓ.`, v: ["ℓ", "m"], unit: ["m", "kg"], k: [3, 4, 5, 7.5], xs: [2, 4, 6, 8, 10, 12] },
+  { set: h => `A worker's pay P ${h} the number of hours n worked.`, v: ["n", "P"], unit: ["hours", "$"], k: [24, 26, 28, 32], xs: [5, 8, 10, 12, 15, 20] },
+  { set: h => `The stretch s of a spring ${h} the mass m hung from it.`, v: ["m", "s"], unit: ["kg", "cm"], k: [1.5, 2, 2.5, 4], xs: [2, 3, 4, 6, 8, 10] }
 ];
 const withUnit = (v, u) => (u === "$" ? `$${fmt(v, 2).replace(/\.00$/, "")}` : `${kTxt(v)} ${u}`);
 
@@ -77,7 +128,7 @@ function directContextQuestion() {
   const y1 = +(k * x1).toFixed(2); const y2 = +(k * x2).toFixed(2);
   return q({
     type: "direct-context", marks: 3,
-    prompt: `${c.set} When ${c.v[0]} = ${kTxt(x1)} ${c.unit[0]}, ${c.v[1]} = ${withUnit(y1, c.unit[1])}. Find ${c.v[1]} when ${c.v[0]} = ${kTxt(x2)} ${c.unit[0]}.`,
+    prompt: `${c.set(choice(SAY_DIRECT))} When ${c.v[0]} = ${kTxt(x1)} ${c.unit[0]}, ${c.v[1]} = ${withUnit(y1, c.unit[1])}. Find ${c.v[1]} when ${c.v[0]} = ${kTxt(x2)} ${c.unit[0]}.`,
     answer: withUnit(y2, c.unit[1]),
     working: [`${c.v[1]} = k${c.v[0]}`, `k = ${kTxt(y1)} ÷ ${kTxt(x1)} = ${kTxt(k)}`, `${c.v[1]} = ${kTxt(k)} × ${kTxt(x2)} = ${kTxt(y2)}`],
     space: SPACE_SIZES.MEDIUM,
@@ -92,10 +143,10 @@ function directGraphQuestion() {
   const yMax = Math.ceil(Math.max(yp, k.n * 8 / k.d) / 2) * 2 + 2;
   return q({
     type: "direct-graph", marks: 2,
-    prompt: "The graph shows y varying directly with x. Find the equation connecting y and x, and use it to find y when x = 20.",
+    prompt: "In this graph, y varies directly as x. Find the constant of variation and the equation connecting y and x, and use the equation to find y when x = 20.",
     diagram: plane({ xMin: 0, xMax: 8, yMin: 0, yMax, yLabelEvery: yMax > 12 ? 2 : 1, curves: [{ kind: "line", m: k.n / k.d, c: 0, domain: [0, 8] }], points: [{ x: xp, y: yp, label: `(${xp}, ${num(yp)})`, labelPos: "se" }] }),
     answer: `y = ${k.d === 1 ? k.n : k.toString()}x; y = ${num((k.n * 20) / k.d)}`,
-    working: [`The line passes through the origin, so y = kx`, `k = ${num(yp)} ÷ ${xp} = ${k.text()}`, `x = 20: y = ${k.text()} × 20 = ${num((k.n * 20) / k.d)}`],
+    working: [`The line passes through the origin, so y = kx. The gradient is the constant of variation.`, `k = ${num(yp)} ÷ ${xp} = ${k.text()}`, `x = 20: y = ${k.text()} × 20 = ${num((k.n * 20) / k.d)}`],
     space: SPACE_SIZES.MEDIUM,
     mcDistractors: [`y = ${new Q(k.d, k.n).toString()}x; y = ${num(+(k.d * 20 / k.n).toFixed(2))}`, `y = x + ${num(yp - xp)}; y = ${num(20 + yp - xp)}`],
     tags: ["direct variation", "graph"]
@@ -110,8 +161,8 @@ function inverseFindKQuestion() {
   return q({
     type: "inverse-find-k", marks: 3,
     prompt: ask === "y"
-      ? `y varies inversely with x, and y = ${k / x1} when x = ${x1}. Find k, then find y when x = ${x2}.`
-      : `y is inversely proportional to x, and y = ${k / x1} when x = ${x1}. Find k, then find x when y = ${k / x2}.`,
+      ? `y ${choice(SAY_INVERSE)} x, and y = ${k / x1} when x = ${x1}. Find the constant of variation k, then find y when x = ${x2}.`
+      : `y ${choice(SAY_INVERSE)} x, and y = ${k / x1} when x = ${x1}. Find the constant of variation k, then find x when y = ${k / x2}.`,
     answer: ask === "y" ? `k = ${k}; y = ${k / x2}` : `k = ${k}; x = ${x2}`,
     working: ["y = k/x, so k = xy", `k = ${x1} × ${k / x1} = ${k}`, ask === "y" ? `y = ${k} ÷ ${x2} = ${k / x2}` : `x = ${k} ÷ ${k / x2} = ${x2}`],
     space: SPACE_SIZES.MEDIUM,
@@ -137,7 +188,7 @@ function inverseGraphQuestion() {
   const x2 = choice([2, 4, 8].filter(v => v !== xp));
   return q({
     type: "inverse-graph", marks: 2,
-    prompt: `The graph shows y varying inversely with x (x > 0). Find the value of k in y = [[algfrac:k:x]], and find y when x = ${x2}.`,
+    prompt: `In this graph, y varies inversely as x (x > 0). Find the constant of variation k in y = [[algfrac:k:x]], and find y when x = ${x2}.`,
     diagram: plane({ xMin: 0, xMax: 10, yMin: 0, yMax: 14, yLabelEvery: 2, curves: [{ kind: "hyperbola", k, h: 0, v: 0, domain: [k / 14, 10], asymptotes: false }], points: [{ x: xp, y: yp, label: `(${xp}, ${yp})`, labelPos: "ne" }] }),
     answer: `k = ${k}; y = ${num(k / x2)}`,
     working: [`k = xy = ${xp} × ${yp} = ${k}`, `y = ${k} ÷ ${x2} = ${num(k / x2)}`],
@@ -202,8 +253,8 @@ const POWERS = [
   { rel: "y ∝ √x", f: (k, x) => k * Math.sqrt(x), kOf: (x, y) => y / Math.sqrt(x), form: "y = k√x", xs: [4, 9, 16, 25, 36, 100] }
 ];
 const CTX_POWERS = [
-  { text: (x1, y1, x2) => `The distance d metres that an object falls from rest varies directly with the square of the time t seconds. It falls ${y1} m in ${x1} s. How far does it fall in ${x2} s?`, P: 0, k: [4.9, 5], ans: v => `${kTxt(v)} m` },
-  { text: (x1, y1, x2) => `The intensity of light from a lamp varies inversely with the square of the distance from it. At ${x1} m the intensity is ${y1} units. Find the intensity at ${x2} m.`, P: 2, k: [100, 200, 400], ans: v => `${kTxt(v)} units` }
+  { text: (x1, y1, x2) => `The distance d metres that an object falls from rest varies directly as the square of the time t seconds. It falls ${y1} m in ${x1} s. How far does it fall in ${x2} s?`, P: 0, k: [4.9, 5], ans: v => `${kTxt(v)} m` },
+  { text: (x1, y1, x2) => `The intensity of light from a lamp varies inversely as the square of the distance from it. At ${x1} m the intensity is ${y1} units. Find the intensity at ${x2} m.`, P: 2, k: [100, 200, 400], ans: v => `${kTxt(v)} units` }
 ];
 
 function powerVariationQuestion() {
@@ -228,35 +279,34 @@ function powerVariationQuestion() {
 }
 
 function changeEffectQuestion() {
-  const rel = choice([["y ∝ x", 1], ["y ∝ [[algfrac:1:x]]", -1], ["y ∝ x²", 2], ["y ∝ [[algfrac:1:x²]]", -2], ["y ∝ x³", 3]]);
-  const [word, factor] = choice([["doubled", 2], ["tripled", 3], ["halved", 0.5]]);
-  const m = factor ** rel[1];
-  const say = v => (v === 1 ? "stays the same" : v > 1 ? `is multiplied by ${num(v)}` : `is divided by ${num(1 / v)}`);
+  const direct = Math.random() < 0.5;
+  const [word, m, less] = choice([["doubled", 2, 0], ["tripled", 3, 0], ["halved", 2, 1], ["multiplied by 10", 10, 0], ["divided by 4", 4, 1], ["multiplied by 1.5", 1.5, 0], ["multiplied by 5", 5, 0], ["divided by 3", 3, 1]]);
+  const divided = direct ? less : !less;
+  const say = d => `y is ${d ? "divided" : "multiplied"} by ${num(m)}`;
+  const rel = choice(direct ? ["y ∝ x", ...SAY_DIRECT.map(h => `y ${h} x`)] : ["y ∝ [[algfrac:1:x]]", ...SAY_INVERSE.map(h => `y ${h} x`)]);
   return q({
     type: "change-effect", marks: 1,
-    prompt: `If ${rel[0]}, what happens to y when x is ${word}?`,
-    answer: `y ${say(m)}`,
-    working: [`Multiply x by ${num(factor)}: y is multiplied by ${num(factor)}${rel[1] === 1 ? "" : `^${rel[1]}`} = ${num(m)}`.replace("^2", "²").replace("^3", "³").replace("^-1", "⁻¹").replace("^-2", "⁻²")],
+    prompt: `If ${rel}, what happens to y when x is ${word}?`,
+    answer: say(divided),
+    working: [direct ? "In direct variation, y ÷ x stays the same, so both change by the same multiplier." : "In inverse variation, x × y stays the same, so one is divided by what the other is multiplied by."],
     space: SPACE_SIZES.SMALL,
-    mcDistractors: [`y ${say(factor)}`, `y ${say(1 / factor)}`, `y ${say(factor ** 2 === m ? factor ** 3 : factor ** 2)}`].filter(s => s !== `y ${say(m)}`),
+    mcDistractors: [say(!divided), `${num(m)} is ${divided ? "taken away from" : "added to"} y`, "y stays the same"],
     tags: ["variation", "reasoning"]
   });
 }
 
 function completeVariationTableQuestion() {
-  const kind = choice(["direct", "inverse", "square"]);
-  const xs = kind === "inverse" ? [1, 2, 3, 4, 6, 12] : [1, 2, 3, 4, 5, 6];
-  const k = kind === "inverse" ? choice([12, 24, 36]) : choice([2, 3, 4, 5]);
-  const f = x => (kind === "direct" ? k * x : kind === "inverse" ? k / x : k * x * x);
-  const shownIdx = 1;
-  const blanks = [3, 4, 5];
-  const rel = kind === "direct" ? "y varies directly with x" : kind === "inverse" ? "y varies inversely with x" : "y varies directly with the square of x";
+  const direct = Math.random() < 0.5;
+  const xs = direct ? choice([[1, 2, 3, 4, 5, 6], [2, 4, 5, 6, 8, 10], [1, 2, 4, 6, 8, 12]]) : choice([[1, 2, 3, 4, 6, 12], [2, 3, 4, 6, 8, 12]]);
+  const k = direct ? choice([2, 3, 4, 5, 1.5, 2.5]) : choice(xs.includes(8) ? [24, 48] : [12, 24, 36]);
+  const f = x => (direct ? k * x : k / x);
+  const shown = choice([1, 2]);
   return q({
-    type: "complete-variation-table", marks: 2,
-    prompt: `In the table, ${rel}. Complete the table.`,
-    table: { headerRow: false, rows: [["x", ...xs.map(String)], ["y", ...xs.map((x, i) => (i === shownIdx ? num(f(x)) : blanks.includes(i) ? "" : num(f(x))))]] },
-    answer: blanks.map(i => `x = ${xs[i]}: y = ${num(f(xs[i]))}`).join("; "),
-    working: [kind === "direct" ? `y = ${k}x` : kind === "inverse" ? `y = [[algfrac:${k}:x]]` : `y = ${k}x²`],
+    type: "complete-variation-table", marks: 3,
+    prompt: `In the table, y ${choice(direct ? SAY_DIRECT : SAY_INVERSE)} x. Find the constant of variation, and complete the table.`,
+    table: { headerRow: false, rows: [["x", ...xs.map(String)], ["y", ...xs.map((x, i) => (i === shown ? num(f(x)) : ""))]] },
+    answer: `k = ${num(k)}; ${xs.map((x, i) => (i === shown ? "" : `x = ${x}: y = ${num(f(x))}`)).filter(Boolean).join("; ")}`,
+    working: [direct ? `k = ${num(f(xs[shown]))} ÷ ${xs[shown]} = ${num(k)}, so y = ${num(k)}x` : `k = ${xs[shown]} × ${num(f(xs[shown]))} = ${k}, so y = [[algfrac:${k}:x]]`],
     space: "none",
     mcEligible: false,
     tags: ["table"]
@@ -264,25 +314,42 @@ function completeVariationTableQuestion() {
 }
 
 function variationMultiPartQuestion() {
-  const k = choice([0.005, 0.006, 0.008, 0.01]); const v1 = choice([40, 50, 60]); const d1 = +(k * v1 * v1).toFixed(2);
-  const v2 = v1 * 2; const d2v = +(k * v2 * v2).toFixed(2);
+  if (Math.random() < 0.5) {
+    const D = choice([240, 300, 360]); const v1 = choice([60, 50, 40].filter(v => D % v === 0)); const v2 = choice([80, 100, 120, 90].filter(v => D % v === 0 && v !== v1));
+    return q({
+      type: "variation-multi-part", marks: 5,
+      prompt: `The time t hours for a trip varies inversely as the average speed v km/h. At ${v1} km/h, the trip takes ${D / v1} hours.`,
+      subparts: [
+        { label: "(a)", prompt: "Find the constant of variation k, and write an equation for t in terms of v.", marks: 2, answer: `k = ${D}, t = [[algfrac:${D}:v]]`, working: [`k = ${v1} × ${D / v1} = ${D}`] },
+        { label: "(b)", prompt: "What does k mean in this situation?", marks: 1, answer: `The length of the trip is ${D} km.`, working: ["speed × time = distance"] },
+        { label: "(c)", prompt: `How long does the trip take at ${v2} km/h?`, marks: 1, answer: `${num(D / v2)} hours`, working: [`${D} ÷ ${v2} = ${num(D / v2)}`] },
+        { label: "(d)", prompt: "What happens to the time if the average speed is halved?", marks: 1, answer: "It is doubled.", working: ["v × t stays the same."] }
+      ],
+      answer: `(a) k = ${D}, t = [[algfrac:${D}:v]]; (b) the trip is ${D} km; (c) ${num(D / v2)} hours; (d) it is doubled`,
+      working: [],
+      space: SPACE_SIZES.SMALL,
+      tags: ["inverse variation", "context", "multi-part"]
+    });
+  }
+  const k = choice([12, 14, 15, 16]); const a1 = choice([5, 10, 20]); const a2 = choice([12, 25, 30, 40].filter(v => v !== a1));
   return q({
     type: "variation-multi-part", marks: 5,
-    prompt: `In a simple model, the braking distance d metres of a car varies directly with the square of its speed v km/h. At ${v1} km/h the braking distance is ${kTxt(d1)} m.`,
+    prompt: `The area A m² that a tin of paint covers varies directly as the volume V litres. ${a1} litres cover ${k * a1} m².`,
     subparts: [
-      { label: "(a)", prompt: "Write an equation for d in terms of v, and find the constant of variation k.", marks: 2, answer: `d = kv², k = ${k}`, working: [`${kTxt(d1)} = k × ${v1 * v1}`, `k = ${k}`] },
-      { label: "(b)", prompt: `Find the braking distance at ${v2} km/h.`, marks: 1, answer: `${kTxt(d2v)} m`, working: [`d = ${k} × ${v2}² = ${kTxt(d2v)}`, "(doubling v multiplies d by 4)"] },
-      { label: "(c)", prompt: "What happens to the braking distance when the speed is halved?", marks: 1, answer: "It is divided by 4.", working: ["(½)² = ¼"] },
-      { label: "(d)", prompt: "Sketch the shape of the graph of d against v for v ≥ 0.", marks: 1, answer: "Half a parabola starting at the origin, concave up (getting steeper).", working: [], space: SPACE_SIZES.MEDIUM }
+      { label: "(a)", prompt: "Find the constant of variation k, and write an equation for A in terms of V.", marks: 2, answer: `k = ${k}, A = ${k}V`, working: [`k = ${k * a1} ÷ ${a1} = ${k}`] },
+      { label: "(b)", prompt: "What does k mean in this situation?", marks: 1, answer: `Each litre covers ${k} m².`, working: ["area ÷ volume = the area for 1 litre"] },
+      { label: "(c)", prompt: `What area do ${a2} litres cover?`, marks: 1, answer: `${k * a2} m²`, working: [`${k} × ${a2} = ${k * a2}`] },
+      { label: "(d)", prompt: "Describe the graph of A against V.", marks: 1, answer: `A straight line through the origin with a gradient of ${k}.`, working: ["The gradient is the constant of variation."] }
     ],
-    answer: `(a) d = ${k}v²; (b) ${kTxt(d2v)} m; (c) divided by 4; (d) half-parabola from the origin`,
+    answer: `(a) k = ${k}, A = ${k}V; (b) each litre covers ${k} m²; (c) ${k * a2} m²; (d) a straight line through the origin with a gradient of ${k}`,
     working: [],
     space: SPACE_SIZES.SMALL,
-    tags: ["power variation", "context", "multi-part"]
+    tags: ["direct variation", "context", "multi-part"]
   });
 }
 
 const GENERATORS = {
+  "variation-language": variationLanguageQuestion,
   "direct-find-k": directFindKQuestion,
   "direct-context": directContextQuestion,
   "direct-graph": directGraphQuestion,

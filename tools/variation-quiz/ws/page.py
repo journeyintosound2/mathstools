@@ -35,11 +35,11 @@ WS = {
  "direct-and-inverse-variation": dict(core="div", eng=["sg"], makers=["q_kd.js", "q_fk.js"], own="div.js", title="Direct and Inverse Variation",
    desc="Differentiated A4 worksheets on direct and inverse variation (Stage 5, MA5-RAT-P-01, Path): double one and see what happens to the other, test a table, direct, inverse or neither with a reason, words, symbols, equations and graphs, find k and use it, draw the graph on a printed grid, and work backwards. Sweet to Spicy, with a full answer key.",
    sub=f'Printable A4 worksheets from the Variation tab of the teaching tool <a href="{A}same-graph-different-story/?tab=4&amp;kind=test">Same Graph, Different Story</a> and its Student Quizzes (<a href="{QU}direct-inverse-or-neither.html">Direct, Inverse or Neither?</a>, <a href="{QU}find-k-then-use-it.html">Find k, Then Use It</a>). Stage 5, <b>MA5-RAT-P-01</b> (Path). One question runs through all of it: what stays the same?',
-   lv="<b>Sweet</b>: two kinds only, whole numbers, and a box for each step. <b>Mild</b>: some are neither, and both kinds are mixed. <b>Medium</b>: tables with no story, and less help. <b>Spicy</b>: near misses, squares, and any multiplier.",
+   lv="<b>Sweet</b>: two kinds only, whole numbers, and a box for each step. <b>Mild</b>: some are neither, and both kinds are mixed. <b>Medium</b>: tables with no story, and less help. <b>Spicy</b>: near misses, any multiplier, and jobs that change part way.",
    space="<b>Faded by level</b>: at Sweet and Mild a box for each number; at Medium and Spicy lines to write on.",
-   types="Which kind is it (A, B, C), how to write it (D), then solving problems (E, H) and graphs (F, G). <b>By what factor?</b> (I), <b>With a square</b> (J) and <b>Fluency</b> (L) are off until ticked.",
+   types="Which kind is it (A, B, C), how to write it (D), then solving problems (E, H) and graphs (F, G). <b>By what factor?</b> (I), <b>With a square</b> (J, an extension beyond the syllabus dot points) and <b>Fluency</b> (L) are off until ticked.",
    ex="The worked example finds the time for 4 painters; with only F and G ticked it finds k from a graph.",
-   sets=[("A,B,C", "Which kind is it?"), ("D", "Four ways to say it"), ("E,H", "Solve problems"), ("F,G", "Graphs"), ("I,J", "Multipliers and squares"), ("", "A bit of everything")]),
+   sets=[("A,B,C", "Which kind is it?"), ("D", "Four ways to say it"), ("E,H", "Solve problems"), ("F,G", "Graphs"), ("I", "By what factor?"), ("", "A bit of everything")]),
 }
 mk = part
 KIT = ["c3_inputs.js", "c4_items.js", "p1_base.js", "p2_answers.js", "p3_stories.js"]

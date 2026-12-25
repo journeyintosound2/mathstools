@@ -8,14 +8,16 @@
 
   Content:
     - constant rates: the gradient of a straight-line graph as a rate, with
-      units; converting rates
+      units
     - travel (distance–time) graphs: speeds of each section, rests, return
       journeys, steepest = fastest, average speed
-    - average rate of change between two points on a curve
     - describing variable rates: increasing/decreasing at an increasing or
       decreasing rate
     - matching stories to graphs and sketching graphs from stories,
       including containers filling at a constant rate
+  Extension, not in NESA's dot points: converting rates between units, and the
+  average rate of change between two points. A type marked extension is off until
+  a teacher ticks it, and it is not in the online quiz.
 
   Travel and filling graphs are drawn as plane-engine polylines; containers
   are geometry-engine polygons.
@@ -30,17 +32,17 @@ const TOPIC = "Variation and Rates of Change B";
 
 const TYPE_LIST = [
   { id: "gradient-as-rate", label: "The gradient as a rate of change" },
-  { id: "convert-rates", label: "Convert rates between units" },
   { id: "travel-graph-speeds", label: "Travel graphs: speeds of each section" },
   { id: "travel-graph-interpret", label: "Travel graphs: interpret the journey" },
   { id: "compare-rates-graph", label: "Compare two rates on one graph" },
-  { id: "average-rate-curve", label: "Average rate of change from a curve" },
-  { id: "average-rate-table", label: "Average rate of change from a table" },
   { id: "describe-variable-rate", label: "Describe a variable rate of change" },
   { id: "container-filling", label: "Containers filling: which graph?" },
   { id: "story-to-graph", label: "Match a story to a graph" },
   { id: "sketch-from-story", label: "Sketch a graph from a story" },
-  { id: "rates-multi-part", label: "Multi-part rates problem" }
+  { id: "rates-multi-part", label: "Multi-part rates problem" },
+  { id: "convert-rates", label: "Extension: convert rates between units", extension: true },
+  { id: "average-rate-table", label: "Extension: average rate of change from a table", extension: true },
+  { id: "average-rate-curve", label: "Extension: average rate of change from a curve", extension: true }
 ];
 
 const q = spec => makeQuestion(TOPIC, { ...spec, tags: ["stage5", "rates of change", ...(spec.tags || [])] });

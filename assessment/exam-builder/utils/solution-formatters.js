@@ -24,6 +24,7 @@ export function renderMathText(value) {
       `<span class="math-frac"><span>$1</span><span>$2</span></span>`
     )
     .replace(/\[\[sup:([^\]]+)\]\]/g, `<sup class="math-sup">$1</sup>`)
+    .replace(/\[\[sub:([^\]]+)\]\]/g, `<sub class="math-sub" style="font-size:.72em;line-height:0">$1</sub>`)
     .replace(/\r?\n/g, "<br>");
 }
 

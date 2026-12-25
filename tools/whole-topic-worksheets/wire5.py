@@ -53,7 +53,7 @@ DESC = {
  'MA5-GEO-P-01': 'Congruence and similarity tests, and numerical reasoning with reasons.',
  'MA5-GEO-P-02': 'Proofs with congruent and similar triangles, and properties of quadrilaterals.',
  'MA5-CIR-P-01': 'Angle, chord, tangent and secant properties of circles, with reasons.',
- 'MA5-NET-P-01': 'Graphs and networks, weighted paths, planar graphs and Euler’s formula, and Eulerian trails.',
+ 'MA5-NET-P-01': 'Graphs and networks, planar graphs and Euler’s formula, and Eulerian trails.',
  'MA5-DAT-C-01': 'Quartiles and IQR, box plots, outliers, and standard deviation.',
  'MA5-DAT-C-02': 'Bivariate data: scatter plots, association, lines of best fit and predictions.',
  'MA5-DAT-P-01': 'Populations and samples, sampling methods, bias, and reading media reports.',

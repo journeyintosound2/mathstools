@@ -315,7 +315,7 @@ function isRenderableChoice(text) {
   const stripped = value
     .replace(/\[\[frac:-?\d+:-?\d+\]\]/g, "")
     .replace(/\[\[algfrac:[^:\]]+:[^:\]]+\]\]/g, "")
-    .replace(/\[\[sup:[^\]]+\]\]/g, "");
+    .replace(/\[\[su[pb]:[^\]]+\]\]/g, "");
 
   return !stripped.includes("[[");
 }

@@ -38,7 +38,7 @@
    the types that need their own wording. Types that only make sense on paper
    (draw, sketch, prove in full) are in PAPER_ONLY and left to the worksheets.
 */
-import { OUTCOMES, FN } from "./s5-map.js?v=8bf8fe22";
+import { OUTCOMES, FN } from "./s5-map.js?v=0bbd3d28";
 export { OUTCOMES };
 
 const C = (typeof window !== "undefined" ? window : globalThis).MMTQCore;
@@ -698,6 +698,11 @@ spec("trigonometry-d", "obtuse-angle-triangle", q => {
   const m = /^θ ≈ (\d+)° or θ ≈ (\d+)°: (.+)$/.exec(plain(q.answer)); if (!m) return undefined;
   return Object.assign(base(q, { why: RM(m[3]) }), { mode: "set", values: [m[1], m[2]], v: "θ", pre: "<i>θ</i> ≈", unit: "°", tol: 0.5, keys: [","], placeholder: "e.g. 40, 140", sub: "Type both angles, with a comma between them.", answerHTML: RM(`θ ≈ ${m[1]}° or ${m[2]}°`) });
 });
+spec("variation-a", "complete-variation-table", q => {
+  const a = plain(q.answer), k = /k = ([\d.]+)/.exec(a), G = [...a.matchAll(/x = ([\d.]+): y = ([\d.]+)/g)]; if (!k || G.length < 2) return undefined;
+  const two = shuffle(G).slice(0, 2).sort((p, r) => p[1] - r[1]);
+  return MULTI(q, `${cleanPrompt(q.prompt).replace(/ Find the constant.*$/, "")} Find the constant of variation, k, and two of the missing values.`, [{ name: "k", q: NUM(Number(k[1])) }].concat(two.map(g => ({ name: `y when x = ${g[1]}`, q: NUM(Number(g[2])) }))), `k = ${k[1]}; ${two.map(g => `x = ${g[1]}: y = ${g[2]}`).join("; ")}`);
+});
 spec("variation-b", "sketch-from-story", (q, ctx) => {
   const m = /^Sketch a graph of (.+?) against time for this situation: (.+)$/.exec(plain(q.prompt)); if (!m) return undefined;
   const a = plain(q.answer), others = shuffle(ctx.pool().filter(x => x !== a)).slice(0, 3); if (others.length < 2) return null;
@@ -831,6 +836,8 @@ spec("non-linear-relationships-c", "line-curve-intersection", q => {
 /* powers, and a line with a hyperbola (2026-12-25: MA5-NLI-P-01) */
 spec("non-linear-relationships-c", "power-curve-ends", q => MCQ(q, cleanPrompt(q.prompt).replace(/\s*Give a reason\.$/, ""), String(q.answer), shuffle(q.mcDistractors)));
 spec("non-linear-relationships-c", "line-and-hyperbola", q => MCQ(q, cleanPrompt(q.prompt), String(q.answer), shuffle(q.mcDistractors).slice(0, 3)));
+/* logarithms (2026-12-25): the answer is chosen with its reason */
+spec("logarithms", "log-has-a-value", q => MCQ(q, String(q.prompt).replace(" Give a reason.", "").replace("to give a reason.", "to decide."), String(q.answer), q.mcDistractors));
 spec("logarithms", "log-laws-expand", q => {
   const m = /^Expand (log\S*) √(\w) using the log laws\.$/.exec(plain(q.prompt)); if (!m) return undefined;
   return mc(base(q), String(q.answer), shuffle([`2${m[1]} ${m[2]}`, `${m[1]} ${m[2]} − 2`, `${m[1]} [[frac:${m[2]}:2]]`]));

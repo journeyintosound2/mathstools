@@ -89,6 +89,8 @@ MAP = {
   'moving-graphs-and-regions': ('worksheet-creators/stage-5/algebra/moving-graphs-and-regions.html', 'mgr'),
   'polynomials-operations-and-division': ('worksheet-creators/stage-5/algebra/polynomials-operations-and-division.html', 'pod'),
   'polynomials-factors-and-graphs': ('worksheet-creators/stage-5/algebra/polynomials-factors-and-graphs.html', 'pfg'),
+  'logarithms-meaning-graphs-and-scales': ('worksheet-creators/stage-5/algebra/logarithms-meaning-graphs-and-scales.html', 'lmg'),
+  'logarithms-laws-and-equations': ('worksheet-creators/stage-5/algebra/logarithms-laws-and-equations.html', 'lle'),
   'equations-of-lines': ('worksheet-creators/stage-5/algebra/equations-of-lines.html', 'eol'),
   'shapes-on-the-plane': ('worksheet-creators/stage-5/algebra/shapes-on-the-plane.html', 'sop'),
   'moves-and-symmetry': ('worksheet-creators/stage-5/algebra/moves-and-symmetry.html', 'mas'),

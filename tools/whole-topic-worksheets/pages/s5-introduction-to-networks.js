@@ -22,8 +22,6 @@ WSF.page({
   T(G_INTRODUCTION_TO_NETWORKS, 'expected', 'real-world-applications', "Real-world applications of networks", 'graphs-networks'),
   T(G_INTRODUCTION_TO_NETWORKS, 'expected', 'network-from-table', "Draw a network from a table", 'graphs-networks'),
   T(G_INTRODUCTION_TO_NETWORKS, 'expected', 'same-graph-different-drawings', "Same graph drawn in different ways", 'graphs-networks'),
-  T(G_INTRODUCTION_TO_NETWORKS, 'expected', 'weighted-route-length', "Length of a route in a weighted network", 'graphs-networks'),
-  T(G_INTRODUCTION_TO_NETWORKS, 'expected', 'weighted-shortest-path', "Shortest path in a weighted network", 'graphs-networks'),
   T(G_INTRODUCTION_TO_NETWORKS, 'expected', 'planar-and-non-planar', "Planar and non-planar graphs", 'planar-euler'),
   T(G_INTRODUCTION_TO_NETWORKS, 'expected', 'faces-and-euler-formula', "Faces and Euler’s formula", 'planar-euler'),
   T(G_INTRODUCTION_TO_NETWORKS, 'expected', 'connected-walk-trail-path-cycle', "Connected graphs, walks, trails, paths and cycles", 'eulerian'),

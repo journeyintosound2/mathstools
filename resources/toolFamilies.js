@@ -29,6 +29,7 @@
    ========================================================================== */
 
 window.MMT_TOOL_FAMILIES = {
+  "/interactive-tools/stage-5/algebra/one-line-two-units/": [],
   "/interactive-tools/stage-5/algebra/does-it-fit/": [
     "/worksheet-creators/stage-5/algebra/circles-and-other-curves.html",
     "/online-quizzes/stage-5/algebra/non-linear-path/circles-and-other-curves.html",
@@ -122,8 +123,20 @@ window.MMT_TOOL_FAMILIES = {
     "/online-quizzes/stage-5/algebra/polynomials/polynomial-graphs.html",
     "/online-quizzes/stage-5/algebra/polynomials/mixed.html"
   ],
-  "/interactive-tools/stage-5/algebra/add-the-steps/": [],
-  "/interactive-tools/stage-5/algebra/what-power/": [],
+  "/interactive-tools/stage-5/algebra/add-the-steps/": [
+    "/worksheet-creators/stage-5/algebra/logarithms-laws-and-equations.html",
+    "/worksheet-creators/stage-5/algebra/logarithms-meaning-graphs-and-scales.html?types=J",
+    "/online-quizzes/stage-5/algebra/logarithms/laws.html",
+    "/online-quizzes/stage-5/algebra/logarithms/graphs-equations-and-scales.html",
+    "/online-quizzes/stage-5/algebra/logarithms/mixed.html"
+  ],
+  "/interactive-tools/stage-5/measurement-space/only-the-joins-matter/": [],
+  "/interactive-tools/stage-5/algebra/what-power/": [
+    "/worksheet-creators/stage-5/algebra/logarithms-meaning-graphs-and-scales.html?types=A,B,C,D,E,F,G,H,I",
+    "/online-quizzes/stage-5/algebra/logarithms/what-power.html",
+    "/online-quizzes/stage-5/algebra/logarithms/graphs-equations-and-scales.html",
+    "/online-quizzes/stage-5/algebra/logarithms/mixed.html"
+  ],
   "/interactive-tools/stage-5/algebra/which-side/": [
     "/worksheet-creators/stage-5/algebra/moving-graphs-and-regions.html?types=H,I,J,K,L",
     "/online-quizzes/stage-5/algebra/functions/regions.html",

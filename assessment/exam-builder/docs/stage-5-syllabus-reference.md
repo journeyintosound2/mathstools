@@ -144,16 +144,32 @@ radius, completing the square) · identify graphs from equations and vice
 versa · cubic/polynomial curves (y = ax³ + d, y = a(x − p)(x − q)(x − r)).
 
 ### Variation and rates of change A — MA5-RAT-P-01
-Direct variation y = kx (find k, use it, graphs through the origin) ·
-inverse variation y = k/x (find k, use it, hyperbola graphs) · recognise
-direct/inverse from tables, graphs and context · y ∝ x², y ∝ 1/x² variations.
+(NESA's dot points, checked against the syllabus on 25 Dec 2026.)
+Typical examples of direct variation, and of inverse (indirect) variation ·
+the language: y is directly proportional to x, y is proportional to x, y
+varies directly as x; y is inversely proportional to x, y is proportional to
+the reciprocal of x, y varies inversely as x · y ∝ x or y = kx, and y ∝ 1/x or
+y = k/x, where k is the constant of variation · from graphs: y = kx is a
+straight line through the origin and its gradient k is the constant of
+variation; y = k/x is a curve · solve problems with an equation · use linear
+conversion graphs to convert from one unit to another · graph equations of
+direct variation, with or without digital tools.
+Extension, not in the dot points: y ∝ x², y ∝ 1/x² and other powers. Off
+until a teacher ticks it, and never in an online quiz.
 
 ### Variation and rates of change B — MA5-RAT-P-02
-Constant rates of change (gradient as rate) · variable rates: interpret
-distance–time and other graphs where the rate changes (steeper = faster,
-increasing at an increasing/decreasing rate) · average rate of change between
-two points · match stories to graphs and sketch graphs from stories
-(including containers filling).
+(NESA's dot points, checked against the syllabus on 25 Dec 2026.)
+Direct variation graphs increase at a constant rate, and the gradient is the
+rate of change · other graphs with a constant rate, including decreasing ·
+distance–time graphs when the speed varies: the rate of increase or decrease,
+the initial and final points, straight lines for constant relationships and
+curved lines for variable ones · the rate of change in a variety of contexts,
+including direct and inverse variation · describe a rate of change in words,
+such as increasing at a decreasing rate · draw a graph from a description of a
+variable rate of change.
+Extension, not in the dot points: the average rate of change between two
+points, and converting a rate between units. Off until a teacher ticks them,
+and never in an online quiz.
 
 ### Polynomials — MA5-POL-P-01
 Vocabulary (degree, leading coefficient, constant term, monic) · P(x)

@@ -5232,32 +5232,48 @@ window.MMT_TOOL_LINKS = {
       kind: "Teacher tool",
       url: "/interactive-tools/stage-5/algebra/same-graph-different-story/?tab=4",
       ideas: ["variation-problems", "variation-graphs", "solve-variation"],
-      note: "The Variation tab of Same Graph, Different Story, in three parts. Share it: rectangles with the same area slide along the curve y = k ÷ x, so x × y is something you can see. Direct, inverse or neither? Ten stories with four pairs each: double one, then test every pair, because going down is not enough (a candle burning down is neither). Find k from one fact, and use it: twelve stories, from painters and taps to maps and gears. Words, the proportional sign, the equation and the graph, side by side.",
-      tags: ["neither", "test every pair", "find k", "solve variation problems", "direct variation", "inverse variation", "directly proportional", "inversely proportional", "constant of variation", "y = kx", "y = k/x", "hyperbola", "asymptote", "constant product", "speed and time", "wavelength and frequency", "sharing costs", "rectangles with the same area", "predict first", "type your own", "path", "stage 5"]
+      note: "The Variation tab of Same Graph, Different Story, in three parts. Share it: rectangles with the same area slide along the curve y = k ÷ x, so x × y is something you can see. Direct, inverse or neither? Ten stories with four pairs each: double one, then test every pair, because going down is not enough (a candle burning down is neither). Find k from one fact, and use it: twelve stories, from painters and taps to maps and gears. Three ways to say it in words (varies inversely as, is inversely proportional to, is proportional to the reciprocal of), the proportional sign, the equation and the graph, side by side.",
+      tags: ["neither", "test every pair", "find k", "solve variation problems", "varies directly as", "varies inversely as", "proportional to the reciprocal", "direct variation", "inverse variation", "directly proportional", "inversely proportional", "constant of variation", "y = kx", "y = k/x", "hyperbola", "asymptote", "constant product", "speed and time", "wavelength and frequency", "sharing costs", "rectangles with the same area", "predict first", "type your own", "path", "stage 5"]
+    },
+    {
+      title: "One Line, Two Units: Conversion Graphs",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/algebra/one-line-two-units/",
+      ideas: ["solve-variation", "variation-graphs"],
+      note: "One fact is enough to draw a whole graph. 5 miles is about 8 kilometres, and 0 miles is 0 kilometres: the double number line's second line stands up, every pair becomes a point, and the class turns the line about the origin until it fits. Five tabs. Make it: from a fact, or from an equation such as y = 2.5x. Read it both ways: up and across, then across and down, with more or less decided first. Off the edge: 300 miles on a graph that stops at 50, because every pair can be scaled. From zero? 20 °C is 68 °F, so is 200 °C 680 °F? A straight line that is not direct variation. Swap the axes: the same pairs, and the gradient turns over. Thirteen conversions from cooking, sport, travel, farming and trades, or type two units and one fact of your own, such as today's exchange rate. Three levels.",
+      tags: ["conversion graph", "conversion graphs", "linear conversion graph", "convert units", "convert from one unit to another", "read a graph both ways", "miles and kilometres", "inches and centimetres", "pounds and kilograms", "acres and hectares", "knots", "currency conversion", "exchange rate", "Celsius and Fahrenheit", "Celsius and kelvins", "direct variation", "varies directly as", "constant of variation", "y = kx", "graph y = kx", "draw a line through the origin", "gradient", "reciprocal", "swap the axes", "double number line", "straight line through the origin", "predict first", "type your own", "path", "stage 5"]
+    },
+    {
+      title: "Grapher",
+      kind: "Teacher tool",
+      url: "/grapher/",
+      ideas: ["variation-graphs", "solve-variation"],
+      note: "Our own graphing app. Type y = kx and move the slider for k, the constant of variation: the line turns about the origin, and k is its gradient. Type y = k/x beside it to compare the two kinds. Each graph can show its table, and a page of graphs can be shared by link or QR code.",
+      tags: ["grapher", "graphing calculator", "graph y = kx", "graph y = k/x", "graph direct variation", "graph inverse variation", "constant of variation", "slider for k", "line through the origin", "table of values", "path", "stage 5"]
     },
     {
       title: "Direct and Inverse Variation — Worksheet Creator",
       kind: "Worksheet maker",
       url: "/worksheet-creators/stage-5/ratios-rates/direct-and-inverse-variation.html",
       ideas: ["variation-problems", "variation-graphs", "solve-variation"],
-      note: "Printable, Sweet to Spicy, from the Variation tab of Same Graph, Different Story, with an answer key: change one amount and see what happens to the other, test every pair in a table, sort direct, inverse and neither with a reason, the same relationship in words, with the proportional sign, as an equation and as a graph, find k and use it, a table and its graph on a printed grid, k from a graph, work backwards, by what factor, variation with a square, spot the mistake, and quick ones. Buttons choose a set of sections.",
-      tags: ["worksheet generator", "printable", "direct variation", "inverse variation", "directly proportional", "inversely proportional", "constant of variation", "find k", "y = kx", "y = k/x", "inverse square", "table of values", "draw the graph", "work backwards", "percentage change", "spot the mistake", "answer key", "stage 5", "path"]
+      note: "Printable, Sweet to Spicy, from the Variation tab of Same Graph, Different Story, with an answer key: change one amount and see what happens to the other, test every pair in a table, sort direct, inverse and neither with a reason, the same relationship in words, with the proportional sign, as an equation and as a graph, find k and use it, a table and its graph on a printed grid, k from a graph, work backwards, by what factor, spot the mistake, and quick ones. The words are NESA's: varies directly as, varies inversely as, is proportional to the reciprocal of. Variation with a square is an extension, off until ticked. Buttons choose a set of sections.",
+      tags: ["worksheet generator", "printable", "varies directly as", "varies inversely as", "proportional to the reciprocal", "direct variation", "inverse variation", "directly proportional", "inversely proportional", "constant of variation", "find k", "y = kx", "y = k/x", "inverse square", "table of values", "draw the graph", "work backwards", "percentage change", "spot the mistake", "answer key", "stage 5", "path"]
     },
     {
       title: "Direct, Inverse or Neither? — Student Quiz",
       kind: "Student quiz",
       url: "/online-quizzes/stage-5/ratios-rates/direct-and-inverse-variation/direct-inverse-or-neither.html",
       ideas: ["variation-problems", "variation-graphs"],
-      note: "Ten questions, Sweet to Spicy, on telling direct and inverse variation apart. Double one amount: what happens to the other? Test every pair in a table, choose the graph that shows a story, test the points on a graph, say what stays the same and what it means, match words and the symbol for proportional to with equations, find the value that doesn't fit, and spot the mistake. From Mild some are neither: a taxi with a start fee, a candle burning down. Spicy has near misses, where the first two pairs fit and the third doesn't. The teaching tool's board beside the question at Sweet and Mild, on request at Medium. Saves to the student dashboard.",
-      tags: ["quiz", "direct variation", "inverse variation", "directly proportional", "inversely proportional", "proportional to", "constant of variation", "y = kx", "y = k/x", "constant product", "constant ratio", "table of values", "graphs of variation", "neither", "spot the mistake", "stage 5", "path"]
+      note: "Ten questions, Sweet to Spicy, on telling direct and inverse variation apart. Double one amount: what happens to the other? Test every pair in a table, choose the graph that shows a story, test the points on a graph, say what stays the same and what it means, match the words (varies directly as, varies inversely as, is proportional to the reciprocal of) with a story and with an equation, find the value that doesn't fit, and spot the mistake. From Mild some are neither: a taxi with a start fee, a candle burning down. Spicy has near misses, where the first two pairs fit and the third doesn't. The teaching tool's board beside the question at Sweet and Mild, on request at Medium. Saves to the student dashboard.",
+      tags: ["quiz", "varies directly as", "varies inversely as", "proportional to the reciprocal", "direct variation", "inverse variation", "directly proportional", "inversely proportional", "proportional to", "constant of variation", "y = kx", "y = k/x", "constant product", "constant ratio", "table of values", "graphs of variation", "neither", "spot the mistake", "stage 5", "path"]
     },
     {
       title: "Find k, Then Use It — Student Quiz",
       kind: "Student quiz",
       url: "/online-quizzes/stage-5/ratios-rates/direct-and-inverse-variation/find-k-then-use-it.html",
       ideas: ["solve-variation"],
-      note: "Ten questions, Sweet to Spicy, on solving problems with direct and inverse variation. One pair of values gives k, and k gives every other pair: painters, taps, trips, recipes, gears and maps. Finish a table, write the equation (typed any way round), work backwards, read k from a graph, compare two graphs, choose a line or a curve and drag it into place, and say what happens to y when x is multiplied, without finding k. Spicy has fractions for k and variation with a square: light, falling, braking. The teaching tool's board beside the question at Sweet and Mild, on request at Medium. Saves to the student dashboard.",
-      tags: ["quiz", "direct variation", "inverse variation", "find k", "constant of variation", "y = kx", "y = k/x", "y = kx^2", "inverse square", "solve problems", "work backwards", "write the equation", "graphs of variation", "painters problem", "speed and time", "unitary method", "spot the mistake", "stage 5", "path"]
+      note: "Ten questions, Sweet to Spicy, on solving problems with direct and inverse variation. One pair of values gives k, and k gives every other pair: painters, taps, trips, recipes, gears and maps. Finish a table, write the equation (typed any way round), work backwards, read k from a graph, compare two graphs, choose a line or a curve and drag it into place, and say what happens to y when x is multiplied, without finding k. Medium and Spicy have laws given in words, such as a spring, a guitar string and the air in a syringe. Spicy has fractions for k, and a job that changes part way through. The teaching tool's board beside the question at Sweet and Mild, on request at Medium. Saves to the student dashboard.",
+      tags: ["quiz", "varies directly as", "varies inversely as", "proportional to the reciprocal", "direct variation", "inverse variation", "find k", "constant of variation", "y = kx", "y = k/x", "solve problems", "work backwards", "write the equation", "graphs of variation", "painters problem", "speed and time", "unitary method", "spot the mistake", "stage 5", "path"]
     },
     {
       title: "Variation and Rates of Change A: Direct and Inverse Variation — Whole Topic Worksheet",
@@ -5440,6 +5456,54 @@ window.MMT_TOOL_LINKS = {
       ideas: ["examine"],
       note: "Our own graphing app reads logarithms. Type y = log_2(x), or y = log_a(x) with a slider for the base. Swap x and y draws the inverse and the line y = x. A table can multiply each time, so the x values go 1, 2, 4, 8. A link or QR code to share.",
       tags: ["grapher", "graphing calculator", "graph a logarithm", "y = log x", "log base 2", "exponential graph", "inverse", "reflection in y = x", "asymptote", "sliders", "stage 5"]
+    },
+    {
+      title: "Logarithms: What Power? — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/algebra/logarithms/what-power.html",
+      ideas: ["examine"],
+      note: "Path outcome. Ten questions, Sweet to Spicy, from the What Power? teaching tool: count the steps from 1 on a ruler where every step multiplies, put the numbers and the base in the right places as a power and as a logarithm, find x, find a logarithm of a number below 1, find part of a step such as log₈ 4, use a base below 1, choose which logarithms have a value and why, drag a mark to where a logarithm goes, estimate between two whole numbers, and put a mistake right. The teaching tool beside the question. Saves to the student dashboard.",
+      tags: ["quiz", "logarithm", "logarithms", "logs", "definition of a logarithm", "index form", "logarithmic form", "evaluate a logarithm", "negative logarithm", "fraction as a logarithm", "base below 1", "no value", "estimate a logarithm", "powers", "find the mistake", "stage 5", "path"]
+    },
+    {
+      title: "Logarithms: Laws — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/algebra/logarithms/laws.html",
+      ideas: ["laws"],
+      note: "Path outcome. Ten questions, Sweet to Spicy, from the Add the Steps teaching tool: slide two rulers and read off the sum, make one logarithm out of two or three, bring a power to the front, work out log₆ 4 + log₆ 9 without a calculator, pull a logarithm apart with letters, use p and q, choose the index law a law comes from, use the results that are always true, check a claim with numbers, and put a mistake right. The teaching tool beside the question. Saves to the student dashboard.",
+      tags: ["quiz", "log laws", "laws of logarithms", "logarithm laws", "product law", "quotient law", "power law", "simplify logarithms", "expand logarithms", "single logarithm", "in terms of p and q", "log a of 1", "log a of a", "index laws", "find the mistake", "stage 5", "path"]
+    },
+    {
+      title: "Logarithms: Graphs, Equations and Scales — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/algebra/logarithms/graphs-equations-and-scales.html",
+      ideas: ["examine", "laws"],
+      note: "Path outcome. Ten questions, Sweet to Spicy, from the What Power? and Add the Steps teaching tools: swap a table to get the logarithm graph and plot it, choose a graph, compare the features of y = 2ˣ and y = log₂ x, say why a graph is increasing or decreasing, find the base from a point, solve logarithm and exponential equations, take logarithms of both sides, growth and decay, read earthquake, sound and pH scales, and put a mistake right. The teaching tool beside the question. Saves to the student dashboard.",
+      tags: ["quiz", "logarithm graph", "graph of y = log x", "inverse", "reflection in y = x", "asymptote", "increasing or decreasing", "find the base", "logarithmic equations", "exponential equations", "solve 2^x = 20", "take logs of both sides", "growth and decay", "logarithmic scale", "earthquake magnitude", "decibels", "pH", "find the mistake", "stage 5", "path"]
+    },
+    {
+      title: "Logarithms: Mixed — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/algebra/logarithms/mixed.html",
+      ideas: ["examine", "laws"],
+      note: "Path outcome. Ten questions, Sweet to Spicy, from the other three Logarithms quizzes, with earlier topics joined in: index laws, scientific notation, how many digits a big power has, surds, compound interest, and doubling or halving again and again. The teaching tool beside the question. Saves to the student dashboard.",
+      tags: ["quiz", "mixed", "logarithms", "log laws", "logarithmic equations", "exponential equations", "scientific notation", "surds", "fractional indices", "compound interest", "half-life", "revision", "stage 5", "path"]
+    },
+    {
+      title: "Logarithms: Meaning, Graphs and Scales — Worksheet Creator",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-5/algebra/logarithms-meaning-graphs-and-scales.html",
+      ideas: ["examine"],
+      note: "Path outcome. Printable, Sweet to Spicy, from the What Power? and Add the Steps teaching tools, with an answer key that fills in every ruler and draws every graph: fill in a ruler where every step is × 10, count the steps, write it as a power and as a logarithm, find x, which logarithms have a value, which two whole numbers it is between, swap the table of y = 2ˣ and plot both graphs, find the base from a point, compare the two graphs, earthquakes, sound and pH, and spot the mistake. Fluency is off until ticked.",
+      tags: ["worksheet generator", "printable", "logarithm", "logarithms", "logs", "index form", "logarithmic form", "evaluate a logarithm", "estimate a logarithm", "no value", "logarithm graph", "inverse", "asymptote", "find the base", "logarithmic scale", "earthquake magnitude", "decibels", "pH", "find the mistake", "stage 5", "path"]
+    },
+    {
+      title: "Logarithms: Laws and Equations — Worksheet Creator",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-5/algebra/logarithms-laws-and-equations.html",
+      ideas: ["laws"],
+      note: "Path outcome. Printable, Sweet to Spicy, from the Add the Steps teaching tool, with a full answer key: slide two rulers, make one logarithm, a power to the front and back inside, work it out without a calculator, pull a logarithm apart, use p and q, results that are always true, true or not true, solve logarithm and power equations, take logarithms of both sides, growth and decay, and spot the mistake. Off until ticked: fluency, and A paper slide rule, a page to cut out (printed at 100%, 1 to 10 is exactly 10 cm) that multiplies by adding lengths.",
+      tags: ["worksheet generator", "printable", "log laws", "laws of logarithms", "simplify logarithms", "expand logarithms", "single logarithm", "in terms of p and q", "logarithmic equations", "exponential equations", "take logs of both sides", "growth and decay", "slide rule", "hands-on", "cut out", "find the mistake", "stage 5", "path"]
     },
     {
       title: "Logarithms",
@@ -6583,6 +6647,14 @@ window.MMT_TOOL_LINKS = {
 
   "MA5-NET-P-01": [
     {
+      title: "Only the Joins Matter: Networks",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/measurement-space/only-the-joins-matter/",
+      ideas: ["graphs-networks"],
+      note: "Path outcome. Try the seven bridges of Königsberg on the map, then watch the land shrink to dots and the bridges to lines. Five tabs. Seven bridges: vertices, edges, and why a network is also called a graph. Dots and lines: what the vertices, the edges and the degrees mean in flights, phone towers, water pipes and supply chains, and what is cut off when one is taken out. Count the ends: degree, loops, double edges, and why the degrees always add to an even number. Same network? Compare the joins, compare the degrees, then drag the dots of one drawing onto the other. Make one: draw a network that fits, or say why it can't be done. Four levels, Sweet to Spicy. Challenges, and type your own.",
+      tags: ["networks", "graph theory", "vertices", "vertex", "edges", "nodes", "degree of a vertex", "sum of degrees", "handshaking", "loops", "double edges", "multiple edges", "seven bridges", "konigsberg bridges", "map to network", "same network", "isomorphic graphs", "equivalent graphs", "draw a network", "network from a table", "social network", "flights", "phone towers", "supply chain", "connected", "pieces", "real-world networks", "predict first", "challenge", "type your own", "path", "stage 5"]
+    },
+    {
       title: "Number Sum Chain",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-5/measurement-space/square-sum-chain/",
@@ -6595,7 +6667,7 @@ window.MMT_TOOL_LINKS = {
       kind: "Student quiz",
       url: "/online-quizzes/stage-5/measurement-space/introduction-to-networks.html",
       ideas: ["graphs-networks", "planar-euler", "eulerian"],
-      note: "Whole-topic quiz (Path outcome): Graphs and networks, weighted paths, planar graphs and Euler’s formula, and Eulerian trails. Basic and Expected levels; question types can be chosen. Algebra is typed and set out as maths as it is read. Saves to the student dashboard.",
+      note: "Whole-topic quiz (Path outcome): Graphs and networks, planar graphs and Euler’s formula, and Eulerian trails. Basic and Expected levels; question types can be chosen. Algebra is typed and set out as maths as it is read. Saves to the student dashboard.",
       tags: ["quiz", "whole topic", "subset builder", "stage 5", "introduction to networks"]
     },
     {

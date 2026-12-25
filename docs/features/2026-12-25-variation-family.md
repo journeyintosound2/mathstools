@@ -31,7 +31,7 @@ It is listed under MA5-RAT-P-01 as *Direct and Inverse Variation (Same Graph, Di
 |---|---|
 | `tools/variation-quiz/build.py` | Builds both quizzes, the worksheet's bank AND its page source. It runs the first half of `tools/nonlinear-path-quiz/build.py`, so the card, the marking and the moving grid are that family's |
 | `tools/variation-quiz/engines.py` | Cuts the stories, the numbers and the board out of `tools/tool-shell/src/same-graph-different-story.html` |
-| `tools/variation-quiz/parts/` | `p1` tables and graphs with their own scales · `p2` an equation typed any way round · `p3` the stories' words, and lines with a square · `q_kd`, `q_fk` the questions · `z_plans`, `z_names` the papers and the words |
+| `tools/variation-quiz/parts/` | `p1` tables and graphs with their own scales · `p2` an equation typed any way round · `p3` the stories' words, and jobs that change part way · `q_kd`, `q_fk` the questions · `z_plans`, `z_names` the papers and the words |
 | `tools/variation-quiz/ws/` | `div.js` the worksheet's sections · `page.py`, `paper.css` |
 | `online-quizzes/stage-5/ratios-rates/direct-and-inverse-variation/` | Built: `direct-inverse-or-neither.html`, `find-k-then-use-it.html` + `vrq/` |
 | `worksheet-creators/stage-5/ratios-rates/direct-and-inverse-variation.html` | Built: the worksheet creator |
@@ -51,7 +51,8 @@ as `model:n/total`), and come only after checking at Spicy. It stops before the 
 - **Direct, Inverse or Neither?** Double one (or × 3, ÷ 4, + half); test every pair in a table; sort three stories; which graph shows it; is this graph a variation;
   what is k, and what does it mean; words, ∝ and equations; the value that doesn't fit; true or false; spot the mistake. Sweet has only the two kinds; “neither” starts at Mild.
 - **Find k, Then Use It**: find k; use it; finish a table; write the equation; k from a graph; two graphs compared; work backwards; no numbers for k, only “x is multiplied
-  by 3”; choose a line or a curve and drag it into place; with a square (light, falling, braking) at Spicy; spot the mistake.
+  by 3”; choose a line or a curve and drag it into place; a law given in words (spring, shadow, circuit, syringe, guitar string, radio wave, beam) from Medium; a job that
+  changes part way through at Spicy; spot the mistake.
 
 An equation can be typed any way round: y = 24 ÷ x, y = 24/x, xy = 24, x = 24/y.
 
@@ -59,7 +60,7 @@ An equation can be typed any way round: y = 24 ÷ x, y = 24/x, xy = 24, x = 24/y
 
 Sweet to Spicy, with an answer key that draws the graphs and gives the reason. Sections: A change one · B test a table · C direct, inverse or neither, and why ·
 D the same relationship four ways (words, ∝, equation, graph; one graph is left over) · E find k, then use it · F a table and its graph (at Spicy, two graphs that cross) ·
-G k from a graph · H work backwards · K spot the mistake. Off until ticked: I by what factor, J with a square, L fluency. Stories that can only have whole numbers
+G k from a graph · H work backwards · K spot the mistake. Off until ticked: I by what factor, J with a square (an extension), L fluency. Stories that can only have whole numbers
 (painters, taps) are drawn as dots, with a dotted line to show the pattern.
 
 ## Checked
@@ -87,3 +88,21 @@ content statement: each resource is a row, or in the dropdown of a row beside it
   Stage 5 syllabus reference (`assessment/exam-builder/docs/stage-5-syllabus-reference.md`), which also names y ∝ x² and y ∝ 1/x². Worth a check against the syllabus page.
 - A square (y = kx², y = k ÷ x²) is kept small: one question at Spicy, and one worksheet section that is off until ticked.
 - English only.
+
+## NESA's words, and what is an extension (Phase 1 of Variation and Rates of Change, 25 Dec 2026)
+
+The pages were checked against NESA's **dot points**, not only the three content statements. Plan: `claude/variation-rates-plan.md`.
+
+- **The language.** *varies directly as*, *is directly proportional to*, *is proportional to*; *varies inversely as*, *is inversely proportional to*, *is proportional to the
+  reciprocal of*; and *the constant of variation, k*. One list, `SAYW` in `parts/p1_base.js`, says them everywhere in the quizzes and the worksheet, so a question can come in any
+  of the three ways. “Indirect” is given as the other name for inverse in the tool and once in the quiz's true or false questions.
+- **The tool** (Find k, then use it) has a new step, *Three ways to say it*, in the story's own words: *The time varies inversely as the number of painters. Which one says the same
+  thing?* The wrong answers are the other kind, and “when one goes up, the other goes down”, which is true and doesn't say enough. At Getting started it shows the three sentences
+  without a question. `sn` on a story gives the two names a sentence uses.
+- **The quizzes** gained *Say it in words* (`kd-say`): one sentence to choose at Sweet; five true or false from Mild; at Spicy also the other way round, because *the number of painters
+  varies inversely as the time* is just as true. *From words to an equation* has a “Neither” at Spicy. *A rule given in words* (`fk-rule`) and *A job that changes part way*
+  (`fk-left`) replaced the two questions with a square.
+- **The worksheet's section D** uses all three sentences for each kind; at Spicy it gives one pair of values and asks for k and the equation.
+- **Extensions.** y = kx² and y = k ÷ x², average rates and converting rates are not in the dot points. They are out of every student quiz, and stay on worksheets as sections that are
+  off until ticked. In a Revision Generator bank a type marked `extension: true` is not ticked when a teacher adds the topic; in `tools/whole-topic-worksheets/stage5.py` a `~` before a
+  type does the same for the whole-topic worksheet, and it has no row in `online-quizzes/stage-5/topic-quiz/s5-map.js`.

@@ -110,6 +110,12 @@ window.MMT_SERIES = {
       "/interactive-tools/stage-5/algebra/cross-touch-bend/"
     ]
   },
+  "networks": {
+    "name": "Networks",
+    "tools": [
+      "/interactive-tools/stage-5/measurement-space/only-the-joins-matter/"
+    ]
+  },
   "logarithms": {
     "name": "Logarithms",
     "tools": [
@@ -277,6 +283,26 @@ window.MMT_SERIES = {
 };
 
 window.MMT_TOOL_RELATED = {
+  "/interactive-tools/stage-5/algebra/one-line-two-units/": {
+    "related": [
+      "/interactive-tools/stage-5/algebra/same-graph-different-story/",
+      "/interactive-tools/stage-4/measurement-space/unit-conversion-number-line/",
+      "/interactive-tools/stage-5/algebra/start-and-step/",
+      "/interactive-tools/stage-4/ratios-rates/divide-a-ratio/"
+    ],
+    "also": [
+      {
+        "href": "/online-quizzes/stage-5/ratios-rates/direct-and-inverse-variation/find-k-then-use-it.html",
+        "label": "Find k, Then Use It quiz",
+        "small": "One pair of values gives every other pair"
+      },
+      {
+        "href": "/worksheet-creators/stage-5/ratios-rates/direct-and-inverse-variation.html",
+        "label": "Direct and Inverse Variation worksheets",
+        "small": "Find k and use it, a table and its graph, k from a graph"
+      }
+    ]
+  },
   "/interactive-tools/stage-5/algebra/does-it-fit/": {
     "related": [
       "/interactive-tools/stage-5/algebra/move-the-graph/",
@@ -321,7 +347,8 @@ window.MMT_TOOL_RELATED = {
       "/interactive-tools/stage-5/number/earning-money/",
       "/interactive-tools/stage-5/number/compound-interest/",
       "/interactive-tools/stage-4/measurement-space/unit-conversion-number-line/",
-      "/interactive-tools/stage-5/measurement-space/same-product/"
+      "/interactive-tools/stage-5/measurement-space/same-product/",
+      "/interactive-tools/stage-5/algebra/one-line-two-units/"
     ]
   },
   "/interactive-tools/stage-5/algebra/outbreak/": {
@@ -338,6 +365,11 @@ window.MMT_TOOL_RELATED = {
       "/interactive-tools/stage-5/algebra/keep-it-true/",
       "/interactive-tools/stage-5/number/compound-interest/",
       "/interactive-tools/stage-5/algebra/outbreak/"
+    ]
+  },
+  "/interactive-tools/stage-5/measurement-space/only-the-joins-matter/": {
+    "related": [
+      "/interactive-tools/stage-5/measurement-space/square-sum-chain/"
     ]
   },
   "/interactive-tools/stage-5/algebra/what-power/": {
@@ -1132,7 +1164,8 @@ window.MMT_TOOL_RELATED = {
   "/interactive-tools/stage-4/ratios-rates/divide-a-ratio/": {
     "related": [
       "/interactive-tools/stage-4/measurement-space/unit-conversion-number-line/",
-      "/interactive-tools/stage-3/number/ratio-table-division/"
+      "/interactive-tools/stage-3/number/ratio-table-division/",
+      "/interactive-tools/stage-5/algebra/one-line-two-units/"
     ],
     "also": [
       {
@@ -1241,7 +1274,8 @@ window.MMT_TOOL_RELATED = {
   "/interactive-tools/stage-5/number/earning-money/": {
     "related": [
       "/interactive-tools/stage-3/number/ratio-table-division/",
-      "/interactive-tools/stage-4/measurement-space/unit-conversion-number-line/"
+      "/interactive-tools/stage-4/measurement-space/unit-conversion-number-line/",
+      "/interactive-tools/stage-5/algebra/one-line-two-units/"
     ]
   },
   "/interactive-tools/stage-5/number/income-tax/": {
@@ -1392,6 +1426,42 @@ window.MMT_TOOL_RELATED = {
 };
 
 window.MMT_MENU_TEXT = {
+  "/interactive-tools/stage-5/algebra/one-line-two-units/": {
+    "label": "One Line, Two Units: Conversion Graphs",
+    "small": "One fact draws the graph; read it both ways, past the edge, and check that it starts at zero (Path)"
+  },
+  "/online-quizzes/stage-5/algebra/logarithms/what-power.html": {
+    "label": "What Power?",
+    "small": "A logarithm is a power: count the steps from 1"
+  },
+  "/online-quizzes/stage-5/algebra/logarithms/laws.html": {
+    "label": "Laws",
+    "small": "Adding steps multiplies: join, pull apart, check a claim"
+  },
+  "/online-quizzes/stage-5/algebra/logarithms/graphs-equations-and-scales.html": {
+    "label": "Graphs, Equations and Scales",
+    "small": "Swap x and y, solve 2ˣ = 20, earthquakes and sound"
+  },
+  "/online-quizzes/stage-5/algebra/logarithms/mixed.html": {
+    "label": "Mixed",
+    "small": "All three, with surds, index laws and compound interest"
+  },
+  "/worksheet-creators/stage-5/algebra/logarithms-meaning-graphs-and-scales.html": {
+    "label": "Logarithms: Meaning, Graphs and Scales",
+    "small": "Count steps, both ways, find x, estimate, graphs, scales"
+  },
+  "/worksheet-creators/stage-5/algebra/logarithms-laws-and-equations.html": {
+    "label": "Logarithms: Laws and Equations",
+    "small": "The laws, p and q, solving, and a paper slide rule"
+  },
+  "/worksheet-creators/stage-5/algebra/logarithms-meaning-graphs-and-scales.html?types=A,B,C,D,E,F,G,H,I": {
+    "label": "Meaning and Graphs",
+    "small": "Count steps, both ways, find x, estimate, plot the graph"
+  },
+  "/worksheet-creators/stage-5/algebra/logarithms-meaning-graphs-and-scales.html?types=J": {
+    "label": "Scales",
+    "small": "Earthquakes, sound and pH"
+  },
   "/online-quizzes/stage-5/algebra/non-linear-path/exponentials-and-hyperbolas.html": {
     "label": "Exponentials and Hyperbolas",
     "small": "Asymptotes, intercepts, how each curve has moved, and curves to draw"
@@ -1679,6 +1749,10 @@ window.MMT_MENU_TEXT = {
   "/interactive-tools/stage-5/algebra/add-the-steps/": {
     "label": "Add the Steps: Log Laws, Equations and Scales",
     "small": "Slide two rulers to find the laws, then solve equations and read earthquake, sound and pH scales"
+  },
+  "/interactive-tools/stage-5/measurement-space/only-the-joins-matter/": {
+    "label": "Only the Joins Matter: Networks",
+    "small": "Turn a map into a network, count degrees, and drag the dots to see if two are the same"
   },
   "/interactive-tools/stage-5/algebra/what-power/": {
     "label": "What Power? Logarithms and Their Graphs",

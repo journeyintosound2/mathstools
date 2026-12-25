@@ -8,6 +8,7 @@ mapped here to ONE content statement of its outcome, and to a level:
     plain id   Basic and Expected (the first steps of the statement)
     +id        Expected only (the rest of the outcome)
     -id        Basic only (a warm-up the Expected paper does not need)
+    ~id        Expected, an extension beyond the syllabus dot points: off until it is ticked, and never in the online quiz
 
 A type can come from ANOTHER bank (bank:id), e.g. Linear Relationships C
 borrows the midpoint and distance types from A so the formula statements have
@@ -23,6 +24,9 @@ QB = os.path.join(SITE, 'assessment/exam-builder/question-banks')
 ENG = os.path.join(SITE, 'assessment/exam-builder/engines')
 
 # outcome: (bank, page slug, folder under worksheet-creators, title, Core/Path, {statement: "types"})
+# Question types that stay in the Revision Generator as an extension: they are not in the outcome's NESA content, so the
+# whole-topic worksheet and quiz leave them out (Jeff, 25 Dec 2026)
+RG_ONLY = {'introduction-to-networks': {'weighted-route-length', 'weighted-shortest-path'}}
 OUT = {
  'MA5-FIN-C-01': ('financial-mathematics-a', 'number/financial-mathematics-a', 'Financial Mathematics A: Earning, Spending and Simple Interest', 'Core', {
    'earning': 'hourly-wages overtime-penalty-rates salary-conversions commission piecework-royalties +pay-rise-percent-change +leave-loading +taxable-income +tax-payable-table +net-earnings-after-tax',
@@ -92,12 +96,12 @@ OUT = {
    'distinguish': 'which-graph +line-curve-intersection +line-and-hyperbola',
    'polynomial-curves': 'cubic-graphs power-curve-ends +compare-power-curves'}),
  'MA5-RAT-P-01': ('variation-a', 'ratios-rates/variation-and-rates-a', 'Variation and Rates of Change A: Direct and Inverse Variation', 'Path', {
-   'variation-problems': 'identify-variation-context identify-variation-table direct-context +inverse-context +change-effect',
+   'variation-problems': 'variation-language identify-variation-context identify-variation-table direct-context +inverse-context +change-effect',
    'variation-graphs': 'direct-graph inverse-graph',
-   'solve-variation': 'direct-find-k inverse-find-k complete-variation-table +power-variation +variation-multi-part'}),
+   'solve-variation': 'direct-find-k inverse-find-k complete-variation-table +variation-multi-part ~power-variation'}),
  'MA5-RAT-P-02': ('variation-b', 'ratios-rates/variation-and-rates-b', 'Variation and Rates of Change B: Rates of Change', 'Path', {
-   'constant-rate': 'gradient-as-rate convert-rates travel-graph-speeds +travel-graph-interpret +compare-rates-graph',
-   'variable-rates': 'describe-variable-rate average-rate-table container-filling +average-rate-curve',
+   'constant-rate': 'gradient-as-rate travel-graph-speeds +travel-graph-interpret +compare-rates-graph ~convert-rates',
+   'variable-rates': 'describe-variable-rate container-filling ~average-rate-table ~average-rate-curve',
    'construct-graphs': 'story-to-graph sketch-from-story +rates-multi-part'}),
  'MA5-POL-P-01': ('polynomials', 'algebra/polynomials', 'Polynomials', 'Path', {
    'define-operate': 'is-it-a-polynomial polynomial-vocabulary evaluate-polynomial add-subtract-polynomials +multiply-polynomials',
@@ -105,8 +109,8 @@ OUT = {
    'factor-remainder': 'remainder-theorem factor-theorem number-of-zeroes zeroes-and-roots +find-unknown-coefficient +factorise-cubic +solve-cubic +factorise-quartic +solve-quartic',
    'graph': 'polynomial-graph-features which-polynomial-graph root-multiplicity end-behaviour zeroes-after-change which-changed-polynomial +polynomial-from-graph +polynomial-from-touching-graph +sketch-by-factorising +sketch-changed-polynomial'}),
  'MA5-LOG-P-01': ('logarithms', 'algebra/logarithms', 'Logarithms', 'Path', {
-   'examine': 'index-to-log log-to-index evaluate-log +log-graph +log-true-false',
-   'laws': 'log-laws-combine log-laws-evaluate exponential-same-base +log-laws-expand +log-laws-in-terms +solve-log-equation +exponential-with-logs +log-growth-decay'}),
+   'examine': 'index-to-log log-to-index evaluate-log log-has-a-value log-between-integers exponential-log-points +log-base-below-one +log-graph +log-base-from-graph +log-increasing-decreasing +log-scales +log-true-false',
+   'laws': 'log-results log-laws-combine log-laws-evaluate exponential-same-base +log-laws-expand +log-laws-in-terms +solve-log-equation +log-equation-with-laws +exponential-with-logs +log-growth-decay'}),
  'MA5-FNC-P-01': ('functions-graphs', 'algebra/functions-and-other-graphs', 'Functions and Other Graphs', 'Path', {
    'relations-functions': 'function-ordered-pairs vertical-line-test evaluate-function +substitute-expression +solve-f-equals-k',
    'domain-range': 'domain-range-graph domain-range-equation move-a-point describe-transformation which-moved-graph +rule-from-moved-graph +sketch-moved-graph +equation-after-move +domain-range-after-move +function-multi-part',
@@ -154,7 +158,7 @@ OUT = {
    'angle-chord': 'circle-vocabulary chord-perpendicular angle-at-centre angle-semicircle same-segment +cyclic-quadrilateral +cyclic-exterior +intersecting-chords',
    'tangent-secant': 'tangent-radius two-tangents +alternate-segment +secants-tangents'}),
  'MA5-NET-P-01': ('introduction-to-networks', 'measurement-space/introduction-to-networks', 'Introduction to Networks', 'Path', {
-   'graphs-networks': 'network-definition vertices-edges-degree sum-of-degrees real-world-applications network-from-table +same-graph-different-drawings +weighted-route-length +weighted-shortest-path',
+   'graphs-networks': 'network-definition vertices-edges-degree sum-of-degrees real-world-applications network-from-table +same-graph-different-drawings',
    'planar-euler': 'planar-and-non-planar faces-and-euler-formula',
    'eulerian': 'connected-walk-trail-path-cycle eulerian-trails-circuits konigsberg-bridges'}),
  'MA5-DAT-C-01': ('data-analysis-a', 'statistics-probability/data-analysis-a', 'Data Analysis A: Quartiles, Box Plots and Standard Deviation', 'Core', {
@@ -224,8 +228,8 @@ def main():
         rows, used = [], [bank]
         for sid in sids:                       # syllabus order
             for tok in spec[sid].split():
-                lv = 'E' if tok[0] == '+' else ('B0' if tok[0] == '-' else 'B')
-                tok = tok.lstrip('+-')
+                lv = 'X' if tok[0] == '~' else 'E' if tok[0] == '+' else ('B0' if tok[0] == '-' else 'B')
+                tok = tok.lstrip('+-~')
                 b, tid = (tok.split(':') if ':' in tok else (bank, tok))
                 if b not in used: used.append(b)
                 rows.append((b, tid, lv, sid))
@@ -235,17 +239,17 @@ def main():
             assert tid in info[b][1], (oc, b, tid)
             assert tid not in seen, (oc, 'duplicate', tid); seen.add(tid)
         # every type of the page's own bank is used
-        missing = set(info[bank][1]) - {t for b, t, *_ in rows if b == bank}
+        missing = set(info[bank][1]) - {t for b, t, *_ in rows if b == bank} - RG_ONLY.get(bank, set())
         assert not missing, (oc, 'unmapped', sorted(missing))
         js = ['/* %s — %s (%s). BUILT by stage5.py: types from the Revision Generator Stage 5' % (title, oc, kind),
               '   banks, mapped to this outcome\'s content statements. Basic = the first steps of each',
               '   statement; Expected = the whole outcome. */',
-              'const T = (gen, lv, id, label, stmt) => RG.type(gen, lv, id, label, stmt);']
+              'const T = (gen, lv, id, label, stmt, o) => Object.assign(RG.type(gen, lv, id, label, stmt), o);' if any(r[2] == 'X' for r in rows) else 'const T = (gen, lv, id, label, stmt) => RG.type(gen, lv, id, label, stmt);']
         items = []
         for b, tid, lv, sid in rows:
             label = info[b][1][tid]
             for L in (['basic', 'expected'] if lv == 'B' else ['basic'] if lv == 'B0' else ['expected']):
-                items.append((L, "  T(%s, '%s', '%s', %s, '%s')" % (alias(b), L, tid, json.dumps(label, ensure_ascii=False), sid)))
+                items.append((L, "  T(%s, '%s', '%s', %s, '%s'%s)" % (alias(b), L, tid, json.dumps(label, ensure_ascii=False), sid, ", { off: true }" if lv == 'X' else '')))
         items.sort(key=lambda x: 0 if x[0] == 'basic' else 1)
         total += len(rows)
         st = [s['text'] for s in stm[oc]]
