@@ -16,6 +16,9 @@ nmq/quiz.css = base.css (the shared quiz look) + quiz-extra.css.
 The four pages are shell.html with their scope, title and tool name; each gets ?v= stamps.
 """
 import hashlib, os, re, sys
+sys.dont_write_bytecode = True
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "quiz-frame", "calc"))
+import calc  # the MMT-100AU, docked: the one calculator for every quiz
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
@@ -136,7 +139,9 @@ PARTS = sorted(p for p in os.listdir(os.path.join(HERE, "parts")) if p.endswith(
 src = "".join(open(os.path.join(HERE, "parts", p), encoding="utf-8").read() for p in PARTS)
 assert src.count("/*@ENGINES@*/") == 1
 js = src.replace("/*@ENGINES@*/", engines)
+js = calc.js(js)
 css = open(os.path.join(HERE, "base.css"), encoding="utf-8").read() + "\n" + open(os.path.join(HERE, "quiz-extra.css"), encoding="utf-8").read()
+css = calc.css(css)
 os.makedirs(ENGD, exist_ok=True)
 open(os.path.join(ENGD, "quiz.js"), "w", encoding="utf-8").write(js)
 open(os.path.join(ENGD, "quiz.css"), "w", encoding="utf-8").write(css)
@@ -153,6 +158,7 @@ PAGES = [
    "Ten questions mixing scientific notation, rounding and significant figures, and absolute and percentage error, Sweet to Spicy."),
 ]
 shell = open(os.path.join(HERE, "shell.html"), encoding="utf-8").read()
+shell = calc.html(shell)
 for slug, scope, title, short, desc in PAGES:
     h = (shell.replace("@TITLE@", title).replace("@SHORT@", short.lower()).replace("@SCOPE@", scope).replace("@SLUG@", slug)
          .replace("@DESC@", desc).replace("@CSSV@", v(css)).replace("@JSV@", v(js)))

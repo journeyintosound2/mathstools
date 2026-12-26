@@ -1,0 +1,925 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Where Can C Go? Types of Triangles | Mills Maths Tools</title>
+  <meta name="description" content="Name and classify triangles by finding every place the third corner can go. Read the marks, find the line and the two circles that make two sides equal, find where a triangle is acute-angled, right-angled or obtuse-angled, then put the two maps together and see which kinds of triangle can be made." />
+  <style>
+/*@SHELL_CSS@*/
+/*@INC relate/stage.css@*/
+/*@INC relate/bits.css@*/
+/*@INC relate/steps.css@*/
+/*@INC relate/parts.css@*/
+
+    /* ================= Where Can C Go? (2026-12-27) ================= */
+    .bigN{ font-size:1.32em; line-height:1.2; white-space:normal; margin:.1em 0 .1em; font-family:var(--uiFont); font-weight:900; } .cEq{ color:#6d28d9; } .cRa{ color:#c2410c; } .cAc{ color:#1d4ed8; } .cOb{ color:#be185d; }
+    .chal{ border:1.5px solid #f9a8d4; background:#fdf2f8; color:#831843; border-radius:.8em; padding:.4em .65em; font-weight:850; font-size:.94em; line-height:1.4; margin-top:.5em; } .chal.done{ border-color:#86efac; background:#dcfce7; color:#14532d; }
+    .ovRow .ovChip{ white-space:normal; max-width:100%; text-align:left; line-height:1.25; }
+    .qSlot .prb{ font-family:var(--uiFont); font-weight:800; font-size:.64em; line-height:1.45; color:var(--ink); } .prb .nw, .sayT .nw, .vSay .nw, .ovChip .nw, .vHead .nw, .hw .nw, .chal .nw{ font-family:var(--mathFont); font-weight:700; font-size:1.06em; white-space:nowrap; }
+    .nw i, .lv{ font-style:italic; } .nw i.sl{ padding:0 .14em 0 .04em; }
+    /* the 3 by 3 table: sides across, angles down */
+    .t33{ border-collapse:separate; border-spacing:3px; width:100%; margin:.35em 0 .1em; table-layout:fixed; } .t33 th{ font:850 .66em/1.15 var(--uiFont); color:var(--muted); padding:.1em 0; } .t33 th:first-child{ width:18%; text-align:left; } .t33 td{ height:2.05em; border-radius:.55em; background:#f1f5f9; border:1.5px solid #e2e8f0; text-align:center; font:900 1em/1 var(--uiFont); color:#94a3b8; padding:0; }
+    .t33 td.got{ background:#dcfce7; border-color:#86efac; color:#166534; } .t33 td.no{ background:#fee2e2; border-color:#fca5a5; color:#991b1b; } .t33 td.cur{ box-shadow:0 0 0 2.5px var(--acc); }
+    .wl .t33{ width:auto; min-width:13em; } .key3{ display:flex; flex-wrap:wrap; gap:.2em .9em; font-weight:800; font-size:.82em; color:var(--muted); margin-top:.45em; } .key3 b{ font-weight:900; }
+    @media (max-width:700px){ .t33 td{ height:1.55em; } .t33{ border-spacing:2px; } }
+    /* on a tablet held upright, and on a phone, the settings open on the screen, not off the side of it */
+    @media (max-width:1000px){ .menuWrap:has(> #settingsMenu){ position:static; } .settingsMenu.open{ left:8px; right:auto; transform:none; min-width:0; max-width:calc(100vw - 16px); } .settingsMenu .selRow select{ min-width:0; max-width:64vw; } }
+    /* a phone held sideways: a smaller picture on the question card */
+    @media (max-height:520px){ .qFig.sc{ width:auto; height:26vh; } .qSlotWrap .t33 td{ height:1.1em; } }
+    /* four tabs on a phone */
+    @media (max-width:760px){ .app .modeSwitch{ grid-template-columns:repeat(4,minmax(0,1fr)); } }
+    .askL.two .ovChip{ padding-left:.45em; padding-right:.45em; }
+    .ownGrid .lab small{ font-weight:700; }
+</style>
+<!--@HEAD@-->
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="mmtTopbar">
+      <!--@BRAND@-->
+      <div class="mmtTopTitle">Where Can C Go?</div>
+      <div class="topActions">
+        <div class="menuWrap">
+          <button class="btn" id="settingsBtn" type="button" aria-haspopup="true" aria-expanded="false">Settings &#9662;</button>
+          <nav class="dropMenu settingsMenu" id="settingsMenu" aria-label="Settings">
+            <div class="settingsHead">New questions</div>
+            <label class="selRow" id="levRow"><span>Level</span>
+              <select id="levSel" aria-label="Level"><option value="mix">Mixed</option><option value="sweet">Sweet: see it, name it</option><option value="mild">Mild: find the places, turned triangles</option><option value="med">Medium: is it possible? Say why first</option><option value="spicy">Spicy: find every place</option></select></label>
+            <div class="settingsRule" role="separator"></div>
+            <div class="settingsHead">Steps</div>
+            <label class="sw" id="whatRow"><input type="checkbox" id="whatToggle"><span class="track"></span><span>The extra questions</span></label>
+            <label class="sw" id="temRow"><input type="checkbox" id="temToggle"><span class="track"></span><span>Tempting mistakes</span></label>
+            <div class="settingsRule" role="separator"></div>
+            <div class="settingsHead">On screen</div>
+            <!--@FSZ@-->
+          </nav>
+        </div>
+        <!-- mmt-links -->
+        <!-- /mmt-links -->
+        <button class="btn btn-primary" id="newBtn" type="button" title="New question (Enter)">New question</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="card boardCard" id="boardCard">
+        <div class="boardTop">
+          <div class="modeSwitch" id="modeSw" role="tablist" aria-label="Part">
+            <button class="modeBtn" id="mode1" role="tab" aria-selected="true" type="button" title="Read the marks (1)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20 12 4l8 16z"/><path d="m6.200 11 3 1.500M17.800 11l-3 1.500"/></svg></span>
+              <span class="txt">Read the marks<small>what do we know?</small></span>
+            </button>
+            <button class="modeBtn" id="mode2" role="tab" aria-selected="false" type="button" title="By its sides (2)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8.500" cy="12" r="6.500"/><circle cx="15.500" cy="12" r="6.500"/><path d="M12 3v18"/></svg></span>
+              <span class="txt">By its sides<small>where are two equal?</small></span>
+            </button>
+            <button class="modeBtn" id="mode3" role="tab" aria-selected="false" type="button" title="By its angles (3)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3v18M19 3v18"/><circle cx="12" cy="13" r="7"/></svg></span>
+              <span class="txt">By its angles<small>the largest one decides</small></span>
+            </button>
+            <button class="modeBtn" id="mode4" role="tab" aria-selected="false" type="button" title="Two names (4)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.500" y="3.500" width="17" height="17" rx="1.500"/><path d="M9.200 3.500v17M14.800 3.500v17M3.500 9.200h17M3.500 14.800h17"/></svg></span>
+              <span class="txt">Two names<small>sides and angles</small></span>
+            </button>
+          </div>
+          <!--@INC relate/topright.html@-->
+        </div>
+        <!--@INC relate/boardmain.html@-->
+      </section>
+
+      <!--@INC relate/side.html@-->
+    </main>
+  </div>
+
+  <!--@INC relate/qcard.html@-->
+
+<script>
+/*@SHELL_JS@*/
+</script>
+<script>
+(function(){
+  "use strict";
+/*@INC relate/util.js@*/
+
+/*@INC relate/bits.js@*/
+
+  /* =====================================================================
+     WHERE CAN C GO?: settings
+     ===================================================================== */
+  const STORE = "mmt.whereCanCGo.v1";
+  const TABS = [1, 2, 3, 4];
+  const TAG = { 1:"Read the marks", 2:"By its sides", 3:"By its angles", 4:"Two names" };
+  const SET0 = { tab:1, lev:"mix", what:true, tem:false };
+
+/*@INC relate/stage.js@*/
+
+/*@INC relate/steps.js@*/
+
+/*@INC relate/parts.js@*/
+
+/*@INC relate/tri.js@*/
+
+  /* =====================================================================
+     THE QUESTIONS. A triangle is ABC, or other letters, always in order anticlockwise. In tabs 2 to 4 AB is L cm long, and C can go anywhere
+     ===================================================================== */
+  const near0 = (a, b) => Math.abs(a - b) < 1e-6 * Math.max(1, Math.abs(b));
+  const LMIX = ["sweet", "mild", "mild", "med", "med", "spicy"], R3 = Math.sqrt(3) / 2;
+  const TR = (L, C) => [[-L / 2, 0], [L / 2, 0], C], nw = t => `<span class="nw">${t}</span>`;
+  const until = (f, ok, alt) => { for(let i = 0; i < 400; i++){ const q = f(); if(q && ok(q)) return q; } return alt; };
+  const TN = ["PQR", "DEF", "XYZ", "RST", "FGH", "MNP"], TURN = [35, 70, 110, 145, 180, 205, 250, 290, 325], turned = () => pick(TURN);
+
+  /* ---------------- tab 1: v is the corner that the marks are about ---------------- */
+  /* m: "iso" two equal sides meet at v · "ra" a right angle at v · "rai" both · "equi" all three. z: the size of the angle at v (iso), or at the next corner (ra) */
+  const angV = q => { const o = [], v = q.v, a = (v + 1) % 3, b = (v + 2) % 3; if(q.m === "equi") return [60, 60, 60]; if(q.m === "iso"){ o[v] = q.z; o[a] = o[b] = (180 - q.z) / 2; } else if(q.m === "ob"){ o[v] = q.z; o[a] = o[b] = (180 - q.z) / 2; } else { o[v] = 90; o[a] = q.m === "rai" ? 45 : q.z; o[b] = 90 - o[a]; } return o; };
+  /* the turn that puts corner v at the top, or a right angle at the bottom left */
+  const upTurn = q => { const P = centred(triAA(...angV(q), 10)), v = q.v; if(q.m === "iso" || q.m === "equi" || q.m === "ob"){ const a = P[(v + 1) % 3], b = P[(v + 2) % 3]; return -Math.atan2(b[1] - a[1], b[0] - a[0]) / DEG; } const a = P[(v + 1) % 3]; return -Math.atan2(a[1] - P[v][1], a[0] - P[v][0]) / DEG; };
+  function mkMark(l){
+    if(l === "sweet"){ const n = Math.random() < .5 ? "ABC" : pick(TN), v = rnd(0, 2), m = pick(["iso", "iso", "ra", "equi"]); if(Math.random() < .3) return { kind:"looks", n, v, m:pick(["iso", "ra", "equi"]), z:m === "iso" ? pick([40, 50]) : 50 }; return { kind:"read", n, v, m, z:m === "iso" ? pick([40, 50, 70, 80]) : pick([35, 40, 50, 55]), d:0 }; }
+    if(l === "mild"){ const n = pick(TN), v = rnd(0, 2), m = pick(["iso", "iso", "ra", "rai", "equi"]); if(Math.random() < .3) return { kind:"looks", n, v, m:pick(["iso", "ra", "equi"]), z:pick([35, 45]), d:pick([0, 40, 320]) }; return { kind:"read", n, v, m, z:m === "iso" ? pick([25, 30, 100, 110, 130, 46]) : pick([20, 25, 65, 70, 35]), d:turned() }; }
+    if(l === "med"){ const m = pick(["rai", "iso", "ra", "rai"]); return { kind:"say", n:pick(TN), v:rnd(0, 2), m, z:m === "iso" ? pick([40, 100, 50, 70]) : pick([35, 55, 60, 30]), d:turned() }; }
+    return { kind:"must", n:pick(TN), v:rnd(0, 2), c:rnd(0, 3), d:pick([0, 25, 335, 40, 320]) };
+  }
+
+  /* ---------------- tab 2: the lengths of BC, CA and AB ---------------- */
+  const SI = [[5, 5, 6], [5, 5, 8], [6, 6, 7], [7, 7, 8], [4, 4, 6], [6, 6, 10], [3, 7, 7], [4, 6, 6], [8, 6, 6], [10, 7, 7], [5, 8, 8], [7, 3, 7], [6, 4, 6], [6, 8, 6], [7, 10, 7], [8, 5, 8]], SE = [4, 5, 6, 7, 8, 9].map(z => [z, z, z]), SS = [[4, 6, 8], [6, 4, 8], [5, 6, 7], [7, 5, 8], [5, 3, 7], [6, 7, 9], [4, 5, 6], [3, 4, 5], [9, 6, 7], [5, 8, 6]];
+  const TH = [[6, 4], [6, 5], [6, 8], [6, 2], [6, 3], [5, 8], [5, 2], [8, 5], [8, 3], [8, 4], [4, 9], [4, 6], [3, 7], [10, 6], [10, 4], [7, 5], [7, 3]];
+  const HS = [[6, 2], [6, 3], [6, 4], [6, 6], [6, 7], [8, 4], [8, 5], [8, 6], [8, 8], [8, 9], [5, 2], [5, 3], [5, 5], [5, 6], [10, 5], [10, 6], [10, 10], [10, 12]];
+  const nIso = (L, h) => Math.abs(h - L) < 1e-9 ? 3 : h > L ? 1 : 5, nRa = (L, h) => Math.abs(h - L / 2) < 1e-9 ? 3 : h > L / 2 ? 2 : 4;
+  const LS = [5, 6, 7, 8, 10];
+  function mkSides(l){
+    if(l === "sweet" || l === "mild" && Math.random() < .72){ const x = Math.random(), s = x < .6 ? pick(SI) : x < .78 ? pick(SE) : pick(SS); return { kind:"kind2", s, d:l === "sweet" ? 0 : turned() }; }
+    if(l === "mild") return { kind:"map2", L:pick(LS) };
+    if(l === "med"){ const z = pick(TH); return { kind:"third", L:z[0], r:z[1] }; }
+    const z = pick(HS); return { kind:"line", L:z[0], h:z[1] };
+  }
+
+  /* ---------------- tab 3: the angles at A, B and C ---------------- */
+  const AA = [[50, 60, 70], [65, 55, 60], [80, 60, 40], [55, 75, 50], [70, 65, 45], [45, 60, 75], [60, 40, 80]], AR = [[35, 55, 90], [30, 60, 90], [50, 40, 90], [90, 35, 55], [90, 50, 40], [40, 90, 50], [30, 90, 60], [90, 25, 65]], AO = [[35, 25, 120], [40, 30, 110], [15, 25, 140], [30, 20, 130], [120, 25, 35], [110, 40, 30], [30, 125, 25], [35, 105, 40], [100, 45, 35]];
+  const PS = {
+    rr:{ t:"two right angles", a:90, b:90 }, oo:{ t:"two obtuse angles", a:110, b:105 }, ro:{ t:"a right angle and an obtuse angle", a:90, b:115 }, one:{ t:"only one acute angle", a:110, b:90 },
+    aaa:{ t:"three acute angles", a:70, b:60, ok:1 }, rd:{ t:"a right angle, and two different acute angles", a:90, b:35, ok:1 }, big:{ t:"an angle of more than 170°", a:4, b:4, ok:1 }
+  };
+  const HR = [[6, 2], [6, 3], [6, 4], [6, 5], [8, 3], [8, 4], [8, 6], [10, 3], [10, 4], [10, 5], [10, 8], [4, 1], [4, 2], [4, 3], [12, 5], [12, 6], [12, 8]];
+  function mkAngs(l){
+    if(l === "sweet" || l === "mild" && Math.random() < .72) return { kind:"kind3", a:pick(pick([AA, AR, AO])), d:l === "sweet" ? 0 : turned() };
+    if(l === "mild") return { kind:"map3", L:pick(LS) };
+    if(l === "med") return { kind:"poss", c:pick(["rr", "oo", "ro", "one", "aaa", "rd", "big", "rr", "ro"]) };
+    const z = pick(HR); return { kind:"line3", L:z[0], h:z[1] };
+  }
+
+  /* ---------------- tab 4: both names ---------------- */
+  const BI = [[65, 65, 50], [70, 70, 40], [40, 40, 100], [30, 30, 120], [45, 45, 90], [40, 70, 70], [100, 40, 40], [90, 45, 45], [120, 30, 30], [70, 40, 70], [40, 100, 40], [45, 90, 45], [50, 65, 65], [80, 50, 50]];
+  /* the kinds, and a place for C that makes one (in parts of AB); x: it can’t be made */
+  const CN = {
+    ri:{ s:"i", a:"r", C:[-.5, 1] }, oi:{ s:"i", a:"o", C:[0, .28] }, ai:{ s:"i", a:"a", C:[0, 1] }, rs:{ s:"s", a:"r", C:[-.5, .6] }, os:{ s:"s", a:"o", C:[-.75, .55] }, as:{ s:"s", a:"a", C:[.22, .72] }, ae:{ s:"e", a:"a", C:[0, R3] }, re:{ s:"e", a:"r", x:1 }, oe:{ s:"e", a:"o", x:1 }
+  };
+  const LG = [[6, 4], [6, 8], [5, 3], [8, 6], [4, 6], [8, 5], [10, 6], [7, 4], [6, 9]];
+  function mkBoth(l){
+    if(l === "sweet" || l === "mild" && Math.random() < .72){ const x = Math.random(); return { kind:"both", a:x < .55 ? pick(BI) : x < .68 ? [60, 60, 60] : pick(pick([AA, AR, AO])), d:l === "sweet" ? 0 : turned() }; }
+    if(l === "mild") return { kind:"map4", L:pick(LS) };
+    if(l === "med") return { kind:"can", c:pick(["ri", "oi", "ri", "oi", "re", "oe", "ai", "rs", "ae"]), L:6 };
+    if(Math.random() < .5) return { kind:"every", L:pick([4, 6, 8, 10]) }; const z = pick(LG); return { kind:"legs", L:z[0], r:z[1] };
+  }
+
+  let lastL = "", lastK = "";
+  const FIRST = {
+    1:{ sweet:{ kind:"read", n:"ABC", v:2, m:"iso", z:50, d:0 }, mild:{ kind:"looks", n:"ABC", v:2, m:"iso", z:50 }, med:{ kind:"say", n:"PQR", v:0, m:"rai", z:45, d:35 }, spicy:{ kind:"must", n:"PQR", v:0, c:0, d:0 } },
+    2:{ sweet:{ kind:"kind2", s:[5, 5, 6], d:0 }, mild:{ kind:"map2", L:6 }, med:{ kind:"third", L:6, r:4 }, spicy:{ kind:"line", L:6, h:4 } },
+    3:{ sweet:{ kind:"kind3", a:[40, 30, 110], d:0 }, mild:{ kind:"map3", L:6 }, med:{ kind:"poss", c:"rr" }, spicy:{ kind:"line3", L:6, h:2 } },
+    4:{ sweet:{ kind:"both", a:[45, 45, 90], d:0 }, mild:{ kind:"map4", L:6 }, med:{ kind:"can", c:"ri", L:6 }, spicy:{ kind:"every", L:6 } }
+  };
+  function atLev(t, l, i){
+    if(!["sweet", "mild", "med", "spicy"].includes(l)) l = "sweet";
+    const q = i === 0 ? JSON.parse(JSON.stringify(FIRST[t][l])) : [mkMark, mkSides, mkAngs, mkBoth][t - 1](l);
+    return Object.assign({ tab:t, l }, q);
+  }
+  function makeQ(t, set){ let l = set.lev; if(l === "mix"){ do l = pick(LMIX); while(l === lastL && Math.random() < .8); } lastL = l; let q; for(let i = 0; i < 4; i++){ q = atLev(t, l); if(q.kind !== lastK) break; } lastK = q.kind; return q; }
+  const DEFQ = {}; TABS.forEach(t => { DEFQ[t] = () => atLev(t, S.set.lev === "mix" ? "mild" : S.set.lev, 0); });
+  const qSig = q => q.kind + JSON.stringify([q.n, q.v, q.m, q.z, q.d, q.c, q.s, q.a, q.L, q.r, q.h]);
+  const okQ = () => ({ ok:true, msg:"" });
+  const outcomeOf = () => ["MA4-GEO-C-01", "Identifies and applies the properties of triangles and quadrilaterals to solve problems", false];
+
+  /* ---------------- what follows from the question ---------------- */
+  function derive(q){
+    const R = {}, K = q.kind;
+    if(q.tab === 1){
+      const n = R.n = q.n, v = R.v = q.v, a = R.i = (v + 1) % 3, b = R.j = (v + 2) % 3; R.S = i => nw(sN(i, n)); R.A = i => nw(aN_(i, n)); R.T = nw("△" + n);
+      const qq = K === "must" ? { v, m:["equi", "rai", "ob", "rai"][q.c], z:110 } : q; R.P0 = centred(triAA(...angV(qq), 10)); R.d = upTurn(qq) + (q.d || 0); R.P = R.P0.map(p => turnP(p, R.d)); R.k = kindS(R.P); R.ka = kindA(R.P);
+      R.E = [R.S(b), R.S(a)];   // the two sides that meet at v
+      return R;
+    }
+    R.S = i => nw(["BC", "AC", "AB"][i]); R.A = i => nw("∠" + "ABC"[i]); R.T = nw("△ABC");
+    if(K === "kind2"){ const [a, b, c] = q.s; R.P = triSS(a, b, c); }
+    else if(K === "kind3" || K === "both"){ const s = q.s; R.P = s ? triSS(s[0], s[1], s[2]) : triAA(q.a[0], q.a[1], q.a[2], 10); }
+    if(R.P){ const P = R.P; R.L = dist(P[0], P[1]); R.C = P[2]; R.k = kindS(P); R.ka = kindA(P); R.eq = eqAt(P); R.big = bigA(P); R.w = angW(P); R.s = sidesOf(P); R.d = q.d || 0; return R; }
+    if(K === "poss"){ R.L = 6; R.c = PS[q.c]; return R; }
+    R.L = q.L; if(K === "third"){ const L = q.L, r = q.r; R.two = r > L / 2 + 1e-9; R.one = r < 2 * L - 1e-9; } if(K === "line") R.N = nIso(q.L, q.h); if(K === "line3") R.N = nRa(q.L, q.h);
+    if(K === "can") R.c = CN[q.c]; return R;
+  }
+
+  /* =====================================================================
+     THE STEPS
+     ===================================================================== */
+  const REVEAL = ["side", "opp", "stay", "pic", "less", "why", "fold", "all3", "keep", "ang", "lean", "move", "acute", "edge", "two", "sam", "most", "order", "up", "equ", "other", "which", "long", "rai", "turn"];
+  const STEPS = { read:stepsRead, looks:stepsLooks, say:stepsSay, must:stepsMust, map2:stepsMap2, kind2:stepsKind2, third:stepsThird, line:stepsLine, map3:stepsMap3, kind3:stepsKind3, poss:stepsPoss, line3:stepsLine3, map4:stepsMap4, both:stepsBoth, can:stepsCan, every:stepsEvery, legs:stepsLegs };
+  /* a right answer that starts with "No" is met with "Right:", not with "Yes:" */
+  function stepsFor(add0, q, R, set){ const add = mixAdd(add0, q); STEPS[q.kind]((id, t, tip, o) => { if(o && o.ask && o.ask.why) o.ask.opts.forEach(z => { if(/^No\b/.test(plainT(String(z[1]))) && o.ask.why[z[0]]) o.ask.why[z[0]] = o.ask.why[z[0]].replace(/^Yes: /, "Right: "); }); add(id, t, tip, o); }, q, R, set); }
+  const EQs = (a, b) => { let x = a.replace(/<[^>]+>/g, ""), y = b.replace(/<[^>]+>/g, ""); if((/^[A-Z]{2}$/.test(x) && /^[A-Z]{2}$/.test(y) || /^∠[A-Z]$/.test(x) && /^∠[A-Z]$/.test(y)) && y < x) [x, y] = [y, x]; return nw(`${x} = ${y}`); }, CM = v => nw(`${vs(v, 1)}\u00a0cm`), AEQ = (i, d) => nw(`∠${"ABC"[i]} = ${d}°`);
+  const two_ = (a, b) => (plainT(a) < plainT(b) ? [a, b] : [b, a]).join(" and ");
+  const ORDP = (n, a, b, c) => "△" + n[a] + n[b] + n[c], low = c => nw(`<i class="sl">${c.toLowerCase()}</i>`);
+  const liveS = tip => liveD({ side:liveCard }), holdV = (id, L) => () => verdict(id, L, "a");
+  const vw = L => ({ a:L[0], b:L[1], c:L[2] });
+  const PEOPLE = ["Leo", "Mia", "Ava", "Sam"];
+
+  /* ---------------- tab 1: read the marks ---------------- */
+  function markQ(q, R){
+    const { v, i, j, S:Z, A } = R, n = R.n;
+    if(q.m === "equi") return askD("What do the three marks say?", [[`All three sides are equal`, Yes("they all have the same mark.")], [`Only ${EQs(Z(i), Z(j))}`, `${Z(v)} has the same mark too.`], ["Nothing about the sides", "The same mark on two sides means they are the same length."]]);
+    if(q.m === "ra") return askD(`What does the small square at ${nw(n[v])} say?`, [[EQs(A(v), "90°"), Yes("a small square marks a right angle.")], [EQs(Z(i), Z(j)), "Equal sides are shown with small marks across them. There are none."], [`${A(v)} is acute`, "An acute angle is less than 90°. The square says exactly 90°."]]);
+    return askD("Two sides have the same mark. What does that say?", [[EQs(Z(j), Z(i)), Yes("the same mark means the same length.")], [EQs(Z(v), Z(i)), `${Z(v)} has no mark, so nothing is said about it.`], [`${A(i)} is 90°`, "A right angle is marked with a small square, not with these."]]);
+  }
+  const kindW = { iso:["Isosceles", "at least two equal sides."], equi:["Equilateral", "three equal sides."], ra:["Right-angled", "one angle is 90°."], rai:["Right-angled isosceles", "a right angle, and two equal sides."] };
+  function kindQ1(q, R){
+    const { v, S:Z, A } = R, W = kindW[q.m], ok = [W[0], Yes(W[1])], t = "So what kind of triangle is it?";
+    return askD(t, [ok].concat(q.m === "iso" ? [["Scalene", "A scalene triangle has no equal sides."], ["Equilateral", `That needs the same mark on ${Z(v)} too.`]] : q.m === "equi" ? [["Scalene", "A scalene triangle has no equal sides."], ["Right-angled", "No angle has a small square in it."]] : q.m === "ra" ? [["Acute-angled", `All three have to be less than 90°, and ${A(v)} isn’t.`], ["Obtuse-angled", "That needs an angle of more than 90°."]] : [["Right-angled equilateral", `${Z(v)} has no mark. It is longer than the other two.`], ["Acute-angled isosceles", `All three angles would have to be less than 90°. ${A(v)} is exactly 90°.`]]));
+  }
+  const oppW = R => Yes(`each one is opposite an equal side. ${G.wide ? "Fold the triangle in half, and they match." : ""}`);
+  function stepsRead(add, q, R, set){
+    const { v, i, j, S:Z, A, T } = R, n = R.n, x = v, l = n[x];
+    if(q.l !== "mild") add("name", "Name it", "Three letters, one for each corner.", { ask:askD("Which one names the whole triangle?", [[T, Yes("the small triangle, and then its three corners.")], [nw(`∠${n[0]}${n[1]}${n[2]}`), `That names the angle at ${nw(n[1])}.`], [nw(n[0] + n[1]), `That names the side from ${nw(n[0])} to ${nw(n[1])}.`]]), w:[LINE(T, { gate:"name" })] });
+    else add("name", "Name it", "The letters can start at any corner.", { ask:askD(`This is ${T}. What is another name for the same triangle?`, [[nw(ORDP(n, 2, 0, 1)), Yes("it has the same three corners, starting somewhere else.")], [nw(`∠${n[2]}${n[0]}${n[1]}`), `That names the angle at ${nw(n[0])}.`], [nw(n[2] + n[0]), "That names one side."]]), w:[LINE(`${T} or ${nw(ORDP(n, 2, 0, 1))}`, { gate:"name" })] });
+    add("side", "Sides have small letters", "A side can be named by the corner it is opposite.", { ask:askD(`Which side is ${low(l)}?`, [[Z(x), Yes(`side ${low(l)} is opposite ${A(x)}.`)], [Z(i), `${Z(i)} is opposite ${A(i)}, so it is side ${low(n[i])}.`], [Z(j), `${Z(j)} is opposite ${A(j)}, so it is side ${low(n[j])}.`]], { board:true }), w:[LINE(`${low(l)} = ${Z(x)}, opposite ${A(x)}`, { gate:"side" })] });
+    add("mark", "Read the marks", "A mark is a fact. Everything else is only how it is drawn.", { ask:markQ(q, R), w:[LINE(q.m === "equi" ? nw(`${plainT(Z(2))} = ${plainT(Z(0))} = ${plainT(Z(1))}`) : q.m === "ra" ? EQs(A(v), "90°") : q.m === "rai" ? `${EQs(Z(j), Z(i))} and ${EQs(A(v), "90°")}` : EQs(Z(j), Z(i)), { gate:"mark" })] });
+    add("kind", "Name the kind", "The marks decide.", { ask:kindQ1(q, R), w:[LINE(kindW[q.m][0], { gate:"kind", ans:true })] });
+    if(set.what){
+      if(q.m === "ra") add("opp", "The longest side", "Look at what each side is opposite.", { ask:askD("Which side is the longest?", [[Z(v), Yes(`it is opposite ${A(v)}, the largest angle.`)], [Z(i), `${Z(i)} is opposite ${A(i)}, which is less than 90°.`], [Z(j), `${Z(j)} is opposite ${A(j)}, which is less than 90°.`]]), w:[LINE(`${Z(v)} is the longest side`, { gate:"opp" })] });
+      else if(q.m === "equi") add("opp", "Its angles", "Turn it, and see if it fits.", { ask:askD("What about its three angles?", [["All three are equal", Yes("turn it so that each corner lands on the next. It fits every time.")], ["Two are equal, and one is bigger", "The biggest angle is opposite the longest side. No side is the longest."], ["We can’t tell", "Turn it so that each corner lands on the next one."]]), w:[LINE(nw(`∠${n[0]} = ∠${n[1]} = ∠${n[2]}`), { gate:"opp" })] });
+      else add("opp", "Its angles", "Look at what each equal side is opposite.", { ask:askD(`${EQs(Z(j), Z(i))}. Which two angles are equal?`, [[two_(A(i), A(j)), Yes("each one is opposite an equal side. Fold it in half: they match.")], [two_(A(v), A(i)), `${A(v)} is between the equal sides. It is opposite ${Z(v)}.`], ["All three", "That only happens when all three sides are equal."]], { ms:2600 }), w:[LINE(EQs(A(i), A(j)), { gate:"opp" })] });
+    }
+    if(set.tem && (q.m === "iso" || q.m === "rai")) add("turn", "Is Mia right?", "Turn it and see what changes.", { ask:askD("Mia says: “The equal angles are always the two at the bottom.” Is she right?", [["No: turn it, and they aren’t at the bottom", Yes("turning a triangle doesn’t change its sides or its angles.")], ["Yes: that is what isosceles means", "Isosceles is about lengths, not about which way up it is."], ["Only when it is tall", "Tall or flat, you can still turn it."]], { ms:2000 }), w:[LINE("Turning it changes nothing", { gate:"turn" })] });
+    add("live", "Explore", "Pull any corner. What is marked stays true.", liveS());
+  }
+  const plainT = s => s.replace(/<[^>]+>/g, "");
+  function stepsLooks(add, q, R, set){
+    const { v, i, j, S:Z, A, T } = R, n = R.n, f = q.m === "ra" ? EQs(A(v), "90°") : q.m === "equi" ? "all three sides are equal" : EQs(Z(j), Z(i)), fT = q.m === "ra" ? f : q.m === "equi" ? "All three sides are equal" : f, W = ["No: nothing says so", "Yes: it looks that way", "Yes: I measured it on the screen"], P = nw(n[q.m === "ra" ? i : v]);
+    add("know", "Do we know?", "Look for marks before you answer.", { ask:askD(q.m === "equi" ? "Do we know that all three sides are equal?" : `Do we know that ${f}?`, [[W[0], ""], [W[1], ""], [W[2], ""]], { hold:true }) });
+    add("pull", "Pull a corner", "", { dur:1900, say:`Pull ${P} away. There were no marks, so nothing had to stay.`, tipNow:() => `It is still ${plainT(T)}, and ${q.m === "equi" ? "the sides aren’t all equal" : `${f.replace(" = ", " ≠ ")}`} now.${verdict("know", vw(W), "a")}`, w:[SENT(`No marks: we don’t know that ${f}.`)] });
+    add("mark", "Now mark it", "The mark turns a look into a fact.", { dur:1700, say:q.m === "ra" ? `Back again, with a small square at ${nw(n[v])}. Now ${f} is a fact.` : `Back again, with the same mark on ${q.m === "equi" ? "all three sides" : "two sides"}. Now ${f === "all three sides are equal" ? "it" : f} is a fact.`, w:[SENT(`Marked: ${f}.`)] });
+    if(q.m === "equi") add("stay", "Pull it again", "The marks have to stay true.", { ask:askD("Keep the marks true. What can change?", [["Only its size, and which way up it is", Yes("its shape is fixed.")], ["How tall and thin it is", "Then its sides wouldn’t all be equal."], ["Nothing at all", "It can still turn, and it can still grow."]], { ms:2200 }), w:[LINE("Three equal sides: only one shape", { gate:"stay", ans:true })] });
+    else if(q.m === "ra") add("stay", "Pull it again", "The mark has to stay true.", { ask:askD(`Pull ${P}, but keep ${f}. Where can it go?`, [[`Only along the line from ${nw(n[v])}`, Yes(`off that line, ${A(v)} changes.`)], ["Anywhere", `Then ${A(v)} would change.`], ["Nowhere", `Try it further from ${nw(n[v])}, straight out.`]], { ms:2200 }), w:[LINE(`Keep ${f}: ${P} stays on a line`, { gate:"stay", ans:true })] });
+    else add("stay", "Pull it again", "The marks have to stay true.", { ask:askD(`Pull ${P}, but keep ${f}. Where can it go?`, [["Only along the line up the middle", Yes(`as far from ${nw(n[i])} as it is from ${nw(n[j])}.`)], ["Anywhere", `Then ${two_(Z(j), Z(i))} would be different.`], ["Nowhere", `Try it further from ${Z(v)}: the two sides grow together.`]], { ms:2200 }), w:[LINE(`Keep ${f}: ${P} stays on a line`, { gate:"stay", ans:true })] });
+    if(set.what) add("kind", "What is it for certain?", "Use the marks, not the picture.", { ask:q.m === "ra" ? askD("What can we call it for certain?", [["Right-angled", Yes(`${f} is marked.`)], ["Right-angled isosceles", "No sides are marked as equal."], ["Nothing yet", "The small square is a fact. One angle is 90°."]]) : q.m === "equi" ? askD("What can we call it for certain?", [["Equilateral", Yes("all three sides are marked as equal.")], ["Isosceles, but not equilateral", "All three sides are marked as equal, so it is equilateral as well."], ["Nothing yet", "The marks are facts."]]) : askD("What can we call it for certain?", [["Isosceles", Yes("two sides are marked as equal.")], ["Equilateral", `${Z(v)} isn’t marked.`], ["Nothing yet", "The marks are facts. Two sides are equal."]]), w:[LINE(`For certain: ${q.m === "ra" ? "right-angled" : q.m === "equi" ? "equilateral" : "isosceles"}`, { gate:"kind" })] });
+    add("live", "Explore", "Pull any corner. What is marked stays true.", liveS());
+  }
+  function stepsSay(add, q, R, set){
+    const { v, i, j, S:Z, A, T } = R, n = R.n, fE = EQs(Z(j), Z(i)), fR = EQs(A(v), "90°"), P = R.P0.map(p => turnP(p, q.d)), tk = c => [0, 1, 2].map(s => s === c ? 0 : 1), th = (t, box) => thumbT(P, n, t, box);
+    const L = q.m === "rai" ? [[th(tk(v), [v]), Yes("both facts are marked in the right place.")], [th(tk(i), [v]), `That marks ${EQs(Z(j), Z(v))}.`], [th(tk(v), [i]), `That puts the right angle at ${nw(n[i])}.`]] : q.m === "iso" ? [[th(tk(v)), Yes(`the marks are on ${two_(Z(j), Z(i))}.`)], [th(tk(i)), `That marks ${EQs(Z(j), Z(v))}.`], [th([1, 1, 1]), `That says ${Z(v)} is the same length too.`]] : [[th(null, [v]), Yes(`the small square is at ${nw(n[v])}.`)], [th(null, [i]), `That puts the right angle at ${nw(n[i])}.`], [th(tk(v)), "Those marks are for equal sides."]];
+    const ask = optsL(L.map(z => ["", z[1], z[0]])); add("pic", "Mark the picture", "Put each fact where it belongs.", { ask:Object.assign({ q:`Which picture says ${q.m === "rai" ? `${fE} and ${fR}` : q.m === "iso" ? fE : fR}?`, ms:1200, sml:1 }, ask), w:[LINE(q.m === "rai" ? `${fE} and ${fR}` : q.m === "iso" ? fE : fR, { gate:"pic" })] });
+    add("side", "Opposite", "The side that doesn’t touch it.", { ask:askD(`Which side is opposite ${A(v)}?`, [[Z(v), Yes(`it doesn’t touch ${nw(n[v])}. It is also called ${low(n[v])}.`)], [Z(i), `${Z(i)} touches ${nw(n[v])}. It is opposite ${A(i)}.`], [Z(j), `${Z(j)} touches ${nw(n[v])}. It is opposite ${A(j)}.`]], { board:true }), w:[LINE(`${Z(v)} is opposite ${A(v)}`, { gate:"side" })] });
+    add("kind", "Name the kind", "The facts decide.", { ask:kindQ1(q, R), w:[LINE(kindW[q.m][0], { gate:"kind", ans:true })] });
+    if(q.m === "rai") add("less", "Take one mark away", `Rub out the small square.`, { ask:askD(`Rub out the small square at ${nw(n[v])}. What do we still know?`, [[`Only that ${fE}`, Yes(`now ${A(v)} can be any size.`)], ["It is still 90°: you can see it", "It looks like 90°. Nothing says it is."], ["Nothing: it needs both", `The marks on ${two_(Z(j), Z(i))} are still there.`]], { ms:2200 }), w:[LINE(`Without the square: only ${fE}`, { gate:"less" })] });
+    else if(set.what && q.m === "iso") add("opp", "Its angles", "Look at what each equal side is opposite.", { ask:askD(`${fE}. Which two angles are equal?`, [[two_(A(i), A(j)), Yes("each one is opposite an equal side. Fold it in half: they match.")], [two_(A(v), A(i)), `${A(v)} is between the equal sides. It is opposite ${Z(v)}.`], ["All three", "That only happens when all three sides are equal."]], { ms:2600 }), w:[LINE(EQs(A(i), A(j)), { gate:"opp" })] });
+    else if(set.what) add("opp", "The longest side", "Look at what each side is opposite.", { ask:askD("Which side is the longest?", [[Z(v), Yes(`it is opposite ${A(v)}, the largest angle.`)], [Z(i), `${Z(i)} is opposite ${A(i)}, which is less than 90°.`], [Z(j), `${Z(j)} is opposite ${A(j)}, which is less than 90°.`]]), w:[LINE(`${Z(v)} is the longest side`, { gate:"opp" })] });
+    add("live", "Explore", "Pull any corner. What is marked stays true.", liveS());
+  }
+  /* c 0: two equal sides, drawn like an equilateral · 1: a right angle, drawn like an isosceles · 2: 110° is given, drawn like an isosceles · 3: two equal angles, drawn like a right angle */
+  function stepsMust(add, q, R, set){
+    const { v, i, j, S:Z, A } = R, n = R.n, fE = EQs(Z(j), Z(i)), P = nw(n[q.c === 0 || q.c === 3 ? v : i]);
+    const D = [
+      { W:[EQs(A(i), A(j)), EQs(Z(v), Z(j)), EQs(A(v), "60°")], g:fE, stay:`${fE}, and ${EQs(A(i), A(j))}`, go:[EQs(Z(v), Z(j)), EQs(A(v), "60°")], why:["Fold it in half: the two angles match", Yes("each one is opposite an equal side.")], w2:["They are marked as equal", "The marks are on the sides. The angles follow from them."], k:[["Isosceles", Yes("two equal sides are marked. The rest was only how it was drawn.")], ["Equilateral", `It only looked it. ${Z(v)} isn’t marked.`], ["Acute-angled", `${A(v)} can be any size. Nothing is said about it.`]] },
+      { W:[`${Z(v)} is the longest side`, fE, EQs(A(i), "45°")], g:EQs(A(v), "90°"), stay:`${EQs(A(v), "90°")}, and ${Z(v)} is the longest`, go:[fE, EQs(A(i), "45°")], why:["It is opposite the largest angle", Yes("90° is the largest angle, because the other two are acute.")], w2:["It is the one that isn’t level", "Turn it, and it can be level. It is still the longest."], k:[["Right-angled", Yes("the small square is the only fact.")], ["Right-angled isosceles", "It only looked it. No sides are marked as equal."], ["Isosceles", "No sides are marked as equal."]] },
+      { W:[`${two_(A(i), A(j))} are both acute`, fE, EQs(A(i), "35°")], g:EQs(A(v), "110°"), stay:`${EQs(A(v), "110°")}, and the other two are acute`, go:[fE, EQs(A(i), "35°")], why:["With two angles of 90° or more, the sides never meet", Yes("so an obtuse angle always has two acute angles with it.")], w2:["They look small", "Looks can change. This one can’t."], k:[["Obtuse-angled", Yes("110° is more than 90°. That is the only fact.")], ["Obtuse-angled isosceles", "It only looked it. No sides are marked as equal."], ["Acute-angled", "All three would have to be less than 90°."]] },
+      { W:[fE, EQs(A(v), "90°"), EQs(A(i), "45°")], g:EQs(A(i), A(j)), stay:`${EQs(A(i), A(j))}, and ${fE}`, go:[EQs(A(v), "90°"), EQs(A(i), "45°")], why:["Fold it in half: the two sides match", Yes("each one is opposite an equal angle.")], w2:["They are marked as equal", "The marks are in the angles. The sides follow from them."], k:[["Isosceles", Yes("two equal angles, so two equal sides.")], ["Right-angled isosceles", `It only looked it. ${A(v)} has no small square.`], ["Equilateral", "That needs all three to be equal."]] }][q.c];
+    add("must", "Must it be true?", "Use only what is marked.", { ask:askD(`Only ${D.g} is marked. Which of these <b>must</b> be true?`, D.W.map(t => [t, ""]), { hold:true }), w:[LINE(`Marked: ${D.g}`)] });
+    add("pull", "Pull it and see", "", { dur:2600, say:`Pull ${P}, and keep ${D.g}. What stays true?`, tipNow:() => `Two of them were only how it was drawn.${verdict("must", vw(D.W.map(plainT)), "a")}`, w:[SENT(`Stays: ${D.stay}.`, { ans:true }), SENT(`Changes: ${D.go.join(", ")}.`)] });
+    add("why", "Why must it?", "Give a reason about the triangle, not about the picture.", { ask:askD(`Why must it be true that ${D.W[0]}?`, [D.why, D.w2, ["It looks that way", "So did the other two, and they changed."]], { ms:q.c === 0 || q.c === 3 ? 2600 : 900 }) });
+    add("kind", "What is it for certain?", "Use the marks, not the picture.", { ask:askD("What can we call it for certain?", D.k), w:[LINE(`For certain: ${plainT(D.k[0][0]).toLowerCase()}`, { gate:"kind" })] });
+    add("live", "Explore", "Pull any corner. What is marked stays true.", liveS());
+  }
+
+  /* ---------------- tab 2: by its sides ---------------- */
+  const LOCW = ["the circle round " + nw("A"), "the circle round " + nw("B"), "the line up the middle"], EQW = [nw("AC = AB"), nw("BC = AB"), nw("AC = BC")];
+  function stepsMap2(add, q, R, set){
+    const W = ["One line, and two circles", "Just one line", "A few dots, here and there"];
+    add("try", "Find some places", "Drag C until two sides are equal. Mark the place, then find another one.", { dur:900, side:tryCard, sideKey:"try", hands:true, w:[SENT(() => { const m = needLive("try").M.length; return m ? `We marked ${m === 1 ? "1 place" : `${m} places`} for ${nw("C")}.` : `A place for ${nw("C")} that makes two sides equal.`; })] });
+    add("guess", "Every place", "Think of all the places at once.", { ask:askD(`Mark <b>every</b> place that makes two sides equal. What do they make?`, W.map(t => [t, ""]), { hold:true }) });
+    add("ln", "As far from A as from B", "C goes up the middle, and AC and BC stay equal.", { dur:3000, lin:.12, say:`Go up the middle. ${EQW[2]} all the way along this line.`, w:[LINE(`${EQW[2]}: a line up the middle`, { end:true })] });
+    if(set.what) add("fold", "Fold along the line", "A lands on B.", { ask:askD(`Fold the triangle along the line. ${nw("A")} lands on ${nw("B")}. What else matches?`, [[`${R.A(0)} and ${R.A(1)}`, Yes("two equal sides, so two equal angles: the ones opposite them.")], [`${R.A(0)} and ${R.A(2)}`, `${R.A(2)} is on the fold. Which angle lands on ${R.A(0)}?`], ["Nothing else", `Look at ${R.A(0)} and ${R.A(1)}.`]], { ms:2600 }), w:[LINE(nw("∠A = ∠B"), { gate:"fold" })] });
+    add("cA", "As far from A as B is", "C goes round A.", { dur:3400, lin:.12, say:`Keep ${EQW[0]}. ${nw("C")} goes round ${nw("A")} in a circle.`, w:[LINE(`${EQW[0]}: a circle, centre ${nw("A")}`, { end:true })] });
+    add("cB", "As far from B as A is", "", { dur:3400, lin:.12, say:`Keep ${EQW[1]}. ${nw("C")} goes round ${nw("B")} in a circle.`, tipNow:() => `One line and two circles.${verdict("guess", vw(W), "a")}`, w:[LINE(`${EQW[1]}: a circle, centre ${nw("B")}`, { end:true })] });
+    add("all3", "All three sides", "Look for a place that is on all of them.", { ask:askD("Where are <b>all three</b> sides equal?", [["Where the line and both circles cross", Yes("there are two of those places, above and below AB.")], ["Anywhere on the line", `There, ${EQW[2]}. But ${nw("AB")} is often a different length.`], ["Where a circle crosses the line through A and B", "Then C is on that line, and there is no triangle."]]), w:[LINE(`${nw("AB = BC = AC")}: only 2 places`, { gate:"all3" })] });
+    add("both", "Is it isosceles too?", "Look at what it is standing on.", { ask:askD("An equilateral triangle has three equal sides. Is it isosceles as well?", [["Yes: it has two equal sides, and one more", Yes("isosceles means <b>at least</b> two equal sides.")], ["No: isosceles means exactly two", `It is on the line where ${EQW[2]}. Isosceles means <b>at least</b> two equal sides.`], ["Only when it is the right way up", "Turning it doesn’t change its sides."]]), w:[LINE("Every equilateral triangle is isosceles", { gate:"both", ans:true })] });
+    add("rest", "Everywhere else", "C isn’t on the line, or on a circle.", { ask:askD(`${nw("C")} is somewhere else. What kind of triangle is it?`, [["Scalene: no equal sides", Yes("nearly every place makes a scalene triangle.")], ["Isosceles: it nearly touches", "Nearly equal isn’t equal."], ["It isn’t a triangle", `It has three sides. Only on the line through ${nw("A")} and ${nw("B")} is there no triangle.`]]), w:[LINE("Everywhere else: scalene", { gate:"rest" })] });
+    if(set.tem) add("lean", "Is Leo right?", "Turn it and look again.", { ask:askD("Leo says: “It leans over, so it isn’t isosceles.” Is he right?", [[`No: ${EQW[0]}`, Yes("turn it, and you can see the two equal sides.")], ["Yes: an isosceles triangle stands up straight", "Isosceles is about lengths, not about how it stands."], ["Only if you measure it", `${nw("C")} is on the circle round ${nw("A")}, so ${EQW[0]}.`]], { ms:2000 }), w:[LINE("Leaning over doesn’t matter", { gate:"lean" })] });
+    add("live", "Explore", "Drag C anywhere.", liveS());
+  }
+  const typ = R => R.k === "e" ? "e" : R.k === "s" ? "s" : R.eq[0];   // 0: AC = AB, 1: BC = AB, 2: AC = BC
+  function sidesQ(R){
+    const s = R.s, Z = R.S, two = (i, j) => [Z(i), Z(j)].sort().join(" and "), c = i => `${Z(i)} is ${CM(s[i])}`;
+    if(R.k === "e") return askD("Which sides are equal?", [["All three", Yes(`they are all ${CM(s[0])}.`)], [`Only ${two(0, 1)}`, `${c(2)} too.`], ["None of them", `They are all ${CM(s[0])}.`]]);
+    if(R.k === "i"){ const v = R.eq[0], a = (v + 1) % 3, b = (v + 2) % 3; return askD("Which sides are equal?", [[two(a, b), Yes(`they are both ${CM(s[a])}.`)], [two(a, v), `${c(a)}, and ${c(v)}.`], ["All three", `${c(v)}, and the other two are ${CM(s[a])}.`]]); }
+    const o = [0, 1, 2].sort((x, y) => s[x] - s[y]), cl = s[o[1]] - s[o[0]] <= s[o[2]] - s[o[1]] ? [o[0], o[1]] : [o[1], o[2]]; return askD("Which sides are equal?", [["None of them", Yes("three different lengths.")], [two(...cl), `${c(cl[0])}, and ${c(cl[1])}. Close isn’t equal.`], [two(o[0], o[2]), `${c(o[0])}, and ${c(o[2])}.`]]);
+  }
+  function kindSQ(R, t){
+    const s = R.s, o = R.k === "i" ? CM(s[R.eq[0]]) : ""; t = t || "So what kind of triangle is it?";
+    return R.k === "e" ? askD(t, [["Equilateral", Yes("all three sides are equal.")], ["Isosceles, but not equilateral", "All three sides are equal. It is isosceles <b>and</b> equilateral."], ["Scalene", "A scalene triangle has no equal sides."]]) : R.k === "i" ? askD(t, [["Isosceles", Yes("at least two equal sides.")], ["Equilateral", `That needs three equal sides${o ? `. ${R.S(R.eq[0])} is different` : ""}.`], ["Scalene", "A scalene triangle has no equal sides."]]) : askD(t, [["Scalene", Yes("no equal sides.")], ["Isosceles", "That needs two equal sides."], ["Equilateral", "That needs three equal sides."]]);
+  }
+  function stepsKind2(add, q, R, set){
+    const y = typ(R), Z = R.S, A = R.A;
+    add("eq", "Compare the sides", "Use the lengths, not the look of it.", { ask:sidesQ(R), w:[LINE(R.k === "e" ? nw("AB = BC = AC") : R.k === "s" ? "No equal sides" : EQW[y], { gate:"eq" })] });
+    add("kind", "Name the kind", "Count the equal sides.", { ask:kindSQ(R), w:[LINE(KS[R.k].charAt(0).toUpperCase() + KS[R.k].slice(1), { gate:"kind", ans:true })] });
+    add("map", "Where is C?", q.d ? "Turned so that AB goes across." : "The line and the two circles show every place with two equal sides.", { dur:2200, say:y === "e" ? `${nw("C")} is where the line and both circles cross.` : y === "s" ? `${nw("C")} isn’t on the line, or on a circle. No two sides are equal.` : `${nw("C")} is on ${LOCW[y]}, because ${EQW[y]}.`, w:[LINE(y === "e" ? "C is on the line and both circles" : y === "s" ? "C isn’t on any of them" : `C is on ${LOCW[y].replace(/<[^>]+>/g, "")}`)] });
+    add("keep", "Move C", "Keep the same sides equal.", { ask:y === "e" ? askD(`Can ${nw("C")} move, and still make an equilateral triangle?`, [[`Only to the place below ${nw("AB")}`, Yes("that is the same triangle, flipped over.")], ["Anywhere on the line", `Then ${EQW[2]}, but ${nw("AB")} is a different length.`], ["Anywhere on the circles", "Then two sides are equal, but not all three."]], { ms:2000 })
+      : y === "s" ? askD(`${nw("C")} moves a little. What kind of triangle is it now?`, [["Still scalene, nearly every time", Yes("only the line and the circles are special.")], ["Isosceles", "Only if it lands on the line, or on a circle."], ["Equilateral", "There are only two places for that."]], { ms:2000 })
+      : y === 2 ? askD(`${nw("C")} moves, and ${EQW[2]} stays true. Where can it go?`, [["Anywhere along the line", Yes(`it stays as far from ${nw("A")} as from ${nw("B")}.`)], [`Round a circle, centre ${nw("A")}`, `That keeps ${nw("AC")} the same length, but ${nw("BC")} changes.`], ["Nowhere else", "Try straight up. Both sides grow together."]], { ms:2200 })
+      : askD(`${nw("C")} moves, and ${EQW[y]} stays true. Where can it go?`, [[`Round the circle, centre ${nw("AB"[y])}`, Yes(`it stays as far from ${nw("AB"[y])} as ${nw("BA"[y])} is.`)], ["Along a line up the middle", `That keeps ${EQW[2]}, not ${EQW[y]}.`], ["Nowhere else", `Try turning ${nw(y ? "BC" : "AC")} round ${nw("AB"[y])}.`]], { ms:2200 }), w:[LINE(y === "e" ? "2 places: above AB, and below" : y === "s" ? "Nearly everywhere: scalene" : `${EQW[y]} all the way ${y === 2 ? "along the line" : "round the circle"}`, { gate:"keep" })] });
+    if(set.tem && (y === 0 || y === 1)) add("lean", "Is Leo right?", "Turn it and look again.", { ask:askD("Leo says: “It leans over, so it isn’t isosceles.” Is he right?", [[`No: ${EQW[y]}`, Yes("turn it, and you can see the two equal sides.")], ["Yes: an isosceles triangle stands up straight", "Isosceles is about lengths, not about how it stands."], ["Only when it is this big", "Its size doesn’t matter. Two sides are equal."]], { ms:2000 }), w:[LINE("Leaning over doesn’t matter", { gate:"lean" })] });
+    if(set.what){ const b = R.big, o = [0, 1, 2].filter(z => z !== b); add("ang", "What about the angles?", "Each angle is opposite a side.", { ask:y === "e" ? askD("Which angles are equal?", [["All three", Yes("three equal sides, so three equal angles.")], [`Only ${A(0)} and ${A(1)}`, `${A(2)} is opposite an equal side too.`], ["None of them", "Turn it, and each corner fits on the next."]]) : y === "s" ? askD("Which angle is the largest?", [[A(b), Yes(`it is opposite the longest side, ${R.S(b)}.`)], [A(o[0]), `It is opposite ${R.S(o[0])}, and that isn’t the longest side.`], [A(o[1]), `It is opposite ${R.S(o[1])}, and that isn’t the longest side.`]]) : askD("Which two angles are equal?", [[`${A((y + 1) % 3 < (y + 2) % 3 ? (y + 1) % 3 : (y + 2) % 3)} and ${A(Math.max((y + 1) % 3, (y + 2) % 3))}`, Yes("they are opposite the equal sides.")], [two_(A(y), A((y + 1) % 3)), `${A(y)} is between the equal sides.`], ["All three", "That needs three equal sides."]]), w:[LINE(y === "e" ? nw("∠A = ∠B = ∠C") : y === "s" ? `${A(b)} is the largest, opposite ${R.S(b)}` : nw(`∠${"ABC"[Math.min((y + 1) % 3, (y + 2) % 3)]} = ∠${"ABC"[Math.max((y + 1) % 3, (y + 2) % 3)]}`), { gate:"ang" })] }); }
+    add("live", "Explore", "Drag C anywhere.", liveS());
+  }
+  function stepsThird(add, q, R, set){
+    const L = q.L, r = q.r, both = R.one && R.two, bth = `${Math.min(r, L)} cm or ${Math.max(r, L)} cm`, W = both ? [bth, `Only ${r} cm`, `Only ${L} cm`] : R.one ? [`Only ${L} cm`, `Only ${r} cm`, bth] : [`Only ${r} cm`, `Only ${L} cm`, bth], BC = nw("BC"), eqs = near0(2 * r, L);
+    add("could", "How long could BC be?", "Two of the three sides have to be equal.", { ask:askD(`${nw(`AB = ${L} cm`)} and ${nw(`AC = ${r} cm`)}. The triangle is isosceles. How long is ${BC}?`, W.map(t => [t, ""]), { hold:true }) });
+    add("circ", "Where can C be?", "Use what we know first.", { dur:2200, say:`${nw("C")} is ${CM(r)} from ${nw("A")}, so it is somewhere on this circle.`, w:[LINE(nw(`AC = ${r} cm`) + ": C is on this circle")] });
+    add("one", `BC = ${L} cm?`, "", { dur:2600, say:R.one ? `${BC} = ${CM(L)}, the same as ${nw("AB")}. The circles cross, so it works.` : `${BC} = ${CM(L)}, the same as ${nw("AB")}. Stretch them out: ${nw(`${L} + ${L} = ${2 * L}`)}, and that doesn’t reach ${nw(r)}.`, tipNow:() => R.one ? "Two sides are the same length as AB." : "The circles never meet, so there is no triangle.", w:[LINE(R.one ? `${nw(`BC = ${L} cm`)}: yes` : `${nw(`BC = ${L} cm`)}: no, ${nw(`${L} + ${L} is less than ${r}`)}`)] });
+    add("two", `BC = ${r} cm?`, "", { dur:2600, say:R.two ? `${BC} = ${CM(r)}, the same as ${nw("AC")}. The circle crosses the line up the middle, so it works.` : eqs ? `${BC} = ${CM(r)}, the same as ${nw("AC")}. ${nw(`${r} + ${r} = ${L}`)}, so they lie flat along ${nw("AB")}. No triangle.` : `${BC} = ${CM(r)}, the same as ${nw("AC")}. ${nw(`${r} + ${r} = ${2 * r}`)}, and that doesn’t reach ${nw(L)}.`, tipNow:() => `${both ? "Both work." : "Only one of them works."}${verdict("could", vw(W), "a")}`, w:[LINE(R.two ? `${nw(`BC = ${r} cm`)}: yes` : `${nw(`BC = ${r} cm`)}: no, ${nw(eqs ? `${r} + ${r} is only ${L}` : `${r} + ${r} is less than ${L}`)}`), LINE(`${BC} is ${both ? bth : `${R.one ? L : r} cm`}`, { ans:true })] });
+    const bad = R.one ? r : L; add("reason", "Say why", "Say it about the sides.", { ask:both ? askD("Why are there two answers?", [["Either length can be the one that is used twice", Yes(`${r}, ${r}, ${L} or ${r}, ${L}, ${L}.`)], [`One is above ${nw("AB")}, and one is below`, "Flipping it over doesn’t change its lengths."], ["We can’t tell which one is right", "Both are right. Each one makes an isosceles triangle."]]) : askD(`Why doesn’t ${nw(`BC = ${bad} cm`)} work?`, [["The two equal sides are too short to meet", Yes(R.one && eqs ? "they only just reach, lying flat." : `together they are ${2 * bad} cm, and the third side is ${R.one ? L : r} cm.`)], ["The triangle would be too small to see", "There would be no triangle at all."], ["It makes a scalene triangle", "Two sides would be equal, if they could meet."]]) });
+    add("live", "Explore", "Drag C anywhere.", liveS());
+  }
+  const PL = n => n === 1 ? "1 place" : `${n} places`, moreW = n => n ? `${n} more.` : "It doesn’t reach.";
+  function stepsLine(add, q, R, set){
+    const { L, h } = q, N = R.N, c = N === 5 ? 2 : N === 3 ? 1 : 0, W = N === 5 ? ["5", "3", "1"] : N === 3 ? ["3", "5", "1"] : ["1", "3", "5"];
+    add("n", "How many places?", "Think about each pair of sides.", { ask:askD(`${nw("C")} is on the dashed line, ${CM(h)} above ${nw("AB")}. How many places make an isosceles triangle?`, W.map(t => [t, ""]), { hold:true }) });
+    add("mid", "AC and BC equal", "The line up the middle.", { dur:1700, say:`${EQW[2]}: the line up the middle crosses it once. 1 place.`, w:[LINE(`${EQW[2]}: 1 place`)] });
+    add("ca", "AC and AB equal", "The circle round A.", { dur:2300, say:`${EQW[0]}: the circle round ${nw("A")}. ${c === 2 ? "It crosses twice. 2 more." : c === 1 ? "It only just touches. 1 more." : "It doesn’t reach. 0 more."}`, w:[LINE(`${EQW[0]}: ${PL(c)}`)] });
+    add("cb", "BC and AB equal", "", { dur:2300, say:`${EQW[1]}: the circle round ${nw("B")}. ${c === 2 ? "2 more, so 5." : c === 1 ? "1 more, so 3." : "It doesn’t reach, so still 1."}`, tipNow:() => `${PL(N)} altogether.${verdict("n", vw(W), "a")}`, w:[LINE(`${EQW[1]}: ${PL(c)}`), LINE(`${PL(N)} altogether`, { ans:true })] });
+    add("move", "Move the dashed line", "Watch the number.", { ask:N === 5 ? askD("The dashed line goes up and up. How many places are there in the end?", [["1", Yes("above both circles, only the line up the middle is left.")], ["5", "The circles only go so high."], ["None", "It always crosses the line up the middle."]], { ms:3200 }) : N === 3 ? askD("Move the dashed line up a little. How many places are there now?", [["1", Yes("it misses both circles.")], ["3", "It only just touched the circles. Now it misses them."], ["5", "That is what happens when it goes down a little."]], { ms:2200 }) : askD("Move the dashed line down until it cuts through both circles. How many places are there now?", [["5", Yes("1 on the line up the middle, and 2 on each circle.")], ["3", "That is when it only just touches the circles."], ["1", "It crosses the circles as well now."]], { ms:3000 }) });
+    add("live", "Explore", "Drag C anywhere.", liveS());
+  }
+
+  /* ---------------- tab 3: by its angles ---------------- */
+  const nA = (i, d) => nw(`∠${"ABC"[i]} = ${d}°`);
+  function stepsMap3(add, q, R, set){
+    const A = R.A, W = ["Only along the edges, between the other two", "In a part of the board of their own", "At just one place"];
+    add("paint", "Paint the places", "Drag C all over the board. The largest angle picks the colour.", { dur:900, side:brushCard, sideKey:"paint", hands:true, w:[SENT(`The largest angle of ${R.T} picks the colour.`)] });
+    add("guess", "Where are the right angles?", "Think of all the places at once.", { ask:askD(`Paint the whole board. Where will the <b>right-angled</b> ones be?`, W.map(t => [t, ""]), { hold:true }) });
+    add("lA", "A right angle at A", "Straight up from A. Past the line, the angle at A is more than 90°.", { dur:4200, lin:.1, say:`${nA(0, 90)} all the way along this line. Go past it, and ${A(0)} is obtuse.`, w:[LINE(`${nA(0, 90)}: a line at A`, { end:true })] });
+    add("lB", "A right angle at B", "The same thing at B.", { dur:4200, lin:.1, say:`${nA(1, 90)} all the way along this line. Go past it, and ${A(1)} is obtuse.`, w:[LINE(`${nA(1, 90)}: a line at B`, { end:true })] });
+    add("cC", "A right angle at C", "Try it: two pins, and the corner of a sheet of paper.", { dur:5600, lin:.08, say:`Slide a corner of a sheet of paper, with its edges on ${nw("A")} and ${nw("B")}. The corner goes round a circle. Inside it, ${A(2)} is obtuse.`, w:[LINE(`${nA(2, 90)}: a circle, with ${nw("AB")} as its diameter`, { end:true })] });
+    add("acute", "The rest", "", { ask:askD(`${nw("C")} is between the two lines, and outside the circle. What kind is it?`, [["Acute-angled", Yes("all three angles are less than 90°.")], ["Obtuse-angled", "Those are past the lines, or inside the circle."], ["Right-angled", "Those are on the lines, and on the circle."]]), tipNow:() => `Right-angled is only the edges.${verdict("guess", vw(W), "a")}`, w:[LINE("Everywhere else: acute-angled", { gate:"acute" })] });
+    add("edge", "Just off the edge", "Move C a tiny bit.", { ask:askD(`Move ${nw("C")} a tiny bit off an edge. Is the triangle still right-angled?`, [["No: only exactly 90° counts", Yes("a tiny bit less, and it is acute-angled. A tiny bit more, and it is obtuse-angled.")], ["Yes: it still looks like 90°", "Looks like isn’t the same as is."], ["Yes: 88° is close enough", "88° is less than 90°, so it is an acute angle."]], { ms:1600 }), w:[LINE("Right-angled: exactly 90°", { gate:"edge", ans:true })] });
+    if(set.what) add("two", "Two right angles?", "Look at the two lines.", { ask:askD(`Can ${A(0)} and ${A(1)} <b>both</b> be 90°?`, [["No: the two sides would never meet", Yes("the two lines stay the same distance apart.")], ["Yes: if C is high enough", "The lines don’t get any closer. Go as high as you like."], ["Yes: if AB is short enough", "The two lines still never meet."]], { ms:1900 }), w:[LINE("At most one right angle", { gate:"two" })] });
+    if(set.tem) add("sam", "Is Sam right?", "Every triangle has some acute angles.", { ask:askD("Sam says: “Two of its angles are acute, so it is an acute-angled triangle.” Is he right?", [["No: all three have to be acute", Yes("every triangle has at least two acute angles, so two tell you nothing.")], ["Yes: most of its angles are acute", `Look at ${A(2)}. It is more than 90°.`], ["Yes: two is enough", "An obtuse-angled triangle has two as well."]]), w:[LINE("Acute-angled: all three angles", { gate:"sam" })] });
+    add("live", "Explore", "Drag C anywhere.", liveS());
+  }
+  /* where the largest angle is, and what the map says about it */
+  const zoneT = R => { const b = R.big; return R.ka === "a" ? `${nw("C")} is between the two lines and outside the circle: all three angles are acute.` : R.ka === "r" ? b === 2 ? `${nw("C")} is on the circle, so ${nA(2, 90)}.` : `${nw("C")} is on the line at ${nw("AB"[b])}, so ${nA(b, 90)}.` : b === 2 ? `${nw("C")} is inside the circle, so ${R.A(2)} is obtuse.` : `${nw("C")} is past the line at ${nw("AB"[b])}, so ${R.A(b)} is obtuse.`; };
+  function angKQ(R, t){
+    const w = R.w, b = R.big, o = [0, 1, 2].filter(i => i !== b), A = R.A; t = t || "So what kind of triangle is it?";
+    return R.ka === "a" ? askD(t, [["Acute-angled", Yes("all three angles are less than 90°.")], ["Right-angled", `No angle is exactly 90°. The largest is ${w[b]}°.`], ["Obtuse-angled", `No angle is more than 90°. The largest is ${w[b]}°.`]]) : R.ka === "r" ? askD(t, [["Right-angled", Yes(`${A(b)} is exactly 90°.`)], ["Acute-angled", `${A(o[0])} and ${A(o[1])} are acute, but ${A(b)} isn’t.`], ["Obtuse-angled", "No angle is more than 90°."]]) : askD(t, [["Obtuse-angled", Yes(`${A(b)} is more than 90°.`)], ["Acute-angled", `${A(o[0])} and ${A(o[1])} are acute, but ${A(b)} isn’t.`], ["Right-angled", "No angle is exactly 90°."]]);
+  }
+  function stepsKind3(add, q, R, set){
+    const w = R.w, A = R.A, o = [0, 1, 2].sort((x, y) => w[y] - w[x]), b = o[0], s = o[2], tie = w[o[0]] === w[o[1]];   // two largest angles: only in "Your own"
+    add("big", "Which angle decides?", "One of the three tells you the kind.", { ask:askD("Which angle decides what kind of triangle it is?", [[tie ? `The largest: ${w[b]}°` : `The largest: ${nA(b, w[b])}`, Yes(R.ka === "a" ? "if the largest is less than 90°, they all are." : "the other two are always acute.")], [`The smallest: ${nA(s, w[s])}`, "The smallest angle is acute in every triangle."], ["Any of them", "Every triangle has at least two acute angles, so most of them tell you nothing."]]), w:[LINE(tie ? `The largest is ${w[b]}°` : `${nA(b, w[b])} is the largest`, { gate:"big" })] });
+    add("kind", "Name the kind", "Is it less than 90°, exactly 90°, or more?", { ask:angKQ(R), w:[LINE(cap(KA[R.ka]), { gate:"kind", ans:true })] });
+    if(set.tem && R.ka !== "a") add("sam", "Is Sam right?", "Every triangle has some acute angles.", { ask:askD("Sam says: “Two of its angles are acute, so it is an acute-angled triangle.” Is he right?", [["No: all three have to be acute", Yes("every triangle has at least two acute angles, so two tell you nothing.")], ["Yes: most of its angles are acute", `Look at ${A(b)}. It isn’t.`], ["Yes: two is enough", "Every triangle has two."]]), w:[LINE("Acute-angled: all three angles", { gate:"sam" })] });
+    add("map", "Where is C?", q.d ? "Turned so that AB goes across." : "The edges are the places where one angle is exactly 90°.", { dur:2200, say:zoneT(R), w:[LINE(plainT(R.ka === "a" ? "C is between the lines, outside the circle" : R.ka === "r" ? b === 2 ? "C is on the circle" : `C is on the line at ${"AB"[b]}` : b === 2 ? "C is inside the circle" : `C is past the line at ${"AB"[b]}`))] });
+    add("keep", "Move C", R.ka === "r" ? "Is close enough?" : "Keep the same kind.", { ask:R.ka === "r" ? askD(`${nw("C")} moves a tiny bit off the edge. Is it still right-angled?`, [["No: only exactly 90° counts", Yes("off the edge, the angle isn’t 90° any more.")], ["Yes: it still looks like 90°", "Looks like isn’t the same as is."], ["Yes: it is close enough", "Close to 90° is acute, or obtuse."]], { ms:1500 })
+      : R.ka === "a" ? askD(`Where can ${nw("C")} go, and stay acute-angled?`, [["Between the lines, outside the circle", Yes("anywhere in there.")], ["Inside the circle", `There ${A(2)} is obtuse.`], [`Anywhere above ${nw("AB")}`, "Past either line, or inside the circle, one angle is obtuse."]], { ms:2600 })
+      : b === 2 ? askD(`Where can ${nw("C")} go, and keep ${A(2)} obtuse?`, [["Anywhere inside the circle", Yes("the closer to AB, the bigger the angle.")], ["Only on the circle", `On the circle, ${A(2)} is exactly 90°.`], [`Anywhere above ${nw("AB")}`, `Go high enough, and ${A(2)} is acute.`]], { ms:2600 })
+      : askD(`Where can ${nw("C")} go, and keep ${A(b)} obtuse?`, [[`Anywhere past the line at ${nw("AB"[b])}`, Yes(`on that side, ${A(b)} is more than 90°.`)], [`Only on the line at ${nw("AB"[b])}`, `On the line, ${A(b)} is exactly 90°.`], ["Anywhere outside the circle", `Between the two lines, ${A(b)} is less than 90°.`]], { ms:2600 }), w:[LINE(R.ka === "r" ? "Right-angled: exactly 90°" : `A whole region: ${KA[R.ka]}`, { gate:"keep" })] });
+    if(set.what && !tie) add("ang", "The longest side", "Each side is opposite an angle.", { ask:askD("Which side is the longest?", [[R.S(b), Yes(`it is opposite ${A(b)}, the largest angle.`)], [R.S(o[1]), `It is opposite ${A(o[1])}, and that isn’t the largest angle.`], [R.S(s), `It is opposite ${A(s)}, the smallest angle.`]]), w:[LINE(`${R.S(b)} is the longest side`, { gate:"ang" })] });
+    add("live", "Explore", "Drag C anywhere.", liveS());
+  }
+  const PSW = {
+    rr:["No: two of the sides would never meet", "Yes: if it is tall enough", "Yes: if the third angle is tiny"], oo:["No: two of the sides would never meet", "Yes: if it is wide enough", "Yes: if the third angle is tiny"], ro:["No: two of the sides would never meet", "Yes: if it is big enough", "Yes: if the third angle is tiny"], one:["No: two of the sides would never meet", "Yes: a right-angled one does", "Yes: an obtuse-angled one does"],
+    aaa:["Yes: that is what acute-angled means", "No: one of them has to be 90°", "No: it can only have two"], rd:["Yes: nearly every right-angled triangle has them", "No: the other two are always equal", "No: they are always 45°"], big:["Yes: C can be as close to AB as you like", "No: 120° is the most", "No: the sides wouldn’t meet"]
+  };
+  function stepsPoss(add, q, R, set){
+    const c = R.c, W = PSW[q.c], ang = d => d === 90 ? "a right angle" : d > 90 ? "an obtuse angle" : "an acute angle", par = c.a + c.b === 180;
+    add("say", "Can it be done?", "Decide first, and say why.", { ask:askD(`Can a triangle have <b>${c.t}</b>?`, W.map(t => [t, ""]), { hold:true }) });
+    add("a", "Make the first one", "Start with one side, AB.", { dur:1500, say:`${nA(0, c.a)}: ${ang(c.a)} at ${nw("A")}.`, w:[LINE(nA(0, c.a))] });
+    add("b", "Make the second one", "Now the other end.", { dur:1500, say:`${nA(1, c.b)}: ${ang(c.b)} at ${nw("B")}.`, w:[LINE(nA(1, c.b))] });
+    if(!c.ok){
+      add("go", "Do they meet?", "", { dur:2600, say:par ? "The two sides stay the same distance apart. They never meet, so there is no corner C." : "The two sides get further and further apart. They never meet, so there is no corner C.", tipNow:() => `It can’t be done.${verdict("say", vw(W), "a")}`, w:[LINE(`${nw(`${c.a}° + ${c.b}° = ${c.a + c.b}°`)}: they never meet`, { ans:true })] });
+      add("most", "What would work?", "Lean one side in.", { ask:askD(`What must ${R.A(0)} and ${R.A(1)} add up to, for the sides to meet?`, [["Less than 180°", Yes("then the sides lean towards each other, and they meet.")], ["Exactly 180°", "Then the two sides stay the same distance apart."], ["Anything at all", `${c.a}° and ${c.b}° didn’t work.`]], { ms:2200 }), w:[LINE("Two angles: always less than 180°", { gate:"most" })] });
+    } else add("go", "Do they meet?", "", { dur:2200, say:q.c === "big" ? `They meet just above ${nw("AB")}, and ${nA(2, 172)}. Closer still, and it is bigger still.` : `They meet at ${nw("C")}, and ${nA(2, 180 - c.a - c.b)}.`, tipNow:() => `It can be done.${verdict("say", vw(W), "a")}`, w:[LINE(`${nA(2, 180 - c.a - c.b)}: it works`, { ans:true })] });
+    add("acu", "How few?", "Think about the ones that can’t be made.", { ask:askD("What is the <b>fewest</b> acute angles a triangle can have?", [["2", Yes("with only 1, the other two would be 90° or more, and the sides would never meet.")], ["1", "Then the other two would be 90° or more. The sides would never meet."], ["3", "A right-angled triangle has only 2."]]), w:[LINE("Every triangle: at least 2 acute angles", { gate:"acu" })] });
+    add("live", "Explore", "Drag C anywhere.", liveS());
+  }
+  function stepsLine3(add, q, R, set){
+    const { L, h } = q, N = R.N, c = N - 2, W = N === 4 ? ["4", "2", "3"] : N === 3 ? ["3", "4", "2"] : ["2", "4", "3"], A = R.A;
+    add("n", "How many places?", "Think about each corner.", { ask:askD(`${nw("C")} is on the dashed line, ${CM(h)} above ${nw("AB")}. ${nw(`AB = ${L} cm`)}. How many places make a right-angled triangle?`, W.map(t => [t, ""]), { hold:true }) });
+    add("ab", "At A, or at B", "Straight up from each end.", { dur:2200, say:`The right angle at ${nw("A")}: 1 place. At ${nw("B")}: 1 more.`, w:[LINE(`${nA(0, 90)}: 1 place`), LINE(`${nA(1, 90)}: 1 place`)] });
+    add("c", "At C", "", { dur:2600, say:c === 2 ? `The right angle at ${nw("C")}: the circle crosses the dashed line twice. 2 more.` : c === 1 ? `The right angle at ${nw("C")}: the circle only just touches the dashed line. 1 more.` : `The right angle at ${nw("C")}: the circle only goes up ${CM(L / 2)}. It doesn’t reach.`, tipNow:() => `${PL(N)} altogether.${verdict("n", vw(W), "a")}`, w:[LINE(`${nA(2, 90)}: ${PL(c)}`), LINE(`${PL(N)} altogether`, { ans:true })] });
+    add("order", "From one side to the other", "Watch the largest angle.", { ask:askD(`${nw("C")} goes along the dashed line, from far left to far right. What kinds are there <b>between</b> the right-angled places?`, c === 2 ? [["Obtuse, acute, obtuse, acute, obtuse", Yes("past A, then between, then inside the circle, then between, then past B.")], ["Obtuse, acute, obtuse", `The dashed line goes through the circle too. In there, ${A(2)} is obtuse.`], ["Acute, obtuse, acute", `Far to the left, ${A(0)} is obtuse.`]] : [["Obtuse, acute, obtuse", Yes(`past A, then between the lines${c ? " (it only touches the circle)" : ""}, then past B.`)], ["Acute, obtuse, acute", `Far to the left, ${A(0)} is obtuse.`], ["Obtuse, acute, obtuse, acute, obtuse", "That is when the dashed line cuts through the circle."]], { ms:5200, lin:1 }), w:[LINE(c === 2 ? "Obtuse, acute, obtuse, acute, obtuse" : "Obtuse, acute, obtuse", { gate:"order" })] });
+    add("live", "Explore", "Drag C anywhere.", liveS());
+  }
+
+  /* ---------------- tab 4: two names ---------------- */
+  const KR = ["a", "r", "o"], KCs = ["s", "i", "e"], POSS = ["as", "ai", "ae", "rs", "ri", "os", "oi"];
+  function tab33(f, cur, full){ return `<table class="t33"><tr><th></th>${KCs.map(c => `<th>${cap(KS[c])}</th>`).join("")}</tr>${KR.map(r => `<tr><th>${cap(KA[r].replace("-angled", ""))}</th>${KCs.map(c => { const id = r + c, no = !POSS.includes(id); return `<td class="${full && no ? "no" : f.includes(id) ? "got" : ""}${cur === id ? " cur" : ""}">${full && no ? "✗" : f.includes(id) ? "✓" : ""}</td>`; }).join("")}</tr>`).join("")}</table>`; }
+  function stepsMap4(add, q, R, set){
+    const W = ["7", "All 9", "6"], A = R.A;
+    add("try", "Fill the table", "Drag C, and let go. Each kind you make gets a tick.", { dur:900, side:fillCard, sideKey:"fill", hands:true, w:[SENT(() => { const n = needLive("try").F.length; return n ? `We found ${n === 1 ? "1 kind" : `${n} kinds`} of triangle.` : "How many kinds of triangle are there?"; })] });
+    add("how", "How many boxes?", "There are 9 boxes in the table.", { ask:askD("How many of the 9 boxes can be made?", W.map(t => [t, ""]), { hold:true }) });
+    add("maps", "Put the maps together", "The angles are the background. The line and the circles are the isosceles triangles.", { dur:2600, say:"Each box in the table is a place on this map.", w:[LINE("Every kind is a place on the map")] });
+    add("up", "Up the middle", "AC and BC stay equal.", { ask:askD(`${nw("C")} goes up the middle line. What happens to ${A(2)}?`, [["Obtuse, then right, then acute", Yes("so an isosceles triangle can be any of the three.")], ["It stays the same", `The sides get longer, and ${A(2)} gets smaller.`], ["Acute, then right, then obtuse", `Near ${nw("AB")} the triangle is flat, and ${A(2)} is big.`]], { ms:3600 }), w:[LINE("Isosceles: acute, right or obtuse", { gate:"up" })] });
+    add("equ", "And equilateral?", "", { ask:askD("Where are the equilateral triangles on the map?", [["Only 2 places, both acute", Yes("one above AB and one below. So two of the boxes stay empty.")], ["All along the middle line", `There ${EQW[2]}. All three are equal in only 2 places.`], ["In all three colours", "There are only 2 places. Look at the colour there."]]), tipNow:() => `7 of the 9 boxes can be made.${verdict("how", vw(W), "a")}`, w:[LINE("Equilateral: only acute-angled", { gate:"equ" }), LINE("7 of the 9 can be made", { gate:"equ", ans:true })] });
+    add("why", "Say why", "Say it about the sides and angles.", { ask:askD("Why can’t an equilateral triangle be right-angled?", [["Its three angles are equal, so all are 60°", Yes("three equal sides, so three equal angles.")], ["It could be, if it were bigger", "Bigger sides, but the same angles."], ["Nobody has found one yet", "There are only two places to look, and both are acute."]]), w:[LINE("Equal sides, so equal angles: 60° each", { gate:"why" })] });
+    if(set.tem) add("rai", "Is Ava right?", "Look for a place that is on both.", { ask:askD("Ava says: “A right-angled triangle has a longest side, so it can’t be isosceles.” Is she right?", [["No: the other two sides can be equal", Yes(`here ${nA(2, 90)} and ${EQW[2]}.`)], ["Yes: its sides are all different", "Only one side has to be the longest. The other two can match."], ["Yes: isosceles means pointed", "Isosceles means at least two equal sides."]]), w:[LINE("Right-angled and isosceles: yes", { gate:"rai" })] });
+    add("full", "The whole table", "Two names for every triangle.", { side:() => tab33(POSS, "", true) + vsay("7 kinds of triangle, and 2 that can’t be made.", "ask"), sideKey:"full" });
+    add("live", "Explore", "Drag C anywhere.", liveS());
+  }
+  
+  function stepsBoth(add, q, R, set){
+    const y = typ(R), A = R.A, id = R.ka + R.k, b = R.big, nm = cap(fullK(R.P)), info = R.k === "i" ? `${EQW[y]}: they have the same mark.` : "";
+    add("sd", "By its sides", R.k === "s" ? "Compare the lengths." : "Look for the marks on the sides.", { ask:kindSQ({ s:["", "", ""], k:R.k, eq:R.eq, S:R.S }, "What is it, by its <b>sides</b>?"), w:[LINE(R.k === "e" ? "Three equal sides" : R.k === "i" ? EQW[y] : "No equal sides", { gate:"sd" }), LINE(cap(KS[R.k]), { gate:"sd" })] });
+    add("an", "By its angles", "Look for the largest angle.", { ask:angKQ(R, "What is it, by its <b>angles</b>?"), w:[LINE(`Largest angle: ${nA(b, R.w[b])}`, { gate:"an" }), LINE(cap(KA[R.ka]), { gate:"an" })] });
+    add("box", "Two names", R.k === "e" ? "Every equilateral triangle is acute-angled, so one name is enough." : "Put the two names together.", { dur:900, side:() => tab33([id], id) + vsay(`<b>${nm}</b>`, "good"), sideKey:"box", w:[LINE(nm, { ans:true })] });
+    add("map", "Where is C?", q.d ? "Turned so that AB goes across." : "Both maps, one on top of the other.", { dur:2200, say:`${y === "e" ? `${nw("C")} is where the line and both circles cross` : y === "s" ? `${nw("C")} isn’t on the line or a circle, so no sides are equal` : `${nw("C")} is on ${LOCW[y]}, so ${EQW[y]}`}. ${zoneT(R)}` });
+    const O = R.k === "i" ? R.ka === "a" ? ["right", "obtuse"] : R.ka === "r" ? ["acute", "obtuse"] : ["acute", "right"] : null;
+    add("other", "Keep one name", "Change the other one.", { ask:R.k === "e" ? askD("Keep all three sides equal. Could the triangle be right-angled?", [["No: its angles are always 60°", Yes("three equal sides, so three equal angles.")], ["Yes: if it is bigger", "Bigger sides, but the same angles."], ["Yes: if you turn it", "Turning it doesn’t change its angles."]], { ms:1600 })
+      : R.k === "i" ? askD(`Keep ${EQW[y]}. Could the triangle be ${O[0]}-angled, or ${O[1]}-angled?`, [["Yes: it could be either", Yes(`${y === 2 ? "slide C along the line" : "take C round the circle"}, and it goes through all three.`)], [`Only ${O[0]}-angled`, `Keep going, and it is ${O[1]}-angled too.`], [`No: isosceles is always ${KA[R.ka]}`, "Equal sides can meet at an acute, right or obtuse angle."]], { ms:3000 })
+      : askD(`Keep it ${KA[R.ka]}. Could the triangle be isosceles?`, [["Yes: in some special places", Yes("where the line or a circle goes through.")], [`No: ${KA[R.ka]} is always scalene`, "Follow the line up the middle, or one of the circles."], ["Only if it is equilateral", "Isosceles needs only two equal sides."]], { ms:2200 }), w:[LINE(R.k === "e" ? "Equilateral: always 60°, 60°, 60°" : R.k === "i" ? "Isosceles: acute, right or obtuse" : `${cap(KA[R.ka])}: scalene or isosceles`, { gate:"other" })] });
+    add("live", "Explore", "Drag C anywhere.", liveS());
+  }
+  const CAN = {
+    ri:{ t:"right-angled <b>and</b> isosceles", W:["Yes: the two equal sides can meet at 90°", "No: its sides are always all different", "No: 90° is too big for isosceles"], f:() => `${EQW[0]} and ${nA(0, 90)}. ${nw("C")} is where the circle crosses the line at ${nw("A")}.`, y:"It can be done.", l:"Right-angled isosceles: yes" },
+    oi:{ t:"obtuse-angled <b>and</b> isosceles", W:["Yes: the two equal sides can meet at a wide angle", "No: isosceles triangles are tall and thin", "No: its two equal angles would be obtuse"], f:() => `${EQW[2]}, and ${nw("C")} is inside the small circle, so ${nw("∠C")} is obtuse.`, y:"It can be done.", l:"Obtuse-angled isosceles: yes" },
+    ai:{ t:"acute-angled <b>and</b> isosceles", W:["Yes: a tall one is", "No: the angle at the top is always wide", "Only when it is equilateral"], f:() => `${EQW[2]}, and ${nw("C")} is outside the small circle. All three angles are acute.`, y:"It can be done.", l:"Acute-angled isosceles: yes" },
+    rs:{ t:"right-angled <b>and</b> scalene", W:["Yes: nearly every right-angled triangle is", "No: two of its sides always match", "Only when it is very big"], f:() => `${nA(0, 90)}, and ${nw("C")} isn’t on the middle line or a big circle. The three sides are all different.`, y:"It can be done.", l:"Right-angled scalene: yes" },
+    ae:{ t:"acute-angled <b>and</b> equilateral", W:["Yes: every equilateral triangle is", "Only some equilateral triangles are", "No: it has to be one or the other"], f:() => `The only place above ${nw("AB")} with three equal sides is in the acute part.`, y:"It is always true.", l:"Equilateral: always acute-angled" },
+    re:{ t:"right-angled <b>and</b> equilateral", W:["No: its three angles are equal", "Yes: if it is big enough", "Yes: if you turn it round"], f:() => `The only place above ${nw("AB")} with three equal sides isn’t on an edge. No angle there is 90°.`, y:"It can’t be done.", l:"Right-angled equilateral: no" },
+    oe:{ t:"obtuse-angled <b>and</b> equilateral", W:["No: its three angles are equal", "Yes: if it is flat enough", "Yes: if it is big enough"], f:() => `The only place above ${nw("AB")} with three equal sides is in the acute part.`, y:"It can’t be done.", l:"Obtuse-angled equilateral: no" }
+  };
+  function stepsCan(add, q, R, set){
+    const D = CAN[q.c], c = q.c, wd = c === "ri" ? "right" : "obtuse";
+    add("can", "Is it possible?", "Decide first, and say why.", { ask:askD(`Can a triangle be ${D.t}?`, D.W.map(t => [t, ""]), { hold:true }) });
+    add("find", "Look on the map", "", { dur:2600, say:D.f(), tipNow:() => `${D.y}${verdict("can", vw(D.W), "a")}`, w:[LINE(D.l, { ans:true })] });
+    add("which", c === "ri" || c === "oi" ? "Which angle is it?" : c === "ai" ? "Go down the line" : c === "rs" ? "The special ones" : "Make it bigger", "Say why.", { ask:c === "ri" || c === "oi" ? askD(`Could the ${wd} angle be one of the two <b>equal</b> angles?`, [[`No: then there would be two ${wd} angles`, Yes("and two of the sides would never meet.")], ["Yes: turn the triangle round", "Turning it doesn’t change which angles are equal."], ["Yes: if the sides are long enough", "Longer sides, but the same angles."]])
+      : c === "ai" ? askD(`${nw("C")} slides down the middle line. Does it stay acute-angled?`, [["Only until it reaches the small circle", Yes(`there ${nA(2, 90)}, and below that it is obtuse.`)], ["Yes, all the way down", `Near ${nw("AB")}, ${nw("∠C")} is very wide.`], ["No, it changes straight away", "It stays acute until C reaches the small circle."]], { ms:3000 })
+      : c === "rs" ? askD(`Above ${nw("AB")}, how many right-angled places are <b>isosceles</b>?`, [["3", Yes("one with the right angle at A, one at B, and one at C.")], ["1", "Look at the two lines as well as the small circle."], ["None", "Look where an orange edge crosses a purple line or circle."]])
+      : askD("An equilateral triangle gets bigger. What happens to its angles?", [["They stay at 60°", Yes("it keeps its shape.")], ["They get bigger too", "Its sides get longer, but the corners stay the same."], ["They get smaller", "Its sides get longer, but the corners stay the same."]], { ms:2200 }), w:[LINE(c === "ri" ? nw("90°, 45°, 45°") : c === "oi" ? "The equal angles are the acute ones" : c === "ai" ? "Lower down, it is obtuse-angled" : c === "rs" ? "3 of those places are isosceles" : nw("60°, 60°, 60°"), { gate:"which" })] });
+    add("live", "Explore", "Drag C anywhere.", liveS());
+  }
+  function stepsEvery(add, q, R, set){
+    const L = q.L, W = ["6", "2", "4"], A = R.A, lg = nw(`${L} cm`);
+    add("n", "How many places?", "Above AB, and below it.", { ask:askD(`${nw(`AB = ${L} cm`)}. How many places for ${nw("C")} make a <b>right-angled isosceles</b> triangle?`, W.map(t => [t, ""]), { hold:true }) });
+    add("a", "The right angle at A", "The two sides that meet there have to be equal.", { dur:2600, say:`${nA(0, 90)} and ${nw("AC")} = ${lg}. 2 places: above ${nw("AB")}, and below.`, w:[LINE(`${nA(0, 90)}: 2 places`)] });
+    add("b", "The right angle at B", "The same thing at the other end.", { dur:2600, say:`${nA(1, 90)} and ${nw("BC")} = ${lg}. 2 more.`, w:[LINE(`${nA(1, 90)}: 2 places`)] });
+    add("c", "The right angle at C", "", { dur:2600, say:`${nA(2, 90)} and ${EQW[2]}. 2 more, and that is all.`, tipNow:() => `6 places altogether.${verdict("n", vw(W), "a")}`, w:[LINE(`${nA(2, 90)}: 2 places`), LINE("6 places altogether", { ans:true })] });
+    add("long", "Different sizes", "Think about the longest side.", { ask:askD(`In which of the 6 is ${nw("AB")} the <b>longest</b> side?`, [[`The 2 with ${nA(2, 90)}`, Yes("AB is opposite the right angle.")], ["All of them", `With ${nA(0, 90)}, the longest side is ${nw("BC")}.`], ["None of them", `Look at the 2 on the middle line. ${nw("AB")} is opposite the right angle.`]]), w:[LINE("The longest side is opposite the right angle", { gate:"long" })] });
+    add("live", "Explore", "Drag C anywhere.", liveS());
+  }
+  function stepsLegs(add, q, R, set){
+    const { L, r } = q, W = ["2", "1", "As many as you like"], A = R.A, sh = r < L, o = sh ? 2 : 1, n = sh ? 1 : 2;
+    add("n", "How many triangles?", "A flipped copy doesn’t count as a new one.", { ask:askD(`${nw(`AB = ${L} cm`)} and ${nw(`AC = ${r} cm`)}. The triangle is <b>right-angled</b>. How many different triangles are there?`, W.map(t => [t, ""]), { hold:true }) });
+    add("circ", "Where can C be?", "Use the length first.", { dur:2200, say:`${nw("C")} is ${CM(r)} from ${nw("A")}, so it is on this circle.`, w:[LINE(nw(`AC = ${r} cm`) + ": C is on this circle")] });
+    add("a", "The right angle at A", "Straight up from A.", { dur:2000, say:`${nA(0, 90)}: the circle crosses the line at ${nw("A")}. That is one.`, w:[LINE(`${nA(0, 90)}: yes`)] });
+    add("b", `The right angle at ${"ABC"[o]}`, "", { dur:2400, say:sh ? `${nA(2, 90)}: the circle crosses the small circle on ${nw("AB")}. That is another.` : `${nA(1, 90)}: the circle crosses the line at ${nw("B")}. That is another.`, tipNow:() => `2 different triangles.${verdict("n", vw(W), "a")}`, w:[LINE(`${nA(o, 90)}: yes`), LINE("2 different triangles", { ans:true })] });
+    add("long", "And the third corner?", "Think about the longest side.", { ask:sh ? askD(`Could ${A(1)} be 90°?`, [[`No: then ${nw("AC")} would be the longest side`, Yes(`the longest side is opposite the right angle, and ${nw(`${r} cm`)} is less than ${nw(`${L} cm`)}.`)], ["Yes: go further up the line", `Then ${nw("AC")} is longer than ${nw(`${r} cm`)}.`], ["Yes, but only below AB", "Below is the same as above, flipped over."]]) : askD(`Could ${A(2)} be 90°?`, [[`No: then ${nw("AB")} would be the longest side`, Yes(`the longest side is opposite the right angle, and ${nw(`${L} cm`)} is less than ${nw(`${r} cm`)}.`)], ["Yes: on the small circle", `Every place on it is less than ${nw(`${L} cm`)} from ${nw("A")}.`], ["Yes, but only below AB", "Below is the same as above, flipped over."]]), w:[LINE(`${nA(n, 90)}: no`, { gate:"long" })] });
+    add("live", "Explore", "Drag C anywhere.", liveS());
+  }
+
+  /* =====================================================================
+     THE PICTURES. One function for each kind of question: k = the step, G.e = how far it has gone. It says what the picture is (st), and drawS draws it
+     ===================================================================== */
+  const cirP = (c, r, g) => [c[0] + r * Math.cos(g * DEG), c[1] + r * Math.sin(g * DEG)], headP = (a, b) => Math.atan2(b[1] - a[1], b[0] - a[0]) / DEG, short = d => ((d + 180) % 360 + 360) % 360 - 180;
+  /* somewhere along a list of places, each with the time it is reached */
+  function along(e, L, soft){ if(e <= L[0][1]) return L[0][0]; for(let i = 1; i < L.length; i++) if(e <= L[i][1]){ const z = seg(e, L[i - 1][1], L[i][1]); return lerp2(L[i - 1][0], L[i][0], soft === false ? z : ease(z)); } return L[L.length - 1][0]; }
+  /* what an answer did, 0 to 1. On the way into its step, or back out of it, it comes and goes with the step */
+  const rvE = (k, id) => rv(k, id) * (k === IDX[id] ? G.e : 1);
+  const FAR = 60, mL = L => ({ p:[0, 0], d:[0, 1] }), cA = L => ({ c:[-L / 2, 0], r:L }), cB = L => ({ c:[L / 2, 0], r:L }), rA = L => ({ p:[-L / 2, 0], d:[0, 1] }), rB = L => ({ p:[L / 2, 0], d:[0, 1] }), rC = L => ({ c:[0, 0], r:L / 2 });
+  /* the marks that are true of this triangle: ticks on equal sides, lengths, angle sizes with the largest in its colour */
+  const tickP = P => { const v = flatP(P) ? [] : eqAt(P); return v.length === 3 ? [1, 1, 1] : v.length ? [0, 1, 2].map(i => i === v[0] ? 0 : 1) : null; };
+  const lenP = P => sidesOf(P).map(cmT);
+  const degP = P => { if(flatP(P)) return {}; const w = angW(P), b = bigA(P), k = kindA(P); return { al:w.map(x => `${x}°`), box:k === "r" ? [b] : null, ac:[0, 1, 2].map(i => i === b ? KC[k] : null) }; };
+  /* the isosceles line and circles (o), and the right-angle lines and circle */
+  const isoPl = (L, o, z) => o > 0 ? [["pm", mL(L), FAR, { o, quiet:z }], ["pA", cA(L), 180, { o, quiet:z }], ["pB", cB(L), 180, { o, h0:180, quiet:z }]] : [];
+  const raPl = (L, o, z) => o > 0 ? [["qA", rA(L), FAR, { o, c:TRC.raL, quiet:z }], ["qB", rB(L), FAR, { o, c:TRC.raL, quiet:z }], ["qC", rC(L), 180, { o, h0:180, c:TRC.raL, quiet:z }]] : [];
+  const zAll = o => ({ A:o, B:o, C:o, m:o });
+
+  function drawS(sp, k, b, st){
+    const V = G.V = viewIn(b, st.win), u = G.u, T = p => V.pt(turnP(p, st.th || 0)), L = st.L;
+    if(st.zn) zoneS(sp, "z", V, L, st.zn, st.zw);
+    if(st.abl > 0) placeS(sp, "ab", V, { p:[0, 0], d:[1, 0] }, FAR, { c:COL.faint, sw:1.8, dash:`${f1(u * .4)} ${f1(u * .4)}`, o:st.abl });
+    (st.pl || []).forEach(([key, l, t, o]) => placeS(sp, key, V, l, t, o));
+    if(st.hl){ const p = V.pt([0, st.hl.h]), xs = [b.x, b.x + b.w]; if(st.hl.seg) st.hl.seg.forEach(([x0, x1, c], i) => { const q = V.pt([x0, st.hl.h]), r = V.pt([x1, st.hl.h]); if(r[0] - q[0] > 1) sp.push(lnS("hs" + i, [Math.max(xs[0], q[0]), q[1]], [Math.min(xs[1], r[0]), r[1]], c, { sw:Math.max(5, u * .42), z:1 })); }); sp.push(lnS("hl", [xs[0], p[1]], [xs[1], p[1]], COL.tealD, { sw:Math.max(2.4, u * .17), o:st.hl.seg ? .25 : 1, dash:`${f1(u * .7)} ${f1(u * .45)}`, z:1 })); if(st.hl.lab) sp.push(txS("hlT", b.x + b.w - u * .4, p[1] - u * .5, st.hl.lab, { a:"end", c:COL.tealD, fs:u * 1.05, pri:3, alts:[{ x:b.x + b.w - u * .4, y:p[1] + u * 1.3 }, { x:b.x + u * .4 + txW(st.hl.lab, u * 1.05), y:p[1] - u * .5 }, { x:b.x + u * .4 + txW(st.hl.lab, u * 1.05), y:p[1] + u * 1.3 }] })); }
+    if(st.dots && st.dots.length) sp.push(rawS("dots", st.dots.map(([x, y, c, r]) => { const p = V.pt([x, y]); return `<circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="${f1((r || .3) * u)}" fill="${c}"/>`; }).join(""), { z:1, o:st.dotO == null ? 1 : st.dotO }));
+    if(st.sheet){ const s = st.sheet, C = T(s.C), a = out1(T(s.a), C), c = out1(T(s.b), C), W = s.w * V.s, q = [C, [C[0] + a[0] * W, C[1] + a[1] * W], [C[0] + (a[0] + c[0]) * W, C[1] + (a[1] + c[1]) * W], [C[0] + c[0] * W, C[1] + c[1] * W]], id = `cs${Math.round(b.w)}_${Math.round(b.h)}_${Math.round(b.y)}`; sp.push(rawS("sheet", `<defs><clipPath id="${id}"><rect x="${f1(b.x)}" y="${f1(b.y)}" width="${f1(b.w)}" height="${f1(b.h)}"/></clipPath></defs><path clip-path="url(#${id})" d="M${q.map(p => f1(p[0]) + " " + f1(p[1])).join("L")}Z" fill="#fffbeb" stroke="#d4a94f" stroke-width="2" stroke-linejoin="round"/>`, { z:1, o:s.o })); }
+    if(st.trail){ const P = st.trail.map(p => T(p)); if(P.length > 1) sp.push(plS("trail", P, TRC.eq, { sw:Math.max(2.6, u * .2), dash:`${f1(u * .45)} ${f1(u * .35)}`, z:1, o:st.trailO == null ? 1 : st.trailO })); }
+    if(st.ghost) sp.push(pgS("gh", st.ghost.map(T), { c:COL.soft, sw:2, dash:"7 6", o:st.ghostO == null ? 1 : st.ghostO, z:1 }));
+    if(st.rays) st.rays.forEach((r, i) => { const p = T(r.p), g = r.g, e = T(cirP(r.p, r.t, g)), c = clipB(p, e, b); if(!c || r.t < 1e-3) return; sp.push(linS("ry" + i, p, c[1], TRC.edge, { sw:Math.max(2.6, u * .19), h1:!!r.end, z:2, o:r.o })); if(r.lab) angS(sp, "ra" + i, p, r.h0, r.d, { lab:r.lab, o:r.lo }); });
+    if(st.base){ const p = T(st.base[0]), q = T(st.base[1]); sp.push(lnS("base", p, q, TRC.edge, { sw:Math.max(2.6, u * .19), z:2 })); ["A", "B"].forEach((n, i) => { const z = [p, q][i]; sp.push(txS("bn" + i, z[0] + (i ? .85 : -.85) * u, z[1] + u * 1.1, n, { fs:u * 1.12, pri:8, alts:[{ x:z[0], y:z[1] + u * 1.4 }] })); }); }
+    if(st.segs) st.segs.forEach(([p, q, t, c], i) => { const a = T(p), e = T(q), d = dist(a, e); sp.push(lnS("sg" + i, a, e, c || TRC.eq, { sw:Math.max(4, u * .3), z:2 })); if(t && d > 4){ const m = midP(a, e); sp.push(txS("sgT" + i, m[0], m[1] + (st.segD || 1) * u * 1.35, t, { c:c || TRC.eq, pri:7, alts:[{ x:m[0], y:m[1] - u * .7 }] })); } });
+    if(st.P){
+      const q = st.P.map(T); triS(sp, "T", q, Object.assign({ n:"ABC" }, st));
+      /* the half that folds over: f from 0 to 1, about the line from corner v to the middle of the opposite side */
+      if(st.fold && st.fold.f > .001){ const v = st.fold.v, i = (v + 1) % 3, j = (v + 2) % 3, m = midP(q[i], q[j]), w = Math.cos(Math.PI * st.fold.f), x = [m[0] + (q[j][0] - m[0]) * w, m[1] + (q[j][1] - m[1]) * w]; sp.push(pgS("fd", [q[v], m, x], { fill:"#ddd6fe", c:TRC.eq, sw:2.4, o:.94, z:3 })); }
+      if(st.axis > 0){ const v = st.axisV == null ? 2 : st.axisV, m = midP(q[(v + 1) % 3], q[(v + 2) % 3]), d = out1(q[v], m), g = u * 1.4; sp.push(lnS("ax", [m[0] - d[0] * g, m[1] - d[1] * g], [q[v][0] + d[0] * g * .3, q[v][1] + d[1] * g * .3], TRC.eq, { sw:2.2, dash:"7 6", o:st.axis, z:2 })); }
+      if(st.hd){ G.hd = {}; st.hd.forEach(i => { G.hd[i] = q[i]; sp.push(hdlS("h" + i, q[i], TRC.eq, u * .56)); }); } else if(!st.noDot) sp.push(dotS("cd", q[st.hot == null ? 2 : st.hot], TRC.edge, u * .3));
+      if(isS(k, "side") && ST[k].ask.board){ const v = S.R.v, s = [[1, 2], [2, 0], [0, 1]]; G.hits = [["a", v], ["b", S.R.i], ["c", S.R.j]].map(([id, z]) => ({ v:id, pts:s[z].map(x => q[x]) })); }
+    }
+    if(st.xs) st.xs.forEach((x, i) => { const p = T(x[0]); sp.push(dotS("x" + (x[2] || i), p, x[1] || TRC.eq, u * .42)); });
+    if(st.rings) st.rings.forEach((x, i) => { const p = T(x[0]), o = x[2] == null ? 1 : x[2]; if(o > .01) sp.push(rawS("rg" + i, `<circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="${f1(u * .95)}" fill="none" stroke="${x[1] || COL.ans}" stroke-width="${f1(u * .24)}"/>`, { z:3, o, keep:{ x0:p[0] - u * .5, x1:p[0] + u * .5, y0:p[1] - u * .5, y1:p[1] + u * .5 } })); });
+  }
+
+  /* ---------------- tab 1 ---------------- */
+  /* the picture has room to pull a corner */
+  const markA = (q, R) => q.m === "ra" ? { box:[R.v] } : q.m === "equi" ? { t:[1, 1, 1] } : { t:[0, 1, 2].map(i => i === R.v ? 0 : 1), box:q.m === "rai" ? [R.v] : null };
+  const foldF = f => f <= 0 || f >= 1 ? 0 : f < .42 ? ease(f / .42) : f < .58 ? 1 : 1 - ease((f - .58) / .42);
+  function pRead(k){
+    const q = S.q, R = S.R, v = R.v, st = Object.assign({ P:R.P, n:R.n, hot:v, noDot:1 }, markA(q, R)), sd = rvE(k, "side"), o = rvE(k, "opp"), tn = rvE(k, "turn"), eq = q.m === "equi";
+    st.th = eq ? 120 * (isS(k, "opp") ? o : 0) : 90 * tn;
+    if(isS(k, "side")){ if(sd > 0){ st.hs = v; st.ha = v; st.ac = [0, 1, 2].map(i => i === v ? COL.tealD : null); st.sc = [0, 1, 2].map(i => i === v ? COL.tealD : null); } st.sl = [0, 1, 2].map(i => i === v && sd > .5 ? `~${R.n[v].toLowerCase()}~` : ""); }
+    if(o > 0 && isS(k, "opp") || atS(k, "opp") && !isS(k, "opp")){ if(q.m === "ra"){ st.hs = v; st.sc = [0, 1, 2].map(i => i === v ? TRC.ra : null); } else { st.a = eq ? [1, 1, 1] : [0, 1, 2].map(i => i === v ? 0 : 1); } }
+    if(isS(k, "opp") && q.m !== "ra" && !eq){ st.fold = { v, f:foldF(o) }; st.axis = pg(k, "opp"); st.axisV = v; }
+    st.win = tiltW([[R.P, 0], [R.P, 90], [R.P, 45]].concat(eq ? [[R.P, 60]] : []), .1); return st;
+  }
+  /* where the corner is pulled to: free (marks not kept), and kept */
+  function pulls(q, R){
+    const P = R.P, v = R.v, i = R.i, j = R.j, w = q.m === "ra" ? i : v, f = q.m === "ra" ? { t:"ra", v } : { t:"eq", v }, l = locOf(P, w, f), p = P[w], d = l.d, s = (p[0] - P[v][0]) * d[0] + (p[1] - P[v][1]) * d[1] < 0 ? -1 : 1;
+    if(q.m === "ra") return { w, l, free:[p[0] + perpP(dirP(P[v], p))[0] * -4.2 + dirP(P[v], p)[0] * 1.6, p[1] + perpP(dirP(P[v], p))[1] * -4.2 + dirP(P[v], p)[1] * 1.6], kept:[p[0] + d[0] * s * 4.5, p[1] + d[1] * s * 4.5] };
+    const m = midP(P[i], P[j]), h = dirP(m, p), a = dirP(P[i], P[j]), g = dist(m, p); return { w, l, free:[p[0] + a[0] * 5 - h[0] * g * .22, p[1] + a[1] * 5 - h[1] * g * .22], kept:[p[0] + h[0] * 4, p[1] + h[1] * 4], low:[m[0] + h[0] * g * .5, m[1] + h[1] * g * .5] };
+  }
+  const putP = (P, i, p) => P.map((z, k) => k === i ? p : z);
+  function pLooks(k){
+    const q = S.q, R = S.R, Z = pulls(q, R), e = isS(k, "pull") ? ease(seg(G.e, .15, .85)) : 0, bk = isS(k, "mark") ? ease(seg(G.e, 0, .55)) : 0, w = Z.w, p0 = R.P[w], f = rvE(k, "stay"), eq = q.m === "equi", st = { n:R.n, hot:w, noDot:k === 0 };
+    let p = p0; if(isS(k, "pull")) p = lerp2(p0, Z.free, e); else if(isS(k, "mark")) p = lerp2(Z.free, p0, bk);
+    if(atS(k, "mark") && (!isS(k, "mark") || G.e > .55)) Object.assign(st, markA(q, R));
+    if(atS(k, "stay") && !eq){ const L = Z.low ? [[p0, 0], [Z.low, .35], [Z.kept, 1]] : [[p0, 0], [Z.kept, 1]]; p = along(f, L); if(f > 0){ const a = Z.low || p0; st.trail = [a, Z.kept].map(z => z); st.trailO = f; } }
+    st.P = putP(R.P, w, p); if(atS(k, "stay") && eq){ const s = 1 + .22 * f; st.P = st.P.map(z => [z[0] * s, z[1] * s]); st.th = 75 * f; }
+    if(isS(k, "pull")) st.ghost = R.P, st.ghostO = seg(e, .1, .6);
+    st.win = tiltW([[R.P, 0], [putP(R.P, w, Z.free), 0], [eq ? R.P.map(z => [z[0] * 1.24, z[1] * 1.24]) : putP(R.P, w, Z.kept), 0]].concat(eq ? [[R.P.map(z => [z[0] * 1.24, z[1] * 1.24]), 75], [R.P.map(z => [z[0] * 1.24, z[1] * 1.24]), 40]] : []), .1); return st;
+  }
+  function pSay(k){
+    const q = S.q, R = S.R, v = R.v, pc = rvE(k, "pic"), sd = rvE(k, "side"), o = rvE(k, "opp"), l = rvE(k, "less"), st = { P:R.P0.map(p => turnP(p, q.d)), n:R.n, hot:v, noDot:1 }, M = markA(q, R);
+    if(pc > .5) Object.assign(st, M); if(l > 0) st.box = null;
+    if(isS(k, "side") && sd > 0){ st.hs = v; st.ac = [0, 1, 2].map(i => i === v ? COL.tealD : null); st.sc = [0, 1, 2].map(i => i === v ? COL.tealD : null); }
+    if(o > 0){ if(q.m === "ra"){ st.hs = v; st.sc = [0, 1, 2].map(i => i === v ? TRC.ra : null); } else st.a = [0, 1, 2].map(i => i === v ? 0 : 1); } if(isS(k, "opp") && q.m === "iso"){ st.fold = { v, f:foldF(o) }; st.axis = pg(k, "opp"); st.axisV = v; }
+    const P = st.P, m = midP(P[R.i], P[R.j]), far = [P[v][0] + (P[v][0] - m[0]) * .9, P[v][1] + (P[v][1] - m[1]) * .9], W = [[P, 0]]; if(l > 0){ st.ghost = P; st.ghostO = l; st.P = putP(P, v, lerp2(P[v], far, l)); } if(q.m === "rai") W.push([putP(P, v, far), 0]);
+    st.win = tiltW(W, .15); return st;
+  }
+  function pMust(k){
+    const q = S.q, R = S.R, v = R.v, i = R.i, j = R.j, e = !atS(k, "pull") ? 0 : isS(k, "pull") ? G.e : 1, w = q.c === 0 || q.c === 3 ? v : i, P = R.P, wy = rvE(k, "why"), st = { n:R.n, hot:w, noDot:k === 0 };
+    const m = midP(P[i], P[j]), h = dirP(m, P[v]), a = dirP(P[v], P[i]), far = w === v ? [P[v][0] + h[0] * 4.6, P[v][1] + h[1] * 4.6] : [P[i][0] + a[0] * 5, P[i][1] + a[1] * 5], low = w === v ? [m[0] + h[0] * dist(m, P[v]) * .55, m[1] + h[1] * dist(m, P[v]) * .55] : [P[v][0] + a[0] * dist(P[v], P[i]) * .55, P[v][1] + a[1] * dist(P[v], P[i]) * .55];
+    st.P = putP(P, w, along(e, [[P[w], .05], [low, .4], [far, .95]])); if(e > 0){ st.ghost = P; st.ghostO = Math.min(1, e * 3); st.trail = [low, far]; st.trailO = seg(e, .1, .5); }
+    if(q.c === 0) st.t = [0, 1, 2].map(z => z === v ? 0 : 1); if(q.c === 1) st.box = [v]; if(q.c === 2){ st.al = [0, 1, 2].map(z => z === v ? "110°" : ""); st.ac = [0, 1, 2].map(z => z === v ? TRC.ob : null); } if(q.c === 3) st.a = [0, 1, 2].map(z => z === v ? 0 : 1);
+    if(isS(k, "why") && (q.c === 0 || q.c === 3)){ st.fold = { v, f:foldF(wy) }; st.axis = pg(k, "why"); st.axisV = v; st.ghost = null; } if(wy > 0){ if(q.c === 0) st.a = [0, 1, 2].map(z => z === v ? 0 : 1); if(q.c === 3) st.t = [0, 1, 2].map(z => z === v ? 0 : 1); if(q.c === 1){ st.hs = v; st.sc = [0, 1, 2].map(z => z === v ? TRC.ra : null); } }
+    st.win = tiltW([[P, 0], [putP(P, w, far), 0]], .13); return st;
+  }
+
+  /* ---------------- tab 2 ---------------- */
+  const winMix = (k, id, a, b) => { const e = !atS(k, id) ? 0 : isS(k, id) ? ease(seg(G.e, 0, .75)) : 1; return mixW(a, b, e); }, at01 = (k, id, a, b) => !atS(k, id) ? 0 : isS(k, id) ? seg(G.e, a || 0, b == null ? 1 : b) : 1;
+  const mapFit = (L, C, m) => { const w = mapW(L); return C ? { x0:Math.min(w.x0, C[0] - .25 * L), x1:Math.max(w.x1, C[0] + .25 * L), y0:w.y0, y1:Math.max(w.y1, C[1] + .22 * L) } : w; };
+  function pMap2(k){
+    const q = S.q, L = q.L, Lt = stateOf("try"), st = { L, win:mapW(L), pl:[] }, A = [-L / 2, 0], B = [L / 2, 0]; let C = Lt.C, tm = 0, ta = 0, tb = 0, o = 1;
+    if(k === 0){ st.P = TR(L, [L * .2, L * .55]); st.win = tiltW([[st.P, 0]], .16); return st; }
+    if(atS(k, "ln")){ const e = isS(k, "ln") ? G.e : 1, y = lerp(.14, .92, seg(e, .16, .9)) * L; C = e < .16 ? lerp2(Lt.C, [0, .14 * L], ease(e / .16)) : [0, y]; tm = e < .16 ? 0 : e < .9 ? y : lerp(y, FAR, seg(e, .9, 1) ** 4); }
+    if(atS(k, "cA")){ const e = isS(k, "cA") ? G.e : 1, g = lerp(12, 165, seg(e, .16, .84)); C = e < .16 ? lerp2([0, .92 * L], cirP(A, L, 12), ease(e / .16)) : e < .86 ? cirP(A, L, g) : cirP(A, L, lerp(165, 125, ease(seg(e, .88, 1)))); ta = e < .16 ? 0 : e < .84 ? g : lerp(165, 180, seg(e, .84, .9)); }
+    if(atS(k, "cB")){ const e = isS(k, "cB") ? G.e : 1, g = lerp(12, 165, seg(e, .16, .84)); C = e < .16 ? lerp2(cirP(A, L, 125), cirP(B, L, 168), ease(e / .16)) : e < .86 ? cirP(B, L, 180 - g) : cirP(B, L, lerp(15, 55, ease(seg(e, .88, 1)))); tb = e < .16 ? 0 : e < .84 ? g : lerp(165, 180, seg(e, .84, .9)); }
+    const al = rvE(k, "all3"); if(al > 0){ C = lerp2(C, [0, R3 * L], al); st.rings = [[[0, R3 * L], COL.ans, seg(al, .6, 1)], [[0, -R3 * L], COL.ans, seg(al, .6, 1)]]; }
+    if(atS(k, "rest")) { C = lerp2([0, R3 * L], [.24 * L, .5 * L], isS(k, "rest") ? ease(G.e) : 1); st.rings = null; }
+    if(atS(k, "lean")){ const e = isS(k, "lean") ? G.e : 1, D = cirP(A, L, 118), Q = TR(L, D), g = short(-headP(D, B) + 180), t = rvE(k, "lean"); C = lerp2([.24 * L, .5 * L], D, ease(e)); o = isS(k, "live") ? 1 : 1 - seg(e, 0, .5); st.th = g * t; const w = tiltW([[Q, 0], [Q, g], [Q, g / 2]], .13); st.win = mixW(mapW(L), w, ease(e)); }
+    st.P = TR(L, C); st.t = tickP(st.P); st.sl = lenP(st.P); st.abl = .9 * o; const ok = o > 0; if(ok){ if(tm) st.pl.push(["pm", mL(L), tm, { o }]); if(ta) st.pl.push(["pA", cA(L), ta, { o }]); if(tb) st.pl.push(["pB", cB(L), tb, { h0:180, o }]); }
+    st.dots = Lt.M.map(p => [p[0], p[1], TRC.eq, .32]); st.dotO = o; const fd = rvE(k, "fold"); if(isS(k, "fold")){ st.fold = { v:2, f:foldF(fd) }; if(fd > 0) st.a = [1, 1, 0]; } return st;
+  }
+  /* for a question that starts turned round and then goes onto the map */
+  function toMap(k, st, id){ const R = S.R, e = !atS(k, id) ? 0 : isS(k, id) ? G.e : 1, d = short(R.d), w0 = tiltW([[R.P, d], [R.P, d / 2], [R.P, 0]], .13); st.th = d * (1 - ease(seg(e, 0, .55))); st.win = mixW(w0, mapFit(R.L, R.C), ease(seg(e, .1, .75))); return seg(e, .6, 1); }
+  const slideC = (R, f) => { const L = R.L, y = typ(R), C = R.C; if(y === "e") return [0, C[1] * (1 - 2 * f)]; if(y === 2){ const a = C[1] / L, b = a > .62 ? .34 : .96; return [0, lerp(a, b, f) * L]; } const c = [y ? L / 2 : -L / 2, 0], g = headP(c, C), h = y ? 180 - g : g, t = h > 80 ? 38 : 128; const z = lerp(h, t, f); return cirP(c, L, y ? 180 - z : z); };
+  /* a place close by that isn’t on any of the special lines */
+  function nearS(R){ const L = R.L, C = R.C, D = [[.12, -.08], [-.12, -.08], [.12, .1], [-.12, .1], [.05, -.14], [-.05, .14]].map(d => [C[0] + d[0] * L, C[1] + d[1] * L]), g = p => { const s = sidesOf(TR(L, p)); return Math.min(Math.abs(s[0] - s[1]), Math.abs(s[1] - s[2]), Math.abs(s[0] - s[2])); }; return D.sort((a, b) => g(b) - g(a))[0]; }
+  function pKind2(k){
+    const R = S.R, st = { L:R.L, pl:[] }, y = typ(R), o0 = toMap(k, st, "map"), f = rvE(k, "keep"); let C = R.C, o = o0;
+    if(f > 0) C = y === "s" ? lerp2(C, nearS(R), f) : slideC(R, f);
+    if(atS(k, "lean")){ const e = isS(k, "lean") ? G.e : 1, t = rvE(k, "lean"), Q = R.P, g = y ? short(-headP(R.C, Q[0])) : short(-headP(Q[1], R.C)), w = tiltW([[Q, 0], [Q, g], [Q, g / 2]], .13); C = lerp2(C, R.C, ease(e)); o = 1 - seg(e, 0, .5); st.th = g * t; st.win = mixW(mapFit(R.L, R.C), w, ease(e)); }
+    if(atS(k, "ang")){ const e = isS(k, "ang") ? G.e : 1, g = atS(k, "lean") ? (y ? short(-headP(R.C, R.P[0])) : short(-headP(R.P[1], R.C))) : 0; C = lerp2(C, R.C, ease(e)); if(g){ st.th = g * (1 - ease(seg(e, 0, .6))); const w = tiltW([[R.P, 0], [R.P, g], [R.P, g / 2]], .13); st.win = mixW(w, mapFit(R.L, R.C), ease(e)); o = seg(e, .6, 1); } const a = rvE(k, "ang"); if(a > 0){ if(y === "s"){ st.ac = [0, 1, 2].map(i => i === R.big ? COL.tealD : null); st.sc = st.ac; st.hs = R.big; } else st.a = y === "e" ? [1, 1, 1] : [0, 1, 2].map(i => i === y ? 0 : 1); } }
+    st.P = TR(R.L, C); st.sl = lenP(st.P); if(atS(k, "eq") && (!isS(k, "eq") || rvE(k, "eq") >= 1)) st.t = tickP(st.P); st.noDot = o0 <= 0; st.pl = isoPl(R.L, o); st.abl = .9 * o; return st;
+  }
+  function winT(q){ const { L, r } = q, a = -L / 2, h = Math.max(L, r); return { x0:Math.min(a - r, -.6 * L) - .06 * h, x1:Math.max(a + r, 1.5 * L) + .06 * h, y0:-.24 * h, y1:h * 1.06 }; }
+  /* where C is when BC = AB, and when BC = AC */
+  const thP = q => { const { L, r } = q, x1 = r * r / (2 * L) - L / 2; return [r < 2 * L - 1e-9 ? [x1, Math.sqrt(Math.max(0, r * r - (x1 + L / 2) ** 2))] : null, r > L / 2 + 1e-9 ? [0, Math.sqrt(Math.max(0, r * r - L * L / 4))] : null]; };
+  function pThird(k){
+    const q = S.q, { L, r } = q, A = [-L / 2, 0], B = [L / 2, 0], [P1, P2] = thP(q), st = { L, win:winT(q), pl:[] }, g0 = 62; let C = cirP(A, r, g0), known = false;
+    const g1 = P1 ? headP(A, P1) : 0, g2 = P2 ? headP(A, P2) : 0;
+    if(k === 0 || isS(k, "could")){ st.P = TR(L, C); st.sl = ["?", `${r} cm`, `${L} cm`]; st.ds = 0; return st; }
+    if(atS(k, "circ")){ const e = isS(k, "circ") ? G.e : 1; C = cirP(A, r, along(e, [[[g0, 0], .1], [[140, 0], .5], [[40, 0], .95]])[0]); st.pl.push(["pr", { c:A, r }, 180 * seg(e, .05, .6), { c:COL.tealD, h0:g0, dash:`${f1(G.u * .6)} ${f1(G.u * .4)}` }]); st.ds = 0; st.sl = ["", `${r} cm`, `${L} cm`]; }
+    if(atS(k, "one")){ const e = isS(k, "one") ? G.e : 1; st.pl.push(["pB", cB(L), 180 * seg(e, .05, .55), { h0:180 }]); if(P1){ C = cirP(A, r, lerp(40, g1, ease(seg(e, .3, .9)))); known = e > .9; } else { const h = lerp(70, 0, ease(seg(e, .25, .95))); C = cirP(B, L, h); st.sl = [`${L} cm`, "", `${L} cm`]; st.sc = [TRC.eq, null, TRC.eq]; st.t = [1, 0, 1]; known = true; } if(P1){ st.ds = known ? null : 0; if(known){ st.sl = [`${L} cm`, `${r} cm`, `${L} cm`]; st.t = [1, 0, 1]; } } else { st.ds = 1; } }
+    if(atS(k, "two")){
+      const e = isS(k, "two") ? G.e : 1; st.t = null; st.sc = null; st.ds = null; st.pl.push(["pm", mL(L), FAR * seg(e, .05, .5) ** 3 + (e > .05 ? .01 : 0), {}]); st.pl = st.pl.map(z => z[0] === "pB" ? [z[0], z[1], z[2], Object.assign({}, z[3], { o:1 - .7 * seg(e, 0, .4) })] : z);
+      if(P2){ C = P1 ? cirP(A, r, lerp(g1, g2, ease(seg(e, .3, .9)))) : e < .3 ? cirP(B, L, 0) : lerp2(cirP(B, L, 0), P2, ease(seg(e, .3, .9))); known = e > .9; st.sl = known ? [`${r} cm`, `${r} cm`, `${L} cm`] : ["", "", `${L} cm`]; if(known) st.t = [1, 1, 0]; else st.ds = 0; }
+      else { const h = lerp(55, 0, ease(seg(e, .3, .95))); st.P = null; st.base = [A, B]; st.segs = [[A, cirP(A, r, h), `${r} cm`, TRC.eq], [B, cirP(B, r, 180 - h), `${r} cm`, "#9333ea"]]; st.segD = 1; if(e < .28){ st.segs = null; st.P = TR(L, C); st.sl = [`${L} cm`, `${r} cm`, `${L} cm`]; st.base = null; } if(st.base) return st; }
+    }
+    st.P = TR(L, C); return st;
+  }
+  const crossI = (L, h) => { const X = [[0, "m"]]; if(h < L - 1e-9){ const z = Math.sqrt(L * L - h * h); X.push([-L / 2 - z, "a"], [-L / 2 + z, "b"], [L / 2 - z, "c"], [L / 2 + z, "d"]); } else if(Math.abs(h - L) < 1e-9) X.push([-L / 2, "a"], [L / 2, "c"]); return X; };
+  const crossR = (L, h) => { const X = [[-L / 2, "a"], [L / 2, "b"]]; if(h < L / 2 - 1e-9){ const z = Math.sqrt(L * L / 4 - h * h); X.push([-z, "c"], [z, "d"]); } else if(Math.abs(h - L / 2) < 1e-9) X.push([0, "c"]); return X; };
+  function pLine(k){
+    const q = S.q, R = S.R, L = q.L, st = { L, win:mapW(L, 1.36), pl:[] }, mv = rvE(k, "move"), h2 = R.N === 5 ? 1.2 * L : R.N === 3 ? 1.16 * L : .5 * L, h = lerp(q.h, h2, mv), e = id => at01(k, id); let C = [.3 * L, h];
+    const X = crossI(L, h), m = e("mid"), a = e("ca"), b = e("cb"), at = id => { const z = X.find(x => x[1] === id); return z ? [z[0], h] : null; };
+    if(m > 0){ C = lerp2(C, [0, h], ease(seg(m, .3, .9))); st.pl.push(["pm", mL(L), FAR * seg(m, 0, .5) ** 3 + .01, {}]); }
+    if(a > 0){ const t = at("b"); st.pl.push(["pA", cA(L), 180 * seg(a, 0, .6), {}]); if(t && !atS(k, "cb")) C = lerp2([0, h], t, ease(seg(a, .5, 1))); else if(t) C = t; }
+    if(b > 0){ const t = at("c"), s = at("b"); st.pl.push(["pB", cB(L), 180 * seg(b, 0, .6), { h0:180 }]); if(t && s) C = lerp2(s, t, ease(seg(b, .5, 1))); }
+    if(atS(k, "move")) C = lerp2(C, [0, h], isS(k, "move") ? ease(G.e) : 1);
+    st.P = TR(L, C); st.t = tickP(st.P); const on = { m:m > .55, a:a > .6, b:a > .6, c:b > .6, d:b > .6 }; st.xs = X.filter(x => on[x[1]]).map(x => [[x[0], h], TRC.eq, x[1]]);
+    st.hl = { h, lab:b >= 1 && (!isS(k, "cb")) || isS(k, "cb") && G.e > .8 ? PL(X.length) : `${vs(q.h)} cm up` }; return st;
+  }
+
+  /* ---------------- tab 3 ---------------- */
+  const paintDots = Lt => Lt.D.map(p => [p[0], p[1], p[2], p[2] === TRC.ra ? .42 : .3]);
+  function pMap3(k){
+    const q = S.q, L = q.L, Lt = stateOf("paint"), st = { L, win:mapW(L), pl:[], zn:{}, zw:1 }, A = [-L / 2, 0], B = [L / 2, 0], P2 = (x, y) => [x * L, y * L]; let C = Lt.C;
+    if(k === 0){ st.P = TR(L, P2(.2, .55)); st.win = tiltW([[st.P, 0]], .16); return st; }
+    st.dots = paintDots(Lt); st.dotO = 1;
+    if(atS(k, "lA")){ const e = isS(k, "lA") ? G.e : 1, y = lerp(.16, .95, seg(e, .14, .5)); C = e < .14 ? lerp2(Lt.C, P2(-.5, .16), ease(e / .14)) : e < .5 ? P2(-.5, y) : along(e, [[P2(-.5, .95), .5], [P2(-.5, .62), .64], [P2(-1.02, .62), .92]]); st.pl.push(["qA", rA(L), e < .14 ? 0 : e < .5 ? y * L : lerp(y * L, FAR, seg(e, .5, .62) ** 3), { c:TRC.raL }]); st.zn.A = seg(e, .66, .92); st.dotO = 1 - .75 * seg(e, .5, 1); }
+    if(atS(k, "lB")){ const e = isS(k, "lB") ? G.e : 1, y = lerp(.16, .95, seg(e, .14, .5)); C = e < .14 ? lerp2(P2(-1.02, .62), P2(.5, .16), ease(e / .14)) : e < .5 ? P2(.5, y) : along(e, [[P2(.5, .95), .5], [P2(.5, .62), .64], [P2(1.02, .62), .92]]); st.pl.push(["qB", rB(L), e < .14 ? 0 : e < .5 ? y * L : lerp(y * L, FAR, seg(e, .5, .62) ** 3), { c:TRC.raL }]); st.zn.B = seg(e, .66, .92); }
+    if(atS(k, "cC")){ const e = isS(k, "cC") ? G.e : 1, g = lerp(166, 14, seg(e, .12, .62)), mid = cirP([0, 0], L / 2, 14); C = e < .12 ? lerp2(P2(1.02, .62), cirP([0, 0], L / 2, 166), ease(e / .12)) : e < .62 ? cirP([0, 0], L / 2, g) : along(e, [[mid, .62], [P2(.1, .38), .9]]); st.pl.push(["qC", rC(L), e < .12 ? 0 : e < .62 ? 180 - g : lerp(166, 180, seg(e, .62, .7)), { c:TRC.raL, h0:180 }]); st.zn.C = seg(e, .7, .92); const so = seg(e, .1, .15) * (1 - seg(e, .6, .68)); if(so > 0) st.sheet = { C, a:A, b:B, w:1.12 * L, o:so }; }
+    if(atS(k, "acute")){ C = lerp2(P2(.1, .38), P2(.07, .76), isS(k, "acute") ? ease(G.e) : 1); st.zn.m = rvE(k, "acute"); st.dotO = .25 * (1 - st.zn.m); }
+    const ed = rvE(k, "edge"), xe = t => P2(-.5 + .62 * Math.tan(t * DEG), .62); if(atS(k, "edge")) C = isS(k, "edge") && G.e < 1 ? lerp2(P2(.07, .76), P2(-.5, .62), ease(G.e)) : xe(ed < .6 ? 2.2 * ease(ed / .6) : 2.2);
+    if(isS(k, "two")){ const r = rvE(k, "two"); st.P = null; st.base = [A, B]; st.rays = [{ p:A, g:90, h0:0, d:90, t:lerp(.55, 1.6, r) * L, lab:"90°", end:1 }, { p:B, g:90, h0:90, d:90, t:lerp(.55, 1.6, r) * L, lab:"90°", end:1 }]; return st; }
+    if(atS(k, "sam")) C = lerp2(P2(.07, .76), P2(.12, .38), isS(k, "sam") ? ease(G.e) : 1);
+    st.P = TR(L, C); Object.assign(st, degP(st.P)); return st;
+  }
+  function pKind3(k){
+    const R = S.R, st = { L:R.L, pl:[] }, o = toMap(k, st, "map"), f = rvE(k, "keep"), L = R.L, b = R.big; let C = R.C;
+    if(f > 0){
+      if(R.ka === "r"){ if(b === 2){ const g = headP([0, 0], C), r = L / 2 * (1 + .05 * f); C = cirP([0, 0], r, g); } else { const y = C[1]; C = [C[0] + (b ? -1 : 1) * y * Math.tan(2.2 * f * DEG), y]; } }
+      else { const w = R.ka === "a" ? [[.02, 1.02], [-.26, .62], [.24, .8]] : b === 2 ? [[-.22, .24], [.26, .28], [.08, .31]] : b === 0 ? [[-.62, 1], [-1.2, .5], [-.8, .3]] : [[.62, 1], [1.2, .5], [.8, .3]]; C = along(f, [[C, 0], [[w[0][0] * L, w[0][1] * L], .36], [[w[1][0] * L, w[1][1] * L], .7], [[w[2][0] * L, w[2][1] * L], 1]]); }
+    }
+    if(atS(k, "ang") && f > 0) C = lerp2(C, R.C, isS(k, "ang") ? ease(G.e) : 1);
+    st.P = TR(L, C); Object.assign(st, degP(st.P)); if(k === 0 || isS(k, "big") && rvE(k, "big") < 1) st.ac = null; const a = rvE(k, "ang"); if(a > 0){ st.hs = b; st.sc = [0, 1, 2].map(i => i === b ? KC[R.ka] : null); }
+    if(o > 0){ st.pl = raPl(L, o); st.zn = zAll(o); st.zw = 1; } st.noDot = o <= 0; return st;
+  }
+  const meetAB = (L, a, b) => { const h = L / (1 / Math.tan(a * DEG) + 1 / Math.tan(b * DEG)); return [-L / 2 + h / Math.tan(a * DEG), h]; };
+  function pPoss(k){
+    const c = S.R.c, L = 6, A = [-L / 2, 0], B = [L / 2, 0], st = { L, win:{ x0:-1.2 * L, x1:1.2 * L, y0:-.24 * L, y1:1.5 * L } }, a = k === 0 ? 0 : at01(k, "a"), b = at01(k, "b"), g = at01(k, "go"), m = rvE(k, "most"), be = m > 0 ? lerp(c.b, 40, seg(m, 0, .7)) : c.b, near = .62 * L;
+    if(c.ok && g > 0){ const C = meetAB(L, c.a, c.b), ta = dist(A, C), tb = dist(B, C); if(g >= 1){ st.P = TR(L, C); Object.assign(st, degP(st.P)); st.hot = 2; return st; } const s = Math.min(1, g / .7), z0 = Math.min(near, .45 * ta), z1 = Math.min(near, .45 * tb); st.base = [A, B]; st.rays = [{ p:A, g:c.a, h0:0, d:c.a, t:lerp(z0, ta, ease(s)), lab:`${c.a}°` }, { p:B, g:180 - c.b, h0:180 - c.b, d:c.b, t:lerp(z1, tb, ease(s)), lab:`${c.b}°` }]; return st; }
+    if(m > 0){ const met_ = c.a + be < 179.5 ? meetAB(L, c.a, be) : null; if(met_ && met_[1] < 1.45 * L && m > .5 && be <= 40.01){ st.P = TR(L, met_); Object.assign(st, degP(st.P)); return st; } const far = met_ && met_[1] > 0 ? [dist(A, met_), dist(B, met_)] : [99, 99]; st.base = [A, B]; st.rays = [{ p:A, g:c.a, h0:0, d:c.a, t:Math.min(far[0], 1.42 * L), lab:`${c.a}°`, end:far[0] > 1.42 * L }, { p:B, g:180 - be, h0:180 - be, d:be, t:Math.min(far[1], 1.42 * L), lab:`${Math.round(be)}°`, end:far[1] > 1.42 * L }]; return st; }
+    const tk = t => c.ok ? Math.min(near, .45 * t) : near, Cm = c.ok ? meetAB(L, c.a, c.b) : null, na = tk(Cm ? dist(A, Cm) : 0), nb = tk(Cm ? dist(B, Cm) : 0), tz = z => lerp(near, 1.42 * L, ease(z));
+    st.base = [A, B]; st.rays = []; if(a > 0) st.rays.push({ p:A, g:c.a, h0:0, d:c.a, t:g > 0 ? tz(g) : na * ease(a), lab:a >= .6 ? `${c.a}°` : "", end:1 }); if(b > 0) st.rays.push({ p:B, g:180 - c.b, h0:180 - c.b, d:c.b, t:g > 0 ? tz(g) : nb * ease(b), lab:b >= .6 ? `${c.b}°` : "", end:1 }); return st;
+  }
+  function pLine3(k){
+    const q = S.q, R = S.R, L = q.L, h = q.h, st = { L, win:mapW(L, 1.36), pl:[], zn:{} }, X = crossR(L, h), ab = at01(k, "ab"), c = at01(k, "c"), o = rvE(k, "order"), at = id => { const z = X.find(x => x[1] === id); return z ? [z[0], h] : null; }; let C = [.2 * L, h];
+    if(ab > 0){ st.pl.push(["qA", rA(L), FAR * seg(ab, 0, .4) ** 3 + .01, { c:TRC.raL }], ["qB", rB(L), FAR * seg(ab, 0, .4) ** 3 + .01, { c:TRC.raL }]); C = along(ab, [[C, .1], [at("a"), .5], [at("a"), .6], [at("b"), 1]]); }
+    if(c > 0){ st.pl.push(["qC", rC(L), 180 * seg(c, 0, .5), { c:TRC.raL, h0:180 }]); C = at("c") ? lerp2(at("b"), at("c"), ease(seg(c, .5, 1))) : lerp2(at("b"), [0, h], ease(seg(c, .5, 1))); }
+    const on = { a:ab > .5, b:ab > .95, c:c > .55, d:c > .55 }; st.xs = X.filter(x => on[x[1]]).map(x => [[x[0], h], TRC.ra, x[1]]);
+    st.hl = { h, lab:c >= 1 && !isS(k, "c") || isS(k, "c") && G.e > .8 ? PL(X.length) : `${vs(h)} cm up` };
+    if(o > 0){ const x0 = -1.42 * L, x1 = 1.42 * L, x = lerp(x0, x1, o), E = [x0].concat(X.map(z => z[0]).sort((a, b) => a - b), [x1]), sg = []; for(let i = 1; i < E.length; i++) if(x > E[i - 1]){ const m = (E[i - 1] + E[i]) / 2; sg.push([E[i - 1], Math.min(x, E[i]), KC[kindA(TR(L, [m, h]))]]); } st.hl.seg = sg; C = [x, h]; }
+    st.P = TR(L, C); if(k){ Object.assign(st, degP(st.P)); if(st.al) st.al = st.al.map((x, i) => i === bigA(st.P) ? x : ""); } return st;
+  }
+
+  /* ---------------- tab 4 ---------------- */
+  const foundDots = Lt => Lt.F.map(id => { const p = Lt.W[id]; return p ? [p[0], p[1], KC[id[0]], .34] : null; }).filter(Boolean);
+  function pMap4(k){
+    const q = S.q, L = q.L, Lt = stateOf("try"), st = { L, win:mapW(L) }, o = at01(k, "maps", .1, .8), P2 = (x, y) => [x * L, y * L], u = rvE(k, "up"), eq = rvE(k, "equ"); let C = Lt.C;
+    if(k === 0){ st.P = TR(L, P2(.2, .55)); st.win = tiltW([[st.P, 0]], .16); return st; }
+    if(atS(k, "up")){ const y = lerp(.3, 1, u); C = u > 0 ? P2(0, y) : lerp2(Lt.C, P2(0, .3), isS(k, "up") ? ease(G.e) : 1); }
+    if(atS(k, "equ")) C = lerp2(P2(0, 1), P2(0, R3), eq);
+    if(eq > 0 && !atS(k, "rai")) st.rings = [[P2(0, R3), COL.ans, eq], [P2(0, -R3), COL.ans, eq]];
+    if(atS(k, "rai")) C = lerp2(P2(0, R3), P2(0, .5), isS(k, "rai") ? ease(G.e) : 1);
+    st.P = TR(L, C); Object.assign(st, degP(st.P), { t:tickP(st.P) }); if(o > 0){ st.zn = zAll(o); st.pl = raPl(L, o, 1).concat(isoPl(L, o)); st.zw = 1; } st.dots = foundDots(Lt); return st;
+  }
+  function pBoth(k){
+    const R = S.R, st = { L:R.L }, o = toMap(k, st, "map"), L = R.L, f = rvE(k, "other"), b = R.big, y = typ(R); let C = R.C;
+    if(f > 0 && R.k !== "e"){
+      if(R.k === "i"){ const c = [y === 1 ? L / 2 : -L / 2, 0], g = headP(c, C), z = y === 1 ? 180 - g : g; if(y === 2) C = along(f, R.ka === "o" ? [[C, 0], [[0, .5 * L], .5], [[0, .98 * L], 1]] : [[C, 0], [[0, .5 * L], .5], [[0, .3 * L], 1]]); else { const t = R.ka === "o" ? 48 : 132, w = lerp(z, t, f); C = cirP(c, L, y === 1 ? 180 - w : w); } }
+      else { const T = R.ka === "r" ? b === 2 ? [0, .5] : b === 0 ? [-.5, 1] : [.5, 1] : R.ka === "o" ? b === 2 ? [0, .3] : b === 0 ? [-.5 + Math.cos(120 * DEG), Math.sin(120 * DEG)] : [.5 - Math.cos(120 * DEG), Math.sin(120 * DEG)] : [0, 1]; if(R.ka === "r" && b === 2){ const g = headP([0, 0], C); C = cirP([0, 0], L / 2, lerp(g, 90, f)); } else C = lerp2(C, [T[0] * L, T[1] * L], f); }
+    }
+    st.P = TR(L, C); Object.assign(st, degP(st.P), { t:tickP(st.P) }); if(k === 0 || (IDX.an > k || isS(k, "an") && rvE(k, "an") < 1)) st.ac = null; if(R.k === "s" && !atS(k, "map")) st.sl = lenP(st.P);
+    let h = 1; if(R.k === "e" && atS(k, "other")){ const e = isS(k, "other") ? G.e : 1, c = [0, R3 * L / 3], z = lerp(1, .7, ease(e)) + .6 * f; h = isS(k, "live") ? 1 : 1 - seg(e, 0, .5); st.P = st.P.map(p => { const d = turnP([p[0] - c[0], p[1] - c[1]], 75 * f); return [d[0] * z, d[1] * z]; }); }
+    if(o * h > 0){ st.zn = zAll(o * h); st.pl = raPl(L, o * h, 1).concat(isoPl(L, o * h)); st.zw = 1; } st.noDot = o <= 0; return st;
+  }
+  function pCan(k){
+    const q = S.q, R = S.R, L = q.L, c = R.c, m = at01(k, "find", .05, .6), C1 = c.x || q.c === "ae" ? [0, R3 * L] : [c.C[0] * L, c.C[1] * L], st = { L, win:mapW(L) }, w = rvE(k, "which"), gr = c.s === "e"; let C = [.2 * L, .55 * L], o = m;
+    if(atS(k, "find")) C = isS(k, "find") ? lerp2(C, C1, ease(seg(G.e, .4, 1))) : C1;
+    if(q.c === "ai" && w > 0) C = along(w, [[C1, 0], [[0, .5 * L], .5], [[0, .5 * L], .6], [[0, .3 * L], 1]]);
+    if(q.c === "rs" && w > 0){ C = lerp2(C1, [0, .5 * L], w); st.rings = [[[-.5 * L, L], COL.ans, w], [[.5 * L, L], COL.ans, w], [[0, .5 * L], COL.ans, w]]; }
+    st.P = TR(L, C); if(gr && atS(k, "which") && !isS(k, "live")){ const e = isS(k, "which") ? G.e : 1, s = lerp(1, .74, ease(e)) + .46 * w; o = 1 - seg(e, 0, .5); st.P = st.P.map(p => [p[0] * s, (p[1] - .3 * L) * s + .18 * L]); if(w > 0 || e >= 1) st.sl = lenP(st.P); } else if(gr && isS(k, "live")) o = G.e;
+    if(atS(k, "find")) Object.assign(st, degP(st.P), { t:tickP(st.P) }); else st.win = mixW(tiltW([[st.P, 0]], .4), st.win, .35); if(o > 0){ st.zn = zAll(o); st.pl = raPl(L, o, 1).concat(isoPl(L, o)); st.zw = 1; } if(q.c === "rs" && isS(k, "find")) st.sl = lenP(st.P); return st;
+  }
+  function pEvery(k){
+    const L = S.q.L, st = { L, win:mapW(L), pl:[] }, a = at01(k, "a"), b = at01(k, "b"), c = at01(k, "c"), g = rvE(k, "long"), rg = (x, y, o) => [[[x * L, y * L], COL.ans, o], [[x * L, -y * L], COL.ans, o]], f3 = e => FAR * seg(e, 0, .4) ** 3 + .01; let C = [.2 * L, .55 * L];
+    if(k === 0){ st.P = TR(L, C); st.win = tiltW([[st.P, 0]], .16); return st; } st.rings = []; const dim = (e, o) => 1 - (1 - o) * seg(e, 0, .4);
+    if(a > 0){ const o = dim(b, .28); st.pl.push(["qA", rA(L), f3(a), { c:TRC.raL, o }], ["pA", cA(L), 180 * seg(a, .1, .55), { o }]); C = lerp2(C, [-.5 * L, L], ease(seg(a, .45, .95))); st.rings.push(...rg(-.5, 1, seg(a, .75, 1))); }
+    if(b > 0){ const o = dim(c, .28); st.pl.push(["qB", rB(L), f3(b), { c:TRC.raL, o }], ["pB", cB(L), 180 * seg(b, .1, .55), { h0:180, o }]); C = lerp2(C, [.5 * L, L], ease(seg(b, .45, .95))); st.rings.push(...rg(.5, 1, seg(b, .75, 1))); }
+    if(c > 0){ st.pl.push(["qC", rC(L), 180 * seg(c, .1, .55), { c:TRC.raL, h0:180 }], ["pm", mL(L), f3(c), {}]); C = lerp2(C, [0, .5 * L], ease(seg(c, .45, .95))); st.rings.push(...rg(0, .5, seg(c, .75, 1))); }
+    st.P = TR(L, C); if(atS(k, "a")) Object.assign(st, degP(st.P), { t:tickP(st.P), sl:lenP(st.P) }); else st.sl = ["", "", `${L} cm`]; if(g > 0){ st.hs = 2; st.sc = [null, null, TRC.ra]; } return st;
+  }
+  const winL = q => { const { L, r } = q, h = Math.max(r, .6 * L); return { x0:Math.min(-L / 2 - r, -.75 * L) - .1 * h, x1:Math.max(-L / 2 + r, .75 * L) + .16 * h, y0:-.24 * h, y1:h * 1.14 }; };
+  function pLegs(k){
+    const q = S.q, { L, r } = q, A = [-L / 2, 0], st = { L, win:winL(q), pl:[] }, ci = at01(k, "circ"), a = at01(k, "a"), b = at01(k, "b"), l = rvE(k, "long"), sh = r < L, g2 = sh ? Math.acos(r / L) / DEG : Math.acos(L / r) / DEG, f3 = e => FAR * seg(e, 0, .4) ** 3 + .01; let g = 65;
+    if(ci > 0){ g = along(ci, [[[65, 0], .1], [[150, 0], .5], [[65, 0], .95]])[0]; st.pl.push(["pr", { c:A, r }, 180 * seg(ci, .05, .6), { c:COL.tealD, h0:65, dash:`${f1(G.u * .6)} ${f1(G.u * .4)}` }]); }
+    st.rings = []; if(a > 0){ st.pl.push(["qA", rA(L), f3(a), { c:TRC.raL }]); g = lerp(65, 90, ease(seg(a, .35, .9))); st.rings.push([[-L / 2, r], COL.ans, seg(a, .8, 1)]); }
+    if(b > 0){ st.pl.push(sh ? ["qC", rC(L), 180 * seg(b, .05, .5), { c:TRC.raL, h0:180 }] : ["qB", rB(L), f3(b), { c:TRC.raL }]); g = lerp(90, g2, ease(seg(b, .4, .92))); st.rings.push([cirP(A, r, g2), COL.ans, seg(b, .8, 1)]); }
+    if(l > 0) st.pl.push(sh ? ["qB", rB(L), FAR * l ** 3, { c:TRC.raL }] : ["qC", rC(L), 180 * l, { c:TRC.raL, h0:180 }]);
+    st.P = TR(L, cirP(A, r, g)); const s = lenP(st.P); st.sl = ["", s[1], s[2]]; if(atS(k, "circ")) Object.assign(st, degP(st.P)); else { st.ds = 0; st.sl[0] = "?"; } return st;
+  }
+
+  const PIC = { read:pRead, looks:pLooks, say:pSay, must:pMust, map2:pMap2, kind2:pKind2, third:pThird, line:pLine, map3:pMap3, kind3:pKind3, poss:pPoss, line3:pLine3, map4:pMap4, both:pBoth, can:pCan, every:pEvery, legs:pLegs };
+  /* the picture on step k. A step with something to drag reads its own state; Explore has a picture of its own */
+  function stOf(k){
+    if(isS(k, "live") && !G.card) return liveSt(k);
+    const st = PIC[S.q.kind](k); if(!G.card && ST[k] && ST[k].hands){ st.hd = [2]; st.dropA = 1; } return st;
+  }
+  function sceneRaw(k){ const sp = [], b = roomK(k); G.hd = null; G.hits = []; drawS(sp, k, b, stOf(k)); return sp; }
+
+  /* a small picture for a choice: the same triangle, with these marks */
+  function thumbT(P, n, t, box){
+    const sv = { W:G.W, H:G.H, u:G.u, wide:G.wide, card:G.card, rc:G.rc, e:G.e }, ch = chips; let out = ""; Object.assign(G, { W:150, H:112, u:17, wide:false, card:true, e:1, rc:null });
+    try { const sp = [], V = viewIn({ x:21, y:4, w:122, h:104 }, tiltW([[P, 0]], .24)), L = [[], [], [], [], []]; triS(sp, "t", P.map(V.pt), { n, t, box }); declutter(sp).forEach(s => { const h = renderSprite(s); if(h) L[clamp(s.z == null ? 1 : s.z, 0, 4)].push(h); }); out = L.map(a => a.join("")).join(""); } finally { Object.assign(G, sv); chips = ch; }
+    return `<svg viewBox="0 0 150 112" class="thb" role="img" aria-label="A triangle with marks">${out}</svg>`;
+  }
+
+  /* =====================================================================
+     THE QUESTION CARD
+     ===================================================================== */
+  function cardParts(){
+    const q = S.q, R = S.R, K = q.kind, fig = (w, h, u) => cardFig(w, h, u), prb = h => `<div class="prb">${h}</div>`, n = R.n;
+    const F = (w, h) => fig(w || 330, h || 190, 14);
+    if(K === "read") return { t:`Triangle ${n}`, s:"Read the marks", slot:prb(`What do the marks on ${R.T} tell you?`), fig:F(), note:"Name it, read it, and say what kind it is." };
+    if(K === "looks") return { t:`Triangle ${n}`, s:"What do we know?", slot:prb(q.m === "ra" ? `Is ${R.A(R.v)} a right angle?` : q.m === "equi" ? `Are the three sides of ${R.T} equal?` : `Are ${R.E[0]} and ${R.E[1]} equal?`), fig:F(), note:"Do we know, or does it only look that way?" };
+    if(K === "say") return { t:"From words to marks", s:"Mark the picture", slot:prb(`In ${R.T}, ${q.m === "ra" ? EQs(R.A(R.v), "90°") : EQs(R.E[0], R.E[1])}${q.m === "rai" ? ` and ${EQs(R.A(R.v), "90°")}` : ""}.`), fig:F(), note:"Where do the marks go? What kind of triangle is it?" };
+    if(K === "must") return { t:"Must it be true?", s:"Marks, not looks", slot:prb(`Only one thing is marked on ${R.T}.`), fig:F(), note:"What must be true, and what only looks true?" };
+    if(K === "map2") return { t:"Where can C go?", s:"Two equal sides", slot:prb(`${nw("A")} and ${nw("B")} stay where they are. Where can you put ${nw("C")}, so that ${R.T} has two equal sides?`), fig:F(330, 150), note:"There is more than one place." };
+    if(K === "kind2") return { t:"What kind of triangle?", s:"By its sides", slot:prb(`${nw(`AB = ${vs(R.s[2], 1)} cm`)}, ${nw(`BC = ${vs(R.s[0], 1)} cm`)} and ${nw(`AC = ${vs(R.s[1], 1)} cm`)}.`), fig:F(), note:"Name it by its sides." };
+    if(K === "third") return { t:"The third side", s:"Two equal sides", slot:prb(`${nw(`AB = ${q.L} cm`)} and ${nw(`AC = ${q.r} cm`)}. ${R.T} is isosceles.`), fig:F(330, 150), note:`How long could ${nw("BC")} be?` };
+    if(K === "line") return { t:"Every place on a line", s:"Two equal sides", slot:prb(`${nw(`AB = ${q.L} cm`)}. ${nw("C")} has to be on the dashed line, ${CM(q.h)} above ${nw("AB")}.`), fig:F(330, 160), note:`How many places make ${R.T} isosceles?` };
+    if(K === "map3") return { t:"Where can C go?", s:"The largest angle", slot:prb(`${nw("A")} and ${nw("B")} stay where they are. Where can you put ${nw("C")}, so that ${R.T} is right-angled? Where is it obtuse-angled?`), fig:F(330, 150), note:"The largest angle decides." };
+    if(K === "kind3") return { t:"What kind of triangle?", s:"By its angles", slot:prb(`${nA(0, R.w[0])}, ${nA(1, R.w[1])} and ${nA(2, R.w[2])}.`), fig:F(), note:"Name it by its angles." };
+    if(K === "poss") return { t:"Can it be done?", s:"Two angles", slot:prb(`A triangle with ${R.c.t}.`), note:"Is there one? Say why, or why not." };
+    if(K === "line3") return { t:"Every place on a line", s:"A right angle", slot:prb(`${nw(`AB = ${q.L} cm`)}. ${nw("C")} has to be on the dashed line, ${CM(q.h)} above ${nw("AB")}.`), fig:F(330, 160), note:`How many places make ${R.T} right-angled?` };
+    if(K === "map4") return { t:"Two names", s:"By its sides, and by its angles", slot:prb("Every triangle has two names. That makes 9 boxes in a table."), fig:`<div style="width:min(330px,100%);margin:.4em auto 0">${tab33([], "")}</div>`, note:"Which of the boxes can you make?" };
+    if(K === "both") return { t:"Two names", s:"By its sides, and by its angles", slot:prb(`What kind of triangle is ${R.T}?`), fig:F(), note:"Give both of its names." };
+    if(K === "can") return { t:"Is it possible?", s:"Two names", slot:prb(`${R.c.a === "r" || R.c.a === "o" || R.c.a === "a" ? cap(aN9(KA[R.c.a])) : ""} ${KS[R.c.s]} triangle.`), note:"Can you make one? Say why, or why not." };
+    if(K === "every") return { t:"Find every place", s:"Right-angled and isosceles", slot:prb(`${nw(`AB = ${q.L} cm`)}. ${nw("C")} can go anywhere.`), fig:F(330, 150), note:`How many places make ${R.T} right-angled <b>and</b> isosceles?` };
+    return { t:"Two lengths", s:"Right-angled", slot:prb(`${nw(`AB = ${q.L} cm`)} and ${nw(`AC = ${q.r} cm`)}. ${R.T} is right-angled.`), fig:F(330, 150), note:"How many different triangles are there?" };
+  }
+  const aN9 = w => (/^[aeio]/.test(w) ? "an " : "a ") + w;
+
+  /* =====================================================================
+     THINGS TO DRAG: the first step of each map, and Explore
+     ===================================================================== */
+  /* the picture at the end of step k */
+  const endOf = k => { const e = G.e; G.e = 1; const st = PIC[S.q.kind](k); G.e = e; return st; };
+  let LVS = {};
+  const heldOf = q => { const v = q.v; return q.kind === "say" && q.m === "rai" ? [{ t:"eq", v }] : q.kind === "must" ? [[{ t:"eq", v }], [{ t:"ra", v }], [{ t:"an", v, d:110 }], [{ t:"eq", v }]][q.c] : q.m === "iso" ? [{ t:"eq", v }] : q.m === "ra" ? [{ t:"ra", v }] : q.m === "rai" ? [{ t:"eq", v }, { t:"ra", v }] : EQS.slice(); };
+  /* the same window as the map of the question, so nothing jumps */
+  const winLive = () => mapFit(S.R.L, S.R.C);
+  const inWin = p => { const w = winLive(), Z = S.R.L; return p[0] > w.x0 + .06 * Z && p[0] < w.x1 - .06 * Z && p[1] > w.y0 + .05 * Z && p[1] < w.y1 - .05 * Z; };
+  function newState(id){
+    const q = S.q, R = S.R, L = R.L;
+    if(id === "try") return q.tab === 2 ? { C:[.3 * L, .46 * L], M:[], msg:"" } : { C:[.3 * L, .62 * L], F:[], W:{} };
+    if(id === "paint") return { C:[.16 * L, .7 * L], D:[], on:1 };
+    if(q.tab === 1){ const st = endOf(ST.length - 2), P = st.P.map(p => turnP(p, st.th || 0)); return { P, on:true, mea:false, win:tiltW([[P, 0]], .4) }; }
+    const st = endOf(ST.length - 2); return { C:st.P && !st.th && dist(st.P[0], [-L / 2, 0]) < 1e-6 && !flatP(st.P) && inWin(st.P[2]) ? st.P[2].slice() : startC(q, R), m1:q.tab !== 3, m2:q.tab !== 2, F:[], W:{} };
+  }
+  /* a place for C that belongs to the question, for when the last picture had no triangle on the map */
+  function startC(q, R){ const L = R.L; if(q.kind === "third"){ const z = [thP(q)[1], thP(q)[0]].find(p => p && p[1] < 1.02 * L); if(z) return z; } if(R.C) return R.C.slice(); return q.kind === "can" ? R.c.x || q.c === "ae" ? [0, R3 * L] : [R.c.C[0] * L, R.c.C[1] * L] : [.2 * L, .55 * L]; }
+  /* Explore starts from the last picture, so its state is only kept once the board is there */
+  function stateOf(id){ if(LVS.q !== S.q) LVS = { q:S.q }; if(id === "live" && !LVS.live && curId() !== "live") return newState(id); if(!LVS[id]) LVS[id] = newState(id); return LVS[id]; }
+  function needLive(id){ id = id || idAt(S.step); const L = stateOf(id); if(idAt(S.step) === id) S.live = L; return L; }
+
+  /* on the way into Explore the triangle goes from where it was to where it will be */
+  const fromP = (was, P, e) => was.P ? P.map((p, i) => lerp2(turnP(was.P[i], was.th || 0), p, e)) : P;
+  function liveSt(k){
+    const q = S.q, L = needLive("live"), R = S.R, e = isS(k, "live") ? ease(seg(G.e, 0, .8)) : 1, was = e < 1 ? endOf(k - 1) : null;
+    if(q.tab === 1){
+      const st = { P:L.P, n:R.n, hd:[0, 1, 2], win:L.win }; if(was){ st.P = fromP(was, L.P, e); st.win = mixW(was.win, L.win, e); }
+      if(L.on){ const h = heldOf(q); h.forEach(f => { if(f.t === "ra") st.box = [f.v]; if(f.t === "an"){ st.al = [0, 1, 2].map(i => i === f.v ? `${f.d}°` : ""); st.ac = [0, 1, 2].map(i => i === f.v ? TRC.ob : null); } }); const E = h.filter(f => f.t === "eq"); if(E.length === 3) st.t = [1, 1, 1]; else if(E.length){ const m = [0, 1, 2].map(i => i === E[0].v ? 0 : 1); if(q.kind === "must" && q.c === 3) st.a = m; else st.t = m; } }
+      if(L.mea){ st.dropA = 1; st.sl = lenP(L.P); const w = angW(L.P); st.al = w.map(x => `${x}°`); if(!st.box) st.box = null; }
+      return st;
+    }
+    const P = was ? fromP(was, TR(R.L, L.C), e) : TR(R.L, L.C), fl = flatP(P), st = { L:R.L, P, win:winLive(), hd:[2], pl:[], zn:null }, t = q.tab, o1 = L.m1 ? 1 : 0, o2 = L.m2 ? 1 : 0;
+    if(was){ st.win = mixW(was.win, winLive(), e); }
+    if(t === 2 || t === 4){ st.t = tickP(P); } st.dropA = 1; if(t === 2 || fl) st.sl = fl ? null : lenP(P); if(t === 3 || t === 4) Object.assign(st, degP(P)); if(t === 2 && !fl){ st.al = null; }
+    if(L.m2 && t !== 2){ st.zn = zAll(o2); st.zw = 1; st.pl.push(...raPl(R.L, o2, t === 4 && o1)); } if(L.m1 && t !== 3) st.pl.push(...isoPl(R.L, o1)); st.abl = .9;
+    if(t === 4) st.dots = foundDots(L); return st;
+  }
+  const keyOf = C => { const P = TR(S.R.L, C); return flatP(P) ? "" : kindA(P) + kindS(P); };
+  const lenT = C => { const s = sidesOf(TR(S.R.L, C)), v = tickP(TR(S.R.L, C)); return tiles([1, 0, 2].map(i => tile(["BC", "AC", "AB"][i], vs(s[i], 1), v && v[i] ? "cEq" : ""))).replace('class="tiles"', 'class="tiles three"'); };
+  const angT = C => { const P = TR(S.R.L, C); if(flatP(P)) return ""; const w = angW(P), b = bigA(P), k = kindA(P); return tiles([0, 1, 2].map(i => tile(`∠${"ABC"[i]}`, `${w[i]}°`, i === b ? { a:"cAc", r:"cRa", o:"cOb" }[k] : ""))); };
+  const FLAT = "C is on the line through A and B. There is no triangle.";
+
+  function tryCard(){
+    const L = needLive("try"), n = L.M.length, P = TR(S.R.L, L.C), f = flatP(P), v = f ? [] : eqAt(P);
+    return `<div class="vHead">Make two sides equal</div>${lenT(L.C)}${vsay(L.msg || (f ? FLAT : v.length === 3 ? "All three are equal. Mark it." : v.length ? `${EQW[v[0]]}. Mark it.` : "Not yet. Drag C."), v.length ? "good" : "ask")}<div class="ovBtns">${chip("mark", 1, "Mark this place", v.length ? " go" : "")}${chip("give", 1, "Show me one")}${n ? chip("clr", 1, "Clear") : ""}</div>`;
+  }
+  const KEY3 = `<div class="key3"><b class="cAc">● acute</b><b class="cRa">● right</b><b class="cOb">● obtuse</b></div>`;
+  function brushCard(){
+    const L = needLive("paint"), P = TR(S.R.L, L.C), k = kindA(P);
+    return `<div class="vHead">Paint the board</div>${angT(L.C)}${vsay(k === "f" ? FLAT : `The largest is ${nw("∠" + "ABC"[bigA(P)])}: <b class="${{ a:"cAc", r:"cRa", o:"cOb" }[k]}">${KA[k]}</b>`, "ask")}${KEY3}<div class="ovBtns">${chip("fillP", 1, "Paint it all")}${L.D.length ? chip("clrP", 1, "Clear") : ""}</div>`;
+  }
+  function fillCard(){
+    const L = needLive("try"), k = keyOf(L.C), n = L.F.length;
+    return `<div class="vHead">Fill the table</div>${tab33(L.F, k)}${vsay(k ? `<b>${cap(k[1] === "e" ? "equilateral" : `${KA[k[0]]} ${KS[k[1]]}`)}</b>` : FLAT, "ask")}<div class="ovBtns">${chip("give4", 1, "Show me one", "", n >= 7)}${n ? chip("clr4", 1, "Clear") : ""}</div>`;
+  }
+
+  /* ---------------- Explore ---------------- */
+  const heldW = q => q.kind === "say" && q.m === "rai" ? "isosceles" : q.kind === "must" ? ["isosceles", "right-angled", "obtuse-angled", "isosceles"][q.c] : { iso:"isosceles", ra:"right-angled", rai:"right-angled isosceles", equi:"equilateral" }[q.m];
+  const fixedS = q => q.kind !== "must" && q.kind !== "say" && (q.m === "equi" || q.m === "rai");
+  const nm9 = P => fullK(P), isEq = (P, v) => eqAt(P).includes(v);
+  const CH = {
+    1:[P => ({ h:"Make it <b>isosceles</b> and <b>right-angled</b>.", chk:L => kindS(L.P) === "i" && kindA(L.P) === "r" }), () => ({ h:"Make it <b>obtuse-angled</b> and <b>isosceles</b>.", chk:L => kindS(L.P) === "i" && kindA(L.P) === "o" }), () => ({ h:"Make all three sides equal.", chk:L => kindS(L.P) === "e" }), () => ({ h:"Make it <b>right-angled</b>, with no equal sides.", chk:L => kindS(L.P) === "s" && kindA(L.P) === "r" }), () => ({ h:"Make one angle less than 20°.", chk:L => Math.min(...angsOf(L.P)) < 19.5 })],
+    2:[() => ({ h:`Make ${EQW[0]}, with ${nw("C")} below ${nw("AB")}.`, chk:L => isEq(L.T, 0) && L.C[1] < 0 }), () => ({ h:`Make ${EQW[1]}, with ${nw("BC")} leaning over ${nw("A")}: past the end of ${nw("AB")}.`, chk:L => isEq(L.T, 1) && L.C[0] < -L.L / 2 - 1e-6 }), () => ({ h:"Make an equilateral triangle that points down.", chk:L => kindS(L.T) === "e" && L.C[1] < 0 }), () => ({ h:`Make an isosceles triangle with one side less than half of ${nw("AB")}.`, chk:L => eqAt(L.T).length > 0 && Math.min(...sidesOf(L.T)) < L.L / 2 - 1e-6 }), () => ({ h:`Make ${EQW[2]}, with both of them shorter than ${nw("AB")}.`, chk:L => isEq(L.T, 2) && dist(L.C, [L.L / 2, 0]) < L.L - 1e-6 }), () => ({ h:`Make a scalene triangle with ${nw("AC")} more than double ${nw("BC")}.`, chk:L => kindS(L.T) === "s" && sidesOf(L.T)[1] > 2 * sidesOf(L.T)[0] })],
+    3:[() => ({ h:`Make ${nA(2, 90)}, with ${nw("C")} closer to ${nw("A")} than to ${nw("B")}.`, chk:L => kindA(L.T) === "r" && bigA(L.T) === 2 && L.C[0] < -1e-6 }), () => ({ h:`Make ${nw("∠B")} obtuse.`, chk:L => kindA(L.T) === "o" && bigA(L.T) === 1 }), () => ({ h:`Make ${nw("∠C")} more than 150°.`, chk:L => angsOf(L.T)[2] > 150 }), () => ({ h:`Make it acute-angled, with ${nw("AC")} shorter than half of ${nw("AB")}.`, chk:L => kindA(L.T) === "a" && dist(L.C, [-L.L / 2, 0]) < L.L / 2 - 1e-6 }), () => ({ h:`Make it right-angled, with ${nw("C")} below ${nw("AB")}.`, chk:L => kindA(L.T) === "r" && L.C[1] < 0 }), () => ({ h:`Make it right-angled, with ${nw("∠C")} less than 50°.`, chk:L => kindA(L.T) === "r" && angsOf(L.T)[2] < 49.5 })],
+    4:[() => ({ h:`Make it right-angled <b>and</b> isosceles, with the right angle at ${nw("C")}.`, chk:L => kindA(L.T) === "r" && isEq(L.T, 2) }), () => ({ h:`Make it right-angled <b>and</b> isosceles, with the right angle at ${nw("B")}.`, chk:L => kindA(L.T) === "r" && isEq(L.T, 1) }), () => ({ h:`Make it obtuse-angled <b>and</b> isosceles, with the obtuse angle at ${nw("A")}.`, chk:L => kindA(L.T) === "o" && isEq(L.T, 0) && bigA(L.T) === 0 }), () => ({ h:`Make it obtuse-angled <b>and</b> isosceles, with ${nw("AB")} the longest side.`, chk:L => kindA(L.T) === "o" && isEq(L.T, 2) }), () => ({ h:`Make it acute-angled <b>and</b> isosceles, with ${EQW[0]}.`, chk:L => kindA(L.T) === "a" && isEq(L.T, 0) && kindS(L.T) === "i" }), () => ({ h:"Find a kind that has the same name upside down: make it equilateral, below AB.", chk:L => kindS(L.T) === "e" && L.C[1] < 0 })]
+  };
+  const asT = L => L.C ? Object.assign({}, L, { T:TR(S.R.L, L.C), L:S.R.L }) : L, okCh = (c, L) => { const Z = asT(L); return !(Z.T && flatP(Z.T)) && c.chk(Z); };
+  /* the places that mean something, and a grid: is there one that answers this challenge? */
+  function placesC(){ const L = S.R.L, P0 = TR(L, [0, L]), F = EQS.concat(RAS).map(f => locOf(P0, 2, f)), Q = []; F.forEach((l, a) => { for(let i = 0; i < 48; i++) Q.push(l.c ? cirP(l.c, l.r, i * 7.5 + 2) : [l.p[0], (i - 23.5) / 23 * L]); F.forEach((m, b) => { if(b > a) Q.push(...meetL(l, m)); }); }); for(let x = -15; x <= 15; x++) for(let y = -10; y <= 10; y++) Q.push([x * .1 * L + .013 * L, y * .1 * L + .017 * L]); const w = winLive(); return Q.filter(p => p[0] > w.x0 && p[0] < w.x1 && p[1] > w.y0 && p[1] < w.y1 && !flatP(TR(L, p))); }
+  function can(t, c, L){
+    if(t > 1) return placesC().some(p => okCh(c, { C:p }));
+    const q = S.q; if(L.on && fixedS(q)) return false; const h = L.on ? heldOf(q)[0] : null; for(let a = 8; a < 170; a += 1) for(let b = 8; b < 172 - a; b += 1){ if(h){ const w = []; w[(h.v) % 3] = a; w[(h.v + 1) % 3] = b; w[(h.v + 2) % 3] = 180 - a - b; if(h.t === "eq" && a !== 180 - 2 * b || h.t === "ra" && a !== 90 || h.t === "an" && a !== h.d) continue; if(c.chk({ P:triAA(w[0], w[1], w[2], 10) })) return true; } else if(c.chk({ P:triAA(a, b, 180 - a - b, 10) })) return true; } return false;
+  }
+  function newChal(L, t){ for(let i = 0; i < 60; i++){ const c = pick(CH[t])(); if(!okCh(c, L) && !(L.ch && L.ch.h === c.h) && can(t, c, L)) return c; } return null; }
+  function liveCard(){
+    const L = needLive("live"), q = S.q, t = q.tab, c = L.ch, done = c && okCh(c, L), chal = chalB(L, c && c.h, done);
+    if(t === 1){ const P = L.P, fx = L.on && fixedS(q); return `<div class="ovBtns" style="margin-top:0">${tog("on", L.on, "Marks on").replace('data-act="on"', 'data-act="on" data-v="1"')}${tog("on", !L.on, "Marks off").replace('data-act="on"', 'data-act="on" data-v="0"')}${tog("mea", L.mea, "Measure")}</div>${vsay(`For certain: <b>${L.on ? heldW(q) : "only a triangle"}</b><br>Just now it is: <b>${nm9(P)}</b>`, "ask")}${fx ? vsay("Its shape is fixed. Pull a corner, and it turns and grows.") : chal}`; }
+    const P = TR(S.R.L, L.C), f = flatP(P), k = f ? "" : kindA(P), s = f ? "" : kindS(P), v = f ? [] : eqAt(P);
+    const T1 = t === 2 ? "Show the places" : "Isosceles lines", T2 = t === 3 ? "Show the regions" : "Right-angle edges", tg = `${t !== 3 ? tog("m1", L.m1, T1) : ""}${t !== 2 ? tog("m2", L.m2, T2) : ""}`;
+    if(t === 2) return `${lenT(L.C)}<div class="bigN ${s === "s" ? "" : "cEq"}">${f ? "No triangle" : cap(KS[s])}</div>${vsay(f ? FLAT : s === "e" ? "All three sides are equal. It is isosceles as well." : s === "i" ? `${EQW[v[0]]}: ${nw("C")} is on ${LOCW[v[0]]}.` : "No equal sides.", "ask")}<div class="ovBtns">${tg}</div>${chal}`;
+    if(t === 3) return `${angT(L.C)}<div class="bigN ${{ a:"cAc", r:"cRa", o:"cOb" }[k] || ""}">${f ? "No triangle" : cap(KA[k])}</div>${f ? vsay(FLAT, "ask") : ""}<div class="ovBtns">${tg}</div>${chal}`;
+    const id = f ? "" : k + s; return `${tab33(L.F, id, L.F.length >= 7)}<div class="bigN">${f ? "No triangle" : cap(s === "e" ? "equilateral" : `${KA[k]} ${KS[s]}`)}</div><div class="ovBtns">${tg}</div>${chal}`;
+  }
+
+  /* ---------------- hands on the board ---------------- */
+  const reach = () => Math.max(28, G.u * 2);
+  const nearH = p => G.hd ? Object.keys(G.hd).map(k => [+k, dist(p, G.hd[k])]).filter(z => z[1] < reach()).sort((a, b) => a[1] - b[1])[0] : null;
+  function handDown(p){ if(!liveOn()) return false; needLive(); const h = nearH(p); if(!h) return false; const w = G.hd[h[0]]; S.drag = { i:h[0], dx:w[0] - p[0], dy:w[1] - p[1] }; if(S.live) S.live.msg = ""; return true; }
+  const FACT = { 2:EQS, 3:RAS, 4:EQS.concat(RAS) };
+  /* C goes where the hand is, or onto a place that means something when it is close */
+  function putC(L, p){
+    const Z = S.R.L, w = winLive(), P0 = TR(Z, [0, Z]), tol = clamp(13 / G.V.s, .035 * Z, .075 * Z); let c = [clamp(p[0], w.x0 + .08 * Z, w.x1 - .08 * Z), clamp(p[1], w.y0 + .07 * Z, w.y1 - .07 * Z)];
+const off = q => { [[-Z / 2, 0], [Z / 2, 0]].forEach(a => { const d = dist(a, q); if(d < .13 * Z){ const g = d < 1e-6 ? [0, 1] : dirP(a, q); q = [a[0] + g[0] * .13 * Z, a[1] + g[1] * .13 * Z]; } }); return q; };
+    c = off(c); if(Math.abs(c[1]) < .055 * Z) c = off([c[0], 0]); else { const z = snapC(P0, 2, c, { tol, facts:FACT[S.q.tab] }); c = Math.min(dist(z, P0[0]), dist(z, P0[1])) > .1 * Z ? z : c; } L.C = c;
+  }
+  function paintTo(L, a, b){ const Z = S.R.L, n = Math.max(1, Math.round(dist(a, b) / (.055 * Z))); for(let i = 1; i <= n; i++){ const p = i === n ? b : lerp2(a, b, i / n), k = kindA(TR(Z, p)); if(k !== "f") L.D.push([p[0], p[1], KC[k]]); } if(L.D.length > 900) L.D.splice(0, L.D.length - 900); }
+  function pullP(L, i, p){
+    const q = S.q, w = L.win, sz = w.x1 - w.x0, P = L.P, c = [clamp(p[0], w.x0 + sz * .04, w.x1 - sz * .04), clamp(p[1], w.y0 + sz * .04, w.y1 - sz * .04)], inW = Q => Q.every(z => z[0] > w.x0 + sz * .02 && z[0] < w.x1 - sz * .02 && z[1] > w.y0 + sz * .02 && z[1] < w.y1 - sz * .02), ok = Q => !flatP(Q) && Math.min(...sidesOf(Q)) > sz * .085 && Math.min(...angsOf(Q)) > 6 && inW(Q);
+    if(L.on && fixedS(q)){ const o = [(P[0][0] + P[1][0] + P[2][0]) / 3, (P[0][1] + P[1][1] + P[2][1]) / 3], r0 = dist(o, P[i]), r1 = dist(o, c), g = headP(o, c) - headP(o, P[i]), Q = P.map(z => { const d = turnP([z[0] - o[0], z[1] - o[1]], g); return [o[0] + d[0] * r1 / r0, o[1] + d[1] * r1 / r0]; }); if(ok(Q)) L.P = Q; return; }
+    const tol = 12 / G.V.s, f = L.on ? heldOf(q) : null, z = snapC(P, i, c, { tol, facts:EQS.concat(RAS).filter(x => !f || !f.some(y => y.t === x.t && y.v === x.v)), hold:f }), Q = putP(P, i, z);
+    if(f && f[0].t === "an" && Math.abs(angsOf(Q)[f[0].v] - f[0].d) > .01) return; if(ok(Q)) L.P = Q;
+  }
+  function handMove(p){
+    const D = S.drag, L = needLive(); if(!D || !G.V) return; const m = G.V.inv([p[0] + D.dx, p[1] + D.dy]);
+    if(L.P){ pullP(L, D.i, m); return; } const was = L.C; putC(L, m); if(L.D) paintTo(L, was, L.C);
+  }
+  function found(L){ const k = keyOf(L.C); if(k && L.F && !L.F.includes(k)){ L.F.push(k); L.W[k] = L.C.slice(); } }
+  function handUp(){ const L = S.live; if(L && L.F && S.q.tab === 4) found(L); }
+  function handOver(p){ return liveOn() && nearH(p) ? "grab" : ""; }
+  function onAct(act, v){
+    if(!liveOn()) return; const L = needLive(), Z = S.R.L, t = S.q.tab;
+    if(act === "mark"){ const P = TR(Z, L.C), e = flatP(P) ? [] : eqAt(P), s = sidesOf(P); if(flatP(P)) L.msg = FLAT; else if(!e.length) L.msg = `Not yet: ${nw(vs(s[1], 1))}, ${nw(vs(s[0], 1))} and ${nw(vs(s[2], 1))} are all different.`; else if(L.M.some(m => dist(m, L.C) < .06 * Z)) L.msg = "You have that one. Find a place somewhere else."; else { L.M.push(L.C.slice()); L.msg = `${PL(L.M.length)} so far. Is there another?`; } }
+    else if(act === "give"){ const f = pick([0, 1, 2]), c = f === 2 ? [0, pick([.35, .6, .95, -.5, -.9]) * Z] : cirP([f ? Z / 2 : -Z / 2, 0], Z, (f ? 180 : 0) + (f ? -1 : 1) * pick([35, 80, 110, 140, -50, -120])); L.msg = "This one works. Mark it, then find your own."; goLive({ C:c }, 800); return; }
+    else if(act === "clr"){ L.M = []; L.msg = ""; }
+    else if(act === "fillP"){ const w = winLive(), D = []; for(let x = -9; x <= 9; x++) for(let y = -6; y <= 6; y++){ const p = [(x + .5 * (y & 1)) * .165 * Z, y * .165 * Z + .04 * Z], P = TR(Z, p); if(p[0] > w.x0 + .05 * Z && p[0] < w.x1 - .05 * Z && !flatP(P) && Math.abs(Math.max(...angsOf(P)) - 90) > 3) D.push([p[0], p[1], KC[kindA(P)]]); } for(let y = -6; y <= 6; y++) if(y) [-1, 1].forEach(s => D.push([s * Z / 2, y * .165 * Z, TRC.ra])); for(let i = 0; i < 20; i++){ const p = cirP([0, 0], Z / 2, i * 18 + 9); D.push([p[0], p[1], TRC.ra]); } L.D = D; }
+    else if(act === "clrP") L.D = [];
+    else if(act === "give4"){ const id = pick(POSS.filter(x => !L.F.includes(x))); if(id){ const key = id[1] + id[0], c = (CN[key] || Object.values(CN).find(z => !z.x && z.a === id[0] && z.s === id[1])).C, s = pick([-1, 1]); goLive({ C:[c[0] * Z * s, c[1] * Z * pick([1, 1, -1])] }, 800, () => { found(L); draw(); }); return; } }
+    else if(act === "clr4"){ L.F = []; L.W = {}; }
+    else if(act === "on"){ const on = v === "1"; if(on && !L.on){ const st = endOf(ST.length - 2); goLive({ P:st.P.map(p => turnP(p, st.th || 0)) }, 600, () => { L.on = true; if(fixedS(S.q)) L.ch = null; draw(); }); return; } L.on = on; }
+    else if(act === "mea") L.mea = !L.mea; else if(act === "m1") L.m1 = !L.m1; else if(act === "m2") L.m2 = !L.m2;
+    else if(act === "chal") L.ch = newChal(L, t);
+    draw();
+  }
+  function dynText(){ return null; }
+
+  /* ---------------- your own ---------------- */
+  const OWN = { 1:["PQR", "iso", "1"], 2:["6", "5", "5"], 3:["35", "55"], 4:["5", "3", "4"] }, canOwn = () => true;
+  function ownForm(t){
+    const O_ = OWN[t], i1 = (id, v, w, m) => `<input id="${id}" value="${esc(v)}" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="${m || "decimal"}" aria-label="${w}">`, F = (l, id, v, w, m) => `<span class="lab">${l}</span>${i1(id, v, w, m)}`, op = (v, w, c) => `<option value="${v}"${v === c ? " selected" : ""}>${w}</option>`;
+    if(t === 1) return { title:"Your own triangle", html:`${F("Letters", "oA", O_[0], "Three letters", "text")}<span class="lab">Marked</span><select id="oB" aria-label="What is marked">${op("iso", "two equal sides", O_[1])}${op("ra", "a right angle", O_[1])}${op("rai", "both of those", O_[1])}${op("equi", "three equal sides", O_[1])}</select><span class="lab">At corner</span><select id="oC" aria-label="Which corner">${op("0", "the first letter", O_[2])}${op("1", "the second letter", O_[2])}${op("2", "the third letter", O_[2])}</select>`, note:"Three different letters. Two equal sides meet at the corner that you choose." };
+    if(t === 2) return { title:"Your own sides", html:F("AB (cm)", "oA", O_[0], "The length of AB") + F("BC (cm)", "oB", O_[1], "The length of BC") + F("AC (cm)", "oC", O_[2], "The length of AC"), note:"Three lengths, with up to 1 decimal place. Try three that can’t make a triangle." };
+    if(t === 3) return { title:"Your own angles", html:F("∠A (°)", "oA", O_[0], "The angle at A") + F("∠B (°)", "oB", O_[1], "The angle at B"), note:"Two angles. The third one is worked out. Try two that add up to 180° or more." };
+    return { title:"Your own sides", html:F("AB (cm)", "oA", O_[0], "The length of AB") + F("BC (cm)", "oB", O_[1], "The length of BC") + F("AC (cm)", "oC", O_[2], "The length of AC"), note:"Three lengths, with up to 1 decimal place. The angles are worked out." };
+  }
+  function ownWire(t){ if(t !== 1) return; const f = () => { $("oC").disabled = $("oB").value === "equi"; }; $("oB").addEventListener("change", f); f(); }
+  function ownParse(t){
+    const val = id => { const e = $(id); return e ? e.value.trim() : ""; }, bad = m => ({ err:m }), base = { tab:t, l:"own", own:1 };
+    if(t === 1){ const n = val("oA").toUpperCase().replace(/[^A-Z]/g, ""); OWN[1] = [val("oA"), val("oB"), val("oC")]; if(n.length !== 3 || new Set(n).size !== 3) return bad("Type three different letters, such as PQR."); const m = val("oB"); return { q:Object.assign(base, { kind:"read", n, v:m === "equi" ? 2 : +val("oC"), m, z:m === "iso" ? 50 : 35, d:0 }) }; }
+    const num = id => { const s = val(id).replace(/cm|°/g, "").trim(); return /^\d{1,3}(\.\d)?$/.test(s) ? +s : null; };
+    if(t === 3){
+      OWN[3] = [val("oA"), val("oB")]; const a = num("oA"), b = num("oB"); if(a == null || b == null || !isInt(a) || !isInt(b)) return bad("Type two whole numbers of degrees, such as 35 and 55."); if(a < 5 || b < 5) return bad("Use angles of 5° or more, so that you can see them."); if(a + b >= 180) return bad(`${a}° + ${b}° = ${a + b}°. The two sides would never meet, so there is no triangle.`); if(180 - a - b < 5 || meetAB(1, a, b)[1] > 2.4) return bad("Those sides meet a long way off the board. Make one of the angles smaller."); if(Math.abs(meetAB(1, a, b)[0]) > 2) return bad("C would be too far to the side. Make the obtuse angle smaller.");
+      return { q:Object.assign(base, { kind:"kind3", a:[a, b, 180 - a - b], d:0 }) };
+    }
+    OWN[t] = [val("oA"), val("oB"), val("oC")]; const c = num("oA"), a = num("oB"), b = num("oC"); if(a == null || b == null || c == null || !a || !b || !c) return bad("Type three lengths, such as 6, 5 and 5. Use up to 1 decimal place."); const o = [a, b, c].sort((x, y) => x - y), sm = r6(o[0] + o[1]);
+    if(sm < o[2] - 1e-9) return bad(`${vs(o[0], 1)} + ${vs(o[1], 1)} = ${vs(sm, 1)}. The two shorter sides don’t reach across ${vs(o[2], 1)}, so there is no triangle.`); if(sm < o[2] + 1e-9) return bad(`${vs(o[0], 1)} + ${vs(o[1], 1)} = ${vs(sm, 1)}. The two shorter sides lie flat along the longest one, so there is no triangle.`); const P = triSS(a, b, c); if(Math.min(...angsOf(P)) < 5) return bad("That is a triangle, but it is too flat to see. Make the shorter sides a bit longer."); if(P[2][1] > 2.4 * c || Math.abs(P[2][0]) > 2.2 * c) return bad("Make AB one of the longer sides, so that the picture fits on the board.");
+    return { q:Object.assign(base, { kind:t === 2 ? "kind2" : "both", s:[a, b, c], d:0 }) };
+  }
+
+  /* ---------------- settings, and the start ---------------- */
+  function paintRows(){ $("workTitle").textContent = "The record"; }
+  { const l = new URLSearchParams(location.search).get("level"), el = $("levSel"); if(l && [...el.options].some(o => o.value === l)) urlSet("lev", l); }
+  wireSet("levSel", "lev", "new"); wireSet("whatToggle", "what"); wireSet("temToggle", "tem");
+  startStage({});
+
+  window.__WCG__ = {
+    S, get ST(){ return ST; }, get IDX(){ return IDX; }, get WL(){ return WL; }, G, REST, REVEAL, CH, CN, POSS, PIC, placesC, newChal, can, okCh, stateOf, get RV(){ return RV; }, setRV(id, t){ RV = { id, key:qKey, t }; },
+    sidesOf, angsOf, angW, kindS, kindA, eqAt, bigA, flatP, triSS, triAA, locOf, onto, meetL, snapC, fullK, stOf, heldOf, nIso, nRa, crossI, crossR, thP,
+    derive, makeQ, okQ, qSig, DEFQ, outcomeOf, sceneAt, sceneRaw, frame, ovFor, resFor, boxOf, hitB, txW, needLive, onAct, handDown, handMove, handUp, handOver, liveOn, boxAt, rowHTML, tipOf, atLev, ownParse,
+    setQuestion, next, back, again, showAll, newQ, draw, setMode, rework, openOwn, closeOwn, useOwn, setCalc, setLens, vote, get shell(){ return shell; }
+  };
+})();
+</script>
+</body>
+</html>

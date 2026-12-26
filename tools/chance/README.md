@@ -4,7 +4,8 @@ One idea carries the whole series: **a chance is a share of a crowd**. The same 
 next, so a tree, a square, a list of outcomes and a row of piles are seen as four ways to organise one set of results.
 
 Include these after `tools/relate/` `util.js`, `bits.js`, `stage.js`, `steps.js` and `parts.js`, in this order. Used by **Two Shots: Both, One or None**
-(`tools/tool-shell/src/two-shots.html`, without the last two files) and **Does It Remember? Put It Back or Keep It** (`does-it-remember.html`), both 26 December 2026. Plan for the series: project doc `claude/probability-series-plan.md`.
+(`tools/tool-shell/src/two-shots.html`, without `play.js` and `bag.js`), **Does It Remember? Put It Back or Keep It** (`does-it-remember.html`) and **At Least One: Who Is Left?**
+(`at-least-one.html`), all 26 December 2026, and **Stand-In: Design a Simulation** (`stand-in.html`, 27 December 2026), the only one so far with the last two files, `share.js` and `standin.js`. Plan for the series: project doc `claude/probability-series-plan.md`.
 
 | File | What it is |
 |---|---|
@@ -14,6 +15,8 @@ Include these after `tools/relate/` `util.js`, `bits.js`, `stage.js`, `steps.js`
 | `luck.js` | What many goes look like: one dot is one day, or one pretend class (`dotsF`, `dotsS`, `axisS`). A row of dots that isn't full is centred on its value |
 | `play.js` | Trying it by hand, then many at a time: a run that counts up on the board (`goRun`, `runOf`, `stopRun`; what one go is comes from the tool), people waiting on a tray and walking in (`trayP`, `inP`, `trayS`), and words for luck (`farW`: often, sometimes, rarely; `in100`). Two Shots has its own older copies of these |
 | `bag.js` | Counters, lollies and socks (`thingH`; a dashed ring is the one that was kept, `goneH`), and what holds them: a bag, a jar, a drawer (`bagF`, `bagS`). The grid of every pair (`pairF`, `pairG`: `d` makes the same-counter-twice squares fall off, `s` colours the winners). The square with a step (`stepF`, `stepS`): the second cut is at a different height on each side when the second chance depends on the first |
+| `share.js` | Small things a run of goes needs. Words and numbers: `kn` writes 1,000 everywhere, `p1n`, `p1c`, `p1e` a percentage to one place (rounded, or said to be about), `kOf`, `gosW`. The share so far as a line (`gridF`, `axesG`, `lineG`, `tagG`, `runS`), columns that count goes (`barsF`, `barsS2`, `countM`), `atLeast` (n goes, at least k), and `nextCh`: the next Explore challenge, never one that is already done |
+| `standin.js` | What can stand in: a coin, a die, digits 0 to 9, numbers 00 to 99, a spinner with 3 to 5 parts (`DEV`, `faceF`, `facesS`, `faceH`, `rollD`), painted green for yes. Ten stickers (`STK`, `stickerH`), each with its own shape and colour, and a packet (`packH`) |
 
 ## Rules for the series
 - **Say it the same way everywhere**: *a share of a share* (multiply), *put the groups together* (add), *who is left?* (take from 1).

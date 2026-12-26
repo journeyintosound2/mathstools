@@ -360,7 +360,7 @@ html.mmt-teacher .mmtlSignIn{display:none}
 ${FIT_CSS}
 html.mmtl-c3 .mmtlIco svg{display:block}
 @media print{.mmtlWrap,.dropMenu.mmtlMenu{display:none!important}}</style>`;
-/* keeps the topbar on one row: steps through html.mmtl-c1 … c5 (see the CSS) until nothing wraps */
+/* keeps the topbar on one row: steps through html.mmtl-c1 … c5 (see the CSS) until nothing wraps, and again whenever a button in it changes size (a quiz writes its level there once one is chosen) */
 const FIT_JS = `<script>(function(){var PB=document.getElementById("practiseBtn")||document.getElementById("toolsBtn");if(!PB)return;
 var acts=PB.closest(".topActions")||(PB.parentElement&&PB.parentElement.parentElement),bar=acts&&acts.closest(".mmtTopbar,header"),H=document.documentElement,C=["mmtl-c1","mmtl-c2","mmtl-c3","mmtl-c4","mmtl-c5"];
 function wrapped(){var k=[].filter.call(acts.children,function(x){var r=x.getBoundingClientRect();return r.height>0&&r.width>0;});if(!k.length)return false;var t=Math.min.apply(null,k.map(function(x){return x.getBoundingClientRect().top;}));return k.some(function(x){return x.getBoundingClientRect().top>t+8;})||bar.scrollWidth>bar.clientWidth+1;}
@@ -368,7 +368,8 @@ function under(){var t=bar.querySelector(".mmtTopTitle");if(!t||innerWidth<=760)
 function tall(){var t=bar.querySelector(".mmtTopTitle");return !!t&&H.classList.contains("mmtl-t2")&&t.scrollHeight>2.6*parseFloat(getComputedStyle(t).lineHeight);}
 function fit(){if(!acts||!bar||!bar.getBoundingClientRect().height)return;C.concat("mmtl-t2").forEach(function(c){H.classList.remove(c);});var i=0;for(;i<C.length&&wrapped();i++)H.classList.add(C[i]);if(under())H.classList.add("mmtl-t2");for(;i<C.length&&(under()||i<3&&tall());i++)H.classList.add(C[i]);}
 var raf=0;function later(){cancelAnimationFrame(raf);raf=requestAnimationFrame(fit);}
-fit();window.addEventListener("resize",later);window.addEventListener("load",later);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(later);document.addEventListener("fullscreenchange",later);})();</script>`;
+fit();window.addEventListener("resize",later);window.addEventListener("load",later);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(later);document.addEventListener("fullscreenchange",later);
+if(window.ResizeObserver&&acts){var ro=new ResizeObserver(later);[].forEach.call(acts.children,function(x){ro.observe(x);});}})();</script>`;
 const toolJs = self => `<script>(function(){var pairs=[["practiseBtn","practiseMenu"],["besideBtn","besideMenu"]${self ? ',["toolsBtn","toolsMenu"]' : ""}];
 var P=document.getElementById("practiseMenu"),PB=document.getElementById("practiseBtn");
 function closeOne(b,m){m.classList.remove("open");b.setAttribute("aria-expanded","false");}

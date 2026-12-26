@@ -3256,6 +3256,14 @@ window.MMT_TOOL_LINKS = {
 
   "MA4-GEO-C-01": [
     {
+      title: "Where Can C Go? Types of Triangles",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-4/measurement-space/where-can-c-go/",
+      ideas: ["classify-triangles"],
+      note: "A and B stay still, and C can go anywhere. Where can it go, and still make that kind of triangle? Four tabs. Read the marks: △ABC, side c opposite ∠C, equal marks and the right-angle box; then a triangle that looks isosceles but has no marks: pull a corner and see what was never a fact. By its sides: drag C until two sides are equal, mark every place, and they make one line and two circles; where they all cross, all three sides are equal, so an equilateral triangle is isosceles too. By its angles: paint the board by the largest angle; right-angled is only the edge between acute and obtuse (two lines and a circle, shown with the corner of a sheet of paper). Two names: the two maps together and a 3 × 3 table of sides by angles, where 7 of the 9 boxes can be made and two can't, and why. Predict first; Sweet to Spicy, from naming one triangle to finding every place for C; challenges; type your own marks, sides or angles.",
+      tags: ["triangle", "triangles", "types of triangles", "classify triangles", "classifying triangles", "naming triangles", "label a triangle", "triangle notation", "marks", "equal marks", "tick marks", "right angle mark", "isosceles", "equilateral", "scalene", "acute-angled", "right-angled", "obtuse-angled", "acute", "obtuse", "right angle", "opposite side", "longest side", "largest angle", "equal angles", "base angles", "properties of triangles", "two names", "sides and angles", "perpendicular bisector", "circle", "locus", "triangle inequality", "is it possible", "predict first", "challenge", "type your own", "dynamic geometry", "stage 4"]
+    },
+    {
       title: "All the Way Round: Angle Sums of Triangles and Quadrilaterals",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-5/measurement-space/all-the-way-round/?tab=1&stage=4",
@@ -8199,6 +8207,14 @@ window.MMT_TOOL_LINKS = {
       ideas: ["multistage", "multistage-problems", "simulations"],
       note: "At least one, at most one, and the opposite (complement). Is one go at 2/5 better than two goes at 1/5? Follow the people who still have no win, and see what adding counts twice. The whole class stands up until a six comes, teams spend $10 at the fair, people are sorted by how many wins they had, and back-up lights and alarms show where it is used. Three levels; type your own.",
       tags: ["probability", "multistage", "at least one", "at most", "exactly", "complement", "complementary events", "opposite", "independent events", "spinner", "prize wheel", "die", "dice", "coin", "game", "whole-class game", "simulation", "class data", "tree diagram", "area model", "gambler's fallacy", "reliability", "back-up", "percentages", "fractions", "decimals"]
+    },
+    {
+      title: "Stand-In: Design a Simulation",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/statistics-probability/stand-in/",
+      ideas: ["simulations", "multistage-problems", "multistage"],
+      note: "Design a simulation, use it, and decide whether to trust it. What can stand in for opening a packet, what is one go, and how many goes are enough? Collect a full set of stickers, paint the digits that mean a win, run tomorrow's stall 1,000 times to choose how many prizes to buy, name a hidden bag from its draws, and find the mistake in somebody else's plan. Three levels; type your own.",
+      tags: ["probability", "simulation", "design a simulation", "random numbers", "random digits", "die", "coin", "spinner", "trial", "model", "relative frequency", "experimental probability", "theoretical probability", "expected number", "prediction", "sample size", "long run", "law of large numbers", "collector", "stickers", "game", "whole-class game", "class data", "multistage", "at least one"]
     },
     {
       title: "Probability Spinner Simulator",

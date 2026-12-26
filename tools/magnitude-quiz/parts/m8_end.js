@@ -29,123 +29,19 @@ if(window.ResizeObserver){ const ro = new ResizeObserver(onResize); ro.observe($
 const CALC_KEY = "mmt.magnitudeQuiz.calc";
 const CALC_ICO = `<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><rect x="4.5" y="2.5" width="15" height="19" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><rect x="7.5" y="5.5" width="9" height="4" rx="1" fill="currentColor"/><circle cx="8.6" cy="13.2" r="1.25" fill="currentColor"/><circle cx="12" cy="13.2" r="1.25" fill="currentColor"/><circle cx="15.4" cy="13.2" r="1.25" fill="currentColor"/><circle cx="8.6" cy="17.2" r="1.25" fill="currentColor"/><circle cx="12" cy="17.2" r="1.25" fill="currentColor"/><circle cx="15.4" cy="17.2" r="1.25" fill="currentColor"/></svg>`;
 const SUPN = n => String(n).replace("-", "⁻").replace(/\d/g, d => SUPS[+d]);
-const Calc = (() => {
-  let expr = "", ans = 0, shown = null, open = false, pos = null;
-  const allowed = !/[?&]calc=(0|off|no)\b/i.test(location.search);
-  const KEYS = [
-    ["C", "clear", "fn"], ["(", "(", "op"], [")", ")", "op"], ["⌫", "back", "fn"],
-    ["7", "7"], ["8", "8"], ["9", "9"], ["÷", "÷", "op"],
-    ["4", "4"], ["5", "5"], ["6", "6"], ["×", "×", "op"],
-    ["1", "1"], ["2", "2"], ["3", "3"], ["−", "−", "op"],
-    ["0", "0"], [".", "."], ["Ans", "Ans", "fn"], ["+", "+", "op"],
-    ["×10ˣ", "×10^", "op"], ["xʸ", "^", "op"], ["=", "eq", "eq w2"]
-  ];
-  function evaluate(src){
-    const toks = []; let i = 0;
-    const s = src.replace(/\s+/g, "");
-    while(i < s.length){
-      const c = s[i];
-      if(/[0-9.]/.test(c)){ let j = i; while(j < s.length && /[0-9.]/.test(s[j])) j++; const t = s.slice(i, j); if((t.match(/\./g) || []).length > 1) throw 0; toks.push({ n:parseFloat(t === "." ? "x" : t) }); i = j; continue; }
-      if(s.startsWith("Ans", i)){ toks.push({ n:ans }); i += 3; continue; }
-      if("+−-×*÷/()^".includes(c)){ toks.push({ o:c === "-" ? "−" : c === "*" ? "×" : c === "/" ? "÷" : c }); i++; continue; }
-      throw 0;
-    }
-    let k = 0;
-    const peek = () => toks[k], take = () => toks[k++];
-    const startsFactor = t => t && (t.n != null || t.o === "(");
-    function expr_(){ let v = term(); while(peek() && (peek().o === "+" || peek().o === "−")){ const o = take().o; const r = term(); v = o === "+" ? v + r : v - r; } return v; }
-    function term(){ let v = unary(); for(;;){ const t = peek(); if(t && (t.o === "×" || t.o === "÷")){ take(); const r = unary(); v = t.o === "×" ? v * r : v / r; } else if(startsFactor(t)){ v *= unary(); } else break; } return v; }
-    function unary(){ if(peek() && peek().o === "−"){ take(); return -unary(); } if(peek() && peek().o === "+"){ take(); return unary(); } let v = prim(); if(peek() && peek().o === "^"){ take(); v = Math.pow(v, unary()); } return v; }
-    function prim(){ const t = take(); if(!t) throw 0; if(t.n != null){ if(isNaN(t.n)) throw 0; return t.n; } if(t.o === "("){ const v = expr_(); if(peek() && peek().o === ")") take(); return v; } throw 0; }
-    const v = expr_(); if(k !== toks.length) throw 0; if(!isFinite(v)) throw 0;
-    return v;
+/* the calculator: the site's MMT-100AU, docked (tools/quiz-frame/calc/). In a box for scientific notation the result
+   goes in as front × 10ⁿ. */
+/*@DOCK@*/
+const Calc = MMT_DOCK({
+  key:CALC_KEY, input:() => lastInput, opened:() => { if(Q.levelKey) Q.calcUsed = true; },
+  put:(b, t, v) => {
+    const it = cur(); if(!it) return false;
+    if(b.classList.contains("meIn")){
+      const p = v === 0 ? 0 : Math.floor(Math.log10(Math.abs(v))), f = +(v / Math.pow(10, p)).toPrecision(9), bx = ME.get(b);
+      if(!bx) return false; bx.set(`${f}×10^(${p})`);
+    } else { b.value = t; it.steps[0].vals[+b.dataset.v] = t; }
   }
-  /* a result: an ordinary number, or front × 10ⁿ when it is very big or very small */
-  function show(v){
-    if(v !== 0 && (Math.abs(v) >= 1e10 || Math.abs(v) < 1e-4)){ const p = Math.floor(Math.log10(Math.abs(v))); let f = +(v / Math.pow(10, p)).toPrecision(9); return `${f} × 10${SUPN(p)}`; }
-    return String(+v.toPrecision(11));
-  }
-  function paint(){
-    if(!allowed) return;
-    $("calcExpr").textContent = (expr || "0").replace(/×10\^/g, "×10^");
-    let r = "";
-    if(shown != null) r = "= " + show(shown);
-    else if(expr){ try{ r = "= " + show(evaluate(expr)); $("calcRes").classList.add("live"); } catch(e){ r = ""; } }
-    if(shown != null) $("calcRes").classList.remove("live");
-    $("calcRes").textContent = r;
-    const put = $("calcKeys").querySelector('[data-k="put"]');
-    if(put) put.disabled = value() == null || !lastInput || lastInput.readOnly;
-  }
-  function press(k){
-    if(k === "clear"){ expr = ""; shown = null; }
-    else if(k === "back"){ if(shown != null){ shown = null; } else expr = expr.endsWith("Ans") ? expr.slice(0, -3) : expr.endsWith("×10^") ? expr.slice(0, -4) : expr.slice(0, -1); }
-    else if(k === "eq"){ try{ const v = evaluate(expr); ans = v; shown = v; } catch(e){ $("calcRes").textContent = "Check the brackets and signs"; return; } }
-    else if(k === "put"){ putInAnswer(); return; }
-    else {
-      if(shown != null){ expr = /^[+−×÷^]/.test(k) && k !== "×10^" ? "Ans" : ""; shown = null; }
-      if(expr.length < 60) expr += k;
-    }
-    paint();
-  }
-  function value(){ if(shown != null) return shown; try{ return expr ? evaluate(expr) : null; } catch(e){ return null; } }
-  function putInAnswer(){
-    const v = value(); if(v == null || !lastInput || lastInput.readOnly) return;
-    const it = cur(); if(!it) return; const s = it.steps[0];
-    if(lastInput.classList.contains("meIn")){
-      const p = v === 0 ? 0 : Math.floor(Math.log10(Math.abs(v))), f = +(v / Math.pow(10, p)).toPrecision(9);
-      const bx = ME.get(lastInput); if(bx) bx.set(`${f}×10^(${p})`);
-    } else { lastInput.value = String(+v.toPrecision(11)); s.vals[+lastInput.dataset.v] = lastInput.value; lastInput.classList.remove("right", "wrong"); }
-    lastInput.focus({ preventScroll:true });
-    const cell = lastInput.closest(".cell") || lastInput;
-    cell.classList.add("flash"); setTimeout(() => cell.classList.remove("flash"), 700);
-  }
-  function build(){
-    if(!allowed){ $("calcBtn").hidden = true; $("calc").hidden = true; return; }
-    $("calcKeys").innerHTML = KEYS.map(([lab, k, cls]) => `<button type="button" class="ck ${cls || "num"}" data-k="${k}" aria-label="${lab === "⌫" ? "delete" : lab === "×10ˣ" ? "times ten to the power" : lab}">${lab}</button>`).join("")
-      + `<button type="button" class="ck put" data-k="put" title="Copy the result into the answer box">Put in answer &#8629;</button>`;
-    $("calcKeys").addEventListener("mousedown", e => { if(e.target.closest(".ck")) e.preventDefault(); });
-    $("calcKeys").addEventListener("click", e => { const b = e.target.closest(".ck"); if(b) press(b.dataset.k); });
-    $("calcBtn").addEventListener("click", () => toggle());
-    $("calcClose").addEventListener("click", () => toggle(false));
-    const head = $("calcHead"); let dg = null;
-    head.addEventListener("pointerdown", e => { if(e.target.closest("button")) return; const r = $("calc").getBoundingClientRect(); dg = { dx:e.clientX - r.left, dy:e.clientY - r.top }; head.setPointerCapture(e.pointerId); });
-    head.addEventListener("pointermove", e => { if(!dg) return; pos = { x:e.clientX - dg.dx, y:e.clientY - dg.dy }; place(); });
-    head.addEventListener("pointerup", () => { dg = null; });
-    document.addEventListener("keydown", e => {
-      const ae = document.activeElement, inCalc = open && (!ae || ae === document.body || ae === $("calcBtn") || $("calc").contains(ae));
-      if(e.target && e.target.tagName === "INPUT") return;
-      if(!open){ if((e.key === "c" || e.key === "C") && !e.ctrlKey && !e.metaKey && !$("levelModal").classList.contains("open")){ toggle(true); e.preventDefault(); } return; }
-      if(!inCalc) return;
-      const map = { "*":"×", "x":"×", "/":"÷", "-":"−", "+":"+", "(":"(", ")":")", ".":".", "^":"^", "e":"×10^", "E":"×10^" };
-      if(/^[0-9]$/.test(e.key)) press(e.key);
-      else if(map[e.key]) press(map[e.key]);
-      else if(e.key === "Enter" || e.key === "="){ press("eq"); }
-      else if(e.key === "Backspace") press("back");
-      else if(e.key === "Escape") toggle(false);
-      else if(e.key === "Delete") press("clear");
-      else return;
-      e.preventDefault();
-    });
-    let saved = null; try{ saved = localStorage.getItem(CALC_KEY); } catch(e){}
-    if(saved === "1") toggle(true, true);
-    paint();
-  }
-  function place(){
-    const el = $("calc"); if(!pos){ el.style.left = el.style.top = ""; return; }
-    const r = el.getBoundingClientRect();
-    pos.x = clamp(pos.x, 6, innerWidth - r.width - 6); pos.y = clamp(pos.y, 6, innerHeight - r.height - 6);
-    el.style.left = pos.x + "px"; el.style.top = pos.y + "px"; el.style.right = "auto"; el.style.bottom = "auto";
-  }
-  function toggle(on, quiet){
-    if(!allowed) return;
-    open = on == null ? !open : !!on;
-    if(open && Q.levelKey) Q.calcUsed = true;
-    $("calc").hidden = !open; $("calcBtn").setAttribute("aria-checked", String(open)); $("calcBtn").classList.toggle("on", open);
-    if(!quiet){ try{ localStorage.setItem(CALC_KEY, open ? "1" : "0"); } catch(e){} }
-    if(open){ place(); paint(); }
-  }
-  return { build, toggle, press, evaluate, value, paint, show, allowed, keepOnScreen:() => { if(open) place(); }, get open(){ return open; } };
-})();
+});
 
 /* =====================================================================
    SCORES, CERTIFICATE, SAVE

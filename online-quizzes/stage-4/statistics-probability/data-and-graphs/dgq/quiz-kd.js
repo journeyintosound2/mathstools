@@ -2442,7 +2442,9 @@ const Calc = (() => {
   const api = () => { try{ const w = frame().contentWindow; return w && w.MMTCalc ? w.MMTCalc : null; } catch(e){ return null; } };
   function size(){
     const el = $("calc"), small = innerWidth <= 700;
-    const h = Math.round(clamp((small ? innerHeight * .62 : innerHeight - 150), 360, 640));
+    /* never taller than the screen: a phone held sideways would lose the close button off the top */
+    const low = innerHeight < 520; el.querySelectorAll(".cTitle, .calcNote").forEach(x => { x.style.display = low ? "none" : ""; }); el.querySelector(".calcHead").style.justifyContent = low ? "space-between" : "";
+    const h = Math.round(Math.min(innerHeight - (el.offsetHeight - frame().offsetHeight) - 24, clamp((small ? innerHeight * .62 : innerHeight - 150), 360, 640)));
     el.style.setProperty("--ch", h + "px");
     el.style.setProperty("--cw", Math.round(h * 10 / 19) + "px");
   }

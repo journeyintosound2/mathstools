@@ -256,6 +256,7 @@ window.MMT_SERIES = {
   "geometrical-figures": {
     "name": "Properties of Geometrical Figures",
     "tools": [
+      "/interactive-tools/stage-4/measurement-space/where-can-c-go/",
       "/interactive-tools/stage-5/measurement-space/same-shape-any-size/",
       "/interactive-tools/stage-5/measurement-space/enough-to-be-sure/",
       "/interactive-tools/stage-5/measurement-space/all-the-way-round/",
@@ -291,6 +292,7 @@ window.MMT_SERIES = {
       "/interactive-tools/stage-5/statistics-probability/two-shots/",
       "/interactive-tools/stage-5/statistics-probability/does-it-remember/",
       "/interactive-tools/stage-5/statistics-probability/at-least-one/",
+      "/interactive-tools/stage-5/statistics-probability/stand-in/",
       "/interactive-tools/stage-5/statistics-probability/battle-royale/",
       "/interactive-tools/stage-5/statistics-probability/coin-flip/"
     ]
@@ -529,6 +531,15 @@ window.MMT_TOOL_RELATED = {
         "label": "Ratios and Rates worksheet (Stage 4)",
         "small": "Whole topic: read and draw distance–time graphs"
       }
+    ]
+  },
+  "/interactive-tools/stage-4/measurement-space/where-can-c-go/": {
+    "related": [
+      "/interactive-tools/stage-4/measurement-space/angle-chase/",
+      "/interactive-tools/stage-4/measurement-space/reading-a-protractor/",
+      "/interactive-tools/stage-4/measurement-space/perimeter-plane-shapes/",
+      "/interactive-tools/stage-4/measurement-space/area-of-a-triangle/",
+      "/interactive-tools/stage-4/measurement-space/squares-on-the-sides/"
     ]
   },
   "/interactive-tools/stage-4/measurement-space/angle-chase/": {
@@ -1455,6 +1466,13 @@ window.MMT_TOOL_RELATED = {
       "/interactive-tools/stage-4/measurement-space/unit-conversion-number-line/"
     ]
   },
+  "/interactive-tools/stage-5/statistics-probability/stand-in/": {
+    "related": [
+      "/interactive-tools/stage-4/statistics-probability/bin-toss/",
+      "/interactive-tools/stage-5/statistics-probability/financial-expectation-spinner/",
+      "/interactive-tools/stage-5/statistics-probability/samples-and-surveys/"
+    ]
+  },
   "/interactive-tools/stage-5/statistics-probability/at-least-one/": {
     "related": [
       "/interactive-tools/stage-4/statistics-probability/bin-toss/",
@@ -1506,6 +1524,10 @@ window.MMT_TOOL_RELATED = {
 };
 
 window.MMT_MENU_TEXT = {
+  "/interactive-tools/stage-5/statistics-probability/stand-in/": {
+    "label": "Stand-In: Design a Simulation",
+    "small": "Find a stand-in, choose one go, then decide how many are enough"
+  },
   "/interactive-tools/stage-5/statistics-probability/at-least-one/": {
     "label": "At Least One: Who Is Left?",
     "small": "Follow the people with no win yet, and take them from everyone"
@@ -2173,6 +2195,10 @@ window.MMT_MENU_TEXT = {
   "/interactive-tools/stage-5/algebra/walk-the-graph/?tab=5": {
     "label": "What does steep mean?",
     "small": "Opens on that tab: MA5-LIN-C-02"
+  },
+  "/interactive-tools/stage-4/measurement-space/where-can-c-go/": {
+    "label": "Where Can C Go? Types of Triangles",
+    "small": "Marks, equal sides, the largest angle, and two names"
   },
   "/interactive-tools/stage-4/measurement-space/angle-chase/": {
     "label": "Angle Chase: Points, Parallel Lines and Reasons",

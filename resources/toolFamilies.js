@@ -550,6 +550,7 @@ window.MMT_TOOL_FAMILIES = {
     "/worksheet-creators/stage-4/measurement-space/perimeter-plane-shapes.html",
     "/online-quizzes/stage-4/measurement-space/perimeter-plane-shapes.html"
   ],
+  "/interactive-tools/stage-4/measurement-space/where-can-c-go/": [],
   "/interactive-tools/stage-4/measurement-space/angle-chase/": [
     "/worksheet-creators/stage-4/measurement-space/angles-and-parallel-lines.html",
     "/online-quizzes/stage-4/measurement-space/angle-chase/naming-and-angles-at-a-point.html",
@@ -842,6 +843,7 @@ window.MMT_TOOL_FAMILIES = {
   "/interactive-tools/stage-5/statistics-probability/two-shots/": [],
   "/interactive-tools/stage-5/statistics-probability/does-it-remember/": [],
   "/interactive-tools/stage-5/statistics-probability/at-least-one/": [],
+  "/interactive-tools/stage-5/statistics-probability/stand-in/": [],
   "/interactive-tools/stage-4/statistics-probability/bin-toss/": [
     "/interactive-tools/stage-4/statistics-probability/bin-toss/student-interactive/"
   ]

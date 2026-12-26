@@ -17,6 +17,9 @@ shell-bn.html sets window.AFQ = { scope:"bin" } first, which switches the questi
 categories and the tool name saved (algebraic-fractions-binomial-student-quiz).
 """
 import hashlib, os, sys
+sys.dont_write_bytecode = True
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "quiz-frame", "calc"))
+import calc  # the MMT-100AU, docked: the one calculator for every quiz
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
@@ -51,7 +54,9 @@ for hook, n in [('HIDE("tip:" + id', 1), ('HIDE("t:" + id', 1), ('HIDE("w:" + x.
 src = open(os.path.join(HERE, "quiz-src.js"), encoding="utf-8").read()
 assert src.count("/*@ENGINE@*/") == 1
 js = src.replace("/*@ENGINE@*/", eng.strip("\n"))
+js = calc.js(js)
 css = open(os.path.join(HERE, "base.css"), encoding="utf-8").read() + "\n" + open(os.path.join(HERE, "quiz-extra.css"), encoding="utf-8").read()
+css = calc.css(css)
 
 os.makedirs(ENG, exist_ok=True)
 open(os.path.join(ENG, "quiz.js"), "w", encoding="utf-8").write(js)
@@ -59,6 +64,7 @@ open(os.path.join(ENG, "quiz.css"), "w", encoding="utf-8").write(css)
 v = lambda s: hashlib.md5(s.encode("utf-8")).hexdigest()[:8]
 for name, page in [("shell.html", "algebraic-fractions.html"), ("shell-bn.html", "algebraic-fractions-binomial.html")]:
     shell = open(os.path.join(HERE, name), encoding="utf-8").read()
+    shell = calc.html(shell)
     shell = shell.replace("@CSSV@", v(css)).replace("@JSV@", v(js))
     open(os.path.join(OUT, page), "w", encoding="utf-8").write(shell)
     print("built", page, len(shell))
