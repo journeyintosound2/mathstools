@@ -1,0 +1,769 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>At Least One: Who Is Left? | Mills Maths Tools</title>
+  <meta name="description" content="One go at a half, or three goes at a fifth? Follow the people who have no win yet, then take them from everyone. Try it by hand, stand the whole class up, spend a fair budget well, sort at least from at most, and find out how many back-ups are enough." />
+  <style>
+/*@SHELL_CSS@*/
+/*@INC relate/stage.css@*/
+/*@INC relate/bits.css@*/
+/*@INC relate/steps.css@*/
+/*@INC relate/parts.css@*/
+
+    /* ================= At Least One (2026-12-26) ================= */
+    .lvls{ display:inline-flex; gap:4px; padding:4px; border-radius:999px; background:#f1f5f9; vertical-align:middle; margin-left:8px; } .lvls button{ appearance:none; border:none; background:none; border-radius:999px; padding:7px 13px; font:900 .86rem/1.1 var(--uiFont); color:var(--muted); cursor:pointer; } .lvls button:hover{ color:var(--ink); } .lvls button[aria-pressed="true"]{ background:#fff; color:var(--accD); box-shadow:0 2px 6px rgba(15,23,42,.14); } .lvls button:focus-visible{ outline:none; box-shadow:0 0 0 3px rgba(37,99,235,.3); }
+    .lvlRow{ display:block; margin-top:14px; font-size:.86rem; }
+    .ovRow .ovChip:not(.gph){ white-space:normal; max-width:100%; text-align:left; line-height:1.22; }
+    .app[data-fsz] .ovCard .ovChip{ font-size:.95em; } .app[data-fsz] .ovCard .ovBtns .ovChip{ font-size:.88em; }
+    .chal{ border:1.5px solid #f9a8d4; background:#fdf2f8; color:#831843; border-radius:.8em; padding:.4em .65em; font-weight:850; font-size:.94em; line-height:1.4; margin-top:.5em; } .chal.done{ border-color:#86efac; background:#dcfce7; color:#14532d; }
+    .c1{ color:var(--start); } .c2{ color:var(--step); } .c3{ color:var(--times); }
+    @media (max-height:745px) and (min-width:701px){ .qFig.sc{ width:min(470px,100%); } .qSlotWrap{ padding:12px 0 8px; } }
+    @media (max-width:700px){ .lvls{ margin-left:0; margin-top:6px; } }
+    /* a price to set: the name and the price, then the buttons */
+    .bid{ border:2px solid #bfdbfe; background:#eff6ff; border-radius:1em; padding:.5em .6em .6em; margin-bottom:.55em; } .bid.o{ border-color:#fed7aa; background:#fff7ed; } .bh{ display:flex; flex-wrap:wrap; align-items:center; gap:.2em .4em; } .bh b{ font-weight:900; } .bh .bv{ font-family:var(--mathFont); font-weight:700; font-size:1.38em; line-height:1.1; margin-left:auto; } .app[data-fsz] .ovCard .bh .ovChip{ font-size:.78em; padding:.35em .6em; box-shadow:none; } .bid small{ display:block; font-weight:800; font-size:.84em; line-height:1.3; color:var(--muted); margin-top:.3em; }
+    .bb{ display:grid; grid-template-columns:repeat(3,1fr); gap:.3em; margin-top:.45em; } .bb button{ appearance:none; border:1.5px solid var(--border); background:#fff; border-radius:.6em; padding:.42em 0; white-space:nowrap; font:900 .86em/1.1 var(--uiFont); color:var(--line); cursor:pointer; touch-action:manipulation; } .bb button:hover:not(:disabled){ border-color:var(--acc); color:var(--accD); } .bb button:disabled{ opacity:.4; cursor:not-allowed; } .bb button:focus-visible{ outline:none; box-shadow:0 0 0 3px rgba(37,99,235,.3); }
+    .till{ border-top:1.5px solid #e2e8f0; padding:.45em 0; } .till:first-child{ border-top:none; padding-top:0; } .till > b{ font-weight:900; } .till table{ width:100%; border-collapse:collapse; font-family:var(--mathFont); font-weight:700; font-size:1.02em; margin-top:.15em; } .till td{ padding:.1em 0; } .till td:last-child{ text-align:right; } .till tr.t td{ border-top:1.5px solid #cbd5e1; padding-top:.2em; font-size:1.08em; } .till .no{ font-weight:800; color:var(--muted); margin-top:.2em; }
+    .pq{ text-align:center; margin-top:.5em; min-height:2.3em; display:flex; align-items:center; justify-content:center; } .ovCard .bigN.sm.pq{ font-size:1.16em; } .hd4{ font-weight:900; text-align:center; margin-top:.5em; }
+    .tst .ovChip{ margin-top:.45em; } .rec{ min-height:2.9em; } .stepr.en{ margin:.3em 0; } .stepr.en b{ min-width:1.6em; } .stepr .five{ width:2.6em; font-size:.92em; } .btr{ display:flex; flex-wrap:wrap; gap:6px; }
+    .wx .rtx{ font-size:.9em; }
+    .askL .ovChip .eqn{ white-space:normal; } .askL .ovChip .eqn .fr{ white-space:nowrap; } .vRow.wr{ flex-wrap:wrap; } .vRow.wr span:last-child{ margin-left:auto; } .vRow span:last-child:not(:first-child){ white-space:nowrap; }
+    .bid.t0{ border-color:#ddd6fe; background:#f5f3ff; } .bid.t1{ border-color:#99f6e4; background:#f0fdfa; } .bid .bh .ovChip{ margin-left:auto; } .bid .stepr{ margin:.35em 0 0; }
+    /* the sets of piles to choose from: one to a row, big enough to read across the room */
+    .gphs{ grid-template-columns:1fr !important; } .ovCard .gphs .ovChip.gph, .ovRow .gphs .ovChip.gph{ display:flex; align-items:center; gap:.7em; padding:.45em .7em; width:100%; } .gphs .ovChip.gph > b{ position:static; } .gphs .ovChip.gph svg{ flex:0 1 auto; width:auto; height:2em; max-width:calc(100% - 1.6em); }
+    /* brackets as tall as the fraction inside them */
+    .pwf .bp{ font-style:normal; display:inline-block; font-weight:400; transform:scaleY(1.9); transform-origin:50% 58%; margin:0 .05em; } .pwf sup{ position:relative; top:-.62em; margin-left:.06em; line-height:0; }
+  </style>
+<!--@HEAD@-->
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="mmtTopbar">
+      <!--@BRAND@-->
+      <div class="mmtTopTitle">At Least One: Who Is Left?</div>
+      <div class="topActions">
+        <div class="menuWrap">
+          <button class="btn" id="settingsBtn" type="button" aria-haspopup="true" aria-expanded="false">Settings &#9662;</button>
+          <nav class="dropMenu settingsMenu" id="settingsMenu" aria-label="Settings">
+            <div class="settingsHead">New questions</div>
+            <label class="selRow" id="lvlRow"><span>Level</span>
+              <select id="lvlSel" aria-label="Level"><option value="a">Getting started</option><option value="b">Core</option><option value="c">Going further</option></select></label>
+            <label class="selRow" id="foeRow"><span>Team 2</span>
+              <select id="foeSel" aria-label="Who is team 2"><option value="team">A second team</option><option value="cpu">The computer</option></select></label>
+            <div class="settingsRule" role="separator"></div>
+            <div class="settingsHead">On screen</div>
+            <label class="selRow" id="formRow"><span>Chances as</span>
+              <select id="formSel" aria-label="Chances as"><option value="f">Fractions</option><option value="d">Decimals</option><option value="p">Percentages</option></select></label>
+            <!--@FSZ@-->
+          </nav>
+        </div>
+        <!-- mmt-links -->
+        <!-- /mmt-links -->
+        <button class="btn btn-primary" id="newBtn" type="button" title="New question (Enter)">New question</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="card boardCard" id="boardCard">
+        <div class="boardTop">
+          <div class="modeSwitch" id="modeSw" role="tablist" aria-label="Part">
+            <button class="modeBtn" id="mode1" role="tab" aria-selected="true" type="button" title="Who is left: how likely is at least one win? (1)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="4.5" height="16" rx="1"/><rect x="9.750" y="8" width="4.500" height="12" rx="1"/><rect x="16.500" y="11.500" width="4.500" height="8.500" rx="1"/></svg></span>
+              <span class="txt">Who is left?<small>three goes, one win</small></span>
+            </button>
+            <button class="modeBtn" id="mode2" role="tab" aria-selected="false" type="button" title="Everybody up: stand until you roll a six (2)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="5.500" r="2.300"/><path d="M6 8v7M3 10.500h6M6 15l-2 5.500M6 15l2 5.500"/><circle cx="17" cy="12" r="2.300"/><path d="M17 14.500v3.500h4M13.500 20.500h8M17 18l-3 0"/></svg></span>
+              <span class="txt">Everybody up!<small>the whole class</small></span>
+            </button>
+            <button class="modeBtn" id="mode3" role="tab" aria-selected="false" type="button" title="Best 10 dollars: a game for two teams (3)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10V20h16V10M3 10l2-6h14l2 6M3 10c0 1.700 1.300 3 3 3s3-1.300 3-3c0 1.700 1.300 3 3 3s3-1.300 3-3c0 1.700 1.300 3 3 3s3-1.300 3-3"/></svg></span>
+              <span class="txt">Best $10<small>a team game</small></span>
+            </button>
+            <button class="modeBtn" id="mode4" role="tab" aria-selected="false" type="button" title="At least, at most: which people does it mean? (4)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16M6 20v-5M10 20V7M14 20v-9M18 20v-3"/><path d="M9 3.500h10M16.500 1.500l2.500 2-2.500 2" opacity=".7"/></svg></span>
+              <span class="txt">At least, at most<small>which piles?</small></span>
+            </button>
+            <button class="modeBtn" id="mode5" role="tab" aria-selected="false" type="button" title="Back-ups: how many are enough? (5)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.500 15.500c-1.800-1.200-3-3-3-5.200a6.500 6.500 0 0 1 13 0c0 2.200-1.200 4-3 5.200V18h-7zM9.500 21h5"/><path d="M12 7v6M9.500 10h5" opacity=".6"/></svg></span>
+              <span class="txt">Back-ups<small>one is enough</small></span>
+            </button>
+          </div>
+          <!--@INC relate/topright.html@-->
+        </div>
+        <!--@INC relate/boardmain.html@-->
+      </section>
+
+      <!--@INC relate/side.html@-->
+    </main>
+  </div>
+
+  <!--@INC relate/qcard.html@-->
+
+<script>
+/*@SHELL_JS@*/
+</script>
+<script>
+(function(){
+  "use strict";
+/*@INC relate/util.js@*/
+
+/*@INC relate/bits.js@*/
+
+  /* ---------------- this tool ---------------- */
+  const STORE = "mmt.atLeastOne.v1";
+  const TABS = [1, 2, 3, 4, 5];
+  const TAG = { 1:"Who is left?", 2:"Everybody up!", 3:"Best $10", 4:"At least, at most", 5:"Back-ups" };
+  const SET0 = { tab:1, lvl:"a", form:"f", foe:"team" };
+  const IC = {
+    left:`<rect x="3" y="4" width="4.500" height="16" rx="1"/><rect x="9.750" y="8" width="4.500" height="12" rx="1"/><rect x="16.500" y="11.500" width="4.500" height="8.500" rx="1"/>`,
+    up:`<circle cx="7" cy="5.500" r="2.500"/><path d="M7 8.500V15M3.500 11h7M7 15l-2.500 6M7 15l2.500 6"/><circle cx="17.500" cy="13" r="2.300"/><path d="M14 21h7M17.500 15.500V21"/>`,
+    stall:`<path d="M4 10V20.500h16V10M3 10l2-6.500h14L21 10M3 10c0 1.700 1.300 3 3 3s3-1.300 3-3c0 1.700 1.300 3 3 3s3-1.300 3-3c0 1.700 1.300 3 3 3s3-1.300 3-3"/>`,
+    piles:`<path d="M3 20.500h18M6 20.500v-5M10 20.500V6M14 20.500V11M18 20.500v-3"/>`,
+    lamp:`<path d="M8.500 15.500c-1.800-1.200-3-3-3-5.200a6.500 6.500 0 0 1 13 0c0 2.200-1.200 4-3 5.200V18h-7zM9.500 21.500h5"/>`
+  };
+  const LVW = { a:"Getting started", b:"Core", c:"Going further" };
+  const outcomeOf = () => ["MA5-PRO-C-01", "Solves problems involving probabilities in multistage chance experiments and simulations", false];
+/*@INC relate/stage.js@*/
+
+/*@INC relate/steps.js@*/
+
+/*@INC relate/parts.js@*/
+
+/*@INC chance/chance.js@*/
+
+/*@INC chance/crowd.js@*/
+
+/*@INC chance/things.js@*/
+
+/*@INC chance/luck.js@*/
+
+/*@INC chance/play.js@*/
+
+/*@INC chance/bag.js@*/
+
+  /* ---------------- small helpers ---------------- */
+  /* a chance as it is counted, 4/6 and not 2/3, when chances are written as fractions */
+  const cU = (n, d) => S.set.form === "f" || !ends10(rat(n, d)) ? FR(n, d) : cH(rat(n, d));
+  /* a percentage: exact if it has up to two decimal places, else to one, with ≈ or “about” */
+  const exact1 = p => isInt((p.v == null ? p : p.v) * 1e4), p1n = p => `${vs((p.v == null ? p : p.v) * 100, exact1(p) ? 2 : 1)}%`, p1c = p => `${exact1(p) ? "" : "about "}${p1n(p)}`, p1e = p => `${exact1(p) ? "=" : "≈"} ${p1n(p)}`;
+  /* a chance and its percentage, once each */
+  const cP = p => formOf(p) === "p" ? cH(p) : `${cH(p)} ${p1e(p)}`;
+  const needLive = () => { const L = S.live; if(L && L.key === qKey) return L; return S.live = Object.assign({ key:qKey, play:[] }, LIVE0[S.q.tab]()); };
+  const plural = (n, w) => `${vs(n)} ${w}${n === 1 ? "" : "s"}`, goesW = n => `${wN(n)} go${n === 1 ? "" : "es"}`, ORDs = ["1st", "2nd", "3rd", "4th"];
+  function nextCh(L, C){ const was = L.ch ? L.ch.h : "", a = shuffle(C).filter(c => c.h !== was && !c.ok(L) && (!c.lvl || c.lvl.includes(S.set.lvl))); L.ch = a[0] || null; }
+  const powH = (a, n) => n === 1 ? a : /class="fr"/.test(a) ? `<span class="nw pwf"><i class="bp">(</i>${a}<i class="bp">)</i><sup>${n}</sup></span>` : `<span class="nw">${a}<sup>${n}</sup></span>`;
+
+  /* ---------------- tab 1: who is left? ---------------- */
+  /* w: a prize wheel, p the chance of each go, N people (cols for the square), rv one go to compare with · b: a bag with r reds of n, and what you take is kept · back: find the chance of one go */
+  const Q1 = {
+    a:[{ p:[[1, 5], [1, 5]], N:100, rv:[2, 5] }, { p:[[1, 3], [1, 3]], N:81, sq:9, rv:[1, 2] }, { p:[[1, 4], [1, 4]], N:64, sq:8, rv:[1, 2] }, { p:[[1, 2], [1, 2]], N:100, rv:[3, 4] }, { p:[[2, 5], [2, 5]], N:100, rv:[3, 5] }, { p:[[1, 10], [1, 10]], N:100, rv:[1, 5] }, { p:[[1, 6], [1, 6]], N:72, sq:12, rv:[1, 3] }],
+    b:[{ p:[[1, 5], [1, 5], [1, 5]], N:125, rv:[1, 2] }, { p:[[1, 4], [1, 4], [1, 4]], N:64, rv:[1, 2] }, { p:[[1, 3], [1, 3], [1, 3]], N:81, rv:[3, 4] }, { p:[[2, 5], [2, 5], [2, 5]], N:125, rv:[4, 5] }, { p:[[1, 2], [1, 2], [1, 2]], N:80, rv:[4, 5] }],
+    c:[{ p:[[1, 2], [1, 3], [1, 4]], N:96, rv:[4, 5] }, { bag:[2, 6], g:3, N:90, rv:[3, 4] }, { p:[[1, 5], [1, 5], [1, 5]], N:125, back:1 }, { p:[[1, 5], [1, 4], [1, 3]], N:60, rv:[2, 3] }, { bag:[2, 10], g:3, N:90, rv:[1, 2] }, { p:[[1, 4], [1, 4], [1, 4]], N:64, back:1 }, { bag:[2, 8], g:3, N:84, rv:[3, 5] }]
+  };
+  const mk1 = (z, l) => ({ tab:1, l, bag:z.bag || null, ps:z.bag ? [...Array(z.g).keys()].map(i => [z.bag[0], z.bag[1] - i]) : z.p, N:z.N, sq:z.sq || 10, rv:z.rv || null, find:z.back || 0 });
+  /* left[i] people have no win after i goes; win[i] get their first win on go i */
+  function whoLeft(ps, N){ const left = [N], win = [], none = [rat(1, 1)], fresh = []; ps.forEach((a, i) => { const p = Qr(a); win.push(left[i] * a[0] / a[1]); left.push(left[i] - win[i]); fresh.push(qx(none[i], p)); none.push(qx(none[i], qn(p))); }); return { left, win, none, fresh }; }
+  function derive1(q){
+    const g = q.ps.length, z = whoLeft(q.ps, q.N), P = q.ps.map(Qr), one = P.every(p => p.v === P[0].v) && !q.bag, last = z.left[g], won = q.N - last, pw = qn(z.none[g]), ad = (q.bag ? q.ps.map(() => rat(q.bag[0], q.bag[1])) : P), add = ad.reduce((a, p) => qp(a, p), rat(0, 1)), rv = q.rv ? Qr(q.rv) : null;
+    return Object.assign(z, { N:q.N, g, P, one, last, won, pw, pn:z.none[g], ad, add, rv, wins:q.N * add.v, ok:!rv ? "" : Math.abs(rv.v - pw.v) < 1e-9 ? "z" : rv.v > pw.v ? "o" : "m" });
+  }
+  const many1 = q => q.bag ? `${wN(q.ps.length)} counters` : goesW(q.ps.length), listC = a => a.length < 3 ? a.join(" and ") : `${a.slice(0, -1).join(", ")} and ${a[a.length - 1]}`;
+  const say1 = (q, R, f) => q.bag ? `${many1(q)} from the bag` : R.one ? `${goesW(R.g)} at ${f(R.P[0])}` : `a go at each of ${listC(R.P.map(f))}`;
+
+  function steps1(add0, q, R){
+    const add = mixAdd(add0, q), { g, P, N, left, win, last, won } = R, bag = q.bag, find = q.find, V = id => S.votes[id], it = bag ? "counter" : "go", W3 = win.map((w, i) => LINE(`${cU(q.ps[i][0], q.ps[i][1])} of ${left[i]} = ${NUM(w)} win, so ${left[i + 1]} are left`, { gate:find || i === 0 ? null : ["", "second", "third"][i] }));
+    const words = find ? null : { o:`one go at ${cT(R.rv)}`, m:say1(q, R, z => cT(z)), z:"they are the same" };
+    if(find){
+      add("call", "Call it", `They all had ${goesW(g)}, with the same chance each time.`, { dur:900, ask:R.call = askD(`${last} of the ${N} people have no win. What is the chance of a win on one go?`, [[cH(P[0])], [cH(rat(1, P[0].d + 2))], [cH(rat(1, P[0].d - 2 || 2))]], { hold:true }) });
+      add("rule", "Say it with a letter", `Call the chance of <b>no win</b> on one go ${LV("m")}. Everyone who is left missed every time.`, { dur:900, ask:askD("Which one fits?", [[EQ(`${LV("m")} × ${LV("m")} × ${LV("m")} <wbr>= ${FR(last, N)}`), Yes(`miss, miss and miss again: a share of a share of a share.`)], [EQ(`3 × ${LV("m")} <wbr>= ${FR(last, N)}`), "That adds the shares. Each go takes a share of the people who are left."], [EQ(`${LV("m")} × ${LV("m")} × ${LV("m")} <wbr>= ${FR(won, N)}`), `${won} people won at some point. The ones who missed every time are the ${last}.`]]), w:[LINE(`${LV("m")}<sup>3</sup> = ${FR(last, N)}`, { gate:"rule" })] });
+      add("which", "Find it", "Think of a fraction that you multiply by itself three times.", { dur:900, ask:askD(`${EQ(`${LV("m")}<sup>3</sup> = ${FR(last, N)}`)}. So what is the chance of a <b>win</b> on one go?`, [[cH(P[0]), Yes(`${FR(P[0].d - P[0].n, P[0].d)} cubed is ${FR(last, N)}, so that is the chance of a miss. A win is the rest.`)], [cH(qn(P[0])), "That is the chance of a miss. What is the chance of a win?"], [cH(rat(won, 3 * N)), `That shares out the ${won} winners as if each go won the same number.`]]), w:[LINE(`${LV("m")} = ${cH(qn(P[0]))}, so P(win) = ${cH(P[0])}`, { gate:"which", ans:true })] });
+    } else {
+      add("call", "Call it", "Commit before you play. We’ll come back to it.", { dur:900, ask:{ q:"You need at least one win. Which would you rather have?", opts:[["o", `One go at ${cH(R.rv)}`], ["m", bag ? cap(say1(q, R, cH)) : R.one ? `${cap(goesW(g))} at ${cH(P[0])}` : `One go at each of ${listC(P.map(z => cH(z)))}`], ["z", "It makes no difference"]], ok:R.ok, hold:true, keep:true } });
+      add("play", "Try it", bag ? "Play both together. A red counter wins, and you keep what you take." : "Play both together: once, then ten more at a time.", { dur:900, side:playCard1, sideKey:"play", hands:true, w:[SENT(() => { const t = playT1(); return t.n ? `Out of ${t.n}: one go won ${t.o} times, and ${many1(q)} won ${t.m}.` : "We didn’t try it ourselves."; }, { live:true })] });
+    }
+    const chk = find ? `Check it with the crowd: ${N} people, and ${cH(P[0])} each time.` : "", cw = find ? Object.fromEntries(R.call.opts.map(o => [o[0], o[1]])) : null;
+    add("first", `The first ${it}`, find ? chk : `Now a crowd of ${N}. You only need one win, so winners can walk away.`, Object.assign(find ? { back:calledBack("call", cw, R.call.ok), tipNow:() => `${chk}${verdict("call", cw, R.call.ok)}` } : {}, { dur:4600, say:`${cU(q.ps[0][0], q.ps[0][1])} of ${N} is ${win[0]}. The other ${left[1]} still have no win.`, w:[W3[0]] }));
+    ["second", "third"].slice(0, g - 1).forEach((id, m) => {
+      const i = m + 1, pr = q.ps[i], f = cU(pr[0], pr[1]), all = N * pr[0] / pr[1], tip = bag ? `They kept a blue, so ${pr[0]} of the ${pr[1]} counters left are red.` : `Look only at the ${left[i]} people who are left.`;
+      if(find){ add(id, `The ${id} ${it}`, `Only the ${left[i]} who are left still need a win.`, { dur:4200, say:`${f} of ${left[i]} is ${win[i]}. ${left[i + 1]} are left${i === g - 1 ? `, and that is the ${last} we started from` : ""}.`, w:[W3[i]] }); return; }
+      if(m === 0) add(id, `The ${id} ${it}`, tip, { dur:900, ask:askN(`${left[i]} people have ${bag ? "another counter" : "a second go"}. How many of them win?`, [[win[i], Yes(`${f} of ${left[i]} is ${win[i]}.`)], isInt(all) ? [all, `That is ${f} of all ${N}. Only ${left[i]} are left.`] : 0, bag && isInt(left[i] * bag[0] / bag[1]) ? [left[i] * bag[0] / bag[1], `That is ${cU(bag[0], bag[1])}. One blue is gone, so ${pr[1]} counters are left.`] : 0, [win[0] * 2, `That counts the ${win[0]} who won the first time too.`], [left[i + 1], "Those are the people who still have no win."], [left[i] / 2, `Take ${f} of the ${left[i]} people.`]].filter(z => z && isInt(z[0])), null, { ms:3000 }), w:[W3[i]] });
+      else add(id, `The ${id} ${it}`, tip, { dur:900, ask:askN(`${left[i]} people have ${bag ? "a third counter" : "a third go"}. How many are left with no win?`, [[left[i + 1], Yes(`${cU(pr[1] - pr[0], pr[1])} of ${left[i]} is ${left[i + 1]}.`)], [left[i] - win[0], `That takes away ${win[0]} again. Only ${left[i]} people have this go.`], [win[i], "Those are the ones who win this time."], [left[i] - win[i - 1], `That takes away ${win[i - 1]} again. Take ${f} of the ${left[i]} people.`], [left[i] / 2, `Take away ${f} of the ${left[i]} people.`], [left[i], "Then nobody would win this time."], [left[i] / 4, `That takes too many away. ${f} of the ${left[i]} people win.`], [win[0], `That is how many won ${bag ? "with the first counter" : "on the first go"}.`]].filter(z => isInt(z[0]) && z[0] > 0), null, { ms:3000 }), w:[W3[i]] });
+    });
+    const cmp = find ? "" : `${bag ? "The bag" : cap(goesW(g))}: ${p1c(R.pw)}. One go: ${p1c(R.rv)}.`;
+    if(!find) add("won", "At least one win", "", { dur:900, back:calledBack("call", words, R.ok), tipNow:() => told("won") ? `${cmp}${verdict("call", words, R.ok)}` : `${last} people have no win at all.`, tip:`${cmp} You said ${words.m}. Look again.`, ask:askN(`So how many of the ${N} people have at least one win?`, [[won, Yes(`everyone, take away the ${last} with none. That is quicker than adding up the winners.`)], [last, "Those are the people with no win."], [win[g - 1], `That is only the winners on the last ${it}.`], isInt(R.wins) ? [Math.min(R.wins, N), R.wins >= N ? `There are ${last} people left with no win.` : `That is ${cU(q.ps[0][0], q.ps[0][1])} of everyone, ${wN(g)} times. The people who had won didn’t go again.`] : 0, [win[0], `That is only the winners on the first ${it}.`]].filter(Boolean)), w:[LINE(`${N} − ${last} = ${NUM(won)} with at least one win`, { gate:"won" })] });
+    const miss = P.map((p, i) => cU(q.ps[i][1] - q.ps[i][0], q.ps[i][1])), all1 = P.reduce((a, p) => qx(a, p), rat(1, 1)), prod = miss.join(" × "), none = cU(R.pn.n, R.pn.d);
+    add("chances", "Say it with chances", "The opposite of at least one is none.", { dur:1500, ask:askD("What is the chance that one person gets at least one win?", [[EQ(`1 − ${R.one ? powH(miss[0], g) : prod.replace(/ × /g, " × <wbr>")} <wbr>= ${cH(R.pw)}`), Yes(`miss every time, then take that from 1.`)], [EQ(`${R.ad.map(p => cH(p)).join(" + <wbr>")} <wbr>= ${cH(R.add)}`), R.add.v > 1 ? "That is more than 1, so it can’t be a chance." : R.add.v === 1 ? `That says everyone wins. ${last} people have no win.` : `That is ${vs(R.wins)} of ${N}. We counted ${won}.`], [EQ(`${P.map(p => cH(p)).join(" × <wbr>")} <wbr>= ${cH(all1)}`), `That is a win every single time.`]]),
+      w:[LINE(`P(no win) = ${prod} = ${none}`, { gate:"chances" }), LINE(`P(at least one) = 1 − ${none} = ${cP(R.pw)}`, { gate:"chances", ans:true })] });
+    const says = `Adding says ${p1n(R.add)}${R.add.v >= 1 ? "" : ""}`, big = R.add.v > 1 ? ", which can’t be right" : R.add.v === 1 ? ", so nobody could miss out" : "", more = isInt(R.wins) ? `it counts ${vs(R.wins)} wins, but there are only ${won} winners.` : "it counts wins, not winners.";
+    const ask2 = askD(`${says}${big}. What did it count twice?`, [["People who win more than once", Yes(more)], ["People who have no win", "They aren’t in the total at all. That is why we follow them."], [`Everyone’s first ${it}`, `Each person has one first ${it}, and it is counted once.`]], { ms:2000 }), w2 = [SENT(`Adding counts ${isInt(R.wins) ? `<b>${vs(R.wins)} wins</b>` : "the <b>wins</b>"}. We want the <b>winners</b>: ${won}.`, { gate:"why" })];
+    if(g === 2) add("why", "Why not add?", `This time nobody stops: all ${N} people have both goes.`, { dur:3600, ask:ask2, w:w2 }); else add("why", "Why not add?", bag ? "This time nobody stops: everyone takes all three counters." : "This time nobody stops: everyone has every go.", { dur:2200, ask:ask2, w:w2 });
+    add("live", "Explore", "Change the chance and the number of goes. When is adding nearly right?", liveD());
+  }
+
+  /* ---------------- trying it: one go against several ---------------- */
+  const MAXG = 100;
+  /* play[i] = [did the one go win, on which go the several won (0: never)] */
+  function first1(R){ for(let i = 0; i < R.g; i++) if(luck() < R.P[i].v) return i + 1; return 0; }
+  function playT1(){ const P = S.live && S.live.key === qKey ? S.live.play : [], run = runOf("p1"), n = run ? run.shown : P.length, o = { n, o:0, m:0 }; for(let i = 0; i < n; i++){ if(P[i][0]) o.o++; if(P[i][1]) o.m++; } return o; }
+  function play1(m){ const L = needLive(), R = S.R, from = L.play.length; m = Math.min(m, MAXG - from); if(m <= 0) return; for(let i = 0; i < m; i++) L.play.push([luck() < R.rv.v ? 1 : 0, first1(R), luck(), luck()]); goRun("p1", from, m, { one:900 * R.g + 800, gap:130, len:620, all:3000 }); }
+  function playCard1(){ const t = playT1(), q = S.q, full = needLive().play.length >= MAXG; return `<div class="vHead">${t.n} ${t.n === 1 ? "person" : "people"} at each</div>${tiles([tile("one go: win", t.o), tile(`${q.ps.length} ${q.bag ? "counters" : "goes"}: win`, t.m)])}<div class="ovBtns">${chip("play", 1, "One person", " go", full)}${chip("play", 10, "Ten more", "", full)}${chip("play0", 1, "Start again", "", !t.n)}</div>${vsay(full ? "That is 100 each. Are they too close to call?" : t.n >= 20 ? "Can you tell which one is better yet?" : "At least one win is all you need.", "ask")}`; }
+  /* a prize wheel with its winning parts in green; turn in degrees */
+  function wheelH(x, y, r, a, turn){
+    const [n, d] = a, A = i => (i / d * 2 - .5) * Math.PI + (turn || 0) * Math.PI / 180; let s = `<path d="M${f1(x - r * .34)} ${f1(y + r * 1.42)}L${f1(x)} ${f1(y)}L${f1(x + r * .34)} ${f1(y + r * 1.42)}Z" fill="#cbd5e1" stroke="#64748b" stroke-width="${f1(Math.max(1.2, r * .04))}" stroke-linejoin="round"/>`;
+    const st = [...Array(n).keys()].map(i => Math.round(i * d / n)); for(let i = 0; i < d; i++){ const p = A(i), z = A(i + 1), on = st.includes(i); s += `<path d="M${f1(x)} ${f1(y)}L${f1(x + r * Math.cos(p))} ${f1(y + r * Math.sin(p))}A${f1(r)} ${f1(r)} 0 ${d < 2 ? 1 : 0} 1 ${f1(x + r * Math.cos(z))} ${f1(y + r * Math.sin(z))}Z" fill="${on ? "#4ade80" : i % 2 ? "#f1f5f9" : "#ffffff"}" stroke="${COL.line}" stroke-width="${f1(Math.max(1, r * .035))}" stroke-linejoin="round"/>`; if(on && r > 20){ const m = (p + z) / 2, k = Math.min(r * .16, r * .5 * Math.sin(Math.PI / d)); s += starH(x + r * .66 * Math.cos(m), y + r * .66 * Math.sin(m), k); } }
+    return `${s}<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r * .11)}" fill="${COL.line}"/><path d="M${f1(x)} ${f1(y - r * .82)}l${f1(-r * .13)} ${f1(-r * .34)}h${f1(r * .26)}z" fill="#dc2626" stroke="#fff" stroke-width="${f1(Math.max(.8, r * .025))}"/>`;
+  }
+  const starH = (x, y, r) => `<path d="M${[...Array(10).keys()].map(i => { const a = (i / 5 - .5) * Math.PI, k = i % 2 ? r * .45 : r; return `${f1(x + k * Math.cos(a))} ${f1(y + k * Math.sin(a))}`; }).join("L")}Z" fill="#fff" stroke="#15803d" stroke-width="${f1(Math.max(.7, r * .14))}" stroke-linejoin="round"/>`;
+  /* the turn that brings a winning part (or not) under the pointer; z, from 0 to 1, chooses which one and where in it */
+  function stopAt(a, win, z){ const [n, d] = a, st = [...Array(n).keys()].map(i => Math.round(i * d / n)), L = [...Array(d).keys()].filter(i => st.includes(i) === win), i = L[Math.min(L.length - 1, Math.floor(z * L.length))] || 0, f = .2 + .6 * (z * 7.3 % 1); return -(i + f) / d * 360; }
+  const spinT = (a, win, z, t) => { const e = 1 - Math.pow(1 - clamp(t, 0, 1), 2.4); return lerp(0, 720 + stopAt(a, win, z), e); };
+  function play1S(sp, b){
+    const u = G.u, q = S.q, R = S.R, L = needLive(), r = runOf("p1"), P = L.play, gap = u * 1.4, w = (b.w - gap) / 2, zh = b.h * .5, t = playT1(), mx = Math.max(R.rv.v, 1 - R.rv.v, R.pw.v, 1 - R.pw.v), cap_ = Math.min(MAXG, Math.ceil(mx * MAXG * 1.12 + 6)), three = !R.one && !q.bag; let front = "", back = "";
+    [0, 1].forEach(h => {
+      const x = b.x + h * (w + gap), F = trayP({ x, y:b.y + zh + u * 1.8, w, h:b.h - zh - u * 3.3 }, [cap_, cap_], ["at least one", "no win"], [COL.ans, COL.muted], { max:u * 1.6, g:.5 }), wins = h ? t.m : t.o, g = h ? R.g : 1, title = h ? q.bag ? `${cap(wN(R.g))} counters, kept` : `${cap(goesW(R.g))}` : "One go"; trayS(sp, "t" + h, F, [wins, t.n - wins], { f:["#f0fdf4", "#f8fafc"] }); sp.push(txS("ph" + h, x + w / 2, b.y + u * .95, title, { cls:"ui", fs:Math.min(u * 1.05, w / txW(title, 1, "ui")), c:COL.line, fix:true, own:true }));
+      const now = r && r.one ? P[r.from] : null, tt = r ? r.t : 0, hit = now ? h ? now[1] : now[0] ? 1 : 0 : 0, n = hit || g, at = Math.min(n - 1, Math.floor(tt / 900)), f = clamp((tt - at * 900) / 700, 0, 1), top = b.y + u * 1.6, ph = zh - u * 1.8, L0 = [...Array(g)].map((_, i) => now ? look(i + 1 < hit || !hit && i < n ? 2 : i + 1 === hit ? 1 : 0, i, seg(tt, i * 900 + 640, i * 900 + 800)) : LK0), me = { x:x + w * .86, y:top + ph * .5, h:Math.min(ph * .56, w * .26) };
+      const wr = Math.min((ph - u * .4) / 2.62, w * .3), cx = x + w * .36, cy = top + wr * 1.2; let lab = null;
+      if(h && q.bag){ const B = { x:x + w * .08, y:top + u * .2, w:Math.min(ph * .92, w * .56), h:ph - u * .4 }, T = bagOf(q.bag[0], q.bag[1] - q.bag[0]), gone = now ? [...Array(n).keys()].filter(i => tt > i * 900 + 200).map(i => i + 1 === hit ? 0 : q.bag[0] + i) : []; bagS(sp, "pb", B, T.map((z, i) => Object.assign(z, { out:gone.includes(i) })), "bag", {}); }
+      else if(h && three){ const r3 = Math.min(wr * .66, w * .106, ph / 5.4); q.ps.forEach((a, i) => { const X = x + w * (.14 + i * .235), Y = top + ph * .36, on = now && i <= at && i < n; sp.push(rawS("w3" + i, wheelH(X, Y, r3, a, on ? spinT(a, i + 1 === hit, now[2 + i % 2], i < at ? 1 : f) : 0), { z:1 })); cS(sp, "wc3" + i, X, Y + r3 * 1.42 + u * 1.15, R.P[i], { fs:ft(.92), c:PTX[i], bg:"none" }); }); }
+      else { const a = h ? q.ps[0] : q.rv; sp.push(rawS("wh" + h, wheelH(cx, cy, wr, a, now && tt > 0 ? spinT(a, (h ? hit === at + 1 : !!hit), now[2 + at % 2], f) : P.length && !r ? spinT(a, !!(h ? P[P.length - 1][1] : P[P.length - 1][0]), P[P.length - 1][2], 1) : 0), { z:1 })); lab = [cx - wr * 1.1, cy + wr * 1.32, h ? R.P[0] : R.rv]; const p = lab[2]; cS(sp, "wc" + h, Math.max(x + u * .9, lab[0]), lab[1], p, { fs:u * 1.1, c:COL.ans, bg:"none" }); }
+      const go = now ? ease(seg(tt, n * 900 + 100, n * 900 + 700)) : 0; if(now ? go <= 0 : true) front += figH(me.x, me.y, me.h, L0);
+      const cn = [0, 0]; P.forEach((z, i) => { const v = h ? z[1] : z[0], k = v ? 0 : 1, at2 = inP(F[k], cn[k]++), Lk = h ? [...Array(g)].map((_, j) => look(j + 1 < v || !v ? 2 : j + 1 === v ? 1 : 0, j, 1)) : [look(v ? 1 : 2, 0, 1)]; if(!r || i < r.from){ back += figH(at2.x, at2.y, at2.h, Lk); return; } if(r.one){ if(go > 0){ const p = walk(me, at2, go); back += figH(p.x, p.y, p.h, Lk); } return; } const m = tt - (i - r.from) * r.gap; if(m < 0) return; const p = walk(me, at2, ease(seg(m, 60, r.len))); back += figH(p.x, p.y, p.h, Lk, seg(m, 0, 90)); });
+    });
+    sp.push(rawS("pt", back, { z:2 }), rawS("pf", front, { z:4 }));
+  }
+
+  /* ---------------- the crowd: winners walk away, and the ones who are left close up ---------------- */
+  /* each person: the go they first win on (g: never), their place in that tray, and where they stand after each go */
+  function crowd1(){
+    const R = S.R; if(R.ppl) return R.ppl; const o = kept(S.q, "who", S.q.N).map(s => ({ s })), g = R.g; let m = 0; R.win.concat([R.last]).forEach((n, i) => { for(let j = 0; j < n; j++) Object.assign(o[m++], { g:i, j }); });
+    const by = o.slice().sort((a, b) => a.s - b.s); by.forEach(p => { p.at = []; }); for(let i = 0; i <= g; i++){ let c = 0; by.forEach(p => { if(p.g >= i) p.at[i] = c++; }); } R.win.forEach((n, i) => { let c = 0; by.forEach(p => { if(p.g === i) p.j = c++; }); }); return R.ppl = o;
+  }
+  /* where everything goes: the crowd that is left, and a tray for each go */
+  function funnelF(b, N, caps, words, o){
+    const u = G.u, wide = b.w > b.h * 1.1, lw = wide ? b.w * .43 : b.w, A = wide ? { x:b.x, y:b.y + u * 2.1, w:lw, h:b.h - u * 3.6 } : { x:b.x, y:b.y + u * 1.9, w:b.w, h:b.h * .5 - u * 2.1 }, B = blockIn(A, N, { max:u * 2.2 }), T = wide ? { x:b.x + lw + u * 1.7, y:b.y + u * 4.6, w:b.w - lw - u * 1.7, h:b.h - u * 6.1 } : { x:b.x, y:b.y + b.h * .5 + u * 3.4, w:b.w, h:b.h * .5 - u * 4.9 };
+    if(wide) B.y = b.y + b.h - u * 1.5 - B.h; const F = trayP(T, caps, words, o.c, { max:Math.min(B.p * 1.05, u * 2), g:.8 }); return { wide, B, F, T, seat:i => ({ x:B.x + (i % B.cols + .5) * B.p, y:B.y + B.h - (Math.floor(i / B.cols) + .5) * B.p, h:B.p * .94 }) };
+  }
+  const looks1 = (p, g, done, t) => [...Array(g)].map((_, j) => j < done ? look(p.g < j ? 0 : p.g === j ? 1 : 2, j, 1) : j === done && t > 0 && p.g >= j ? look(p.g === j ? 1 : 2, j, t) : LK0);
+  function scene1(k){
+    const sp = [], u = G.u, q = S.q, R = S.R, g = R.g;
+    if(G.card){ card1(sp, q, R); return sp; }
+    const b = roomK(k), id = idAt(k); if(id === "play" || id === "call" && !q.find){ play1S(sp, b); return sp; } if(id === "live"){ live1S(sp, b); return sp; }
+    if(id === "why"){ if(g === 2) square1(sp, b, k); else bars1(sp, b, k); return sp; }
+    const N = q.N, PP = crowd1(), pre = q.find && !atS(k, "first"), Z = funnelF(b, N, R.win, ORDs.slice(0, g).map(w => `${w} ${q.bag ? "" : "go"}`.trim()), { c:PTX });
+    if(pre){ const F = funnelF(b, N, [R.won], ["at least one win"], { c:[COL.ans] }); trayS(sp, "t", F.F, [R.won], { f:["#f0fdf4"] }); let m = 0; crowdS(sp, "crowd", PP.map(p => p.g < g ? Object.assign(inP(F.F[0], m++), { L:[["#86efac", COL.ans]] }) : Object.assign(F.seat(p.at[g]), { L:[LK2] }))); ghost1(sp, F); sp.push(txS("cap0", F.B.x + F.B.w / 2, F.B.y - u * .6, `${R.last} have no win`, { cls:"ui", fs:ft(1.05), c:COL.line, fix:true, own:true })); return sp; }
+    /* how many goes are over, and how far the one on this step has gone */
+    const IDS = ["first", "second", "third"].slice(0, g); let done = 0, t = 0; IDS.forEach((s, i) => { const v = i === 0 || q.find ? isS(k, s) ? G.e : atS(k, s) ? 1 : 0 : got(k, s); if(v >= 1) done = i + 1; else if(v > 0){ t = v; done = i; } }); if(t > 0 && t < 1) done = Math.min(done, g - 1);
+    const sum = got(k, "won") || (q.find && atS(k, "third") ? 1 : 0), ch = got(k, "chances"), P = [], now = done, left = R.left[now];
+    PP.forEach(p => {
+      const L = looks1(p, g, now, seg(t, .04, .24)); if(p.g < now){ P.push(Object.assign(inP(Z.F[p.g], p.j), { L })); return; } const A = Z.seat(p.at[now]); if(t <= 0 || now >= g){ P.push(Object.assign(A, { L })); return; }
+      if(p.g === now){ const z = walk(A, inP(Z.F[now], p.j), late(seg(t, .26, .72), p.j, R.win[now], .4)); P.push(Object.assign(z, { L })); } else P.push(Object.assign(walk(A, Z.seat(p.at[now + 1]), ease(seg(t, .72, 1))), { L }));
+    });
+    ghost1(sp, Z); [...Array(g).keys()].forEach(i => { const o = i < now ? 1 : i === now && t > 0 ? seg(t, .1, .3) : .35, f = Z.F[i]; trayS(sp, "t" + i, [f], null, { f:["#f8fafc"], o }); const nv = i < now ? 1 : i === now ? seg(t, .7, .85) : 0; if(nv > 0){ if(ch < 1) sp.push(txS("tn" + i, f.x + f.w / 2, f.y - u * .45, vs(R.win[i]), { fs:u * 1.25, c:PTX[i], fix:true, own:true, o:nv * (1 - ch) })); if(ch > 0) cS(sp, "tc" + i, f.x + f.w / 2, f.y - u * 1, R.fresh[i], { fs:ft(.98), c:PTX[i], o:ch, bg:"none" }); } });
+    crowdS(sp, "crowd", P);
+    const c0 = Z.B.x + Z.B.w / 2, y0 = Z.wide ? Math.max(b.y + u * 1.2, Z.B.y - u * .7) : Z.B.y - u * .6, n1 = t > .72 ? R.left[now + 1] : left, t0 = now === 0 && t < .72 ? `${n1} people` : `${n1} still have no win`; if(ch < 1) sp.push(txS("cap0", c0, y0, t0, { cls:"ui", fs:Math.min(ft(1.08), (Z.wide ? Z.B.w * 1.25 + u * 2 : b.w) / txW(t0, 1, "ui")), c:COL.line, fix:true, own:true, cnt:true, o:1 - ch }));
+    if(ch > 0){ const a = "no win:", w = txW(a, ft(1.08), "ui"), fw = formOf(R.pn) === "f" ? fracW(R.pn.n, R.pn.d, u * 1.1) : txW(cT(R.pn), u * 1.15) + u * .3; sp.push(txS("cn0", c0 - (w + fw + u * .4) / 2, y0, a, { a:"start", cls:"ui", fs:ft(1.08), c:COL.line, fix:true, own:true, o:ch })); cS(sp, "cn1", c0 - (w + fw + u * .4) / 2 + w + u * .4 + fw / 2, y0 - u * .35, R.pn, { fs:u * 1.15, c:COL.line, o:ch, bg:"none" }); }
+    if(sum > 0){ const a = Z.F[0], z = Z.F[g - 1], y = a.y - u * (ch > .5 ? 2.35 : 1.75); braceS(sp, "wb", "t", y, a.x, z.x + z.w, { c:COL.ans, o:sum }); const m = (a.x + z.x + z.w) / 2; if(ch < 1) sp.push(txS("wt", m, y - u * .85, `${R.won} at least one win`, { cls:"ui", fs:Math.min(ft(1.08), Z.T.w / txW(`${R.won} at least one win`, 1, "ui")), c:COL.ans, fix:true, own:true, o:sum * (1 - ch) })); if(ch > 0){ const s = `at least one: ${p1n(R.pw)}`; sp.push(txS("wp", m, y - u * .85, s, { cls:"ui", fs:Math.min(ft(1.08), Z.T.w / txW(s, 1, "ui")), c:COL.ans, fix:true, own:true, o:ch })); } }
+    return sp;
+  }
+  function ghost1(sp, Z){ const B = Z.B; sp.push(rawS("gh", `<rect x="${f1(B.x - 3)}" y="${f1(B.y - 3)}" width="${f1(B.w + 6)}" height="${f1(B.h + 6)}" rx="7" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.8" stroke-dasharray="6 5"/>`, { z:0 })); }
+  /* the question card: one go, or several */
+  function card1(sp, q, R){
+    const u = G.u; if(q.find){ const F = blockIn({ x:G.W * .06, y:G.H * .04, w:G.W * .88, h:G.H * .92 }, q.N, { max:u * 1.7 }); let m = R.last; crowdS(sp, "cc", crowd1().map(p => Object.assign(seat(F, p.g < R.g ? m++ : p.at[R.g]), { L:p.g < R.g ? [["#86efac", COL.ans]] : [LK2] }))); return; }
+    const r = Math.min(G.H * .33, G.W * .1), y = G.H * .42, n = R.g; sp.push(rawS("c1", wheelH(G.W * .16, y, r, q.rv), { z:1 })); cS(sp, "c1c", G.W * .16 + r * 1.35, y + r * .95, R.rv, { fs:u * 1.15, c:COL.ans, bg:"none" }); sp.push(txS("cor", G.W * .385, G.H * .54, "or", { cls:"ui", fs:u * 1.1, c:COL.muted, fix:true, own:true }));
+    if(q.bag){ const h = G.H * .9; bagS(sp, "cb", { x:G.W * .5, y:G.H * .05, w:h * .95, h }, bagOf(q.bag[0], q.bag[1] - q.bag[0]), "bag", {}); sp.push(txS("cbt", G.W * .5 + h * 1.02, G.H * .56, `take ${wN(n)}`, { a:"start", cls:"ui", fs:u * 1.05, c:COL.line, fix:true, own:true })); return; }
+    q.ps.forEach((a, i) => { const x = G.W * (n === 2 ? .57 + i * .25 : .5 + i * .19), r2 = n === 2 ? r : Math.min(r, G.W * .072), y2 = y + (r - r2) * .6; sp.push(rawS("cw" + i, wheelH(x, y2, r2, a), { z:1 })); if(i === n - 1 || !R.one) cS(sp, "cwc" + i, x + r2 * 1.3, y2 + r2 * 1.02, R.P[i], { fs:u * (n === 2 ? 1.15 : 1), c:COL.ans, bg:"none" }); });
+  }
+
+  /* ---------------- why not add? ---------------- */
+  /* two goes: everybody has both, so the winners of both are in both strips */
+  function square1(sp, b, k){
+    const u = G.u, q = S.q, R = S.R, e = isS(k, "why") ? G.e : 1, g = got(k, "why"), C = q.sq, D = q.N / C, Z = squareG(b, C, D, { left:Math.max(4.4, txW(`2nd: ${q.N * R.P[1].v}`, ft(1), "ui") / u + 1.5), top:3 }), c1 = Math.round(R.P[0].v * C), r1 = Math.round(R.P[1].v * D), X = Z.x + c1 * Z.p, Y = Z.y + r1 * Z.p, x1 = Z.x + Z.w, y1 = Z.y + Z.h, o = seg(e, .1, .4), P = [], rc = (x, y, w, h, f, op) => `<rect x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(h)}" fill="${f}" opacity="${op}"/>`;
+    sp.push(rawS("sq", rc(Z.x, Z.y, Z.w, Z.h, "#fff", 1) + rc(Z.x, Z.y, X - Z.x, Z.h, "#dbeafe", .8) + rc(Z.x, Z.y, Z.w, Y - Z.y, "#ffedd5", .8) + (g > 0 ? rc(Z.x, Z.y, X - Z.x, Y - Z.y, "#fecdd3", g) : "") + `<rect x="${f1(Z.x)}" y="${f1(Z.y)}" width="${f1(Z.w)}" height="${f1(Z.h)}" fill="none" stroke="${COL.line}" stroke-width="2.4"/>`, { z:0, o }));
+    const f = seg(e, .3, .9); for(let y = 0; y < D; y++) for(let x = 0; x < C; x++){ const a = x < c1, d = y < r1, i = y * C + x, t1 = seg(f, x / C * .4, x / C * .4 + .15), t2 = seg(f, .45 + y / D * .35, .6 + y / D * .35); P.push({ x:Z.x + (x + .5) * Z.p, y:Z.y + (y + .5) * Z.p, h:Z.p * .84, L:[look(a ? 1 : 2, 0, t1), look(d ? 1 : 2, 1, t2)], o:a || d ? 1 : 1 - .55 * g }); void i; } crowdS(sp, "crowd", P);
+    sp.push(rawS("sqL", `<path d="M${f1(Z.x)} ${f1(Z.y)}H${f1(x1)}V${f1(Y)}H${f1(X)}V${f1(y1)}H${f1(Z.x)}Z" fill="none" stroke="${COL.ans}" stroke-width="4" stroke-linejoin="round"/>${g > 0 ? `<rect x="${f1(Z.x + 3)}" y="${f1(Z.y + 3)}" width="${f1(X - Z.x - 6)}" height="${f1(Y - Z.y - 6)}" fill="none" stroke="${COL.red}" stroke-width="3" stroke-dasharray="6 4" opacity="${g.toFixed(2)}"/>` : ""}`, { z:3, o:seg(e, .85, 1) }));
+    const nv = seg(e, .5, .8), w1 = `1st: ${q.N * R.P[0].v}`, w2 = `2nd: ${q.N * R.P[1].v}`; braceS(sp, "b1", "t", Z.y - u * .4, Z.x, X, { c:PTX[0], o:nv }); sp.push(txS("b1t", Math.max(Z.x - u * .2, (Z.x + X) / 2 - txW(w1, ft(1), "ui") / 2), Z.y - u * 1.35, w1, { a:"start", cls:"ui", fs:ft(1), c:PTX[0], fix:true, own:true, o:nv })); braceS(sp, "b2", "l", Z.x - u * .4, Z.y, Y, { c:PTX[1], o:nv }); sp.push(txS("b2t", Z.x - u * 1.15, (Z.y + Y) / 2 + u * .35, w2, { a:"end", cls:"ui", fs:ft(1), c:PTX[1], fix:true, own:true, o:nv }));
+    if(g > 0){ const n2 = Math.round(R.P[0].v * R.P[1].v * q.N), t = `${n2} won both`, tx = `${q.N * R.P[0].v} + ${q.N * R.P[1].v} − ${n2} = ${R.won}`, X0 = (X + x1) / 2, Y0 = (Y + y1) / 2, fs = Math.min(u * 1.15, (x1 - X) * .86 / txW(tx, 1)), w = Math.max(txW(tx, fs), txW(t, ft(.95), "ui")) + u * 1.4; sp.push(rawS("wp", `<rect x="${f1(X0 - w / 2)}" y="${f1(Y0 - u * 1.9)}" width="${f1(w)}" height="${f1(u * 3.7)}" rx="${f1(u * .5)}" fill="#fff" stroke="#fda4af" stroke-width="2"/>`, { z:4, o:g }), txS("wp1", X0, Y0 - u * .45, t, { cls:"ui", fs:ft(.95), c:COL.red, fix:true, own:true, halo:false, z:5, o:g }), txS("wp2", X0, Y0 + u * 1.05, tx, { fs, c:COL.ink, fix:true, own:true, halo:false, z:5, o:g })); }
+  }
+  /* several goes: the chances laid end to end, and only the first wins laid end to end */
+  function bars1(sp, b, k){ const R = S.R; ends3(sp, b, R.ad, R.fresh, R.add.v, R.pw.v, isS(k, "why") ? G.e : 1, got(k, "why")); }
+  /* ad: the chance of each go · fresh: the chance that it is the first win · e how much is laid out, h how far the stripes have come in · st: which stall each go is at, for its colour */
+  function ends3(sp, b, ad, fresh, sum, pw, e, h, st){
+    const u = G.u, g = ad.length, top = Math.max(1, sum), x = b.x + u * .4, w = b.w - u * .8, s = w / top, bh = Math.min(u * 3.4, b.h * .17), y1 = b.y + b.h * .24, y2 = b.y + b.h * .67, T3 = ["#93c5fd", "#fdba74", "#c4b5fd"], F_ = i => st ? SC[st[i]][2] : T3[i % 3], E_ = i => st ? SC[st[i]][0] : PTX[i % 3], L1 = [], L2_ = []; let A = "", B = "", H = "", px = 0, q0 = 0;
+    ad.forEach((p, i) => {
+      const o = seg(e, i / g * .4, i / g * .4 + .18), n = fresh[i].v; if(o > 0){ A += `<rect x="${f1(x + px * s)}" y="${f1(y1)}" width="${f1(p.v * s * o)}" height="${f1(bh)}" fill="${F_(i)}" stroke="${E_(i)}" stroke-width="1.8"/>`; if(h > 0 && p.v - n > 1e-9) H += `<rect x="${f1(x + (px + n) * s)}" y="${f1(y1)}" width="${f1((p.v - n) * s)}" height="${f1(bh)}" fill="url(#hat1)" stroke="${COL.red}" stroke-width="2"/>`; L1.push([x + (px + p.v / 2) * s, p, i, o, p.v * s]); }
+      const o2 = seg(e, .5 + i / g * .3, .5 + i / g * .3 + .15); if(o2 > 0){ B += `<rect x="${f1(x + q0 * s)}" y="${f1(y2)}" width="${f1(n * s * o2)}" height="${f1(bh)}" fill="${F_(i)}" stroke="${E_(i)}" stroke-width="1.8"/>`; L2_.push([x + (q0 + n / 2) * s, fresh[i], i, o2, n * s]); } px += p.v; q0 += n;
+    });
+    const o3 = seg(e, .9, 1), W1 = x + s; sp.push(rawS("b1", `<defs><pattern id="hat1" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#fff" fill-opacity=".82"/><rect width="3" height="8" fill="${COL.red}"/></pattern></defs>${A}<g opacity="${h.toFixed(2)}">${H}</g>`, { z:1 }), rawS("b2", `${B}<rect x="${f1(x + q0 * s)}" y="${f1(y2)}" width="${f1((1 - q0) * s)}" height="${f1(bh)}" fill="#f1f5f9" stroke="${COL.soft}" stroke-width="1.8" opacity="${o3.toFixed(2)}"/>`, { z:1 }), rawS("b0", `<line x1="${f1(W1)}" y1="${f1(y1 - u * .9)}" x2="${f1(W1)}" y2="${f1(y2 + bh + u * .5)}" stroke="${COL.line}" stroke-width="2.4" stroke-dasharray="7 5"/>`, { z:2 }));
+    const wt = "certain", tw = txW(wt, ft(.86), "ui"); sp.push(txS("bw", Math.min(W1, b.x + b.w - tw / 2 - 1), y1 - u * 1.2, wt, { cls:"ui", fs:ft(.86), c:COL.line, fix:true, own:true }));
+    const lab = (key, L, y) => L.forEach(([X, p, i, o, wd]) => { const fs = Math.min(ft(1), bh * .42), nd = formOf(p) === "f" ? fracW(p.n, p.d, fs * .9) : txW(cT(p), fs); if(nd + 6 < wd) cS(sp, key + i, X, y + bh / 2, p, { fs, c:E_(i), bg:key === "bl" && h > .5 ? "#fff" : "none", o }); }); lab("bl", L1, y1); lab("bk", L2_, y2);
+    const nt = "no win", nw_ = (1 - q0) * s; if(txW(nt, ft(.9), "ui") < nw_ - 6) sp.push(txS("bn", x + (q0 + (1 - q0) / 2) * s, y2 + bh / 2 + u * .33, nt, { cls:"ui", fs:ft(.9), c:COL.muted, fix:true, own:true, halo:false, o:o3 }));
+    const t1 = `Adding: ${p1n(sum)}`, t2 = `First wins only: ${p1n(pw)}`, fs = Math.min(u * 1.08, (w - u * 4.5) / txW(t2, 1, "ui")); sp.push(txS("bt1", x, y1 - u * .55, t1, { a:"start", cls:"ui", fs, c:COL.line, fix:true, own:true, o:seg(e, .3, .5) }), txS("bt2", x, y2 - u * .55, t2, { a:"start", cls:"ui", fs, c:COL.ans, fix:true, own:true, o:seg(e, .75, .95) }));
+    if(h > 0){ const t = "striped: they had already won", f = Math.min(ft(.95), w / txW(t, 1, "ui")); sp.push(txS("bh", x, y1 + bh + u * 1.25, t, { a:"start", cls:"ui", fs:f, c:COL.red, fix:true, own:true, o:h })); }
+  }
+
+  /* ---------------- a graph: a number of goes across, a chance up the side ---------------- */
+  function gridF(b, M, o){ o = o || {}; const u = G.u, l = u * 3.7, x = b.x + l, w = b.w - l - u * .9, y = b.y + b.h - u * 3, h = b.h - u * 4.7; return { M, x, w, y, h, X:n => x + w * n / M, Y:p => y - h * p, N:px => clamp(Math.round((px - x) / w * M), o.lo == null ? 0 : o.lo, M) }; }
+  function axesG(sp, F, xl, yl, o){
+    o = o || {}; const u = G.u, L = [], X = []; let s = ""; [0, .25, .5, .75, 1].forEach(v => { s += `<line x1="${f1(F.x)}" y1="${f1(F.Y(v))}" x2="${f1(F.x + F.w)}" y2="${f1(F.Y(v))}" stroke="#e2e8f0" stroke-width="1.4"/>`; L.push({ x:F.x - u * .5, y:F.Y(v) + u * .3, h:S.set.form === "d" ? vs(v) : `${v * 100}%`, a:"end" }); });
+    const st = F.M > 24 ? 5 : F.M > 12 ? (F.w / F.M < u * .9 ? 5 : 2) : F.w / F.M < u * 1.1 ? 2 : 1; for(let n = 0; n <= F.M; n += st) X.push({ x:F.X(n), y:F.y + u * 1.25, h:String(n), a:"middle" }); s += `<path d="M${f1(F.x)} ${f1(F.y - F.h)}V${f1(F.y)}H${f1(F.x + F.w)}" fill="none" stroke="${COL.line}" stroke-width="2.4"/>`;
+    sp.push(rawS("ax", s, { z:0 }), { t:"nums", k:"axl", list:L, fs:u * .82, o:1, z:1 }, { t:"nums", k:"axm", list:X, fs:u * .82, o:1, z:1 }, txS("axr", F.x + F.w / 2, F.y + u * 2.65, xl, { cls:"ui", fs:ft(.9), c:COL.muted, fix:true, own:true }), txS("axy", F.x, F.y - F.h - u * .7, yl, { a:"start", cls:"ui", fs:ft(.9), c:COL.muted, fix:true, own:true }));
+  }
+  /* a label beside a point that stays on the graph and off its dots */
+  function tagG(sp, key, F, x, y, t, c, up){ const u = G.u, fs = ft(.98), w = txW(t, fs, "ui") + u * .9, h = u * 1.65, X = clamp(x, F.x + w / 2 + 4, F.x + F.w - w / 2 - 2); let Y = up ? y - u * 1.7 : y + u * 1.7; Y = clamp(Y, F.y - F.h + h / 2 + 2, F.y - h / 2 - 3); sp.push(rawS(key + "r", `<rect x="${f1(X - w / 2)}" y="${f1(Y - h / 2)}" width="${f1(w)}" height="${f1(h)}" rx="${f1(u * .45)}" fill="#fff" stroke="${c}" stroke-width="2"/>`, { z:4 }), txS(key, X, Y + fs * .35, t, { cls:"ui", fs, c, fix:true, own:true, halo:false, z:5 })); }
+
+  /* ---------------- Explore ---------------- */
+  const CH_P = [[1, 2], [1, 3], [1, 4], [1, 5], [1, 6], [1, 10], [1, 20]], M1 = 20;
+  const live1 = () => { const p = S.q.ps[0], i = CH_P.findIndex(z => z[0] * p[1] === z[1] * p[0]); return { p:i < 0 ? 3 : i, n:S.R.g, test:null, ch:null }; };
+  const at1 = (L, n) => 1 - Math.pow(1 - 1 / CH_P[L.p][1], n == null ? L.n : n), ad1 = (L, n) => (n == null ? L.n : n) / CH_P[L.p][1];
+  const least1 = (L, t) => { let n = 1; while(at1(L, n) < t - 1e-12) n++; return n; };
+  function live1S(sp, b){
+    const u = G.u, L = needLive(), F = gridF(b, M1, { lo:1 }), rr = Math.min(u * .4, F.w / M1 * .3); G.g1 = F; axesG(sp, F, "goes", "chance of at least one win"); let s = "", d = ""; for(let n = 0; n <= M1; n++){ const x = F.X(n), y = F.Y(at1(L, n)); d += `${n ? "L" : "M"}${f1(x)} ${f1(y)}`; s += `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(rr)}" fill="${COL.ans}"/>`; }
+    const nc = Math.min(M1, CH_P[L.p][1]), x0 = F.X(nc), y0 = F.Y(ad1(L, nc)), x = F.X(L.n), yt = F.Y(at1(L)), ya = F.Y(Math.min(1, ad1(L))), over = ad1(L) > 1 + 1e-9;
+    sp.push(rawS("lc", `<path d="M${f1(F.x)} ${f1(F.y)}L${f1(x0)} ${f1(y0)}" fill="none" stroke="${COL.unk}" stroke-width="3" stroke-dasharray="8 5"/><path d="${d}" fill="none" stroke="#86efac" stroke-width="2.4"/>${s}<line x1="${f1(x)}" y1="${f1(F.y)}" x2="${f1(x)}" y2="${f1(Math.min(yt, ya))}" stroke="${COL.muted}" stroke-width="2" stroke-dasharray="4 4"/><circle cx="${f1(x)}" cy="${f1(yt)}" r="${f1(rr + u * .3)}" fill="#fff" stroke="${COL.ans}" stroke-width="4"/>${over ? "" : `<circle cx="${f1(x)}" cy="${f1(ya)}" r="${f1(rr + u * .08)}" fill="${COL.unk}"/>`}`, { z:2 }));
+    tagG(sp, "lt", F, x + u * 1.4, yt, p1n(at1(L)), COL.ans, false); const ta = `adding: ${p1n(ad1(L))}`; tagG(sp, "la", F, x - u * 1.6, ya, ta, COL.unk, true);
+  }
+  const HAND1 = { at:p => { const F = G.g1; return curId() !== "live" || !F || p[0] < F.x - 6 || p[0] > F.x + F.w + 14 || p[1] < F.y - F.h - 12 || p[1] > F.y + G.u * 1.7 ? null : { n:F.N(p[0]), drag:false }; }, down:(z, L) => { if(z.n !== L.n){ L.n = z.n; L.test = null; } return true; }, move:(p, D, L) => { const n = G.g1.N(p[0]); if(n !== L.n){ L.n = n; L.test = null; } } };
+  const CH1 = [
+    { h:"Get past 90% with as few goes as you can.", ok:L => L.n === least1(L, .9) && L.n > 1 },
+    { h:"Find a place where adding says exactly 100%.", ok:L => Math.abs(ad1(L) - 1) < 1e-9 },
+    { h:"Have more than one go, with adding less than 2 percentage points out.", ok:L => L.n > 1 && ad1(L) - at1(L) < .02 },
+    { h:"A 1 in 10 chance each time. Pass a half with as few goes as you can.", ok:L => CH_P[L.p][1] === 10 && L.n === 7 },
+    { h:"Make at least one win and no win as close to equal as you can, with more than one go.", ok:L => L.n > 1 && Math.abs(at1(L) - .5) < .025, lvl:["b", "c"] },
+    { h:"Make adding wrong by more than a whole 100%.", ok:L => ad1(L) - at1(L) > 1, lvl:["b", "c"] }
+  ];
+  function live1Card(){
+    const L = needLive(), a = CH_P[L.p], c = L.ch, done = c && c.ok(L), t = L.test, v = at1(L), m = qn(Qr(a));
+    return `<div class="vHead">Chance on each go</div><div class="ovBtns" style="margin-top:0">${CH_P.map((z, i) => chip("lp", i, `1 in ${z[1]}`, i === L.p ? " on" : "")).join("")}</div>${stepr("ln", "Goes", L.n, L.n <= 1, L.n >= M1)}<div class="bigN sm pq">${EQ(`1 − ${powH(cH(m), L.n)} ${p1e(v)}`)}</div><div class="vSay tst">${t ? `Of 1,000 people, <b>${vs(t.k)}</b> had at least one win. Expected: ${vs(v * 1000, 0)}.` : `Adding would say ${p1n(ad1(L))}.`} ${chip("test", 1, t ? "Another 1,000" : "Try 1,000 people")}</div>${chalB(L, c && c.h, done)}`;
+  }
+  const ACT1 = { play:(L, v) => play1(+v), play0:L => { L.play = []; }, lp:(L, v) => { L.p = +v; L.test = null; }, ln:(L, v) => { L.n = clamp(L.n + +v, 1, M1); L.test = null; }, test:L => { L.test = { k:tally(1000, at1(L)) }; }, chal:L => nextCh(L, CH1) };
+
+  /* ---------------- tab 2: everybody up! the class stands until it happens ---------------- */
+  /* d: 1 chance in d each round · m: how many misses in a row the “is it due?” question talks about */
+  const K2 = {
+    die:{ d:6, m:10, do:"Roll a die", each:"rolls a die", hit:"a six", it:"die", go:"roll", gos:"rolls", did:"rolled", many:"6 numbers", tw:"Some numbers come up twice, and others not at all." }, coin:{ d:2, m:5, do:"Flip a coin", each:"flips a coin", hit:"heads", it:"coin", go:"flip", gos:"flips", did:"flipped", many:"2 sides", tw:"You can get tails both times." },
+    four:{ d:4, m:8, do:"Spin a spinner", each:"spins a spinner with 4 equal parts, one of them green", hit:"green", it:"spinner", go:"spin", gos:"spins", did:"spun", many:"4 parts", tw:"Some parts come up twice, and others not at all." }, ten:{ d:10, m:20, do:"Roll a ten-sided die", each:"rolls a ten-sided die", hit:"a ten", it:"die", go:"roll", gos:"rolls", did:"rolled", many:"10 numbers", tw:"Some numbers come up twice, and others not at all." }
+  };
+  /* [what they do, how many people, the share that should be sitting] */
+  const Q2 = { a:[["die", 30, .5], ["four", 28, .5], ["coin", 32, .9], ["ten", 30, .5]], b:[["die", 30, .75], ["ten", 30, .5], ["four", 28, .75], ["coin", 32, .95]], c:[["die", 30, .9], ["ten", 30, .9], ["four", 28, .95], ["die", 30, .95]] };
+  const OURS2 = "mmt.ourStand.v1", MAXR = 40, ours2 = k => { try { const o = JSON.parse(localStorage.getItem(OURS2) || "null"); return o && o.k === k && Array.isArray(o.st) && o.st.length > 1 && o.st.length <= MAXR + 1 && o.st.every((v, i) => Number.isInteger(v) && v >= 0 && v <= 40 && (!i || v <= o.st[i - 1])) ? o : null; } catch(e){ return null; } };
+  const keep2 = q => { try { if(q.st.length > 1) localStorage.setItem(OURS2, JSON.stringify({ k:q.k, st:q.st })); else localStorage.removeItem(OURS2); } catch(e){} };
+  const mk2 = (z, l) => { const o = ours2(z[0]); return { tab:2, l, k:z[0], N:o ? o.st[0] : z[1], tg:z[2], st:o ? o.st.slice() : [z[1]] }; };
+  const leastR = (p, t) => { let n = 1; while(1 - Math.pow(1 - p, n) < t - 1e-12) n++; return n; };
+  function derive2(q){ const c = K2[q.k], p = rat(1, c.d), need = leastR(p.v, q.tg), up = n => Math.pow(1 - p.v, n); return { c, p, need, up, adds:Math.ceil(q.tg * c.d - 1e-9), log:Math.log(1 - q.tg) / Math.log(1 - p.v) }; }
+  const TG2 = { .5:["half", "half"], .75:["three quarters", "a quarter"], .9:["9 in every 10", "1 in 10"], .95:["19 in every 20", "1 in 20"] }, rds = n => plural(n, "round");
+
+  function steps2(add0, q, R){
+    const add = mixAdd(add0, q), { c, p, need, up, adds } = R, d = c.d, [tw, lw] = TG2[q.tg], miss = cU(d - 1, d), pw = n => powH(miss, n), st = n => `${pw(n)} ${p1e(up(n))}`;
+    const far = [need, adds, d, need * 2, need + 4, 1].filter((v, i, a) => v > 0 && a.indexOf(v) === i && (i === 0 || Math.abs(v - need) > 0)).slice(0, 4), call = askN(`Every round, everyone who is standing ${c.each}. If it is ${c.hit}, they sit down. After how many rounds should ${tw} of us be sitting?`, far.map(v => [v]), rds, { n:4, hold:true });
+    add("call", "Call it", "Everybody up! Commit to a number before the first round.", { dur:900, ask:call });
+    add("do", "Do it", `${cap(c.hit)}: sit down. Then count the people still standing.`, { dur:900, side:doCard2, sideKey:"do", hands:true, w:[SENT(() => { const s = S.q.st; return s.length > 1 ? `We had ${s[0]} people. After ${rds(s.length - 1)}, ${s[s.length - 1]} ${s[s.length - 1] === 1 ? "was" : "were"} still standing.` : "We didn’t do it ourselves."; }, { live:true })] });
+    add("expect", "What should happen?", "Follow the people who are still standing.", { dur:900, ask:askD("After each round, what share of the people standing should still be standing?", [[cH(rat(d - 1, d)), d === 2 ? Yes(`half of them get ${c.hit} and sit down.`) : Yes(`${cH(p)} of them get ${c.hit} and sit down.`)], d === 2 ? [cH(rat(1, 4)), "Heads and tails are equally likely."] : [cH(p), "That is the share who sit down."], d === 2 ? ["None of them", "Half of the flips are tails."] : [cH(rat(1, 2)), `Sitting and standing aren’t equally likely. Only 1 of the ${c.many} makes you sit.`]], { ms:2200 }), w:[LINE(`After 1 round: ${miss} of ${q.N} ${isInt(q.N * up(1) * 10) ? "=" : "≈"} ${NUM(vs(q.N * up(1), 1))}`, { gate:"expect" }), LINE(`After 2: ${miss} of that ${isInt(q.N * up(2) * 10) ? "=" : "≈"} ${NUM(vs(q.N * up(2), 1))}`, { gate:"expect" })] });
+    const opt = [[need, Yes(`${st(need)} of us are still standing, so ${p1c(1 - up(need))} are sitting.`)], [need - 1, `${st(need - 1)} would still be standing. That is more than ${lw}.`]]; if(adds !== need && adds !== need - 1) opt.push([adds, `That takes ${cH(p)} of everyone each time. But only the people who are standing ${c.go}.`]); opt.push([need + 2, `That is later than you need. After ${rds(need)}, ${st(need)} are standing.`]);
+    add("half", `How long until ${tw}?`, "", { dur:900, back:calledBack("call", call.words, call.ok), tipNow:() => told("half") ? `Adding would say ${rds(adds)}. It forgets who has already sat down.${verdict("call", call.words, call.ok)}` : `The line is at ${lw} still standing.`, tip:`Adding would say ${rds(adds)}. It forgets who has already sat down. You said 10 rounds. Look again.`, ask:askN(`What is the first round when at least ${tw} should be sitting?`, opt, rds), w:[LINE(`After ${need}: ${st(need)} still standing`, { gate:"half", ans:true })].concat(q.l === "c" ? [SENT(`With logs: log ${vs(1 - q.tg)} ÷ log ${d === 10 ? "0.9" : FR(d - 1, d)} = ${vs(R.log, 1)}, so ${rds(need)}.`, { gate:"half" })] : []) });
+    const s1 = up(d), n3 = d === 2 ? "1 in 4" : "1 in 3"; add("sure", `Is it certain in ${d}?`, `${cap(d === 2 ? "two sides, and two flips" : `${c.many}, and ${d} ${c.gos}`)}. Surely everyone gets one?`, { dur:900, ask:askD(`If everyone ${c.go}s ${d === 2 ? "twice" : `${d} times`}, will everyone get ${c.hit}?`, [[`No: about ${n3} won’t`, Yes(`${pw(d)} ${p1e(s1)}. ${c.tw}`)], [`Yes: ${c.many}, ${d} ${c.gos}`, `The ${c.it} doesn’t take turns. It can show the same thing twice.`], [d === 2 ? "No: about half won’t" : `No: about 1 in ${d} won’t`, `That is ${p1n(1 / d)}. Follow the people who are left: ${pw(d)}.`]]), w:[LINE(`${d} ${c.gos}: P(at least one) = 1 − ${pw(d)} ${p1e(1 - s1)}`, { gate:"sure" })] });
+    add("due", "Is it due?", `Someone has ${c.did} ${c.m} times without ${c.hit}.`, { dur:900, ask:askD(`What is the chance of ${c.hit} on their next ${c.go}?`, [[`Still ${cH(p)}`, Yes(`the ${c.it} doesn’t remember. Each ${c.go} is independent.`)], [`More: it is due`, `The ${c.it} has no way to know what happened before.`], ["Less: they are unlucky", `Luck isn’t something the ${c.it} can see. Nothing has changed.`]]), w:[SENT(`Before you start, ${c.m} misses in a row is rare. After ${c.m} misses, the next chance is still ${cH(p)}.`, { gate:"due" })] });
+    add("live", "Explore: the last one standing", "How long until everybody has sat down?", liveD());
+  }
+
+  /* ---------------- doing it: the class counts, or the tool rolls ---------------- */
+  function doCard2(){
+    const q = S.q, n = q.st.length - 1, last = q.st[n], full = n >= MAXR || !last; return `<div class="vHead">${n ? `After ${rds(n)}` : "Before the first round"}</div>${n ? stepr("s2", "Still standing", last, last <= 0, last >= q.st[n - 1]) : stepr("n2", "People standing", q.N, q.N <= 8, q.N >= 40)}<div class="ovBtns">${chip("roll2", 1, "Do a round for us", " go", full)}${chip("our2", 1, "We did a round", "", full)}${chip("wipe2", 1, "Start again", "", !n)}</div>${vsay(!n ? "Counts only, no names. They stay on this computer." : last ? "Now set how many are still standing, or do another round." : "Everybody is sitting down.", "ask")}`;
+  }
+  function roll2(L){ const q = S.q, d = K2[q.k].d, n = q.st[q.st.length - 1], v = [...Array(n)].map(() => 1 + Math.floor(luck() * d)); L.was = n; L.v = v; const left = v.filter(z => z !== d).length; q.st.push(left); keep2(q); /* the people who sit are the ones at the end of the standing order, so the values are dealt to match */ v.sort((a, b) => (a === d) - (b === d)); goRun("p2", q.st.length - 1, 1, { one:2300, gap:0, len:0 }); }
+
+  /* ---------------- the pictures ---------------- */
+  const badge2 = (k, x, y, s, v) => k === "die" ? dieH(x, y, s, v, v === 6 ? COL.ans : null) : k === "coin" ? coinH(x, y, s * .52, v === 2 ? "H" : "T") : `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(s * .52)}" fill="${k === "four" ? ["#bfdbfe", "#fde68a", "#fecaca", "#4ade80"][v - 1] : "#fff"}" stroke="${v === K2[k].d ? COL.ans : COL.line}" stroke-width="${f1(Math.max(1.2, s * .08))}"/>${k === "ten" ? `<text x="${f1(x)}" y="${f1(y + s * .2)}" font-size="${f1(s * .56)}" text-anchor="middle" class="ui" fill="${v === 10 ? COL.ans : COL.line}">${v}</text>` : ""}`;
+  function class2(sp, b){
+    const u = G.u, q = S.q, L = needLive(), r = runOf("p2"), n = q.st.length - 1, last = q.st[n], F = blockIn(b, q.N, { max:u * 4.2 }), ord = kept({ tab:2, k:q.k, N:q.N }, "sit", q.N), tt = r ? r.t : 1e9; let g = "", top = "";
+    for(let i = 0; i < q.N; i++){
+      const at = seat(F, i), rk = ord[i], was = r ? q.st[n - 1] : last, up = rk < last, going = r && rk < was && !up, t = going ? ease(seg(tt, 1500, 1950)) : up ? 0 : 1, h = F.p * lerp(.9, .56, t), y = at.y + (F.p * .9 - h) / 2; g += figH(at.x, y, h, [t >= 1 ? ["#e2e8f0", "#94a3b8"] : t > 0 ? [mixC("#2563eb", "#e2e8f0", t), "#64748b"] : ["#3b82f6", "#1d4ed8"]]);
+      if(r && rk < was && tt < 1900){ const v = L.v[rk], spin = tt < 900, s = F.p * .5, sh = spin ? 1 + (Math.floor(tt / 90) + rk * 7) % K2[q.k].d : v; top += `<g opacity="${(tt < 150 ? tt / 150 : tt > 1700 ? (1900 - tt) / 200 : 1).toFixed(2)}">${badge2(q.k, at.x, y + h * .24, s * (v === K2[q.k].d && !spin ? 1.18 : 1), sh)}</g>`; }
+    }
+    sp.push(rawS("cls", g, { z:1 }), rawS("clt", top, { z:3 })); return F;
+  }
+  /* the share still standing after each round: our class as bars, and what we expect as dots */
+  function graph2(sp, b, o){
+    const u = G.u, q = S.q, R = S.R, n = q.st.length - 1, r = runOf("p2"), M = o.M || Math.min(MAXR, Math.max(12, n + 1, Math.ceil((R.need + 2) / 2) * 2)), F = gridF(b, M + .6, {}), bw = F.w / (M + .6) * .62; F.M = M; axesG(sp, F, "rounds", "share still standing"); let s = "";
+    const X = i => F.X(i) + bw * .62; q.st.forEach((v, i) => { const t = r && i === n ? ease(seg(r.t, 1900, 2300)) : 1, h = F.h * v / q.N * t; if(h > 0) s += `<rect x="${f1(X(i) - bw / 2)}" y="${f1(F.y - h)}" width="${f1(bw)}" height="${f1(h)}" fill="#93c5fd" stroke="#2563eb" stroke-width="1.2" opacity="${o.dim ? .55 : 1}"/>`; if(i && t >= 1 && !o.ex && bw > txW(vs(v), u * .85) * .8) sp.push(txS("bv" + i, X(i), F.y - h + (h > F.h - u * 1.3 ? u : -u * .35), vs(v), { fs:u * .85, c:COL.start, fix:true, own:true })); }); sp.push(rawS("bars", s, { z:1 }));
+    if(o.ex > 0){ const rr = Math.min(u * .4, bw * .5); let d = ""; for(let i = 0; i <= M; i++){ const a = seg(o.ex, i / M * .7, i / M * .7 + .25); if(a > 0) d += `<circle cx="${f1(X(i))}" cy="${f1(F.Y(R.up(i)))}" r="${f1(rr)}" fill="${COL.ans}" stroke="#fff" stroke-width="1.4" opacity="${a.toFixed(2)}"/>`; } sp.push(rawS("exd", d, { z:3 })); }
+    return Object.assign(F, { Xb:X, bw });
+  }
+  function split2(b, f){ const u = G.u; return b.w > b.h * 1.12 ? [{ x:b.x, y:b.y + u * 1.6, w:b.w * f, h:b.h - u * 1.8 }, { x:b.x + b.w * f + u * 1.2, y:b.y, w:b.w * (1 - f) - u * 1.2, h:b.h }] : [{ x:b.x, y:b.y + u * 1.6, w:b.w, h:b.h * .42 - u * 1.8 }, { x:b.x, y:b.y + b.h * .42 + u * .4, w:b.w, h:b.h * .58 - u * .4 }]; }
+  function scene2(k){
+    const sp = [], u = G.u, q = S.q, R = S.R, c = R.c;
+    if(G.card){ const s = G.H * .42; let g = ""; for(let i = 0; i < 6; i++){ const x = G.W * (.08 + i * .122), up = i !== 1 && i !== 4; g += figH(x, G.H * (up ? .5 : .62), G.H * (up ? .6 : .36), [up ? ["#3b82f6", "#1d4ed8"] : ["#e2e8f0", "#94a3b8"]]); } g += badge2(q.k, G.W * .87, G.H * .5, s, c.d); sp.push(rawS("c2", g, { z:1 })); return sp; }
+    const b = roomK(k), id = idAt(k); if(id === "live"){ live2S(sp, b); return sp; } if(id === "due"){ due2(sp, b, k); return sp; }
+    const [A, B] = split2(b, .4), n = q.st.length - 1, ex = got(k, "expect"), hf = got(k, "half"), su = got(k, "sure"), F2 = blockIn(A, q.N, { max:u * 4.2 }); class2(sp, A);
+    const r = runOf("p2"), shown = r && r.t < 1950 ? q.st[n - 1] : q.st[n]; sp.push(txS("cs", A.x + A.w / 2, Math.max(b.y + u * .95, F2.y - u * .45), `${shown} standing`, { cls:"ui", fs:ft(1.08), c:COL.start, fix:true, own:true, cnt:true }));
+    const F = graph2(sp, B, { ex, dim:ex > 0 }), line = isS(k, "half") || atS(k, "half") && !atS(k, "sure"); if(line){ const v = 1 - q.tg, y = F.Y(v); sp.push(rawS("tl", `<line x1="${f1(F.x)}" y1="${f1(y)}" x2="${f1(F.x + F.w)}" y2="${f1(y)}" stroke="${COL.unk}" stroke-width="3" stroke-dasharray="8 5"/>`, { z:2 })); }
+    const mark = (i, o, c2) => { if(o <= 0 || i > F.M) return; const x = F.Xb(i), y = F.Y(R.up(i)); sp.push(rawS("mk" + i, `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(u * .78)}" fill="none" stroke="${c2}" stroke-width="3.4"/>`, { z:3, o })); if(o > .5) tagG(sp, "mt" + i, F, x + u * 2.6, y, `${rds(i)}: ${p1n(R.up(i))} standing`, c2, true); };
+    if(isS(k, "half")) mark(R.need, hf, COL.ans); if(isS(k, "sure")) mark(c.d, su, COL.times);
+    return sp;
+  }
+  /* one person who has missed every time */
+  function due2(sp, b, k){
+    const u = G.u, q = S.q, R = S.R, c = R.c, g = got(k, "due"), m = c.m, cols = b.w > b.h ? Math.min(m, 10) : 5, s = Math.min(b.w / (cols + 1), u * 3.2, b.h * .3 / Math.ceil(m / cols)), v = kept(q, "due", 400), rows = Math.ceil(m / cols), y0 = b.y + u * 2.4; let t = "";
+    for(let i = 0; i < m; i++){ const x = b.x + b.w / 2 + (i % cols - (Math.min(cols, m - Math.floor(i / cols) * cols) - 1) / 2) * s, y = y0 + (Math.floor(i / cols) + .5) * s; t += badge2(q.k, x, y, s * .72, 1 + v[i] % (c.d - 1)); }
+    sp.push(rawS("dm", t, { z:1 }), txS("dt", b.x + b.w / 2, b.y + u * 1.4, `${m} ${c.gos}, and no ${c.hit.replace(/^an? /, "")}`, { cls:"ui", fs:ft(1.05), c:COL.line, fix:true, own:true })); const y1 = y0 + rows * s + u * 1, h = b.y + b.h - y1 - u * .6, ph = Math.min(h, u * 11), cy = y1 + h / 2, sz = Math.min(ph * .5, u * 5.2), x0 = b.x + b.w / 2 - sz * 1.15, x1 = b.x + b.w / 2 + sz * .75; sp.push(rawS("dp", figH(x0, cy, ph * .92, [["#3b82f6", "#1d4ed8"]]), { z:1 }), rawS("dq", badge2(q.k, x1, cy, sz, c.d).replace(/<text[\s\S]*?<\/text>/g, "").replace(/<circle [^>]*fill="(#15803d|#334155)"[^>]*\/>/g, ""), { z:1, o:.55 })); if(g < 1) sp.push(txS("dqt", x1, cy + sz * .24, "?", { cls:"ui", fs:sz * .7, c:COL.unk, fix:true, own:true, halo:false, z:3, o:1 - g })); if(g > 0) cS(sp, "dqc", x1, cy, R.p, { fs:sz * .36, c:COL.ans, o:g });
+  }
+
+  /* ---------------- Explore: the round when the last person sits down ---------------- */
+  const D2 = [2, 4, 6, 10], N2 = [1, 10, 30, 100, 300], DW2 = { 2:"coin", 4:"4 parts", 6:"die", 10:"ten-sided" };
+  const live2 = () => ({ d:S.R.c.d, m:30, sim:null, ch:null });
+  /* the first round by which this share of classes of m have all sat down (exact) */
+  const by2 = (d, m, s) => { let n = 1; while(Math.pow(1 - Math.pow(1 - 1 / d, n), m) < s - 1e-12) n++; return n; };
+  function go2(L){ const q = Math.log(1 - 1 / L.d), one = () => { let u = luck(); while(u <= 0) u = luck(); return Math.max(1, Math.ceil(Math.log(1 - Math.pow(u, 1 / L.m)) / q)); }; L.all = [...Array(1000)].map(one); L.sim = L.all.filter((v, i) => i % 4 === 0); }
+  function live2S(sp, b){
+    const u = G.u, L = needLive(); if(!L.sim) go2(L); const hi = by2(L.d, 300, .995), V = L.sim.map(v => Math.min(v, hi)), y = b.y + b.h - u * 3.4, F = dotsF({ x:b.x + u * 1.2, w:b.w - u * 2.4 }, [V], { lo:0, hi:hi + 1, fixed:true, step:1, h:b.h - u * 9 }), md = by2(L.d, L.m, .5), x = F.X(md), t = `half of the classes have finished by round ${md}`, w = txW(t, ft(.98), "ui");
+    axisS(sp, "lx", F, y, {}); dotsS(sp, "ld", F, V, { y, c:"#60a5fa" }); sp.push(txS("lxw", b.x + b.w / 2, y + u * 2.75, "round when the last person sat down", { cls:"ui", fs:Math.min(ft(.9), b.w / txW("round when the last person sat down", 1, "ui")), c:COL.muted, fix:true, own:true }), txS("lt", b.x + b.w / 2, b.y + u * 1.05, L.m === 1 ? "1,000 people on their own" : `1,000 pretend classes of ${L.m}`, { cls:"ui", fs:u * 1.05, c:COL.line, fix:true, own:true, cnt:true }));
+    sp.push(rawS("lm", `<line x1="${f1(x)}" y1="${f1(y)}" x2="${f1(x)}" y2="${f1(b.y + u * 3.7)}" stroke="${COL.ans}" stroke-width="3" stroke-dasharray="7 5"/>`, { z:3 }), txS("lmt", clamp(x, b.x + w / 2 + 2, b.x + b.w - w / 2 - 2), b.y + u * 3.2, L.m === 1 ? t.replace("classes", "people") : t, { cls:"ui", fs:ft(.98), c:COL.ans, fix:true, own:true }));
+  }
+  const CH2 = [
+    { h:"30 people. Get everyone sitting by round 10, at least half the time.", ok:L => L.m === 30 && by2(L.d, 30, .5) <= 10 }, { h:"Find a class where the last person usually stands for more than 50 rounds.", ok:L => by2(L.d, L.m, .5) > 50 },
+    { h:"One person and a die. How often do they need more than 6 rolls?", ok:L => L.m === 1 && L.d === 6 }, { h:"Make the last person sit down by round 21, half of the time.", ok:L => by2(L.d, L.m, .5) === 21 }
+  ];
+  function live2Card(){
+    const L = needLive(); if(!L.sim) go2(L); const c = L.ch, done = c && c.ok(L), md = by2(L.d, L.m, .5), i = N2.indexOf(L.m), nx = L.m === 10 ? 100 : L.m === 30 ? 300 : 0, over = L.all.filter(v => v > L.d).length / 10; return `<div class="vHead">What they use</div><div class="ovBtns" style="margin-top:0">${D2.map(v => chip("d2", v, cap(DW2[v]), v === L.d ? " on" : "")).join("")}</div><div class="vHead" style="margin-top:.6em">People in the class</div><div class="ovBtns" style="margin-top:0">${N2.map(v => chip("m2", v, v, v === L.m ? " on" : "")).join("")}</div><div class="vSay">${L.m === 1 ? `<b>${vs(over, 0)} in 100</b> needed more than ${L.d} rounds. Expected: ${vs(Math.pow(1 - 1 / L.d, L.d) * 100, 0)}.` : nx ? `10 times as many people take only about <b>${by2(L.d, nx, .5) - md} more</b> rounds.` : `Everyone is sitting by round ${md} in half of the classes.`}</div>${chalB(L, c && c.h, done, chip("again2", 1, "Again"))}`; void i;
+  }
+  const redo2 = f => (L, v) => { const z = f(S.q, +v, L); keep2(S.q); return z; };
+  const ACT2 = { n2:(L, v) => { const q = S.q; q.N = clamp(q.N + +v, 8, 40); q.st = [q.N]; return "again"; }, s2:redo2((q, v) => { const i = q.st.length - 1; q.st[i] = clamp(q.st[i] + v, 0, q.st[i - 1]); }), our2:redo2(q => { q.st.push(q.st[q.st.length - 1]); }), wipe2:redo2(q => { q.st = [q.N]; }), roll2:L => roll2(L), d2:(L, v) => { L.d = +v; go2(L); }, m2:(L, v) => { L.m = +v; go2(L); }, again2:L => go2(L), chal:L => nextCh(L, CH2) };
+
+  /* ---------------- tab 3: two teams spend $10 at the fair ---------------- */
+  /* each stall: [price of a go, chance of a prize] */
+  const Q3 = {
+    a:[[[5, [1, 2]], [2, [1, 5]]], [[5, [2, 5]], [2, [1, 5]]], [[4, [1, 2]], [2, [1, 4]]], [[5, [1, 2]], [1, [1, 10]]]],
+    b:[[[5, [1, 2]], [3, [1, 3]], [2, [1, 5]]], [[7, [1, 2]], [4, [1, 3]], [3, [1, 5]]], [[5, [2, 5]], [4, [1, 4]], [2, [1, 6]]], [[4, [1, 2]], [3, [1, 3]], [2, [3, 10]]]],
+    c:[[[6, [1, 2]], [4, [1, 4]], [1, [1, 10]]], [[10, [4, 5]], [5, [1, 2]], [2, [1, 5]]], [[8, [2, 5]], [3, [1, 6]], [2, [1, 10]]], [[5, [2, 5]], [4, [1, 3]], [3, [1, 4]]]]
+  };
+  const BUD = 10, TEAM = [["Purple", "#7c3aed", "#f5f3ff", "#ddd6fe"], ["Teal", "#0f766e", "#f0fdfa", "#99f6e4"]], SC = [["#dc2626", "#fee2e2", "#fca5a5"], ["#d97706", "#fef3c7", "#fcd34d"], ["#0284c7", "#e0f2fe", "#7dd3fc"]], SN = ["Hoops", "Rings", "Ducks"];
+  const isCpu = () => S.set.foe === "cpu", teamN = i => i && isCpu() ? "the computer" : TEAM[i][0];
+  const cost3 = (m, k) => k.reduce((a, n, i) => a + n * m[i][0], 0), goes3 = k => k.reduce((a, n) => a + n, 0);
+  /* no prize at all, as an exact fraction */
+  const none3 = (m, k) => k.reduce((a, n, i) => { for(let j = 0; j < n; j++) a = qx(a, qn(Qr(m[i][1]))); return a; }, rat(1, 1)), any3 = (m, k) => qn(none3(m, k)), sum3 = (m, k) => k.reduce((a, n, i) => a + n * m[i][1][0] / m[i][1][1], 0);
+  /* every way to spend it with nothing left that would buy another go */
+  function plans3(m){ const o = [], lo = Math.min(...m.map(z => z[0])), go = (i, left, k) => { if(i === m.length){ if(goes3(k) && left < lo) o.push(k); return; } for(let n = Math.floor(left / m[i][0]); n >= 0; n--) go(i + 1, left - n * m[i][0], k.concat(n)); }; go(0, BUD, []); return o.map(k => ({ k, p:any3(m, k), s:sum3(m, k), n:goes3(k) })); }
+  const same3 = (a, b) => a.every((v, i) => v === b[i]);
+  function best3(m){ const L = plans3(m), b = L.reduce((a, z) => z.p.v > a.p.v + 1e-12 ? z : a), s = L.reduce((a, z) => z.s > a.s + 1e-9 || Math.abs(z.s - a.s) < 1e-9 && z.n > a.n ? z : a); return { L, b, s }; }
+  let ID3 = 0;
+  /* the computer likes to add, but not always */
+  function cpu3(m){ const z = best3(m), a = Math.random(); return (a < .5 ? z.s : a < .8 ? z.b : pick(z.L)).k.slice(); }
+  const mk3 = (m, l) => ({ tab:3, l, m, pk:[m.map((_, i) => i ? 0 : 1), isCpu() ? cpu3(m) : m.map((_, i) => i ? 0 : 1)], hide:[false, isCpu()], id:++ID3 });
+  function derive3(q){ const z = best3(q.m), p = q.pk.map(k => any3(q.m, k)), d = p[0].v - p[1].v; return Object.assign(z, { p, win:Math.abs(d) < 1e-12 ? -1 : d > 0 ? 0 : 1 }); }
+  const planW = (m, k) => { const L = k.map((n, i) => n ? `${n} × ${money(m[i][0])}` : "").filter(Boolean); return L.length ? L.join(" + ") : "no goes"; };
+  const SCORE = new Map(), rounds3 = () => SCORE.size + (SCORE.has(S.q.id) ? 0 : 1), pt3 = w => w < 0 ? [1, 1] : w ? [0, 1] : [1, 0];
+  function bank3(){ SCORE.set(S.q.id, pt3(S.R.win)); }
+  const totals3 = () => { const now = pt3(S.R.win); return [0, 1].map(i => [...SCORE.entries()].reduce((a, [k, v]) => a + (k === S.q.id ? 0 : v[i]), now[i])); };
+
+  function steps3(add0, q, R){
+    const add = mixAdd(add0, q), { m } = q, NM = i => cap(teamN(i));
+    add("set", "Spend your $10", "The team with the better chance of <b>at least one</b> prize gets the point.", { dur:900, side:setCard3, sideKey:"set", hands:true });
+    add("open", "Off to the fair", "100 people try each plan.", { dur:3800, say:() => { const d = day3(); return `At least one prize: ${d[0]} of 100 for ${TEAM[0][0]}, and ${d[1]} of 100 for ${teamN(1)}. That is partly luck, so now find the exact chance.`; } });
+    const t = goes3(q.pk[1]) > goes3(q.pk[0]) ? 1 : 0, k = q.pk[t], n = goes3(k), no = none3(m, k), miss = [].concat(...k.map((c, i) => c ? [c === 1 ? cH(qn(Qr(m[i][1]))) : powH(cH(qn(Qr(m[i][1]))), c)] : [])).join(" × "), s = sum3(m, k), one = Math.max(...k.map((c, i) => c ? m[i][1][0] / m[i][1][1] : 0)), L = i => LINE(`${TEAM[i][0]}: 1 − ${[].concat(...q.pk[i].map((c, j) => c ? [c === 1 ? cH(qn(Qr(m[j][1]))) : powH(cH(qn(Qr(m[j][1]))), c)] : [])).join(" × ")} ${p1e(R.p[i])}`, { gate:"exact" });
+    const near = [[R.p[t].v, Yes(`they miss every time with a chance of ${EQ(`${miss} ${p1e(no)}`)}. Take that from 100%.`)], [s, s >= 1 ? "That is what adding says. Is a prize really certain?" : "That adds the chances. It counts people who win twice."], [no.v, "That is the chance of no prize at all."], [one, "That is only one of the goes."], [R.p[t].v / 2, "Find the chance of missing every time, then take it from 100%."], [Math.min(.99, R.p[t].v + .12), "Find the chance of missing every time, then take it from 100%."]].filter((z, i, a) => i === 0 || a.findIndex(y => p1n(y[0]) === p1n(z[0])) === i);
+    add("exact", "The exact chance", `${NM(t)}: ${planW(m, k)}.`, { dur:1200, ask:askN(`${NM(t)} has ${goesW(n)}. What is the chance of at least one prize?`, near, v => p1n(v)), w:[L(0), L(1)] });
+    const B = R.b, A = R.s, alt = R.L.filter(z => z !== B && !same3(z.k, A.k) && z.p.v < B.p.v - 1e-9).sort((a, b) => b.p.v - a.p.v), pw = z => planW(m, z.k), LL = [[pw(B), Yes(`${p1n(B.p)}. Nothing else you can buy beats it.`)]]; if(!same3(A.k, B.k) && A.p.v < B.p.v - 1e-9) LL.push([pw(A), `It looks best when you add: ${p1n(A.s)}. Really it is ${p1n(A.p)}.`]); alt.forEach(z => LL.push([pw(z), `That plan is ${p1n(z.p)}. Compare it with the others.`]));
+    add("line", "Every plan", "Each row is one way to spend $10.", { dur:900, ask:askD("Which plan has the best chance of at least one prize?", LL, { ms:2400 }), w:[LINE(`Best: ${pw(B)}, ${p1n(B.p)}`, { gate:"line", ans:true })] });
+    add("score", "Who gets the point?", "", { dur:1200, tipNow:() => S.R.win < 0 ? "Both plans have the same chance, so both teams get a point." : `${cap(teamN(S.R.win))} had the better chance, so ${S.R.win && isCpu() ? "it" : TEAM[S.R.win][0]} gets the point.`, tip:"Both plans have the same chance, so both teams get a point.", side:score3, sideKey:"score", w:[SENT(R.win < 0 ? "A tie: a point each." : `${TEAM[R.win][0]} had the better chance.`)] });
+    const Z = A.n > 1 ? A : R.L.slice().sort((a, b) => b.n - a.n)[0]; R.Z = Z; add("twice", "Where do the extra goes go?", `Look closely at one plan: ${pw(Z)}.`, { dur:2200, ask:askD(`Adding says ${p1n(Z.s)}. Really it is ${p1n(Z.p)}. Why is it less?`, [["Some goes win a second prize", Yes("a second prize doesn’t help. You only need one.")], ["The stalls don’t keep their promise", "Every go has the chance on its sign. Look at who wins them."], ["The later goes have a worse chance", "Each go has the same chance as before. The goes don’t remember."]], { ms:2000 }), w:[SENT("The more goes you buy, the more of your wins come after you already have a prize.", { gate:"twice" })] });
+    add("live", "Explore: set the stalls", "Change a price or a chance. When does adding choose the wrong plan?", liveD());
+  }
+
+  /* ---------------- the cards ---------------- */
+  function setCard3(){
+    const q = S.q, lo = Math.min(...q.m.map(z => z[0])); return [0, 1].map(i => { const cpu = i && isCpu(), h = q.hide[i], k = q.pk[i], left = BUD - cost3(q.m, k); return `<div class="bid t${i}"><div class="bh"><b style="color:${TEAM[i][1]}">${cap(teamN(i))}</b>${cpu ? "" : `<button type="button" class="ovChip" data-act="hide" data-v="${i}">${h ? "Show" : "Hide"}</button>`}</div>${cpu ? `<small>Its plan is ready, and hidden.</small>` : h ? `<small>Ready, and hidden.</small>` : `${q.m.map((z, j) => stepr(`buy${i}${j}`, `${money(z[0])} ${SN[j]}`, k[j], k[j] <= 0 || goes3(k) <= 1, z[0] > left)).join("")}<small>${left ? `${money(left)} left${left >= lo ? "" : ": not enough for another go"}` : "All spent"}</small>`}</div>`; }).join("");
+  }
+  function score3(){ const t = totals3(), n = rounds3(), lead = t[0] === t[1] ? "It is level." : `${cap(teamN(t[0] > t[1] ? 0 : 1))} is in front.`; return `<div class="vHead">${n === 1 ? "After 1 round" : `After ${n} rounds`}</div>${tiles([tile(TEAM[0][0], `<span style="color:${TEAM[0][1]}">${t[0]}</span>`), tile(isCpu() ? "Computer" : TEAM[1][0], `<span style="color:${TEAM[1][1]}">${t[1]}</span>`)])}<div class="ovBtns">${chip("again3", 1, "Next round", " go")}${chip("wipe", 1, "Start the scores again")}</div>${vsay(lead, "ask")}`; }
+  function day3(){ const R = S.R; if(!R.day) R.day = R.p.map(p => tally(100, p.v)); return R.day; }
+
+  /* ---------------- the pictures ---------------- */
+  const PRZ = [(x, y, s) => { const T = standT("hoop", x, y + s * .5, s); return hoopH(T.x, T.y, T.s); }, (x, y, s) => { const T = standT("ring", x, y + s * .5, s * .84); return ringsH(T.x, T.y, T.s); }, (x, y, s) => duckH(x, y, s * .8)];
+  const duckH = (x, y, s) => `<g transform="translate(${f1(x)} ${f1(y)}) scale(${(s / 100).toFixed(4)})"><path d="M-46 8Q-50 -12 -30 -4Q-14 2 0 -6Q-8 -44 20 -44Q44 -42 38 -14Q34 -4 40 8Q42 40 0 40Q-40 40 -46 8Z" fill="#fde047" stroke="#a16207" stroke-width="5" stroke-linejoin="round"/><path d="M38 -28L56 -22L38 -16Z" fill="#fb923c" stroke="#a16207" stroke-width="4" stroke-linejoin="round"/><circle cx="24" cy="-29" r="4.500" fill="#1e293b"/><path d="M-22 12Q-4 24 14 10" fill="none" stroke="#a16207" stroke-width="5" stroke-linecap="round"/></g>`;
+  /* the stalls side by side: an awning, the game, a price and a chance */
+  function stalls3(sp, b, m, o){
+    const u = G.u, n = m.length, gp = u * .9, w = Math.min((b.w - gp * (n - 1)) / n, b.h * 1.25), x0 = b.x + (b.w - w * n - gp * (n - 1)) / 2, h = b.h; m.forEach((z, i) => { const x = x0 + i * (w + gp), sh = h * .74, y = b.y; sp.push(rawS("st" + i, stallH(x, y, w, sh, SC[i][0], SC[i][1]) + PRZ[i](x + w / 2, y + sh * .46, sh * .4), { z:1, o:o && o.o })); const fs = Math.min(h * .15, w * .19, u * 1.5), y1 = y + h - fs * .55, t = money(z[0]), p = Qr(z[1]), fr = formOf(p) === "f", pw = fr ? fracW(p.n, p.d, fs * .9) : txW(cT(p), fs), tw = txW(t, fs * 1.1, "ui"), tot = tw + fs * .7 + pw; sp.push(txS("sp" + i, x + w / 2 - tot / 2, y1, t, { a:"start", cls:"ui", fs:fs * 1.1, c:SC[i][0], fix:true, own:true })); cS(sp, "sc" + i, x + w / 2 - tot / 2 + tw + fs * .7 + pw / 2, y1 - fs * .36, p, { fs, c:COL.ans, bg:"none" }); });
+  }
+  /* a plan as tickets: one for each go, in the colour of its stall */
+  function tickets3(k, x, y, w, h, hid, m){ const M = m || S.q.m, FT = 11; const L = [].concat(...k.map((n, i) => Array(n).fill(i))), n = hid ? 3 : L.length, tw = Math.min(h * 1.35, (w - 2) / Math.max(1, n) - 3), x0 = x + (w - n * (tw + 3) + 3) / 2; let s = ""; for(let i = 0; i < n; i++){ const c = hid ? ["#94a3b8", "#f1f5f9"] : SC[L[i]], X = x0 + i * (tw + 3); s += `<rect x="${f1(X)}" y="${f1(y)}" width="${f1(tw)}" height="${f1(h)}" rx="${f1(Math.min(5, tw * .18))}" fill="${c[1]}" stroke="${c[0]}" stroke-width="2"/>${hid ? `<text x="${f1(X + tw / 2)}" y="${f1(y + h * .72)}" font-size="${f1(h * .6)}" text-anchor="middle" class="ui" fill="#64748b">?</text>` : (() => { const t = money(M[L[i]][0]), f = Math.min(h * .58, tw / (t.length * .68 + .25)); return f >= FT ? `<text x="${f1(X + tw / 2)}" y="${f1(y + h / 2 + f * .35)}" font-size="${f1(f)}" text-anchor="middle" class="ui" font-weight="800" fill="${c[0]}">${t}</text>` : ""; })() || (tw > 11 ? starH(X + tw / 2, y + h / 2, Math.min(tw, h) * .26).replace("#15803d", c[0]) : "")}`; } return s; }
+  function scene3(k){
+    const sp = [], u = G.u, q = S.q, R = S.R; if(G.card){ stalls3(sp, { x:G.W * .04, y:G.H * .02, w:G.W * .92, h:G.H * .96 }, q.m); return sp; }
+    const b = roomK(k), id = idAt(k);
+    if(id === "set"){ const h1 = b.h * .56; stalls3(sp, { x:b.x, y:b.y + u * .3, w:b.w, h:h1 }, q.m); const gp = u * 1.2, w = (b.w - gp) / 2, y = b.y + h1 + u * 2.2, h = Math.min(b.h - h1 - u * 3.8, u * 3.4); [0, 1].forEach(i => { const x = b.x + i * (w + gp), hid = q.hide[i], left = BUD - cost3(q.m, q.pk[i]); sp.push(txS("th" + i, x + w / 2, y - u * .5, cap(teamN(i)), { cls:"ui", fs:ft(1.05), c:TEAM[i][1], fix:true, own:true }), rawS("tk" + i, `<rect x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(h)}" rx="8" fill="${TEAM[i][2]}" stroke="${TEAM[i][3]}" stroke-width="2.4"/>` + tickets3(q.pk[i], x + u * .3, y + h * .2, w - u * .6, h * .6, hid), { z:1 }), txS("tl" + i, x + w / 2, y + h + u * 1.25, hid ? "hidden" : `${money(BUD - left)} spent`, { cls:"ui", fs:ft(.92), c:COL.muted, fix:true, own:true, cnt:true })); }); return sp; }
+    if(id === "open"){ open3(sp, b, G.e); return sp; } if(id === "line"){ rows3(sp, b, q.m, R, got(k, "line"), 0); return sp; } if(id === "live"){ const L = needLive(), z = best3(L.m); rows3(sp, b, L.m, z, 1, 1); return sp; }
+    if(id === "twice"){ const Z = R.Z, L = [].concat(...Z.k.map((n, i) => Array(n).fill(i))), z = whoLeft(L.map(i => q.m[i][1]), 1); ends3(sp, b, L.map(i => Qr(q.m[i][1])), z.fresh, Z.s, Z.p.v, isS(k, "twice") ? G.e : 1, got(k, "twice"), L); return sp; }
+    exact3(sp, b, k); return sp;
+  }
+  function open3(sp, b, e){
+    const u = G.u, q = S.q, D = day3(), gp = u * 1.6, w = (b.w - gp) / 2, cp = Math.max(...D.map(d => Math.max(d, 100 - d)), 60); [0, 1].forEach(i => { const x = b.x + i * (w + gp), F = trayP({ x, y:b.y + u * 7.2, w, h:b.h - u * 8.8 }, [cp, cp], ["a prize", "none"], [COL.ans, COL.muted], { max:u * 1.8, g:.5 }), n = [0, 0], P = [], ord = kept(q, "o" + i, 100), h = u * 2.1; sp.push(txS("oh" + i, x + w / 2, b.y + u * .95, cap(teamN(i)), { cls:"ui", fs:ft(1.05), c:TEAM[i][1], fix:true, own:true }), rawS("ot" + i, tickets3(q.pk[i], x, b.y + u * 1.7, w, h), { z:1 })); const c = [0, 0]; for(let j = 0; j < 100; j++){ const z = ord[j] < D[i] ? 0 : 1, at = inP(F[z], c[z]++), t = seg(e, j / 100 * .8, j / 100 * .8 + .18); if(t <= 0) continue; if(t >= 1) n[z]++; const A = { x:x + w / 2, y:b.y + u * 5, h:at.h * 1.2 }; P.push(Object.assign(walk(A, at, ease(t)), { L:[z ? LK2 : ["#4ade80", COL.ans]], o:seg(t, 0, .15) })); } trayS(sp, "oy" + i, F, n, { f:["#f0fdf4", "#f8fafc"] }); crowdS(sp, "op" + i, P); });
+  }
+  /* each team’s plan as a bar: at least one prize, or none */
+  function exact3(sp, b, k){
+    const u = G.u, q = S.q, R = S.R, g = got(k, "exact"), sc = isS(k, "score") ? G.e : atS(k, "score") ? 1 : 0, rh = b.h / 2, bh = Math.min(u * 3.2, rh * .26); [0, 1].forEach(i => {
+      const y0 = b.y + i * rh, L = [].concat(...q.pk[i].map((n, j) => Array(n).fill(j))), z = whoLeft(L.map(j => q.m[j][1]), 1), x = b.x + u * .3, w = b.w - u * .6, y = y0 + rh * .5, th = Math.min(u * 2.2, rh * .2); sp.push(txS("eh" + i, x, y0 + u * 1.2, cap(teamN(i)), { a:"start", cls:"ui", fs:ft(1.05), c:TEAM[i][1], fix:true, own:true })); const hw = txW(cap(teamN(i)), ft(1.05), "ui") + u; sp.push(rawS("et" + i, tickets3(q.pk[i], x + hw, y0 + u * .1, Math.min(w - hw, th * 1.4 * Math.max(1, L.length)), th), { z:1 }));
+      let s = `<rect x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(bh)}" fill="#f1f5f9" stroke="${COL.soft}" stroke-width="2"/>`, p = 0; L.forEach((j, a) => { const f = z.fresh[a].v, o = seg(g, a / L.length * .7, a / L.length * .7 + .3 ); if(o > 0) s += `<rect x="${f1(x + p * w)}" y="${f1(y)}" width="${f1(f * w * o)}" height="${f1(bh)}" fill="${SC[j][2]}" stroke="${SC[j][0]}" stroke-width="1.6"/>`; p += f; }); sp.push(rawS("eb" + i, s, { z:1 }));
+      const o = seg(g, .7, 1); if(o > 0){ const X = x + R.p[i].v * w, t = `at least one: ${p1n(R.p[i])}`, tw = txW(t, ft(1), "ui"), n2 = `none: ${p1n(1 - R.p[i].v)}`; sp.push(rawS("em" + i, `<line x1="${f1(X)}" y1="${f1(y - u * .5)}" x2="${f1(X)}" y2="${f1(y + bh + u * .5)}" stroke="${COL.ans}" stroke-width="3.4"/>`, { z:2, o }), txS("ep" + i, clamp(X / 2 + x / 2, x + tw / 2, x + w - tw / 2), y + bh + u * 1.45, t, { cls:"ui", fs:ft(1), c:COL.ans, fix:true, own:true, o })); if(txW(n2, ft(.88), "ui") < w - R.p[i].v * w - u) sp.push(txS("en" + i, (X + x + w) / 2, y + bh / 2 + u * .33, n2, { cls:"ui", fs:ft(.88), c:COL.muted, fix:true, own:true, halo:false, o })); }
+      if(sc > 0 && (R.win < 0 || R.win === i)) sp.push(rawS("ew" + i, `<g transform="translate(${f1(x + w - u * .9)} ${f1(y0 + u * 1)})"><circle r="${f1(u * .9)}" fill="${COL.ans}"/><path d="M${f1(-u * .4)} 0l${f1(u * .3)} ${f1(u * .32)}l${f1(u * .52)} ${f1(-u * .6)}" fill="none" stroke="#fff" stroke-width="${f1(u * .22)}" stroke-linecap="round" stroke-linejoin="round"/></g>`, { z:3, o:seg(sc, .4, .9) }));
+    });
+  }
+  /* every plan in a row of its own: its tickets, its real chance as a bar, and what adding says as a mark */
+  function rows3(sp, b, m, z, g, lv){
+    const u = G.u, L = z.L.slice().sort((a, c) => a.n - c.n || c.p.v - a.p.v), n = L.length, top = Math.max(u * 2.2, 25), rh = Math.min((b.h - top - u * .4) / n, u * 3.6), y0 = b.y + top + Math.max(0, (b.h - top - rh * n) / 2) * .5, lw = Math.min(b.w * .4, u * 11), x = b.x + lw + u * .6, w = b.w - lw - u * 4.6, sm = Math.max(1, ...L.map(p => p.s)); let s = ""; const X = v => x + Math.min(v, 1) * w;
+    L.forEach((p, i) => { const y = y0 + i * rh, h = rh * .6, best = Math.abs(p.p.v - z.b.p.v) < 1e-9, a = seg(g, i / n * .5, i / n * .5 + .4), th = Math.min(h, u * 1.7); s += tickets3(p.k, b.x, y + (h - th) / 2, lw, th, 0, m); s += `<rect x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(h)}" rx="4" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.4"/>`; if(a > 0) s += `<rect x="${f1(x)}" y="${f1(y)}" width="${f1(p.p.v * w * a)}" height="${f1(h)}" rx="4" fill="${best ? "#4ade80" : "#cbd5e1"}" stroke="${best ? COL.ans : "#94a3b8"}" stroke-width="${best ? 2.4 : 1.4}"/>`; const xa = X(p.s); s += p.s > 1 + 1e-9 ? `<path d="M${f1(xa - u * .1)} ${f1(y - rh * .06)}l${f1(u * .75)} ${f1(h / 2 + rh * .06)}l${f1(-u * .75)} ${f1(h / 2 + rh * .06)}z" fill="${COL.unk}"/>` : `<line x1="${f1(xa)}" y1="${f1(y - rh * .08)}" x2="${f1(xa)}" y2="${f1(y + h + rh * .08)}" stroke="${COL.unk}" stroke-width="4"/>`; if(a > .6) sp.push(txS("rp" + i, b.x + b.w - 1, y + h / 2 + ft(.95) * .36, p1n(p.p), { a:"end", cls:"ui", fs:Math.min(ft(.95), rh * .5), c:best ? COL.ans : COL.ink, fix:true, own:true, o:seg(a, .6, 1) })); });
+    sp.push(rawS("rw", s, { z:1 })); const t = b.w < u * 30 ? "pink: adding" : "pink: what adding says", f = ft(.9); sp.push(rawS("rk", `<line x1="${f1(x + 2)}" y1="${f1(b.y + u * .3)}" x2="${f1(x + 2)}" y2="${f1(b.y + u * 1.4)}" stroke="${COL.unk}" stroke-width="4"/>`, { z:1 }), txS("rkt", x + u * .6, b.y + u * 1.15, t, { a:"start", cls:"ui", fs:f, c:COL.unk, fix:true, own:true }), rawS("rh", tickets3(m.map(() => 1), b.x, b.y, lw, Math.max(u * 1.6, 20), 0, m), { z:1 })); void lv; void sm;
+  }
+
+  /* ---------------- Explore ---------------- */
+  const CH3P = [[1, 10], [1, 6], [1, 5], [1, 4], [3, 10], [1, 3], [2, 5], [1, 2], [2, 3], [4, 5]];
+  const live3 = () => ({ m:S.q.m.map(z => [z[0], z[1].slice()]), i:0, ch:null });
+  const CH3 = [
+    { h:"Make adding choose a plan that isn’t the best one.", ok:L => { const z = best3(L.m); return z.b.p.v > z.s.p.v + 1e-9; } }, { h:"Make the best plan use two different stalls.", ok:L => best3(L.m).b.k.filter(n => n).length === 2 },
+    { h:"Make the best plan five goes or more.", ok:L => best3(L.m).b.n >= 5 }, { h:"Make one single go the best plan.", ok:L => best3(L.m).b.n === 1 }, { h:"Get the best plan past 95%, without a stall better than 1/2.", ok:L => best3(L.m).b.p.v > .95 && L.m.every(z => z[1][0] / z[1][1] <= .5) }
+  ];
+  function live3Card(){
+    const L = needLive(), z = best3(L.m), i = Math.min(L.i, L.m.length - 1), s = L.m[i], j = CH3P.findIndex(p => p[0] * s[1][1] === p[1] * s[1][0]), c = L.ch, done = c && c.ok(L), wrong = z.b.p.v > z.s.p.v + 1e-9; return `<div class="ovBtns" style="margin-top:0">${L.m.map((v, a) => chip("stall", a, `${SN[a]}: ${money(v[0])}, ${cT(Qr(v[1]))}`, a === i ? " on" : "")).join("")}</div>${stepr("price", "Price of a go", money(s[0]), s[0] <= 1, s[0] >= BUD)}${stepr("chance", "Chance", cT(Qr(s[1])), j <= 0, j >= CH3P.length - 1)}<div class="vSay">Best: <b>${planW(L.m, z.b.k)}</b>, ${p1n(z.b.p)}. ${wrong ? `Adding chooses ${planW(L.m, z.s.k)}, which is ${p1n(z.s.p)}.` : "Adding chooses it too."}</div>${chalB(L, c && c.h, done)}`;
+  }
+  const buyA = {}; [0, 1].forEach(i => [0, 1, 2].forEach(j => { buyA[`buy${i}${j}`] = (L, v) => { const q = S.q, k = q.pk[i].slice(); k[j] = Math.max(0, k[j] + +v); if(!goes3(k) || cost3(q.m, k) > BUD) return; q.pk[i] = k; return "again"; }; }));
+  const ACT3 = Object.assign(buyA, {
+    hide:(L, v) => { S.q.hide[+v] = !S.q.hide[+v]; }, again3:() => { newQ(); return "new"; }, wipe:() => { SCORE.clear(); newQ(); return "new"; },
+    stall:(L, v) => { L.i = +v; }, price:(L, v) => { const z = L.m[L.i]; z[0] = clamp(z[0] + +v, 1, BUD); }, chance:(L, v) => { const z = L.m[L.i], j = CH3P.findIndex(p => p[0] * z[1][1] === p[1] * z[1][0]); z[1] = CH3P[clamp(j + +v, 0, CH3P.length - 1)].slice(); }, chal:L => nextCh(L, CH3)
+  });
+
+  /* ---------------- tab 4: at least, at most: which piles does it mean? ---------------- */
+  /* p the chance of each go, g goes, N people · ph the phrases to sort · opp the one to turn round · quick the one to count the short way */
+  const Q4 = {
+    a:[{ p:[1, 2], g:3, N:80, ph:["al1", "am1", "ex2"], opp:"al2", quick:"al1" }, { p:[1, 5], g:2, N:100, ph:["al1", "na", "ex1"], opp:"al1", quick:"al1" }, { p:[1, 3], g:3, N:81, ph:["al2", "am2", "ex0"], opp:"al1", quick:"am2" }, { p:[1, 4], g:3, N:64, ph:["am1", "al1", "ex3"], opp:"am1", quick:"al1" }],
+    b:[{ p:[1, 5], g:3, N:125, ph:["al2", "am1", "na"], opp:"al2", quick:"am2", ways:1 }, { p:[1, 4], g:3, N:64, ph:["mt1", "am2", "al1"], opp:"am1", quick:"al1", ways:1 }, { p:[2, 5], g:3, N:125, ph:["ft2", "al2", "na"], opp:"mt1", quick:"am2", ways:1 }, { p:[1, 2], g:4, N:80, ph:["al3", "am1", "mt2"], opp:"al2", quick:"al1", ways:1 }],
+    c:[{ p:[1, 2], g:4, N:80, ph:["nm1", "ft3", "na", "nf2"], opp:"mt1", quick:"am3", ways:1 }, { p:[1, 3], g:4, N:81, ph:["mt1", "nm2", "nf1", "ft1"], opp:"nm2", quick:"al1", ways:1 }, { p:[2, 3], g:3, N:81, ph:["nf2", "nm1", "na", "ft3"], opp:"ft2", quick:"al1", ways:1 }]
+  };
+  const mk4 = (z, l) => ({ tab:4, l, p:z.p, g:z.g, N:z.N, ph:z.ph, opp:z.opp, quick:z.quick, ways:z.ways || 0 });
+  const winW = n => `${wN(n)} win${n === 1 ? "" : "s"}`;
+  /* a phrase: which numbers of wins it means, and its words */
+  function phr(id, g){ const t = id.slice(0, 2), k = +id.slice(2), all = [...Array(g + 1).keys()], T = { al:[v => v >= k, `at least ${winW(k)}`], am:[v => v <= k, `at most ${winW(k)}`], ex:[v => v === k, k === 0 ? "no wins" : k === g ? `a win every time` : `exactly ${winW(k)}`], mt:[v => v > k, `more than ${winW(k)}`], ft:[v => v < k, `fewer than ${winW(k)}`], nm:[v => v <= k, `no more than ${winW(k)}`], nf:[v => v >= k, `no fewer than ${winW(k)}`], na:[v => v < g, "not a win every time"] }[t]; return { id, set:all.filter(T[0]), w:T[1], who:t === "na" ? "Who did <b>not</b> win every time?" : `Who has <b>${T[1]}</b>?` }; }
+  const setW = (L, g) => L.length > g ? "everyone" : L.length === 1 ? `${L[0]} win${L[0] === 1 ? "" : "s"}` : `${L.slice(0, -1).join(", ")} or ${L[L.length - 1]} wins`;
+  const choose = (n, k) => { let r = 1; for(let i = 0; i < k; i++) r = r * (n - i) / (i + 1); return Math.round(r); };
+  function derive4(q){ const p = Qr(q.p), g = q.g, each = [...Array(g + 1).keys()].map(k => { let a = rat(1, 1); for(let i = 0; i < g; i++) a = qx(a, i < k ? p : qn(p)); return a; }), P = each.map((a, k) => rat(a.n * choose(g, k), a.d)), n = P.map(a => Math.round(a.v * q.N)); return { p, P, n, each:each.map(a => Math.round(a.v * q.N)) }; }
+  const cnt4 = (R, L) => L.reduce((a, k) => a + R.n[k], 0), pr4 = (R, L) => { let a = rat(0, 1); L.forEach(k => { a = qp(a, R.P[k]); }); return a; };
+  const comp4 = (L, g) => [...Array(g + 1).keys()].filter(k => !L.includes(k)), eq4 = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
+  /* the piles of a phrase as a row of boxes */
+  function strip4(L, g){ const s = 24; let o = ""; for(let k = 0; k <= g; k++){ const on = L.includes(k), x = 2 + k * (s + 3); o += `<rect x="${x}" y="2" width="${s}" height="${s}" rx="5" fill="${on ? "#86efac" : "#fff"}" stroke="${on ? "#15803d" : "#cbd5e1"}" stroke-width="2"/><text x="${x + s / 2}" y="${s / 2 + 7.5}" font-size="15" font-weight="800" text-anchor="middle" fill="${on ? "#14532d" : "#94a3b8"}">${k}</text>`; } return `<svg viewBox="0 0 ${(g + 1) * (s + 3) + 1} ${s + 4}" aria-hidden="true">${o}</svg>`; }
+  /* what to say to a wrong set of piles */
+  function why4(W, T, w){ const x = W.find(k => !T.includes(k)), y = T.find(k => !W.includes(k)), a = `Someone with ${winW(x != null ? x : y)}`; return w == null ? x != null ? `${a} did win every time.` : `${a} didn’t win every time either.` : x != null ? `${a} doesn’t fit “${w}”.` : `${a} fits “${w}” too.`; }
+  /* three sets of piles to choose from: the right one, and what people often mean instead */
+  function sets4(id, g){ const T = phr(id, g), t = id.slice(0, 2), k = +id.slice(2), all = [...Array(g + 1).keys()], C = []; const p = L => { if(L.length && L.length <= g && !eq4(L, T.set) && !C.some(z => eq4(z, L))) C.push(L); };
+    if(t === "ex"){ p(all.filter(v => v >= k)); p(all.filter(v => v <= k)); p([Math.min(g, k + 1)]); p([Math.max(0, k - 1)]); p(all.filter(v => v !== k)); } else if(t === "na"){ p([0]); p([g]); p(all.filter(v => v > 0)); } else { const up = "al nf mt".includes(t); p(all.filter(v => up ? v > k : v < k)); p(all.filter(v => up ? v >= k : v <= k)); p(all.filter(v => up ? v <= k : v >= k)); p([k]); p([Math.min(g, k + 1)]); p([Math.max(0, k - 1)]); } return { T, C:C.slice(0, 2) }; }
+
+  function steps4(add0, q, R){
+    const add = mixAdd(add0, q), { g, N } = q, all = [...Array(g + 1).keys()], { n } = R, set = L => `${setW(L, g)}`;
+    add("piles", "Sort the crowd", `${N} people each have ${goesW(g)} at ${cH(R.p)}. How many wins did they get?`, { dur:3600, say:`${n[0]} have no wins, ${n[1]} have one${all.slice(2).map((k, i, a) => `${i === a.length - 1 ? " and" : ","} ${n[k]} ${n[k] === 1 ? "has" : "have"} ${wN(k)}`).join("")}.`, w:[LINE(`${n.join(" + ")} = ${N}`)] });
+    if(q.ways){ const e = R.each[1]; add("ways", `Why ${n[1]}?`, `Winning only on the first go happens to ${e} of the ${N} people.`, { dur:900, ask:askN(`How many have <b>exactly one</b> win?`, [[n[1], Yes(`the win could be on any of the ${wN(g)} goes, so there are ${g} groups of ${e}.`)], [e, "That is only a win on the first go. It could come on a later one."], [e * 2, `There are ${wN(g)} goes it could come on, not two.`], [N - n[0], "That is at least one win. Some of them have more."]]), w:[LINE(`${g} × ${e} = ${NUM(n[1])} with exactly one`, { gate:"ways" })] }); }
+    q.ph.forEach((id, i) => { const z = sets4(id, g), T = z.T; add("p" + i, `Which piles? ${i + 1} of ${q.ph.length}`, i ? "Try one number of wins at a time. Does it fit?" : "Test each pile: does someone there fit the words?", { dur:900, ask:askD(T.who, [[cap(set(T.set)), Yes(`${T.set.map(k => n[k]).join(" + ")}${T.set.length > 1 ? ` = ${cnt4(R, T.set)}` : ""} ${cnt4(R, T.set) === 1 ? "person" : "people"}.`), strip4(T.set, g)]].concat(z.C.map(L => [cap(set(L)), why4(L, T.set, id.startsWith("na") ? null : T.w), strip4(L, g)]))), w:[LINE(`${cap(T.w)}: ${T.set.map(k => n[k]).join(" + ")}${T.set.length > 1 ? ` = ${NUM(cnt4(R, T.set))}` : ""}`, { gate:"p" + i })] }); });
+    const O = phr(q.opp, g), Oc = comp4(O.set, g), lo = Oc[0] === 0, best = lo ? Oc.length === 1 ? phr("ex0", g) : phr("am" + Oc[Oc.length - 1], g) : phr("al" + Oc[0], g), near = [phr("al1", g), phr("am1", g), phr("al2", g), phr("am2", g), phr("ex1", g), phr("ex2", g), phr("ex0", g), phr("na", g)].filter(z => !eq4(z.set, Oc) && !eq4(z.set, O.set)), gap = near.filter(z => all.some(k => !z.set.includes(k) && !O.set.includes(k)) && !z.set.some(k => O.set.includes(k))), lap = near.filter(z => z.set.some(k => O.set.includes(k)));
+    const wy = z => { const both = z.set.find(k => O.set.includes(k)), non = all.find(k => !z.set.includes(k) && !O.set.includes(k)); return both != null ? `Someone with ${winW(both)} would be in both. Opposites can’t share anyone.` : `Someone with ${winW(non)} would be in neither. Opposites cover everyone.`; };
+    add("opp", "Turn it round", "Opposites (<b>complements</b>) cover everyone, and share no one.", { dur:900, ask:askD(`What is the opposite of <b>${O.w}</b>?`, [[cap(best.w), Yes(`everyone is in one or the other: ${cnt4(R, O.set)} + ${cnt4(R, Oc)} = ${N}.`)]].concat([gap[0], lap[0], lap[1], gap[1]].filter(Boolean).slice(0, 2).map(z => [cap(z.w), wy(z)]))), w:[LINE(`${cnt4(R, O.set)} + ${cnt4(R, Oc)} = ${N}`, { gate:"opp" })] });
+    const Q = phr(q.quick, g), Qc = comp4(Q.set, g), a = cnt4(R, Q.set), c = cnt4(R, Qc), pp = pr4(R, Q.set), pc = pr4(R, Qc);
+    const bad4 = Q.set.filter(v => n[v] !== c).map(v => [EQ(`${N} − ${n[v]} <wbr>= ${N - n[v]}`), `That takes away the people with ${winW(v)}, and they belong in the group.`]);
+    add("quick", "Count the short way", `${cap(Q.w)}: that is ${wN(Q.set.length)} piles to add. Is there a shorter way?`, { dur:900, ask:askD(`Which subtraction counts everyone with <b>${Q.w}</b>?`, [[EQ(`${N} − ${c} <wbr>= ${NUM(a)}`), Yes(`everyone, take away the ${c} with ${phr("ex" + Qc[0], g).w}.`)]].concat(bad4.slice(0, 2), [[EQ(`${N} − ${a} <wbr>= ${NUM(c)}`), `That takes away the people we want. It leaves the ones with ${phr("ex" + Qc[0], g).w}.`]]).filter((o, k, A) => A.findIndex(z => z[0] === o[0]) === k).slice(0, 3)), w:[LINE(`${N} − ${c} = ${NUM(a)}`, { gate:"quick" })] });
+    const alt = Q.set.map(v => R.P[v]).filter(p => p.v !== pc.v);
+    add("chances", "Say it with chances", "One minus the opposite.", { dur:900, ask:askD(`What is P(${Q.w})?`, [[EQ(`1 − ${cH(pc)} <wbr>= ${cH(pp)}`), Yes(`${a} of the ${N} people.`)], [cH(pc), `That is P(${phr("ex" + Qc[0], g).w}): the opposite.`], [EQ(`1 − ${cH(alt[0])} <wbr>= ${cH(qn(alt[0]))}`), `That takes away the wrong pile. The opposite is ${phr("ex" + Qc[0], g).w}.`]]), w:[LINE(`P(${Q.w}) = 1 − ${cH(pc)} = ${cP(pp)}`, { gate:"chances", ans:true })] });
+    add("live", "Explore", "Change the words, the number and the chance.", liveD());
+  }
+
+  /* ---------------- the pictures ---------------- */
+  const pileC = [COL.muted, "#0e7490", "#7c3aed", "#b45309", "#be123c", "#334155"];
+  /* one person with their goes: the wins come first, so a pile is easy to read */
+  const look4 = (k, g, t) => [...Array(Math.min(g, 3))].map((_, j) => t >= 1 ? j < k ? ["#4ade80", "#15803d"] : LK2 : t <= 0 ? LK0 : j < k ? [mixC(PWAIT, "#4ade80", t), mixC(PWAIT, "#15803d", t)] : [mixC(PWAIT, "#ffffff", t), PEDGE]);
+  function pilesF(b, g, n, top){ const u = G.u; return trayP({ x:b.x, y:b.y + top, w:b.w, h:b.h - top - u * 1.7 }, n, [...Array(g + 1).keys()].map(k => b.w / (g + 1) > u * 5 ? `${k} win${k === 1 ? "" : "s"}` : String(k)), pileC, { max:u * 2, g:.7 }); }
+  function scene4(k){
+    const sp = [], u = G.u, q = S.q, R = S.R, g = q.g, all = [...Array(g + 1).keys()];
+    if(G.card){ const w = G.W * .9 / (g + 1), m = Math.max(...R.n); let s = ""; all.forEach(i => { const h = Math.max(4, G.H * .74 * R.n[i] / m), x = G.W * .05 + i * w; s += `<rect x="${f1(x + w * .14)}" y="${f1(G.H * .8 - h)}" width="${f1(w * .72)}" height="${f1(h)}" rx="4" fill="${i ? "#86efac" : "#e2e8f0"}" stroke="${i ? COL.ans : "#94a3b8"}" stroke-width="2.4"/>`; sp.push(txS("c4" + i, x + w / 2, G.H * .97, `${i} win${i === 1 ? "" : "s"}`, { cls:"ui", fs:Math.min(u, w * .24), c:COL.line, fix:true, own:true })); }); sp.push(rawS("c4", s, { z:1 })); return sp; }
+    const b = roomK(k), id = idAt(k); if(id === "live"){ live4S(sp, b); return sp; }
+    const F = pilesF(b, g, R.n, u * 4.6), e = isS(k, "piles") ? G.e : 1, P = [], cn = R.n.map(() => 0), N = q.N, Q0 = blockIn({ x:b.x, y:b.y + u * 1.6, w:b.w, h:b.h * .55 }, N, { max:u * 1.9 }), ord = R.ord || (R.ord = kept(q, "o", N));
+    /* which piles are lit, and what the board says about them */
+    let sel = null, g1 = 0, say = "", o2 = null; const m = /^p(\d)$/.exec(id); if(m){ sel = phr(q.ph[+m[1]], g); g1 = got(k, id); say = sel.w; } else if(id === "opp"){ sel = phr(q.opp, g); g1 = 1; say = sel.w; o2 = got(k, "opp"); } else if(id === "quick" || id === "chances"){ sel = phr(q.quick, g); g1 = got(k, "quick"); say = sel.w; } else if(id === "ways"){ sel = phr("ex1", g); g1 = 1; say = sel.w; }
+    const op = i => !sel ? 1 : o2 != null ? 1 : lerp(1, sel.set.includes(i) ? 1 : .22, g1), colr = i => sel && g1 > 0 ? sel.set.includes(i) ? COL.ans : o2 > 0 ? COL.unk : F[i].c : F[i].c;
+    all.forEach(i => { const on = sel && sel.set.includes(i), f = Object.assign({}, F[i], { c:g1 > .5 || !sel ? colr(i) : F[i].c }); trayS(sp, "t" + i, [f], e > .8 || !isS(k, "piles") ? [id === "ways" && i === 1 && got(k, "ways") < .5 ? 0 : R.n[i]].map(v => v) : null, { f:[on && g1 > 0 ? mixC("#f8fafc", "#dcfce7", g1) : o2 > 0 && !on ? mixC("#f8fafc", "#fdf2f8", o2) : "#f8fafc"], o:op(i) }); });
+    if(id === "ways" && got(k, "ways") < 1) sp.forEach(s => { if(s.k === "t1n0") s.h = "?"; });
+    let c = 0; all.forEach(i => { for(let j = 0; j < R.n[i]; j++){ const s = ord[c++], A = seat(Q0, s), B = inP(F[i], cn[i]++), w = e >= 1 ? B : walk(A, B, late(seg(e, .3, .95), s, N, .4)); const L = id === "ways" && i === 1 ? [...Array(Math.min(g, 3))].map((_, z) => z === Math.floor(j / R.each[1]) % 3 ? ["#4ade80", "#15803d"] : LK2) : look4(Math.round(i * Math.min(g, 3) / g), g, seg(e, .05, .28)); P.push(Object.assign(w, { L, o:op(i) })); } }); crowdS(sp, "ppl", P);
+    if(isS(k, "piles") && e < .3) sp.push(txS("c0", b.x + b.w / 2, Q0.y - u * .4, `${N} people`, { cls:"ui", fs:ft(1.05), c:COL.line, fix:true, own:true, o:1 - seg(e, .2, .3) }));
+    if(sel){ const y = b.y + u * 1.2, wd = (t, f) => Math.min(ft(f), b.w * .98 / txW(t, 1, "ui")); if(o2 == null){ const v = id === "ways" ? got(k, "ways") : id === "quick" || id === "chances" ? g1 : g1, L = sel.set.map(i => R.n[i]), tot = cnt4(R, sel.set), Qc = comp4(sel.set, g), t2 = id === "ways" ? `${g} × ${R.each[1]} = ${R.n[1]}` : id === "quick" || id === "chances" ? `${N} − ${cnt4(R, Qc)} = ${tot}` : L.length > 1 ? `${L.join(" + ")} = ${tot}` : `${tot} ${ppl(tot)}`; sp.push(txS("ph", b.x + b.w / 2, y, cap(say), { cls:"ui", fs:wd(say, 1.15), c:COL.line, fix:true, own:true })); if(v > 0) sp.push(txS("ps", b.x + b.w / 2, y + u * 1.55, t2, { fs:Math.min(u * 1.15, b.w / txW(t2, 1)), c:COL.ans, fix:true, own:true, o:v })); } else { sp.push(txS("ph", b.x + b.w / 2, y, `Green: ${say}`, { cls:"ui", fs:wd(`Green: ${say}`, 1.1), c:COL.ans, fix:true, own:true })); if(o2 > 0) sp.push(txS("ps", b.x + b.w / 2, y + u * 1.5, "Pink: the opposite", { cls:"ui", fs:ft(1.05), c:COL.unk, fix:true, own:true, o:o2 })); } }
+    return sp;
+  }
+
+  /* ---------------- Explore ---------------- */
+  const P4 = [[1, 10], [1, 5], [1, 4], [1, 3], [1, 2], [2, 3], [3, 4], [4, 5], [9, 10]], MW4 = { al:"at least", am:"at most", ex:"exactly", mt:"more than", ft:"fewer than" };
+  const live4 = () => { const i = P4.findIndex(z => z[0] * S.q.p[1] === z[1] * S.q.p[0]); return { p:i < 0 ? 1 : i, g:S.q.g, m:"al", n:1, op:0, ch:null }; };
+  function of4(L){ const p = P4[L.p][0] / P4[L.p][1], D = binP(L.g, p), all = [...Array(L.g + 1).keys()], set = phr(L.m + L.n, L.g).set, s = set.reduce((a, k) => a + D[k], 0); return { p, D, set, s, all }; }
+  function live4S(sp, b){
+    const u = G.u, L = needLive(), z = of4(L), n = L.g + 1, x0 = b.x + u * .3, w = (b.w - u * .6) / n, y = b.y + b.h - u * 1.9, H = b.h - u * 5.4, mx = Math.max(...z.D), sc = Math.min(1 / mx, 2); let s = `<line x1="${f1(x0)}" y1="${f1(y)}" x2="${f1(x0 + w * n)}" y2="${f1(y)}" stroke="${COL.line}" stroke-width="2.6"/>`; G.b4 = { x0, w, n, y, H };
+    z.D.forEach((v, k) => { const on = z.set.includes(k), h = H * v * sc, X = x0 + k * w; s += `<rect x="${f1(X + w * .1)}" y="${f1(y - h)}" width="${f1(w * .8)}" height="${f1(Math.max(1.5, h))}" rx="3" fill="${on ? "#86efac" : "#e2e8f0"}" stroke="${on ? COL.ans : "#94a3b8"}" stroke-width="${on ? 2.6 : 1.6}"/>`; const t = v < .001 ? "<0.1%" : p1n(v); sp.push(txS("v" + k, X + w / 2, y - h - u * .4, t, { cls:"ui", fs:Math.min(ft(.92), w * .96 / txW(t, 1, "ui")), c:on ? COL.ans : COL.muted, fix:true, own:true }), txS("k" + k, X + w / 2, y + u * 1.4, w > u * 5 ? `${k} win${k === 1 ? "" : "s"}` : String(k), { cls:"ui", fs:ft(.92), c:on ? COL.ans : COL.muted, fix:true, own:true })); });
+    sp.push(rawS("bars", s, { z:1 })); const w1 = phr(L.m + L.n, L.g).w, t = `P(${w1}) ${p1e(z.s)}`; sp.push(txS("lt", b.x + b.w / 2, b.y + u * 1.3, z.set.length ? t : `Nobody can have ${w1}`, { cls:"ui", fs:Math.min(u * 1.2, b.w / txW(t, 1, "ui")), c:COL.ans, fix:true, own:true }));
+  }
+  const HAND4 = { at:p => { const F = G.b4; if(curId() !== "live" || !F) return null; const i = Math.floor((p[0] - F.x0) / F.w); return i >= 0 && i < F.n && p[1] > F.y - F.H - G.u && p[1] < F.y + G.u * 1.8 ? { i } : null; }, down:(z, L) => { L.n = z.i; return false; }, move:() => {} };
+  const CH4 = [
+    { h:"Three goes. Make “at most one win” exactly 50%.", ok:L => L.g === 3 && L.m === "am" && L.n === 1 && Math.abs(of4(L).s - .5) < 1e-9 }, { h:"Say “at least two wins” another way.", ok:L => L.m === "mt" && L.n === 1 }, { h:"Choose words that mean everyone.", ok:L => of4(L).set.length === L.g + 1 },
+    { h:"Choose words that mean nobody.", ok:L => of4(L).set.length === 0 }, { h:"Make “at least one win” more than 99%.", ok:L => (L.m === "al" && L.n === 1 || L.m === "mt" && L.n === 0) && of4(L).s > .99 }, { h:"Four goes. Make “exactly two wins” as likely as you can.", ok:L => L.g === 4 && L.m === "ex" && L.n === 2 && P4[L.p][1] === 2, lvl:["b", "c"] }
+  ];
+  function live4Card(){
+    const L = needLive(), z = of4(L), c = L.ch, done = c && c.ok(L), a = P4[L.p], cp = comp4(z.set, L.g); return `<div class="ovBtns" style="margin-top:0">${Object.keys(MW4).map(k => chip("mw", k, cap(MW4[k]), k === L.m ? " on" : "")).join("")}</div>${stepr("wn", "Wins", L.n, L.n <= 0, L.n >= L.g)}${stepr("gn", "Goes", L.g, L.g <= 2, L.g >= 6)}${stepr("pn", "Chance each go", cT(Qr(a)), L.p <= 0, L.p >= P4.length - 1)}<div class="vSay">${!z.set.length ? "No pile fits those words." : !cp.length ? "Every pile fits those words." : `The opposite: ${setW(cp, L.g)}, ${p1n(1 - z.s)}.`}</div>${chalB(L, c && c.h, done)}`;
+  }
+  const ACT4 = { mw:(L, v) => { L.m = v; }, wn:(L, v) => { L.n = clamp(L.n + +v, 0, L.g); }, gn:(L, v) => { L.g = clamp(L.g + +v, 2, 6); L.n = Math.min(L.n, L.g); }, pn:(L, v) => { L.p = clamp(L.p + +v, 0, P4.length - 1); }, chal:L => nextCh(L, CH4) };
+
+  /* ---------------- tab 5: back-ups: when one is enough, and when you need them all ---------------- */
+  const CX5 = {
+    lamp:{ n:"Lights for the stall", it:"light", its:"lights", u:"night", us:"nights", ok:"lit", bad:"dark", still:"still dark", when:"that are still dark", work:"works", fail:"fails", too:"On how many does it fail too?", on:"is on as well", set:"switched on", want:"You need the stall lit.", board:"power board", out:"the power goes off", off:"power off" },
+    alarm:{ n:"Alarms for the fair", it:"alarm", its:"alarms", u:"morning", us:"mornings", ok:"up on time", bad:"slept in", still:"slept in", when:"when nothing has rung yet", work:"rings", fail:"doesn’t ring", too:"On how many does it not ring either?", on:"is set as well", set:"set", want:"You need to be up early.", board:"phone", out:"the phone goes flat", off:"phone flat" }
+  };
+  /* p: how often each one works · rv: one dearer one to compare with · goal: how many to reach this chance */
+  const Q5 = {
+    a:[{ cx:"lamp", p:[[4, 5], [4, 5]], N:100, rv:[19, 20] }, { cx:"alarm", p:[[9, 10], [9, 10]], N:100, rv:[19, 20] }, { cx:"lamp", p:[[7, 10], [7, 10]], N:100, rv:[19, 20] }, { cx:"alarm", p:[[3, 4], [3, 4]], N:80, rv:[9, 10] }],
+    b:[{ cx:"lamp", p:[[4, 5], [4, 5], [4, 5]], N:125, rv:[49, 50] }, { cx:"alarm", p:[[9, 10], [4, 5]], N:100, rv:[19, 20] }, { cx:"lamp", p:[[1, 2], [1, 2], [1, 2]], N:80, rv:[9, 10] }, { cx:"alarm", p:[[3, 4], [3, 4], [3, 4]], N:128, rv:[19, 20] }],
+    c:[{ cx:"lamp", p:[[4, 5], [4, 5], [4, 5]], N:125, rv:[49, 50], goal:.999 }, { cx:"alarm", p:[[9, 10], [4, 5], [1, 2]], N:100, rv:[49, 50] }, { cx:"alarm", p:[[3, 4], [3, 4], [3, 4]], N:128, rv:[99, 100], goal:.99 }, { cx:"lamp", p:[[9, 10], [3, 5], [1, 2]], N:100, rv:[49, 50] }]
+  };
+  const mk5 = (z, l) => ({ tab:5, l, cx:z.cx, ps:z.p, N:z.N, rv:z.rv, goal:z.goal || 0 });
+  function derive5(q){ const f = q.ps.map(a => [a[1] - a[0], a[1]]), z = whoLeft(f.map(a => [a[1] - a[0], a[1]]), q.N), g = f.length, P = q.ps.map(Qr), F = f.map(Qr), pn = F.reduce((a, x) => qx(a, x), rat(1, 1)), all = P.reduce((a, x) => qx(a, x), rat(1, 1)), pw = qn(pn), rv = Qr(q.rv), one = P.every(p => p.v === P[0].v); return Object.assign(z, { g, f, F, P, pn, pw, all, rv, one, last:z.left[g], sum:P.reduce((a, x) => qp(a, x), rat(0, 1)), ok:Math.abs(rv.v - pw.v) < 1e-9 ? "z" : rv.v > pw.v ? "o" : "m", need:q.goal ? leastR(P[0].v, q.goal) : 0 }); }
+  const pcW = p => `${vs(p.v * 100, 1)}%`;
+
+  function steps5(add0, q, R){
+    const add = mixAdd(add0, q), c = CX5[q.cx], { g, N, left, P, F, f } = Object.assign({ N:q.N }, R), M = wN(g), words = { o:`one ${c.it} at ${pcW(R.rv)}`, m:`${M} ${c.its}`, z:"they are the same" }, each = R.one ? `${M} ${c.its} that each work ${pcW(P[0])} of the time` : `${M} ${c.its} that work ${listC(P.map(pcW))} of the time`;
+    add("call", "Call it", `${c.want} Any one ${c.it} is enough.`, { dur:900, ask:{ q:"Which would you choose?", opts:[["o", `One ${c.it} that works ${pcW(R.rv)} of the time`], ["m", cap(each)], ["z", "It makes no difference"]], ok:R.ok, hold:true, keep:true } });
+    add("first", `The first ${c.it}`, `${N} ${c.us}, with ${M} ${c.its} ${c.set}.`, { dur:3000, say:`It ${c.fail} on ${cU(f[0][0], f[0][1])} of them. Without a back-up, that is ${left[1]} ${c.us} ${c.bad}.`, w:[LINE(`${cU(f[0][0], f[0][1])} of ${N} = ${NUM(left[1])} ${c.us} ${c.bad}`)] });
+    ["second", "third"].slice(0, g - 1).forEach((id, m) => { const i = m + 1, a = left[i], fr = cU(f[i][0], f[i][1]); add(id, `The ${id} ${c.it}`, `Look only at the ${a} ${c.us} ${c.when}.`, { dur:900, ask:askN(`On these ${a} ${c.us}, the ${id} ${c.it} ${c.on}. ${c.too}`, [[left[i + 1], Yes(`${fr} of ${a} is ${left[i + 1]}.`)], [a, `Then the ${id} ${c.it} would never help. It ${c.work} ${pcW(P[i])} of the time.`], [a - left[i + 1], `Those are the ${c.us} when it ${c.work}.`], isInt(N * F[i].v) ? [N * F[i].v, `That is ${fr} of all ${N} ${c.us}. Only ${a} are left.`] : 0, [a / 2, `Take ${fr} of the ${a} ${c.us}.`], [a / 4, `That is too few. Take ${fr} of the ${a} ${c.us}.`]].filter(z => z && isInt(z[0])), null, { ms:2200 }), w:[LINE(`${fr} of ${a} = ${NUM(left[i + 1])} ${c.still}`, { gate:id })] }); });
+    const cmp = `${cap(M)} ${c.its}: ${p1n(R.pw)}. One ${c.it}: ${pcW(R.rv)}.`, fl = F.map((x, i) => cU(f[i][0], f[i][1])), pH = R.one && g > 2 ? powH(fl[0], g) : fl.join(" × ");
+    add("won", "At least one works", "", { dur:900, back:calledBack("call", words, R.ok), tipNow:() => told("won") ? `${cmp}${verdict("call", words, R.ok)}` : `Nothing ${q.cx === "lamp" ? "worked" : "rang"} on ${plural(R.last, c.u)}.`, tip:`${cmp} You said one ${c.it} at ${pcW(R.rv)}. Look again.`, ask:askD(`What is the chance that at least one ${c.it} ${c.work}?`, [[EQ(`1 − ${pH} <wbr>${p1e(R.pw)}`), Yes(`they would all have to fail together.`)], [EQ(`${P.map(p => pcW(p)).join(" + <wbr>")} <wbr>= ${p1n(R.sum)}`), "That is more than certain. You can’t have that."], [EQ(`${P.map(p => cH(p)).join(" × <wbr>")} <wbr>${p1e(R.all)}`), `That is ${g === 2 ? "both" : `all ${M}`} of them working. You only need one.`]]), w:[LINE(`P(all fail) = ${pH} ${p1e(R.pn)}`, { gate:"won" }), LINE(`P(at least one works) = 1 − ${p1n(R.pn)} ${p1e(R.pw)}`, { gate:"won", ans:true })] });
+    if(q.goal){ const gW = `${vs(q.goal * 100, 1)}%`, n = R.need, x = P[0].v; add("goal", "How many are enough?", `Each ${c.it} works ${pcW(P[0])} of the time.`, { dur:900, ask:askN(`How many ${c.its} do you need for at least ${gW}?`, [[n, Yes(`${EQ(`1 − ${powH(fl[0], n)} ${p1e2(1 - Math.pow(1 - x, n))}`)}.`)], [n - 1, `That gives ${p2n(1 - Math.pow(1 - x, n - 1))}. It isn’t quite enough.`], [n * 2, `That is far more than you need. ${cap(wN(n))} already do it.`], [n + 2, `That works, but ${wN(n)} already do it.`]], v => plural(v, c.it)), w:[LINE(`1 − ${powH(fl[0], n)} ${p1e2(1 - Math.pow(1 - x, n))}`, { gate:"goal" })] }); }
+    const b5 = rat(9, 10), five = Math.pow(.9, 5); add("both", "When you need them all", "Five rides must all pass their safety check, or the fair can’t open.", { dur:900, ask:askD("Each ride passes 90% of the time. What is the chance that the fair opens?", [[EQ(`${powH(cH(b5), 5)} ${p1e(five)}`), Yes("pass, and pass, and pass again: a share of a share. It gets smaller every time.")], [EQ("100% − 5 × 10% <wbr>= 50%"), "That takes 10% of all the days each time. A ride can’t stop a day that has already been stopped."], ["90%", "That is one ride. All five have to pass."], [EQ(`1 − ${powH(cH(rat(1, 10)), 5)} ≈ 100%`), "That is at least one ride passing. The fair needs them all."]], { ms:2600 }), w:[LINE(`All five pass: ${powH(cH(b5), 5)} ${p1e(five)}`, { gate:"both" }), SENT("<b>At least one</b> gets likelier with more goes. <b>All of them</b> gets less likely.", { gate:"both" })] });
+    add("share", "One thing they share", q.cx === "lamp" ? `Someone plugs all the ${c.its} into the same ${c.board}.` : `Someone sets all the ${c.its} on the same ${c.board}.`, { dur:900, ask:askD(`Can we still multiply the chances?`, [[`No: if ${c.out}, they all fail`, Yes("they aren’t independent any more. One failure brings the others with it.")], ["Yes: each one is as good as before", `What happens to all of them when ${c.out}?`], [`Yes: ${M} is still better than one`, `Perhaps, but not by as much. What happens when ${c.out}?`]]), w:[SENT(`We can only multiply like this when the ${c.its} are <b>independent</b>. Good back-ups share nothing.`, { gate:"share" })] });
+    add("live", "Explore", "Any one works, or all of them work. Watch the two curves pull apart.", liveD());
+  }
+  const p2n = v => `${vs(v * 100, 2)}%`, p1e2 = v => `${isInt(v * 1e4) ? "=" : "≈"} ${p2n(v)}`;
+
+  /* ---------------- the pictures ---------------- */
+  function lampH(x, y, s, on, t){ const g = on ? "#fde047" : "#e2e8f0", e = on ? "#a16207" : "#64748b"; return `<g transform="translate(${f1(x)} ${f1(y)}) scale(${(s / 100).toFixed(4)})">${on ? `<g stroke="#facc15" stroke-width="6" stroke-linecap="round"><path d="M0 -58V-70M-42 -42L-51 -51M42 -42L51 -51M-58 -6H-70M58 -6H70"/></g>` : ""}<path d="M-17 26C-17 12 -34 4 -34 -16A34 34 0 0 1 34 -16C34 4 17 12 17 26Z" fill="${g}" stroke="${e}" stroke-width="5" stroke-linejoin="round"/><path d="M-15 34H15M-11 43H11" stroke="#475569" stroke-width="6" stroke-linecap="round"/>${on === false ? `<path d="M-13 -26L13 0M13 -26L-13 0" stroke="#dc2626" stroke-width="6.500" stroke-linecap="round"/>` : ""}</g>`; void t; }
+  function clockH(x, y, s, on){ const e = on ? "#1d4ed8" : "#64748b"; return `<g transform="translate(${f1(x)} ${f1(y)}) scale(${(s / 100).toFixed(4)})">${on ? `<g stroke="#f97316" stroke-width="6" stroke-linecap="round" fill="none"><path d="M-52 -34Q-62 -18 -58 0M52 -34Q62 -18 58 0"/></g>` : ""}<path d="M-34 -34L-22 -44M34 -34L22 -44M-22 34L-30 44M22 34L30 44" stroke="${e}" stroke-width="8" stroke-linecap="round"/><circle r="36" fill="#fff" stroke="${e}" stroke-width="6"/><path d="M0 -20V0L13 9" fill="none" stroke="#334155" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>${on === false ? `<path d="M-18 -18L18 18M18 -18L-18 18" stroke="#dc2626" stroke-width="7" stroke-linecap="round"/>` : ""}</g>`; }
+  const thing5 = (cx, x, y, s, on) => cx === "lamp" ? lampH(x, y, s, on) : clockH(x, y, s, on);
+  /* each night: the first one that worked, or nobody (g) */
+  function nights5(){ const R = S.R; if(R.nt) return R.nt; const o = kept(S.q, "n", S.q.N), a = Array(S.q.N); let c = 0; R.win.concat([R.last]).forEach((n, i) => { for(let j = 0; j < n; j++) a[o[c++]] = i; }); return R.nt = a; }
+  const LIT = [["#fde047", "#a16207"], ["#fdba74", "#c2410c"], ["#d8b4fe", "#7e22ce"]], DRK = ["#1e293b", "#0f172a"];
+  function scene5(k){
+    const sp = [], u = G.u, q = S.q, R = S.R, c = CX5[q.cx], g = R.g;
+    if(G.card){ const s = G.H * .62, y = G.H * .42, n = g; sp.push(rawS("c5", thing5(q.cx, G.W * .17, y, s, true) + [...Array(n).keys()].map(i => thing5(q.cx, G.W * (n === 2 ? .6 + i * .24 : .53 + i * .185), y, s * (n === 2 ? .92 : .74), true)).join(""), { z:1 })); sp.push(txS("c5a", G.W * .17, G.H * .97, pcW(R.rv), { cls:"ui", fs:u * 1.05, c:COL.ans, fix:true, own:true })); sp.push(txS("c5o", G.W * .385, G.H * .5, "or", { cls:"ui", fs:u * 1.1, c:COL.muted, fix:true, own:true })); for(let i = 0; i < n; i++) sp.push(txS("c5b" + i, G.W * (n === 2 ? .6 + i * .24 : .53 + i * .185), G.H * .97, pcW(R.P[i]), { cls:"ui", fs:u, c:COL.ans, fix:true, own:true })); return sp; }
+    const b = roomK(k), id = idAt(k); if(id === "live"){ live5S(sp, b); return sp; } if(id === "both"){ rides5(sp, b, isS(k, "both") ? G.e : 1, got(k, "both")); return sp; } if(id === "share"){ share5(sp, b, got(k, "share")); return sp; } if(id === "goal"){ goal5(sp, b, got(k, "goal")); return sp; }
+    const wide = b.w > b.h * 1.15, lw = wide ? Math.min(b.w * .2, u * 8) : b.w, top = wide ? 0 : u * 5.6, NB_ = nights5(), B = blockIn({ x:b.x + (wide ? lw + u : 0), y:b.y + top + u * 1.8, w:b.w - (wide ? lw + u : 0), h:b.h - top - u * 3.6 }, q.N, { max:u * 3.4, cols:{ 100:10, 81:9, 80:10, 128:16, 120:15 }[q.N] }), V = i => i === 0 ? isS(k, "first") ? G.e : atS(k, "first") ? 1 : 0 : got(k, ["", "second", "third"][i]); let s = "";
+    const T = [...Array(g).keys()].map(V), dn = T.filter(t => t >= 1).length;
+    NB_.forEach((z, i) => { const A = seat(B, i), p = B.p, x = A.x - p * .42, y = A.y - p * .42, w = p * .84; let f = "#fff", e = "#cbd5e1"; if(z < g && T[z] > 0 || z > 0 && T[0] > 0){ const m = z < g ? seg(T[z], .1 + (i % 17) / 17 * .5, .4 + (i % 17) / 17 * .5) : 0; const dk = seg(T[0], .1 + (i % 17) / 17 * .5, .4 + (i % 17) / 17 * .5); if(z === 0){ f = mixC("#ffffff", LIT[0][0], m); e = mixC("#cbd5e1", LIT[0][1], m); } else { f = mixC("#ffffff", DRK[0], dk); e = DRK[1]; if(z < g && m > 0){ f = mixC(DRK[0], LIT[z][0], m); e = mixC(DRK[1], LIT[z][1], m); } } } s += `<rect x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(w)}" rx="${f1(w * .16)}" fill="${f}" stroke="${e}" stroke-width="${f1(Math.max(1, w * .05))}"/>${w > 13 ? `<path d="M${f1(A.x)} ${f1(y)}v${f1(w)}M${f1(x)} ${f1(A.y)}h${f1(w)}" stroke="${e}" stroke-width="${f1(Math.max(.7, w * .03))}" opacity=".5"/>` : ""}`; });
+    sp.push(rawS("nt", s, { z:1 }));
+    const cur = T.findIndex(t => t > 0 && t < 1), at = cur >= 0 && T[cur] > .85 ? cur + 1 : cur >= 0 ? cur : dn, dark = R.left[at], ttl = at === 0 ? `${q.N} ${c.us}` : `${dark} ${c.still}`; sp.push(txS("nc", B.x + B.w / 2, B.y - u * .6, ttl, { cls:"ui", fs:ft(1.1), c:COL.line, fix:true, own:true, cnt:true }));
+    if(dn > 0 || cur >= 0){ const wn = got(k, "won"), lit = q.N - dark, t2 = `${lit} of ${q.N} ${c.ok}`; if(wn > 0) sp.push(txS("nl", B.x + B.w / 2, B.y + B.h + u * 1.35, t2, { cls:"ui", fs:ft(1.1), c:COL.ans, fix:true, own:true, o:wn })); }
+    /* the lights themselves, with the colour of the nights each one saved */
+    const sz = wide ? Math.min(lw * .72, b.h / g * .5) : Math.min(u * 3.6, b.w / g * .36); for(let i = 0; i < g; i++){ const x = wide ? b.x + lw / 2 : b.x + b.w * (i + .5) / g - sz * .7, y = wide ? b.y + b.h * (i + .5) / g - u * .6 : b.y + sz * .62, on = T[i] > 0 || i === 0 && !atS(k, "first") || isS(k, ["first", "second", "third"][i]); sp.push(rawS("lp" + i, thing5(q.cx, x, y, sz, on ? true : null) + (T[i] > .3 ? `<rect x="${f1(wide ? x - sz * .62 : x + sz * .62)}" y="${f1(wide ? y + sz * .62 : y - u * .5)}" width="${f1(u * .9)}" height="${f1(u * .9)}" rx="3" fill="${LIT[i][0]}" stroke="${LIT[i][1]}" stroke-width="1.6"/>` : ""), { z:1, o:on ? 1 : .35 })); const p = R.P[i], tx = pcW(p), X = wide ? x - sz * .62 + u * 1.3 : x + sz * .62 + u * 1.3; sp.push(txS("lt" + i, X, wide ? y + sz * .62 + u * .8 : y + u * .3, tx, { a:"start", cls:"ui", fs:ft(1), c:COL.line, fix:true, own:true, o:on ? 1 : .5 })); if(T[i] > .3) sp.push(txS("lw" + i, X, (wide ? y + sz * .62 + u * .8 : y + u * .3) + u * 1.3, `${R.win[i]} ${c.us}`, { a:"start", cls:"ui", fs:Math.min(ft(.88), ((wide ? b.x + lw + u * .6 : b.x + b.w * (i + 1) / g) - X) / txW(`${R.win[i]} ${c.us}`, 1, "ui")), c:LIT[i][1], fix:true, own:true, o:seg(T[i], .3, .6) })); }
+    return sp;
+  }
+  /* five rides in a row: the bar is what is left after each one passes */
+  function rides5(sp, b, e, g){
+    const u = G.u, n = 5, w = b.w * .97, x = b.x + (b.w - w) / 2, rh = (b.h - u * 2.4) / n, C = ["#dc2626", "#d97706", "#15803d", "#0284c7", "#7c3aed"]; let s = "";
+    for(let i = 0; i < n; i++){ const y = b.y + u * 1.8 + i * rh, h = rh * .56, r = Math.min(h * .48, u * 1.3), o = seg(g, i / n * .75, i / n * .75 + .25), v0 = Math.pow(.9, i), v = Math.pow(.9, i + 1), x0 = x + u * 3.4, W = w - u * 3.4 - u * 3.8; s += `<g transform="translate(${f1(x + u * 1.4)} ${f1(y + h / 2)})"><path d="M${f1(-r * .7)} ${f1(r * 1.2)}L0 0L${f1(r * .7)} ${f1(r * 1.2)}" fill="none" stroke="#64748b" stroke-width="2.4"/><circle r="${f1(r)}" fill="none" stroke="${C[i]}" stroke-width="2.6"/>${[0, 1, 2, 3, 4, 5].map(j => { const a = j / 3 * Math.PI + i * .3; return `<path d="M0 0L${f1(r * Math.cos(a))} ${f1(r * Math.sin(a))}" stroke="${C[i]}" stroke-width="1.4"/><circle cx="${f1(r * Math.cos(a))}" cy="${f1(r * Math.sin(a))}" r="${f1(r * .2)}" fill="${C[i]}"/>`; }).join("")}</g><rect x="${f1(x0)}" y="${f1(y)}" width="${f1(W)}" height="${f1(h)}" rx="4" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.4"/>`; if(o > 0) s += `<rect x="${f1(x0 + v * W)}" y="${f1(y)}" width="${f1((v0 - v) * W)}" height="${f1(h)}" fill="#fecaca" stroke="${COL.red}" stroke-width="1.4" opacity="${o.toFixed(2)}"/><rect x="${f1(x0)}" y="${f1(y)}" width="${f1(v * W)}" height="${f1(h)}" rx="4" fill="#86efac" stroke="${COL.ans}" stroke-width="2" opacity="${o.toFixed(2)}"/>`; if(o > .4) sp.push(txS("rv" + i, x + w, y + h / 2 + ft(1) * .36, p1n(v), { a:"end", cls:"ui", fs:ft(1), c:i === n - 1 ? COL.ans : COL.ink, fix:true, own:true, o:seg(o, .4, 1) })); }
+    sp.push(rawS("rd", s, { z:1, o:seg(e, 0, .4) }), txS("rt", b.x + b.w / 2, b.y + u * 1.05, "days when every ride so far has passed", { cls:"ui", fs:Math.min(ft(1), b.w / txW("days when every ride so far has passed", 1, "ui")), c:COL.muted, fix:true, own:true }));
+  }
+  /* they all hang from the same thing */
+  function share5(sp, b, g){
+    const u = G.u, q = S.q, R = S.R, c = CX5[q.cx], n = R.g, s = Math.min(b.w / n * .5, b.h * .36), y = b.y + b.h * .3, yb = b.y + b.h * .74, bw = Math.min(b.w * .8, s * n * 1.7), bh = Math.min(b.h * .17, u * 3.6), cx = b.x + b.w / 2, off = g > .45; let w = ""; for(let i = 0; i < n; i++){ const x = cx + (i - (n - 1) / 2) * bw / n; w += `<path d="M${f1(x)} ${f1(y + s * .46)}V${f1(yb)}" stroke="${off ? "#94a3b8" : "#334155"}" stroke-width="3.4"/>` + thing5(q.cx, x, y, s, off ? false : true); }
+    sp.push(rawS("sh", w + `<rect x="${f1(cx - bw / 2)}" y="${f1(yb)}" width="${f1(bw)}" height="${f1(bh)}" rx="${f1(bh * .28)}" fill="${off ? "#f1f5f9" : "#fff"}" stroke="${off ? COL.red : COL.line}" stroke-width="3"/>${[...Array(n).keys()].map(i => { const x = cx + (i - (n - 1) / 2) * bw / n; return `<circle cx="${f1(x)}" cy="${f1(yb)}" r="${f1(u * .34)}" fill="${off ? "#94a3b8" : "#334155"}"/>`; }).join("")}`, { z:1 }), txS("sht", cx, yb + bh * .5 + u * .36, off ? c.off : `the same ${c.board}`, { cls:"ui", fs:ft(1.02), c:off ? COL.red : COL.line, fix:true, own:true, halo:false }));
+  }
+  /* how the chance climbs with each extra one */
+  function goal5(sp, b, g){
+    const u = G.u, q = S.q, R = S.R, x = R.P[0].v, M = R.need + 2, rh = (b.h - u * 2) / M, w = b.w - u * 9; let s = ""; for(let i = 0; i < M; i++){ const n = i + 1, y = b.y + u * 1.4 + i * rh, h = rh * .56, v = 1 - Math.pow(1 - x, n), o = seg(g, i / M * .7, i / M * .7 + .3), ok = v >= q.goal - 1e-12, x0 = b.x + u * 3.2; s += `<rect x="${f1(x0)}" y="${f1(y)}" width="${f1(w)}" height="${f1(h)}" rx="4" fill="#1e293b"/>`; if(o > 0) s += `<rect x="${f1(x0)}" y="${f1(y)}" width="${f1(w * v * o)}" height="${f1(h)}" rx="4" fill="${ok ? "#86efac" : "#fde047"}" stroke="${ok ? COL.ans : "#a16207"}" stroke-width="1.6"/>`; sp.push(txS("gn" + i, b.x + u * 2.2, y + h / 2 + ft(1.05) * .36, String(n), { a:"end", fs:ft(1.1), c:COL.line, fix:true, own:true })); if(o > .5) sp.push(txS("gv" + i, b.x + b.w - 1, y + h / 2 + ft(1) * .36, v > .99995 ? ">99.99%" : p2n(v), { a:"end", cls:"ui", fs:ft(1), c:ok ? COL.ans : COL.ink, fix:true, own:true, o:seg(o, .5, 1) })); } sp.push(rawS("gl", s, { z:1 }));
+  }
+
+  /* ---------------- Explore ---------------- */
+  const P5 = [[1, 2], [3, 5], [7, 10], [4, 5], [9, 10], [19, 20], [99, 100]], M5 = 10;
+  const live5 = () => { const a = S.q.ps[0], i = P5.findIndex(z => z[0] * a[1] === z[1] * a[0]); return { p:i < 0 ? 3 : i, n:S.R.g, ch:null }; };
+  const any5 = (L, n) => 1 - Math.pow(1 - P5[L.p][0] / P5[L.p][1], n == null ? L.n : n), all5 = (L, n) => Math.pow(P5[L.p][0] / P5[L.p][1], n == null ? L.n : n);
+  function live5S(sp, b){
+    const u = G.u, L = needLive(), F = gridF(b, M5, { lo:1 }), rr = Math.min(u * .42, F.w / M5 * .3), x = F.X(L.n); G.g5 = F; axesG(sp, F, `how many ${CX5[S.q.cx].its}`, "chance"); let a = "", z = "", d1 = "", d2 = ""; for(let n = 1; n <= M5; n++){ const X = F.X(n), y1 = F.Y(any5(L, n)), y2 = F.Y(all5(L, n)); a += `<circle cx="${f1(X)}" cy="${f1(y1)}" r="${f1(rr)}" fill="${COL.ans}"/>`; z += `<circle cx="${f1(X)}" cy="${f1(y2)}" r="${f1(rr)}" fill="${COL.times}"/>`; d1 += `${n > 1 ? "L" : "M"}${f1(X)} ${f1(y1)}`; d2 += `${n > 1 ? "L" : "M"}${f1(X)} ${f1(y2)}`; }
+    const ya = F.Y(any5(L)), yb = F.Y(all5(L)); sp.push(rawS("l5", `<path d="${d1}" fill="none" stroke="#86efac" stroke-width="2.4"/><path d="${d2}" fill="none" stroke="#c4b5fd" stroke-width="2.4"/><line x1="${f1(x)}" y1="${f1(F.y)}" x2="${f1(x)}" y2="${f1(Math.min(ya, yb))}" stroke="${COL.muted}" stroke-width="2" stroke-dasharray="4 4"/>${a}${z}<circle cx="${f1(x)}" cy="${f1(ya)}" r="${f1(rr + u * .3)}" fill="#fff" stroke="${COL.ans}" stroke-width="4"/><circle cx="${f1(x)}" cy="${f1(yb)}" r="${f1(rr + u * .3)}" fill="#fff" stroke="${COL.times}" stroke-width="4"/>`, { z:2 }));
+    const near = Math.abs(ya - yb) < u * 3.6; tagG(sp, "la", F, x + (near ? u * 3 : 0), near ? ya - u * .4 : ya, `any one: ${p2x(any5(L))}`, COL.ans, near || ya > F.y - F.h * .5); tagG(sp, "lz", F, x + (near ? u * 3 : 0), near ? yb + u * .6 : yb, `all: ${p2x(all5(L))}`, COL.times, !near && yb > F.y - F.h * .3);
+  }
+  const p2x = v => v > .9999 && v < 1 ? ">99.99%" : v > .995 ? p2n(v) : v < .001 ? "<0.1%" : p1n(v);
+  const HAND5 = { at:p => { const F = G.g5; return curId() !== "live" || !F || p[0] < F.X(1) - 14 || p[0] > F.x + F.w + 14 || p[1] < F.y - F.h - 12 || p[1] > F.y + G.u * 1.7 ? null : { n:F.N(p[0]), drag:false }; }, down:(z, L) => { L.n = z.n; return true; }, move:(p, D, L) => { L.n = G.g5.N(p[0]); } };
+  const CH5 = [
+    { h:"Each one works half the time. Get past 99% with as few as you can.", ok:L => L.p === 0 && L.n === 7 }, { h:"You need all ten to work. Keep the chance above 50%.", ok:L => L.n === 10 && all5(L) > .5 }, { h:"Get “any one” above 95% and “all” below 5%.", ok:L => any5(L) > .95 && all5(L) < .05 },
+    { h:"Reach 99.9% with three.", ok:L => L.n === 3 && any5(L) > .9989 }, { h:"Make the two curves the same.", ok:L => L.n === 1 }
+  ];
+  function live5Card(){ const L = needLive(), c = L.ch, done = c && c.ok(L), a = Qr(P5[L.p]), w = CX5[S.q.cx]; return `<div class="vHead">How often each one works</div><div class="ovBtns" style="margin-top:0">${P5.map((z, i) => chip("rp", i, pcW(Qr(z)), i === L.p ? " on" : "")).join("")}</div>${stepr("rn", cap(w.its), L.n, L.n <= 1, L.n >= M5)}<div class="bigN sm pq c1" style="color:${COL.ans}">${EQ(`1 − ${powH(cH(qn(a)), L.n)} ${p1e2(any5(L))}`)}</div><div class="bigN sm pq" style="color:${COL.times}">${EQ(`${powH(cH(a), L.n)} ${p1e2(all5(L))}`)}</div>${chalB(L, c && c.h, done)}`; }
+  const ACT5 = { rp:(L, v) => { L.p = +v; }, rn:(L, v) => { L.n = clamp(L.n + +v, 1, M5); }, chal:L => nextCh(L, CH5) };
+
+  /* ---------------- the five tabs, side by side ---------------- */
+  const REVEALS = ["second", "third", "won", "chances", "why", "rule", "which", "expect", "half", "sure", "due", "exact", "line", "twice", "p0", "p1", "p2", "p3", "ways", "opp", "quick", "both", "share", "goal"];
+  const DER = { 1:derive1, 2:derive2, 3:derive3, 4:derive4, 5:derive5 }, STP = { 1:steps1, 2:steps2, 3:steps3, 4:steps4, 5:steps5 }, SCN = { 1:scene1, 2:scene2, 3:scene3, 4:scene4, 5:scene5 };
+  const CARD = { 1:live1Card, 2:live2Card, 3:live3Card, 4:live4Card, 5:live5Card }, ACT = { 1:ACT1, 2:ACT2, 3:ACT3, 4:ACT4, 5:ACT5 }, HAND = { 1:HAND1, 4:HAND4, 5:HAND5 }, LISTS = { 1:Q1, 2:Q2, 3:Q3, 4:Q4, 5:Q5 }, MK = { 1:mk1, 2:mk2, 3:mk3, 4:mk4, 5:mk5 };
+  const LIVE0 = { 1:live1, 2:live2, 3:live3, 4:live4, 5:live5 }, HOOK = { whoLeft, at1, ad1, least1, leastR, by2, best3, any3, phr, of4, any5, all5, K2, CHS:{ 1:CH1, 2:CH2, 3:CH3, 4:CH4, 5:CH5 } };
+  const listOf = (t, l) => LISTS[t][l].map(z => () => MK[t](z, l));
+  /* the question card */
+  const CP = {
+    1:(q, R) => q.find ? { t:"Who is left?", s:"Work backwards", ic:"left", slot:`${q.N} people each had ${goesW(R.g)}, all with the same chance.<br>${R.last} of them never won. What was the chance of one go?`, note:"Green: at least one win. White: none." } : { t:"Who is left?", s:"You only need one win", ic:"left", slot:`One go at ${cH(R.rv)}, or ${q.bag ? `${wN(R.g)} counters from the bag` : R.one ? `${goesW(R.g)} at ${cH(R.P[0])}` : `one go at each of ${listC(R.P.map(z => cH(z)))}`}?<br>You need at least one win.`, note:q.bag ? `The bag has ${plural(q.bag[0], "red")} and ${plural(q.bag[1] - q.bag[0], "blue")}. A red wins. You keep what you take.` : "Every go has the same chance, whatever happened before." },
+    2:(q, R) => ({ t:"Everybody up!", s:"The whole class", ic:"up", slot:`Everybody up! ${R.c.do} each round. If you get ${R.c.hit}, sit down.<br>How many rounds until ${TG2[q.tg][0]} of us are sitting?`, note:q.st.length > 1 ? `Your class’s count is here: ${q.st[0]} people, ${rds(q.st.length - 1)}.` : "Do it for real, or let the tool do the rounds for a class like yours." }),
+    3:(q, R) => ({ t:"Best $10", s:`Round ${rounds3()}: $10 each`, ic:"stall", slot:`Each team spends $10 at the fair.<br>Who can buy the best chance of <b>at least one</b> prize?`, note:"Play money. The better plan gets the point, not the luckier one." }),
+    4:(q, R) => ({ t:"At least, at most", s:"Which piles?", ic:"piles", slot:`${q.N} people had ${goesW(q.g)} each, at ${cH(R.p)}.<br>Who do the words mean?`, note:"One pile for each number of wins." }),
+    5:(q, R) => { const c = CX5[q.cx]; return { t:"Back-ups", s:c.n, ic:"lamp", slot:`One ${c.it} that works ${pcW(R.rv)} of the time, or ${wN(R.g)} that ${R.one ? `each work ${pcW(R.P[0])}` : `work ${listC(R.P.map(pcW))}`}?<br>Any one is enough.`, note:c.want }; }
+  };
+  /* your own */
+  const OWN = { 1:["6", "3", "2"], 2:["die", "30", ".5"], 3:["6", "3", "1", "1/2", "1/4", "1/10"], 4:["3", "3"], 5:["3/4", "3", "95"] };
+  const selW = (id, L, v, w) => `<select id="${id}" aria-label="${w}">${L.map(z => `<option value="${z[0]}"${String(z[0]) === String(v) ? " selected" : ""}>${z[1]}</option>`).join("")}</select>`, LW = t => `<span class="lab">${t}</span>`;
+  const CHL = CH3P.map(p => [`${p[0]}/${p[1]}`, `${p[0]}/${p[1]}`]), W5L = [["1/2", "50%"], ["3/5", "60%"], ["2/3", "2 in 3"], ["7/10", "70%"], ["3/4", "75%"], ["4/5", "80%"], ["9/10", "90%"]];
+  const OWNF = {
+    1:{ form:() => ({ title:"Your own chances", html:LW("1 in") + inW("oD", OWN[1][0], "The chance of a win on each go is 1 in") + LW("Goes") + selW("oG", [["2", "two"], ["3", "three"]], OWN[1][1], "Goes") + LW("against one go at 1 in") + inW("oR", OWN[1][2], "One go to compare with, 1 in"), note:"Two goes: 1 in 2 to 1 in 12. Three goes: 1 in 2 to 1 in 6." }), read:() => { const d = whole("oD"), g = +$("oG").value, r = whole("oR"), mx = g === 3 ? 6 : 12; if(!(d >= 2 && d <= mx)) return { err:`For ${goesW(g)}, ${mx === 3 ? "use 2 or 3" : `use a whole number from 2 to ${mx}`}, so that the crowd fits.` }; if(!(r >= 1 && r <= 20)) return { err:"For the one go, use a whole number from 1 to 20." }; OWN[1] = [String(d), String(g), String(r)]; const j = g === 2 ? Math.max(1, Math.floor(10 / d)) : 1, N = g === 2 ? d * j * d * j : d * d * d * Math.max(1, Math.floor(125 / (d * d * d))); return { bag:null, ps:Array(g).fill(0).map(() => [1, d]), N, sq:d * j, rv:[1, r], find:0 }; } },
+    2:{ form:() => ({ title:"Your own class", html:LW("Use") + selW("oK", [["coin", "a coin"], ["four", "a spinner with 4 parts"], ["die", "a die"], ["ten", "a ten-sided die"]], OWN[2][0], "What you use") + LW("People") + inW("oN", OWN[2][1], "People") + LW("Until") + selW("oT", [[".5", "half"], [".75", "three quarters"], [".9", "9 in 10"], [".95", "19 in 20"]], OWN[2][2], "Until this many are sitting"), note:"8 to 40 people." }), read:() => { const k = $("oK").value, N = whole("oN"), tg = +$("oT").value; if(!(N >= 8 && N <= 40)) return { err:"Use 8 to 40 people." }; if(k === "coin" && tg === .5) return { err:"With a coin, half should sit down after one round. Choose a bigger share." }; OWN[2] = [k, String(N), String(tg).replace("0.", ".")]; return { k, N, tg, st:[N] }; } },
+    3:{ form:() => ({ title:"Your own stalls", html:[0, 1, 2].map(i => LW(`${SN[i]} $`) + inW("oP" + i, OWN[3][i], `Price of a go at ${SN[i]}`) + selW("oC" + i, CHL, OWN[3][i + 3], `Chance at ${SN[i]}`)).join(""), note:"$10 to spend. Prices from $1 to $10." }), read:() => { const P = [0, 1, 2].map(i => whole("oP" + i)), C = [0, 1, 2].map(i => $("oC" + i).value); if(!P.every(p => p >= 1 && p <= 10)) return { err:"Use whole dollars from $1 to $10." }; if(new Set(P).size < 3) return { err:"Use three different prices, so that you can tell the goes apart." }; const m = P.map((p, i) => [p, C[i].split("/").map(Number)]), n = plans3(m).length; if(n > 10) return { err:`There are ${n} ways to spend $10 at those prices. Make a go dearer, so that there are 10 or fewer.` }; if(n < 3) return { err:`There ${n < 2 ? "is only one way" : "are only two ways"} to spend $10 at those prices. Make a go cheaper.` }; if(plans3(m).filter((z, i, L) => Math.max(...L.map(y => y.p.v)) - z.p.v < 1e-9).length > 1) return { err:"Two plans tie for the best chance. Change a price or a chance, so that one plan wins." }; OWN[3] = P.map(String).concat(C); return mk3(m, "own"); } },
+    4:{ form:() => ({ title:"Your own goes", html:LW("Goes") + selW("oG", [["2", "two"], ["3", "three"], ["4", "four"]], OWN[4][0], "Goes") + LW("Chance: 1 in") + inW("oD", OWN[4][1], "The chance of a win on each go is 1 in"), note:"Two goes: up to 1 in 10. Three: up to 1 in 5. Four: up to 1 in 3." }), read:() => { const g = +$("oG").value, d = whole("oD"), mx = { 2:10, 3:5, 4:3 }[g]; if(!(d >= 2 && d <= mx)) return { err:`For ${goesW(g)}, ${mx === 3 ? "use 2 or 3" : `use a whole number from 2 to ${mx}`}, so that the crowd fits.` }; OWN[4] = [String(g), String(d)]; const c = Math.pow(d, g); return { p:[1, d], g, N:c * Math.max(1, Math.floor(110 / c)), ph:g === 2 ? ["al1", "am1", "ex1"] : ["al2", "am1", "na"], opp:g === 2 ? "al1" : "al2", quick:"al1", ways:1 }; } },
+    5:{ form:() => ({ title:"Your own back-ups", html:LW("Each works") + selW("oP", W5L, OWN[5][0], "How often each one works") + LW("How many") + selW("oN", [["2", "two"], ["3", "three"]], OWN[5][1], "How many") + LW("against one at") + inW("oR", OWN[5][2], "One that works this percentage of the time") + LW("%"), note:"Any one of them is enough." }), read:() => { const a = $("oP").value.split("/").map(Number), g = +$("oN").value, r = whole("oR"), c = Math.pow(a[1], g); if(!(r >= 1 && r <= 99)) return { err:"For the one, use a whole number from 1 to 99." }; if(c > 200) return { err:"Three of those need 1,000 nights to come out whole. Use two, or 50%, 60%, 75% or 80%." }; OWN[5] = [$("oP").value, String(g), String(r)]; const z = rat(r, 100); return { cx:S.q.cx || "lamp", ps:Array(g).fill(0).map(() => a.slice()), N:c * Math.max(1, Math.floor(130 / c)), rv:[z.n, z.d], goal:0 }; } }
+  };
+
+
+  /* ---------------- which tab ---------------- */
+  const REVEAL = REVEALS;
+  function derive(q){ return DER[q.tab](q); }
+  function stepsFor(add, q, R, set){ STP[q.tab](add, q, R, set); }
+  function sceneRaw(k){ return SCN[S.q.tab](k); }
+  function liveCard(){ return CARD[S.q.tab](); }
+  function makeQ(t, set){ return pick(listOf(t, set.lvl))(); }
+  const DEFQ = {}; TABS.forEach(t => { DEFQ[t] = () => listOf(t, S.set.lvl)[0](); });
+  const okQ = () => ({ ok:true });
+  function qSig(q){ return JSON.stringify([q.tab, q.ps, q.p, q.k, q.N, q.bag, q.find, q.g, q.m, q.tg, q.ph, q.cx, q.rv, q.goal]); }
+
+  /* ---------------- the question card ---------------- */
+  const lvlH = () => `<span class="lvlRow">Level <span class="lvls" role="group" aria-label="Level">${Object.keys(LVW).map(l => `<button type="button" data-lvl="${l}" aria-pressed="${S.set.lvl === l}">${LVW[l]}</button>`).join("")}</span></span>`;
+  function cardParts(){ const o = CP[S.q.tab](S.q, S.R); return { t:o.t, s:o.s, slot:o.slot, fig:cardFig(o.W || 520, o.H || 150, 17), note:`${o.note}${lvlH()}`, ic:IC[o.ic] }; }
+  document.addEventListener("click", e => { const b = e.target.closest("[data-lvl]"); if(!b) return; const el = $("lvlSel"); el.value = b.dataset.lvl; el.dispatchEvent(new Event("change")); const n = document.querySelector(`[data-lvl="${b.dataset.lvl}"]`); if(n) n.focus({ preventScroll:true }); });
+
+  /* ---------------- buttons and hands ---------------- */
+  function onAct(act, v){ if(!atRest()) return; const f = ACT[S.q.tab][act]; if(!f) return; if(!(S.run && S.run.rv)) stopRun(); const z = f(needLive(), v); if(z === "new") return; if(z === "again"){ const id = curId(); S.R = derive(S.q); rework(); if(IDX[id] != null && S.step !== IDX[id]){ S.step = IDX[id]; S.pr = 1; REST.clear(); draw(); } return; } REST.clear(); draw(); }
+  const HANDS = p => { const h = HAND[S.q.tab]; return h && liveOn() ? h.at(p) : null; };
+  function handDown(p){ const z = HANDS(p); if(z == null) return false; stopRun(); if(HAND[S.q.tab].down(z, needLive())){ S.drag = z; return true; } REST.clear(); draw(); return false; }
+  function handMove(p){ const D = S.drag; if(D) HAND[S.q.tab].move(p, D, needLive()); }
+  function handUp(){}
+  function handOver(p){ const z = HANDS(p); return z == null ? "" : z.drag ? "grab" : "pointer"; }
+  function dynText(){ return null; }
+  function onDraw(){ if(S.q.tab === 3 && curId() === "score" && atRest()) bank3(); }
+
+  /* ---------------- your own ---------------- */
+  const canOwn = t => !!OWNF[t];
+  const inW = (id, v, w) => `<input id="${id}" value="${esc(v)}" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="${w}">`, whole = id => { const s = $(id).value.trim(); return /^\d{1,3}$/.test(s) ? +s : NaN; };
+  function ownForm(t){ return OWNF[t].form(); }
+  function ownWire(){}
+  function ownParse(t){ const o = OWNF[t].read(); return o.err ? o : { q:Object.assign({ tab:t, l:"own", own:1 }, o) }; }
+
+  /* ---------------- settings, and the start ---------------- */
+  function paintRows(t){ $("workTitle").textContent = "The working"; $("foeRow").hidden = t !== 3; $("formRow").hidden = false; }
+  { const l = new URLSearchParams(location.search).get("level"), el = $("lvlSel"); if(l && [...el.options].some(o => o.value === l)) urlSet("lvl", l); }
+  wireSet("lvlSel", "lvl", () => { closeOwn(); setQuestion(DEFQ[S.set.tab]()); }); wireSet("formSel", "form"); wireSet("foeSel", "foe", () => { SCORE.clear(); setQuestion(DEFQ[S.set.tab]()); });
+  startStage({});
+
+  window.__ALO__ = {
+    S, get ST(){ return ST; }, get IDX(){ return IDX; }, get WL(){ return WL; }, G, REST, REVEAL, LISTS, SCORE, get RV(){ return RV; }, setRV(id, t){ RV = { id, key:qKey, t }; },
+    derive, makeQ, listOf, okQ, qSig, DEFQ, outcomeOf, sceneAt, sceneRaw, frame, ovFor, resFor, boxOf, hitB, txW, needLive, onAct, handDown, handMove, handUp, handOver, liveOn, boxAt, rowHTML, tipOf, ownParse, binP, ...HOOK,
+    setQuestion, next, back, again, showAll, newQ, draw, setMode, rework, openOwn, closeOwn, useOwn, setCalc, setLens, vote, get shell(){ return shell; }
+  };
+})();
+</script>
+</body>
+</html>

@@ -118,6 +118,8 @@ WSF.page({
     T('expected', 'discounts', 'Discounts and best buys', 'percentages'),
     T('expected', 'gst-tax', 'GST (10%)', 'percentages'),
     T('expected', 'profit-and-loss', 'Profit and loss', 'percentages'),
+    T('expected', 'profit-on-selling-price', 'Profit and loss out of the selling price', 'percentages'),
+    T('expected', 'successive-changes', 'Two percentage changes in a row', 'percentages'),
     T('expected', 'find-original-value', 'Find the original value', 'percentages'),
     T('expected', 'proportion-double-line', 'Percentages on a double number line', 'percentages'),
     T('expected', 'error-spot-fdp', 'Spot the error (reasoning)', 'percentages'),

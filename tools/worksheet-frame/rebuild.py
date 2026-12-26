@@ -99,6 +99,7 @@ MAP = {
   'moves-and-symmetry': ('worksheet-creators/stage-5/algebra/moves-and-symmetry.html', 'mas'),
   'comparing-fractions-and-decimals': ('worksheet-creators/stage-4/number/comparing-fractions-and-decimals.html', 'cfd'),
   'operating-with-fractions-and-decimals': ('worksheet-creators/stage-4/number/operating-with-fractions-and-decimals.html', 'ofd'),
+  'working-with-percentages': ('worksheet-creators/stage-4/number/working-with-percentages.html', 'wwp'),
 }
 only = sys.argv[2:] 
 for name, dest in MAP.items():

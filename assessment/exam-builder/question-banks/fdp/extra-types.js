@@ -11,6 +11,13 @@
       the quantities must first be put into the same unit
     - profit and loss, as an amount and as a percentage of the cost price
 
+  Added 26 December 2026 (tools/percentages-quiz):
+
+    - profit and loss as a percentage of the SELLING price, and the cost
+      from a selling price
+    - two percentage changes in a row: the final amount, and the one
+      change that does the same
+
   Appended to the bank's registry by index.js. tools/stage4-fdp-extra.mjs
   re-derives every answer by its own long division and arithmetic.
 */
@@ -24,7 +31,9 @@ const DOT = "̇";
 export const EXTRA_FDP_TYPES = [
   { id: "recurring-decimals", label: "Terminating and recurring decimals" },
   { id: "quantity-as-percentage", label: "One quantity as a percentage of another" },
-  { id: "profit-and-loss", label: "Profit and loss" }
+  { id: "profit-and-loss", label: "Profit and loss" },
+  { id: "profit-on-selling-price", label: "Profit and loss out of the selling price" },
+  { id: "successive-changes", label: "Two percentage changes in a row" }
 ];
 
 /*
@@ -185,8 +194,113 @@ function profitAndLossQuestion() {
   });
 }
 
+const dollars = v => `$${spaced(Number(v).toFixed(2))}`;
+const whole = v => Math.abs(v - Math.round(v)) < 1e-9;
+/* as few decimal places as it needs, with no rounding noise: 1.1, 0.95, 1.125 */
+const tidy = v => String(Number(v.toFixed(6)));
+
+function profitOnSellingPriceQuestion() {
+  const item = choice(["bike", "skateboard", "guitar", "desk", "jacket", "lamp", "tent"]);
+  const profit = Math.random() < 0.7;
+  const kind = profit ? "profit" : "loss";
+  const sell = choice([40, 50, 60, 80, 100, 120, 160, 200, 250, 300, 400]);
+  const pct = choice([10, 15, 20, 25, 30, 40, 50, 60]);
+  const money = sell * pct / 100;
+  const cost = profit ? sell - money : sell + money;
+  const variant = choice(["percent", "percent", "cost", "cost-from-cost"]);
+  if (variant === "percent") {
+    const ofCost = money / cost * 100;
+    return q({
+      type: "profit-on-selling-price", marks: 2,
+      prompt: `A shop buys a ${item} for ${dollars(cost)} and sells it for ${dollars(sell)}. Find the ${kind} as a percentage of the selling price.`,
+      answer: `${pct}%`,
+      working: [`${profit ? "Profit" : "Loss"} = ${profit ? `${dollars(sell)} − ${dollars(cost)}` : `${dollars(cost)} − ${dollars(sell)}`} = ${dollars(money)}`, `The selling price is 100%: ${dollars(money)} ÷ ${dollars(sell)} × 100% = ${pct}%`],
+      space: SPACE_SIZES.MEDIUM,
+      mcDistractors: [`${whole(ofCost) ? ofCost : ofCost.toFixed(1)}%`, `${100 - pct}%`, `${100 + pct}%`, `${pct + 5}%`],
+      tags: ["percentages", "profit and loss", "money"]
+    });
+  }
+  if (variant === "cost") {
+    return q({
+      type: "profit-on-selling-price", marks: 2,
+      prompt: `A shop sells a ${item} for ${dollars(sell)}. The ${kind} is ${pct}% of the selling price. What did the ${item} cost the shop?`,
+      answer: dollars(cost),
+      working: [`${pct}% of ${dollars(sell)} = ${dollars(money)}`, `Cost = ${dollars(sell)} ${profit ? "−" : "+"} ${dollars(money)} = ${dollars(cost)}`],
+      space: SPACE_SIZES.MEDIUM,
+      mcDistractors: [dollars(profit ? sell + money : sell - money), dollars(money), dollars(sell / (1 + (profit ? pct : -pct) / 100))],
+      tags: ["percentages", "profit and loss", "money"]
+    });
+  }
+  /* the same words, but of the cost: then the selling price is more than 100% (or less) */
+  const base = choice([20, 40, 50, 60, 80, 120, 200, 250]);
+  const p = choice([10, 20, 25, 30, 40, 50]);
+  const k = profit ? 100 + p : 100 - p;
+  const price = base * k / 100;
+  return q({
+    type: "profit-on-selling-price", marks: 2,
+    prompt: `A shop sells a ${item} for ${dollars(price)}. The ${kind} is ${p}% of the cost price. What did the ${item} cost the shop?`,
+    answer: dollars(base),
+    working: [`The cost is 100%, so ${dollars(price)} is ${k}% of the cost.`, `Cost = ${dollars(price)} ÷ ${tidy(k / 100)} = ${dollars(base)}`],
+    space: SPACE_SIZES.MEDIUM,
+    mcDistractors: [dollars(price * (profit ? 100 - p : 100 + p) / 100), dollars(price * k / 100), dollars(price * p / 100)],
+    tags: ["percentages", "profit and loss", "reverse percentage", "money"]
+  });
+}
+
+/* pairs of changes whose overall change is a whole percentage */
+const CHANGE_PAIRS = [[10, 10], [20, 10], [20, 20], [50, 20], [10, -10], [20, -20], [50, -50], [25, -20], [30, -10], [40, -25], [-10, -10], [-20, -10], [-20, -20], [-25, -20], [-30, -10], [-50, -20], [-10, 10], [-20, 20], [-20, 25], [-40, 50], [-50, 50], [-25, 20]];
+const says = p => `${p > 0 ? "increased" : "decreased"} by ${Math.abs(p)}%`;
+
+function successiveChangesQuestion() {
+  const variant = choice(["final", "final", "single", "discounts"]);
+  const pool = variant === "discounts" ? CHANGE_PAIRS.filter(([a, b]) => a < 0 && b < 0) : CHANGE_PAIRS;
+  const [p, r] = choice(pool);
+  const m1 = 1 + p / 100;
+  const m2 = 1 + r / 100;
+  const overall = Math.round((m1 * m2 - 1) * 10000) / 100;
+  const start = choice([40, 50, 80, 100, 120, 200, 400, 600]);
+  const mid = start * m1;
+  const end = mid * m2;
+  if (variant === "final") {
+    if (!whole(mid * 100) || !whole(end * 100)) return successiveChangesQuestion();
+    return q({
+      type: "successive-changes", marks: 2,
+      prompt: `A price of ${dollars(start)} is ${says(p)}. The new price is then ${says(r)}. What is the final price?`,
+      answer: dollars(end),
+      working: [`${dollars(start)} × ${tidy(m1)} = ${dollars(mid)}`, `${dollars(mid)} × ${tidy(m2)} = ${dollars(end)}`, `The second ${Math.abs(r)}% is of ${dollars(mid)}, not of ${dollars(start)}.`],
+      space: SPACE_SIZES.MEDIUM,
+      mcDistractors: [dollars(start * (1 + (p + r) / 100)), dollars(start * m2), dollars(mid), dollars(end + start / 10)],
+      tags: ["percentages", "increase and decrease", "successive changes"]
+    });
+  }
+  if (variant === "discounts") {
+    const item = choice(["jacket", "tent", "bike", "phone", "pair of boots"]);
+    return q({
+      type: "successive-changes", marks: 2,
+      prompt: `A shop takes ${-p}% off the price of a ${item}, and then another ${-r}% off the sale price. What single percentage discount is the same as both together?`,
+      answer: `${-overall}%`,
+      working: [`${tidy(m1)} × ${tidy(m2)} = ${tidy(m1 * m2)}`, `The price is ${tidy(m1 * m2 * 100)}% of what it was, so the discount is ${-overall}%. It is less than ${-p - r}%, because the second discount is of a smaller amount.`],
+      space: SPACE_SIZES.MEDIUM,
+      mcDistractors: [`${-p - r}%`, `${tidy(m1 * m2 * 100)}%`, `${-overall + 4}%`, `${-overall - 4}%`],
+      tags: ["percentages", "discounts", "successive changes"]
+    });
+  }
+  const word = overall > 0 ? "increase" : "decrease";
+  return q({
+    type: "successive-changes", marks: 2,
+    prompt: `A price is ${says(p)}. The new price is then ${says(r)}. What is the overall percentage change?`,
+    answer: overall === 0 ? "No change" : `${Math.abs(overall)}% ${word}`,
+    working: [`${tidy(m1)} × ${tidy(m2)} = ${tidy(m1 * m2)}`, overall === 0 ? "The final price is 100% of the first price, so there is no change overall." : `The final price is ${tidy(m1 * m2 * 100)}% of the first price: a ${Math.abs(overall)}% ${word}.`],
+    space: SPACE_SIZES.MEDIUM,
+    mcDistractors: [p + r === 0 ? "No change" : `${Math.abs(p + r)}% ${p + r > 0 ? "increase" : "decrease"}`, overall === 0 ? "5% decrease" : `${Math.abs(overall)}% ${overall > 0 ? "decrease" : "increase"}`, `${Math.abs(overall) + 10}% ${word}`, `${Math.abs(overall) + 5}% ${word}`],
+    tags: ["percentages", "increase and decrease", "successive changes"]
+  });
+}
+
 export const EXTRA_FDP_GENERATORS = {
   "recurring-decimals": recurringDecimalsQuestion,
   "quantity-as-percentage": quantityAsPercentageQuestion,
-  "profit-and-loss": profitAndLossQuestion
+  "profit-and-loss": profitAndLossQuestion,
+  "profit-on-selling-price": profitOnSellingPriceQuestion,
+  "successive-changes": successiveChangesQuestion
 };

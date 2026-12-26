@@ -1,5 +1,6 @@
 /* Stage 4 gap-fill types added to existing banks in 2026-09:
      FDP  — recurring decimals, quantity as a percentage, profit and loss
+            (December 2026: profit on the selling price, two changes in a row, GST)
      Indices — HCF and LCM by prime factorisation
      Pythagoras — identify the hypotenuse / state the theorem
    Each answer is re-derived here with independent arithmetic. */
@@ -17,10 +18,13 @@ const DOT = "̇";
 const rec = fdp.generateFdpQuestions({ count: 600, allowedTypes: ["recurring-decimals"] });
 const pct = fdp.generateFdpQuestions({ count: 600, allowedTypes: ["quantity-as-percentage"] });
 const pl = fdp.generateFdpQuestions({ count: 600, allowedTypes: ["profit-and-loss"] });
+const ps = fdp.generateFdpQuestions({ count: 800, allowedTypes: ["profit-on-selling-price"] });
+const sc = fdp.generateFdpQuestions({ count: 800, allowedTypes: ["successive-changes"] });
+const gs = fdp.generateFdpQuestions({ count: 800, allowedTypes: ["gst-tax"] });
 const hl = ind.generateIndicesQuestions({ count: 400, allowedTypes: ["hcf-lcm-prime-factors"] });
 const hy = pyt.generatePythagorasQuestions({ count: 400, allowedTypes: ["identify-hypotenuse"] });
 
-t("FDP now lists 29 types, the originals still generate", fdp.getFdpQuestionTypes().length === 29 && fdp.generateFdpQuestions({ count: 100 }).length === 100);
+t("FDP now lists 31 types, the originals still generate", fdp.getFdpQuestionTypes().length === 31 && fdp.generateFdpQuestions({ count: 100 }).length === 100);
 t("Indices lists 25, Pythagoras 12", ind.getIndicesQuestionTypes().length === 25 && pyt.getPythagorasQuestionTypes().length === 12);
 
 /* Expand a dotted decimal back to many digits and compare with n/d computed
@@ -85,6 +89,44 @@ for (const q of pl) {
   }
 }
 t("profit and loss: amounts and percentages of cost price", bad === 0, `${pl.length} checked`);
+bad = 0;
+/* in whole cents throughout, from the words of the question only */
+const cents = s => Math.round(money(s) * 100);
+for (const q of ps) {
+  const amounts = [...q.prompt.matchAll(/\$[\d ]+\.\d\d/g)].map(m => cents(m[0]));
+  const kind = /profit/.test(q.prompt) ? 1 : -1;
+  let ok;
+  if (/buys/.test(q.prompt)) ok = Number(q.answer.replace("%", "")) * amounts[1] === kind * (amounts[1] - amounts[0]) * 100;
+  else {
+    const p = Number(/is (\d+)% of the/.exec(q.prompt)[1]);
+    const c = cents(q.answer);
+    ok = /of the selling price/.test(q.prompt) ? c * 100 === amounts[0] * (100 - kind * p) : c * (100 + kind * p) === amounts[0] * 100;
+  }
+  if (!ok) { bad++; if (process.env.DBG) console.log("PS", q.prompt, q.answer); }
+  if ((q.mcDistractors || []).includes(q.answer)) bad++;
+}
+t("profit out of the selling price, and the cost from a selling price", bad === 0, `${ps.length} checked`);
+bad = 0;
+for (const q of sc) {
+  const signs = [...q.prompt.matchAll(/(increased|decreased) by (\d+)%/g)].map(m => (m[1] === "increased" ? 1 : -1) * m[2]);
+  const off = [...q.prompt.matchAll(/(\d+)% off/g)].map(m => -m[1]);
+  const [a, b] = signs.length ? signs : off;
+  const k = (100 + a) * (100 + b);                       // out of 10 000
+  let ok;
+  if (/final price/.test(q.prompt)) ok = cents(q.answer) * 10000 === cents(/\$[\d ]+\.\d\d/.exec(q.prompt)[0]) * k;
+  else if (/discount is the same/.test(q.prompt)) ok = Number(q.answer.replace("%", "")) * 100 === 10000 - k;
+  else ok = q.answer === (k === 10000 ? "No change" : `${Math.abs(k - 10000) / 100}% ${k > 10000 ? "increase" : "decrease"}`);
+  if (!ok) { bad++; if (process.env.DBG) console.log("SC", q.prompt, q.answer); }
+  if ((q.mcDistractors || []).includes(q.answer)) bad++;
+}
+t("two changes in a row: final price and the one change that does the same", bad === 0, `${sc.length} checked`);
+bad = 0;
+for (const q of gs) {
+  const a = cents(/\$[\d ]+\.\d\d/.exec(q.prompt)[0]); const r = cents(q.answer);
+  const ok = /^The GST/.test(q.prompt) ? r === a * 11 : /How much of that is GST/.test(q.prompt) ? r * 11 === a : /^The price of/.test(q.prompt) ? r * 11 === a * 10 : r * 10 === a * 11;
+  if (!ok) { bad++; if (process.env.DBG) console.log("GST", q.prompt, q.answer); }
+}
+t("GST: added, found in the total, taken off, and the total from the GST", bad === 0, `${gs.length} checked`);
 bad = 0;
 for (const q of hl) {
   const [a, b] = [...q.prompt.matchAll(/\b(\d{2,3})\b/g)].map(m => Number(m[1])).slice(0, 2);

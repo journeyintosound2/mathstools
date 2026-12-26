@@ -86,9 +86,14 @@ if __name__=='__main__':
                     m=re.match(r'(\d+) out of (\d+)',p); 
                     if val(a)!=Fr(int(m[1]),int(m[2])): B('quantity')
                 elif 'discounted' in p: m=re.findall(r'\d+(?:\.\d+)?',p); w=Fr(m[0])*(1-Fr(m[1])/100); (val(a)==w) or B('disc')
+                elif p.startswith('The GST'): m=re.findall(r'\$(\d+\.\d+)',p); (val(a)==Fr(m[0])*11) or B('gstt')
                 elif 'before GST' in p: m=re.findall(r'\$([\d.]+)',p); (val(a)==Fr(m[0])*Fr(11,10)) or B('gst')
                 elif 'including GST' in p: m=re.findall(r'\$([\d.]+)',p); (val(a)==Fr(m[0])/11) or B('gstc')
-                elif 'buys an item' in p: m=re.findall(r'\$(\d+\.\d+)',p); w=abs(Fr(m[1])-Fr(m[0]))/Fr(m[0]); (val(a)==w) or B('profit')
+                elif 'The new price is then' in p:
+                    m=re.match(r'A price of \$([\d.]+) is (\w+) by (\d+)%\. The new price is then (\w+) by (\d+)%',p); k=lambda t,x:1+(1 if t=='increased' else -1)*Fr(int(x),100)
+                    (val(a)==Fr(m[1])*k(m[2],m[3])*k(m[4],m[5])) or B('two')
+                    if Fr(m[1])*k(m[2],m[3])*100%1 or val(a)*100%1: B('cents')
+                elif 'buys an item' in p: m=re.findall(r'\$(\d+\.\d+)',p); w=abs(Fr(m[1])-Fr(m[0]))/Fr(m[1 if 'of the selling price' in p else 0]); (val(a)==w) or B('profit')
                 elif 'better value' in p:
                     m=re.findall(r'(\d+)(?: |-)[^$]*\$([\d.]+)',p.replace('pack of ','')); r=[Fr(x[1])/int(x[0]) for x in m]; best='A' if r[0]<r[1] else 'B'
                     if best!=q['correctChoice']: B('best')

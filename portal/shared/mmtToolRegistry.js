@@ -234,6 +234,38 @@ export const MMT_TOOLS = Object.freeze([
   // Each page now shows the student-login modal on load and writes an `achievements`
   // record via window.MMTSave; achievementToolName MUST match the `tool` string the page writes.
   {
+    toolId: "percentages-parts-and-percentages-quiz", title: "Percentages: Parts and Percentages — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "percentages-parts-and-percentages-student-quiz", topics: ["fdp"], stage: "Stage 4",
+    launchUrl: "/online-quizzes/stage-4/number/percentages/parts-and-percentages.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA4-FRC-C-01. masteryTopic percentages-parts-and-percentages. Ten questions, Sweet to Spicy, from the 100% of What? teaching tool: say what 100% is before you start, find a percentage, a fraction or a decimal of an amount from 10%, 5% and 1%, write one amount as a percentage of another in the same units, compare parts of different wholes, see that a percentage can be more than 100%, find a percentage of what is left, and put a mistake right. Ten questions, one mark each; first check scores. The board beside a question shows the teaching tool's own steps and stops before the answer: free at Sweet and Mild, on request at Medium (recorded as model:n/total), only after checking at Spicy. Some answers are made (drag the end of a bar, shade, sort, find two numbers that fit): what is made is tested, so any right answer is right. The MMT scientific calculator is there from Medium, on the questions that need it; once one is checked, it can press the keys. Never saves what was typed or drawn."
+  },
+  {
+    toolId: "percentages-up-down-and-back-quiz", title: "Percentages: Up, Down and Back to the Start — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "percentages-up-down-and-back-student-quiz", topics: ["fdp"], stage: "Stage 4",
+    launchUrl: "/online-quizzes/stage-4/number/percentages/up-down-and-back-to-the-start.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA4-FRC-C-01. masteryTopic percentages-up-down-and-back. Ten questions, Sweet to Spicy, from the 100% of What? teaching tool: increase and decrease an amount and see it on two bars, do it in one multiplication, find the percentage change from where it started, make two changes in a row, see why up 20% and down 20% doesn’t get back to the start, find the amount before a change, find 100% from a part, and put a mistake right. Ten questions, one mark each; first check scores. The board beside a question shows the teaching tool's own steps and stops before the answer: free at Sweet and Mild, on request at Medium (recorded as model:n/total), only after checking at Spicy. Some answers are made (drag the end of a bar, shade, sort, find two numbers that fit): what is made is tested, so any right answer is right. The MMT scientific calculator is there from Medium, on the questions that need it; once one is checked, it can press the keys. Never saves what was typed or drawn."
+  },
+  {
+    toolId: "percentages-gst-profit-and-loss-quiz", title: "Percentages: GST, Profit and Loss — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "percentages-gst-profit-and-loss-student-quiz", topics: ["fdp"], stage: "Stage 4",
+    launchUrl: "/online-quizzes/stage-4/number/percentages/gst-profit-and-loss.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA4-FRC-C-01. masteryTopic percentages-gst-profit-and-loss. Ten questions, Sweet to Spicy, from the 100% of What? teaching tool: add GST, find the GST inside a price and see why it is the price ÷ 11, fill in receipts, find a profit or a loss in dollars, write it as a percentage of the cost or of the selling price and say why they are different, set a selling price, find the cost from the selling price, and put a mistake right. Ten questions, one mark each; first check scores. The board beside a question shows the teaching tool's own steps and stops before the answer: free at Sweet and Mild, on request at Medium (recorded as model:n/total), only after checking at Spicy. Some answers are made (drag the end of a bar, shade, sort, find two numbers that fit): what is made is tested, so any right answer is right. The MMT scientific calculator is there from Medium, on the questions that need it; once one is checked, it can press the keys. Never saves what was typed or drawn."
+  },
+  {
+    toolId: "percentages-mixed-quiz", title: "Fractions, Decimals and Percentages: Mixed — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "percentages-mixed-student-quiz", topics: ["fdp"], stage: "Stage 4",
+    launchUrl: "/online-quizzes/stage-4/number/percentages/mixed.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA4-FRC-C-01. masteryTopic percentages-mixed. Ten questions, Sweet to Spicy, from every quiz of this outcome: comparing and calculating with fractions and decimals, percentages of amounts, percentage change, GST, profit and loss, and percentages in other topics (chance, graphs, averages, area, equations). Ten questions, one mark each; first check scores. The board beside a question shows the teaching tool's own steps and stops before the answer: free at Sweet and Mild, on request at Medium (recorded as model:n/total), only after checking at Spicy. Some answers are made (drag the end of a bar, shade, sort, find two numbers that fit): what is made is tested, so any right answer is right. The MMT scientific calculator is there from Medium, on the questions that need it; once one is checked, it can press the keys. Never saves what was typed or drawn."
+  },
+  {
     toolId: "fraction-to-percentage-quiz", title: "Fraction to Percentage — Student Quiz", category: "Quiz",
     enabled: true, resultCollection: "achievements", richCollection: null,
     achievementToolName: "fraction-to-percentage-student-quiz", topics: ["fdp"], stage: "Stage 4",

@@ -290,6 +290,7 @@ window.MMT_SERIES = {
     "tools": [
       "/interactive-tools/stage-5/statistics-probability/two-shots/",
       "/interactive-tools/stage-5/statistics-probability/does-it-remember/",
+      "/interactive-tools/stage-5/statistics-probability/at-least-one/",
       "/interactive-tools/stage-5/statistics-probability/battle-royale/",
       "/interactive-tools/stage-5/statistics-probability/coin-flip/"
     ]
@@ -1454,6 +1455,13 @@ window.MMT_TOOL_RELATED = {
       "/interactive-tools/stage-4/measurement-space/unit-conversion-number-line/"
     ]
   },
+  "/interactive-tools/stage-5/statistics-probability/at-least-one/": {
+    "related": [
+      "/interactive-tools/stage-4/statistics-probability/bin-toss/",
+      "/interactive-tools/stage-4/number/multiplying-fractions-area-model/",
+      "/interactive-tools/stage-5/number/compound-interest/"
+    ]
+  },
   "/interactive-tools/stage-5/statistics-probability/does-it-remember/": {
     "related": [
       "/interactive-tools/stage-4/statistics-probability/bin-toss/",
@@ -1498,6 +1506,30 @@ window.MMT_TOOL_RELATED = {
 };
 
 window.MMT_MENU_TEXT = {
+  "/interactive-tools/stage-5/statistics-probability/at-least-one/": {
+    "label": "At Least One: Who Is Left?",
+    "small": "Follow the people with no win yet, and take them from everyone"
+  },
+  "/online-quizzes/stage-4/number/percentages/parts-and-percentages.html": {
+    "label": "Parts and Percentages",
+    "small": "What is 100%? Part of an amount, one amount out of another"
+  },
+  "/online-quizzes/stage-4/number/percentages/up-down-and-back-to-the-start.html": {
+    "label": "Up, Down and Back to the Start",
+    "small": "Increase, decrease, × 1.2, two changes, the amount before"
+  },
+  "/online-quizzes/stage-4/number/percentages/gst-profit-and-loss.html": {
+    "label": "GST, Profit and Loss",
+    "small": "Add GST, take it out of a price, cost or selling price"
+  },
+  "/online-quizzes/stage-4/number/percentages/mixed.html": {
+    "label": "Fractions, Decimals and Percentages: Mixed",
+    "small": "The whole outcome, with chance, graphs and area"
+  },
+  "/worksheet-creators/stage-4/number/working-with-percentages.html": {
+    "label": "Working with Percentages",
+    "small": "Bars, tables, receipts, and a percentage fan to cut out"
+  },
   "/interactive-tools/stage-5/statistics-probability/does-it-remember/": {
     "label": "Does It Remember? Put It Back or Keep It",
     "small": "With and without replacement: when the first go changes the second, and when it doesn't"

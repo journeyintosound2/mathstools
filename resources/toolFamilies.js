@@ -346,7 +346,13 @@ window.MMT_TOOL_FAMILIES = {
     "/online-quizzes/stage-4/number/fractions-and-decimals/multiply-and-divide.html",
     "/online-quizzes/stage-4/number/fractions-and-decimals/mixed.html"
   ],
-  "/interactive-tools/stage-4/number/percent-of-what/": [],
+  "/interactive-tools/stage-4/number/percent-of-what/": [
+    "/worksheet-creators/stage-4/number/working-with-percentages.html",
+    "/online-quizzes/stage-4/number/percentages/parts-and-percentages.html",
+    "/online-quizzes/stage-4/number/percentages/up-down-and-back-to-the-start.html",
+    "/online-quizzes/stage-4/number/percentages/gst-profit-and-loss.html",
+    "/online-quizzes/stage-4/number/percentages/mixed.html"
+  ],
   "/interactive-tools/stage-4/number/which-is-bigger/": [
     "/worksheet-creators/stage-4/number/comparing-fractions-and-decimals.html",
     "/online-quizzes/stage-4/number/fractions-and-decimals/compare-and-order.html",
@@ -835,6 +841,7 @@ window.MMT_TOOL_FAMILIES = {
   ],
   "/interactive-tools/stage-5/statistics-probability/two-shots/": [],
   "/interactive-tools/stage-5/statistics-probability/does-it-remember/": [],
+  "/interactive-tools/stage-5/statistics-probability/at-least-one/": [],
   "/interactive-tools/stage-4/statistics-probability/bin-toss/": [
     "/interactive-tools/stage-4/statistics-probability/bin-toss/student-interactive/"
   ]

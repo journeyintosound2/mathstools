@@ -14,7 +14,7 @@ codes for build planning; every prompt in the banks is original.
 | Outcome | Topic in the generator | Bank | Types | Status |
 |---|---|---|---|---|
 | MA4-INT-C-01 | Integers | `question-banks/integers/` | 17 | unchanged |
-| MA4-FRC-C-01 | Fractions, Decimals and Percentages | `question-banks/fdp/` | 29 | **+3** (see below) |
+| MA4-FRC-C-01 | Fractions, Decimals and Percentages | `question-banks/fdp/` | 31 | **+5** (see below) |
 | MA4-RAT-C-01 | Ratios and Rates | `question-banks/ratios-rates/` | 21 | unchanged |
 | MA4-IND-C-01 | Indices | `question-banks/indices/` | 25 | **+1** |
 | MA4-ALG-C-01 | Algebraic Techniques | `question-banks/algebraic-techniques/` | 21 | unchanged |
@@ -103,7 +103,10 @@ experiments are Stage 5.
   with reasons, multi-step parallel-line problems with reasons.
 - **Fractions, Decimals and Percentages** (`fdp/extra-types.js`): terminating
   and recurring decimals with dot notation, one quantity as a percentage of
-  another (with unit conversion), profit and loss.
+  another (with unit conversion), profit and loss. Added 26 December 2026: profit
+  and loss out of the selling price (and the cost from a selling price), two
+  percentage changes in a row, and the total price from the GST (in `gst-tax`,
+  where the GST in a total is now found with ÷ 11).
 - **Indices** (`indices/extra-types.js`): HCF and LCM by prime factorisation.
 - **Pythagoras** (`pythagoras/extra-types.js`): identify the hypotenuse and
   state the theorem for a labelled triangle.

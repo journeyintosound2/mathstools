@@ -645,7 +645,7 @@ function gstTaxQuestion() {
   ];
   const item = choice(items);
 
-  const form = choice(["add-gst", "find-gst", "remove-gst"]);
+  const form = choice(["add-gst", "find-gst", "remove-gst", "from-gst"]);
 
   if (form === "add-gst") {
     // Given pre-GST price, find price including GST
@@ -668,7 +668,7 @@ function gstTaxQuestion() {
 
   if (form === "find-gst") {
     // Given total (inc. GST), find the GST amount
-    const base = choice([20, 30, 40, 50, 60, 80, 100, 120, 150, 200, 250, 300]);
+    const base = choice([20, 30, 40, 45, 50, 60, 75, 80, 85, 100, 120, 135, 150, 200, 250, 300]);
     const gst = base * 0.1;
     const total = base + gst;
 
@@ -678,9 +678,27 @@ function gstTaxQuestion() {
       prompt: `The total price of ${item} (including 10% GST) is ${money(total)}. How much of that is GST?`,
       answer: money(gst),
       working: [
-        `GST-inclusive price = 110% of original`,
-        `Original = ${money(total)} ÷ 1.1 = ${money(base)}`,
-        `GST = ${money(total)} − ${money(base)} = ${money(gst)}`
+        `The total is 110% of the price before GST: 11 equal parts of 10%, and the GST is one of them.`,
+        `GST = ${money(total)} ÷ 11 = ${money(gst)}`,
+        `Check: ${money(total)} − ${money(gst)} = ${money(base)}, and 10% of ${money(base)} = ${money(gst)}.`
+      ],
+      space: SPACE_SIZES.MEDIUM
+    });
+  }
+
+  if (form === "from-gst") {
+    // Given only the GST, find the total
+    const gst = choice([3, 4.5, 5, 6, 7.5, 8, 9.5, 12, 15, 25]);
+    const total = gst * 11;
+
+    return fdpQuestion({
+      type: "gst-tax",
+      marks: 2,
+      prompt: `The GST (10%) on ${item} is ${money(gst)}. Find the total price, including GST.`,
+      answer: money(total),
+      working: [
+        `The GST is 10% of the price before GST, so that price is 10 × ${money(gst)} = ${money(gst * 10)}.`,
+        `Total = ${money(gst * 10)} + ${money(gst)} = ${money(total)}`
       ],
       space: SPACE_SIZES.MEDIUM
     });

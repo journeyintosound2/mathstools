@@ -3165,6 +3165,46 @@ window.MMT_TOOL_LINKS = {
       tags: ["quiz", "fractions", "decimals", "percentages", "conversion"]
     },
     {
+      title: "Percentages: Parts and Percentages — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-4/number/percentages/parts-and-percentages.html",
+      ideas: ["percentages", "one-as-another"],
+      note: "Ten questions, Sweet to Spicy, from the 100% of What? teaching tool: say what 100% is before you start, find a percentage, a fraction or a decimal of an amount from 10%, 5% and 1%, write one amount as a percentage of another in the same units, compare parts of different wholes, see that a percentage can be more than 100%, find a percentage of what is left, and put a mistake right. The teaching tool beside the question. The MMT scientific calculator from Medium. Saves to the student dashboard.",
+      tags: ["quiz", "percentages", "percentage of an amount", "fraction of an amount", "decimal of an amount", "one quantity as a percentage of another", "units", "more than 100%", "mental strategies", "calculator", "estimate", "find the mistake", "stage 4"]
+    },
+    {
+      title: "Percentages: Up, Down and Back to the Start — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-4/number/percentages/up-down-and-back-to-the-start.html",
+      ideas: ["percentages"],
+      note: "Ten questions, Sweet to Spicy, from the 100% of What? teaching tool: increase and decrease an amount and see it on two bars, do it in one multiplication, find the percentage change from where it started, make two changes in a row, see why up 20% and down 20% doesn’t get back to the start, find the amount before a change, find 100% from a part, and put a mistake right. The teaching tool beside the question. The MMT scientific calculator from Medium. Saves to the student dashboard.",
+      tags: ["quiz", "percentages", "percentage increase", "percentage decrease", "multiplier", "percentage change", "discount", "successive percentage changes", "reverse percentages", "unitary method", "original amount", "find the mistake", "stage 4"]
+    },
+    {
+      title: "Percentages: GST, Profit and Loss — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-4/number/percentages/gst-profit-and-loss.html",
+      ideas: ["percentages"],
+      note: "Ten questions, Sweet to Spicy, from the 100% of What? teaching tool: add GST, find the GST inside a price and see why it is the price ÷ 11, fill in receipts, find a profit or a loss in dollars, write it as a percentage of the cost or of the selling price and say why they are different, set a selling price, find the cost from the selling price, and put a mistake right. The teaching tool beside the question. The MMT scientific calculator from Medium. Saves to the student dashboard.",
+      tags: ["quiz", "percentages", "GST", "goods and services tax", "divide by 11", "receipts", "profit", "loss", "cost price", "selling price", "mark-up", "financial mathematics", "find the mistake", "stage 4"]
+    },
+    {
+      title: "Fractions, Decimals and Percentages: Mixed — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-4/number/percentages/mixed.html",
+      ideas: ["percentages", "order-fdp", "add-subtract", "multiply-divide"],
+      note: "Ten questions, Sweet to Spicy, from every quiz of this outcome: comparing and calculating with fractions and decimals, percentages of amounts, percentage change, GST, profit and loss, and percentages in other topics (chance, graphs, averages, area, equations). The teaching tool beside the question. The MMT scientific calculator from Medium. Saves to the student dashboard.",
+      tags: ["quiz", "mixed", "fractions", "decimals", "percentages", "GST", "profit and loss", "percentage change", "probability", "graphs", "mean", "area", "equations", "revision", "stage 4"]
+    },
+    {
+      title: "Working with Percentages — Worksheet Creator",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-4/number/working-with-percentages.html",
+      ideas: ["percentages", "one-as-another"],
+      note: "Printable, Sweet to Spicy, from the 100% of What? teaching tool, with an answer key that finishes every bar and gives the reason: part of an amount, what is 100%, a percentage of an amount, one amount in three ways, one amount out of another, up or down, one multiplication, percentage change, the amount before, two changes in a row, receipts with GST, profit and loss, of the cost or of the selling price, spot the mistake, and always, sometimes or never. Off until ticked: a percentage fan with strips to cut out, make one to fit, and quick questions.",
+      tags: ["worksheet generator", "printable", "percentages", "percentage of an amount", "one quantity as a percentage of another", "percentage increase", "percentage decrease", "percentage change", "reverse percentages", "GST", "receipts", "profit and loss", "cost price", "selling price", "hands-on", "find the mistake", "stage 4"]
+    },
+    {
       title: "Fraction to Percentage",
       kind: "Student quiz",
       url: "/online-quizzes/stage-4/number/fraction-to-percentage.html",
@@ -8151,6 +8191,14 @@ window.MMT_TOOL_LINKS = {
       ideas: ["multistage", "multistage-problems", "simulations"],
       note: "With and without replacement, and what independent and dependent mean. Two counters from a bag: is it a fair game if you keep the first one? Follow a crowd to see the second chance change, build a fair bag as a team game, find out if going first in the line is better, and use your class's own shots to ask if people remember. Three levels; type your own.",
       tags: ["probability", "multistage", "with replacement", "without replacement", "independent events", "dependent events", "tree diagram", "area model", "sample space", "counters", "bag", "marbles", "socks", "raffle", "fair game", "game", "simulation", "class data", "two-way table", "gambler's fallacy", "fractions", "decimals", "percentages"]
+    },
+    {
+      title: "At Least One: Who Is Left?",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/statistics-probability/at-least-one/",
+      ideas: ["multistage", "multistage-problems", "simulations"],
+      note: "At least one, at most one, and the opposite (complement). Is one go at 2/5 better than two goes at 1/5? Follow the people who still have no win, and see what adding counts twice. The whole class stands up until a six comes, teams spend $10 at the fair, people are sorted by how many wins they had, and back-up lights and alarms show where it is used. Three levels; type your own.",
+      tags: ["probability", "multistage", "at least one", "at most", "exactly", "complement", "complementary events", "opposite", "independent events", "spinner", "prize wheel", "die", "dice", "coin", "game", "whole-class game", "simulation", "class data", "tree diagram", "area model", "gambler's fallacy", "reliability", "back-up", "percentages", "fractions", "decimals"]
     },
     {
       title: "Probability Spinner Simulator",
