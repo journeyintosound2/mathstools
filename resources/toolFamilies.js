@@ -304,7 +304,9 @@ window.MMT_TOOL_FAMILIES = {
   /* ---- Stage 4 · Number ---- */
   "/interactive-tools/stage-4/number/adding-fractions/": [
     "/worksheet-creators/stage-4/number/adding-subtracting-fractions.html",
-    "/online-quizzes/stage-4/number/adding-subtracting-fractions.html"
+    "/worksheet-creators/stage-4/number/operating-with-fractions-and-decimals.html?types=A,B,C,D,E,F",
+    "/online-quizzes/stage-4/number/adding-subtracting-fractions.html",
+    "/online-quizzes/stage-4/number/fractions-and-decimals/mixed-numbers-and-from-a-whole.html"
   ],
   "/interactive-tools/stage-4/number/factor-circles/": [
     "/worksheet-creators/stage-4/number/factor-circles.html",
@@ -339,10 +341,21 @@ window.MMT_TOOL_FAMILIES = {
   "/interactive-tools/stage-4/number/order-of-operations-in-words/": [
     "/worksheet-creators/stage-4/number/order-of-operations-in-words.html"
   ],
-  "/interactive-tools/stage-4/number/how-many-fit/": [],
-  "/interactive-tools/stage-4/number/which-is-bigger/": [],
+  "/interactive-tools/stage-4/number/how-many-fit/": [
+    "/worksheet-creators/stage-4/number/operating-with-fractions-and-decimals.html?types=G,H,I,J,K,L",
+    "/online-quizzes/stage-4/number/fractions-and-decimals/multiply-and-divide.html",
+    "/online-quizzes/stage-4/number/fractions-and-decimals/mixed.html"
+  ],
+  "/interactive-tools/stage-4/number/percent-of-what/": [],
+  "/interactive-tools/stage-4/number/which-is-bigger/": [
+    "/worksheet-creators/stage-4/number/comparing-fractions-and-decimals.html",
+    "/online-quizzes/stage-4/number/fractions-and-decimals/compare-and-order.html",
+    "/online-quizzes/stage-4/number/fractions-and-decimals/mixed.html"
+  ],
   "/interactive-tools/stage-4/number/rounding-decimals/": [
-    "/online-quizzes/stage-4/number/decimal-zoom.html"
+    "/worksheet-creators/stage-4/number/comparing-fractions-and-decimals.html?types=I,J",
+    "/online-quizzes/stage-4/number/decimal-zoom.html",
+    "/online-quizzes/stage-4/number/fractions-and-decimals/mixed.html"
   ],
 
   /* ---- Stage 4 · Algebra ---- */
@@ -820,6 +833,8 @@ window.MMT_TOOL_FAMILIES = {
     "/online-quizzes/stage-4/statistics-probability/data-and-graphs/build-the-graph.html",
     "/online-quizzes/stage-4/statistics-probability/data-and-graphs/mixed.html"
   ],
+  "/interactive-tools/stage-5/statistics-probability/two-shots/": [],
+  "/interactive-tools/stage-5/statistics-probability/does-it-remember/": [],
   "/interactive-tools/stage-4/statistics-probability/bin-toss/": [
     "/interactive-tools/stage-4/statistics-probability/bin-toss/student-interactive/"
   ]

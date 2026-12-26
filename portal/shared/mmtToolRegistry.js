@@ -242,6 +242,38 @@ export const MMT_TOOLS = Object.freeze([
     notes: "Ten fractions to write as percentages, Sweet to Spicy. Estimate on the double number line first (never marked), then the whole is split and one part named. Rebuilt 2026-12-01 on the shared quiz frame (online-quizzes/shared/qframe.js): one question, one answer; a model beside the question that never shows the answer; only the first check scores; types[] = per-category right/total + level.",
   },
   {
+    toolId: "fractions-and-decimals-compare-and-order-quiz", title: "Fractions and Decimals: Compare and Order — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "fractions-and-decimals-compare-and-order-student-quiz", topics: ["fdp"], stage: "Stage 4",
+    launchUrl: "/online-quizzes/stage-4/number/fractions-and-decimals/compare-and-order.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA4-FRC-C-01. masteryTopic fractions-and-decimals-compare-and-order. Ten questions, Sweet to Spicy, from the Which Is Bigger? teaching tool: shade the same amount in smaller parts, find the highest common factor and what it is for, write a fraction in simplest form, go between mixed numbers, one fraction and decimals, say which fraction or decimal is bigger and why, place numbers on a line above and below zero, put fractions, decimals and percentages in order, find a number between two others, and put a mistake right. Ten questions, one mark each; first check scores. The board beside a question shows the teaching tool's own steps and stops before the answer: free at Sweet and Mild, on request at Medium (recorded as model:n/total), only after checking at Spicy. A fraction is typed in its own boxes (whole, top, bottom), and the same amount written another way is right unless the question says how to write it. Some answers are made (shade, mark, order, drag, write two that fit): what is made is tested, so any right answer is right. The calculator is there from Medium, only on questions where it can't do the whole job. Never saves what was typed or drawn."
+  },
+  {
+    toolId: "fractions-and-decimals-mixed-numbers-quiz", title: "Fractions: Mixed Numbers and From a Whole — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "fractions-and-decimals-mixed-numbers-student-quiz", topics: ["fdp"], stage: "Stage 4",
+    launchUrl: "/online-quizzes/stage-4/number/fractions-and-decimals/mixed-numbers-and-from-a-whole.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA4-FRC-C-01. masteryTopic fractions-and-decimals-mixed-numbers. Ten questions, Sweet to Spicy, from the Adding and Subtracting Fractions teaching tool: add and take away mixed numbers, see when the parts make another whole, cut one whole up when there isn’t enough to take from, take a fraction or a mixed number from a whole number by cutting or by counting up, say about how big the answer is first, find a missing number, use a pyramid of bricks, solve problems with lengths, times and litres, make two mixed numbers that fit, and put a mistake right. Ten questions, one mark each; first check scores. The board beside a question shows the teaching tool's own steps and stops before the answer: free at Sweet and Mild, on request at Medium (recorded as model:n/total), only after checking at Spicy. A fraction is typed in its own boxes (whole, top, bottom), and the same amount written another way is right unless the question says how to write it. Some answers are made (shade, mark, order, drag, write two that fit): what is made is tested, so any right answer is right. The calculator is there from Medium, only on questions where it can't do the whole job. Never saves what was typed or drawn."
+  },
+  {
+    toolId: "fractions-and-decimals-multiply-and-divide-quiz", title: "Fractions and Decimals: Multiply and Divide — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "fractions-and-decimals-multiply-and-divide-student-quiz", topics: ["fdp"], stage: "Stage 4",
+    launchUrl: "/online-quizzes/stage-4/number/fractions-and-decimals/multiply-and-divide.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA4-FRC-C-01. masteryTopic fractions-and-decimals-multiply-and-divide. Ten questions, Sweet to Spicy, from the How Many Fit? teaching tool: decide whether an answer is more or less than you started with, multiply fractions, mixed numbers and decimals as the area of a rectangle, count how many pieces fit and say what part of another piece is left, find a whole from a part, explain why dividing by a fraction is multiplying by it turned over, estimate and catch a calculator slip, choose the calculation in a problem, make a multiplication or division to fit, and put a mistake right. Ten questions, one mark each; first check scores. The board beside a question shows the teaching tool's own steps and stops before the answer: free at Sweet and Mild, on request at Medium (recorded as model:n/total), only after checking at Spicy. A fraction is typed in its own boxes (whole, top, bottom), and the same amount written another way is right unless the question says how to write it. Some answers are made (shade, mark, order, drag, write two that fit): what is made is tested, so any right answer is right. The calculator is there from Medium, only on questions where it can't do the whole job. Never saves what was typed or drawn."
+  },
+  {
+    toolId: "fractions-and-decimals-mixed-quiz", title: "Fractions and Decimals: Mixed — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "fractions-and-decimals-mixed-student-quiz", topics: ["fdp"], stage: "Stage 4",
+    launchUrl: "/online-quizzes/stage-4/number/fractions-and-decimals/mixed.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA4-FRC-C-01. masteryTopic fractions-and-decimals-mixed. Ten questions, Sweet to Spicy, from the other three Fractions and Decimals quizzes, with Exact or about? joined in (what does the job need, up or down, rounding too early), and fractions and decimals inside equations, probability, averages, perimeter and area. Ten questions, one mark each; first check scores. The board beside a question shows the teaching tool's own steps and stops before the answer: free at Sweet and Mild, on request at Medium (recorded as model:n/total), only after checking at Spicy. A fraction is typed in its own boxes (whole, top, bottom), and the same amount written another way is right unless the question says how to write it. Some answers are made (shade, mark, order, drag, write two that fit): what is made is tested, so any right answer is right. The calculator is there from Medium, only on questions where it can't do the whole job. Never saves what was typed or drawn."
+  },
+  {
     toolId: "adding-subtracting-fractions-quiz", title: "Adding and Subtracting Fractions — Student Quiz", category: "Quiz",
     enabled: true, resultCollection: "achievements", richCollection: null,
     achievementToolName: "adding-subtracting-fractions-student-quiz", topics: ["fdp"], stage: "Stage 4",   // five levels: sweet/mild/medium/spicy/extrahot (extrahot = coprime denominators <= 10, no model)

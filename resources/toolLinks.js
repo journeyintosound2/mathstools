@@ -2933,6 +2933,14 @@ window.MMT_TOOL_LINKS = {
 
   "MA4-FRC-C-01": [
     {
+      title: "100% of What? Percentages, GST, Profit and Loss",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-4/number/percent-of-what/",
+      ideas: ["percentages", "one-as-another", "multiply-divide"],
+      note: "Every percentage is a percentage of something, so say what 100% is first. A percentage ruler sits beside a bar of the amount, with its 100% pinned to the end of the whole: change the whole and it stretches. Five tabs. Part of what? 45 min of a 2 h film: the same units, then a fraction, a decimal and a percentage. A percentage of it: build 35% of $80 from 10%, 10%, 10% and half of 10%, then 0.35 × 80; fractions and decimals of an amount too. Up and down: find the change and add it, then × 1.2 as the quicker way; and why up 20% then down 20% isn’t back at the start. Back to the start: 80% is $60, so 10%, then 100%; and GST, where the price is 110%, so ÷ 11. Profit and loss: the same $10 is 25% of the cost and 20% of the selling price. Four levels, Sweet to Spicy. Challenges, and type your own.",
+      tags: ["percentage", "percentages", "percent", "per cent", "percentage of an amount", "percentage of a quantity", "one quantity as a percentage of another", "fraction of an amount", "decimal of an amount", "fraction of a quantity", "same units", "percentage increase", "percentage decrease", "percentage change", "increase and decrease", "discount", "sale", "mark up", "multiplier", "unitary method", "one per cent", "reverse percentages", "original amount", "find the whole", "gst", "goods and services tax", "divide by 11", "profit", "loss", "profit and loss", "cost price", "selling price", "percentage profit", "more than 100%", "successive percentages", "percentage bar", "double number line", "bar model", "ruler", "predict first", "challenge", "type your own", "stage 4"]
+    },
+    {
       title: "How Many Fit? Multiplying and Dividing",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-4/number/how-many-fit/",
@@ -3075,6 +3083,54 @@ window.MMT_TOOL_LINKS = {
       ideas: ["multiply-divide"],
       note: "Five lettered sections, each handing the student a different amount of the model: shade a square already cut both ways; finish one where only the second fraction is cut and shaded; read a shaded model backwards and write the multiplication; cut up a blank square yourself; or plain fluency with no model at all. Three models per row, four spice levels, a simplest-form step, an answer key with the models shaded in, and a misconception to argue with at the foot of every page. Trilingual EN / AR / FA \u2014 instructions print bilingually, the maths stays Western.",
       tags: ["worksheet", "fractions", "multiplying fractions", "area model", "unit square", "shading", "of", "denominators multiply", "numerators multiply", "simplifying", "reasoning", "misconceptions", "answer key"]
+    },
+    {
+      title: "Fractions and Decimals: Compare and Order — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-4/number/fractions-and-decimals/compare-and-order.html",
+      ideas: ["equivalence", "order-fdp", "fdp-conversions"],
+      note: "Ten questions, Sweet to Spicy, from the Which Is Bigger? teaching tool: shade the same amount in smaller parts, find the highest common factor and what it is for, write a fraction in simplest form, go between mixed numbers, one fraction and decimals, say which fraction or decimal is bigger and why, place numbers on a line above and below zero, put fractions, decimals and percentages in order, find a number between two others, and put a mistake right. The teaching tool beside the question. A calculator from Medium. Saves to the student dashboard.",
+      tags: ["quiz", "equivalent fractions", "simplest form", "highest common factor", "mixed numbers", "improper fractions", "compare fractions", "compare decimals", "order fractions", "ordering", "number line", "negative fractions", "percentages", "terminating and recurring decimals", "find the mistake", "stage 4"]
+    },
+    {
+      title: "Fractions: Mixed Numbers and From a Whole — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-4/number/fractions-and-decimals/mixed-numbers-and-from-a-whole.html",
+      ideas: ["add-subtract"],
+      note: "Ten questions, Sweet to Spicy, from the Adding and Subtracting Fractions teaching tool: add and take away mixed numbers, see when the parts make another whole, cut one whole up when there isn’t enough to take from, take a fraction or a mixed number from a whole number by cutting or by counting up, say about how big the answer is first, find a missing number, use a pyramid of bricks, solve problems with lengths, times and litres, make two mixed numbers that fit, and put a mistake right. The teaching tool beside the question. A calculator from Medium. Saves to the student dashboard.",
+      tags: ["quiz", "mixed numbers", "add mixed numbers", "subtract mixed numbers", "subtract from a whole number", "regrouping", "count up", "missing number", "estimate first", "word problems", "find the mistake", "stage 4"]
+    },
+    {
+      title: "Fractions and Decimals: Multiply and Divide — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-4/number/fractions-and-decimals/multiply-and-divide.html",
+      ideas: ["multiply-divide"],
+      note: "Ten questions, Sweet to Spicy, from the How Many Fit? teaching tool: decide whether an answer is more or less than you started with, multiply fractions, mixed numbers and decimals as the area of a rectangle, count how many pieces fit and say what part of another piece is left, find a whole from a part, explain why dividing by a fraction is multiplying by it turned over, estimate and catch a calculator slip, choose the calculation in a problem, make a multiplication or division to fit, and put a mistake right. The teaching tool beside the question. A calculator from Medium. Saves to the student dashboard.",
+      tags: ["quiz", "multiply fractions", "divide fractions", "multiply decimals", "divide decimals", "mixed numbers", "reciprocal", "area model", "how many fit", "estimate", "calculator", "negative fractions", "word problems", "find the mistake", "stage 4"]
+    },
+    {
+      title: "Fractions and Decimals: Mixed — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-4/number/fractions-and-decimals/mixed.html",
+      ideas: ["order-fdp", "add-subtract", "multiply-divide", "round-decimals"],
+      note: "Ten questions, Sweet to Spicy, from the other three Fractions and Decimals quizzes, with Exact or about? joined in (what does the job need, up or down, rounding too early), and fractions and decimals inside equations, probability, averages, perimeter and area. The teaching tool beside the question. A calculator from Medium. Saves to the student dashboard.",
+      tags: ["quiz", "mixed", "fractions", "decimals", "compare", "mixed numbers", "multiply", "divide", "rounding", "exact or about", "equations", "probability", "mean", "perimeter and area", "revision", "stage 4"]
+    },
+    {
+      title: "Comparing and Ordering Fractions and Decimals — Worksheet Creator",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-4/number/comparing-fractions-and-decimals.html",
+      ideas: ["equivalence", "order-fdp", "fdp-conversions", "terminating-recurring", "round-decimals"],
+      note: "Printable, Sweet to Spicy, from the Which Is Bigger? teaching tool and the Exact or about? tab of Decimal Zoom Rounding, with an answer key that shades every bar and gives the reason: the same amount in smaller parts, simplest form and the highest common factor, mixed numbers three ways, which is bigger and why, decimals side by side, on the number line above and below zero, put them in order, something in between, decimals that stop or go on, exact or about, two amounts around us, always, sometimes or never, and spot the mistake. Off until ticked: fraction strips to cut out, a digits puzzle, and quick questions.",
+      tags: ["worksheet generator", "printable", "equivalent fractions", "simplest form", "highest common factor", "mixed numbers", "improper fractions", "compare fractions", "compare decimals", "order fractions", "number line", "negative fractions", "terminating and recurring decimals", "approximation", "fraction strips", "hands-on", "find the mistake", "stage 4"]
+    },
+    {
+      title: "Operating with Mixed Numbers, Fractions and Decimals — Worksheet Creator",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-4/number/operating-with-fractions-and-decimals.html",
+      ideas: ["add-subtract", "multiply-divide"],
+      note: "Printable, Sweet to Spicy, from the How Many Fit? teaching tool and the new tabs of Adding and Subtracting Fractions, with an answer key that finishes every picture: add mixed numbers, take from a whole number by cutting one whole, take a mixed number away, look first, an easier way, missing numbers and pyramids, more or less than you started with, multiply on squares and in four pieces, one fact for many decimals, how many fit, why turn it over, estimate then calculate, problems, fractions and decimals in other topics, and spot the mistake. Off until ticked: pieces to cut out and lay along a tape, make one to fit, and quick questions.",
+      tags: ["worksheet generator", "printable", "mixed numbers", "add mixed numbers", "subtract mixed numbers", "subtract from a whole number", "multiply fractions", "divide fractions", "multiply decimals", "divide decimals", "reciprocal", "area model", "how many fit", "estimate", "word problems", "hands-on", "find the mistake", "stage 4"]
     },
     {
       title: "Adding and Subtracting Fractions",
@@ -8079,6 +8135,22 @@ window.MMT_TOOL_LINKS = {
       url: "/worksheet-creators/stage-5/statistics-probability/probability-a/",
       note: "Core outcome. Covers describe multistage chance experiments involving independent and dependent events; solve problems for multistage chance experiments; design and use simulations to model and examine situations involving probability. Basic keeps to the first steps of each content statement; Expected is the whole outcome. Every content statement, with an answer key and reasons. English only for now.",
       tags: ["worksheet generator", "printable", "whole topic", "probability", "tree diagrams", "multistage"]
+    },
+    {
+      title: "Two Shots: Both, One or None",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/statistics-probability/two-shots/",
+      ideas: ["multistage", "multistage-problems", "simulations"],
+      note: "Start here for multistage chance. A crowd has two shots each: a share of a share is why chances multiply. The same people make the tree diagram, the square and the fair price. Price battle for two teams (the better price wins, not the luckier one), a race that shows why a total of 7 wins, three in a row, and your class's own results against 1,000 pretend classes. Three levels; type your own.",
+      tags: ["probability", "multistage", "tree diagram", "area model", "multiply", "independent events", "both", "at least one", "sample space", "two dice", "coins", "spinners", "outcomes", "simulation", "class data", "fair price", "game", "bin toss", "fractions", "decimals", "percentages"]
+    },
+    {
+      title: "Does It Remember? Put It Back or Keep It",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/statistics-probability/does-it-remember/",
+      ideas: ["multistage", "multistage-problems", "simulations"],
+      note: "With and without replacement, and what independent and dependent mean. Two counters from a bag: is it a fair game if you keep the first one? Follow a crowd to see the second chance change, build a fair bag as a team game, find out if going first in the line is better, and use your class's own shots to ask if people remember. Three levels; type your own.",
+      tags: ["probability", "multistage", "with replacement", "without replacement", "independent events", "dependent events", "tree diagram", "area model", "sample space", "counters", "bag", "marbles", "socks", "raffle", "fair game", "game", "simulation", "class data", "two-way table", "gambler's fallacy", "fractions", "decimals", "percentages"]
     },
     {
       title: "Probability Spinner Simulator",

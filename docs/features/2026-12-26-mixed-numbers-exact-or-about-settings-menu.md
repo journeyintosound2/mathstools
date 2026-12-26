@@ -25,7 +25,7 @@ All the people, prices and measurements are made up.
 The older tabs keep their own code and their own look. The new tabs use the relate kit (`stage.js`) in a function of their own. `TWIN` gives both sides one row of tabs, one top bar and one `MMTShell`: `TWIN.tab(3, "mode3", "new")`, `TWIN.shell("old")` in place of `MMTShell`, `TWIN.enter("new", f)`, and `TWIN.start({ old:"New pair", new:"New question" })` last of all. In the page, class `twA` is on what belongs to the older tabs, and `twB` on what belongs to the new ones. Hooks for tests: `__AFX__`, `__EOA__` (and `__ADDFRAC__`, `__ZR__` as before).
 
 ## The Settings menu, and full screen on a phone
-- On a phone, and on a tablet held upright, the Settings menu hung off the left of the screen in every teaching tool. One rule in `tools/tool-shell/shell.css` (the lines dated 2026-12-26) puts it on the screen. It is in 132 pages. **The Unit Circle Applications page was left alone** (Jeff, 18 December: leave its code as it is), so its menu still hangs off.
+- On a phone, and on a tablet held upright, the Settings menu hung off the left of the screen in every teaching tool. One rule in `tools/tool-shell/shell.css` (the lines dated 2026-12-26) puts it on the screen. It is in 132 pages. **The Unit Circle Applications page was left alone that day** (Jeff, 18 December: leave its code as it is). In Phase 4 it got the same rule and nothing else, with his yes (26 December).
 - On a phone in full screen, 91 tools gave the side panel all the room and the board none. Now the board has the screen. The rule is in `tools/relate/stage.css` and in the 61 sources with a copy of their own.
 - Only those lines changed in the other pages (`Claude outputs/lane2/swap-settings.py` puts them in, and can be run twice).
 

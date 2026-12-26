@@ -420,14 +420,15 @@
   }
   $("qVeil").addEventListener("animationend", e => { if(e.target.classList.contains("qPop")) $("qVeil").classList.remove("pop"); });
   /* on a narrow board there is no room beside the picture: what an answer means is said here, in place of the tip */
-  const whyOf = (s, v) => { const a = s.ask, w = !G.wide && a && !a.hold && v != null && a.why && a.why[v]; return w ? `<span class="hw${rightA(a, v) ? " good" : ""}">${NB(w)}</span>` : ""; };
+  /* a step may carry back(long): what the class called at the start, said after a right answer; back(true) is its longest form, for the space it needs */
+  const whyOf = (s, v, long) => { const a = s.ask, w = !G.wide && a && !a.hold && v != null && a.why && a.why[v], r = w && rightA(a, v); return w ? `<span class="hw${r ? " good" : ""}">${NB(w)}</span>${r && s.back ? NB(s.back(long)) : ""}` : ""; };
   const hintHTML = s => `<span><b>${ST.indexOf(s)}. ${s.t}</b> ${whyOf(s, S.votes[s.id]) || tipOf(s)}</span>`;
   function fitHint(hint){
     const key = qKey + "|" + ST.length + "@" + hint.clientWidth + "/" + getComputedStyle(hint).fontSize + G.wide;
     if(key === hintKey) return;
     hintKey = key;
     const keep = hint.innerHTML; hint.style.minHeight = "";
-    let mx = 0; ST.forEach((s, i) => { if(!i) return; [tipOf(s)].concat(s.ask ? s.ask.opts.map(o => whyOf(s, o[0])).filter(Boolean) : []).forEach(w => { hint.innerHTML = `<span><b>${i}. ${s.t}</b> ${w}</span>`; mx = Math.max(mx, hint.scrollHeight); }); });
+    let mx = 0; ST.forEach((s, i) => { if(!i) return; [tipOf(s)].concat(s.ask ? s.ask.opts.map(o => whyOf(s, o[0], true)).filter(Boolean) : []).forEach(w => { hint.innerHTML = `<span><b>${i}. ${s.t}</b> ${w}</span>`; mx = Math.max(mx, hint.scrollHeight); }); });
     hint.innerHTML = keep; hint.dataset.sig = "\u0000"; hint.style.minHeight = mx + "px";
   }
   function renderText(){

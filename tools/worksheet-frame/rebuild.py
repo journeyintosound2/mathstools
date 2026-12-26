@@ -97,6 +97,8 @@ MAP = {
   'equations-of-lines': ('worksheet-creators/stage-5/algebra/equations-of-lines.html', 'eol'),
   'shapes-on-the-plane': ('worksheet-creators/stage-5/algebra/shapes-on-the-plane.html', 'sop'),
   'moves-and-symmetry': ('worksheet-creators/stage-5/algebra/moves-and-symmetry.html', 'mas'),
+  'comparing-fractions-and-decimals': ('worksheet-creators/stage-4/number/comparing-fractions-and-decimals.html', 'cfd'),
+  'operating-with-fractions-and-decimals': ('worksheet-creators/stage-4/number/operating-with-fractions-and-decimals.html', 'ofd'),
 }
 only = sys.argv[2:] 
 for name, dest in MAP.items():

@@ -1,0 +1,28 @@
+# tools/chance: the picture kit for the Probability series
+
+One idea carries the whole series: **a chance is a share of a crowd**. The same people are used in every picture, and they walk from one picture to the
+next, so a tree, a square, a list of outcomes and a row of piles are seen as four ways to organise one set of results.
+
+Include these after `tools/relate/` `util.js`, `bits.js`, `stage.js`, `steps.js` and `parts.js`, in this order. Used by **Two Shots: Both, One or None**
+(`tools/tool-shell/src/two-shots.html`, without the last two files) and **Does It Remember? Put It Back or Keep It** (`does-it-remember.html`), both 26 December 2026. Plan for the series: project doc `claude/probability-series-plan.md`.
+
+| File | What it is |
+|---|---|
+| `chance.js` | Chances as exact fractions (`qx` × , `qp` +, `qn` 1 −), written as a fraction, a decimal or a percentage by `S.set.form` (`cT`, `cH`, `cS`, `cEq`). Real random goes (`luck`, `tally`) and an order that stays the same for one question (`kept`). `askN`: a question whose choices are numbers, smallest first; choices worth the same are dropped. `ft(k)`: small words on the board, never too small to read on a phone |
+| `crowd.js` | People cut into strips, one strip for each go: first **blue**, second **orange**, third **purple**, white when it didn't come off (`figH`, `look`, `crowdS`). Where they stand and how they walk (`blockIn`, `seat`, `walk`, `late`), a tree with the crowd at its ends (`treeG`, `branchS`, `pillS`), the square cut across and down (`squareG`, `braceS`) |
+| `things.js` | The fair: a hoop, a bin, a ring toss, their balls and rings (`TARGET`, `ballH`, `standT` puts one on the ground), a stall, a coin, a die, a spinner. All drawn here. **Nothing copies a real coin, product or brand** |
+| `luck.js` | What many goes look like: one dot is one day, or one pretend class (`dotsF`, `dotsS`, `axisS`). A row of dots that isn't full is centred on its value |
+| `play.js` | Trying it by hand, then many at a time: a run that counts up on the board (`goRun`, `runOf`, `stopRun`; what one go is comes from the tool), people waiting on a tray and walking in (`trayP`, `inP`, `trayS`), and words for luck (`farW`: often, sometimes, rarely; `in100`). Two Shots has its own older copies of these |
+| `bag.js` | Counters, lollies and socks (`thingH`; a dashed ring is the one that was kept, `goneH`), and what holds them: a bag, a jar, a drawer (`bagF`, `bagS`). The grid of every pair (`pairF`, `pairG`: `d` makes the same-counter-twice squares fall off, `s` colours the winners). The square with a step (`stepF`, `stepS`): the second cut is at a different height on each side when the second chance depends on the first |
+
+## Rules for the series
+- **Say it the same way everywhere**: *a share of a share* (multiply), *put the groups together* (add), *who is left?* (take from 1).
+- Everyone commits before anything is shown. By hand first, then 10, then 100 or 1,000.
+- **The better call wins, not the luckier one**: scores are the profit on an average day, never one day's luck.
+- A school fair with play money, and students run the stalls. No poker machines, betting or playing cards.
+- Class results are counts only, no names, kept on that computer.
+- **It remembers** (dependent) and **it doesn't remember** (independent) are always said with *kept* and *put back*, and with *without replacement* and *with replacement*.
+- **Look back at the call.** A question answered before anything is shown is answered again later: `verdict` in the step's `tipNow`, and `back:calledBack(…)` for a phone (`tools/relate/steps.js`).
+- One line of words above the board, and at most two pictures at once.
+
+A change to a file here → rebuild every tool that includes it (`python3 build.py src/<tool>.html …` from `tools/tool-shell/`).

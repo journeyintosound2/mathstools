@@ -75,7 +75,8 @@ window.MMT_SERIES = {
       "/interactive-tools/stage-4/number/adding-fractions/",
       "/interactive-tools/stage-4/number/multiplying-fractions-area-model/",
       "/interactive-tools/stage-4/number/how-many-fit/",
-      "/interactive-tools/stage-4/number/fraction-to-percentage/"
+      "/interactive-tools/stage-4/number/fraction-to-percentage/",
+      "/interactive-tools/stage-4/number/percent-of-what/"
     ]
   },
   "like-terms": {
@@ -287,6 +288,8 @@ window.MMT_SERIES = {
   "multistage": {
     "name": "Multistage probability",
     "tools": [
+      "/interactive-tools/stage-5/statistics-probability/two-shots/",
+      "/interactive-tools/stage-5/statistics-probability/does-it-remember/",
       "/interactive-tools/stage-5/statistics-probability/battle-royale/",
       "/interactive-tools/stage-5/statistics-probability/coin-flip/"
     ]
@@ -1130,6 +1133,15 @@ window.MMT_TOOL_RELATED = {
       "/interactive-tools/stage-3/number/multiply-divide-by-ten/"
     ]
   },
+  "/interactive-tools/stage-4/number/percent-of-what/": {
+    "related": [
+      "/interactive-tools/stage-3/number/fraction-of-amount-division/",
+      "/interactive-tools/stage-4/ratios-rates/stacked-bar-ratio/",
+      "/interactive-tools/stage-4/measurement-space/unit-conversion-number-line/",
+      "/interactive-tools/stage-5/number/simple-interest/",
+      "/interactive-tools/stage-5/number/compound-interest/"
+    ]
+  },
   "/interactive-tools/stage-4/number/which-is-bigger/": {
     "related": [
       "/interactive-tools/stage-4/number/factor-circles/",
@@ -1232,6 +1244,7 @@ window.MMT_TOOL_RELATED = {
   },
   "/interactive-tools/stage-4/statistics-probability/bin-toss/": {
     "related": [
+      "/interactive-tools/stage-5/statistics-probability/two-shots/",
       "/interactive-tools/stage-5/statistics-probability/financial-expectation-spinner/"
     ],
     "practise": [
@@ -1441,6 +1454,21 @@ window.MMT_TOOL_RELATED = {
       "/interactive-tools/stage-4/measurement-space/unit-conversion-number-line/"
     ]
   },
+  "/interactive-tools/stage-5/statistics-probability/does-it-remember/": {
+    "related": [
+      "/interactive-tools/stage-4/statistics-probability/bin-toss/",
+      "/interactive-tools/stage-5/statistics-probability/samples-and-surveys/",
+      "/interactive-tools/stage-4/number/multiplying-fractions-area-model/"
+    ]
+  },
+  "/interactive-tools/stage-5/statistics-probability/two-shots/": {
+    "related": [
+      "/interactive-tools/stage-4/statistics-probability/bin-toss/",
+      "/interactive-tools/stage-5/statistics-probability/financial-expectation-spinner/",
+      "/interactive-tools/stage-4/number/multiplying-fractions-area-model/",
+      "/interactive-tools/stage-5/statistics-probability/samples-and-surveys/"
+    ]
+  },
   "/interactive-tools/stage-5/statistics-probability/battle-royale/": {
     "related": [
       "/interactive-tools/stage-5/statistics-probability/financial-expectation-spinner/"
@@ -1470,6 +1498,50 @@ window.MMT_TOOL_RELATED = {
 };
 
 window.MMT_MENU_TEXT = {
+  "/interactive-tools/stage-5/statistics-probability/does-it-remember/": {
+    "label": "Does It Remember? Put It Back or Keep It",
+    "small": "With and without replacement: when the first go changes the second, and when it doesn't"
+  },
+  "/interactive-tools/stage-5/statistics-probability/two-shots/": {
+    "label": "Two Shots: Both, One or None",
+    "small": "A share of a share: why chances multiply, with a price battle and your class's own results"
+  },
+  "/online-quizzes/stage-4/number/fractions-and-decimals/compare-and-order.html": {
+    "label": "Compare and Order",
+    "small": "Same amount, which is bigger and why, in order on a line"
+  },
+  "/online-quizzes/stage-4/number/fractions-and-decimals/mixed-numbers-and-from-a-whole.html": {
+    "label": "Mixed Numbers and From a Whole",
+    "small": "+ and − with mixed numbers, 3 − 1 2/5, missing numbers"
+  },
+  "/online-quizzes/stage-4/number/fractions-and-decimals/multiply-and-divide.html": {
+    "label": "Multiply and Divide",
+    "small": "More or less, a rectangle’s area, how many fit, estimates"
+  },
+  "/online-quizzes/stage-4/number/fractions-and-decimals/mixed.html": {
+    "label": "Mixed",
+    "small": "All three, with exact or about, equations, chance and area"
+  },
+  "/worksheet-creators/stage-4/number/comparing-fractions-and-decimals.html": {
+    "label": "Comparing and Ordering Fractions and Decimals",
+    "small": "Same amount, which is bigger, in order, strips to cut out"
+  },
+  "/worksheet-creators/stage-4/number/operating-with-fractions-and-decimals.html": {
+    "label": "Operating with Mixed Numbers, Fractions and Decimals",
+    "small": "+ − × ÷ with bars and squares, pieces to cut out"
+  },
+  "/worksheet-creators/stage-4/number/operating-with-fractions-and-decimals.html?types=A,B,C,D,E,F": {
+    "label": "Mixed Numbers and From a Whole",
+    "small": "Add, take away, count up, missing numbers"
+  },
+  "/worksheet-creators/stage-4/number/operating-with-fractions-and-decimals.html?types=G,H,I,J,K,L": {
+    "label": "Multiply and Divide",
+    "small": "More or less, squares, how many fit, estimate"
+  },
+  "/worksheet-creators/stage-4/number/comparing-fractions-and-decimals.html?types=I,J": {
+    "label": "Exact or About?",
+    "small": "Decimals that stop or go on, what the job needs"
+  },
   "/online-quizzes/stage-5/ratios-rates/rates-of-change/how-is-it-changing.html": {
     "label": "How Is It Changing?",
     "small": "Which way does it go, and what do its steps do? Name the change, and tell the story of a trip"
@@ -2749,6 +2821,10 @@ window.MMT_MENU_TEXT = {
   "/interactive-tools/stage-4/number/how-many-fit/": {
     "label": "How Many Fit? Multiplying and Dividing",
     "small": "Fractions and decimals: bigger or smaller, rectangles, and why you turn it over"
+  },
+  "/interactive-tools/stage-4/number/percent-of-what/": {
+    "label": "100% of What? Percentages",
+    "small": "Part of what, up and down, back to the start, GST, profit and loss"
   },
   "/interactive-tools/stage-4/number/which-is-bigger/": {
     "label": "Which Is Bigger? Comparing and Ordering",
