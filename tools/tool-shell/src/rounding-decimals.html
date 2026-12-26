@@ -4,9 +4,14 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>Decimal Zoom Rounding | Mills Maths Tools</title>
-  <meta name="description" content="Rounding as choosing the closer benchmark: the number line zooms ten times at each place, the class estimates where the number sits, and the closer benchmark is the rounded value." />
+  <meta name="description" content="Rounding as choosing the closer benchmark: the number line zooms ten times at each place, the class estimates where the number sits, and the closer benchmark is the rounded value. Then exact or about: what the job needs decides how close is close enough, when to round up or down, and why to round last." />
   <style>
 /*@SHELL_CSS@*/
+/*@INC relate/stage.css@*/
+/*@INC relate/bits.css@*/
+/*@INC relate/steps.css@*/
+/*@INC relate/parts.css@*/
+/*@INC relate/twin.css@*/
     :root{ --actual:#0f766e; --actual-soft:#ccfbf1; --guess:#f97316; --guess-soft:#ffedd5; --half:#7c3aed;
       --mono:ui-monospace,"SF Mono","SFMono-Regular",Menlo,Consolas,"Roboto Mono",monospace; }
     .numberPanel{
@@ -197,7 +202,7 @@
     .progress{ padding:2px 6px 0; }
     .pnode{ flex:1 1 90px; }
     .nl-respill{ fill:#dcfce7; stroke:#22c55e; stroke-width:2; }
-    .boardWrap{ border-radius:18px; background:radial-gradient(circle at 15% 10%,rgba(37,99,235,.06),transparent 18rem),radial-gradient(circle at 85% 0%,rgba(124,58,237,.05),transparent 18rem),#fff; }
+    #oldWrap{ border-radius:18px; background:radial-gradient(circle at 15% 10%,rgba(37,99,235,.06),transparent 18rem),radial-gradient(circle at 85% 0%,rgba(124,58,237,.05),transparent 18rem),#fff; }
     .numIn.wide{ width:100%; text-align:left; padding:0 12px; font-family:var(--mono); font-size:1.3rem; height:44px; }
     .numIn.invalid{ border-color:#dc2626; }
     .qMsg{ margin:6px 0 0; font-size:.78rem; font-weight:800; color:var(--muted); }
@@ -205,6 +210,12 @@
     .eyebrow{ font-size:.68rem; letter-spacing:.14em; text-transform:uppercase; font-weight:950; color:var(--muted); margin-bottom:6px; }
     .sLine .m{ font-family:var(--mono); font-size:1rem; }
     @media (prefers-reduced-motion:reduce){ .stmt .res{ animation:none; } }
+    /* ---------- tab 3 (2026-12-26) ---------- */
+    .bigN{ font-size:1.6em; line-height:1.25; white-space:normal; margin:.1em 0; text-align:center; } .bigN .fr{ font-size:.8em; }
+    .taskL{ font-weight:850; font-size:.98em; line-height:1.35; color:var(--ink); } .qSlot .prb{ font-family:var(--uiFont); font-weight:800; font-size:.64em; line-height:1.45; color:var(--ink); } .prbS{ display:block; font-weight:750; font-size:.88em; line-height:1.38; color:var(--line); margin-bottom:.4em; }
+    .chal{ border:1.5px solid #f9a8d4; background:#fdf2f8; color:#831843; border-radius:.8em; padding:.4em .65em; font-weight:850; font-size:.94em; line-height:1.4; margin-top:.5em; } .chal.done{ border-color:#86efac; background:#dcfce7; color:#14532d; }
+    .ovRow .ovChip{ white-space:normal; max-width:100%; text-align:left; line-height:1.25; }
+    .fr, .nw{ font-family:var(--mathFont); font-weight:700; } .boxQ{ display:inline-block; width:.85em; height:.95em; border:.09em dashed var(--unk); border-radius:.16em; vertical-align:-.12em; }
   </style>
 <!--@HEAD@-->
 </head>
@@ -217,6 +228,7 @@
         <div class="menuWrap">
           <button class="btn" id="settingsBtn" type="button" aria-haspopup="true" aria-expanded="false">Settings &#9662;</button>
           <nav class="dropMenu settingsMenu" id="settingsMenu" aria-label="Settings">
+            <div class="setG" id="setOld">
             <div class="settingsHead">How it runs</div>
             <label class="sw"><input type="checkbox" id="estToggle" checked><span class="track"></span><span>Students estimate first</span></label>
             <label class="selRow"><span>Order</span>
@@ -226,11 +238,23 @@
               </select>
             </label>
             <div class="settingsRule" role="separator"></div>
-            <div class="settingsHead">On screen</div>
-            <!--@FSZ@-->
+            <div class="settingsHead">The number line</div>
             <label class="sw"><input type="checkbox" id="midToggle" checked><span class="track"></span><span>Halfway marker</span></label>
             <label class="sw"><input type="checkbox" id="digitToggle"><span class="track"></span><span>Digit-rule connection</span></label>
             <p class="settingsNote">The digit rule lights the deciding digit and names it in the steps. Off by default, so the number line stays the main idea.</p>
+            </div>
+            <div class="setG" id="setNew" hidden>
+            <div class="settingsHead">New questions</div>
+            <label class="selRow" id="levRow"><span>Level</span>
+              <select id="levSel" aria-label="Level"><option value="mix">Mixed</option><option value="sweet">Sweet: exact, or about?</option><option value="mild">Mild: up or down, and how close</option><option value="med">Medium: numbers that are close together</option><option value="spicy">Spicy: rounding too early</option></select></label>
+            <div class="settingsRule" role="separator"></div>
+            <div class="settingsHead">Steps</div>
+            <label class="sw" id="whatRow"><input type="checkbox" id="whatToggle"><span class="track"></span><span>The extra questions</span></label>
+            <label class="sw" id="temRow"><input type="checkbox" id="temToggle"><span class="track"></span><span>Tempting mistakes</span></label>
+            </div>
+            <div class="settingsRule" role="separator"></div>
+            <div class="settingsHead">On screen</div>
+            <!--@FSZ@-->
           </nav>
         </div>
         <!-- mmt-links -->
@@ -242,7 +266,7 @@
     <main class="layout">
       <section class="card boardCard" id="boardCard">
         <div class="boardTop">
-          <div class="modeSwitch" role="tablist" aria-label="Kind of number">
+          <div class="modeSwitch" id="modeSw" role="tablist" aria-label="Part">
             <button class="modeBtn" id="modeS4" role="tab" aria-selected="true" type="button" title="Decimals (1)">
               <span class="sym" aria-hidden="true" style="font-weight:950">0.1</span>
               <span class="txt">Decimals<small>Stage 4</small></span>
@@ -251,22 +275,28 @@
               <span class="sym" aria-hidden="true" style="font-weight:950">10</span>
               <span class="txt">Whole numbers<small>Stage 3</small></span>
             </button>
+            <button class="modeBtn" id="mode3" role="tab" aria-selected="false" type="button" title="Exact or about? (3)">
+              <span class="sym" aria-hidden="true" style="font-weight:950">&asymp;</span>
+              <span class="txt">Exact or about?<small>what does the job need?</small></span>
+            </button>
           </div>
-          <div class="topRight">
-            <span class="typeTag purple" id="outTag">MA4-FRC-C-01</span>
-            <!--@ICONS@-->
-          </div>
+          <!--@INC relate/topright.html@-->
         </div>
+        <div class="twA">
         <div class="stmt" id="stmtR" aria-live="polite"></div>
         <div class="progress" id="progress"></div>
-        <div class="boardWrap" id="boardWrap">
+        <div class="boardWrap" id="oldWrap">
           <svg class="nline" id="nline" viewBox="0 0 1000 250" role="img" aria-label="Number line between two benchmarks"></svg>
         </div>
         <div class="hint" id="hint" aria-live="polite"></div>
         <!--@MINISTEPS@-->
+        </div>
+        <div class="twB">
+        <!--@INC relate/boardmain.html@-->
+        </div>
       </section>
 
-      <aside class="side">
+      <aside class="side twA">
         <section class="card panel" aria-label="The number">
           <div class="eyebrow" id="numLabel">The decimal</div>
           <input class="numIn wide" id="customInput" inputmode="decimal" autocomplete="off" value="32.6397" aria-label="Number to round" />
@@ -277,15 +307,24 @@
         <section class="card panel storyPanel" aria-label="The steps">
           <div class="pHead"><span class="pTitle">Closer to which benchmark?</span><span class="pCount" id="stepCount"></span></div>
           <div class="storyScroll" id="storyScroll"><div id="story" aria-live="polite"></div></div>
-          <!--@STEPROW@-->
-          <div class="keyHint"><kbd>&rarr;</kbd>/<kbd>&larr;</kbd> step &middot; <kbd>Space</kbd> start again &middot; <kbd>Enter</kbd> new &middot; <kbd>1</kbd> <kbd>2</kbd> decimals / whole &middot; <kbd>F</kbd> full screen</div>
+          <div id="oldSteps"></div>
+          <div class="keyHint"><kbd>&rarr;</kbd>/<kbd>&larr;</kbd> step &middot; <kbd>Space</kbd> start again &middot; <kbd>Enter</kbd> new &middot; <kbd>1</kbd> to <kbd>3</kbd> tabs &middot; <kbd>F</kbd> full screen</div>
         </section>
       </aside>
+      <!--@INC relate/side.html@-->
     </main>
   </div>
+
+  <!--@INC relate/qcard.html@-->
+
 <script>
 /*@SHELL_JS@*/
 </script>
+<script>
+/*@INC relate/twin.js@*/
+TWIN.tab(1, "modeS4", "old"); TWIN.tab(2, "modeS3", "old"); TWIN.tab(3, "mode3", "new");
+</script>
+<!-- ================= tabs 1 and 2: zoom to the closer benchmark (on the shell 2026-11-30) ================= -->
 <script>
 (() => {
       "use strict";
@@ -933,19 +972,407 @@
       $("midToggle").addEventListener("change", e => { showMid = e.target.checked; P.mid = showMid; savePrefs(); paint(); });
       $("digitToggle").addEventListener("change", e => { showDigit = e.target.checked; P.digit = showDigit; savePrefs(); paint(); });
 
-      shell = MMTShell({
+      shell = TWIN.shell("old")({
         store:"mmt.zoomRound.v2", layout:() => {}, render:() => { if(!animating) paint(); }, busyResize:() => animating,
         next:() => go(stepIndex() + 1), back:() => go(stepIndex() - 1), again:restartCurrentNumber,
         all:() => { if(animating) return; level = levels.length - 1; revealed = true; guessFrac = null; paint(); },
-        newQ:() => { if(!animating) setModelFromRaw(randomRaw()); },
-        modes:{ "1":() => setStage(4), "2":() => setStage(3) }
+        newQ:() => { if(!animating) setModelFromRaw(randomRaw()); }
       });
 
+      TWIN.enter("old", () => { $("outTag").removeAttribute("title"); updateStageUI(); });
       updateStageUI();
       setModelFromRaw(DEFAULTS[stage]);
       window.__ZR__ = { next:() => go(stepIndex()+1), back:() => go(stepIndex()-1), go, ST:{ get length(){ return levels.length*2; } },
         state:() => ({ level, revealed, guessFrac, animating, levels }), guess:f => { guessFrac = f; renderLine(); narrate(); }, setStage };
     })();
+</script>
+<!-- ================= tab 3: exact or about? (2026-12-26) ================= -->
+<script>
+(function(){
+  "use strict";
+  const MMTShell = TWIN.shell("new");
+/*@INC relate/util.js@*/
+
+/*@INC relate/bits.js@*/
+
+  /* =====================================================================
+     EXACT OR ABOUT? An answer needs to be as close as the job needs. Settings
+     ===================================================================== */
+  const STORE = "mmt.zoomRound.exact.v1";
+  const TABS = [3];
+  const TAG = { 3:"Exact or about?" };
+  const SET0 = { tab:3, lev:"mix", what:true, tem:false };
+
+/*@INC relate/stage.js@*/
+
+/*@INC relate/steps.js@*/
+
+/*@INC relate/parts.js@*/
+
+  /* =====================================================================
+     NUMBERS WITH A PLACE: N counts pieces of 10^s, so 5.87 is N 587, s −2. Everything is whole-number arithmetic
+     ===================================================================== */
+  const P10 = k => Math.pow(10, k), val = (N, s) => s >= 0 ? N * P10(s) : N / P10(-s), rnd2 = (N, s, p) => p <= s ? N : Math.round(N / P10(p - s)) * P10(p - s);
+  /* written to place p (its zeros stay: 5.90), the thousands in groups */
+  function fx(N, s, p){ p = Math.min(p == null ? s : p, 0); const d = -p, neg = N < 0, t = val(Math.abs(N), s).toFixed(d), [a, b] = t.split("."); return (neg ? MINUS : "") + (a.length > 4 ? a.replace(/\B(?=(\d{3})+(?!\d))/g, "\u00a0") : a) + (b ? "." + b : ""); }
+  /* a word such as people is said in the story, and then left out */
+  const WU = /^(people|students|votes)$/, un = (C, t) => C.u === "$" ? "$" + t : C.u && !WU.test(C.u) ? t + "\u00a0" + C.u : t, UW = (C, h) => WU.test(C.u) ? `<span class="nw">${h}\u00a0${C.u}</span>` : h, W1 = h => `<span class="nw">${h}</span>`, TT = (C, N, p) => un(C, fx(N, C.s, C.u === "$" && p === -1 ? -2 : p)), NN = (C, N, p) => W1(TT(C, N, p));   // money has cents or it doesn’t: never $48.0
+  const place = (C, p) => C.u === "$" ? p === 0 ? "the nearest dollar" : p === -1 ? "the nearest 10 cents" : p === -2 ? "the nearest cent" : p === -3 ? "the nearest tenth of a cent" : `the nearest $${fx(1, p, 0)}` : p >= 1 ? `the nearest ${fx(1, p, 0)}` : p === 0 ? "the nearest whole number" : `${-p} decimal place${p === -1 ? "" : "s"}`;
+  const nice = r => r.d === 1 ? vs(r.n) : decT(r);
+
+  /* ---------------- how close? One number and a job. p: the place that does the job, tol: how far out it may be (in pieces of 10^s) ---------------- */
+  const J_ = {
+    crowd:{ t:"The crowd", u:"people", s:0, p:3, tol:1000, P:[2, 3, 4], lo:21000, hi:69000, st:1, q:n => `${n} came to a game. A headline has to be within 1000 people. What will you write?`, need:["About: a headline gives the size of the crowd", "Exact: rounding is always a mistake", "It doesn’t matter: any number will do"], bad:["Rounding is fine when close is enough.", "It has to be within 1000 people."], far:"The headline has to be within 1000 people.", say:"a few hundred people more or less won’t change the picture", other:["The team is paid $2 for every ticket. What does that job need?", 1, "Exact", "every ticket is $2."] },
+    drive:{ t:"The drive", u:"km", s:-1, p:1, tol:50, P:[0, 1, 2], lo:1230, hi:4860, st:1, q:n => `A drive is ${n} long. You are telling a friend how far it is, to within 5 km. What will you say?`, need:["About: your friend wants an idea of how far it is", "Exact: 0.1 km could matter", "It doesn’t matter: any distance will do"], bad:["On a long drive, 0.1 km is a few seconds.", "Your friend wants it to within 5 km."], far:"Your friend wants it to within 5 km.", say:"your friend can picture that", other:["The odometer is checked against the map, to 0.1 km. What does that job need?", 1, "As exact as it can be", "0.1 km is what is being checked."] },
+    form:{ t:"Height on a form", u:"cm", s:-1, p:0, tol:10, P:[-1, 0, 1], lo:1410, hi:1790, st:1, q:n => `Ava is ${n} tall. A form asks for her height to within 1 cm. What will she write?`, need:["About: to the nearest centimetre is close enough", "Exact: she must write every decimal place", "It doesn’t matter: any number will do"], bad:["The form only asks for it to within 1 cm.", "It has to be within 1 cm."], far:"The form asks for it to within 1 cm.", say:"her height changes a little during the day anyway", other:["A doctor checks how much Ava grows each month. What does that job need?", 1, "Millimetres", "in one month she may only grow a few millimetres."] },
+    shelf:{ t:"The shelf", u:"cm", s:-2, p:-1, tol:10, P:[-2, -1, 0], lo:6120, hi:9480, st:1, q:n => `A shelf should be ${n} long. It fits if it is within 0.1 cm. What will you cut?`, need:["About: to the millimetre is close enough", "Exact: a saw can cut to any length", "It doesn’t matter: shelves fit anywhere"], bad:["No saw is that good, and the shelf doesn’t need it.", "It has to be within 0.1 cm."], far:"It has to be within 0.1 cm.", say:"0.1 cm is one millimetre, and a ruler shows millimetres", other:["You are guessing whether the shelf will go in the car. What does that job need?", 0, "About", "to the nearest 10 cm will tell you."] },
+    cake:{ t:"The cake", u:"g", s:-1, p:1, tol:50, P:[0, 1, 2], lo:1230, hi:3860, st:1, q:n => `A recipe for one cake is changed to feed more people, and it says ${n} of butter. The cake works if it is within 5 g. How much will you use?`, need:["About: the cake works if it is close", "Exact: the 0.1 g will change the taste", "It doesn’t matter: any amount will do"], bad:["The cake works if the butter is within 5 g.", "It has to be within 5 g."], far:"It has to be within 5 g.", say:"kitchen scales are easy to read to 10 g", other:["A tiny amount of gold is weighed to be sold. What does that job need?", 1, "As exact as it can be", "a tenth of a gram of gold is worth a lot."] },
+    pool:{ t:"The pool", u:"°C", s:-2, p:0, tol:50, P:[-1, 0, 1], lo:2210, hi:2890, st:1, q:n => `The water in a pool is ${n}. A sign says how warm it is, to within half a degree. What will it say?`, need:["About: swimmers want to know if it is warm", "Exact: swimmers can feel 0.01 °C", "It doesn’t matter: any temperature will do"], bad:["Nobody can feel 0.01 °C.", "The sign has to be within half a degree."], far:"The sign has to be within half a degree.", say:"swimmers can’t feel the difference", other:["The pool heater turns on when the water falls by 0.2 °C. What does that job need?", 1, "Decimal places", "a change of 0.2 °C has to show."] },
+    petrol:{ t:"Petrol", u:"$", s:-4, p:-2, tol:50, P:[-3, -2, -1], lo:423100, hi:918900, st:1, q:n => `The petrol comes to ${n}. You pay by card. What will the screen say?`, need:["To the cent: there is nothing smaller to pay with", "Exact: all four decimal places", "To the dollar: cents don’t matter"], bad:["You can’t pay part of a cent.", "Then the shop, or you, would lose money every time."], far:"You pay to the cent.", say:"a cent is the smallest amount you can pay", other:["You want to know if $100 is enough for the petrol. What does that job need?", 0, "About", "to the nearest $10 will tell you."] }
+  };
+  /* one number that has to be exact. p: the place that is tried. up / dn: what goes wrong when it is rounded up or down */
+  const X_ = {
+    beds:{ t:"Beds for a camp", u:"students", s:0, p:1, lo:21, hi:89, q:n => `${n} are going to a camp. The camp asks how many beds to get ready.`, need:["Exact: every student needs a bed", "About: a few more or less won’t matter", "About: big groups are always rounded"], bad:["A student would have no bed, or a bed would be paid for and empty.", "It depends on the job, not on the size of the group."], dn:d => `${d} student${d === 1 ? " has" : "s have"} no bed`, up:d => `${d} bed${d === 1 ? " is" : "s are"} paid for, and empty`, say:"one student out is one too many", look:"people", other:["A friend asks how big the camp is. What does that job need?", 0, "About", "close is enough to picture it."] },
+    roll:{ t:"After an excursion", u:"students", s:0, p:1, lo:21, hi:58, q:n => `${n} went on an excursion. The teacher counts them back onto the bus.`, need:["Exact: every student has to be there", "About: most of them is close enough", "About: counting takes too long"], bad:["Then someone could be left behind.", "It takes a minute, and it has to be right."], dn:d => `${d} student${d === 1 ? "" : "s"} could be missing, and nobody would know`, up:d => `the teacher would look for ${d} student${d === 1 ? "" : "s"} who never came`, say:"one student missing matters", look:"people", other:["The teacher tells a friend how big the group was. What does that job need?", 0, "About", "nobody is left behind if it is a few out."] },
+    house:{ t:"A house number", u:"", s:0, p:1, lo:111, hi:189, q:n => `A parcel is for house number ${n}.`, need:["Exact: it is the name of one house", "About: the nearest 10 is close enough", "About: big numbers can be rounded"], bad:["That is somebody else’s house.", "This number doesn’t count anything. It says which house."], dn:() => "the parcel goes to a different house", up:() => "the parcel goes to a different house", say:"it isn’t an amount. It says which one", look:"street", alt:[["It gets there, but it is late", "Nobody there is waiting for it."], ["Nothing: it is only a few houses away", "It is still the wrong house."]], other:["Someone asks how long the street is. What does that job need?", 0, "About", "about how many houses there are will do."] },
+    change:{ t:"Change", u:"$", s:-2, p:0, lo:215, hi:1885, q:(n, N) => `You pay $20 for something that costs ${W1("$" + fx(2000 - N, -2))}. The change is ${n}.`, need:["Exact: it is your money", "About: to the nearest dollar is close enough", "About: cents can always be left off"], bad:["Then you lose money, or the shop does.", "They add up. A cent is still money."], dn:d => `you lose ${d} cents`, up:d => `the shop loses ${d} cents`, say:"money that is owed is exact", other:["You check in your head that the change looks right. What does that job need?", 0, "About", "$20 take away a whole number of dollars is quick to do."] }
+  };
+  /* two numbers that are close. p: the place where they look the same. big: the bigger one wins */
+  const D_ = {
+    jump:{ t:"Long jump", u:"m", s:-2, p:-1, lo:480, hi:690, q:(a, b) => `Two long jumps: Zoe ${a}, Kim ${b}. Who jumped further?`, n:["Zoe", "Kim"], big:1, tell:"who won", look:"It looks like a tie", same:"Nothing changes: you can still see who won", swap:"The other jumper wins" },
+    race:{ t:"100 m race", u:"s", s:-2, p:-1, lo:1140, hi:1490, q:(a, b) => `Two times for 100 m: Lee ${a}, Sam ${b}. Who was faster?`, n:["Lee", "Sam"], big:0, tell:"who won", look:"It looks like a tie", same:"Nothing changes: you can still see who won", swap:"The other runner wins" },
+    race3:{ t:"Cycling sprint", u:"s", s:-3, p:-1, lo:10120, hi:11880, q:(a, b) => `Two times for a cycling sprint: Lee ${a}, Sam ${b}. Who was faster?`, n:["Lee", "Sam"], big:0, tell:"who won", look:"It looks like a tie", same:"Nothing changes: you can still see who won", swap:"The other rider wins" },
+    truck:{ t:"Under the bridge", u:"m", s:-2, p:-1, lo:320, hi:470, q:(a, b) => `A truck is ${a} high. A bridge is ${b} high. Does the truck fit?`, n:["Truck", "Bridge"], big:1, tell:"if it fits", look:"They look the same height, so you can’t tell", same:"Nothing changes: you can still see if it fits", swap:"The other one looks higher" },
+    votes:{ t:"Votes", u:"votes", s:0, p:2, lo:1120, hi:4880, q:(a, b) => `Two people want to be captain of a big club: Ana gets ${a}, Ben gets ${b}. Who wins?`, n:["Ana", "Ben"], big:1, tell:"who won", look:"It looks like a tie", same:"Nothing changes: you can still see who won", swap:"The other person wins", other:["Someone writes about how many people voted. What does that job need?", 0, "About", "close is enough to show how big the club is."] }
+  };
+  /* groups: T shared into groups of g. way: up (how many are needed), dn (how many are full), nr (about how much each) */
+  const G_ = {
+    cars:{ w:"up", t:"Cars", v:["takes", "take"], T:"people", g:"people", o:"car", os:"cars", look:"dot", G:[4, 5], lo:3, hi:8, q:(T, g) => `${T} people are going by car. Each car takes ${g}. How many cars do they need?`, r:(n, o) => `${n} still need${o ? "s" : ""} a car` },
+    boats:{ w:"up", t:"Boats", v:["takes", "take"], T:"students", g:"students", o:"boat", os:"boats", look:"dot", G:[4, 5, 8], lo:3, hi:7, q:(T, g) => `${T} students want to row. Each boat takes ${g}. How many boats do they need?`, r:(n, o) => `${n} still need${o ? "s" : ""} a boat` },
+    tables:{ w:"up", t:"Tables", v:["seats", "seat"], T:"guests", g:"guests", o:"table", os:"tables", look:"dot", G:[5, 8, 10], lo:3, hi:7, q:(T, g) => `${T} guests are coming to dinner. Each table seats ${g}. How many tables are needed?`, r:(n, o) => `${n} still need${o ? "s" : ""} a seat` },
+    boxes:{ w:"dn", t:"Boxes to sell", ask:"How many full boxes can she sell?", T:"muffins", g:"muffins", o:"full box", os:"full boxes", b:"box", look:"dot", G:[4, 5, 8, 10], lo:3, hi:8, q:(T, g) => `A baker has ${T} muffins. She sells them in full boxes of ${g}. How many boxes can she sell?`, r:(n, o) => `${n} ${o ? "is" : "are"} left, not enough for a box` },
+    teams:{ w:"dn", t:"Teams", ask:"How many full teams can they make?", T:"players", g:"players", o:"full team", os:"full teams", b:"team", look:"dot", G:[4, 5, 8], lo:3, hi:7, q:(T, g) => `${T} players make teams of ${g}. How many full teams can they make?`, r:(n, o) => `${n} ${o ? "is" : "are"} left, not enough for a team` },
+    tickets:{ w:"dn", t:"Tickets", ask:"How many tickets can you buy?", u:"$", o:"ticket", os:"tickets", b:"ticket", look:"rod", G:[8, 4, 5], lo:3, hi:7, q:(T, g) => `You have $${T}. A ticket costs $${g}. How many tickets can you buy?`, r:n => `$${n} is left, not enough for a ticket` },
+    ribbon:{ w:"dn", t:"Ribbon bows", ask:"How many bows can you make?", u:"m", o:"bow", os:"bows", b:"bow", look:"rod", dec:1, G:[.4, .5, .8], lo:3, hi:8, q:(T, g) => `A ribbon is ${T}\u00a0m long. Each bow takes ${g}\u00a0m. How many bows can you make?`, r:n => `${n}\u00a0m is left, not enough for a bow` },
+    paint:{ w:"up", t:"Tins of paint", v:["covers", "cover"], u:"m²", o:"tin", os:"tins", look:"rod", dec:1, G:[2.5, 1.6, 2], k:1, lo:3, hi:7, q:(T, g) => `A wall is ${T}\u00a0m². A small tin of paint covers ${g}\u00a0m². How many tins do you need?`, r:n => `${n}\u00a0m² still has no paint` },
+    walk:{ w:"nr", t:"A long walk", u:"km", o:"km a day", os:"km a day", look:"line", G:[4, 5, 8], lo:3, hi:9, q:(T, g) => `A walk of ${T}\u00a0km takes ${g} days. About how many km is that each day, to the nearest km?` },
+    share:{ w:"nr", t:"Sharing the cost", u:"$", o:"dollars each", os:"dollars each", look:"line", G:[4, 5, 8], lo:3, hi:9, q:(T, g) => `Lunch costs $${T} for ${g} friends. About how much is that each, to the nearest dollar?` }
+  };
+  /* rounding too early: a fraction, dp decimal places, and how many times it is used */
+  const C_ = { laps:{ t:"Laps", u:"km", q:(f, n) => `One lap is ${f}\u00a0km. You run ${n} laps. How far is that?`, one:"One lap", all:"laps" }, jugs:{ t:"Cups of milk", u:"L", q:(f, n) => `A cup holds ${f}\u00a0L of milk. You fill ${n} cups. How much milk is that?`, one:"One cup", all:"cups" }, nails:{ t:"Fence posts", u:"m", q:(f, n) => `The gap between posts is ${f}\u00a0m. A fence has ${n} gaps. How long is it?`, one:"One gap", all:"gaps" } };
+  const pickN = (lo, hi, ok) => { for(let i = 0; i < 5000; i++){ const n = rnd(lo, hi); if(!ok || ok(n)) return n; } return lo; };
+  const five = (N, s, p) => N % P10(p - s) === P10(p - s) / 2;   // exactly halfway: left for tabs 1 and 2
+
+  function mkUse(id){ const C = J_[id], w = P10(C.p - C.s), W = w * 10; return { kind:"use", c:id, N:pickN(C.lo, C.hi, n => n % 10 && Math.abs(rnd2(n, C.s, C.p) - n) > w * .08 && Math.abs(rnd2(n, C.s, C.p) - n) < w * .46 && Math.abs(rnd2(n, C.s, C.p) - n) <= C.tol && Math.abs(rnd2(n, C.s, C.p + 1) - n) > Math.max(C.tol * 1.4, W * .12) && n % W > W * .12 && n % W < W * .88 && !five(n, C.s, C.p + 1)) }; }
+  function mkOne(id){ const C = X_[id], w = P10(C.p - C.s); return { kind:"one", c:id, N:pickN(C.lo, C.hi, n => { const m = n % w; return m && m !== w / 2 && (id !== "change" || m >= 15 && m <= 85 && m % 5 === 0 && n % 100 !== 50); }) }; }
+  function mkPair(id){ const C = D_[id], w = P10(C.p - C.s); for(;;){ const a = rnd(C.lo, C.hi), b = rnd(C.lo, C.hi); if(rnd2(a, C.s, C.p) !== rnd2(b, C.s, C.p) || five(a, C.s, C.p) || five(b, C.s, C.p) || a % 10 === 0 || b % 10 === 0) continue; const d = Math.abs(a - b); if(d < w * .36 || d > w * .84) continue; if(P10(C.p - C.s) > 10 && rnd2(a, C.s, C.p - 1) === rnd2(b, C.s, C.p - 1)) continue; if(id === "truck" && a === b) continue; return { kind:"pair", c:id, A:a, B:b }; } }
+  /* hard: the closer whole number is the wrong one for this story */
+  function mkWay(id, hard){
+    const C = G_[id]; for(let i = 0; i < 4000; i++){ const g = pick(C.G), n = rnd(C.lo, C.hi), k = C.dec ? 10 : 1, gi = Math.round(g * k), r = rnd(1, gi - 1), T = n * gi + r, f = r / gi; if(f === .5) continue; if(C.w === "nr"){ if(f < .15 || f > .85) continue; } else if(hard ? (C.w === "up") !== f < .5 : (C.w === "up") === f < .5) continue; if(!C.dec && T > 64) continue; if(C.dec && T % 10 === 0) continue; return { kind:"way", c:id, T, g:gi }; }
+    return { kind:"way", c:"cars", T:36, g:5 };
+  }
+  function mkChain(dp, F){ const [n, d] = pick(F), k = pick([1, 2, 3, 4].filter(z => z * d >= 9 && z * d <= 30).concat([Math.ceil(9 / d)])); return { kind:"chain", c:pick(Object.keys(C_)), n, d, m:k * d, dp }; }
+
+  const LMIX = ["sweet", "sweet", "mild", "mild", "med", "med", "spicy"];
+  const FIRST = { sweet:{ kind:"use", c:"crowd", N:47312 }, mild:{ kind:"way", c:"cars", T:36, g:5 }, med:{ kind:"pair", c:"jump", A:587, B:591 }, spicy:{ kind:"chain", c:"laps", n:2, d:3, m:12, dp:1 } };
+  let lastC = "";
+  function mk1(l){
+    if(l === "sweet") return pick([() => mkUse(pick(["crowd", "drive", "form"])), () => mkOne(pick(["beds", "roll", "house"])), () => mkWay(pick(["cars", "boats", "boxes", "teams"]), false)])();
+    if(l === "mild") return pick([() => mkUse(pick(["shelf", "cake", "pool"])), () => mkOne("change"), () => mkWay(pick(["cars", "boats", "tables"]), true), () => mkWay(pick(["boxes", "teams", "tickets"]), true)])();
+    if(l === "med") return pick([() => mkPair(pick(["jump", "race", "truck", "votes"])), () => mkPair(pick(["jump", "race", "truck", "votes"])), () => mkUse("petrol"), () => mkWay(pick(["walk", "share"])), () => mkWay(pick(["ribbon", "paint"]), true), () => mkChain(1, [[1, 3], [2, 3]])])();
+    return pick([() => mkChain(1, [[1, 3], [2, 3], [1, 6], [5, 6], [4, 9], [5, 9], [2, 9]]), () => mkChain(2, [[1, 3], [2, 3], [1, 6], [5, 6], [4, 9], [7, 9], [3, 7], [5, 7]]), () => mkPair("race3"), () => mkWay(pick(["ribbon", "paint"]), true)])();
+  }
+  function atLev(t, l, i){ if(!["sweet", "mild", "med", "spicy"].includes(l)) l = "sweet"; return Object.assign({ tab:3, l }, i === 0 ? JSON.parse(JSON.stringify(FIRST[l])) : mk1(l)); }
+  let lastL = "";
+  function makeQ(t, set){ let l = set.lev; if(l === "mix"){ do l = pick(LMIX); while(l === lastL && Math.random() < .8); } lastL = l; let q; for(let i = 0; i < 9; i++){ q = atLev(3, l); if(q.kind + q.c !== lastC) break; } lastC = q.kind + q.c; return q; }
+  const DEFQ = { 3:() => atLev(3, S.set.lev === "mix" ? "sweet" : S.set.lev, 0) };
+  const qSig = q => q.kind + JSON.stringify([q.c, q.N, q.A, q.B, q.T, q.g, q.n, q.d, q.m, q.dp, q.s, q.p, q.w]);
+  const okQ = () => ({ ok:true, msg:"" });
+  const outcomeOf = () => ["MA4-FRC-C-01", "Represents and operates with fractions, decimals and percentages to solve problems", false];
+
+  /* ---------------- what follows from the question ---------------- */
+  function derive(q){
+    const R = {}, K = q.kind;
+    if(K === "use" || K === "one"){ const C = K === "use" ? J_[q.c] : X_[q.c]; Object.assign(R, { C, s:C.s, p:C.p, w:P10(C.p - C.s) }); R.W = K === "use" ? R.w * 10 : R.w; R.L = Math.floor(q.N / R.W) * R.W; R.r = rnd2(q.N, C.s, C.p); R.d = Math.abs(R.r - q.N); R.rc = rnd2(q.N, C.s, C.p + 1); R.dc = Math.abs(R.rc - q.N); }
+    else if(K === "pair"){ const C = q.own ? { s:q.s, p:q.p, u:"", n:["First", "Second"], big:1, tell:"which is bigger", look:"They look the same", same:"Nothing changes: you can still see which is bigger", swap:"The other one looks bigger", t:"Two numbers", q:(a, b) => `Two numbers: ${a} and ${b}. Which is bigger?` } : D_[q.c]; Object.assign(R, { C, s:C.s, p:C.p, w:P10(C.p - C.s) }); R.m = rnd2(q.A, C.s, C.p); R.P = [C.p - 2 < C.s ? C.p + 1 : C.p - 2, C.p - 1, C.p].sort((a, b) => a - b); R.best = Math.max(...R.P.filter(p => rnd2(q.A, C.s, p) !== rnd2(q.B, C.s, p))); R.win = (q.A > q.B) === !!C.big ? 0 : 1; R.D = Math.abs(q.A - q.B); }
+    else if(K === "way"){ const C = q.own ? G_[q.w === "up" ? "cars" : "boxes"] : G_[q.c]; Object.assign(R, { C, k:C.dec ? 10 : 1 }, waySt(q.T, q.g)); R.ans = C.w === "up" ? (R.rem ? R.n + 1 : R.n) : C.w === "dn" ? R.n : R.nr; }
+    else { const C = C_[q.c]; R.C = C; Object.assign(R, chSt(q.n, q.d, q.m, q.dp)); }
+    return R;
+  }
+  /* T shared into groups of g */
+  function waySt(T, g){ const n = Math.floor(T / g), rem = T - n * g, Q = rat(T, g); return { n, rem, Q, nr:Math.round(T / g), f:rat(rem, g) }; }
+  function chSt(n, d, m, dp){ const F = rat(n, d), p = P10(dp), rr = rat(Math.round(n * p / d), p), g1 = rat(rr.n * d - n * rr.d, rr.d * d); return { F, rr, g1, tot:rat(n * m, d), tr:rat(rr.n * m, rr.d), gap:rat(g1.n * m, g1.d), m, dp }; }
+  /* a value as a decimal: exact when it stops within 4 places, else about */
+  const exD = r => { const D = decOf(r); return !D.rep && D.s.length <= 4; }, dT = (r, dp) => exD(r) ? vs(r.v, 4) : vs(r.v, dp || 2), eqD = r => (exD(r) ? "= " : "≈ ") + dT(r), absQ = r => ({ n:Math.abs(r.n), d:r.d, v:Math.abs(r.v) });
+  const small = r => { const a = absQ(r); if(exD(a)) return vs(a.v, 4); const k = Math.max(2, 1 - Math.floor(Math.log10(a.v))); return `about ${vs(a.v, k)}`; };
+
+  /* =====================================================================
+     THE STEPS
+     ===================================================================== */
+  const REVEAL = ["close", "sign", "bad", "way", "gap"];
+  function stepsFor(add0, q, R, set){ ({ use:stUse, one:stOne, pair:stPair, way:stWay, chain:stChain })[q.kind](mixAdd(add0, q), q, R, set); }
+  const nwj = (...a) => W1(a.join(" ")), live = (add, tip) => add("live", "Explore", tip, liveD());
+  /* the same number, another job */
+  function stOther(add, O_, set){ if(!set.what || !O_) return; const [q1, ex, right, why] = O_; add("why", "The same number, another job", "Does the job need the same thing?", { ask:askD(q1, [[right, Yes(why)], [ex ? "About, the same as before" : "Exact, the same as before", "The number is the same, but the job has changed."], ["It depends on how big the number is", "It is the same number. What changed is the job."]]) }); }
+
+  function stUse(add, q, R, set){
+    const C = R.C, X = NN(C, q.N), r = NN(C, R.r, C.p), rc = NN(C, R.rc, C.p + 1), money4 = C.u === "$", out = (d, p) => W1(TT(C, d));
+    add("need", "What does the job need?", "Think about who uses the number, and what for.", { ask:askD("What does this job need?", [[C.need[0], Yes(`${C.say}.`)], [C.need[1], C.bad[0]], [C.need[2], C.bad[1]]]), w:[SENT(C.far)] });
+    if(set.tem) add("tem", "A tempting mistake", "Round it as much as you can. Short numbers are easy to say.", { say:`${rc}? That is out by ${out(R.dc)}. ${C.far}` });
+    const F_ = C.P[0], rf = rnd2(q.N, C.s, F_);
+    add("close", "How close is close enough?", "The shaded part shows what is close enough.", { ask:askD("What is the most you can round it, and still do the job?", [[cap(place(C, C.p)), Yes(`that is ${r}, out by ${out(R.d)}.`)], [cap(place(C, C.p + 1)), `That is ${rc}, out by ${out(R.dc)}. ${C.far}`], [F_ === C.s ? "Don’t round it" : cap(place(C, F_)), `That is close enough, but you can round it more.`]], { ms:1500 }), w:[LINE(`${X} ≈ ${r}`, { gate:"close" })] });
+    const z = C.p > 0 ? R.r / P10(C.p - C.s) : null, w3 = z != null ? [nwj(X, "≈", W1(un(C, vs(z)))), `The zeros hold the digits in their places. ${W1(un(C, vs(z)))} is much too small.`] : [nwj(X, "≈", W1(un(C, fx(R.r / P10(Math.max(0, C.p - C.s)), 0) + (C.p === 0 ? "0" : "")))), `That is ${C.p === 0 ? 10 : P10(-C.p)} times as much. Keep the decimal point in its place.`];
+    add("sign", "How do you write it?", "One of these signs says “about”.", { ask:askD("Which one is true?", [[nwj(X, "≈", r), Yes("≈ says “is about equal to”.")], [nwj(X, "=", r), `They aren’t equal. They are ${out(R.d)} apart.`], w3]), w:[SENT("≈ means “is approximately equal to”.")] });
+    stOther(add, C.other, set); live(add, "Drag the number, and choose how much to round it.");
+  }
+
+  function stOne(add, q, R, set){
+    const C = R.C, X = NN(C, q.N), Xs = X, r = NN(C, R.r, C.p), down = R.r < q.N, D = C.u === "$" ? R.d : R.d;
+    add("need", "What does the job need?", "Think about who uses the number, and what for.", { ask:askD("What does this job need?", [[C.need[0], Yes(`${C.say}.`)], [C.need[1], C.bad[0]], [C.need[2], C.bad[1]]]) });
+    const good = cap(down ? C.dn(D) : C.up(D)), dir = `${Xs} rounds ${down ? "down" : "up"} to ${r}.`;
+    const L = C.alt ? C.alt.map(z => [z[0], `${dir} ${z[1]}`]) : [[cap(down ? C.up(D) : C.dn(D)), dir + (C.u === "$" ? ` ${down ? "You get less than you should." : "You get more than you should."}` : ` That is ${D} too ${down ? "few" : "many"}.`)], ["Nothing: it is close enough", `${dir} That is out by ${C.u === "$" ? `${D} cents` : D}, and this job needs the exact number.`]];
+    add("bad", "Try rounding it", `Round it to ${place(C, C.p)}.`, { ask:askD(`Round ${Xs} to ${place(C, C.p)}. What goes wrong?`, [[good, Yes(dir.replace(/\.$/, "") + ".")]].concat(L), { ms:1600 }), w:[LINE(`${Xs} ≈ ${r}`, { gate:"bad" })] });
+    add("res", "Exact", C.u === "" ? "This number is a name, not an amount." : "Close isn’t enough here.", { say:C.u === "" ? `Number ${Xs} is one house. No other number will do.` : `Out by ${C.u === "$" ? `${D} cents` : D} is too far, so keep <b>${X}</b>.`, w:[SENT(C.u === "" ? "Some numbers are names. You can’t round a name." : "Things you count, and money that is owed, can be exact.")] });
+    stOther(add, C.other, set); live(add, "Drag the number. When does rounding do no harm?");
+  }
+
+  function stPair(add, q, R, set){
+    const C = R.C, A = NN(C, q.A), B = NN(C, q.B), m = NN(C, R.m, C.p), D = NN(C, R.D), [n0, n1] = C.n, pl = place(C, C.p), pB = p => p <= C.s ? "Don’t round them" : cap(place(C, p)), two = p => `${NN(C, rnd2(q.A, C.s, p), p)} and ${NN(C, rnd2(q.B, C.s, p), p)}`;
+    const T3 = q.c === "truck" ? ["Yes, it fits", "No, it is too high"] : C.n.map((x, i) => q.own ? `The ${x.toLowerCase()}` : x), wi = q.c === "truck" ? (q.A < q.B ? 0 : 1) : R.win, hi = q.A > q.B ? [A, B] : [B, A];
+    const rs = `${hi[0]} is ${D} more than ${hi[1]}`;
+    add("see", "What do the numbers say?", "Look at the numbers as they are.", { ask:askD(q.c === "truck" ? "Does the truck fit?" : q.c === "votes" ? "Who wins?" : q.c === "jump" ? "Who jumped further?" : q.own ? "Which is bigger?" : "Who was faster?", [[T3[wi], Yes(`${rs}${C.big ? "" : ", and less time is faster"}.`)], [T3[1 - wi], cap(rs) + (C.big ? "." : ". Less time is faster.")], ["You can’t tell", `You can: ${rs}.`]]), w:[LINE(q.A > q.B ? `${A} &gt; ${B}` : `${A} &lt; ${B}`)] });
+    add("bad", "Round them both", `Both to ${pl}.`, { ask:askD(`Round both to ${pl}. What happens?`, [[C.look, Yes(`both are ${m}.`)], [C.same, `Round them: ${two(C.p)}.`], [C.swap, `Neither is more than the other now: ${two(C.p)}.`]], { ms:1600 }), w:[LINE(`${A} ≈ ${m}`, { gate:"bad" }), LINE(`${B} ≈ ${m}`, { gate:"bad" })] });
+    if(set.tem) add("tem", "A tempting mistake", "Both round to the same number, so call them equal.", { say:`Both are about ${m}, but they aren’t equal. ${cap(rs)}.` });
+    const L = R.P.filter(p => p !== R.best).map(p => p < R.best ? [pB(p), `That works, but you can round them more: ${two(R.best)} are still different.`] : [pB(p), `That gives ${two(p)}, so you can’t tell.`]);
+    add("close", "How much can you round?", `You still have to be able to tell ${C.tell}.`, { ask:askD(`What is the most you can round them, and still tell ${C.tell}?`, [[pB(R.best), Yes(R.best <= C.s ? "every digit is needed here." : `that is ${two(R.best)}, and they are different.`)]].concat(L), { ms:1500 }), w:[SENT(`The closer two numbers are, the less you can round them.`)] });
+    if(C.other) stOther(add, C.other, set); else if(set.what && !q.own) add("why", "Can it be exact?", "How do you find out the number?", { ask:askD("Which of these can be exact?", [["The number of people watching", Yes("you can count people, and get a whole number.")], [q.c === "truck" ? "The height of the bridge" : q.c === "jump" ? "The length of a jump" : "The time for a race", `You measure it, and a measurement is always to the nearest something: here, ${place(C, C.s)}.`], ["The mass of a bag", "A scale always rounds: to the nearest gram, or to the nearest 0.1 kg."]]) });
+    live(add, "Drag the two numbers. When do they look the same?");
+  }
+
+  const SG = { people:"person", students:"student", guests:"guest", muffins:"muffin", players:"player" }, cntT = (C, z) => `${z} ${z === 1 ? SG[C.T] : C.T}`;
+  function stWay(add, q, R, set){
+    const C = R.C, k = R.k, V = N => vs(N / k), u = C.u, Tm = t => u === "$" ? "$" + t : u ? t + "\u00a0" + u : t, Q = dT(R.Q, 3), sQ = eqD(R.Q), n = R.n, a = R.ans, f = dT(R.f, 3), X = nwj(V(q.T), "÷", V(q.g)), o = C.b || C.o, ob = z => z === 1 ? C.o : C.os, left = C.r ? C.T ? C.r(cntT(C, R.rem), R.rem === 1) : C.r(V(R.rem)) : "", near = R.nr;
+    const sgl = SG, cnt = z => C.T ? cntT(C, z) : Tm(V(z)), XQ = W1(`${V(q.T)} ÷ ${V(q.g)} ${sQ}`);
+    if(C.w !== "nr"){
+      const dg = String(f).replace("0.", ""), alt = C.T ? cnt(+dg) : Tm(vs(+dg)), w1 = +dg !== R.rem / (C.T ? 1 : k) && dg.length === 1 ? [alt, `0.${dg} of a ${o} isn’t ${alt}. A whole ${o} is ${cnt(q.g)}.`] : [cnt(q.g - R.rem), `That is what is missing. Look at what is left over.`];
+      const L = [[C.T ? `${cnt(R.rem)}: ${f} of a ${o}` : `${cnt(R.rem)}: ${f} of a ${o}`, Yes(`${W1(`${f} × ${V(q.g)} = ${V(R.rem)}`)}.`)], w1, C.T ? [`${f} of a ${sgl[C.T]}`, `You can’t have part of a ${sgl[C.T]}. ${X} counts ${C.b ? o + (/x$/.test(o) ? "es" : "s") : C.os}.`] : [`${f}${u === "$" ? " of a dollar" : "\u00a0" + u}`, `${X} counts ${C.b ? C.os : C.os}, so it is ${f} of a ${o}.`]];
+      add("mean", "What is left over?", `The calculator says ${Q}.`, { ask:askD(`${XQ}. What does the ${f} mean?`, L), w:[LINE(`${X} ${sQ}`)] });
+    } else add("mean", "Which is closer?", "Halfway is marked.", { ask:askD(`${XQ}. Which whole number is closer?`, [[String(near), Yes(`${Q} is ${near > R.Q.v ? "more" : "less"} than halfway from ${n} to ${n + 1}.`)], [String(near === n ? n + 1 : n), `Halfway is ${vs(n + .5)}, and ${Q} is ${near > R.Q.v ? "more" : "less"} than that.`], ["They are the same distance away", `Only ${vs(n + .5)} is halfway.`]]), w:[LINE(`${X} ${sQ}`)] });
+    if(set.tem && C.w !== "nr" && near !== a) add("tem", "A tempting mistake", "Round to the nearest whole number, as always.", { say:`${Q} is closer to ${near}. But ${C.w === "up" ? `with ${near} ${ob(near)}, ${left}` : `that would take ${cnt(near * q.g)}, and there ${C.T ? "are" : "is"} only ${cnt(q.T)}`}.` });
+    const ask1 = C.w === "nr" ? (u === "$" ? "What will you write, to the nearest dollar?" : "What will you write, to the nearest km?") : C.ask || `How many ${C.os} are needed?`;
+    const other = C.w === "up" ? n : n + 1, wO = C.w === "up" ? [`${n}`, `${n} ${ob(n)} ${C.v[n === 1 ? 0 : 1]} ${cnt(n * q.g)}, and ${left}.`] : C.w === "dn" ? [`${n + 1}`, `${n + 1} would need ${cnt((n + 1) * q.g)}. There ${C.T ? "are" : "is"} only ${cnt(q.T)}.`] : [String(near === n ? n + 1 : n), `${Q} is closer to ${near}.`];
+    const NRW = z => u === "$" ? "$" + z : `${z}\u00a0km`;
+    add("way", C.w === "nr" ? "Write it" : "Up, or down?", C.w === "nr" ? "Say that it is about." : "The story decides, not the decimal.", { ask:C.w === "nr" ? askD(ask1, [[`About ${NRW(near)}`, Yes(`${Q} ≈ ${near}.`)], [`About ${NRW(near === n ? n + 1 : n)}`, `${Q} is closer to ${near}.`], [`Exactly ${NRW(near)}`, `Then the total would be ${cnt(near * q.g)}, not ${cnt(q.T)}.`]], { ms:1300 }) : askD(ask1, [[String(a), Yes(C.w === "up" ? `with ${n} ${ob(n)}, ${left}.` : `${left}.`)], wO, [Q, `You can’t have part of a ${C.w === "up" ? C.o : o} here. It has to be a whole number.`]], { ms:1300 }), w:[LINE(C.w === "nr" ? `${X} ≈ ${NRW(near)}` : `${C.w === "up" ? "Needed" : C.T ? "Full" : cap(C.os)}: ${a}`, { gate:"way", ans:true })] });
+    if(set.what) add("why", "The same numbers, another story", "Will the answer be the same?", { ask:stSwap(q, R) });
+    live(add, "Change the numbers, and watch the three answers.");
+  }
+  function stSwap(q, R){
+    const C = R.C, T = vs(q.T / R.k), g = vs(q.g / R.k), Q = dT(R.Q, 3), n = R.n, up = C.w !== "up";
+    const h = up ? (C.dec ? `A wall is ${T}\u00a0m². A small tin of paint covers ${g}\u00a0m². How many tins are needed?` : `${T} people are going by car, ${g} in each car. How many cars are needed?`) : (C.dec ? `A ribbon is ${T}\u00a0m long. Each bow takes ${g}\u00a0m. How many bows can you make?` : `${T} muffins go into boxes of ${g}. How many boxes are full?`), a = up ? n + 1 : n;
+    return askD(h, [[String(a), Yes(up ? `${n} ${n === 1 ? "isn’t" : "aren’t"} enough, so one more is needed.` : C.dec ? "what is left isn’t enough for another bow." : "the ones left over don’t fill a box.")], [String(up ? n : n + 1), up ? `Then ${C.dec ? "some of the wall has no paint" : "some people have no seat"}.` : `There aren’t enough for ${n + 1}.`], [Q, "Here it has to be a whole number."]]);
+  }
+
+  function stChain(add, q, R, set){
+    const C = R.C, u = C.u, Fh = FR(q.n, q.d), r = fx(Math.round(q.n * P10(q.dp) / q.d), -q.dp), r2 = fx(Math.round(q.n * P10(q.dp + 1) / q.d), -q.dp - 1), U = t => W1(`${t}\u00a0${u}`), tot = vs(R.tot.v, 4), tr = vs(R.tr.v, 4), g = vs(Math.abs(R.gap.v), 4), g1 = small(R.g1), more = R.gap.v > 0, D = W1(dotH(decT(R.F))), rep = decOf(R.F).rep;
+    const chk = (t, dp) => `${nwj(q.d, "×", t)} = ${vs(q.d * +t, 4)}, not ${q.n}.`;
+    add("ex", "Which one is exact?", `One of these is ${Fh}. The others are close to it.`, { ask:askD(`Which of these is <b>exactly</b> ${Fh}?`, [[D, Yes(rep.length > 1 ? "the dots say that those digits go on for ever." : `the dot says that the ${rep} goes on for ever.`)], [W1(r), chk(r)], [W1(r2), chk(r2)]]), w:[LINE(`${Fh} = ${D}`), LINE(`${Fh} ≈ ${r}`)] });
+    if(set.tem) add("tem", "A tempting mistake", "Round first, so the numbers are easy.", { say:`${r} is out by only ${g1} ${u}. But it is used ${q.m} times.` });
+    add("gap", `${q.m} ${C.all}`, `One is out by ${g1}\u00a0${u}.`, { ask:askD(`With ${r}, how far out is the total for ${q.m} ${C.all}?`, [[U(g), Yes(`every one adds to the gap, so it is ${q.m} times as big.`)], [cap(`${g1}\u00a0${u}`), `That is for one. Here there are ${q.m}.`], ["Nothing: it is close enough", `${nwj(r, "×", q.m)} = ${tr}, and ${nwj(Fh, "×", q.m)} = ${tot}.`]], { ms:1700 }), w:[LINE(`${Fh} × ${q.m} = ${tot}`, { gate:"gap", ans:true }), LINE(`${r} × ${q.m} = ${tr}`, { gate:"gap" })] });
+    add("when", "When do you round?", "Think about what makes the gap grow.", { ask:askD("When is the best time to round?", [["At the end, if the job needs it", Yes("then there is only one small gap.")], ["At the start, so the numbers are easy", `Then the gap grows ${q.m} times.`], ["After every step", "Then every step adds a new gap."]]), w:[SENT("Keep the exact number while you work. Round the answer.")] });
+    live(add, "Change how much you round, and how many times it is used.");
+  }
+  /* =====================================================================
+     THE PICTURES
+     ===================================================================== */
+  function sceneRaw(k){ const sp = [], b = roomK(k), L = liveAt(k); G.ends = []; ({ use:pUse, one:pOne, pair:pPair, way:pWay, chain:pChain })[S.q.kind](sp, k, b, L); return sp; }
+  const BLU = COL.start, UPc = COL.ans, BAD = COL.red;
+  const lineAt = (b, f, a, z) => { const m = G.u * (G.card ? 2.4 : 2.6); return nlF(b.x + m, b.x + b.w - m, b.y + b.h * f, a, z); };
+  const keepX = (b, x, t, fs) => { const w = txW(noDot(t), fs, "ui") / 2 + 3; return clamp(x, b.x + w, b.x + b.w - w); };
+  function endD(sp, key, x, y, c){ sp.push(hdlS(key, [x, y], c, G.u * .5)); G.ends.push({ k:key, p:[x, y] }); }
+  /* an arrow along the line's level, from one number to another */
+  function goS(sp, key, xa, xb, y, c, t){ if(t <= .02 || Math.abs(xb - xa) < G.u * .45) return; const u = G.u, x = lerp(xa, xb, t), d = Math.sign(xb - xa) || 1, a = Math.min(u * .5, Math.abs(xb - xa) * .5); sp.push(rawS(key, `<path d="M${f1(xa)} ${f1(y - u * .4)}V${f1(y + u * .4)}M${f1(xa)} ${f1(y)}H${f1(x - d * a * .6)}" stroke="${c}" stroke-width="2.6" fill="none"/>${t > .3 ? `<path d="M${f1(x)} ${f1(y)}L${f1(x - d * a)} ${f1(y - a * .62)}V${f1(y + a * .62)}Z" fill="${c}"/>` : ""}`, { z:2 })); }
+  /* the number itself, over its place on the line */
+  function numS(sp, key, b, F, v, y, t, c, o){ o = o || {}; const u = G.u, fs = u * (o.fs || 1.3), x = F.X(v), up = o.up || 2.5; sp.push(lnS(key + "l", [x, y], [x, y - u * (up - .9)], c, { sw:2, z:1, o:o.o }), dotS(key, [x, y], c, u * .42, { o:o.o })); const tx = keepX(b, x, t, fs); sp.push(txS(key + "t", tx, y - u * up + u * .3, t, { fs, c, fix:true, own:true, o:o.o })); if(o.nm) capS(sp, key + "n", keepX(b, x, o.nm, u * .95), y - u * (up + 1.15), o.nm, { c, fs:u * .95, o:o.o }); }
+  const eqS = (sp, x, y, L, fs, t) => { fs = Math.min(fs, fs * G.rc && fs); sumS(sp, "sm", x, y, L, fs, t); };
+
+  /* ---------------- how close is close enough? ---------------- */
+  function pUse(sp, k, b, L){
+    const q = S.q, R = S.R, C = R.C, u = G.u, N = L ? L.N : q.N, p = L ? L.p : R.p, r = rnd2(N, R.s, p), F = lineAt(b, G.card ? .56 : .46, R.L, R.L + R.W), y = F.y, tc = L ? 1 : G.card ? 0 : rv(k, "close"), ok = Math.abs(r - N) <= C.tol, tem = isS(k, "tem"), wy = isS(k, "why");
+    nlS(sp, "ln", F, { big:[R.L, R.L + R.W], small:R.w, lab:v => TT(C, v, Math.min(0, C.p)) });
+    if(!wy){ const xa = Math.max(F.x0 - u * .4, F.X(N - C.tol)), xb = Math.min(F.x1 + u * .4, F.X(N + C.tol)); sp.push(rawS("bd", `<rect x="${f1(xa)}" y="${f1(y - u * .85)}" width="${f1(xb - xa)}" height="${f1(u * 1.7)}" rx="5" fill="#bbf7d0" opacity=".75"/>`, { z:0 })); if(!G.card) capS(sp, "bdt", keepX(b, (xa + xb) / 2, "close enough", u * .9), y + u * 3.35, "close enough", { c:COL.ans, fs:u * .9 }); }
+    numS(sp, "n", b, F, N, y, TT(C, N), BLU); if(G.card) return;
+    if(tc > 0 && !wy){
+      const x = F.X(r), end = r === R.L || r === R.L + R.W, t = TT(C, r, Math.min(p, 0)), c = ok ? COL.ans : BAD; if(r !== N) sp.push(dotS("r", [x, y], c, u * .42, { o:tc }));
+      const wm = (txW(t, u * 1.05) + txW(TT(C, R.L + R.W, Math.min(0, C.p)), u * .92)) / 2 + u * .35; if(!end) sp.push(txS("rt", clamp(x, F.x0 + wm, F.x1 - wm), y + u * 1.75, t, { fs:u * 1.05, c, fix:true, own:true, o:tc }));
+      if(L){ if(r !== N){ goS(sp, "g", F.X(N), x, y + u * 5, c, 1); const t2 = `out by ${TT(C, Math.abs(r - N))}`; capS(sp, "gt", keepX(b, (F.X(N) + x) / 2, t2, u * .95), y + u * 6.6, t2, { c, fs:u * .95 }); } }
+      else { goS(sp, "g2", F.X(N), F.X(R.rc), y + u * 5, BAD, tc); const t2 = `too far: out by ${TT(C, R.dc)}`; capS(sp, "g2t", keepX(b, (F.X(N) + F.X(R.rc)) / 2, t2, u * .95), y + u * 6.6, t2, { c:BAD, fs:u * .95, o:tc }); }
+    }
+    if(tem){ goS(sp, "g2", F.X(N), F.X(R.rc), y + u * 5, BAD, pg(k, "tem", .1, .9)); const t2 = `out by ${TT(C, R.dc)}`; capS(sp, "g2t", keepX(b, (F.X(N) + F.X(R.rc)) / 2, t2, u * .95), y + u * 6.6, t2, { c:BAD, fs:u * .95, o:pg(k, "tem", .6, 1) }); }
+    const ts = L ? 0 : IDX.sign == null ? 0 : k > IDX.sign ? 1 : rv(k, "sign"); if(L || ts > 0 && !wy){ const a = TT(C, N), z = TT(C, r, Math.min(p, 0)), fs = Math.min(u * 1.5, (b.w - u) / (txW(a + z + " ≈ ", 10) / 10) * .92); sumS(sp, "sm", b.x + b.w / 2, b.y + Math.max(u * 1.6, (y - u * 4.4 - b.y) * .45), [["t", a, BLU], ["t", r === N ? "=" : "≈", COL.muted], ["t", z, L && !ok ? BAD : COL.ans]], fs, 9); }
+    if(L){ G.kF = F; endD(sp, "N", F.X(N), y, BLU); }
+  }
+
+  /* ---------------- one number that has to be exact ---------------- */
+  function pOne(sp, k, b, L){
+    const q = S.q, R = S.R, C = R.C, u = G.u, N = L ? L.N : q.N, r = rnd2(N, R.s, R.p), tb = L ? 1 : G.card || isS(k, "why") ? 0 : rv(k, "bad"), dn = r < N, d = Math.abs(r - N), P = C.look === "people", St = C.look === "street", F = lineAt(b, G.card ? P ? .8 : .62 : P ? .68 : .56, R.L, R.L + R.W), y = F.y, un_ = u;
+    if(St){
+      const sc = (F.x1 - F.x0) / 10, w = Math.min(sc * .8, u * 3), h = w * 1.05; let s = `<line x1="${f1(F.x0 - sc * .5)}" y1="${f1(y)}" x2="${f1(F.x1 + sc * .5)}" y2="${f1(y)}" stroke="${COL.line}" stroke-width="3"/>`; const house = (i, f, c, sw) => { const x = F.x0 + i * sc; return `<path d="M${f1(x - w * .42)} ${f1(y)}V${f1(y - h * .62)}L${f1(x)} ${f1(y - h)}L${f1(x + w * .42)} ${f1(y - h * .62)}V${f1(y)}Z" fill="${f}" stroke="${c}" stroke-width="${sw}"/><rect x="${f1(x - w * .1)}" y="${f1(y - h * .36)}" width="${f1(w * .2)}" height="${f1(h * .36)}" fill="${c}" opacity=".55"/>`; };
+      for(let i = 0; i <= 10; i++) s += house(i, "#f1f5f9", COL.soft, 1.5); sp.push(rawS("st", s, { z:0 })); sp.push(rawS("hn", house(N - R.L, "#bbf7d0", COL.ans, 2.6), { z:1 })); if(tb > 0 && d) sp.push(rawS("hr", house(r - R.L, "#fecaca", BAD, 2.6), { z:1, o:tb }));
+      const fs = Math.min(u * .92, sc / (txW("888", 10) / 10) * .84); for(let i = 0; i <= 10; i++){ const v = R.L + i, me = v === N; sp.push(txS("h" + i, F.x0 + i * sc, y + u * 1.5, String(v), { fs, c:me ? COL.ans : v === r && tb > .5 ? BAD : COL.muted, fix:true, own:true })); }
+      if(G.card) return; const x = F.X(N), yt = y - h - u * 1.4; capS(sp, "pc", keepX(b, x, "the parcel", u), yt, "the parcel", { c:COL.ans, fs:u }); if(tb > 0 && d){ goS(sp, "g", x, F.X(r), y + u * 3.2, BAD, tb); const t = `rounded: number ${r}`; capS(sp, "gt", keepX(b, (x + F.X(r)) / 2, t, u * .95), y + u * 4.8, t, { c:BAD, o:tb, fs:u * .95 }); }
+      if(L){ G.kF = F; endD(sp, "N", x, y, COL.ans); } return;
+    }
+    nlS(sp, "ln", F, { big:[R.L, R.L + R.W], small:R.w / 10, lab:v => C.u === "$" ? TT(C, v, 0) : fx(v, R.s, 0) }); const t0 = C.u === "$" ? TT(C, N) : fx(N, R.s); numS(sp, "n", b, F, N, y, t0, BLU, { up:P && !G.card ? 2.2 : 2.5 });
+    if(tb > 0 && d){ goS(sp, "g", F.X(N), F.X(r), y + u * 3.1, BAD, tb); const t = C.u === "$" ? `out by ${d} cents` : `out by ${d}`; capS(sp, "gt", keepX(b, (F.X(N) + F.X(r)) / 2, t, u * .95), y + u * 4.7, t, { c:BAD, o:tb, fs:u * .95 }); }
+    if(P){
+      const y1 = y - u * (G.card ? 3.4 : 3.9), H = y1 - b.y, tot = Math.max(N, r, L ? R.L + R.W : 0), per = b.w > u * 26 ? 20 : 10, rows = Math.ceil(tot / per), s = Math.min((b.w - u * 2) / (per + (per === 20 ? 1 : 0)), H / rows, u * 2.3), x0 = b.x + (b.w - s * (per + (per === 20 ? .8 : 0))) / 2, yT = b.y + (H - s * rows) / 2; let a = "", z = ""; const pt = i => [x0 + (i % per) * s + (i % per >= 10 ? s * .8 : 0) + s / 2, yT + Math.floor(i / per) * s + s / 2], fig = (i, f, c, dsh) => { const [x, yy] = pt(i); return `<circle cx="${f1(x)}" cy="${f1(yy - s * .2)}" r="${f1(s * .17)}" fill="${f}" stroke="${c}" stroke-width="1.6"${dsh}/><path d="M${f1(x - s * .3)} ${f1(yy + s * .38)}a${f1(s * .3)} ${f1(s * .34)} 0 0 1 ${f1(s * .6)} 0Z" fill="${f}" stroke="${c}" stroke-width="1.6"${dsh}/>`; };
+      for(let i = 0; i < N; i++) a += fig(i, dn && tb > .5 && i >= r ? "#fecaca" : "#bfdbfe", dn && tb > .5 && i >= r ? BAD : BLU, ""); if(!dn && tb > 0) for(let i = N; i < r; i++) z += fig(i, "#fff", BAD, ` stroke-dasharray="3 3"`); sp.push(rawS("pp", a, { z:1 })); if(z) sp.push(rawS("pg", z, { z:1, o:tb }));
+    } else if(tb > 0 && !G.card){ const c = COL.ans, a = TT(C, N), z = TT(C, r, 0), fs = u * 1.5; sumS(sp, "sm", b.x + b.w / 2, b.y + Math.max(u * 1.8, (y - u * 4.4 - b.y) * .5), [["t", a, BLU], ["t", d ? "≈" : "=", COL.muted], ["t", z, d ? BAD : c]], fs, 9); }
+    if(L){ G.kF = F; endD(sp, "N", F.X(N), y, BLU); }
+  }
+
+  /* ---------------- two numbers that are close ---------------- */
+  function pPair(sp, k, b, L){
+    const q = S.q, R = S.R, C = R.C, u = G.u, A = L ? L.A : q.A, B = L ? L.B : q.B, w = R.w, F = lineAt(b, G.card ? .66 : .5, R.m - w, R.m + w), y = F.y, bad = L ? 0 : G.card ? 0 : k === IDX.bad ? rv(k, "bad") : isS(k, "tem") ? 1 : isS(k, "close") ? 1 - rv(k, "close") : 0, cl = L ? 1 : G.card || IDX.close == null || k < IDX.close ? 0 : k > IDX.close ? 1 : rv(k, "close"), p = L ? L.p : cl > 0 ? R.best : R.p;
+    nlS(sp, "ln", F, { big:[R.m - w, R.m, R.m + w], small:w / 10, lab:v => fx(v, R.s, R.p) }); const cA = COL.times, cB = COL.start, tA = fx(A, R.s), tB = fx(B, R.s), xa = F.X(A), xb = F.X(B), wd = Math.max(txW(tA, u * 1.3), txW(C.n[0], u * .95, "ui"), txW(C.n[1], u * .95, "ui")) + u * .6, near = Math.abs(xa - xb) < wd, hiA = near && xa < xb ? 0 : 1;
+    numS(sp, "a", b, F, A, y, tA, cA, { nm:C.n[0], up:near && hiA ? 5.6 : 2.5 }); numS(sp, "b", b, F, B, y, tB, cB, { nm:C.n[1], up:near && !hiA ? 5.6 : 2.5 }); if(G.card) return; if(isS(k, "why")) return;
+    const xm = F.X(R.m); if(bad > 0){ goS(sp, "ga", xa, xm, y + u * 3, cA, bad); goS(sp, "gb", xb, xm, y + u * 4.2, cB, bad); const t = `both ${TT(C, R.m, C.p)}`; capS(sp, "gt", keepX(b, xm, t, u * 1.15), y + u * 6.2, t, { c:BAD, fs:u * 1.15, o:seg(bad, .5, 1) }); }
+    if(cl > 0){
+      const ra = rnd2(A, R.s, p), rb = rnd2(B, R.s, p), eq = ra === rb, inF = v => v >= F.a - 1e-9 && v <= F.b + 1e-9, dr = (key, v, x, yy, c, t) => { const X = F.X(clamp(v, F.a, F.b)); if(v !== (key === "ga2" ? A : B)) goS(sp, key, x, X, yy, c, cl); };
+      dr("ga2", ra, xa, y + u * 3, cA); dr("gb2", rb, xb, y + u * 4.2, cB); const ta = fx(ra, R.s, p), tb2 = fx(rb, R.s, p), ch = eq ? "=" : ra > rb ? ">" : "<", fs = u * 1.5; sumS(sp, "sm", b.x + b.w / 2, Math.min(y + u * 7.2, b.y + b.h - u * 1.6), [["t", ta, cA], ["t", ch, eq ? BAD : COL.ans], ["t", tb2, cB]], fs, 9); const t = eq ? "They look the same" : p <= R.s ? "Not rounded: they are different" : "Still different"; if(cl > .6) capS(sp, "smt", b.x + b.w / 2, Math.min(y + u * 9.3, b.y + b.h - u * .2), t, { c:eq ? BAD : COL.ans, o:seg(cl, .6, 1) });
+    }
+    if(L){ G.kF = F; endD(sp, "A", xa, y, cA); endD(sp, "B", xb, y, cB); }
+  }
+
+  /* ---------------- groups ---------------- */
+  function dotBox(x, y, s, g, fill, c, on, gh){   // a box with room for g, on of them there
+    const cols = g <= 4 ? Math.min(g, 2) : g <= 6 ? 3 : g <= 8 ? 4 : 5, rows = Math.ceil(g / cols), w = s * (cols + .5), h = s * (rows + .5); let t = `<rect x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(h)}" rx="${f1(s * .35)}" fill="${gh ? "#fff" : fill}" stroke="${c}" stroke-width="2.2"${gh ? ` stroke-dasharray="6 4"` : ""}/>`;
+    for(let i = 0; i < g; i++){ const cx = x + s * (.75 + i % cols), cy = y + s * (.75 + Math.floor(i / cols)); t += i < on ? `<circle cx="${f1(cx)}" cy="${f1(cy)}" r="${f1(s * .33)}" fill="${gh ? BAD : c}"/>` : `<circle cx="${f1(cx)}" cy="${f1(cy)}" r="${f1(s * .3)}" fill="none" stroke="${COL.faint}" stroke-width="1.4"/>`; } return t;
+  }
+  const boxDim = g => { const cols = g <= 4 ? Math.min(g, 2) : g <= 6 ? 3 : g <= 8 ? 4 : 5; return [cols + .5, Math.ceil(g / cols) + .5]; };
+  function pWay(sp, k, b, L){
+    const q = S.q, R = S.R, C = R.C, u = G.u, T = L ? L.T : q.T, g = L ? L.g : q.g, Z = L ? waySt(T, g) : R, { n, rem, Q } = Z, tot = n + (rem ? 1 : 0), tw = L ? 1 : G.card || IDX.way == null || k < IDX.way ? 0 : k > IDX.way ? 1 : rv(k, "way"), tm = L ? 1 : G.card ? 0 : IDX.mean == null || k > IDX.mean ? 1 : rv(k, "mean"), wy = isS(k, "why"), cu = wy ? "" : C.u, ln = C.look === "line", top = ln ? b.h * .3 : b.h * (G.card ? .92 : .56), c1 = COL.tealD, f1_ = "#ccfbf1", K = "" + (L ? `L${T}/${g}` : "");
+    if(C.look === "dot"){
+      const [dw, dh] = boxDim(g), gp = .55; let best = null; for(let per = tot; per >= 1; per--){ const rows = Math.ceil(tot / per), s = Math.min((b.w - u) / (per * dw + (per - 1) * gp), (top - u * 1.2) / (rows * dh + (rows - 1) * gp), u * 1.75); if(!best || s > best.s + 1e-6) best = { s, per, rows }; } const { s, per, rows } = best, W = s * (per * dw + (per - 1) * gp), H = s * (rows * dh + (rows - 1) * gp), x0 = b.x + (b.w - W) / 2, y0 = b.y + (top - H) / 2 + u * .2, at = i => [x0 + (i % per) * s * (dw + gp), y0 + Math.floor(i / per) * s * (dh + gp)]; let a = "", z = "";
+      for(let i = 0; i < n; i++) a += dotBox(...at(i), s, g, f1_, c1, g); if(rem) z = dotBox(...at(n), s, g, "#fff", BAD, rem, true); sp.push(rawS("bx", a, { z:1 })); if(z) sp.push(rawS("bz", z, { z:1 }));
+    } else if(C.look === "rod"){
+      const x0 = b.x + u * .8, W = b.w - u * 1.6, mx = Math.max(T, (n + 1) * g), sc = W / mx, h = Math.min(u * 3, top * .24), y1 = b.y + Math.max(u * 2.2, top * .16), y2 = y1 + h + u * 1.1, tl = cu === "$" ? "$" + vs(T / R.k) : `${vs(T / R.k)}${cu ? "\u00a0" + cu : ""}`; capS(sp, "tl", x0, y1 - u * .6, tl, { a:"start", c:BLU, fs:u * 1.1 }); sp.push(rawS("tb", rectH(x0, y1, T * sc, h, "#bfdbfe", BLU, 2.4), { z:1 })); let a = ""; for(let i = 0; i < n; i++) a += rectH(x0 + i * g * sc + 1, y2, g * sc - 2, h, f1_, c1, 2); sp.push(rawS("bx", a, { z:1 }));
+      if(rem) sp.push(rawS("bz", rectH(x0 + n * g * sc + 1, y2, g * sc - 2, h, "#fff", BAD, 2, "6 4") + `<rect x="${f1(x0 + n * g * sc + 2)}" y="${f1(y2 + 1)}" width="${f1(Math.max(1, rem * sc - 3))}" height="${f1(h - 2)}" fill="#fecaca"/>`, { z:1 })); const gl = cu === "$" ? "$" + vs(g / R.k) : vs(g / R.k), fs = Math.min(u, g * sc / (txW(gl, 10, "ui") / 10) * .8); if(fs > 6.5) for(let i = 0; i < n; i++) capS(sp, "gl" + i, x0 + (i + .5) * g * sc, y2 + h / 2 + fs * .36, gl, { fs, c:"#115e59", halo:false }); if(G.card) return;
+      if(rem){ const t = `left over: ${cu === "$" ? "$" + vs(rem / R.k) : `${vs(rem / R.k)}${cu ? "\u00a0" + cu : ""}`}`; capS(sp, "lf", keepX(b, x0 + (n * g + rem / 2) * sc, t, u * .92), y2 + h + u * 1.4, t, { c:BAD, o:tm }); }
+    } else { const t = cu === "$" ? "$" + T : cu ? `${T}\u00a0${cu}` : String(T); sumS(sp, "sm", b.x + b.w / 2, b.y + b.h * (G.card ? .24 : .2), [["t", t, BLU], ["t", "÷", COL.muted], ["t", String(g), c1]].concat(G.card ? [] : [["t", exD(Q) ? "=" : "≈", COL.muted], ["t", dT(Q, 3), COL.ink]]), u * 1.7, 9); }
+    if(G.card && !ln) return;
+    /* the answer on the calculator, between two whole numbers */
+    const F = lineAt(b, ln ? .56 : .76, n, n + 1), y = F.y; if(wy && !ln) return; nlS(sp, "ln", F, { big:[n, n + 1], small:.1 }); if(G.card) return; if(ln || L) { sp.push(lnS("hf", [F.X(n + .5), y - u * .8], [F.X(n + .5), y + u * .8], COL.times, { sw:2.2, dash:"4 4" })); capS(sp, "hft", F.X(n + .5), y + u * 1.75, "halfway", { c:COL.times, fs:u * .85 }); }
+    if(rem) numS(sp, "q", b, F, Q.v, y, dT(Q, 3), COL.ink, { fs:1.25, up:2.4 }); else sp.push(dotS("q", [F.X(n), y], COL.ink, u * .42));
+    if(tw > 0 && !L && rem && !wy){ const v = lerp(Q.v, R.ans, ease(tw)), up = R.ans > Q.v; goS(sp, "g", F.X(Q.v), F.X(R.ans), y + u * 3.2, COL.ans, tw); const t = C.w === "nr" ? `about ${R.ans}` : `${R.ans} ${R.ans === 1 ? C.o : C.os}`; capS(sp, "gt", keepX(b, (F.X(Q.v) + F.X(R.ans)) / 2, t, u * 1.1), y + u * 5, t, { c:COL.ans, fs:u * 1.1, o:tw }); sp.push(dotS("an", [F.X(R.ans), y], COL.ans, u * .45, { o:tw })); }
+  }
+  const rectH = (x, y, w, h, f, c, sw, dash) => `<rect x="${f1(x)}" y="${f1(y)}" width="${f1(Math.max(1, w))}" height="${f1(h)}" rx="${f1(Math.min(4, w * .2))}" fill="${f}" stroke="${c}" stroke-width="${sw}"${dash ? ` stroke-dasharray="${dash}"` : ""}/>`;
+
+  /* ---------------- rounding too early ---------------- */
+  function pChain(sp, k, b, L){
+    const q = S.q, R = S.R, C = R.C, u = G.u, Z = L ? chSt(FR_[L.i][0], FR_[L.i][1], L.m, L.dp) : R, n = L ? FR_[L.i][0] : q.n, d = L ? FR_[L.i][1] : q.d, { F:Fq, rr, m, dp } = Z, rT = rr.v.toFixed(dp), more = Z.gap.v > 0, first = !L && !G.card && (k <= (IDX.tem == null ? IDX.ex : IDX.tem));
+    const zoom = (F, y, a, bv, ta, tb, gt, key, o) => { const xa = F.X(a), xb = F.X(bv), l = Math.min(xa, xb), w = Math.abs(xb - xa); sp.push(rawS(key + "z", `<rect x="${f1(l)}" y="${f1(y - u * .8)}" width="${f1(Math.max(1, w))}" height="${f1(u * 1.6)}" fill="#fecaca" opacity=".8"/>`, { z:0, o })); };
+    if(first){
+      const p = P10(dp), lo = Math.floor(Fq.v * p) / p, F = lineAt(b, .5, lo, lo + 1 / p), y = F.y; nlS(sp, "ln", F, { big:[lo, lo + 1 / p], small:.1 / p, lab:v => v.toFixed(dp) }); const t = rv(k, "ex"); zoom(F, y, Fq.v, rr.v, "", "", "", "o", t); sp.push(lnS("fl", [F.X(Fq.v), y], [F.X(Fq.v), y - u * 1.6], BLU, { sw:2 }), dotS("f", [F.X(Fq.v), y], BLU, u * .42)); fracS(sp, "ft", F.X(Fq.v), y - u * 3.1, n, d, { fs:u * 1.35, c:BLU });
+      if(t > 0){ sp.push(dotS("r", [F.X(rr.v), y], BAD, u * .42, { o:t })); const g = `out by ${small(Z.g1)} ${C.u}`; goS(sp, "g", F.X(Fq.v), F.X(rr.v), y + u * 3.2, BAD, t); capS(sp, "gt", keepX(b, (F.X(Fq.v) + F.X(rr.v)) / 2, g, u), y + u * 4.9, g, { c:BAD, fs:u, o:t }); capS(sp, "zt", b.x + b.w / 2, b.y + u * 1.4, `${C.one}, magnified`, { c:COL.muted }); } return;
+    }
+    const t = L ? 1 : G.card ? 0 : rv(k, "gap"), mx = Math.max(Z.tot.v, G.card || t > 0 ? Z.tr.v : 0, Z.tot.v), x0 = b.x + u * .8, W = b.w - u * 1.6, sc = W / Math.max(Z.tot.v, Z.tr.v), h = Math.min(u * 2.2, b.h * .12), y1 = b.y + Math.max(u * 2.4, b.h * (G.card ? .36 : .13)), y2 = y1 + h + u * 2.7, row = (key, yy, v, f, c, o) => { const w = v * sc; let s = ""; if(w >= 3.4) for(let i = 0; i < m; i++) s += rectH(x0 + i * w + .8, yy, w - 1.6, h, f, c, w < 8 ? 1 : 1.8); else s = rectH(x0, yy, m * w, h, f, c, 2); sp.push(rawS(key, s, { z:1, o })); };
+    const tt = `${m} ${C.all} of`; capS(sp, "l1", x0, y1 - u * .95, tt, { a:"start", c:BLU, fs:u * .95 }); const x1 = x0 + txW(tt, u * .95, "ui") + u * .4; fracS(sp, "l1f", x1, y1 - u * 1.25, n, d, { fs:u * .9, c:BLU, a:"start" }); capS(sp, "l1u", x1 + fracW(n, d, u * .9) + u * .3, y1 - u * .95, C.u, { a:"start", c:BLU, fs:u * .95 }); row("r1", y1, Fq.v, "#bfdbfe", BLU); if(G.card) return;
+    if(t > 0){ capS(sp, "l2", x0, y2 - u * .6, `${m} ${C.all} of ${rT}\u00a0${C.u}`, { a:"start", c:BAD, fs:u * .95, o:t }); row("r2", y2, rr.v, "#fee2e2", BAD, t); }
+    if(t > 0){ const a = Z.tot.v, z = Z.tr.v, g = Math.abs(z - a), yz = Math.min(y2 + h + u * 6.6, b.y + b.h - u * 4.2), lo = Math.min(a, z) - g * .6, hi = Math.max(a, z) + g * .6, F = { x0:b.x + u * 2.6, x1:b.x + b.w - u * 2.6, y:yz }, X = v => F.x0 + (v - lo) / (hi - lo) * (F.x1 - F.x0), xa = X(a), xz = X(z), ea = x0 + a * sc, ez = x0 + z * sc, yb = y2 + h;
+      sp.push(rawS("zm", `<path d="M${f1(Math.min(ea, ez))} ${f1(yb + 2)}L${f1(Math.min(xa, xz))} ${f1(yz - u * .9)}H${f1(Math.max(xa, xz))}L${f1(Math.max(ea, ez))} ${f1(yb + 2)}Z" fill="#fee2e2" opacity=".55"/><rect x="${f1(Math.min(xa, xz))}" y="${f1(yz - u * .8)}" width="${f1(Math.abs(xa - xz))}" height="${f1(u * 1.6)}" fill="#fecaca"/><line x1="${f1(F.x0)}" y1="${f1(yz)}" x2="${f1(F.x1)}" y2="${f1(yz)}" stroke="${COL.line}" stroke-width="3" stroke-linecap="round"/>`, { z:0, o:t }));
+      const ex = r => exD(r) ? vs(r.v, 4) : `about ${vs(r.v, 2)}`, one = (key, xx, v, c) => { sp.push(dotS(key, [xx, yz], c, u * .42, { o:t })); sp.push(txS(key + "t", keepX(b, xx, v, u * 1.15), yz + u * 1.9, v, { fs:u * 1.15, c, fix:true, own:true, o:t })); }; one("ea", xa, ex(Z.tot), BLU); one("ez", xz, ex(Z.tr), BAD); const gt = `the gap: ${exD(Z.gap) ? vs(g, 4) : `about ${vs(g, Math.max(2, 1 - Math.floor(Math.log10(g || 1))))}`}\u00a0${C.u}`; capS(sp, "zg", (xa + xz) / 2, yz + u * 3.6, gt, { c:BAD, fs:u * 1.05, o:t }); }
+  }
+
+  /* ---------------- the question card ---------------- */
+  function cardParts(){
+    const q = S.q, R = S.R, C = R.C, K = q.kind, fig = cardFig(460, K === "way" && C.look === "dot" ? 160 : 140, 12), pr = h => `<div class="prb">${h}</div>`;
+    if(K === "use") return { t:C.t, s:"How close is close enough?", slot:pr(C.q(UW(C, NN(C, q.N)))), fig, note:"Exact, or about? What does the job need?" };
+    if(K === "one") return { t:C.t, s:"What does the job need?", slot:pr(C.q(UW(C, NN(C, q.N)), q.N)), fig, note:"Exact, or about? What does the job need?" };
+    if(K === "pair") return { t:C.t, s:"Two numbers that are close", slot:pr(C.q(UW(C, NN(C, q.A)), UW(C, NN(C, q.B)))), fig, note:"What happens if you round them both?" };
+    if(K === "way") return { t:C.t, s:C.w === "nr" ? "About how much?" : "Up, or down?", slot:pr(C.q(vs(q.T / R.k), vs(q.g / R.k))), fig, note:C.w === "nr" ? "It doesn’t come out to a whole number. What will you write?" : "It doesn’t come out to a whole number. Up, or down?" };
+    return { t:C.t, s:"Rounding too early", slot:pr(C.q(FR(q.n, q.d), q.m)), fig, note:`Someone uses ${R.rr.v.toFixed(q.dp)} for the fraction. Does it matter?` };
+  }
+
+  /* =====================================================================
+     EXPLORE
+     ===================================================================== */
+  const FR_ = [[1, 9], [1, 6], [2, 9], [1, 3], [3, 7], [4, 9], [5, 9], [2, 3], [5, 7], [7, 9], [5, 6], [8, 9]];
+  const stN = () => { const R = S.R, K = S.q.kind; return K === "use" ? R.w / 10 >= 1 ? R.w / 10 : 1 : K === "one" ? S.q.c === "change" ? 5 : 1 : R.w >= 100 ? 5 : 1; };
+  function needLive(){
+    if(S.live && S.live.key === qKey) return S.live; const q = S.q, R = S.R, K = q.kind, L = { key:qKey, ch:null };
+    if(K === "use"){ const st = stN(); Object.assign(L, { N:q.N, p:R.p }); } else if(K === "one") L.N = q.N; else if(K === "pair") Object.assign(L, { A:q.A, B:q.B, p:R.p }); else if(K === "way") Object.assign(L, { T:q.T, g:q.g }); else { const i = FR_.findIndex(z => z[0] === q.n && z[1] === q.d); if(i < 0) FR_.push([q.n, q.d]); Object.assign(L, { i:i < 0 ? FR_.length - 1 : i, m:q.m, dp:q.dp }); }
+    S.live = L; return L;
+  }
+  const limW = L => { const k = S.R.k; return { gs:k === 1 ? [2, 3, 4, 5, 6, 8, 10] : [4, 5, 8, 10, 16, 20, 25], tm:g => g * 9 + g - 1 }; };
+  const CH = {
+    use:[() => ({ h:"Round it as much as you can, and still do the job.", chk:L => { const R = S.R, ok = p => Math.abs(rnd2(L.N, R.s, p) - L.N) <= R.C.tol; return L.p === R.p + 1 ? ok(L.p) : L.p === R.p && ok(R.p) && !ok(R.p + 1); }, pre:L => { L.p = S.R.s; } }), () => ({ h:() => `Find a number that you can round to ${place(S.R.C, S.R.p + 1)}, and still do the job.`, chk:L => { const R = S.R; return L.p === R.p + 1 && Math.abs(rnd2(L.N, R.s, L.p) - L.N) <= R.C.tol; } }), () => ({ h:() => `Round to ${place(S.R.C, S.R.p)}. Make it as far out as it can be.`, chk:L => { const R = S.R; return L.p === R.p && Math.abs(rnd2(L.N, R.s, L.p) - L.N) >= R.w / 2 - stN(); } })],
+    one:[() => ({ h:"Find a number where rounding changes nothing.", chk:L => rnd2(L.N, S.R.s, S.R.p) === L.N }), () => { const d = S.R.w === 100 ? pick([10, 20, 35, 45]) : pick([1, 2, 4]); return { h:S.R.C.u === "$" ? `Make rounding down cost you exactly ${d} cents.` : S.R.C.look === "street" ? `Send the parcel exactly ${d} house${d === 1 ? "" : "s"} too low.` : `Make rounding lose exactly ${d} student${d === 1 ? "" : "s"}.`, chk:L => L.N - rnd2(L.N, S.R.s, S.R.p) === d }; }, () => { const d = S.R.w === 100 ? pick([10, 25, 40]) : pick([1, 3, 4]); return { h:S.R.C.u === "$" ? `Make rounding up cost the shop exactly ${d} cents.` : S.R.C.look === "street" ? `Send the parcel exactly ${d} house${d === 1 ? "" : "s"} too high.` : `Make rounding count exactly ${d} student${d === 1 ? "" : "s"} too many.`, chk:L => rnd2(L.N, S.R.s, S.R.p) - L.N === d }; }],
+    pair:[() => ({ h:() => `Put them as close together as you can, and still see they are different at ${place(S.R.C, S.R.p)}.`, chk:L => L.p === S.R.p && Math.abs(L.A - L.B) === stN() && rnd2(L.A, S.R.s, L.p) !== rnd2(L.B, S.R.s, L.p) }), () => ({ h:() => `Put them as far apart as you can, and make them look the same at ${place(S.R.C, S.R.p)}.`, chk:L => L.p === S.R.p && rnd2(L.A, S.R.s, L.p) === rnd2(L.B, S.R.s, L.p) && Math.abs(L.A - L.B) >= S.R.w - stN() }), () => ({ h:() => `Move one of them, so that they are different at ${place(S.R.C, S.R.p)}.`, chk:L => L.p === S.R.p && rnd2(L.A, S.R.s, L.p) !== rnd2(L.B, S.R.s, L.p) })],
+    way:[() => ({ h:"Make all three answers the same.", chk:L => waySt(L.T, L.g).rem === 0 }), () => ({ h:"Make the nearest whole number not enough.", chk:L => { const z = waySt(L.T, L.g); return z.rem > 0 && z.nr === z.n; } }), () => ({ h:"Make the nearest whole number more than you can fill.", chk:L => { const z = waySt(L.T, L.g); return z.rem > 0 && z.nr > z.n; } }), () => ({ h:"Make it only just miss another full one.", chk:L => { const z = waySt(L.T, L.g); return z.rem === L.g - 1; } })],
+    chain:[() => ({ h:() => `Keep the gap under 0.01, without changing how many ${S.R.C.all} there are.`, m0:1, chk:(L, c) => L.m === c.m && L.i === c.i && Math.abs(lvC(L).gap.v) < .01 }), () => ({ h:() => `Use 1 decimal place. Make the gap bigger than half a ${{ km:"kilometre", L:"litre", m:"metre" }[S.R.C.u]}.`, chk:L => L.dp === 1 && Math.abs(lvC(L).gap.v) > .5 }), () => ({ h:"Find a fraction where rounding makes the total too small.", chk:L => lvC(L).gap.v < -1e-9 }), () => ({ h:"Find a fraction where rounding makes the total too big.", chk:L => lvC(L).gap.v > 1e-9 })]
+  };
+  const lvC = L => chSt(FR_[L.i][0], FR_[L.i][1], L.m, L.dp);
+  function newChal(L){ const K = S.q.kind; for(let i = 0; i < 60; i++){ const c = pick(CH[K])(); if(typeof c.h === "function") c.h = c.h(); if(c.m0){ c.m = L.m; c.i = L.i; } if(L.ch && L.ch.h === c.h) continue; if(c.pre) c.pre(L); if(!c.chk(L, c)) return c; } return null; }
+
+  function liveCard(){
+    const L = needLive(), q = S.q, R = S.R, C = R.C, K = q.kind, c = L.ch, done = c && c.chk(L, c), st = stN(); let h = "";
+    if(K === "use" || K === "pair"){
+      const P0 = R.s, P1 = R.p + 1, pw = L.p <= R.s ? "not rounded" : place(C, L.p).replace(/^the nearest /, "nearest ");
+      if(K === "use"){ const r = rnd2(L.N, R.s, L.p), d = Math.abs(r - L.N), ok = d <= C.tol; h = stepr("N", "Number", NN(C, L.N), L.N - st < R.L, L.N + st > R.L + R.W) + `<div class="taskL">${cap(pw)}</div><div class="ovBtns">${chip("p", 1, "Round more", "", L.p >= P1)}${chip("p", -1, "Round less", "", L.p <= P0)}</div><div class="bigN">${W1(TT(C, r, Math.min(L.p, 0)))}</div>` + vsay(d === 0 ? "Nothing has changed." : ok ? `Out by ${W1(TT(C, d))}: close enough.` : `Out by ${W1(TT(C, d))}: too far. ${C.far}`, d && !ok ? "bad" : ""); }
+      else { const a = rnd2(L.A, R.s, L.p), b = rnd2(L.B, R.s, L.p), lo = R.m - R.w, hi = R.m + R.w; h = stepr("A", C.n[0], W1(fx(L.A, R.s)), L.A - st < lo, L.A + st > hi) + stepr("B", C.n[1], W1(fx(L.B, R.s)), L.B - st < lo, L.B + st > hi) + `<div class="taskL">${cap(pw)}</div><div class="ovBtns">${chip("p", 1, "Round more", "", L.p >= P1)}${chip("p", -1, "Round less", "", L.p <= P0)}</div>` + vsay(L.A === L.B ? "They are the same number." : a === b ? `${W1(fx(Math.abs(L.A - L.B), R.s))} apart, but they look the same.` : `${W1(fx(Math.abs(L.A - L.B), R.s))} apart, and they look different.`, L.A !== L.B && a === b ? "bad" : ""); }
+    } else if(K === "one"){ const r = rnd2(L.N, R.s, R.p), d = Math.abs(r - L.N), dn = r < L.N, X = N => C.u === "$" ? W1(TT(C, N)) : W1(fx(N, R.s)); h = stepr("N", C.u === "$" ? "Change" : C.look === "street" ? "House" : "Students", X(L.N), L.N - st < R.L, L.N + st > R.L + R.W) + `<div class="taskL">${cap(place(C, R.p))}</div><div class="bigN">${C.u === "$" ? W1(TT(C, r, 0)) : W1(fx(r, R.s))}</div>` + vsay(d === 0 ? "Rounding changes nothing here." : `Out by ${C.u === "$" ? `${d} cents` : d}: ${dn ? C.dn(d) : C.up(d)}.`, d ? "bad" : ""); }
+    else if(K === "way"){
+      const z = waySt(L.T, L.g), k = R.k, { gs, tm } = limW(L), i = gs.indexOf(L.g), un1 = t => C.u === "$" ? "$" + t : C.u ? `${t}\u00a0${C.u}` : t, need = z.rem ? z.n + 1 : z.n, lab = C.look === "dot" ? "In each" : C.look === "line" ? "Shared by" : "Each"; h = stepr("T", "Total", W1(un1(vs(L.T / k))), L.T <= L.g, L.T >= tm(L.g)) + stepr("g", lab, W1(C.look === "line" ? String(L.g) : un1(vs(L.g / k))), i <= 0, i >= gs.length - 1) + `<div class="bigN"><span class="nw">${vs(L.T / k)} ÷ ${vs(L.g / k)} ${eqD(z.Q)}</span></div>` + `<div class="tiles three"><div><small>needed</small><b class="cG">${need}</b></div><div><small>full</small><b class="cG">${z.n}</b></div><div><small>nearest</small><b class="cG">${z.nr}</b></div></div>`;
+    } else { const z = lvC(L), g = absQ(z.gap); h = stepr("i", "Fraction", FR(...FR_[L.i]), L.i <= 0, L.i >= FR_.length - 1) + stepr("m", cap(C.all), L.m, L.m <= 1, L.m >= 40) + stepr("dp", "Decimal places", L.dp, L.dp <= 1, L.dp >= 4) + `<div class="bigN">${W1(z.rr.v.toFixed(L.dp))}</div>` + vsay(`One is out by ${small(z.g1)}\u00a0${C.u}. The total is out by ${small(z.gap)}\u00a0${C.u}.`); }
+    return h + chalB(L, c && c.h, done);
+  }
+
+  /* ---------------- hands on the board ---------------- */
+  const endAt = p => (G.ends || []).map(z => ({ z, d:dist(p, z.p) })).filter(x => x.d < Math.max(28, G.u * 2)).sort((a, b) => a.d - b.d).map(x => x.z)[0];
+  const winOf = () => { const R = S.R; return S.q.kind === "pair" ? [R.m - R.w, R.m + R.w] : [R.L, R.L + R.W]; }, snapN = v => { const [a, z] = winOf(), st = stN(); return clamp(Math.round(v / st) * st, a, z); };
+  function handDown(p){ if(!liveOn()) return false; const z = endAt(p); if(!z) return false; S.drag = { k:z.k, dx:z.p[0] - p[0] }; return true; }
+  function handMove(p){ const D = S.drag, L = needLive(), F = G.kF; if(!D || !F) return; L[D.k] = snapN(F.V(p[0] + D.dx)); }
+  function handUp(){}
+  function handOver(p){ return liveOn() && endAt(p) ? "grab" : ""; }
+  function onAct(act, v){
+    if(!liveOn()) return; const L = needLive(), d = +v, R = S.R;
+    if(act === "N" || act === "A" || act === "B"){ const st = stN(), [a, z] = winOf(), x = d > 0 ? Math.floor(L[act] / st) * st + st : Math.ceil(L[act] / st) * st - st; L[act] = clamp(x, a, z); }
+    else if(act === "p") L.p = clamp(L.p + d, R.s, R.p + 1); else if(act === "T") L.T = clamp(L.T + d, L.g, limW(L).tm(L.g)); else if(act === "g"){ const { gs, tm } = limW(L), i = clamp(gs.indexOf(L.g) + d, 0, gs.length - 1); L.g = gs[i]; L.T = clamp(L.T, L.g, tm(L.g)); }
+    else if(act === "i") L.i = clamp(L.i + d, 0, FR_.length - 1); else if(act === "m") L.m = clamp(L.m + d, 1, 40); else if(act === "dp") L.dp = clamp(L.dp + d, 1, 4); else if(act === "chal") L.ch = newChal(L);
+    draw();
+  }
+  function dynText(){ return null; }
+
+  /* ---------------- your own ---------------- */
+  const OWN = { t:"up", up:["36", "5"], dn:["38", "8"], chain:["2/3", "12"], pair:["5.87", "5.91"] }, canOwn = () => true, OLAB = { up:["How many altogether?", "How many in each?"], dn:["How many altogether?", "How many in each?"], chain:["The fraction", "How many times?"], pair:["First number", "Second number"] }, ONOTE = { up:"Whole numbers. How many groups are needed?", dn:"Whole numbers. How many groups are full?", chain:"A fraction that doesn’t stop as a decimal, such as 2/3 or 5/6. It is rounded to 1 decimal place first.", pair:"Two decimals that are close, such as 5.87 and 5.91." };
+  const i1 = (id, v, w) => `<input id="${id}" value="${esc(v)}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="${esc(w)}">`;
+  function ownForm(){ const t = OWN.t; return { title:"Your own", html:`<span class="lab">What about?</span><select id="oP" aria-label="What about?"><option value="up"${t === "up" ? " selected" : ""}>Groups: how many needed?</option><option value="dn"${t === "dn" ? " selected" : ""}>Groups: how many full?</option><option value="pair"${t === "pair" ? " selected" : ""}>Two numbers that are close</option><option value="chain"${t === "chain" ? " selected" : ""}>Rounding too early</option></select><span class="lab" id="oLA">${OLAB[t][0]}</span>${i1("oA", OWN[t][0], "The first number")}<span class="lab" id="oLB">${OLAB[t][1]}</span>${i1("oB", OWN[t][1], "The second number")}`, note:ONOTE[t] }; }
+  function ownWire(){ $("oP").onchange = e => { OWN[OWN.t] = [$("oA").value, $("oB").value]; const t = OWN.t = e.target.value; $("oLA").textContent = OLAB[t][0]; $("oLB").textContent = OLAB[t][1]; $("oA").value = OWN[t][0]; $("oB").value = OWN[t][1]; $("ownNote").textContent = ONOTE[t]; $("ownMsg").textContent = ""; }; }
+  function ownParse(){
+    const val_ = id => { const e = $(id); return e ? e.value.trim() : ""; }, t = $("oP") ? $("oP").value : OWN.t, a = val_("oA"), b = val_("oB"), bad = m => ({ err:m }), base = { tab:3, l:"own", own:1 }; OWN.t = t; OWN[t] = [a, b]; if(!a || !b) return bad(`Type two numbers, such as ${t === "chain" ? "2/3 and 12" : t === "pair" ? "5.87 and 5.91" : "36 and 5"}.`);
+    const W = s => /^\d{1,4}$/.test(s) ? +s : NaN;
+    if(t === "up" || t === "dn"){ const T = W(a), g = W(b); if(isNaN(T) || isNaN(g)) return bad("Use whole numbers here, such as 36 and 5."); if(g < 2 || g > 10) return bad("Use 2 to 10 in each group."); if(T < g) return bad("There aren’t enough to fill one group. Use a bigger total."); if(T % g === 0) return bad(`${T} ÷ ${g} is exactly ${T / g}, so there is nothing to round. Change one of them.`); if(T > g * 9 + g - 1) return bad(`Use a total up to ${g * 10 - 1}, so that you can see every group.`); if(g === 7 || g === 9) return bad("Use 2, 3, 4, 5, 6, 8 or 10 in each group."); return { q:Object.assign(base, { kind:"way", c:t === "up" ? "cars" : "boxes", w:t, T, g }) }; }
+    if(t === "chain"){ const r = readNum(a), m = W(b); if(r.err) return bad(r.err); if(r.x.k !== "f") return bad("Type a fraction less than 1, such as 2/3."); const Q = r.x.q; if(Q.v <= 0 || Q.v >= 1) return bad("Use a fraction between 0 and 1."); const D = decOf(Q); if(!D.rep) return bad(`${r.x.n}/${r.x.d} is exactly ${decT(Q)}, so you can use the decimal. Try thirds, sixths, sevenths or ninths.`); if(Q.d > 15) return bad("Use a bottom number up to 15."); if(isNaN(m) || m < 2 || m > 40) return bad("Use it 2 to 40 times."); if(m % Q.d) return bad(`Use a multiple of ${Q.d}, such as ${Q.d * Math.max(1, Math.min(Math.floor(40 / Q.d), Math.round(m / Q.d)))}, so that the exact answer is a whole number.`); if(Math.round(Q.v * 10) === 0) return bad(`${r.x.n}/${r.x.d} rounds to 0.0. Use a bigger fraction.`); if(Q.n !== r.x.n) return bad(`Write it in simplest form: ${Q.n}/${Q.d}.`); return { q:Object.assign(base, { kind:"chain", c:"laps", n:Q.n, d:Q.d, m, dp:1 }) }; }
+    const X = [a, b].map(s => /^\d{1,4}(\.\d{1,3})?$/.test(s) ? (s.split(".")[1] || "").length : -1); if(X.includes(-1)) return bad("Type two decimals, such as 5.87 and 5.91, with up to 3 decimal places."); const dp = Math.max(...X), s = dp ? -dp : 0, A = Math.round(+a * P10(dp)), B = Math.round(+b * P10(dp)); if(A === B) return bad("Those are the same number. Use two that are different.");
+    for(let p = s + 1; p <= 3; p++) if(rnd2(A, s, p) === rnd2(B, s, p)){ if(rnd2(A, s, p) === 0) break; if(p - s > 2) return bad("You can round those a lot, and still tell them apart. Use two that are closer."); return { q:Object.assign(base, { kind:"pair", c:"own", A, B, s, p }) }; }
+    return bad("You can always tell those two apart. Use two that are closer.");
+  }
+
+  /* ---------------- settings, and the start ---------------- */
+  function paintRows(){ $("workTitle").textContent = "The working"; }
+  { const l = new URLSearchParams(location.search).get("level"), el = $("levSel"); if(l && [...el.options].some(o => o.value === l)) urlSet("lev", l); }
+  wireSet("levSel", "lev", "new"); wireSet("whatToggle", "what"); wireSet("temToggle", "tem");
+  startStage({});
+  TWIN.enter("new", () => { $("topTitle").textContent = "Decimal Zoom Rounding"; paintTag(); paintMode(); fitChrome(); lastSvg = topSig = hintKey = workFit = storySig = ""; REST.clear(); if(S.step === 0) popCard(); });
+  TWIN.start({ old:"New number", new:"New question" });
+
+  window.__EOA__ = {
+    S, get ST(){ return ST; }, get IDX(){ return IDX; }, get WL(){ return WL; }, G, REST, REVEAL, CH, newChal, J_, X_, D_, G_, C_, FR_, rnd2, fx, val, waySt, chSt, stN, winOf, limW, place, get RV(){ return RV; }, setRV(id, t){ RV = { id, key:qKey, t }; },
+    derive, makeQ, okQ, qSig, DEFQ, outcomeOf, sceneAt, sceneRaw, frame, ovFor, resFor, boxOf, hitB, txW, needLive, onAct, handDown, handMove, handUp, handOver, liveOn, boxAt, rowHTML, tipOf, atLev, ownParse, mkUse, mkOne, mkPair, mkWay, mkChain,
+    setQuestion, next, back, again, showAll, newQ, draw, setMode, rework, openOwn, closeOwn, useOwn, setCalc, setLens, vote, get shell(){ return shell; }
+  };
+})();
 </script>
 </body>
 </html>

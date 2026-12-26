@@ -4,9 +4,14 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>Adding and Subtracting Fractions | Mills Maths Tools</title>
-  <meta name="description" content="Two fraction bars join on a number line. Rename both in the same pieces, then count on (or back) — the lengths never change, only what the pieces are called." />
+  <meta name="description" content="Add and subtract fractions by joining lengths on a number line and counting pieces of the same size. Then mixed numbers: wholes with wholes, parts with parts, and cutting a whole when there aren’t enough parts. Then a fraction from a whole number, by cutting one whole or by counting up." />
   <style>
 /*@SHELL_CSS@*/
+/*@INC relate/stage.css@*/
+/*@INC relate/bits.css@*/
+/*@INC relate/steps.css@*/
+/*@INC relate/parts.css@*/
+/*@INC relate/twin.css@*/
     :root{ --pink:#db2777; --pink-soft:#fce7f3; --red:#dc2626; --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace; }
     .nline{ width:100%; height:auto; max-height:52vh; display:block; margin:0 auto; touch-action:none; user-select:none; -webkit-user-select:none; }
     .nline text{ font-family:var(--mathFont); }
@@ -53,6 +58,12 @@
     .fracStack .bar{ width:100%; height:3px; border-radius:2px; background:var(--ink); }
     .qMsg{ margin:6px 0 0; font-size:.78rem; font-weight:800; color:var(--pink); }
     .sLine .m .frac{ font-size:.8em; }
+    /* ---------- tabs 3 and 4 (2026-12-26) ---------- */
+    .bigN{ font-size:1.6em; line-height:1.25; white-space:normal; margin:.1em 0; text-align:center; } .bigN .fr{ font-size:.8em; }
+    .taskL{ font-weight:850; font-size:.98em; line-height:1.35; color:var(--ink); } .qSlot .prb{ font-family:var(--uiFont); font-weight:800; font-size:.64em; line-height:1.45; color:var(--ink); } .prbS{ display:block; font-weight:750; font-size:.88em; line-height:1.38; color:var(--line); margin-bottom:.4em; }
+    .chal{ border:1.5px solid #f9a8d4; background:#fdf2f8; color:#831843; border-radius:.8em; padding:.4em .65em; font-weight:850; font-size:.94em; line-height:1.4; margin-top:.5em; } .chal.done{ border-color:#86efac; background:#dcfce7; color:#14532d; }
+    .ovRow .ovChip{ white-space:normal; max-width:100%; text-align:left; line-height:1.25; }
+    .fr, .nw{ font-family:var(--mathFont); font-weight:700; } .boxQ{ display:inline-block; width:.85em; height:.95em; border:.09em dashed var(--unk); border-radius:.16em; vertical-align:-.12em; }
   </style>
 <!--@HEAD@-->
 </head>
@@ -65,6 +76,7 @@
         <div class="menuWrap">
           <button class="btn" id="settingsBtn" type="button" aria-haspopup="true" aria-expanded="false">Settings &#9662;</button>
           <nav class="dropMenu settingsMenu" id="settingsMenu" aria-label="Settings">
+            <div class="setG" id="setOld">
             <div class="settingsHead">New pairs</div>
             <label class="selRow"><span>Random pair</span>
               <select id="tierSel" aria-label="Random pair">
@@ -80,11 +92,23 @@
               </select>
             </label>
             <div class="settingsRule" role="separator"></div>
-            <div class="settingsHead">On screen</div>
-            <!--@FSZ@-->
+            <div class="settingsHead">Steps</div>
             <label class="sw"><input type="checkbox" id="predictToggle"><span class="track"></span><span>Predict first</span></label>
             <label class="sw"><input type="checkbox" id="misconToggle"><span class="track"></span><span>Show the tempting mistake</span></label>
             <p class="settingsNote">The mistake step plots &ldquo;add the tops, add the bottoms&rdquo; so the class can see it lands between the two fractions it started with.</p>
+            </div>
+            <div class="setG" id="setNew" hidden>
+            <div class="settingsHead">New questions</div>
+            <label class="selRow" id="levRow"><span>Level</span>
+              <select id="levSel" aria-label="Level"><option value="mix">Mixed</option><option value="sweet">Sweet: parts of the same size</option><option value="mild">Mild: past a whole, one easy change of parts</option><option value="med">Medium: cut a whole when you need to</option><option value="spicy">Spicy: any parts, and missing numbers</option></select></label>
+            <div class="settingsRule" role="separator"></div>
+            <div class="settingsHead">Steps</div>
+            <label class="sw" id="whatRow"><input type="checkbox" id="whatToggle"><span class="track"></span><span>The extra questions</span></label>
+            <label class="sw" id="temRow"><input type="checkbox" id="temToggle"><span class="track"></span><span>Tempting mistakes</span></label>
+            </div>
+            <div class="settingsRule" role="separator"></div>
+            <div class="settingsHead">On screen</div>
+            <!--@FSZ@-->
           </nav>
         </div>
         <!-- mmt-links -->
@@ -96,7 +120,7 @@
     <main class="layout">
       <section class="card boardCard" id="boardCard">
         <div class="boardTop">
-          <div class="modeSwitch" role="tablist" aria-label="Operation">
+          <div class="modeSwitch" id="modeSw" role="tablist" aria-label="Part">
             <button class="modeBtn" id="modeAdd" role="tab" aria-selected="true" type="button" title="Adding (1)">
               <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>
               <span class="txt">Adding<small>join the lengths</small></span>
@@ -105,21 +129,31 @@
               <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"/></svg></span>
               <span class="txt">Subtracting<small>take a length away</small></span>
             </button>
+            <button class="modeBtn" id="mode3" role="tab" aria-selected="false" type="button" title="Mixed numbers (3)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="7" width="8" height="10" rx="1"/><path d="M13.5 7v10M13.5 7h4v10h-4M17.5 7h4M17.5 17h4M21.5 7v10" /></svg></span>
+              <span class="txt">Mixed numbers<small>wholes and parts</small></span>
+            </button>
+            <button class="modeBtn" id="mode4" role="tab" aria-selected="false" type="button" title="From a whole (4)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="10" rx="1"/><path d="M12 7v10M16.5 7v10M13 20l7-16"/></svg></span>
+              <span class="txt">From a whole<small>cut one, or count up</small></span>
+            </button>
           </div>
-          <div class="topRight">
-            <span class="typeTag purple">MA4-FRC-C-01</span>
-            <!--@ICONS@-->
-          </div>
+          <!--@INC relate/topright.html@-->
         </div>
+        <div class="twA">
         <div class="stmt" id="stmtA" aria-live="polite"></div>
-        <div class="boardWrap" id="boardWrap">
+        <div class="boardWrap" id="oldWrap">
           <svg class="nline" id="nline" viewBox="0 0 1000 436" role="img" aria-label="Two fraction bars joining on a number line"></svg>
         </div>
         <div class="hint" id="hint" aria-live="polite"></div>
         <!--@MINISTEPS@-->
+        </div>
+        <div class="twB">
+        <!--@INC relate/boardmain.html@-->
+        </div>
       </section>
 
-      <aside class="side">
+      <aside class="side twA">
         <section class="card panel" aria-label="The fractions">
           <div class="pHead"><span class="pTitle">Two proper fractions</span></div>
           <div class="fracRow">
@@ -134,15 +168,24 @@
         <section class="card panel storyPanel" aria-label="The steps">
           <div class="pHead"><span class="pTitle">Same pieces, then count</span><span class="pCount" id="stepCount"></span></div>
           <div class="storyScroll" id="storyScroll"><div id="story" aria-live="polite"></div></div>
-          <!--@STEPROW@-->
-          <div class="keyHint"><kbd>&rarr;</kbd>/<kbd>&larr;</kbd> step &middot; <kbd>Space</kbd> start again &middot; <kbd>Enter</kbd> new &middot; <kbd>1</kbd> <kbd>2</kbd> add / subtract &middot; <kbd>F</kbd> full screen</div>
+          <div id="oldSteps"></div>
+          <div class="keyHint"><kbd>&rarr;</kbd>/<kbd>&larr;</kbd> step &middot; <kbd>Space</kbd> start again &middot; <kbd>Enter</kbd> new &middot; <kbd>1</kbd> to <kbd>4</kbd> tabs &middot; <kbd>F</kbd> full screen</div>
         </section>
       </aside>
+      <!--@INC relate/side.html@-->
     </main>
   </div>
+
+  <!--@INC relate/qcard.html@-->
+
 <script>
 /*@SHELL_JS@*/
 </script>
+<script>
+/*@INC relate/twin.js@*/
+TWIN.tab(1, "modeAdd", "old"); TWIN.tab(2, "modeSub", "old"); TWIN.tab(3, "mode3", "new"); TWIN.tab(4, "mode4", "new");
+</script>
+<!-- ================= tabs 1 and 2: adding and subtracting two fractions (2026-08-20, on the shell 2026-11-30) ================= -->
 <script>
 (function(){
   "use strict";
@@ -982,13 +1025,12 @@
 
     $("nline").addEventListener("pointerdown",onPointerDown);
 
-    shell = MMTShell({
+    shell = TWIN.shell("old")({
       store:"mmt.addFrac.v2", layout:() => {}, render:() => { render(); narrate(); },
       next:() => { if(predictDraggable() && !state.predictLocked){ if(state.predictValue!=null){ state.predictLocked=true; render(); narrate(); syncNav(); } return; } goto(state.step+1); },
       back:() => goto(state.step-1), again:resetSteps,
       all:() => { if(state.predict && !state.predictLocked){ if(state.predictValue==null) state.predictValue=derived().value; state.predictLocked=true; } goto(STEPS.length-1); },
       newQ:generate,
-      modes:{ "1":() => setMode("add"), "2":() => setMode("sub") },
       key:e => { if(e.key==="g"||e.key==="G"){ generate(); return true; } return false; }
     });
   }
@@ -1002,6 +1044,385 @@
   window.__ADDFRAC__={ shell:()=>shell, next:()=>document.getElementById("nextBtn").click(), back:()=>goto(state.step-1), ST:{ get length(){ return STEPS.length; } }, gcd:gcd, lcm:lcm, state:state, derived:derived, buildSteps:buildSteps,
                        setProblem:setProblem, setMode:setMode, setTier:setTier, setDenKind:setDenKind,
                        randomPair:randomPair, axisMax:axisMax, X:X, goto:goto, render:render, narrate:narrate };
+})();
+</script>
+<!-- ================= tabs 3 and 4: mixed numbers, and a fraction from a whole number (2026-12-26) ================= -->
+<script>
+(function(){
+  "use strict";
+  const MMTShell = TWIN.shell("new");
+/*@INC relate/util.js@*/
+
+/*@INC relate/bits.js@*/
+
+  /* =====================================================================
+     MIXED NUMBERS, AND FROM A WHOLE: settings
+     ===================================================================== */
+  const STORE = "mmt.addFrac.mixed.v1";
+  const TABS = [3, 4];
+  const TAG = { 3:"Mixed numbers", 4:"From a whole" };
+  const SET0 = { tab:3, lev:"mix", what:true, tem:false };
+
+/*@INC relate/stage.js@*/
+
+/*@INC relate/steps.js@*/
+
+/*@INC relate/parts.js@*/
+
+  /* =====================================================================
+     THE QUESTIONS: numbers are kept the way they are written, "2 1/2"
+     ===================================================================== */
+  const LMIX = ["sweet", "mild", "mild", "med", "med", "spicy"];
+  const q2 = t => N_(t).q, rAdd = (a, b) => rat(a.n * b.d + b.n * a.d, a.d * b.d), rSub = (a, b) => rat(a.n * b.d - b.n * a.d, a.d * b.d), R1 = n => rat(n, 1), flo = r => Math.floor(r.n / r.d);
+  const frOf = r => rSub(r, R1(flo(r))), vH = r => nmH(xOf(r));
+  const xOf = r => { const w = flo(r), n = r.n - w * r.d; return r.d === 1 ? DN(String(r.n)) : w ? MN(w, n, r.d) : FN(r.n, r.d); };
+  const wr = (w, n, d) => n ? w ? `${w} ${n}/${d}` : `${n}/${d}` : String(w);   // the way it is typed
+  /* the parts of a number in cuts of 1/L: { w wholes, p parts } */
+  const cutBy = (r, L) => { const w = flo(r); return { w, p:Math.round((r.v - w) * L) }; };
+
+  /* stories. Each one says the question for these numbers */
+  const ST_ = {
+    add:[{ t:"A walk", u:"km", q:(a, b) => `Mia walks ${a} km before lunch and ${b} km after lunch. How far does she walk altogether?` }, { t:"Baking", u:"cups", q:(a, b) => `A recipe uses ${a} cups of flour and ${b} cups of oats. How many cups is that altogether?` }, { t:"Timber", u:"m", q:(a, b) => `Two boards are ${a} m and ${b} m long. How long are they, end to end?` }],
+    sub:[{ t:"A plank", u:"m", q:(a, b) => `A plank is ${a} m long. You cut off ${b} m. How much is left?` }, { t:"A jug", u:"L", q:(a, b) => `A jug holds ${a} L of water. You pour out ${b} L. How much is left?` }, { t:"A movie", u:"h", q:(a, b) => `A movie is ${a} hours long. You have watched ${b} hours. How much is left?` }],
+    miss:[{ t:"How much more?", u:"km", q:(a, b) => `A track is ${a} km long. Ari has run ${b} km. How much further to the end?` }, { t:"How much more?", u:"L", q:(a, b) => `A bucket holds ${a} L. There are ${b} L in it. How much more will fit?` }]
+  };
+  const fr = (lo, hi, ok) => { for(;;){ const d = rnd(lo, hi), n = rnd(1, d - 1); if(gcd(n, d) === 1 && (!ok || ok(n, d))) return [n, d]; } };
+
+  /* tab 3. Two mixed numbers, and what the parts are like: how = { same | one (one of the bottoms fits the other) | any }, need: for +, do the parts pass a whole? for −, is there a whole to cut? */
+  function pair(op, how, need, big){
+    for(let i = 0; i < 4000; i++){
+      const x = fr(2, how === "same" ? 8 : 6), y = how === "same" ? fr(x[1], x[1]) : fr(2, how === "one" ? 10 : 6), L = lcm(x[1], y[1]), pa = x[0] * L / x[1], pb = y[0] * L / y[1];
+      if(how === "same" ? x[1] < 3 : x[1] === y[1]) continue; if(how === "one" && L !== Math.max(x[1], y[1])) continue; if(how === "any" && L === Math.max(x[1], y[1])) continue; if(L > 12 && !(how === "any" && L <= 20 && big)) continue;
+      const wb = rnd(1, 2), wa = op === "add" ? rnd(1, big ? 3 : 2) : wb + rnd(need ? 1 : 0, 2) + (need ? 0 : 1);
+      if(wa > 5 || L > 12 && wa > 4) continue;
+      if(op === "add" ? need === "one" ? pa + pb !== L : need ? pa + pb <= L : pa + pb >= L : need ? pa >= pb : pa <= pb) continue;
+      return [wr(wa, ...x), wr(wb, ...y)];
+    }
+    return op === "add" ? ["1 3/4", "2 1/2"] : ["3 1/4", "1 1/2"];
+  }
+  function mkMix(l){
+    const add = (how, need, big, c) => { const [a, b] = pair("add", how, need, big); return { kind:"madd", a, b, c:c ? rnd(1, 3) : 0 }; }, sub = (how, need, big, c, f) => { const [a, b] = pair("sub", how, need, big); return Object.assign({ kind:"msub", a, b, c:c ? rnd(1, f ? 2 : 3) : 0 }, f ? { f:"miss" } : {}); }, half = () => Math.random() < .5;
+    if(l === "sweet") return pick([() => add("same", false), () => add("same", false), () => add("same", "one"), () => sub("same", false), () => sub("same", false)])();
+    if(l === "mild") return pick([() => add("same", true), () => add("one", true), () => add("one", true, false, half()), () => sub("one", false), () => sub("one", false, false, half())])();
+    if(l === "med") return pick([() => add("any", true, false, half()), () => sub("same", true), () => sub("one", true), () => sub("one", true, false, half()), () => sub("one", true, false, true)])();
+    return pick([() => add("any", true, true, half()), () => sub("any", true, true), () => sub("any", true, true, true), () => sub("any", true, false, half(), true), () => sub("one", true, false, true, true)])();
+  }
+
+  /* tab 4. n − b */
+  function mkWhole(l){
+    const W = (n, b, c, f) => Object.assign({ kind:"whole", n, b, c:c ? rnd(1, f ? 2 : 3) : 0 }, f ? { f:"miss" } : {}), half = () => Math.random() < .5, P = (lo, hi, ok) => wr(0, ...fr(lo, hi, ok));
+    if(l === "sweet") return pick([() => W(1, P(3, 10)), () => W(1, P(3, 8)), () => W(2, P(2, 8, n => n === 1)), () => W(2, P(3, 6))])();
+    if(l === "mild") return W(rnd(3, 6), P(3, 10), half());
+    if(l === "med"){ const w = rnd(1, 3); return W(w + rnd(1, 3), wr(w, ...fr(2, 9)), half()); }
+    return pick([() => { const d = rnd(2, 5), w = rnd(1, 2), r = fr(d, d); return W(w + rnd(2, 3), `${w * d + r[0]}/${d}`); }, () => { const w = rnd(1, 3); return W(w + rnd(1, 3), wr(w, ...fr(3, 10)), half(), true); }, () => { const w = rnd(5, 8); return W(w + rnd(1, 2), wr(w, ...fr(4, 12, (n, d) => n > d / 2)), half()); }])();
+  }
+
+  let lastL = "", lastK = "";
+  const FIRST = {
+    3:{ sweet:{ kind:"madd", a:"1 2/5", b:"2 1/5", c:0 }, mild:{ kind:"madd", a:"1 3/4", b:"2 1/2", c:0 }, med:{ kind:"msub", a:"3 1/4", b:"1 1/2", c:0 }, spicy:{ kind:"msub", a:"4 1/2", b:"1 2/3", c:0, f:"miss" } },
+    4:{ sweet:{ kind:"whole", n:1, b:"3/8", c:0 }, mild:{ kind:"whole", n:4, b:"2/3", c:0 }, med:{ kind:"whole", n:3, b:"1 2/5", c:0 }, spicy:{ kind:"whole", n:4, b:"7/3", c:0 } }
+  };
+  function atLev(t, l, i){ if(!["sweet", "mild", "med", "spicy"].includes(l)) l = "sweet"; return Object.assign({ tab:t, l }, i === 0 ? JSON.parse(JSON.stringify(FIRST[t][l])) : t === 3 ? mkMix(l) : mkWhole(l)); }
+  function makeQ(t, set){ let l = set.lev; if(l === "mix"){ do l = pick(LMIX); while(l === lastL && Math.random() < .8); } lastL = l; let q; for(let i = 0; i < 6; i++){ q = atLev(t, l); if(q.kind !== lastK) break; } lastK = q.kind; return q; }
+  const DEFQ = {}; TABS.forEach(t => { DEFQ[t] = () => atLev(t, S.set.lev === "mix" ? t === 3 ? "mild" : "sweet" : S.set.lev, 0); });
+  const qSig = q => q.kind + JSON.stringify([q.a, q.b, q.n, q.c, q.f]);
+  const okQ = () => ({ ok:true, msg:"" });
+  const outcomeOf = () => ["MA4-FRC-C-01", "Represents and operates with fractions, decimals and percentages to solve problems", false];
+
+  /* ---------------- what follows from the question ---------------- */
+  function derive(q){
+    const R = {}, add = q.kind === "madd"; R.op = add ? "add" : "sub"; R.whole = q.kind === "whole";
+    R.A = R.whole ? DN(String(q.n)) : N_(q.a); const B0 = N_(q.b); R.imp = B0.k === "f" && B0.n > B0.d; R.B0 = B0; R.B = R.imp ? xOf(B0.q) : B0;
+    const a = R.A.q, b = R.B.q; R.a = a; R.b = b; R.da = a.d; R.db = b.d; R.L = lcm(a.d, b.d); R.x = cutBy(a, R.L); R.y = cutBy(b, R.L); R.fa = frOf(a); R.fb = frOf(b);
+    R.v = add ? rAdd(a, b) : rSub(a, b); R.P = R.x.p + R.y.p; R.W = R.x.w + R.y.w; R.over = add && R.P >= R.L; R.cut = !add && R.x.p < R.y.p;
+    /* taking away: what there is to take from, once a whole is cut */
+    R.x2 = R.cut ? { w:R.x.w - 1, p:R.x.p + R.L } : R.x; R.left = add ? null : { w:R.x2.w - R.y.w, p:R.x2.p - R.y.p };
+    R.M = add ? Math.max(1, Math.ceil(R.v.v - 1e-9)) : Math.ceil(a.v - 1e-9); R.S = q.c ? ST_[q.f === "miss" ? "miss" : add ? "add" : "sub"][q.c - 1] : null; R.u = R.S ? "\u00a0" + R.S.u : "";
+    R.hops = add ? [] : hopsOf(b, a); return R;
+  }
+  /* counting up from b to a: to the next whole, then the wholes, then the rest. [[from, how far], …] */
+  function hopsOf(b, a){ const H = [], c = Math.ceil(b.v - 1e-9), f = Math.floor(a.v + 1e-9); if(c > f) return [[b, rSub(a, b)]]; if(c > b.v + 1e-9) H.push([b, rSub(R1(c), b)]); if(f > c) H.push([R1(c), R1(f - c)]); if(a.v > f + 1e-9) H.push([R1(f), rSub(a, R1(f))]); return H; }
+
+  /* =====================================================================
+     THE STEPS
+     ===================================================================== */
+  const REVEAL = ["mx", "same", "cnt", "over", "cut", "take", "up", "why", "quick"];
+  /* choices that keep their own order: less, exactly, more */
+  const askO = (q1, words, ok, why) => ({ q:q1, ms:1300, keep:true, ok:"abc"[ok], opts:words.map((w, i) => ["abc"[i], w]), why:Object.fromEntries(words.map((w, i) => ["abc"[i], why[i]])) }), BX = `<span class="boxQ"></span>`;
+  function stepsFor(add0, q, R, set){ ({ madd:stepsAdd, msub:stepsSub, whole:stepsWhole })[q.kind](mixAdd(add0, q), q, R, set); }
+  /* the wrong choices, without any that are worth the same as the right one or as each other. L = [[words, reason, value], …] */
+  function wrongs(v, L){ const seen = [v]; return L.filter(z => z && isFinite(z[2]) && z[2] >= 0 && !seen.some(x => Math.abs(x - z[2]) < 1e-9) && seen.push(z[2])).map(z => [z[0], z[1]]); }
+  const askV = (q1, right, v, L, o) => askD(q1, [right].concat(wrongs(v, L)), o), nwj = (a, op, b) => `<span class="nw">${a} ${op} ${b}</span>`;
+  const wp = (w, p, L) => nmH(p ? w ? MN(w, p, L) : FN(p, L) : DN(String(w)));   // 2 5/4, as it is
+  const PW = (n, w) => `${n} ${n === 1 ? w : w + "s"}`, LEV = () => ({ tip:"Drag the ends of the bars, or try the challenge.", o:liveD() });
+
+  /* parts of the same size: asked only when the bottoms are different */
+  function stepSame(add, R, set){
+    const { da, db, L } = R, fa = vH(R.fa), fb = vH(R.fb), ok = d => (R.fa.n * d) % R.fa.d === 0 && (R.fb.n * d) % R.fb.d === 0, no = d => { const [f, g] = (R.fa.n * d) % R.fa.d ? [fa, R.fa] : [fb, R.fb]; return `${f} isn’t a whole number of ${partN(d, 2)}: ${g.v * d < 1 ? "it is less than one of them" : `it is between ${Math.floor(g.v * d)} and ${Math.ceil(g.v * d)} of them`}.`; };
+    const C = []; [da + db, Math.min(da, db), Math.max(da, db), L + 1, da * db].forEach(d => { if(d !== L && d > 1 && d <= 60 && !C.includes(d)) C.push(d); }); const bad = C.filter(d => !ok(d)), big = C.filter(ok), use = bad.slice(0, big.length ? 1 : 2).concat(big.slice(0, 1)); if(use.length < 2) use.push(...bad.slice(1, 2));
+    const O = askD(`Which parts can you use for both ${fa} and ${fb}?`, [[cap(partN(L, 2)), Yes(`${listAnd([da !== L ? `${fa} is ${FR(R.x.p, L)}` : "", db !== L ? `${fb} is ${FR(R.y.p, L)}` : ""].filter(Boolean))}.`)]].concat(use.map(d => [cap(partN(d, 2)), ok(d) ? `They work, but they are smaller than they need to be. ${cap(partN(L, 2))} are enough.` : no(d)])), { ms:1300 });
+    O.also = O.opts.filter((o, i) => i && ok(use[i - 1])).map(o => o[0]);
+    add("same", "Parts of the same size", "You can only count parts that are the same size.", { ask:O, w:[[R.fa, da, R.x.p], [R.fb, db, R.y.p]].filter(z => z[1] !== L).map(z => LINE(`${vH(z[0])} = ${FR(z[2], L)}`, { gate:"same" })) });
+  }
+
+  /* ---------------- tab 3: adding ---------------- */
+  function stepsAdd(add, q, R, set){
+    const a = nmH(R.A), b = nmH(R.B), { x, y, L, P, W } = R, fa = vH(R.fa), fb = vH(R.fb), Ls = partN(L, 2), X = nwj(a, "+", b), V = vH(R.v), gap = rSub(R1(1), R.fa), c = cmpQ(R.fb, gap), nd = vH(gap);
+    const w3 = ["Less than 1", "Exactly 1", "More than 1"], why = [`${fa} needs ${nd} to make 1, and ${fb} is less than that.`, `${fa} and ${fb} make exactly 1.`, `${fa} needs ${nd} to make 1, and ${fb} is more than that.`], i0 = c + 1;
+    add("est", "Look at the parts first", "The wholes are easy. The parts decide what happens.", { ask:askO(`${fa} and ${fb}: how much do the <b>parts</b> make?`, w3, i0, [0, 1, 2].map(i => i === i0 ? Yes(why[i0]) : why[i0])), w:[LINE(X)] });
+    if(set.tem){ const n = R.fa.n + R.fb.n, d = R.da + R.db; add("tem", "A tempting mistake", "Add everything: tops with tops, bottoms with bottoms.", { say:`${W}${FR(n, d)} can’t be right. ${cmpQ(R.fa, R.fb) >= 0 ? fa : fb} on its own is ${cmpQ(rat(n, d), cmpQ(R.fa, R.fb) >= 0 ? R.fa : R.fb) < 0 ? "more than" : "already"} ${FR(n, d)}, and there is ${cmpQ(R.fa, R.fb) >= 0 ? fb : fa} to add to it.` }); }
+    add("who", "Wholes with wholes", "Put the wholes together. The parts wait.", { dur:1500, say:x.w && y.w ? `${x.w} and ${y.w} make <b>${PW(W, "whole")}</b>.` : `Only one of them has wholes, so there ${W === 1 ? "is" : "are"} <b>${PW(W, "whole")}</b>.`, w:[LINE(`${x.w} + ${y.w} = ${W}`)] });
+    if(R.da !== R.db) stepSame(add, R, set);
+    const na = R.fa.n, nb = R.fb.n;
+    add("cnt", "Count the parts", `They are all ${Ls}${R.da !== R.db ? " now" : ""}.`, { ask:askV(`What is ${nwj(FR(x.p, L), "+", FR(y.p, L))}?`, [FR(P, L), Yes(`${pN(x.p, L)} and ${pN(y.p, L)} are ${pN(P, L)}.`)], P / L, [[FR(P, 2 * L), `You added the bottoms too. They are still ${Ls}, not ${partN(2 * L, 2)}.`, P / L / 2], R.da !== R.db ? [FR(na + nb, L), `Use the new names: ${pN(x.p, L)} and ${pN(y.p, L)}.`, (na + nb) / L] : null, [FR(P + 1, L), `Count again: ${x.p} + ${y.p}.`, (P + 1) / L], [FR(Math.abs(x.p - y.p) || P + 2, L), x.p === y.p ? `Count again: ${x.p} + ${y.p}.` : "That is taking away.", (Math.abs(x.p - y.p) || P + 2) / L]], { ms:1500 }), w:[LINE(`${FR(x.p, L)} + ${FR(y.p, L)} = ${FR(P, L)}`, { gate:"cnt" })] });
+    const r = P - L, m = rat(P, L);
+    if(R.over) add("over", "Another whole", `${L} ${Ls} make one whole.`, { ask:askV(`How many wholes and ${Ls} is ${FR(P, L)}?`, [wp(1, r, L), Yes(r ? `${L} ${Ls} make 1, and ${pN(r, L)} ${r === 1 ? "is" : "are"} left.` : `${L} ${Ls} make exactly 1.`)], P / L, [r ? [wp(1, r, P), `The parts are still ${Ls}.`, 1 + r / P] : [String(L), `That is ${L} wholes. You have ${L} ${Ls}.`, L], r ? [FR(r, L), `The other ${L} ${Ls} make a whole. Keep it.`, r / L] : ["0", "They don’t disappear. Together they fill a whole.", 0], [String(P), `That is ${P} wholes. You have ${P} ${Ls}.`, P]], { ms:1400 }), w:[LINE(`${FR(P, L)} = ${wp(1, r, L)}`, { gate:"over" })] });
+    const pr = R.over ? r : P, ww = R.over ? W + 1 : W, simp = pr && gcd(pr, L) > 1, sum = R.over ? wp(1, r, L) : FR(P, L);
+    add("res", "Put them together", R.S ? R.S.q(a, b) : `The bars, end to end, reach ${V}.`, { dur:1500, say:`${W} + ${sum} = ${simp ? `${wp(ww, pr, L)} = ` : ""}<b>${V}</b>${R.u ? R.u + " altogether" : ""}.`, w:[LINE(`${X} = ${simp ? `${wp(ww, pr, L)} = ` : ""}${V}`, { ans:true })] });
+    if(set.what) add("why", "Another way to see it", "Move a little, and the total stays the same.", { ask:whyAdd(R) });
+    add("live", "Explore", LEV().tip, LEV().o);
+  }
+  function whyAdd(R){
+    const a = R.a, b = R.b, up = rSub(R1(Math.ceil(a.v)), a), ub = rSub(R1(Math.ceil(b.v)), b), first = cmpQ(up, ub) <= 0, [p, q, g] = first ? [a, b, up] : [b, a, ub], P2 = rAdd(p, g), Q2 = rSub(q, g), X = nwj(vH(a), "+", vH(b));
+    return askD(`Which one has the same total as ${X}?`, [[nwj(vH(P2), "+", vH(Q2)), Yes(`${vH(g)} moved from one to the other, and it is easier to add.`)], [nwj(vH(P2), "+", vH(q)), `That is ${vH(g)} too much. Take ${vH(g)} from ${vH(q)}.`], [nwj(vH(P2), "+", vH(rAdd(q, g))), `Both numbers went up by ${vH(g)}, so the total did too.`]]);
+  }
+
+  /* ---------------- taking away ---------------- */
+  /* which calculation finds the missing number? */
+  function stepMiss(add, q, R, a, b){ add("op", "What do you need to do?", "The two parts make the whole amount.", { ask:askD(R.S ? "Which calculation finds it?" : `Which calculation finds the missing number?`, [[nwj(a, "−", b), Yes(`take ${b} away, and the missing part is left.`)], [nwj(a, "+", b), `${a} is already the total.`], [nwj(b, "−", a), `${a} is the bigger one. Start with the total.`]]), w:[LINE(R.S ? `${b} + ${BX} = ${a}` : `${BX} + ${b} = ${a}`)] }); }
+  function stepUp(add, q, R, a, b, t, tip){
+    const H = R.hops, u = R.u, h0 = H[0], to = vH(rAdd(h0[0], h0[1])), v = h0[1], fb = R.fb, n1 = H.length === 1;
+    add("up", t, tip, { ask:askV(`Count up from ${b} to ${a}. How far ${n1 ? "is it" : `to ${to} first`}?`, [vH(v), Yes(n1 ? `${b} and ${vH(v)} make ${a}.` : `${b} and ${vH(v)} make ${to}.`)], v.v, [[vH(fb), `${vH(fb)} is already there. How much more makes a whole?`, fb.v], [vH(rAdd(v, R1(1))), `That goes past ${to}, to ${vH(rAdd(rAdd(h0[0], v), R1(1)))}.`, v.v + 1], [vH(rat(v.n + 1, v.d)), `Count the ${partN(v.d, 2)} again.`, (v.n + 1) / v.d], [vH(rat(Math.max(1, v.n - 1), v.d)), `Count the ${partN(v.d, 2)} again.`, Math.max(1, v.n - 1) / v.d]], { ms:1900 }), w:[LINE(n1 ? `${b} + ${vH(v)} = ${a}` : `${H.map(h => vH(h[1])).join(" + ")} = ${vH(R.v)}`, { gate:"up" })] });
+  }
+  function stepTake(add, R, set, o){
+    const { x2, y, L, left } = R, Ls = partN(L, 2), V = vH(R.v), raw = wp(left.w, left.p, L), simp = left.p && gcd(left.p, L) > 1 || !left.w && !left.p, A2 = wp(x2.w, x2.p, L), B2 = wp(y.w, y.p, L);
+    add("take", "Take it away", o.tip, { ask:askV(`What is ${nwj(A2, "−", B2)}?`, [raw, Yes(`${y.w ? `${x2.w} − ${y.w} = ${left.w}, and ` : ""}${pN(x2.p, L)} take away ${y.p} ${left.p ? `is ${pN(left.p, L)}` : "leaves none"}.`)], R.v.v, o.bad.concat(!R.cut && y.w ? [[wp(x2.w, left.p, L), `Take the wholes away too: ${x2.w} − ${y.w}.`, x2.w + left.p / L]] : [], [[wp(left.w + 1, left.p, L), R.cut ? x2.w ? `One whole was cut up, so there ${x2.w === 1 ? "is only 1 whole" : `are only ${x2.w} wholes`} to take from.` : "The only whole was cut up, so there are just parts." : `Count the wholes again: ${x2.w} − ${y.w}.`, R.v.v + 1], [wp(left.w, left.p + 1, L), `Count the ${Ls} again: ${x2.p} − ${y.p}.`, R.v.v + 1 / L], [wp(x2.w, left.p, L), `Take the wholes away too: ${x2.w} − ${y.w}.`, x2.w + left.p / L]])), w:[LINE(`${R.cut || R.da !== R.db ? `${A2} − ${B2}` : o.X} = ${raw}${simp && raw !== V ? ` = ${V}` : ""}`, { gate:"take", ans:true })] });
+  }
+  function stepsSub(add, q, R, set){
+    const a = nmH(R.A), b = nmH(R.B), { x, y, L } = R, fa = vH(R.fa), fb = vH(R.fb), X = nwj(a, "−", b), V = vH(R.v), Ls = partN(L, 2), c = cmpQ(R.fa, R.fb);
+    if(q.f === "miss") stepMiss(add, q, R, a, b);
+    const g = R.da === R.db ? `${R.fa.n} ${partN(R.da, R.fa.n)}` : "", cmpW = R.da === R.db ? `there ${x.p === 1 ? "is" : "are"} ${x.p} ${partN(L, x.p)}, and you need ${y.p}.` : `${fa} is ${c < 0 ? "less" : "more"} than ${fb}.`;
+    add("est", "Look at the parts first", "Is there enough to take from?", { ask:askD(`${X}: can you take ${fb} from ${fa}?`, c < 0 ? [["No, there isn’t enough", Yes(cmpW)], ["Yes, there is enough", cap(cmpW)], ["Swap them: take the smaller one away", `You are taking ${b} away, not ${fa}.`]] : [["Yes, there is enough", Yes(cmpW)], ["No, there isn’t enough", cap(cmpW)], ["Swap them: take the smaller one away", "It is the right way round already."]]), w:[LINE(X)] });
+    if(set.tem && R.cut){ const w = rAdd(R1(x.w - y.w), rSub(R.fb, R.fa)); add("tem", "A tempting mistake", "Take the smaller part from the bigger one.", { say:`${nwj(x.w, "−", y.w)} = ${x.w - y.w} and ${nwj(fb, "−", fa)} = ${vH(rSub(R.fb, R.fa))}, so ${vH(w)}? Check it: ${nwj(vH(w), "+", b)} is ${vH(rAdd(w, R.b))}, not ${a}.` }); }
+    if(R.da !== R.db) stepSame(add, R, set);
+    const A1 = wp(x.w, x.p, L); if(R.cut) add("cut", "Cut one whole", `There aren’t enough ${Ls}, but every whole has ${L} in it.`, { ask:askV(`Cut one whole into ${Ls}. ${A1} is ${x.w - 1} and how many ${Ls}?`, [FR(x.p + L, L), Yes(`${L} from the whole, and the ${x.p} that ${x.p === 1 ? "was" : "were"} there.`)], (x.p + L) / L, [[FR(L, L), `You also have the ${pN(x.p, L)} that ${x.p === 1 ? "was" : "were"} there.`, 1], [FR(x.p + 10, L), `One whole is ${L} ${Ls}, not 10.`, (x.p + 10) / L], [FR(x.p, L), "Then a whole has gone missing.", x.p / L]], { ms:1500 }), w:[LINE(`${A1} = ${wp(x.w - 1, x.p + L, L)}`, { gate:"cut" })] });
+    stepTake(add, R, set, { X, tip:R.cut ? "Now there are enough." : `Wholes from wholes, ${Ls} from ${Ls}.`, bad:R.cut ? [[wp(x.w - y.w, y.p - x.p, L), `The ${Ls} went the wrong way round. Take ${y.p} from ${x.p + L}.`, x.w - y.w + (y.p - x.p) / L]] : [] });
+    stepUp(add, q, R, a, b, "Check: count up", "Taking away finds the gap. So does counting up.");
+    add("res", "The answer", R.S ? R.S.q(a, b) : "The gap between the two bars is the answer.", { say:`${q.f === "miss" && !R.S ? `<b>${V}</b> + ${b} = ${a}` : `${X} = <b>${V}</b>${R.u}`}.`, w:[LINE(`${V} + ${b} = ${a}`)] });
+    if(set.what) add("why", "Another way to see it", "Slide both numbers the same distance.", { ask:whySub(R) });
+    add("live", "Explore", LEV().tip, LEV().o);
+  }
+  /* add the same to both: the difference stays the same */
+  function whySub(R){ const g = rSub(R1(Math.ceil(R.b.v)), R.b), a = vH(R.a), b = vH(R.b), A2 = rAdd(R.a, g), B2 = rAdd(R.b, g); return askD(`Which one has the same answer as ${nwj(a, "−", b)}?`, [[nwj(vH(A2), "−", vH(B2)), Yes(`both went up by ${vH(g)}, so the gap is the same. And it is easier.`)], [nwj(a, "−", vH(B2)), `Only one of them went up. That takes away ${vH(g)} too much.`], [nwj(vH(A2), "−", b), `Only one of them went up. The gap is ${vH(g)} bigger.`]]); }
+
+  /* ---------------- tab 4: from a whole number ---------------- */
+  function stepsWhole(add, q, R, set){
+    const n = q.n, b = nmH(R.B), a = String(n), { y, L } = R, X = nwj(a, "−", b), V = vH(R.v), Ls = partN(L, 2), fb = vH(R.fb), lo = n - 1 - y.w, hi = lo + 1;
+    if(R.imp) add("mx", "How big is it?", "It is more than 1. Find the wholes in it.", { ask:askV(`What is ${nmH(R.B0)} as a mixed number?`, [b, Yes(`${y.w * L} ${Ls} make ${PW(y.w, "whole")}, and ${pN(y.p, L)} ${y.p === 1 ? "is" : "are"} left.`)], R.b.v, [[wp(y.w, L - y.p, L), `Count the ${Ls} left over: ${R.B0.n} − ${y.w * L}.`, y.w + (L - y.p) / L], [wp(y.w + 1, y.p, L), `${y.w + 1} wholes would be ${(y.w + 1) * L} ${Ls}. There are only ${R.B0.n}.`, y.w + 1 + y.p / L], [wp(y.w, y.p, L + 1), `The parts are still ${Ls}.`, y.w + y.p / (L + 1)]]), w:[LINE(`${nmH(R.B0)} = ${b}`, { gate:"mx" })] });
+    if(q.f === "miss") stepMiss(add, q, R, a, b);
+    if(n === 1){ const c = cmpQ(R.v, rat(1, 2)), O = ["Less than a half", "Exactly a half", "More than a half"]; add("est", "About how much is left?", "Is what you take more than a half, or less?", { ask:askO(`${X}: how much is left?`, O, c + 1, [0, 1, 2].map(i => i === c + 1 ? Yes(c ? `${fb} is ${c > 0 ? "less" : "more"} than a half, so ${c > 0 ? "more" : "less"} than a half is left.` : "you take a half, and a half is left.") : `You take ${fb}. Is that more or less than a half?`)), w:[LINE(X)] }); }
+    else { const B2 = i => i === 0 ? "Less than 1" : `Between ${i} and ${i + 1}`; add("est", "About how much is left?", "Between which two whole numbers?", { ask:askD(`${X}: how much is left?`, [[B2(lo), Yes(y.w ? `${n} − ${y.w} = ${hi}, and then ${fb} more comes off.` : `a bit less than ${n}, because ${fb} is less than 1.`)], [B2(hi), y.w ? `${n} − ${y.w} is ${hi}, and there is still ${fb} to take.` : `That is more than you started with.`], [lo > 0 ? B2(lo - 1) : `Exactly ${hi}`, lo > 0 ? `That would be taking more than ${y.w + 1}.` : `There is still ${fb} to take away.`]]), w:[LINE(X)] }); }
+    if(set.tem && n > 1){ const w = rAdd(R1(n - y.w), R.fb); add("tem", "A tempting mistake", y.w ? "Take the wholes away, and keep the fraction." : "Take 1 away, and keep the fraction.", { say:y.w ? `${n} − ${y.w} = ${hi}, so ${vH(w)}? But the ${fb} has to come off as well. ${vH(w)} is more than ${hi}, and the answer is less than ${hi}.` : `${n} − 1 = ${n - 1}, so ${vH(rAdd(R1(n - 1), R.fb))}? ${R.fb.v === .5 ? `This time it works, but only because ${FR(1, 2)} and ${FR(1, 2)} make 1.` : `Check it: ${nwj(vH(rAdd(R1(n - 1), R.fb)), "+", fb)} is ${vH(rAdd(rAdd(R1(n - 1), R.fb), R.fb))}, not ${n}.`}` }); }
+    const w1 = n - 1; add("cut", "Way 1: cut one whole", `There are no ${Ls} to take from yet.`, { ask:askV(w1 ? `Cut one whole into ${Ls}. ${n} is ${w1} and how many ${Ls}?` : `Cut the whole into ${Ls}. How many ${Ls} is 1?`, [FR(L, L), Yes(`${L} ${Ls} make one whole.`)], 1, [[FR(y.p, L), `That is what you take away. How many ${Ls} make a whole?`, y.p / L], L !== 10 ? [FR(10, L), `One whole is ${L} ${Ls}, not 10.`, 10 / L] : [FR(100, L), "That is 10 wholes.", 10], [FR(1, L), `That is only one of them.`, 1 / L]], { ms:1500 }), w:[LINE(`${n} = ${wp(w1, L, L)}`, { gate:"cut" })] });
+    stepTake(add, R, set, { X, tip:`Now there are ${Ls} to take from.`, bad:[[wp(R.left.w, y.p, L), `${L} ${Ls} take away ${y.p}. How many are left?`, R.left.w + y.p / L]] });
+    stepUp(add, q, R, a, b, "Way 2: count up", `Start at ${b} and go up to ${n}.`);
+    add("res", "Two ways, one answer", "Cutting shows what is left. Counting up finds the gap.", { say:`${q.f === "miss" && !R.S ? `${b} + <b>${V}</b> = ${n}` : `${X} = <b>${V}</b>${R.u}`}, both ways.`, w:[SENT("What is left, and the gap between them, are the same amount.")] });
+    if(set.what && n > 1) add("quick", "Which way is quicker?", "Look at how close the two numbers are.", { ask:whichWay(q, R) });
+    add("live", "Explore", "Drag the end of the pink bar, or try the challenge.", LEV().o);
+  }
+  /* two that are close together: counting up. Cutting one whole works too; cutting all of them is work for nothing */
+  const quickQ = (q, R) => ({ n:q.n + 6, d:[4, 5, 8, 10][(q.n + R.L) % 4] });
+  function whichWay(q, R){
+    const { n, d } = quickQ(q, R), b = wr(n - 1, d - 1, d), B = nmH(N_(b)), O = askD(`What is a quick way to do ${nwj(n, "−", B)}?`, [["Count up", Yes(`it is only ${FR(1, d)} from ${B} to ${n}.`)], [`Cut one whole into ${partN(d, 2)}`, `That works too: ${n - 1}${FR(d, d)} take away ${B}. Counting up is quicker here.`], [`Cut all ${n} wholes`, `One is enough. The other ${n - 1} can stay whole.`]]); O.also = O.opts.filter(o => /^Cut one/.test(o[1])).map(o => o[0]); return O;
+  }
+  /* =====================================================================
+     THE PICTURES: lengths along a number line, as in tabs 1 and 2. Purple and blue are added, pink is taken away
+     ===================================================================== */
+  const CA = ["#ddd6fe", "#6d28d9"], CB = ["#bfdbfe", "#1d4ed8"], CT = ["#fce7f3", "#be185d"], CG = ["#dcfce7", COL.ans];
+  function sceneRaw(k){ const sp = [], b = roomK(k), L = liveAt(k); G.ends = []; if(L) pLive(sp, b, L); else if(isS(k, "quick")) pQuick(sp, k, b); else (S.R.op === "add" ? pAdd : pSub)(sp, k, b); return sp; }
+  /* where the rows go. M = how many wholes fit across */
+  function geo(b, M, rows){
+    const u = G.u, lab = u * 3.7, x0 = b.x + lab, sc = (b.w - lab - u * 1.1) / M; if(G.card){ const h = Math.min(u * 2.6, b.h * .3), y1 = b.y + (b.h - 2 * h - u * 1.3) / 2; return { x0, sc, h, y1, y2:y1 + h + u * 1.3, y3:0, yl:0, M }; }
+    const f = clamp(b.h / (u * 20), .55, 1.25), h = Math.min(u * 2.6, b.h * .13), g1 = u * 1.5 * f, g2 = u * 2.7 * f, g3 = u * 1.3 * f, tot = 3 * h + g1 + g2 + g3 + u * 4.6, y1 = b.y + u * 1.1 + Math.max(0, b.h - tot - u * 1.1) * .4, y2 = y1 + h + g1, y3 = y2 + h + g2;
+    return { x0, sc, h, y1, y2, y3, yl:y3 + h + g3, M };
+  }
+  const rct = (x, y, w, h, f, c, o) => w > .4 ? `<rect x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(h)}" rx="${f1(Math.min(4, w * .2))}" fill="${f}" stroke="${c}" stroke-width="${(o && o.sw) || 1.8}"${o && o.dash ? ` stroke-dasharray="${o.dash}"` : ""}/>` : "";
+  /* wholes, one after another */
+  const whG = (x, y, h, sc, n, C) => { let s = ""; for(let i = 0; i < n; i++) s += rct(x + i * sc + 1, y, sc - 2, h, C[0], C[1]); return s; };
+  /* n parts of 1/d. Then every part is cut into m, and t says how far the cuts have come */
+  function paG(x, y, h, sc, n, d, C, m, t){
+    if(!n) return ""; const w = sc / d; let s = rct(x + 1, y, n * w - 1.4, h, C[0], C[1]); const ln = (X, hh, sw) => `<line x1="${f1(X)}" y1="${f1(y)}" x2="${f1(X)}" y2="${f1(y + hh)}" stroke="${C[1]}" stroke-width="${sw}"/>`;
+    for(let i = 1; i < n; i++) s += ln(x + i * w, h, w < 7 ? .8 : 1.6); if(m > 1 && t > .01 && w / m > 2.4) for(let i = 0; i < n; i++) for(let j = 1; j < m; j++) s += ln(x + i * w + j * w / m, h * t, w / m < 6 ? .7 : 1.4); return s;
+  }
+  const hatG = (x, y, w, h, c) => { let s = `<rect x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(h)}" fill="#fce7f3" opacity=".82"/>`; for(let X = x - h; X < x + w; X += 8){ const a = Math.max(X, x), e = Math.min(X + h, x + w); if(e > a) s += `<line x1="${f1(a)}" y1="${f1(y + h - (a - X))}" x2="${f1(e)}" y2="${f1(y + h - (e - X))}" stroke="${c}" stroke-width="1.7"/>`; } return s + `<rect x="${f1(x + 1)}" y="${f1(y)}" width="${f1(Math.max(1, w - 2))}" height="${f1(h)}" rx="4" fill="none" stroke="${c}" stroke-width="2"/>`; };
+  const rowL = (sp, key, F, y, x, c, o) => nmS(sp, key, F.x0 - G.u * 1.9, y + F.h / 2, x, { fs:G.u * 1.25, c, o:o == null ? 1 : o });
+  const frames = (F, y, n) => { let s = ""; for(let i = 0; i < n; i++) s += rct(F.x0 + i * F.sc + 1, y, F.sc - 2, F.h, "#fff", COL.faint, { dash:"5 4", sw:1.5 }); return s; };
+  function lineS(sp, F, o){ const N = nlF(F.x0, F.x0 + F.M * F.sc, F.yl, 0, F.M), big = []; for(let i = 0; i <= F.M; i++) big.push(i); nlS(sp, "nl", N, { big, o }); return N; }
+  /* the place where the answer is, under the line */
+  function markS(sp, key, N, r, c, o){ if(o < .01) return; const u = G.u, x = N.X(r.v); sp.push(dotS(key, [x, N.y], c, u * .42, { o })); if(r.d > 1) nmS(sp, key + "v", x, N.y + u * 2.9, xOf(r), { fs:u * 1.25, c, o }); }
+
+  /* ---------------- adding ---------------- */
+  function pAdd(sp, k, b){
+    const R = S.R, u = G.u, { x, y, L, W, P } = R, F = geo(b, R.M), { x0, sc, h, y1, y2, y3 } = F, X = v => x0 + v * sc;
+    if(isS(k, "why") || G.card === false && k > (IDX.why == null ? 1e9 : IDX.why)) return pWhyA(sp, k, F);
+    const tw = G.card ? 0 : pg(k, "who", .1, .95), ts = R.da === R.db ? 0 : rv(k, "same"), tc = rv(k, "cnt"), to = R.over ? rv(k, "over") : 0, tr = pg(k, "res", .1, .9), e = ease(tw), ec = ease(tc);
+    if(tw > 0) sp.push(rawS("gh", frames(F, y1, x.w) + frames(F, y2, y.w), { z:0, o:tw * .8 })); if(tc > 0) sp.push(rawS("gp", rct(X(x.w) + 1, y1, x.p / L * sc - 1.4, h, "#fff", COL.faint, { dash:"5 4", sw:1.5 }) + rct(X(y.w) + 1, y2, y.p / L * sc - 1.4, h, "#fff", COL.faint, { dash:"5 4", sw:1.5 }), { z:0, o:tc * .8 }));
+    if(!G.card) sp.push(rawS("fr", frames(F, y3, R.M), { z:0, o:.35 + .4 * tw }));
+    sp.push(rawS("aw", whG(x0, lerp(y1, y3, e), h, sc, x.w, CA), { z:1 }), rawS("bw", whG(x0 + lerp(0, x.w, e) * sc, lerp(y2, y3, e), h, sc, y.w, CB), { z:1 }));
+    const ga = [R.fa.n, R.da, L / R.da], gb = [R.fb.n, R.db, L / R.db]; sp.push(rawS("ap", paG(X(lerp(x.w, W, ec)), lerp(y1, y3, ec), h, sc, ga[0], ga[1], CA, ga[2], ts), { z:2 }), rawS("bp", paG(X(lerp(y.w, W + x.p / L, ec)), lerp(y2, y3, ec), h, sc, gb[0], gb[1], CB, gb[2], ts), { z:2 }));
+    const lab = (key, yy, z, C, w, p) => { const same = L === z.q.d; rowL(sp, key, F, yy, z, C[1], same ? 1 : 1 - ts); if(!same && ts > 0) rowL(sp, key + "2", F, yy, w ? MN(w, p, L) : FN(p, L), C[1], ts); }; lab("la", y1, R.A, CA, x.w, x.p); lab("lb", y2, R.B, CB, y.w, y.p); sp.push(txS("pl", x0 - u * 3.35, (y1 + y2 + h) / 2 + u * .45, "+", { fs:u * 1.5, c:COL.line, fix:true, own:true }));
+    if(G.card) return;
+    if(tw === 0) sp.push(txS("q", X(R.M / 2), y3 + h / 2 + u * .6, "?", { fs:u * 1.8, c:COL.unk, cls:"ui", fix:true, own:true, halo:false }));
+    const N = lineS(sp, F, 1); if(tc > 0) capS(sp, "cn", clamp(X(W + P / L / 2), x0 + u * 3, b.x + b.w - u * 3.4), y3 - u * .55, pN(P, L), { c:COL.line, o:seg(tc, .7, 1) * (1 - seg(to, 0, .4)) * (1 - tr) });
+    if(to > 0){ sp.push(rawS("ov", `<rect x="${f1(X(W) - 1)}" y="${f1(y3 - 4)}" width="${f1(sc + 2)}" height="${f1(h + 8)}" rx="6" fill="none" stroke="${COL.ans}" stroke-width="4"/>`, { z:3, o:to * (1 - .5 * tr) })); capS(sp, "ovt", X(W + .5), y3 - u * .75, sc > u * 6 ? "another whole" : "1 more", { c:COL.ans, o:to * (1 - tr) }); }
+    if(tr > 0){ const V = R.v; sp.push(rawS("tot", `<path d="M${f1(X(0))} ${f1(y3 - u * .9)}V${f1(y3 - u * .4)}M${f1(X(0))} ${f1(y3 - u * .65)}H${f1(X(V.v * ease(tr)))}M${f1(X(V.v * ease(tr)))} ${f1(y3 - u * .9)}V${f1(y3 - u * .4)}" stroke="${COL.ans}" stroke-width="2.4" fill="none"/>`, { z:3 })); markS(sp, "an", N, V, COL.ans, seg(tr, .7, 1)); rowL(sp, "lv", F, y3, xOf(V), COL.ans, seg(tr, .7, 1)); }
+  }
+  /* a little moves from one to the other */
+  function pWhyA(sp, k, F){
+    const R = S.R, u = G.u, { x0, sc, h, y1, y2 } = F, ua = rSub(R1(Math.ceil(R.a.v)), R.a), ub = rSub(R1(Math.ceil(R.b.v)), R.b), fst = cmpQ(ua, ub) <= 0, g = fst ? ua : ub, t = ease(rv(k, "why")), X = v => x0 + v * sc, a = R.a.v, bv = R.b.v;
+    const dr = (key, y, v, C) => { const w = Math.floor(v + 1e-9), p = v - w; sp.push(rawS(key, whG(x0, y, h, sc, w, C) + (p > 1e-6 ? rct(X(w) + 1, y, p * sc - 1.4, h, C[0], C[1]) : ""), { z:1 })); }, giv = fst ? bv : a, yg = fst ? y2 : y1, yp = fst ? y1 : y2, pv = fst ? a : bv;
+    dr("aw", y1, fst ? a : a - g.v, CA); dr("bw", y2, fst ? bv - g.v : bv, CB); sp.push(rawS("mv", rct(lerp(X(giv - g.v), X(pv), t) + 1, lerp(yg, yp, t), g.v * sc - 1.6, h, CG[0], CG[1], { sw:2.4 }), { z:3 }));
+    const A2 = fst ? rAdd(R.a, g) : rSub(R.a, g), B2 = fst ? rSub(R.b, g) : rAdd(R.b, g); rowL(sp, "la", F, y1, xOf(R.a), CA[1], 1 - seg(t, .4, .7)); rowL(sp, "lb", F, y2, xOf(R.b), CB[1], 1 - seg(t, .4, .7)); rowL(sp, "wa", F, y1, xOf(A2), CA[1], seg(t, .6, 1)); rowL(sp, "wb", F, y2, xOf(B2), CB[1], seg(t, .6, 1)); sp.push(txS("pl", x0 - u * 3.35, (y1 + y2 + h) / 2 + u * .45, "+", { fs:u * 1.5, c:COL.line, fix:true, own:true }));
+    sp.push(rawS("aw3", rct(X(0) + 1, F.y3, R.v.v * sc - 2, h, CG[0], CG[1]), { z:1 })); rowL(sp, "lv", F, F.y3, xOf(R.v), COL.ans); const N = lineS(sp, F, 1); markS(sp, "an", N, R.v, COL.ans, 1);
+  }
+
+  /* ---------------- taking away ---------------- */
+  function pSub(sp, k, b){
+    const q = S.q, R = S.R, u = G.u, { x, y, L, x2, left } = R, wy = isS(k, "why"), g = rSub(R1(Math.ceil(R.b.v)), R.b), M2 = wy ? lerp(R.M, Math.ceil(R.a.v + g.v - 1e-9), ease(pg(k, "why", 0, .7))) : R.M, F = geo(b, Math.max(R.M, 1)); F.sc *= F.M / M2; const { x0, sc, h, y1, y2, y3 } = F, X = v => x0 + v * sc;
+    const mxs = R.imp && !G.card && IDX.mx != null ? rv(k, "mx") : R.imp ? 0 : 1, ts = R.whole || R.da === R.db ? R.whole ? 1 : 0 : rv(k, "same"), tk = R.cut ? rv(k, "cut") : 0, tt = rv(k, "take"), up = IDX.up != null && k >= IDX.up && !G.card, tu = up ? rv(k, "up") : 0, back = isS(k, "up") ? pg(k, "up", .1, .8) : up ? 1 : 0;
+    /* the row there is to take from */
+    const hat = seg(tt, 0, .4) * (1 - back), go = ease(seg(tt, .4, 1)), off = 1 - back; let s = "";
+    if(up) s = whG(x0, y1, h, sc, x.w, CA) + (x.p ? paG(X(x.w), y1, h, sc, R.fa.n, R.da, CA) : ""); else { const nw = R.cut ? x.w - 1 : x.w; s = whG(x0, y1, h, sc, nw, CA); if(R.cut) s += paG(X(nw), y1, h, sc, 1, 1, CA, L, tk); if(x.p) s += paG(X(x.w), y1, h, sc, R.fa.n, R.da, CA, L / R.da, R.da === L ? 0 : ts); }
+    sp.push(rawS(up ? "au" : "aw", s, { z:1 }));
+    if(hat > 0){ let H = ""; for(let i = left.w; i < x2.w; i++) H += hatG(X(i), y1, sc, h, CT[1]); if(y.p) H += hatG(X(x2.w + left.p / L), y1, y.p / L * sc, h, CT[1]); sp.push(rawS("ht", H, { z:2, o:hat })); }
+    /* what is taken away */
+    const imp = R.imp && mxs < 1; if(imp) sp.push(rawS("bi", paG(x0, y2, h, sc, R.B0.n, R.db, CT), { z:1, o:1 - mxs }));
+    if(mxs > 0) sp.push(rawS(up ? "bu" : "bw", whG(x0, y2, h, sc, y.w, CT) + paG(X(y.w), y2, h, sc, R.fb.n, R.db, CT, L / R.db, up ? 0 : R.whole ? 1 : ts), { z:1, o:mxs }));
+    const same = L === R.da && L === R.db;
+    if(up || G.card) rowL(sp, "la", F, y1, R.A, CA[1]); else { const o2 = tk, o1 = x.p && L !== R.da ? ts * (1 - o2) : 0; rowL(sp, "la", F, y1, R.A, CA[1], (1 - o2) * (x.p && L !== R.da ? 1 - ts : 1)); if(o1 > 0) rowL(sp, "la1", F, y1, MN(x.w, x.p, L), CA[1], o1); if(o2 > 0) rowL(sp, "la2", F, y1, x2.w ? MN(x2.w, x2.p, L) : FN(x2.p, L), CA[1], o2); }
+    const lb2 = !up && !G.card && L !== R.db ? ts : 0; if(imp || G.card) rowL(sp, "lb0", F, y2, R.B0, CT[1], G.card ? 1 : 1 - mxs); if(mxs > 0 && !(G.card && R.imp)) rowL(sp, G.card ? "lbc" : "lb", F, y2, R.B, CT[1], G.card ? R.imp ? 0 : 0 : mxs * (1 - lb2)); if(lb2 > 0) rowL(sp, "lb2", F, y2, y.w ? MN(y.w, y.p, L) : FN(y.p, L), CT[1], lb2);
+    sp.push(txS("pl", x0 - u * 3.35, (y1 + y2 + h) / 2 + u * .45, "−", { fs:u * 1.5, c:COL.line, fix:true, own:true })); if(G.card){ if(q.f === "miss") gapS(sp, F, R, 1, "?", COL.unk); return; }
+    if(isS(k, "op")) gapS(sp, F, R, 1, "?", COL.unk);
+    const N = lineS(sp, F, wy ? 0 : 1);
+    if(wy){ const t = ease(rv(k, "why")); sp.push(rawS("ga", rct(X(R.a.v) + 1, y1, g.v * sc * t - 1.4, h, CG[0], CG[1], { sw:2.2 }) + rct(X(R.b.v) + 1, y2, g.v * sc * t - 1.4, h, CG[0], CG[1], { sw:2.2 }), { z:2 })); const xa = X(R.b.v + g.v * t), xb = X(R.a.v + g.v * t); sp.push(rawS("gp", rct(xa + 2, y2, xb - xa - 3, h, "#fff", COL.ans, { dash:"6 4", sw:2.2 }), { z:1 })); nmS(sp, "gpv", (xa + xb) / 2, y2 + h / 2, xOf(R.v), { fs:Math.min(u * 1.25, h * .5), c:COL.ans }); if(t > .6){ capS(sp, "wyt", x0, y2 + h + u * 1.7, "Both a little longer. The gap is the same.", { a:"start", c:COL.line, o:seg(t, .6, 1) }); } return; }
+    if(!up){
+      sp.push(rawS("fr", frames(F, y3, R.M), { z:0, o:.5 })); if(tt < .02) sp.push(txS("q", X(R.M / 2), y3 + h / 2 + u * .6, "?", { fs:u * 1.8, c:COL.unk, cls:"ui", fix:true, own:true, halo:false }));
+      if(go > 0) sp.push(rawS("lf", whG(x0, lerp(y1, y3, go), h, sc, left.w, CG) + paG(X(lerp(x2.w, left.w, go)), lerp(y1, y3, go), h, sc, left.p, L, CG), { z:3, o:seg(go, 0, .3) })); if(tt >= .9){ rowL(sp, "lv", F, y3, xOf(R.v), COL.ans, seg(tt, .9, 1)); markS(sp, "an", N, R.v, COL.ans, seg(tt, .9, 1)); }
+    } else {
+      /* counting up from one end to the other */
+      sp.push(lnS("d1", [X(R.b.v), y2 + h], [X(R.b.v), F.yl], CT[1], { sw:2, dash:"5 5", z:0 }), lnS("d2", [X(R.a.v), y1 + h], [X(R.a.v), F.yl], CA[1], { sw:2, dash:"5 5", z:0 }));
+      const mk = (key, r, c) => { sp.push(dotS(key, [X(r.v), F.yl], c, u * .36)); if(r.d > 1) nmS(sp, key + "v", X(r.v), F.yl + u * 2.9, xOf(r), { fs:u * 1.1, c }); }; mk("mb", R.b, CT[1]); mk("ma", R.a, CA[1]); hopsS(sp, F, R.hops, tu, y2 + h + u * .8);
+      if(IDX.res != null && k >= IDX.res){ const o = isS(k, "res") ? pg(k, "res", .2, .9) : 1; gapS(sp, F, R, o, null, COL.ans); }
+    }
+  }
+  /* the gap beside the shorter bar */
+  function gapS(sp, F, R, o, t, c){ const xa = F.x0 + R.b.v * F.sc, xb = F.x0 + R.a.v * F.sc, h = F.h; sp.push(rawS("gap", rct(xa + 2, F.y2, xb - xa - 3, h, "#fff", c, { dash:"6 4", sw:2.2 }), { z:0, o })); if(t) sp.push(txS("gapq", (xa + xb) / 2, F.y2 + h / 2 + G.u * .5, t, { fs:G.u * 1.5, c, cls:"ui", fix:true, own:true, halo:false, o })); else { const fs = Math.min(G.u * 1.3, h * .5, (xb - xa) / Math.max(1, nmW(xOf(R.v), 1)) * .9); if(fs > 7) nmS(sp, "gapv", (xa + xb) / 2, F.y2 + h / 2, xOf(R.v), { fs, c, o }); } }
+  function hopsS(sp, F, H, t, top, b2){
+    const u = G.u, X = v => F.x0 + v * F.sc, n = H.length, room = F.yl - top; H.forEach((z, i) => { const a = ease(clamp(t * n - i, 0, 1)); if(a <= 0) return; const xa = X(z[0].v), xb = X(z[0].v + z[1].v), xm = (xa + xb) / 2, hh = Math.min(room * .5, u * 2.6, Math.max(u * 1.1, (xb - xa) * .45)); let d = `M${f1(xa)} ${f1(F.yl)}`; for(let j = 1; j <= 24; j++){ const p = j / 24 * a; d += `L${f1(lerp(xa, xb, p))} ${f1(F.yl - 4 * hh * p * (1 - p))}`; }
+      sp.push(rawS("hp" + i, `<path d="${d}" fill="none" stroke="${COL.ans}" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>`, { z:2 })); const x = xOf(z[1]), fs = u * 1.12, wd = u * (1.5 + .95 * nmW(x, 1)), nar = xb - xa < wd * 1.25 && b2 !== 0; sumS(sp, "hv" + i, !nar ? xm : i === 0 && (n > 1 || xb + wd + u * .3 > F.x0 + F.M * F.sc + u) ? xa - wd * .5 - u * .3 : xb + wd * .5 + u * .3, F.yl - (nar ? u * 1.75 : hh + u * (x.k === "d" ? .75 : 1.25)), [["t", "+", COL.ans], ["x", x, COL.ans]], fs * .92, 9); if(a < 1) for(let j = sp.length - 1; j >= 0 && /^hv/.test(sp[j].k) && sp[j].k.startsWith("hv" + i); j--) sp[j].o = seg(a, .5, 1); });
+  }
+  /* two numbers that are close together */
+  function pQuick(sp, k, b){
+    const u = G.u, { n, d } = quickQ(S.q, S.R), F = { x0:b.x + u * 1.6, sc:(b.w - u * 3.2) / 2, yl:b.y + b.h * .52 }, N = nlF(F.x0, F.x0 + 2 * F.sc, F.yl, n - 2, n), B = rat(n * d - 1, d), t = rv(k, "quick"); nlS(sp, "nq", N, { big:[n - 2, n - 1, n], small:F.sc / d > 7 ? 1 / d : 0 });
+    sp.push(dotS("qb", [N.X(B.v), F.yl], CT[1], u * .4), dotS("qa", [N.X(n), F.yl], CA[1], u * .4)); nmS(sp, "qbv", N.X(B.v) - u * .6, F.yl + u * 3.2, xOf(B), { fs:u * 1.3, c:CT[1] }); hopsS(sp, { x0:F.x0 - (n - 2) * F.sc, sc:F.sc, yl:F.yl }, [[B, rat(1, d)]], t, b.y, 0);
+  }
+  /* Explore */
+  function pLive(sp, b, L){
+    const R = S.R, u = G.u, add = L.op === "add", A = rat(L.a, L.da), B = rat(L.b, L.db), Q = lcm(L.da, L.db), M = add ? L.MA + L.MB : L.MA, F = geo(b, M), { x0, sc, h, y1, y2, y3 } = F, X = v => x0 + v * sc, v = add ? rAdd(A, B) : rSub(A, B), CC2 = add ? CB : CT, dr = (key, y, r, d, C) => { const w = flo(r), p = Math.round((r.v - w) * d); sp.push(rawS(key, whG(x0, y, h, sc, w, C) + paG(X(w), y, h, sc, p, d, C), { z:1 })); };
+    dr("aw", y1, A, L.da, CA); dr("bw", y2, B, L.db, CC2); rowL(sp, "la", F, y1, xOf(A), CA[1]); rowL(sp, "lb", F, y2, xOf(B), CC2[1]); sp.push(txS("pl", x0 - u * 3.35, (y1 + y2 + h) / 2 + u * .45, add ? "+" : "−", { fs:u * 1.5, c:COL.line, fix:true, own:true })); const N = lineS(sp, F, 1);
+    G.lF = F; const end = (key, r, y, c) => { const p = [X(r.v), y + h / 2]; sp.push(hdlS(key, p, c, u * .5)); G.ends.push({ k:key, p }); }; if(!S.R.whole) end("ea", A, y1, CA[1]); end("eb", B, y2, CC2[1]);
+    if(add){ const x = cutBy(A, Q), y = cutBy(B, Q), W = x.w + y.w; sp.push(rawS("r3", frames(F, y3, M), { z:0, o:.4 }), rawS("s3", whG(x0, y3, h, sc, x.w, CA) + whG(X(x.w), y3, h, sc, y.w, CB) + paG(X(W), y3, h, sc, x.p, Q, CA) + paG(X(W + x.p / Q), y3, h, sc, y.p, Q, CB), { z:1 })); if(x.p + y.p >= Q) sp.push(rawS("ov", `<rect x="${f1(X(W) - 1)}" y="${f1(y3 - 4)}" width="${f1(sc + 2)}" height="${f1(h + 8)}" rx="6" fill="none" stroke="${COL.ans}" stroke-width="3.4"/>`, { z:3 })); rowL(sp, "lv", F, y3, xOf(v), COL.ans); markS(sp, "an", N, v, COL.ans, 1); return; }
+    if(v.v > 1e-9){ gapS(sp, F, { a:A, b:B, v }, 1, null, COL.ans); sp.push(lnS("d1", [X(B.v), y2 + h], [X(B.v), F.yl], CT[1], { sw:2, dash:"5 5", z:0 }), lnS("d2", [X(A.v), y1 + h], [X(A.v), F.yl], CA[1], { sw:2, dash:"5 5", z:0 })); hopsS(sp, F, hopsOf(B, A), 1, y2 + h + u * .8); }
+    const mk = (key, r, c) => { sp.push(dotS(key, [X(r.v), F.yl], c, u * .32)); }; mk("mb", B, CT[1]); mk("ma", A, CA[1]);
+  }
+
+  /* ---------------- the question card ---------------- */
+  function cardParts(){
+    const q = S.q, R = S.R, K = q.kind, lin = h => `<span class="eqn">${h}</span>`, a = nmH(R.A), b = nmH(R.B0), fig = cardFig(460, 150, 12), st = R.S;
+    const slot = st ? `<div class="prb">${st.q(a, b)}</div>` : lin(q.f === "miss" ? `${BX} + ${b} = ${a}` : nwj(a, K === "madd" ? "+" : "−", b));
+    if(K === "madd") return { t:st ? st.t : "Add mixed numbers", s:"Wholes and parts", slot, fig, note:"Look at the parts first. Will they make another whole?" };
+    if(K === "msub") return { t:st ? st.t : q.f === "miss" ? "The missing number" : "Take away a mixed number", s:"Wholes and parts", slot, fig, note:q.f === "miss" ? "What do you need to do to find it?" : "Look at the parts first. Is there enough to take from?" };
+    return { t:st ? st.t : q.f === "miss" ? "The missing number" : "From a whole number", s:"Two ways: cut one, or count up", slot, fig, note:q.f === "miss" ? "What do you need to do to find it?" : q.n === 1 ? "Will more than a half be left, or less?" : "About how much will be left?" };
+  }
+
+  /* =====================================================================
+     EXPLORE
+     ===================================================================== */
+  function firstLive(){
+    const q = S.q, R = S.R, w = R.whole, add = R.op === "add", up = r => Math.ceil(r.v - 1e-9), L = { op:w ? "sub" : R.op, da:w ? 1 : R.da, db:R.db, a:Math.round(R.a.v * (w ? 1 : R.da)), b:Math.round(R.b.v * R.db), ch:null }; if(add){ L.MA = Math.max(2, up(R.a)); L.MB = Math.max(2, up(R.b)); } else L.MA = Math.max(w ? 3 : 4, up(R.a)); return L;
+  }
+  function needLive(){ if(S.live && S.live.key === qKey) return S.live; S.live = Object.assign({ key:qKey }, firstLive()); return S.live; }
+  const lv = L => { const A = rat(L.a, L.da), B = rat(L.b, L.db); return { A, B, v:L.op === "add" ? rAdd(A, B) : rSub(A, B), Q:lcm(L.da, L.db) }; };
+  /* how far each end goes */
+  const limA = L => L.MA * L.da, limB = L => L.op === "add" ? L.MB * L.db : Math.ceil(L.a / L.da * L.db - 1e-9) - (Number.isInteger(r6(L.a / L.da * L.db)) ? 0 : 1);
+  function setA(L, a){ L.a = clamp(a, 1, limA(L)); L.b = clamp(L.b, 1, Math.max(1, limB(L))); if(L.op === "sub" && L.b / L.db > L.a / L.da + 1e-9) L.a = Math.min(limA(L), Math.ceil(L.b / L.db * L.da - 1e-9)); }
+  const setB = (L, b) => { L.b = clamp(b, 1, Math.max(1, limB(L))); };
+  const need = L => { const { A, B, Q } = lv(L); return cutBy(A, Q).p < cutBy(B, Q).p; };
+  const CH = {
+    add:[L => { const n = rnd(2, 5); return { h:`Make the total exactly ${n}, with parts in both numbers.`, chk:L => { const z = lv(L); return eqQ(z.v, R1(n)) && z.A.d > 1 && z.B.d > 1; } }; }, () => ({ h:"Make the <b>parts</b> make exactly one whole.", chk:L => { const z = lv(L), p = cutBy(z.A, z.Q).p + cutBy(z.B, z.Q).p; return p === z.Q; } }), () => ({ h:"Make the parts go past a whole.", chk:L => { const z = lv(L); return cutBy(z.A, z.Q).p + cutBy(z.B, z.Q).p > z.Q; } }), L => { const w = rnd(2, 4); return { h:`Make a total between ${w} and ${w}${FR(1, 2)}.`, chk:L => { const v = lv(L).v.v; return v > w + 1e-9 && v < w + .5 - 1e-9; } }; }],
+    sub:[() => ({ h:"Make one where you <b>have to cut a whole</b>, and the answer is more than 1.", chk:L => need(L) && lv(L).v.v > 1 }), () => ({ h:"Make one where there are enough parts, so nothing has to be cut.", chk:L => { const z = lv(L); return !need(L) && z.A.d > 1 && z.B.d > 1; } }), () => ({ h:"Leave exactly 1, with parts in both numbers.", chk:L => { const z = lv(L); return eqQ(z.v, R1(1)) && z.A.d > 1; } }), () => ({ h:`Leave less than ${FR(1, 2)}.`, chk:L => { const v = lv(L).v.v; return v > 1e-9 && v < .5 - 1e-9; } }), () => { const w = rnd(1, 2); return { h:`Leave between ${w} and ${w}${FR(1, 2)}.`, chk:L => { const v = lv(L).v.v; return v > w + 1e-9 && v < w + .5 - 1e-9; } }; }],
+    whole:[() => { const d = pick([3, 4, 5, 6, 8]), n = rnd(1, d - 1), w = rnd(0, 1); return { h:`Leave exactly ${vH(rat(w * d + n, d))}.`, chk:L => eqQ(lv(L).v, rat(w * d + n, d)) }; }, () => ({ h:`Leave more than 0 and less than ${FR(1, 4)}.`, chk:L => { const v = lv(L).v.v; return v > 1e-9 && v < .25 - 1e-9; } }), () => ({ h:"Take away more than 1, and leave more than 1.", chk:L => lv(L).B.v > 1 + 1e-9 && lv(L).v.v > 1 + 1e-9 }), () => ({ h:`Make what you take away and what is left the same, and not whole numbers.`, chk:L => { const z = lv(L); return eqQ(z.B, z.v) && z.B.d > 1; } }), () => { const d = pick([5, 6, 7, 9]); return { h:`Leave exactly ${FR(1, d)}.`, chk:L => eqQ(lv(L).v, rat(1, d)) }; }]
+  };
+  const chK = L => S.R.whole ? "whole" : L.op;
+  /* is there a way? Every place the ends can go */
+  function can(L, c){ const ds = S.R.whole ? [2, 3, 4, 5, 6, 7, 8, 9, 10, 12] : [L.db]; for(const db of ds) for(let a = 1; a <= limA(L); a++){ const T = Object.assign({}, L, { a, db }); for(let b = 1; b <= limB(T); b++){ T.b = b; if(c.chk(T)) return true; } } return false; }
+  function newChal(L){ for(let i = 0; i < 80; i++){ const c = pick(CH[chK(L)])(L); if(!c.chk(L) && !(L.ch && L.ch.h === c.h) && can(L, c)) return c; } return null; }
+
+  function liveCard(){
+    const L = needLive(), R = S.R, w = R.whole, { A, B, v, Q } = lv(L), add = L.op === "add", c = L.ch, done = c && c.chk(L), x = cutBy(A, Q), y = cutBy(B, Q), P = x.p + y.p, Ps = partN(Q, 2);
+    const say = add ? !P ? "Only wholes." : P >= Q ? `The parts are ${FR(P, Q)}: another whole${P > Q ? `, and ${FR(P - Q, Q)}` : ""}.` : `The parts are ${FR(P, Q)}: less than a whole.` : v.n === 0 ? "They are the same, so nothing is left." : w ? `Count up: <span class="nw">${hopsOf(B, A).map(h => vH(h[1])).join(" + ")}</span>.` : need(L) ? `Not enough ${Ps}: ${wp(x.w, x.p, Q)} is ${wp(x.w - 1, x.p + Q, Q)}.` : "There are enough parts to take from.";
+    return `${w ? stepr("ea", "Start with", L.a, L.a <= 1 || L.a - 1 < L.b / L.db, L.a >= limA(L)) : `<div class="ovBtns">${tog("op", add, "Add").replace('data-act="op"', 'data-act="op" data-v="add"')}${tog("op", !add, "Take away").replace('data-act="op"', 'data-act="op" data-v="sub"')}</div>${stepr("ea", "First", vH(A), L.a <= 1 || !add && (L.a - 1) / L.da < L.b / L.db - 1e-9, L.a >= limA(L))}`}${stepr("eb", w || !add ? "Take away" : "Second", vH(B), L.b <= 1, L.b >= limB(L))}${w ? stepr("dn", "Parts in 1", L.db, L.db <= 2, L.db >= 12) : ""}<div class="bigN">${nwj(vH(A), add ? "+" : "−", vH(B))} <span class="nw">= ${vH(v)}</span></div>${vsay(say, "ask")}${chalB(L, c && c.h, done)}`;
+  }
+
+  /* ---------------- hands on the board ---------------- */
+  const endAt = p => (G.ends || []).map(z => ({ z, d:dist(p, z.p) })).filter(x => x.d < Math.max(26, G.u * 1.9)).sort((a, b) => a.d - b.d).map(x => x.z)[0];
+  function handDown(p){ if(!liveOn()) return false; const z = endAt(p); if(!z) return false; S.drag = { k:z.k, dx:z.p[0] - p[0] }; return true; }
+  function handMove(p){ const D = S.drag, L = needLive(), F = G.lF; if(!D || !F) return; const v = (p[0] + D.dx - F.x0) / F.sc; if(D.k === "ea"){ const m = L.op === "sub" ? Math.ceil(L.b / L.db * L.da - 1e-9) : 1; L.a = clamp(Math.round(v * L.da), Math.max(1, m), limA(L)); } else setB(L, Math.round(v * L.db)); }
+  function handUp(){}
+  function handOver(p){ return liveOn() && endAt(p) ? "grab" : ""; }
+  function onAct(act, v){
+    if(!liveOn()) return; const L = needLive(), d = +v;
+    if(act === "op"){ if(L.op !== v){ L.op = v; L.ch = null; if(v === "add"){ L.MA = Math.max(2, Math.ceil(L.a / L.da)); L.MB = Math.max(2, Math.ceil(L.b / L.db)); } else { L.MA = Math.max(4, Math.ceil(L.a / L.da), Math.ceil(L.b / L.db)); if(L.b / L.db > L.a / L.da) L.a = Math.min(limA(L), Math.ceil(L.b / L.db * L.da - 1e-9)); setB(L, L.b); } } }
+    else if(act === "ea"){ const a = L.a + d; if(a >= 1 && a <= limA(L) && (L.op === "add" || a / L.da >= L.b / L.db - 1e-9)) L.a = a; } else if(act === "eb") setB(L, L.b + d);
+    else if(act === "dn"){ const w = Math.floor(L.b / L.db), p = L.b - w * L.db, n = clamp(L.db + d, 2, 12); L.db = n; setB(L, w * n + (p ? clamp(p, 1, n - 1) : 0) || 1); }
+    else if(act === "chal") L.ch = newChal(L);
+    draw();
+  }
+  function dynText(){ return null; }
+
+  /* ---------------- your own ---------------- */
+  const OWN = { 3:["1 3/4", "add", "2 1/2"], 4:["3", "", "1 2/5"] }, canOwn = () => true;
+  function ownForm(t){
+    const O_ = OWN[t], i1 = (id, v, w) => `<input id="${id}" value="${esc(v)}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="${w}">`;
+    if(t === 3) return { title:"Your own mixed numbers", html:`<span class="lab">First</span>${i1("oA", O_[0], "The first number")}<span class="lab">+ or −</span><select id="oP" aria-label="Add or take away"><option value="add"${O_[1] === "add" ? " selected" : ""}>+ add</option><option value="sub"${O_[1] === "sub" ? " selected" : ""}>− take away</option></select><span class="lab">Second</span>${i1("oB", O_[2], "The second number")}`, note:"Mixed numbers such as 1 3/4, up to 6. Bottom numbers up to 12." };
+    return { title:"Your own whole number", html:`<span class="lab">Start with</span>${i1("oA", O_[0], "The whole number")}<span class="lab">Take away</span>${i1("oB", O_[2], "The number to take away")}`, note:"A whole number from 1 to 10, then a fraction or a mixed number, such as 2/3, 1 2/5 or 7/3." };
+  }
+  function ownWire(){}
+  function ownParse(t){
+    const val = id => { const e = $(id); return e ? e.value : ""; }; OWN[t] = [val("oA"), val("oP") || OWN[t][1], val("oB")]; const bad = m => ({ err:m }), ra = readNum(val("oA")), rb = readNum(val("oB")), base = { tab:t, l:"own", own:1, c:0 }; if(!val("oA").trim() || !val("oB").trim()) return bad(`Type two numbers, such as ${t === 4 ? "3 and 1 2/5" : "1 3/4 and 2 1/2"}.`); if(ra.err || rb.err) return bad(ra.err || rb.err);
+    const A = ra.x, B = rb.x, w = x => x.q.d === 1, op = OWN[3][1], str = x => { const r = x.q, n = flo(r); return wr(n, r.n - n * r.d, r.d); }; if([A, B].some(x => x.k === "d" && !w(x) || x.k === "p" || x.k === "r")) return bad("Use fractions and mixed numbers here, such as 1 3/4."); if(A.q.v <= 0 || B.q.v <= 0) return bad("Use numbers bigger than 0."); if([A, B].some(x => x.q.d > 12)) return bad("Use bottom numbers up to 12, so that the parts are big enough to see.");
+    if([A, B].some(x => (x.k === "f" || x.k === "m") && gcd(x.n, x.d) > 1)) return bad(`Write fractions in simplest form: ${[A, B].filter(x => (x.k === "f" || x.k === "m") && gcd(x.n, x.d) > 1).map(x => { const g = gcd(x.n, x.d); return `${x.n}/${x.d} is ${x.d / g === 1 ? x.n / g : `${x.n / g}/${x.d / g}`}`; }).join(", ")}.`);
+    if(t === 4){
+      if(!w(A)) return bad("Start with a whole number. Tab 3 does mixed numbers."); if(A.q.v > 10) return bad("Start with a whole number up to 10."); if(w(B)) return bad("Take away a fraction or a mixed number, such as 2/3 or 1 2/5."); if(B.q.v > A.q.v) return bad(`${nmT(B)} is more than ${A.q.v}. Take away less than you start with.`); return { q:Object.assign(base, { kind:"whole", n:A.q.v, b:B.k === "f" && B.n > B.d ? `${B.n}/${B.d}` : str(B) }) };
+    }
+    if(op === "sub" && w(A) && !w(B)){ if(A.q.v > 10 || B.q.v > A.q.v) return bad("Start with the bigger number, up to 10."); return { q:Object.assign(base, { tab:4, kind:"whole", n:A.q.v, b:str(B) }) }; }
+    if(A.q.v > 6 || B.q.v > 6) return bad("Use numbers up to 6."); if(w(A) || w(B)) return bad("With a whole number, only the wholes change. Use two numbers with a fraction part."); if(A.q.v < 1 && B.q.v < 1) return bad("Tabs 1 and 2 do two fractions that are less than 1. Use at least one mixed number here."); const L = lcm(A.q.d, B.q.d); if(L > 40) return bad(`Those need parts of 1/${L}, too small to see. Use other bottom numbers.`);
+    if(op === "sub"){ if(cmpQ(A.q, B.q) <= 0) return bad(cmpQ(A.q, B.q) ? "Start with the bigger number." : "Those two are the same, so nothing is left. Use two different numbers."); return { q:Object.assign(base, { kind:"msub", a:str(A), b:str(B) }) }; } return { q:Object.assign(base, { kind:"madd", a:str(A), b:str(B) }) };
+  }
+
+  /* ---------------- settings, and the start ---------------- */
+  function paintRows(){ $("workTitle").textContent = "The working"; }
+  { const l = new URLSearchParams(location.search).get("level"), el = $("levSel"); if(l && [...el.options].some(o => o.value === l)) urlSet("lev", l); }
+  wireSet("levSel", "lev", "new"); wireSet("whatToggle", "what"); wireSet("temToggle", "tem");
+  startStage({});
+  TWIN.enter("new", () => { paintMode(); fitChrome(); lastSvg = topSig = hintKey = workFit = storySig = ""; REST.clear(); if(S.step === 0) popCard(); });
+  TWIN.start({ old:"New pair", new:"New question" });
+
+  window.__AFX__ = {
+    S, get ST(){ return ST; }, get IDX(){ return IDX; }, get WL(){ return WL; }, G, REST, REVEAL, CH, CHK:chK, can, newChal, lv, limA, limB, readNum, N_, nmT, nmH, vH, xOf, hopsOf, get RV(){ return RV; }, setRV(id, t){ RV = { id, key:qKey, t }; },
+    derive, makeQ, okQ, qSig, DEFQ, outcomeOf, sceneAt, sceneRaw, frame, ovFor, resFor, boxOf, hitB, txW, needLive, onAct, handDown, handMove, handUp, handOver, liveOn, boxAt, rowHTML, tipOf, atLev, ownParse,
+    setQuestion, next, back, again, showAll, newQ, draw, setMode, rework, openOwn, closeOwn, useOwn, setCalc, setLens, vote, get shell(){ return shell; }
+  };
 })();
 </script>
 </body>

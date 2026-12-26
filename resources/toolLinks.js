@@ -2977,8 +2977,8 @@ window.MMT_TOOL_LINKS = {
       kind: "Teacher tool",
       url: "/interactive-tools/stage-4/number/rounding-decimals/",
       ideas: ["round-decimals"],
-      note: "Zoom into a number line to see which decimal place a value rounds to.",
-      tags: ["rounding", "decimals", "number line", "zoom", "place value"]
+      note: "Zoom into a number line to see which decimal place a value rounds to. Exact or about? What the job needs decides how close is close enough: a crowd in a headline, a bed for every student, two long jumps that are both 5.9 m, 36 people in cars of 5 (up, down or to the nearest?), and why rounding too early makes the gap grow. Four levels, Sweet to Spicy, with challenges, and type your own.",
+      tags: ["rounding", "decimals", "number line", "zoom", "place value", "approximation", "approximately equal", "exact", "exact or about", "close enough", "estimate", "round up", "round down", "nearest", "remainder", "rounding too early", "rounding error", "measurement", "money", "word problems", "predict first", "challenge", "type your own", "stage 4"]
     },
     {
       title: "Fraction Grid to Number Line",
@@ -3057,8 +3057,8 @@ window.MMT_TOOL_LINKS = {
       kind: "Teacher tool",
       url: "/interactive-tools/stage-4/number/adding-fractions/",
       ideas: ["add-subtract"],
-      note: "Two fraction bars join on a number line, are renamed with a common denominator (equivalents shown under the bar), and the pieces are counted. Predict mode, a misconception step, and subtraction that can pass zero.",
-      tags: ["fractions", "adding fractions", "subtracting fractions", "common denominator", "equivalent fractions", "number line", "bar model", "renaming", "negatives"]
+      note: "Two fraction bars join on a number line, are renamed with a common denominator (equivalents shown under the bar), and the pieces are counted. Predict mode, a misconception step, and subtraction that can pass zero. Mixed numbers: look at the parts first, then wholes with wholes and parts with parts, another whole when the parts pass 1, and one whole cut up when there aren’t enough parts to take from. From a whole: 3 − 1 2/5 two ways, by cutting one whole into fifths and by counting up on a number line. Four levels, Sweet to Spicy, with stories, missing numbers, challenges, and type your own.",
+      tags: ["fractions", "adding fractions", "subtracting fractions", "common denominator", "equivalent fractions", "number line", "bar model", "renaming", "negatives", "mixed numbers", "add mixed numbers", "subtract mixed numbers", "improper fractions", "regrouping", "borrowing", "trading", "subtract from a whole number", "count up", "complement", "missing number", "word problems", "predict first", "challenge", "type your own", "stage 4"]
     },
     {
       title: "Multiplying Fractions \u2014 Area Model",

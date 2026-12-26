@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>Adding and Subtracting Fractions | Mills Maths Tools</title>
-  <meta name="description" content="Two fraction bars join on a number line. Rename both in the same pieces, then count on (or back) — the lengths never change, only what the pieces are called." />
+  <meta name="description" content="Add and subtract fractions by joining lengths on a number line and counting pieces of the same size. Then mixed numbers: wholes with wholes, parts with parts, and cutting a whole when there aren’t enough parts. Then a fraction from a whole number, by cutting one whole or by counting up." />
   <style>
     :root{
       --bg:#f8fafc; --card:#ffffff; --ink:#0f172a; --muted:#64748b; --border:#e2e8f0;
@@ -259,6 +259,10 @@
       .topRight{ justify-content:center; }
       .typeTag{ display:none; }
     }
+    /* on a phone, and on a tablet held upright, the settings open on the screen, not off the side of it (2026-12-26) */
+    @media (max-width:1000px){ .topActions > .menuWrap:first-child{ position:static; } #settingsMenu.open{ left:8px; right:auto; transform:none; width:min-content; min-width:min(340px,calc(100vw - 16px)); max-width:calc(100vw - 16px); } #settingsMenu .selRow select{ min-width:0; max-width:56vw; } }
+    @media (max-width:480px){ #settingsMenu.open{ grid-template-columns:minmax(0,1fr); } #settingsMenu .selRow{ flex-wrap:wrap; } #settingsMenu .selRow select{ max-width:100%; } #settingsMenu .sw{ white-space:normal; } }
+    @media (min-width:1001px) and (max-width:1100px){ #settingsMenu .selRow select{ max-width:300px; } }
     @media print{ .mmtTopbar,.side .stepRow,.hint,.iconGroup{ display:none; } }
     .cA{ color:var(--purple-dark); }
     .ans.fm{ display:inline-flex; align-items:center; gap:0 .28em; margin-left:.12em; }
@@ -292,6 +296,249 @@
     .app.noPanel .hint, .app.fs .hint{ min-height:4.4em; }
     @media (max-width:980px){ .app.noPanel .hint, .app.fs .hint{ min-height:5.6em; } }
 
+    /* ================= relate/stage.css: the board, the working, the cards (shared by the Linear and Non-linear series) ================= */
+    :root{ --ans:#15803d; --ansT:rgba(34,197,94,.13); --mis:#dc2626; --start:#1d4ed8; --step:#c2410c; --stepF:#ffedd5; --times:#6d28d9; --unk:#db2777; --teal:#0f766e; --acc:#0d9488; --accF:#f0fdfa; --accD:#0f766e; }
+    .cG{ color:var(--ans); } .cM{ color:var(--mis); } .cStart{ color:var(--start); } .cStep{ color:var(--step); } .cTimes{ color:var(--times); } .cT{ color:var(--teal); } .cUnk{ color:var(--unk); }
+    i.lv{ font-family:var(--mathFont); font-style:italic; font-weight:700; padding:0 .03em; }
+    .num{ font-family:var(--mathFont); font-weight:700; }
+    .nw{ white-space:nowrap; }
+    .un{ font-family:var(--uiFont); font-weight:800; font-size:.78em; color:var(--muted); margin-left:.2em; }
+    .fr{ display:inline-grid; grid-template-columns:auto; justify-items:center; vertical-align:middle; line-height:1.08; margin:0 .08em; }
+    .fr > .fn{ grid-row:1; grid-column:1; padding:0 .16em .07em; white-space:nowrap; }
+    .fr > .fd{ grid-row:2; grid-column:1; padding:.1em .16em 0; white-space:nowrap; }
+    .fr::after{ content:""; grid-row:2; grid-column:1; align-self:start; justify-self:stretch; border-top:.065em solid currentColor; }
+
+    /* the board: the picture, with the working in the side panel */
+    .boardMain{ flex:1 1 auto; min-height:0; display:flex; margin-top:6px; }
+    .boardMain .boardWrap{ flex:1 1 auto; min-width:0; margin-top:0; position:relative; background:linear-gradient(180deg,#f8fbff 0%,#fff 60%); }
+    #board{ display:block; width:100%; height:100%; touch-action:pan-y; user-select:none; -webkit-user-select:none; overflow:hidden; }
+    /* a swipe on the board scrolls the page, except on a step where things on the board are dragged */
+    .liveB #board{ touch-action:none; }
+    #board text.mt{ font-family:var(--mathFont); font-weight:700; }
+    #board text.ui{ font-family:var(--uiFont); font-weight:850; }
+    #board text.halo{ paint-order:stroke; stroke:#fff; stroke-width:4px; stroke-linejoin:round; }
+    #board text.it{ font-style:italic; }
+    .boardWrap.grab{ cursor:grab; } .boardWrap.grabbing{ cursor:grabbing; } .boardWrap.pointer{ cursor:pointer; } .boardWrap.cross{ cursor:crosshair; }
+
+    /* the working */
+    .workCard{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; overflow:hidden; }
+    .workCard:not(.lensOn){ cursor:zoom-in; }
+    .workCard .pHead{ display:flex; align-items:center; }
+    .lensBtn{ margin-left:auto; appearance:none; border:none; background:#f1f5f9; color:var(--muted); width:30px; height:30px; border-radius:9px; cursor:pointer; display:grid; place-items:center; }
+    .lensBtn svg{ width:16px; height:16px; } .lensBtn:hover{ background:#e2e8f0; color:var(--ink); }
+    .lensBk{ position:fixed; inset:0; z-index:90; background:rgba(15,23,42,.58); backdrop-filter:blur(3px); -webkit-backdrop-filter:blur(3px); animation:lensIn .22s ease; }
+    .lensBk[hidden]{ display:none; }
+    .workCard.lensOn{ position:fixed; z-index:91; left:50%; top:50%; transform:translate(-50%,-50%); width:min(1100px,95vw); height:min(88vh,900px); flex:none;
+      box-shadow:0 30px 80px rgba(2,6,23,.5); cursor:default; padding:22px 28px; animation:lensCard .26s ease; }
+    .workCard.lensOn .pTitle{ font-size:.85rem; }
+    .workCard.lensOn .workBody{ justify-content:center; }
+    .workCard.lensOn .workIn{ align-self:center; max-width:calc(100% - 28px); }
+    .workCard.lensOn .wl, .workCard.lensOn .wl .wx{ white-space:normal; max-width:100%; }
+    .workCard:focus{ outline:none; } .workCard:focus-visible:not(.lensOn){ box-shadow:0 0 0 3px rgba(37,99,235,.3); }
+    @keyframes lensIn{ from{ opacity:0 } to{ opacity:1 } }
+    @keyframes lensCard{ from{ opacity:0; transform:translate(-50%,-47%) scale(.94) } to{ opacity:1; transform:translate(-50%,-50%) scale(1) } }
+    .workBody{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; padding:.4em 0 0; overflow:hidden; }
+    /* nothing written yet: the panel says what it is for */
+    .workBody{ position:relative; } .workCard.blank .workBody{ min-height:2.6em; } .workCard.blank .workBody::before{ content:"Written here, step by step."; position:absolute; left:.35em; top:.75em; font:650 .92rem/1.4 var(--uiFont); color:#94a3b8; }
+    .workIn{ font-family:var(--mathFont); font-weight:700; color:var(--ink); font-size:var(--wf,1.5rem); display:flex; flex-direction:column; gap:.16em; }
+    .wl{ display:flex; align-items:center; padding:.16em .42em; border-radius:.42em; width:max-content; max-width:100%; transition:background-color .3s ease, box-shadow .3s ease; line-height:1.3; }
+    .wl .wx{ white-space:normal; }
+    .wl .op{ margin:0 .3em; }
+    .wl.cur{ background:#eef2ff; box-shadow:inset 0 0 0 .055em rgba(37,99,235,.3); }
+    .wl.ansL{ background:var(--ansT); box-shadow:inset 0 0 0 .06em rgba(21,128,61,.45); color:var(--ans); }
+    .wl.sentL{ font-family:var(--uiFont); font-size:.68em; font-weight:850; line-height:1.4; white-space:normal; max-width:100%; }
+    .wl.sentL .num, .wl.sentL .lv{ font-size:1.12em; }
+    .wl.sentL.ansL .wx{ font-weight:900; }
+    .wl.tabL{ padding:.1em 0; width:100%; } .wl.tabL.cur, .wl.tabL.ansL{ background:none; box-shadow:none; color:inherit; } .wl.tabL .wx{ width:100%; }
+
+    /* the record: a table with the step written between its rows */
+    .rec{ border-collapse:separate; border-spacing:0; margin:0 auto; font-size:.86em; line-height:1.18; }
+    .rec th{ font-family:var(--uiFont); font-weight:900; font-size:.6em; color:var(--muted); padding:.2em .7em .45em; text-align:center; vertical-align:bottom; line-height:1.2; }
+    .rec th small{ display:block; font-weight:750; font-size:.92em; }
+    .rec td{ border-top:1px solid #e2e8f0; padding:.19em .7em; text-align:center; min-width:3em; }
+    .rec td.st{ border:none; position:relative; min-width:3.4em; padding:0; }
+    .rec td.st > span{ position:absolute; left:.55em; top:0; transform:translateY(-50%); font-size:.86em; color:var(--step); background:var(--stepF); border-radius:.5em; padding:.02em .42em; white-space:nowrap; }
+    .rec td.st > span::before{ content:""; position:absolute; left:-.5em; top:-.12em; bottom:-.12em; width:.34em; border:.09em solid #fdba74; border-left:none; border-radius:0 .5em .5em 0; transform:translateX(-.1em); }
+    .rec td.st > span.z{ color:var(--muted); background:#f1f5f9; } .rec td.st > span.z::before{ border-color:#cbd5e1; }
+    .rec tr.on td:not(.st){ background:var(--accF); color:var(--accD); }
+    .rec tr.off td, .rec tr.off td.st > span{ opacity:0; }
+    .rec td.s0{ color:var(--start); }
+    .rec .hid{ color:var(--line-soft); }
+    /* a table of equal values: 6 km in 20 min, × 3 */
+    .rtx{ border-collapse:collapse; margin:.1em 0; } .rtx td{ padding:.16em .5em; white-space:nowrap; text-align:center; } .rtx tr + tr td:not(.ar){ border-top:1px solid #e2e8f0; }
+    .rtx th{ font-family:var(--uiFont); font-weight:850; font-size:.62em; color:var(--muted); padding:0 .8em .1em; } .rtx tr.hd + tr td:not(.ar){ border-top:none; }
+    .rtx td.ar{ font-family:var(--uiFont); font-weight:900; font-size:.7em; color:var(--times); }
+
+    /* the step text and the step buttons under the board */
+    .boardFoot{ display:flex; align-items:center; gap:12px; padding:7px 2px 2px; border-top:1px solid var(--border); margin-top:6px; }
+    .bHint{ flex:1 1 auto; min-width:0; font-size:.94rem; font-weight:750; color:var(--muted); line-height:1.5; min-height:2.9em; display:flex; align-items:center; }
+    .bHint b{ color:var(--ink); font-weight:900; margin-right:.3em; } .bHint span > b ~ b{ margin-right:0; }
+    .bHint .num{ color:var(--ink); } .bHint .lv{ color:var(--ink); font-size:1.1em; }
+    .boardFoot .stepRow{ border-top:none; margin:0; padding:0; flex:0 0 auto; width:min(430px,46%); }
+    .app[data-fsz="m"] .bHint{ font-size:1.07rem; } .app[data-fsz="l"] .bHint{ font-size:1.22rem; }
+
+    /* the panel stays in full screen */
+    .app.fs:not(.noPanel) .layout{ grid-template-columns:minmax(0,1fr) 372px; }
+    .app.fs:not(.noPanel) .side{ display:flex; }
+    .app.fs .iconGroup #panelBtn{ display:grid; }
+    @media (max-width:700px){ .app.fs:not(.noPanel) .layout{ grid-template-columns:minmax(0,1fr); } .app.fs:not(.noPanel) .side{ display:none; } .app.fs .iconGroup #panelBtn{ display:none; } }
+    .modeBtn .txt small{ white-space:nowrap; }
+    @media (max-width:1180px){ .modeBtn .txt small{ display:none; } }
+
+    /* your own question */
+    .ownWrap{ position:relative; }
+    .ownBtn{ appearance:none; height:42px; padding:0 12px; border-radius:13px; border:1.5px solid var(--border); background:#fff; color:var(--line);
+      display:inline-flex; align-items:center; gap:6px; font-weight:900; font-size:.85rem; cursor:pointer; transition:.16s ease; }
+    .ownBtn svg{ width:18px; height:18px; } .ownBtn span{ white-space:nowrap; } .ownBtn:disabled{ opacity:.4; cursor:not-allowed; }
+    .ownBtn:hover:not(:disabled), .ownBtn[aria-expanded="true"]{ border-color:var(--blue); background:#eef2ff; color:var(--blue-dark); }
+    .ownBtn:focus-visible{ outline:none; box-shadow:0 0 0 3px rgba(37,99,235,.3); }
+    @media (max-width:420px){ .ownBtn{ padding:0 9px; gap:4px; font-size:.8rem; } .iconGroup{ gap:4px; } .topRight{ gap:6px; } }
+    .app.tightA .topRight .ownBtn > span{ display:none; }
+    .app.tightA .boardFoot{ flex-wrap:wrap; row-gap:6px; }
+    .app.tightA .bHint{ flex-basis:100%; }
+    .app.tightA .boardFoot .stepRow{ width:100%; }
+    .app.tightB .topRight .typeTag{ display:none; }
+    .settingsHead[hidden], .settingsRule[hidden]{ display:none; }
+    .app.noTr *{ transition:none !important; }
+    .hw{ color:#9a3412; font-weight:750; } .hw.good{ color:var(--ans); }
+    .boardTop{ position:relative; z-index:6; }
+    .ownPop{ position:absolute; right:0; top:calc(100% + 8px); z-index:30; width:396px; background:#fff; border:1px solid var(--border); border-radius:16px; box-shadow:0 18px 40px rgba(15,23,42,.18); padding:14px; display:grid; gap:10px; }
+    .ownPop[hidden]{ display:none; }
+    .ownTitle{ font-weight:950; font-size:.95rem; color:var(--ink); }
+    .ownPop .msg{ font-size:.8rem; font-weight:800; color:var(--red); min-height:1em; line-height:1.35; }
+    .ownPop .go{ appearance:none; border:none; border-radius:12px; padding:10px 14px; font-weight:950; background:var(--blue); color:#fff; cursor:pointer; }
+    .ownPop .go:hover{ background:var(--blue-dark); }
+    .ownGrid{ display:grid; gap:8px 10px; align-items:center; grid-template-columns:auto 1fr; }
+    .ownGrid label, .ownGrid .lab{ font-size:.82rem; font-weight:900; color:var(--line); }
+    .ownGrid select, .ownGrid input, .ownGrid textarea{ height:40px; border:1.5px solid var(--border); border-radius:10px; padding:0 10px; font-weight:850; font-size:.95rem; color:var(--ink); background:#fff; min-width:0; width:100%; }
+    .ownGrid input, .ownGrid textarea{ font-family:var(--mathFont); font-weight:700; font-size:1.1rem; } .ownGrid textarea{ height:auto; padding:8px 10px; line-height:1.4; resize:vertical; }
+    .ownGrid input:focus, .ownGrid select:focus, .ownGrid textarea:focus{ outline:none; border-color:var(--blue); box-shadow:0 0 0 4px rgba(37,99,235,.14); }
+    .ownGrid .full{ grid-column:1 / -1; }
+
+    /* the question card: on its own, the page dulled behind it */
+    .qVeil{ position:fixed; inset:0; z-index:35; display:flex; align-items:center; justify-content:center; padding:20px; background:rgba(15,23,42,.58); -webkit-backdrop-filter:blur(3px) saturate(.8); backdrop-filter:blur(3px) saturate(.8); overflow:auto; }
+    .qVeil.pop{ animation:veilIn .45s ease backwards; } @keyframes veilIn{ from{ opacity:0; } to{ opacity:1; } }
+    .qPop{ width:min(780px,100%); margin:auto; }
+    .qVeil.pop .qPop{ animation:cardIn .55s cubic-bezier(.2,.9,.3,1.15) backwards; }
+    @keyframes cardIn{ from{ opacity:0; transform:translateY(26px) scale(.94); } to{ opacity:1; transform:none; } }
+    .qBox{ position:relative; background:#fff; border-radius:30px; padding:26px 34px 22px; box-shadow:0 40px 90px rgba(2,6,23,.45); border:1px solid rgba(255,255,255,.6); overflow:hidden; }
+    .qBox::before{ content:""; position:absolute; inset:0 0 auto 0; height:8px; background:linear-gradient(90deg,var(--start),var(--acc),var(--step),var(--ans)); }
+    .qHead{ display:flex; align-items:center; gap:12px; }
+    .qAva{ width:52px; height:52px; border-radius:16px; display:grid; place-items:center; color:#fff; background:linear-gradient(135deg,var(--acc),#2563eb); box-shadow:0 8px 18px rgba(13,148,136,.28); flex:0 0 auto; }
+    .qAva svg{ width:30px; height:30px; }
+    .qWho{ font-weight:950; font-size:1.12rem; color:var(--ink); line-height:1.15; } .qWho small{ display:block; font-weight:800; font-size:.82rem; color:var(--muted); margin-top:2px; }
+    .qTag{ margin-left:auto; font-size:.72rem; font-weight:950; letter-spacing:.06em; text-transform:uppercase; padding:7px 12px; border-radius:999px; background:var(--accF); color:var(--accD); white-space:nowrap; }
+    .qSlotWrap{ text-align:center; padding:18px 0 12px; }
+    .qSlot{ font-family:var(--uiFont); font-weight:900; font-size:clamp(1.12rem,2.4vw,1.6rem); line-height:1.34; color:var(--ink); text-wrap:balance; }
+    .qFig{ display:block; margin:.55em auto 0; width:min(520px,96%); height:auto; overflow:visible; } .qFig text{ font-family:var(--uiFont); font-weight:850; }
+    .qNote{ font-size:.98rem; font-weight:800; color:var(--muted); margin-top:12px; }
+    .qFoot{ display:flex; align-items:center; gap:10px; padding-top:16px; border-top:1px solid var(--border); }
+    .qFoot .small{ appearance:none; border:1.5px solid var(--border); background:#fff; color:var(--line); border-radius:13px; padding:10px 14px; font-weight:900; font-size:.9rem; cursor:pointer; transition:.15s ease; }
+    .qFoot .small:hover{ border-color:var(--blue); background:#eef2ff; color:var(--blue-dark); }
+    .qFoot .kh{ margin-left:auto; font-size:.8rem; font-weight:800; color:var(--line-soft); }
+    .qFoot .kh kbd{ font-family:var(--uiFont); font-size:.76rem; font-weight:900; border:1px solid var(--border); border-bottom-width:2px; border-radius:6px; padding:0 6px; background:#f8fafc; color:var(--muted); }
+    .qStart{ appearance:none; border:none; border-radius:16px; padding:14px 26px; font-weight:950; font-size:1.12rem; color:#fff; cursor:pointer; background:linear-gradient(135deg,var(--blue),var(--purple)); box-shadow:0 12px 28px rgba(37,99,235,.35); transition:.16s ease; }
+    .qStart:hover{ transform:translateY(-1px); box-shadow:0 16px 34px rgba(37,99,235,.42); }
+    .qStart:focus-visible, .qFoot .small:focus-visible, .ovChip:focus-visible{ outline:none; box-shadow:0 0 0 4px rgba(37,99,235,.3); }
+
+    /* things on top of the board */
+    .bOv{ position:absolute; inset:0; pointer-events:none; z-index:3; }
+    .bOv > .ov{ position:absolute; transition:none; } .bOv > .ov.on{ pointer-events:auto; }
+    .ovCard{ background:#fff; border:1.5px solid var(--border); border-radius:18px; box-shadow:0 12px 30px rgba(15,23,42,.12); padding:.7em .9em; font-family:var(--uiFont); }
+    .ovRow{ display:flex; flex-wrap:wrap; gap:7px; align-items:center; justify-content:center; }
+    .ovAsk{ font-weight:900; color:var(--ink); font-size:1rem; margin-right:4px; }
+    .vHead{ font-weight:900; font-size:1.12em; color:var(--ink); margin-bottom:.35em; line-height:1.28; }
+    .ovChip{ appearance:none; border:1.5px solid var(--border); background:#fff; color:var(--line); border-radius:999px; padding:7px 13px; font-weight:900; font-size:.92rem; font-family:var(--uiFont);
+      cursor:pointer; box-shadow:0 3px 10px rgba(15,23,42,.08); transition:border-color .15s ease, background-color .15s ease, color .15s ease; white-space:nowrap; display:inline-flex; align-items:center; gap:.35em; }
+    .ovChip:hover{ border-color:var(--acc); color:var(--accD); background:var(--accF); }
+    .ovChip.pick{ border-color:var(--unk); background:#fdf2f8; color:#9d174d; } .ovChip.ok{ border-color:#16a34a; background:#dcfce7; color:#166534; } .ovChip.no{ border-color:#dc2626; background:#fef2f2; color:#991b1b; }
+    .ovChip.on{ border-color:var(--blue); background:#eef2ff; color:var(--blue-dark); } .ovChip.go{ border-color:var(--blue); background:var(--blue); color:#fff; } .ovChip.go:hover{ background:var(--blue-dark); color:#fff; } .ovChip[disabled]{ opacity:.45; cursor:not-allowed; }
+    .app[data-fsz="m"] .ovChip, .app[data-fsz="m"] .ovAsk{ font-size:1.08rem; } .app[data-fsz="l"] .ovChip, .app[data-fsz="l"] .ovAsk{ font-size:1.2rem; }
+    .askL{ display:flex; flex-direction:column; gap:.45em; margin-top:.15em; } .askL.two{ display:grid; grid-template-columns:1fr 1fr; }
+    .ovCard .ovChip{ font-size:.95em; } .ovCard .askL .ovChip{ padding:.55em .85em; border-radius:.95em; white-space:normal; text-align:left; line-height:1.25; box-shadow:0 2px 6px rgba(15,23,42,.06); } .askL.two .ovChip{ justify-content:center; }
+    /* a small graph to choose */
+    .gphs{ display:grid; grid-template-columns:1fr 1fr; gap:.5em; } .ovRow .gphs{ grid-template-columns:repeat(4,minmax(0,1fr)); width:100%; gap:6px; }
+    .ovChip.gph, .ovCard .ovChip.gph{ position:relative; padding:.3em; border-radius:.8em; display:block; } .ovChip.gph svg{ display:block; width:100%; height:auto; pointer-events:none; } .ovChip.gph > b{ position:absolute; left:.42em; top:.25em; font-size:.82em; color:var(--muted); z-index:1; }
+    .ovChip.gph.pick{ box-shadow:0 0 0 2px var(--unk); } .ovChip.gph.ok{ box-shadow:0 0 0 2px #16a34a; } .ovChip.gph.no{ box-shadow:0 0 0 2px #dc2626; } .ovChip.gph.pick > b{ color:#9d174d; } .ovChip.gph.ok > b{ color:#166534; } .ovChip.gph.no > b{ color:#991b1b; }
+    .sayT{ font-weight:850; font-size:1.04em; line-height:1.42; color:#5b21b6; } .sayC{ border-left:5px solid #8b5cf6; } .ovRow .sayT{ font-size:1rem; background:#f5f3ff; border-radius:14px; padding:.35em .9em; text-align:center; }
+    .vSay{ font-weight:800; font-size:.95em; line-height:1.4; color:var(--line); background:#f1f5f9; border-radius:12px; padding:.55em .75em; margin-top:.55em; } .vSay.good{ background:#dcfce7; color:#166534; } .vSay.bad{ background:#fef2f2; color:#991b1b; } .vSay.ask{ background:#f5f3ff; color:#5b21b6; }
+    .vRow{ display:flex; justify-content:space-between; gap:1em; align-items:baseline; font-weight:800; font-size:.96em; padding:.18em 0; color:var(--line); } .vRow > span:last-child{ font-family:var(--mathFont); font-weight:700; font-size:1.14em; white-space:nowrap; color:var(--ink); }
+    .ovBtns{ display:flex; flex-wrap:wrap; gap:.36em; margin-top:.6em; } .ovCard .ovBtns .ovChip{ font-size:.86em; padding:.42em .7em; box-shadow:none; }
+    /* the parts of a story, the one being played lit */
+    .stry{ list-style:none; margin:0; padding:0; display:grid; gap:.34em; } .stry li{ display:grid; grid-template-columns:.8em 1fr; gap:.55em; align-items:baseline; font-weight:800; font-size:.98em; line-height:1.36; color:var(--line); padding:.32em .5em; border-radius:.7em; opacity:.5; transition:opacity .25s ease, background-color .25s ease; }
+    .stry li.done{ opacity:1; } .stry li.on{ opacity:1; background:var(--accF); color:var(--accD); box-shadow:inset 0 0 0 1.5px #99f6e4; } .stry li b{ color:var(--accD); font-weight:900; }
+
+    /* the calculator, docked beside the board */
+    .calcDock{ flex:0 0 auto; display:flex; flex-direction:column; margin-left:10px; min-height:0; } .calcDock[hidden]{ display:none; }
+    .cdHead{ display:flex; align-items:center; gap:6px; font-size:.7rem; font-weight:900; color:var(--muted); padding:0 2px 5px; letter-spacing:.05em; text-transform:uppercase; white-space:nowrap; } .cdHead span{ flex:1 1 auto; overflow:hidden; text-overflow:ellipsis; }
+    .cdHead button{ appearance:none; border:none; background:#f1f5f9; border-radius:8px; min-width:26px; height:26px; cursor:pointer; font-weight:900; color:var(--muted); font-size:.95rem; } .cdHead button:hover{ background:#e2e8f0; color:var(--ink); }
+    .calcDock iframe{ border:0; flex:1 1 auto; min-height:0; width:100%; background:transparent; border-radius:16px; }
+    #calcBtn.on{ border-color:var(--blue); background:#eef2ff; color:var(--blue-dark); }
+
+    .typeTag.path{ background:#f5f3ff; color:#6d28d9; border-color:#ddd6fe; }
+    /* tabs: one row on a laptop, three across on a phone */
+    .app.tightA .modeSwitch{ flex-wrap:nowrap; }
+    .app.tightA .modeBtn{ padding:6px 8px 6px 6px; gap:6px; font-size:.84rem; white-space:nowrap; } .app.tightA .modeBtn small{ display:none; } .app.tightA .modeBtn .sym{ width:24px; height:24px; }
+    .app.noSym .modeBtn .sym{ display:none; } .app.noSym .modeBtn{ padding:7px 9px; }
+    .app.tightB .modeBtn .sym{ display:none; } .app.tightB .modeBtn{ padding:7px 8px; }
+    @media (max-width:980px){
+      .calcDock{ display:none !important; }
+      .boardMain{ flex:none; } .boardMain .boardWrap{ flex:1 1 auto; height:clamp(300px,62vw,520px); }
+      .side{ min-height:0; } .workCard{ flex:none; }
+    }
+    @media (max-width:760px){
+      .modeSwitch{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); width:100%; }
+      .app.tightA .modeBtn{ white-space:normal; padding:6px 3px; font-size:.72rem; justify-content:center; } .app.tightA .modeBtn .txt{ text-align:center; }
+    }
+    @media (max-width:700px){ .boardMain .boardWrap{ flex:1 1 auto; width:100%; height:clamp(400px,122vw,560px); } }
+    @media (max-width:640px){ .boardFoot{ flex-wrap:wrap; } .bHint{ flex-basis:100%; } .boardFoot .stepRow{ width:100%; }
+      .qBox{ padding:22px 18px 18px; border-radius:24px; } .qFoot{ flex-wrap:wrap; } .qFoot .kh{ display:none; } .qStart{ margin-left:auto; } .qTag{ display:none; }
+      .ownPop{ width:min(390px,92vw); right:auto; left:50%; transform:translateX(-50%); } }
+    /* ================= relate/bits.css: what relate/bits.js needs ================= */
+    .rad{ display:inline-flex; align-items:stretch; white-space:nowrap; vertical-align:baseline; }
+    .rad .rsv{ width:.5em; height:auto; flex:0 0 auto; overflow:visible; margin-right:-.02em; }
+    .rad .rsv path{ fill:none; stroke:currentColor; stroke-width:.075em; vector-effect:non-scaling-stroke; stroke-linejoin:round; stroke-linecap:round; }
+    /* align-self:baseline: the number under the root gives the root its baseline */
+    .rad .rx{ border-top:.07em solid currentColor; padding:.07em .1em 0 .05em; line-height:1.05; align-self:baseline; }
+    sup{ font-size:.66em; line-height:0; vertical-align:baseline; position:relative; top:-.46em; } sub{ font-size:.66em; line-height:0; vertical-align:baseline; position:relative; top:.22em; }
+    .tiles{ display:grid; grid-template-columns:1fr 1fr; gap:.45em; } .tiles.three{ grid-template-columns:repeat(3,1fr); gap:.35em; }
+    .tiles > div{ background:#f8fafc; border:1.5px solid var(--border); border-radius:.8em; padding:.35em .25em .4em; text-align:center; min-width:0; display:flex; flex-direction:column; }
+    .tiles b{ font-family:var(--mathFont); font-weight:700; font-size:1.3em; line-height:1.15; color:var(--ink); white-space:nowrap; margin:auto; } .tiles b.cStep{ color:var(--step); } .tiles b.cTimes{ color:var(--times); } .tiles b.cG{ color:var(--ans); } .tiles b.cT{ color:var(--teal); } .tiles b.cM{ color:var(--mis); } .tiles b.cUnk{ color:var(--unk); }
+    .tiles small{ font-weight:850; font-size:.76em; color:var(--muted); line-height:1.2; }
+    .bigN{ font-family:var(--mathFont); font-weight:700; font-size:1.42em; line-height:1.25; color:var(--ink); } .bigN.cG{ color:var(--ans); } .bigN small{ font-family:var(--uiFont); font-weight:850; font-size:.58em; color:var(--muted); }
+    .tryL{ font-weight:900; font-size:.84em; color:var(--muted); margin:.7em 0 -.2em; }
+    .lines{ font-family:var(--mathFont); font-weight:700; font-size:1.12em; display:grid; gap:.32em; color:var(--ink); } .lines b{ font-family:var(--uiFont); font-weight:900; font-size:.88em; } .lines.fm{ gap:.55em; font-size:1.02em; } .lines .eq2{ display:inline-block; margin:.3em 0 0 1.1em; }
+    a.ovChip{ text-decoration:none; }
+    /* a table of rise, run and rise ÷ run */
+    .tb{ border-collapse:collapse; margin:.2em 0; font-size:.94em; font-family:var(--mathFont); font-weight:700; } .tb th{ font-family:var(--uiFont); font-weight:900; font-size:.6em; color:var(--muted); padding:.15em .9em .3em; } .tb td{ border-top:1px solid #e2e8f0; padding:.16em .9em; text-align:center; } .tb tr.on td{ background:var(--accF); color:var(--accD); }
+    .ovCard .tb{ width:100%; margin-top:.5em; font-size:1em; } .ovCard .tb th{ font-size:.72em; padding:.1em .3em .25em; } .ovCard .tb td{ padding:.14em .3em; }
+    .sayT .fr, .vSay .fr{ font-family:var(--mathFont); font-weight:700; } .sayT .cStep, .sayT .cG, .vSay .cUnk{ font-family:var(--mathFont); font-size:1.12em; } .sayT .lv, .ovChip .lv, .vHead .lv{ font-size:1.1em; } .sayT .rad, .ovChip .rad{ font-family:var(--mathFont); font-weight:700; }
+    .ovChip .fr, .ovChip .rad, .ovChip .nw{ font-family:var(--mathFont); font-weight:700; } .askL .ovChip .fr{ font-size:1.04em; }
+    .qSlot .nw{ font-family:var(--mathFont); font-weight:700; font-size:1.05em; } .qFig.sc{ width:min(560px,100%); } .qFig.sc text{ font-family:var(--mathFont); font-weight:700; } .qFig.sc text.ui{ font-family:var(--uiFont); font-weight:850; } .qFig.sc text.halo{ paint-order:stroke; stroke:#fff; stroke-width:4px; stroke-linejoin:round; } .qFig.sc text.it, #board text.it{ font-style:italic; }
+    /* ================= relate/steps.css: equations, tables side by side, − and + , See also (with steps.js) ================= */
+    .eqn{ font-family:var(--mathFont); font-weight:700; padding-right:.07em; } .eqn .lv, sup .lv{ font-size:1em; }
+    .sayT .eqn, .ovChip .eqn, .vSay .eqn, .vHead .eqn{ font-size:1.16em; } .qSlot .eqn{ font-size:1.08em; } .sayT small{ font-size:.82em; color:var(--muted); font-weight:800; }
+    .bigN{ white-space:nowrap; } .bigN.sm{ font-size:1.3em; } .eqn sup{ font-size:.7em; margin-right:.1em; }
+    .cmp{ border-collapse:collapse; margin:0 auto; font-family:var(--mathFont); font-weight:700; font-size:.92em; line-height:1.2; } .cmp th{ font:900 .62em/1.2 var(--uiFont); color:var(--muted); padding:.1em .75em .35em; } .cmp th.cA, .cmp th.cB{ font-size:.8em; } .cmp th sup{ font-size:.82em; } .cmp th.cA{ color:var(--step); } .cmp th.cB, .cmp th.cTimes{ color:var(--times); } .cmp th.cT{ color:var(--teal); } .cmp th.cStep{ color:var(--step); }
+    .cmp td{ border-top:1px solid #e2e8f0; padding:.2em .75em; text-align:center; white-space:nowrap; } .cmp td:first-child{ color:var(--muted); } .cmp tr.on td{ background:#f5f3ff; }
+    .stepr{ display:flex; align-items:center; gap:.4em; margin:.5em 0 .4em; font-weight:850; font-size:.95em; color:var(--line); } .stepr span{ flex:1 1 auto; min-width:0; line-height:1.2; } .stepr b{ font-family:var(--mathFont); font-size:1.24em; min-width:2.1em; text-align:center; white-space:nowrap; } .stepr span b{ font:inherit; min-width:0; }
+    .stepr button{ appearance:none; border:1.5px solid var(--border); background:#fff; border-radius:.7em; width:2.1em; height:2.1em; font:900 1.05em/1 var(--uiFont); color:var(--line); cursor:pointer; flex:0 0 auto; touch-action:manipulation; } .stepr button:hover:not(:disabled){ border-color:var(--acc); background:var(--accF); color:var(--accD); } .stepr button:disabled{ opacity:.4; cursor:not-allowed; } .stepr button:focus-visible{ outline:none; box-shadow:0 0 0 3px rgba(37,99,235,.3); }
+    .met{ margin-top:.6em; font-weight:800; font-size:.86em; color:var(--muted); line-height:1.35; } .met a{ color:var(--blue-dark); }
+    .ownGrid .two{ display:grid; grid-template-columns:1fr 1fr; gap:6px; } .ovCard .tiles b{ font-size:1.16em; }
+    @media (max-width:700px){ .ovCard{ padding:.55em .7em; } .ovCard .vSay{ margin-top:.45em; padding:.42em .65em; } .ovCard .ovBtns{ margin-top:.45em; } }
+    /* five tabs on a phone */
+    @media (max-width:760px){ .app .modeSwitch{ grid-template-columns:repeat(5,minmax(0,1fr)); gap:3px; } .app.tightA .modeBtn{ font-size:.68rem; line-height:1.15; padding:6px 1px; } }
+    /* ================= relate/parts.css: what relate/parts.js needs ================= */
+    /* a digit that repeats: the dot is drawn, not typed, so it looks the same in every font */
+    .rd{ position:relative; display:inline-block; } .rd::before{ content:""; position:absolute; left:50%; top:.02em; width:.17em; height:.17em; margin-left:-.085em; border-radius:50%; background:currentColor; }
+    .nw .fr, .sayT .nw, .vSay .nw, .ovChip .nw, .vHead .nw, .hw .nw{ font-family:var(--mathFont); font-weight:700; }
+    .numL{ display:flex; flex-wrap:wrap; gap:.35em .8em; align-items:center; font-family:var(--mathFont); font-weight:700; }
+    /* ================= relate/twin.css: new tabs on an older tool (twin.js) ================= */
+    #boardCard > .twA, #boardCard > .twB, .setG{ display:contents; } .setG[hidden]{ display:none; }
+    .app.twOld .twB, .app.twNew .twA, .twOld #qVeil, .app.twOld .topRight .ownBtn, .app.twOld .side:not(.twA){ display:none !important; }
+    /* the older tabs keep their own full screen: the board alone, with Next on it */
+    .app.twOld.fs .layout{ grid-template-columns:minmax(0,1fr) !important; } .app.twOld.fs .side{ display:none !important; } .app.twOld.fs .iconGroup #panelBtn{ display:none; }
+    .app.twNew .miniSteps{ display:none; }
     :root{ --pink:#db2777; --pink-soft:#fce7f3; --red:#dc2626; --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace; }
     .nline{ width:100%; height:auto; max-height:52vh; display:block; margin:0 auto; touch-action:none; user-select:none; -webkit-user-select:none; }
     .nline text{ font-family:var(--mathFont); }
@@ -338,6 +585,12 @@
     .fracStack .bar{ width:100%; height:3px; border-radius:2px; background:var(--ink); }
     .qMsg{ margin:6px 0 0; font-size:.78rem; font-weight:800; color:var(--pink); }
     .sLine .m .frac{ font-size:.8em; }
+    /* ---------- tabs 3 and 4 (2026-12-26) ---------- */
+    .bigN{ font-size:1.6em; line-height:1.25; white-space:normal; margin:.1em 0; text-align:center; } .bigN .fr{ font-size:.8em; }
+    .taskL{ font-weight:850; font-size:.98em; line-height:1.35; color:var(--ink); } .qSlot .prb{ font-family:var(--uiFont); font-weight:800; font-size:.64em; line-height:1.45; color:var(--ink); } .prbS{ display:block; font-weight:750; font-size:.88em; line-height:1.38; color:var(--line); margin-bottom:.4em; }
+    .chal{ border:1.5px solid #f9a8d4; background:#fdf2f8; color:#831843; border-radius:.8em; padding:.4em .65em; font-weight:850; font-size:.94em; line-height:1.4; margin-top:.5em; } .chal.done{ border-color:#86efac; background:#dcfce7; color:#14532d; }
+    .ovRow .ovChip{ white-space:normal; max-width:100%; text-align:left; line-height:1.25; }
+    .fr, .nw{ font-family:var(--mathFont); font-weight:700; } .boxQ{ display:inline-block; width:.85em; height:.95em; border:.09em dashed var(--unk); border-radius:.16em; vertical-align:-.12em; }
   </style>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "cf81850ba684422f95853dd3ff1b2a1f"}'></script><!-- End Cloudflare Web Analytics -->
 <!-- mmt-pwa -->
@@ -362,6 +615,7 @@
         <div class="menuWrap">
           <button class="btn" id="settingsBtn" type="button" aria-haspopup="true" aria-expanded="false">Settings &#9662;</button>
           <nav class="dropMenu settingsMenu" id="settingsMenu" aria-label="Settings">
+            <div class="setG" id="setOld">
             <div class="settingsHead">New pairs</div>
             <label class="selRow"><span>Random pair</span>
               <select id="tierSel" aria-label="Random pair">
@@ -377,6 +631,21 @@
               </select>
             </label>
             <div class="settingsRule" role="separator"></div>
+            <div class="settingsHead">Steps</div>
+            <label class="sw"><input type="checkbox" id="predictToggle"><span class="track"></span><span>Predict first</span></label>
+            <label class="sw"><input type="checkbox" id="misconToggle"><span class="track"></span><span>Show the tempting mistake</span></label>
+            <p class="settingsNote">The mistake step plots &ldquo;add the tops, add the bottoms&rdquo; so the class can see it lands between the two fractions it started with.</p>
+            </div>
+            <div class="setG" id="setNew" hidden>
+            <div class="settingsHead">New questions</div>
+            <label class="selRow" id="levRow"><span>Level</span>
+              <select id="levSel" aria-label="Level"><option value="mix">Mixed</option><option value="sweet">Sweet: parts of the same size</option><option value="mild">Mild: past a whole, one easy change of parts</option><option value="med">Medium: cut a whole when you need to</option><option value="spicy">Spicy: any parts, and missing numbers</option></select></label>
+            <div class="settingsRule" role="separator"></div>
+            <div class="settingsHead">Steps</div>
+            <label class="sw" id="whatRow"><input type="checkbox" id="whatToggle"><span class="track"></span><span>The extra questions</span></label>
+            <label class="sw" id="temRow"><input type="checkbox" id="temToggle"><span class="track"></span><span>Tempting mistakes</span></label>
+            </div>
+            <div class="settingsRule" role="separator"></div>
             <div class="settingsHead">On screen</div>
             <label class="selRow"><span>Font size</span>
               <select id="fszSel" aria-label="Font size on the board">
@@ -385,9 +654,6 @@
                 <option value="l">Large</option>
               </select>
             </label>
-            <label class="sw"><input type="checkbox" id="predictToggle"><span class="track"></span><span>Predict first</span></label>
-            <label class="sw"><input type="checkbox" id="misconToggle"><span class="track"></span><span>Show the tempting mistake</span></label>
-            <p class="settingsNote">The mistake step plots &ldquo;add the tops, add the bottoms&rdquo; so the class can see it lands between the two fractions it started with.</p>
           </nav>
         </div>
         <!-- mmt-links --><!-- written by tools/build-links.mjs from resources/toolLinks.js, toolFamilies.js and toolMenus.js: do not edit by hand -->
@@ -471,7 +737,7 @@ fit();window.addEventListener("resize",later);window.addEventListener("load",lat
     <main class="layout">
       <section class="card boardCard" id="boardCard">
         <div class="boardTop">
-          <div class="modeSwitch" role="tablist" aria-label="Operation">
+          <div class="modeSwitch" id="modeSw" role="tablist" aria-label="Part">
             <button class="modeBtn" id="modeAdd" role="tab" aria-selected="true" type="button" title="Adding (1)">
               <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>
               <span class="txt">Adding<small>join the lengths</small></span>
@@ -480,9 +746,34 @@ fit();window.addEventListener("resize",later);window.addEventListener("load",lat
               <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"/></svg></span>
               <span class="txt">Subtracting<small>take a length away</small></span>
             </button>
+            <button class="modeBtn" id="mode3" role="tab" aria-selected="false" type="button" title="Mixed numbers (3)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="7" width="8" height="10" rx="1"/><path d="M13.5 7v10M13.5 7h4v10h-4M17.5 7h4M17.5 17h4M21.5 7v10" /></svg></span>
+              <span class="txt">Mixed numbers<small>wholes and parts</small></span>
+            </button>
+            <button class="modeBtn" id="mode4" role="tab" aria-selected="false" type="button" title="From a whole (4)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="10" rx="1"/><path d="M12 7v10M16.5 7v10M13 20l7-16"/></svg></span>
+              <span class="txt">From a whole<small>cut one, or count up</small></span>
+            </button>
           </div>
           <div class="topRight">
-            <span class="typeTag purple">MA4-FRC-C-01</span>
+            <span class="typeTag green" id="outTag"></span>
+            <button class="ownBtn" id="calcBtn" type="button" aria-pressed="false" title="The scientific calculator (C)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2.5" width="14" height="19" rx="2.5"/><rect x="8" y="5.5" width="8" height="4" rx="1"/><path d="M8.5 13h.01M12 13h.01M15.5 13h.01M8.5 16.5h.01M12 16.5h.01M15.5 16.5h.01"/></svg>
+              <span>Calculator</span>
+            </button>
+            <div class="ownWrap">
+              <button class="ownBtn" id="ownBtn" type="button" aria-haspopup="true" aria-expanded="false" title="Your own (Y)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>
+                <span>Your own</span>
+              </button>
+              <div class="ownPop" id="ownPop" hidden>
+                <div class="ownTitle" id="ownTitle">Your own</div>
+                <div class="ownGrid" id="ownGrid"></div>
+                <p class="settingsNote" id="ownNote"></p>
+                <div class="msg" id="ownMsg" aria-live="polite"></div>
+                <button class="go" id="ownGo" type="button">Use this</button>
+              </div>
+            </div>
             <div class="iconGroup">
               <button class="iconBtn" id="againIcon" type="button" title="Back to the start of the steps (Space)" aria-label="Back to the start of the steps">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3.5 4v5h5"/></svg>
@@ -497,8 +788,9 @@ fit();window.addEventListener("resize",later);window.addEventListener("load",lat
             </div>
           </div>
         </div>
+        <div class="twA">
         <div class="stmt" id="stmtA" aria-live="polite"></div>
-        <div class="boardWrap" id="boardWrap">
+        <div class="boardWrap" id="oldWrap">
           <svg class="nline" id="nline" viewBox="0 0 1000 436" role="img" aria-label="Two fraction bars joining on a number line"></svg>
         </div>
         <div class="hint" id="hint" aria-live="polite"></div>
@@ -506,9 +798,33 @@ fit();window.addEventListener("resize",later);window.addEventListener("load",lat
           <button class="stepBtn icon" id="miniBack" type="button" title="Back a step (&larr;)" aria-label="Back a step">&#9664;</button>
           <button class="nextBtn" id="miniNext" type="button">Next &#9656;</button>
         </div>
+        </div>
+        <div class="twB">
+        <div class="boardMain" id="boardMain">
+          <div class="boardWrap" id="boardWrap">
+            <svg id="board" role="img" aria-label="The board"></svg>
+            <div class="bOv" id="bOv"></div>
+          </div>
+          <div class="calcDock" id="calcDock" hidden>
+            <div class="cdHead"><span>MMT&#8209;100AU calculator</span>
+              <button id="cdPop" type="button" title="Open the calculator in its own window" aria-label="Open the calculator in its own window">&#8599;</button>
+              <button id="cdClose" type="button" title="Close the calculator (C)" aria-label="Close the calculator">&times;</button></div>
+            <iframe id="calcFrame" title="The MMT-100AU scientific calculator"></iframe>
+          </div>
+        </div>
+        <div class="boardFoot">
+          <div class="bHint" id="bHint" aria-live="polite"></div>
+          <div class="stepRow">
+            <button class="stepBtn icon" id="backBtn" type="button" title="Back a step (&larr;)" aria-label="Back a step">&#9664;</button>
+            <button class="stepBtn icon" id="againBtn" type="button" title="Back to the start (Space)" aria-label="Back to the start">&#8634;</button>
+            <button class="stepBtn" id="allBtn" type="button">Show all</button>
+            <button class="nextBtn" id="nextBtn" type="button" title="Next step (&rarr;)">Next &#9656;</button>
+          </div>
+        </div>
+        </div>
       </section>
 
-      <aside class="side">
+      <aside class="side twA">
         <section class="card panel" aria-label="The fractions">
           <div class="pHead"><span class="pTitle">Two proper fractions</span></div>
           <div class="fracRow">
@@ -523,17 +839,42 @@ fit();window.addEventListener("resize",later);window.addEventListener("load",lat
         <section class="card panel storyPanel" aria-label="The steps">
           <div class="pHead"><span class="pTitle">Same pieces, then count</span><span class="pCount" id="stepCount"></span></div>
           <div class="storyScroll" id="storyScroll"><div id="story" aria-live="polite"></div></div>
-          <div class="stepRow">
-            <button class="stepBtn icon" id="backBtn" type="button" title="Back a step (&larr;)" aria-label="Back a step">&#9664;</button>
-            <button class="stepBtn icon" id="againBtn" type="button" title="Back to the start (Space)" aria-label="Back to the start">&#8634;</button>
-            <button class="stepBtn" id="allBtn" type="button">Show all</button>
-            <button class="nextBtn" id="nextBtn" type="button" title="Next step (&rarr;)">Next &#9656;</button>
+          <div id="oldSteps"></div>
+          <div class="keyHint"><kbd>&rarr;</kbd>/<kbd>&larr;</kbd> step &middot; <kbd>Space</kbd> start again &middot; <kbd>Enter</kbd> new &middot; <kbd>1</kbd> to <kbd>4</kbd> tabs &middot; <kbd>F</kbd> full screen</div>
+        </section>
+      </aside>
+      <aside class="side">
+        <div class="lensBk" id="lensBk" hidden></div>
+        <section class="card panel workCard" id="workCol" aria-label="The record" role="button" tabindex="0" title="Click to enlarge">
+          <div class="pHead"><span class="pTitle" id="workTitle">The record</span><button class="lensBtn" id="lensBtn" type="button" aria-label="Enlarge" title="Enlarge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></button></div>
+          <div class="workBody">
+            <div class="workIn" id="workIn"></div>
           </div>
-          <div class="keyHint"><kbd>&rarr;</kbd>/<kbd>&larr;</kbd> step &middot; <kbd>Space</kbd> start again &middot; <kbd>Enter</kbd> new &middot; <kbd>1</kbd> <kbd>2</kbd> add / subtract &middot; <kbd>F</kbd> full screen</div>
         </section>
       </aside>
     </main>
   </div>
+
+  <!-- the question card, on its own over the dulled page -->
+  <div class="qVeil" id="qVeil">
+    <div class="qPop">
+      <div class="qBox" id="qBox" role="dialog" aria-labelledby="qTitle">
+        <div class="qHead">
+          <div class="qAva" id="qAva" aria-hidden="true"></div>
+          <div class="qWho"><span id="qTitle"></span><small id="qSub"></small></div>
+          <span class="qTag" id="qTag"></span>
+        </div>
+        <div class="qSlotWrap"><div class="qSlot" id="qSlot"></div><div id="qFigBox"></div><div class="qNote" id="qNote"></div></div>
+        <div class="qFoot">
+          <button class="small" id="qNew" type="button">New question</button>
+          <button class="small" id="qOwn" type="button">Your own</button>
+          <span class="kh">or press <kbd>&rarr;</kbd></span>
+          <button class="qStart" id="qStart" type="button">Start &#9656;</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
 <script>
 /* ------------------------------------------------------------------
    MMT tool shell (the Area of a Trapezium shell, shared by the 2026-11-30
@@ -687,6 +1028,46 @@ function MMTShell(o){
 }
 
 </script>
+<script>
+/* ================= relate/twin.js: new tabs on an older tool =================
+   An older tool has its own code for its tabs, and they stay as they are. New tabs use the relate kit (stage.js) in a function of their own.
+   Both are on one page, with one row of tabs, one top bar and one MMTShell. Only one of the two is on at a time.
+     In the page:  class twA on what belongs to the older tabs (its board, its side panel, #setOld its settings), class twB on what belongs to the new ones;
+                   #oldSteps in the older panel: the row of step buttons moves there while an older tab is on.
+     TWIN.tab(3, "mode3", "new")   tab 3, its button, whose it is · TWIN.shell("old") used in place of MMTShell by each side · TWIN.enter("new", f) runs f when that side comes on
+     TWIN.start(names)             last of all. names = { old:"New pair", new:"New question" }: the words on the button in the top bar. ?tab=3 opens tab 3
+   ================= */
+const TWIN = (() => {
+  "use strict";
+  const real = MMTShell, $ = id => document.getElementById(id), app = $("app"), H = {}, IN = {}, T = {}, row = document.querySelector(".stepRow"), home = row.parentElement;
+  let on = "old", sh = null, names = {};
+  const cur = () => H[on] || {}, call = f => (...a) => { const h = cur(); return h[f] ? h[f](...a) : undefined; };
+  const cls = old => [app, document.body].forEach(e => { e.classList.toggle("twOld", old); e.classList.toggle("twNew", !old); }); cls(true);
+  function make(store){
+    sh = real({ store, layout:call("layout"), render:call("render"), next:call("next"), back:call("back"), again:call("again"), all:call("all"), newQ:call("newQ"), escape:call("escape"),
+      busyResize:() => !!call("busyResize")(), key:e => { if(T[e.key]){ go(e.key); return true; } return call("key")(e) === true; } });
+  }
+  function show(who){
+    if(who === on) return;
+    on = who; const old = who === "old";
+    cls(old);
+    (old ? $("oldSteps") : home).appendChild(row);
+    paint(); sh.closeMenus(); if(IN[who]) IN[who](); call("layout")(); call("render")();
+  }
+  function paint(){ $("setOld").hidden = on !== "old"; $("setNew").hidden = on !== "new"; if(names[on]){ $("newBtn").textContent = names[on]; $("newBtn").title = names[on] + " (Enter)"; } Object.values(T).forEach(t => { if(t.who !== on) $(t.id).setAttribute("aria-selected", "false"); }); }
+  const go = n => { if(T[n]) $(T[n].id).click(); };
+  return {
+    tab(n, id, who){ T[n] = { id, who }; $(id).addEventListener("click", () => show(who), true); },
+    /* one real shell, made by the first side to ask; each side only speaks through it while it is on */
+    shell:who => o => { H[who] = o; if(!sh) make(o.store); return Object.assign(Object.create(sh), { story:(...a) => { if(on === who) sh.story(...a); } }); },
+    enter(who, f){ IN[who] = f; },
+    start(n){ names = n; if(on === "old") $("oldSteps").appendChild(row); paint(); call("render")(); const t = new URLSearchParams(location.search).get("tab"); if(T[t]) go(t); },
+    get on(){ return on; }, go
+  };
+})();
+TWIN.tab(1, "modeAdd", "old"); TWIN.tab(2, "modeSub", "old"); TWIN.tab(3, "mode3", "new"); TWIN.tab(4, "mode4", "new");
+</script>
+<!-- ================= tabs 1 and 2: adding and subtracting two fractions (2026-08-20, on the shell 2026-11-30) ================= -->
 <script>
 (function(){
   "use strict";
@@ -1526,13 +1907,12 @@ function MMTShell(o){
 
     $("nline").addEventListener("pointerdown",onPointerDown);
 
-    shell = MMTShell({
+    shell = TWIN.shell("old")({
       store:"mmt.addFrac.v2", layout:() => {}, render:() => { render(); narrate(); },
       next:() => { if(predictDraggable() && !state.predictLocked){ if(state.predictValue!=null){ state.predictLocked=true; render(); narrate(); syncNav(); } return; } goto(state.step+1); },
       back:() => goto(state.step-1), again:resetSteps,
       all:() => { if(state.predict && !state.predictLocked){ if(state.predictValue==null) state.predictValue=derived().value; state.predictLocked=true; } goto(STEPS.length-1); },
       newQ:generate,
-      modes:{ "1":() => setMode("add"), "2":() => setMode("sub") },
       key:e => { if(e.key==="g"||e.key==="G"){ generate(); return true; } return false; }
     });
   }
@@ -1546,6 +1926,1326 @@ function MMTShell(o){
   window.__ADDFRAC__={ shell:()=>shell, next:()=>document.getElementById("nextBtn").click(), back:()=>goto(state.step-1), ST:{ get length(){ return STEPS.length; } }, gcd:gcd, lcm:lcm, state:state, derived:derived, buildSteps:buildSteps,
                        setProblem:setProblem, setMode:setMode, setTier:setTier, setDenKind:setDenKind,
                        randomPair:randomPair, axisMax:axisMax, X:X, goto:goto, render:render, narrate:narrate };
+})();
+</script>
+<!-- ================= tabs 3 and 4: mixed numbers, and a fraction from a whole number (2026-12-26) ================= -->
+<script>
+(function(){
+  "use strict";
+  const MMTShell = TWIN.shell("new");
+  /* ================= relate/util.js: small helpers (shared by the Linear and Non-linear series) ================= */
+  const $ = id => document.getElementById(id);
+  const reduceMotion = !!(typeof window !== "undefined" && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+  const seg = (p, a, b) => clamp((p - a) / (b - a), 0, 1);
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+  const shuffle = a => { const b = a.slice(); for(let i = b.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+  const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+  const MINUS = "\u2212";
+  const isInt = x => Math.abs(x - Math.round(x)) < 1e-9;
+  const r6 = v => Math.round(v * 1e6) / 1e6;
+  const dist = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]);
+  const lerp2 = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
+  const mixV = (a, b, e) => typeof a === "number" ? lerp(a, b, e) : Array.isArray(a) ? a.map((x, i) => mixV(x, b[i], e)) : b;
+  /* a number as it is written: whole numbers as they are, else 1 or 2 decimal places (dp to allow more); a real minus;
+     5 or more digits before the point are grouped in threes with a narrow space (10 000) */
+  function vs(x, dp){
+    dp = dp == null ? 2 : dp;
+    const r = Math.round(x * Math.pow(10, dp)) / Math.pow(10, dp);
+    let t = isInt(r) ? String(Math.round(r)) : String(+r.toFixed(dp));
+    const neg = t[0] === "-"; if(neg) t = t.slice(1);
+    const [ip, d] = t.split(".");
+    const g = ip.length >= 5 ? ip.replace(/\B(?=(\d{3})+(?!\d))/g, "\u202F") : ip;
+    return (neg && +t !== 0 ? MINUS : "") + g + (d ? "." + d : "");
+  }
+  /* money: cents only when there are cents, commas in the thousands (as in Income Tax) */
+  function money(v){
+    const a = Math.round(Math.abs(v) * 100) / 100, c = isInt(a) ? String(Math.round(a)) : a.toFixed(2);
+    const [ip, d] = c.split(".");
+    return (v < 0 && a > 0 ? MINUS : "") + "$" + ip.replace(/\B(?=(\d{3})+(?!\d))/g, ",") + (d ? "." + d : "");
+  }
+  const signed = (v, dp) => (v > 0 ? "+" : v < 0 ? MINUS : "+") + vs(Math.abs(v), dp);
+  /* maths as HTML; a measurement or an equals sign never breaks across lines */
+  const NUM = s => `<span class="num">${s}</span>`;
+  const LV = (t, cls) => `<i class="lv${cls ? " " + cls : ""}">${t}</i>`;
+  const NB = s => String(s).replace(/ ([=≈×÷]) /g, "\u00a0$1\u00a0").replace(/(\d) (cm|m|km|mL|L|kJ|kWh|g|kg|MB|mm|°C|km\/h|m\/s|min|h|s|c|V|A|Ω)(?![A-Za-z])/g, "$1\u00a0$2");
+  const SENT = (t, o) => Object.assign({ sent:typeof t === "function" ? t : NB(t) }, o || {});
+  const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const listAnd = a => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1];
+
+  /* ================= relate/bits.js: fractions, points and the small things on a card (shared by the Linear and Non-linear series) =================
+     After util.js; used with stage.js (S, G, chip, NB). S.set.form = "dec" writes gradients as decimals.
+       rat(a, b) → { n, d, v } in lowest terms (v NaN when b is 0) · ratH as HTML, ratT on the board or in a sentence (¾, 1½), absR its size · FR(a, b) a stacked fraction · RAD a root · SQ squared
+       PT (−2, 1) · PN A(−2, 1) · neg (−3) in brackets · decS a decimal, decE with = or ≈ · tabX a table of equal values · O, GR, PU step orange, answer green, purple
+       tile, tiles, vsay, tog the parts of a card · cardFig the board, small, for the question card · inp, numV a box to type in and its number · boxAt(k) the room for the picture on step k · uni, mixW windows · unit2 */
+  const gcd = (a, b) => b ? gcd(b, a % b) : Math.abs(a);
+  /* a ÷ b in lowest terms (decimals are allowed); b = 0 has no value */
+  function rat(a, b){ let n = Math.round(a * 1000), d = Math.round(b * 1000); if(d < 0){ n = -n; d = -d; } const g = gcd(n, d) || 1; return { n:n / g, d:d / g, v:b === 0 ? NaN : a / b }; }
+  const FR = (a, b) => `<span class="fr"><span class="fn">${a}</span><span class="fd">${b}</span></span>`;
+  const RAD = x => `<span class="rad"><svg class="rsv" viewBox="0 0 10 24" preserveAspectRatio="none" aria-hidden="true"><path d="M.6 14.5 2.6 13 5.4 22.5 9.6 .9"/></svg><span class="rx">${x}</span></span>`;
+  const SQ = x => `${x}<sup>2</sup>`, neg = x => x < 0 ? `(${vs(x)})` : vs(x);
+  const exact = v => isInt(v * 100), decS = v => vs(v, exact(v) ? 3 : 2), decE = v => (exact(v) ? "= " : "≈ ") + decS(v);
+  /* a gradient as it's written: 3/4, −2, or a decimal */
+  /* as a decimal? A tool that writes equations sets DEC_EXACT, and then a number with no exact decimal (two thirds) stays a fraction */
+  const asDec = (r, form) => (form || S.set.form) === "dec" && (typeof DEC_EXACT === "undefined" || isInt(r6(r.v * 1000)));
+  const ratH = (r, form) => !isFinite(r.v) ? "undefined" : asDec(r, form) && r.d !== 1 ? decS(r.v) : (r.n < 0 ? MINUS : "") + (r.d === 1 ? vs(Math.abs(r.n)) : FR(vs(Math.abs(r.n)), vs(r.d)));
+  const VF = { "1/2":"½", "1/3":"⅓", "2/3":"⅔", "1/4":"¼", "3/4":"¾", "1/5":"⅕", "2/5":"⅖", "3/5":"⅗", "4/5":"⅘", "1/6":"⅙", "5/6":"⅚", "1/8":"⅛", "3/8":"⅜", "5/8":"⅝", "7/8":"⅞" };
+  /* on the board or in a sentence: 2, ¾, 1½. A fraction with no character of its own is a decimal */
+  const ratT = r => { if(!isFinite(r.v)) return "undefined"; const a = Math.abs(r.n), w = Math.floor(a / r.d), f = VF[(a % r.d) + "/" + r.d], s = r.n < 0 ? MINUS : ""; return r.d === 1 ? s + vs(a) : f && !asDec(r) ? s + (w ? vs(w) : "") + f : decS(r.v); };
+  const absR = r => ({ n:Math.abs(r.n), d:r.d, v:Math.abs(r.v) });
+  const PT = p => `(${vs(p[0])}, ${vs(p[1])})`, PN = (n, p) => `${n}${PT(p)}`, eqP = (a, b) => Math.abs(a[0] - b[0]) < 1e-9 && Math.abs(a[1] - b[1]) < 1e-9;
+  const tabX = (rows, head) => `<table class="rtx">${head ? `<tr class="hd"><th>${head[0]}</th><th>${head[1]}</th></tr>` : ""}${rows.map((r, i) => `<tr><td>${NB(r[0])}</td><td>${NB(r[1])}</td>${rows[i][2] ? `<td class="ar" rowspan="2">${r[2]}</td>` : ""}</tr>`).join("")}</table>`;
+  const O = x => `<b class="cStep">${x}</b>`, GR = x => `<b class="cG">${x}</b>`, PU = x => `<b class="cTimes">${x}</b>`;
+  const tile = (t, v, c) => `<div><small>${t}</small><b class="${c || ""}">${v}</b></div>`, tiles = a => `<div class="tiles${a.length === 3 ? " three" : ""}">${a.join("")}</div>`, vsay = (t, c) => `<div class="vSay${c ? " " + c : ""}">${NB(t)}</div>`, tog = (act, on, t) => `<button type="button" class="ovChip${on ? " on" : ""}" data-act="${act}" aria-pressed="${!!on}">${t}</button>`;
+  /* the board, small, on the question card */
+  function cardFig(W, H, u){
+    const sv = { W:G.W, H:G.H, u:G.u, wide:G.wide, card:G.card, rc:G.rc, e:G.e }, ch = chips; let out = "";
+    Object.assign(G, { W, H, u, wide:false, card:true, e:1 });
+    try { const sp = declutter(sceneRaw(0)), L = [[], [], [], [], []]; chips = chipsOf(sp); sp.forEach(s => { const h = renderSprite(s); if(h) L[clamp(s.z == null ? 1 : s.z, 0, 4)].push(h); }); out = L.map(a => a.join("")).join(""); } finally { Object.assign(G, sv); chips = ch; }
+    return `<svg class="qFig sc" viewBox="0 0 ${W} ${H}" role="img" aria-label="A picture of the question">${out}</svg>`;
+  }
+  const inp = (id, v, lab) => `<input id="${id}" value="${esc(v)}" aria-label="${lab}" autocomplete="off" spellcheck="false" inputmode="text">`;
+  const numV = id => { const s = $(id).value.trim().replace(/[\u2212\u2013]/g, "-").replace(/[,\s]/g, ""); return s === "" || !isFinite(+s) ? null : +s; };
+  const boxAt = k => { const r = resFor(k), u = G.u, g = u * .4; return { x:g, y:r.top + g, w:Math.max(80, G.W - r.right - 2 * g), h:Math.max(80, G.H - r.top - r.bot - 2 * g) }; };
+  const uni = (a, b) => ({ x0:Math.min(a.x0, b.x0), x1:Math.max(a.x1, b.x1), y0:Math.min(a.y0, b.y0), y1:Math.max(a.y1, b.y1) });
+  const mixW = (a, b, t) => ({ x0:lerp(a.x0, b.x0, t), x1:lerp(a.x1, b.x1, t), y0:lerp(a.y0, b.y0, t), y1:lerp(a.y1, b.y1, t) });
+  const unit2 = (a, b) => { const d = dist(a, b) || 1; return [(b[0] - a[0]) / d, (b[1] - a[1]) / d]; };
+
+  /* =====================================================================
+     MIXED NUMBERS, AND FROM A WHOLE: settings
+     ===================================================================== */
+  const STORE = "mmt.addFrac.mixed.v1";
+  const TABS = [3, 4];
+  const TAG = { 3:"Mixed numbers", 4:"From a whole" };
+  const SET0 = { tab:3, lev:"mix", what:true, tem:false };
+
+  /* ================= relate/stage.js: the step story on a board (shared by the Linear and Non-linear series) =================
+     Included inside a tool's own function, after util.js. The tool has already set:
+       STORE, TABS, SET0 (its settings), TAG {tab: name}, DEFQ {tab: () => question}
+     and supplies these functions (anywhere in the same function):
+       derive(q) → R · makeQ(tab, set) · okQ(q) → {ok, msg} · qSig(q)
+       stepsFor(add, q, R, set)   adds the steps: add(id, title, tip, { dur, lin, w, ask, say, side, view })
+            ask = { q, opts:[[value, words, svg?]], ok, also, why:{value: words}, hold, board }   also: [values] other choices that are right too; hold: the choice is only judged later; board: G.hits on the board answer it too
+            w = lines of the working: "html", SENT("a sentence"), { h | sent (or a function), ans, tab, end:show at the end of an even step, gate:"id" show once that question is answered, until:"id" }
+            say = "a statement"   side(k, e) → html of a live card   lin: play at an even speed (a walk, a tap)
+       sceneRaw(k) → sprites      a pure function of step k and G.e (0 to 1), so Back plays every move in reverse
+       cardParts() → { t, s, slot, fig, note, ic }   the question card (ic: its own picture in the corner, 24 × 24 lines)
+       onAct(act, value)          a button on a card (votes are handled here)
+       onVote(id, value, first)   if the tool has one: a choice was made on step id (first: for the first time), so the board can show the answer
+       liveOn(), handDown(p, e), handMove(p, e), handUp(), handOver(p) → cursor class   hands on the board
+       runStep(dt)                while S.run is set, called every frame with the milliseconds gone; return false to stop
+       dynText(key) → html        text inside a card that changes while something runs (data-dyn="key")
+       canOwn(tab), ownForm(tab) → { title, html, note }, ownWire(tab), ownParse(tab) → { q } or { err }
+       paintRows(tab)             which settings show
+       onDraw()                   if the tool has one: called each time the board has been drawn (a table laid over the board, as in Same Graph, Different Story)
+     ================= */
+  const S = { set:Object.assign({ tab:TABS[0] }, SET0), q:null, R:null, step:0, pr:1, tw:null, votes:{}, live:null, go:null, run:null, drag:null, calc:false };
+  try { const sv = JSON.parse(localStorage.getItem(STORE) || "null"); if(sv && sv.set) Object.assign(S.set, sv.set); } catch(e){}
+  if(!TABS.includes(S.set.tab)) S.set.tab = TABS[0];
+  /* ?tab=2 opens a tab for this visit only */
+  let urlTab = +new URLSearchParams(location.search).get("tab"), savedTab = S.set.tab;
+  if(!TABS.includes(urlTab)) urlTab = 0;
+  if(urlTab) S.set.tab = urlTab;
+  /* a link can choose other settings too, for this visit only: the saved ones are kept until the teacher changes that setting */
+  const urlKeep = {}, urlSet = (key, v) => { if(!(key in urlKeep)) urlKeep[key] = S.set[key]; S.set[key] = v; };
+  const save = () => { try { const set = Object.assign({}, S.set, urlKeep); if(urlTab) set.tab = savedTab; localStorage.setItem(STORE, JSON.stringify({ set })); } catch(e){} };
+  function setTab(t){ S.set.tab = t; urlTab = 0; savedTab = t; save(); }
+  /* a later quiz masks answers through this; in a tool it shows everything */
+  const HIDE = (k, s) => s;
+
+  /* ---------------- the steps ---------------- */
+  let ST = [], IDX = {}, WL = [];
+  const lastStep = () => ST.length - 1;
+  const atS = (k, id) => IDX[id] != null && k >= IDX[id];
+  const isS = (k, id) => IDX[id] != null && k === IDX[id];
+  const idAt = k => ST[k] ? ST[k].id : "";
+  const curId = () => idAt(S.step);
+  function buildSteps(){
+    const st = [], add = (id, t, tip, o) => st.push(Object.assign({ id, t, tip:HIDE("tip:" + id, NB(tip)), w:[] }, o || {}));
+    add("card", "The question", "");
+    stepsFor(add, S.q, S.R, S.set);
+    ST = st; IDX = {}; ST.forEach((s, i) => { IDX[s.id] = i; });
+    WL = []; ST.forEach((s, i) => (s.w || []).forEach(x => WL.push(Object.assign({ s:i }, typeof x === "string" ? { h:x } : x))));
+  }
+  /* the words under the board: a held choice is judged when the step with verdict:"pred" is reached */
+  const tipOf = s => typeof s.tipNow === "function" ? NB(s.tipNow()) : s.tip;
+
+  /* ---------------- the board: sizes, colours ---------------- */
+  const G = { W:800, H:500, u:16, e:1, card:false, wide:true, cw:280, hits:[], handles:[] };
+  const COL = { ink:"#0f172a", muted:"#64748b", soft:"#94a3b8", faint:"#cbd5e1", line:"#334155", grid:"#e2e8f0", gridS:"#eef2f7",
+    ans:"#15803d", unk:"#db2777", red:"#dc2626", start:"#1d4ed8", step:"#c2410c", stepF:"rgba(249,115,22,.16)", times:"#6d28d9", teal:"#0d9488", tealD:"#0f766e", water:"#0284c7", waterD:"#0369a1", live:"#7c3aed", hi:"#fef08a" };
+  /* colours inside a label: [b] start blue, [o] step orange, [p] purple, [e] pink, [g] green, [m] muted, [k] ink, [t] teal, [r] red, [w] water; ^{2} an index; _{2} below the line, as in log_{2}; ~x~ italic; √{21} a root */
+  const CC = { b:COL.start, o:COL.step, p:COL.times, e:COL.unk, g:COL.ans, m:COL.muted, k:COL.ink, t:COL.tealD, r:COL.red, w:COL.waterD };
+  function layoutBoard(){
+    const w = $("boardWrap"), W = Math.max(280, w.clientWidth), H = Math.max(240, w.clientHeight);
+    const fz = { s:1, m:1.1, l:1.22 }[$("app").dataset.fsz || "s"] || 1;
+    if(W !== G.W || H !== G.H || fz !== G.fz) REST.clear();
+    G.W = W; G.H = H; G.fz = fz; G.u = clamp(Math.min(W / 46, H / 22), 11, 25) * fz;
+    G.wide = W >= 600; G.cw = clamp(W * .3, 214, 340);
+    $("board").setAttribute("viewBox", `0 0 ${W} ${H}`);
+  }
+  const CODE = /^\[[bopegmktrw]\]/;
+  function tsp(src){
+    let out = "", i = 0, col = null, up = false, buf = "", it = false;
+    const emit = (txt, sup) => {
+      if(!txt) return;
+      const a = (col ? ` fill="${CC[col]}"` : "") + (it ? ` font-style="italic"` : "");
+      if(sup === -1){ out += `<tspan dy="${up ? ".68em" : ".2em"}" font-size=".66em"${col ? ` fill="${CC[col]}"` : ""}${/~/.test(txt) ? ` font-style="italic"` : ""}>${esc(txt.replace(/~/g, ""))}</tspan><tspan dy="-.132em">\u200b</tspan>`; up = false; }
+      else if(sup){ out += `<tspan dy="-.48em" font-size=".66em"${a}${!it && /~/.test(txt) ? ` font-style="italic"` : ""}>${esc(txt.replace(/~/g, ""))}</tspan>`; up = true; }
+      else { out += `<tspan${up ? ` dy=".317em"` : ""}${a}>${esc(txt)}</tspan>`; up = false; }
+    };
+    while(i < src.length){
+      const c = src[i];
+      if(c === "^" && src[i + 1] === "{"){ emit(buf, false); buf = ""; const j = src.indexOf("}", i); emit(src.slice(i + 2, j), true); i = j + 1; continue; }
+      if(c === "_" && src[i + 1] === "{"){ emit(buf, false); buf = ""; const j = src.indexOf("}", i); emit(src.slice(i + 2, j), -1); i = j + 1; continue; }
+      if(c === "[" && CODE.test(src.slice(i, i + 3))){ emit(buf, false); buf = ""; col = src[i + 1]; i += 3; continue; }
+      if(c === "[" && src.slice(i, i + 3) === "[/]"){ emit(buf, false); buf = ""; col = null; i += 3; continue; }
+      if(c === "~"){ emit(buf, false); buf = ""; it = !it; i++; continue; }
+      if(c === "√" && src[i + 1] === "{"){ emit(buf, false); buf = ""; const j = src.indexOf("}", i), f = col ? ` fill="${CC[col]}"` : ""; out += `<tspan${up ? ` dy=".317em"` : ""}${f} style="font-family:var(--uiFont)">√</tspan><tspan${f} style="text-decoration:overline">${esc(src.slice(i + 2, j))}</tspan>`; up = false; i = j + 1; continue; }
+      buf += c; i++;
+    }
+    emit(buf, false);
+    if(up) out += `<tspan dy=".317em"></tspan>`;
+    return out;
+  }
+  const plain = s => String(s).replace(/\[[bopegmktrw/]\]|~/g, "").replace(/√\{([^}]*)\}/g, "√$1");
+  const MC = document.createElement("canvas").getContext("2d"), TW = new Map();
+  let FONTS = null;
+  function txW(s, fs, cls){
+    cls = cls || "mt";
+    const key = s + "|" + cls; let w1 = TW.get(key);
+    if(w1 == null){
+      if(!FONTS){ const cs = getComputedStyle(document.documentElement); FONTS = { m:cs.getPropertyValue("--mathFont") || "serif", u:cs.getPropertyValue("--uiFont") || "sans-serif" }; }
+      const ui = /ui/.test(cls), main = plain(s).replace(/[\^_]\{[^}]*\}/g, ""), sup = (plain(s).match(/[\^_]\{([^}]*)\}/g) || []).map(x => x.slice(2, -1)).join("");
+      MC.font = `${ui ? 850 : 700} 100px ${ui ? FONTS.u : FONTS.m}`;
+      w1 = (MC.measureText(main).width + MC.measureText(sup).width * .66) / 100;
+      if(!(w1 > 0)) w1 = main.length * (ui ? .58 : .52);
+      TW.set(key, w1);
+    }
+    return w1 * fs;
+  }
+
+  /* ---------------- sprite makers (screen points) ---------------- */
+  const pgS = (k, pts, o) => Object.assign({ t:"pg", k, pts:pts.map(p => p.slice()), fill:"none", c:"none", sw:2, o:1, z:0 }, o || {});
+  const plS = (k, pts, c, o) => Object.assign({ t:"pl", k, pts, c:c || COL.ink, sw:3, o:1, z:1 }, o || {});
+  const lnS = (k, p, q, c, o) => Object.assign({ t:"ln", k, x1:p[0], y1:p[1], x2:q[0], y2:q[1], c:c || COL.ink, sw:2.6, o:1, z:1 }, o || {});
+  const linS = (k, p, q, c, o) => Object.assign({ t:"lin", k, x1:p[0], y1:p[1], x2:q[0], y2:q[1], c:c || COL.ink, sw:2.4, h0:false, o:1, z:1 }, o || {});
+  const txS = (key, x, y, h, o) => Object.assign({ t:"tx", k:key, x, y, h, fs:G.u, a:"middle", cls:"mt", c:COL.ink, o:1, z:3 }, o || {});
+  const hdlS = (k, p, c, r) => ({ t:"hdl", k, x:p[0], y:p[1], r:r || G.u * .6, c:c || COL.step, o:1, z:4 });
+  const dotS = (k, p, c, r, o) => Object.assign({ t:"dot", k, x:p[0], y:p[1], r:r || G.u * .3, c:c || COL.ink, o:1, z:3 }, o || {});
+  const rawS = (k, svg, o) => Object.assign({ t:"raw", k, svg, o:1, z:1 }, o || {});
+
+  /* ---------------- labels never collide ----------------
+     A label may have other places to go (alts); the first free one is taken. While a step plays, a label glides from the
+     place it had to the place it will have. A label with fix:true stays where it is (axis numbers) and others keep off it.
+     One with drop:true is left out when every place it could go is taken: for a label the page says somewhere else too. */
+  const HOLD = new Map();
+  const cand = (s, i) => i > 0 && s.alts && s.alts[i - 1] ? s.alts[i - 1] : { x:s.x0 == null ? s.x : s.x0, y:s.y0 == null ? s.y : s.y0 };
+  function boxOf(s){
+    const fs = s.fs || G.u, w = txW(s.h || "", fs, s.cls || "mt"), dx = s.a === "start" ? w / 2 : s.a === "end" ? -w / 2 : 0, xc = s.x + dx;
+    const x = clamp(xc, w / 2 + 3, Math.max(w / 2 + 3, G.W - w / 2 - 3)), y = clamp(s.y, fs * .9, G.H - fs * .24), p = s.bg ? fs * .3 : 0;
+    return { x:x - dx, y, x0:x - w / 2 - p, x1:x + w / 2 + p, y0:y - fs * .76 - p * .5, y1:y + fs * .16 + p * .5 };
+  }
+  const hitB = (a, b) => Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0) > 1 && Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0) > 1;
+  function onLine(l, b){
+    let t0 = 0, t1 = 1; const dx = l.x2 - l.x1, dy = l.y2 - l.y1, m = 2;
+    for(const [d, p, lo, hi] of [[dx, l.x1, b.x0 + m, b.x1 - m], [dy, l.y1, b.y0 + m, b.y1 - m]]){
+      if(Math.abs(d) < 1e-9){ if(p < lo || p > hi) return false; continue; }
+      let a = (lo - p) / d, c = (hi - p) / d; if(a > c) [a, c] = [c, a];
+      t0 = Math.max(t0, a); t1 = Math.min(t1, c); if(t0 > t1) return false;
+    }
+    return true;
+  }
+  function declutter(sp){
+    const placed = [], lines = [], nums = [];
+    sp.forEach(s => {
+      const o = s.o == null ? 1 : s.o; if(o < .3) return;
+      if((s.t === "ln" || s.t === "lin") && Math.hypot(s.x2 - s.x1, s.y2 - s.y1) > G.u && s.sw >= 1.8) lines.push(s);
+      if(s.t === "pl" && !s.soft) for(let i = 1; i < s.pts.length; i++){ const a = s.pts[i - 1], b = s.pts[i]; lines.push({ x1:a[0], y1:a[1], x2:b[0], y2:b[1] }); }
+      if(s.t === "dot" || s.t === "hdl"){ const r = s.r * .9; placed.push({ x0:s.x - r, x1:s.x + r, y0:s.y - r, y1:s.y + r, dot:true }); }
+      if(s.keep) placed.push(s.keep);
+      if(s.lines) lines.push(...s.lines);
+      if(s.t === "nums") s.list.forEach(n => { const w = txW(n.h, s.fs), x = n.x - (n.a === "end" ? w : n.a === "middle" ? w / 2 : 0), g = s.fs * .3; nums.push({ x0:x - g, x1:x + w + g, y0:n.y - s.fs * .55, y1:n.y - 1 }); });
+    });
+    const T = sp.filter(s => s.t === "tx" && s.h && (s.o == null || s.o > .3)), live = !G.card && S.live && liveOn();
+    T.forEach(s => { if(s.fix) placed.push(boxOf(s)); });
+    const F = T.filter(s => !s.fix).sort((a, b) => (b.pri == null ? 3 : b.pri) - (a.pri == null ? 3 : a.pri));
+    F.forEach(s => {
+      s.x0 = s.x; s.y0 = s.y;
+      const n = 1 + (s.alts ? s.alts.length : 0), order = [...Array(n).keys()], hold = live ? HOLD.get(s.k) : null;
+      if(hold > 0 && hold < n){ order.splice(hold, 1); order.unshift(hold); }
+      let best = order[0], bs = 1e9;
+      for(const i of order){
+        const c = cand(s, i), b = boxOf({ x:c.x, y:c.y, h:s.h, fs:s.fs, cls:s.cls, bg:s.bg, a:s.a }), off = Math.abs(b.x - c.x) + Math.abs(b.y - c.y);
+        let score = off * .5 + (c.pen || 0);
+        if(G.rc && !G.card && (b.x1 > G.rc.x1 + 2 || b.x0 < G.rc.x0 - 2 || b.y0 < G.rc.y0 - 4 || b.y1 > G.rc.y1 + 4)) score += 160;
+        placed.forEach(p => { if(hitB(p, b)) score += p.dot ? 40 : 1000; });
+        lines.forEach(q => { if(onLine(q, b)) score += 14; });
+        nums.forEach(q => { if(hitB(q, b)) score += 9; });
+        if(score < bs - 1e-6){ bs = score; best = i; }
+        if(score < 1) break;
+      }
+      const c = cand(s, best), b = boxOf({ x:c.x, y:c.y, h:s.h, fs:s.fs, cls:s.cls, bg:s.bg, a:s.a });
+      s.ci = best; s.x = b.x; s.y = b.y; placed.push(b); s.bad = bs >= 1000; if(s.bad && s.drop) s.o = 0;
+      if(live) HOLD.set(s.k, best);
+    });
+    return sp;
+  }
+
+  /* ---------------- blending the step before into this one ---------------- */
+  const hex3 = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  const isHex = h => typeof h === "string" && /^#[0-9a-f]{6}$/i.test(h);
+  const mixC = (a, b, e) => { if(a === b || !isHex(a) || !isHex(b)) return b; const p = hex3(a), q = hex3(b); return "#" + p.map((v, i) => Math.round(lerp(v, q[i], e)).toString(16).padStart(2, "0")).join(""); };
+  /* A = the step before, at rest; B = this step, at rest (for where its labels go); L = this step as it is now.
+     fi / fo on a sprite: when it fades in or out */
+  function blend(A, B, L, e){
+    const out = [], mA = new Map(), mB = new Map(), mL = new Set(L.map(s => s.k)), O = s => s.o == null ? 1 : s.o;
+    A.forEach(s => mA.set(s.k, s)); B.forEach(s => mB.set(s.k, s));
+    const fin = seg(e, .35, .95), fout = 1 - seg(e, 0, .4);
+    A.forEach(a => { if(!mL.has(a.k)) out.push(Object.assign({}, a, { o:O(a) * (a.fo ? 1 - seg(e, a.fo[0], a.fo[1]) : fout) })); });
+    L.forEach(l => {
+      const a = mA.get(l.k), b = mB.get(l.k), m = Object.assign({}, l);
+      if(l.t === "tx" && l.h && !l.own){
+        const ib = b && b.ci != null ? b.ci : a && a.ci != null ? a.ci : 0, ia = a && a.t === "tx" && a.ci != null ? a.ci : ib, p = cand(l, ia), q = cand(l, ib), bx = boxOf({ x:lerp(p.x, q.x, e), y:lerp(p.y, q.y, e), h:l.h, fs:l.fs, cls:l.cls, bg:l.bg, a:l.a });
+        m.x = bx.x; m.y = bx.y;
+      }
+      if(!a || a.t !== l.t || (l.t === "pg" && a.pts.length !== l.pts.length)){
+        if(a) out.push(Object.assign({}, a, { o:O(a) * fout }));
+        m.o = O(l) * (l.fi ? seg(e, l.fi[0], l.fi[1]) : fin); out.push(m); return;
+      }
+      m.o = lerp(O(a), O(l), e);
+      if(a.c) m.c = mixC(a.c, l.c, e);
+      if(typeof a.sw === "number" && typeof l.sw === "number") m.sw = lerp(a.sw, l.sw, e);
+      if(a.fs && l.fs) m.fs = lerp(a.fs, l.fs, e);
+      if(l.t === "tx" && a.h !== l.h && !l.cnt){ m.h2 = a.h; m.mix = e; }
+      out.push(m);
+    });
+    return out;
+  }
+  /* a step at rest, kept until something changes */
+  const REST = new Map();
+  function sceneAt(k){
+    if(liveOn() && k === S.step) return declutter(sceneRaw(k));
+    let r = REST.get(k); if(r) return r;
+    const e = G.e; G.e = 1; r = declutter(sceneRaw(k)); G.e = e; REST.set(k, r); return r;
+  }
+  const easeOf = k => ST[k] && ST[k].lin ? p => p : ease;
+  function frame(){
+    const k = S.step; G.e = 1;
+    if(k === 0 || S.pr >= 1) return sceneAt(k);
+    const A = sceneAt(k - 1), B = sceneAt(k), e = easeOf(k)(S.pr);
+    G.e = e; const L = sceneRaw(k); G.e = 1;
+    /* an evenly played step still fades its new parts in quickly */
+    return blend(A, B, L, ST[k].lin ? seg(e, 0, ST[k].lin === true ? .25 : ST[k].lin) : e);
+  }
+
+  /* ---------------- drawing ---------------- */
+  const f1 = v => v.toFixed(1);
+  const dashA = s => s.dash ? ` stroke-dasharray="${s.dash}"` : "";
+  function oneText(x, y, h, fs, a, cls, c, op, halo, rot){
+    const tr = rot ? ` transform="rotate(${rot.toFixed(2)} ${f1(x)} ${f1(y)})"` : "";
+    const t = tsp(h), T = (k, col) => `<text x="${f1(x)}" y="${f1(y)}" font-size="${fs.toFixed(1)}" text-anchor="${a}" class="${cls}${k ? " halo" : ""}" fill="${col || c}" opacity="${op.toFixed(3)}"${tr}>${t}</text>`;
+    /* in several parts, such as f(x): the white edge of one part would cover the end of the one before, so all the edges go down first */
+    return halo && t.indexOf("<tspan", 1) > 0 ? T(1, "#fff") + T(0) : T(halo);
+  }
+  function renderSprite(s){
+    const o = s.o == null ? 1 : s.o;
+    if(o <= .003) return "";
+    const u = G.u, op = `opacity="${o.toFixed(3)}"`;
+    switch(s.t){
+      case "pg": return !s.pts || s.pts.length < 3 ? "" : `<polygon points="${s.pts.map(p => f1(p[0]) + "," + f1(p[1])).join(" ")}" fill="${s.fill}" stroke="${s.c}" stroke-width="${(s.sw || 2).toFixed(2)}" stroke-linejoin="round"${dashA(s)} ${op}/>`;
+      case "pl": return !s.pts || s.pts.length < 2 ? "" : `<polyline points="${s.pts.map(p => f1(p[0]) + "," + f1(p[1])).join(" ")}" fill="none" stroke="${s.c}" stroke-width="${s.sw.toFixed(2)}" stroke-linejoin="round" stroke-linecap="${s.dash ? "butt" : "round"}"${dashA(s)} ${op}/>`;
+      case "cir": return s.r > 0 ? `<circle cx="${f1(s.x)}" cy="${f1(s.y)}" r="${f1(s.r)}" fill="${s.fill || "none"}" stroke="${s.c}" stroke-width="${(s.sw || 2).toFixed(2)}"${dashA(s)} ${op}/>` : "";
+      case "ln": return `<line x1="${f1(s.x1)}" y1="${f1(s.y1)}" x2="${f1(s.x2)}" y2="${f1(s.y2)}" stroke="${s.c}" stroke-width="${(s.sw || 2).toFixed(2)}" stroke-linecap="${s.dash ? "butt" : "round"}"${dashA(s)} ${op}/>`;
+      case "lin": {
+        const L = Math.hypot(s.x2 - s.x1, s.y2 - s.y1); if(L < 1) return "";
+        const d = [(s.x2 - s.x1) / L, (s.y2 - s.y1) / L], n = [-d[1], d[0]], hl = Math.min(u * .56, L * .5), w = hl * .46;
+        const tip = (x, y, g) => `<path d="M${f1(x)} ${f1(y)}L${f1(x - g * d[0] * hl + n[0] * w)} ${f1(y - g * d[1] * hl + n[1] * w)}L${f1(x - g * d[0] * hl - n[0] * w)} ${f1(y - g * d[1] * hl - n[1] * w)}Z" fill="${s.c}"/>`;
+        const i0 = s.h0 === false ? 0 : hl * .8, i1 = s.h1 === false ? 0 : hl * .8;
+        return `<g ${op}><line x1="${f1(s.x1 + d[0] * i0)}" y1="${f1(s.y1 + d[1] * i0)}" x2="${f1(s.x2 - d[0] * i1)}" y2="${f1(s.y2 - d[1] * i1)}" stroke="${s.c}" stroke-width="${s.sw.toFixed(2)}" stroke-linecap="${s.dash ? "butt" : "round"}"${dashA(s)}/>${i1 ? tip(s.x2, s.y2, 1) : ""}${i0 ? tip(s.x1, s.y1, -1) : ""}</g>`;
+      }
+      case "dot": return `<circle cx="${f1(s.x)}" cy="${f1(s.y)}" r="${f1(s.r)}" fill="${s.fill || s.c}" stroke="${s.fill ? s.c : "#fff"}" stroke-width="${s.fill ? 2.6 : 1.8}" ${op}/>`;
+      case "tx": {
+        const fs = s.fs || u, cls = s.cls || "mt", c = s.c || COL.ink, a = s.a || "middle";
+        if(!s.h && !s.h2) return "";
+        let bg = "";
+        if(s.bg && s.h){ const b = boxOf(s); bg = `<rect x="${f1(b.x0)}" y="${f1(b.y0 - fs * .04)}" width="${f1(b.x1 - b.x0)}" height="${f1(b.y1 - b.y0 + fs * .08)}" rx="${f1(fs * .34)}" fill="${s.bg}" stroke="${s.bc || "none"}" stroke-width="1.4" ${op}/>`; }
+        if(s.h2 != null && s.mix < 1 && s.h2 !== s.h) return bg + oneText(s.x, s.y, s.h2, fs, a, cls, c, o * (1 - seg(s.mix, 0, .5)), !s.bg, s.rot) + oneText(s.x, s.y, s.h || "", fs, a, cls, c, o * seg(s.mix, .5, 1), !s.bg, s.rot);
+        return bg + oneText(s.x, s.y, s.h, fs, a, cls, c, o, !s.bg && s.halo !== false, s.rot);
+      }
+      case "hdl": return `<g ${op}><circle cx="${f1(s.x)}" cy="${f1(s.y)}" r="${f1(s.r * 1.75)}" fill="${s.c}" opacity=".16"/><circle cx="${f1(s.x)}" cy="${f1(s.y)}" r="${f1(s.r)}" fill="#fff" stroke="${s.c}" stroke-width="3"/></g>`;
+      case "raw": return `<g ${op}>${s.svg}</g>`;
+      /* axis numbers: one gives way while a little label (fix and bg) or a pill (hide) sits on it */
+      case "nums": return s.list.map(n => { const w = txW(n.h, s.fs), x0 = n.x - (n.a === "end" ? w : n.a === "middle" ? w / 2 : 0), b = { x0, x1:x0 + w, y0:n.y - s.fs * .7, y1:n.y }, z = o * (1 - Math.max(0, ...chips.filter(c => hitB(c.b, b)).map(c => c.o))); return z > .01 ? `<text x="${f1(n.x)}" y="${f1(n.y)}" font-size="${f1(s.fs)}" text-anchor="${n.a}" class="mt${n.halo ? " halo" : ""}" fill="${COL.muted}"${z < 1 ? ` opacity="${z.toFixed(3)}"` : ""}>${esc(n.h)}</text>` : ""; }).join("");
+    }
+    return "";
+  }
+  let lastSvg = "", chips = [];
+  /* what the axis numbers give way to: a mark, a line that says so (hide), and any label that ended up on top of one.
+     A tool can set G.numGap below 0, so that a number gives way before a label touches it (it is 2 when nothing is said) */
+  const chipsOf = sp => sp.filter(s => s.hide || s.t === "tx" && s.h && (s.fix ? s.bg : true)).map(s => { const b = s.hide || boxOf(s), g = s.hide || s.fix ? 0 : G.numGap == null ? 2 : G.numGap; return { b:g ? { x0:b.x0 + g, x1:b.x1 - g, y0:b.y0 + g, y1:b.y1 - g } : b, o:s.o == null ? 1 : s.o }; });
+  function renderBoard(){
+    const sp = frame(), L = [[], [], [], [], []];
+    chips = chipsOf(sp);
+    sp.forEach(s => { const h = renderSprite(s); if(h) L[clamp(s.z == null ? 1 : s.z, 0, 4)].push(h); });
+    const out = L.map(a => a.join("")).join("");
+    if(out !== lastSvg){ $("board").innerHTML = out; lastSvg = out; }
+    G.sp = sp; G.handles = sp.filter(s => s.t === "hdl" && s.o > .5).map(s => ({ k:s.k, x:s.x, y:s.y, r:s.r }));
+  }
+
+  /* ---------------- on top of the board: questions, statements, live cards ---------------- */
+  const cardWrap = (inner, cls) => `<div class="ovCard${cls ? " " + cls : ""}" style="font-size:${Math.max(G.u * .92, 13.6).toFixed(1)}px">${inner}</div>`;
+  const chip = (act, v, t, st, dis) => `<button type="button" class="ovChip${st || ""}" data-act="${act}" data-v="${v}"${dis ? " disabled" : ""}>${t}</button>`;
+  /* something to say: in the column on a wide board, or along the top on a narrow one */
+  const sayIt = (key, head, body, cls) => G.wide ? { key, place:"side", html:cardWrap((head ? `<div class="vHead">${head}</div>` : "") + body, cls == null ? "sayC" : cls) } : { key, place:"top", html:`<div class="ovRow">${head ? `<span class="ovAsk">${head}</span>` : ""}${body}</div>` };
+  /* a question can have more than one right answer (also) */
+  const rightA = (a, v) => v === a.ok || !!(a.also && a.also.includes(v));
+  function ovFor(k, e){
+    const st = ST[k], out = []; if(e == null) e = 1;
+    if(!S.q || !st || G.card) return out;
+    if(st.ask){
+      const a = st.ask, v = S.votes[st.id], cls = o => v == null ? "" : a.hold ? (o === v ? " pick" : "") : rightA(a, o) ? " ok" : o === v ? " no" : "";
+      const gph = a.opts.some(o => o[2]), body = gph ? `<div class="gphs">${a.opts.map(([o, t, svg], i) => `<button type="button" class="ovChip gph${cls(o)}" data-act="vote" data-v="${o}" aria-label="${esc(t || "Graph " + "ABCD"[i])}"><b>${"ABCD"[i]}</b>${svg}</button>`).join("")}</div>` + (a.note ? `<div class="vSay ask">${a.note}</div>` : "")
+        : (h => G.wide ? `<div class="askL${a.opts.every(o => o[1].replace(/<[^>]+>/g, "").length < 8) ? " two" : ""}">${h}</div>` : h)(a.opts.map(([o, t]) => chip("vote", o, `<span>${NB(t)}</span>`, cls(o))).join(""));   // one child: a button is a flex box, and its gap would come between x and its subscript
+      const why = !a.hold && v != null && a.why && a.why[v] ? `<div class="vSay${rightA(a, v) ? " good" : ""}">${NB(a.why[v])}</div>` : "";
+      out.push(sayIt("ask", a.q, body + (G.wide ? why : ""), ""));
+    }
+    else if(st.side) out.push({ key:st.sideKey || "side", place:"side", live:true, html:cardWrap(st.side(k, e)) });
+    else if(st.say) out.push(sayIt("say", "", `<div class="sayT">${NB(typeof st.say === "function" ? st.say() : st.say)}</div>`));
+    return out;
+  }
+  const OVS = {};
+  function renderOverlay(){
+    const k = S.step, box = $("bOv"), u = G.u, want = [], prog = k === 0 ? 0 : S.pr >= 1 ? 1 : easeOf(k)(S.pr), quick = ST[k] && ST[k].lin;
+    const now = ovFor(k, prog), was = S.pr < 1 && k > 0 ? ovFor(k - 1) : [], same = (x, o) => x.key === o.key && (x.html === o.html || x.live && o.live);
+    now.forEach(o => { const w = was.find(x => same(x, o)); want.push([o, w ? 1 : quick ? seg(prog, .02, .1) : seg(prog, .35, 1), o.key]); });
+    was.forEach(o => { if(!now.some(x => same(x, o))) want.push([o, 1 - (quick ? seg(prog, 0, .06) : seg(prog, 0, .35)), o.key + "~"]); });
+    const keep = new Set();
+    want.forEach(([o, op, key]) => {
+      keep.add(key);
+      let el = OVS[key];
+      if(!el){ el = document.createElement("div"); el.className = "ov"; box.appendChild(el); OVS[key] = el; el.dataset.sig = ""; }
+      if(el.dataset.sig !== o.html){
+        /* a button that was pressed keeps the focus when its card is painted again */
+        const f = el.contains(document.activeElement) ? document.activeElement : null, fk = f && f.dataset ? [f.dataset.act, f.dataset.v] : null;
+        el.innerHTML = o.html; el.dataset.sig = o.html; el.fitId = "";
+        if(fk && fk[0]){ const n = [...el.querySelectorAll("[data-act]")].filter(x => x.dataset.act === fk[0]), m = n.find(x => x.dataset.v === fk[1]) || n[0]; if(m && !m.disabled) m.focus({ preventScroll:true }); }
+      }
+      const style = o.place === "top" ? `left:6px;right:6px;top:${(u * .3).toFixed(0)}px;`
+        : G.wide ? `right:${(u * .4).toFixed(0)}px;top:${(u * .5).toFixed(0)}px;width:${G.cw.toFixed(0)}px;` : `left:6px;right:6px;bottom:${(u * .3).toFixed(0)}px;`;
+      el.style.cssText = style + `opacity:${op.toFixed(3)};`;
+      el.classList.toggle("on", op > .6 && !key.endsWith("~"));
+      /* a card taller than the board (large text on a short screen) gets smaller text */
+      if(G.wide && o.place === "side"){
+        const c = el.firstElementChild, id = [qKey, k, G.H | 0, u.toFixed(2)].join("|"), base = Math.max(u * .92, 13.6); if(el.fitId !== id){ el.fitId = id; el.fitZ = 1; }
+        for(let i = 0; i < 12; i++){ if(el.fitZ < 1) c.style.fontSize = (base * el.fitZ).toFixed(1) + "px"; const h = c.offsetHeight, m = G.H - u * .75; if(h <= m || el.fitZ < .55) break; el.fitZ *= clamp(m / h, .8, .98); }
+      }
+      el.querySelectorAll("[data-dyn]").forEach(d => { const h = dynText(d.dataset.dyn, d); if(h != null && d.dataset.now !== h){ d.innerHTML = h; d.dataset.now = h; } });
+    });
+    Object.keys(OVS).forEach(key => { if(!keep.has(key)){ OVS[key].remove(); delete OVS[key]; } });
+  }
+  /* room for what sits beside the picture: the right-hand column on a wide board, a strip on a narrow one */
+  let topSig = "", topHs = [];
+  function topRes(k){
+    const sig = [qKey, Math.round(G.W), G.u.toFixed(2), G.wide, ST.length].join("|");
+    if(sig !== topSig){
+      topSig = sig;
+      const el = document.createElement("div"); el.className = "ov"; el.style.cssText = `visibility:hidden;left:0;top:0;width:${(G.W - 12).toFixed(0)}px;`; $("bOv").appendChild(el);
+      topHs = ST.map((s, i) => { const o = ovFor(i).find(x => x.place === "top"); if(!o) return 0; el.innerHTML = o.html; return el.offsetHeight + G.u * .7; });
+      el.remove();
+    }
+    return topHs[k] || 0;
+  }
+  function resFor(k){
+    const r = { top:0, right:0, bot:0 }; if(G.card) return r;
+    if(G.wide){ r.right = G.cw + G.u * .9; return r; }
+    const side = ovFor(k).find(o => o.place === "side");
+    if(side){ const el = OVS[side.key], h = el && el.offsetHeight ? el.offsetHeight : 0; r.bot = h ? h + G.u * .6 : G.u * 9; }
+    else r.top = topRes(k);
+    return r;
+  }
+
+  /* ---------------- the working, the question card, the step text ---------------- */
+  let qKey = 0, storySig = "", hintKey = "", workFit = "";
+  const introM = () => S.step === 0 ? 0 : S.step === 1 ? S.pr : 1;
+  const rowHTML = x => { const v = x.sent != null ? x.sent : x.h; return typeof v === "function" ? NB(v()) : v; };
+  function buildWork(){
+    $("workIn").innerHTML = WL.map(x => `<div class="wl${x.sent != null ? " sentL" : ""}${x.tab ? " tabL" : ""}"><span class="wx">${rowHTML(x)}</span></div>`).join("");
+    workFit = "";
+  }
+  function fitWork(){
+    const col = $("workCol"), inn = $("workIn"), big = col.classList.contains("lensOn");
+    const key = big + "/" + qKey + "@" + col.clientWidth + "x" + col.clientHeight + "/" + ($("app").dataset.fsz || "s") + "/" + WL.length + "/" + S.step;
+    if(key === workFit) return;
+    workFit = key;
+    const fz = { s:1, m:1.12, l:1.24 }[$("app").dataset.fsz || "s"] || 1;
+    const stacked = !big && col.getBoundingClientRect().top > $("boardWrap").getBoundingClientRect().top + 20;
+    const wIn = Math.max(120, big ? inn.parentElement.clientWidth - 40 : inn.clientWidth);
+    let f = clamp(Math.min(wIn / 10, big ? 40 : stacked ? 23 : 24) * fz, 13, big ? 46 : 30);
+    inn.style.setProperty("--wf", f + "px");
+    const mz = document.createElement("div");
+    mz.style.cssText = "position:absolute;left:-9999px;top:0;visibility:hidden;white-space:nowrap;display:flex;flex-direction:column;align-items:flex-start;";
+    mz.className = "workIn mz"; mz.style.setProperty("--wf", f + "px");
+    mz.innerHTML = [...inn.children].filter((c, i) => WL[i] && WL[i].s <= S.step && WL[i].sent == null).map(c => `<div class="${c.className}" style="width:max-content;max-width:none;white-space:nowrap">${c.innerHTML}</div>`).join("");
+    col.appendChild(mz);
+    let need = 0; [...mz.children].forEach(c => { need = Math.max(need, c.offsetWidth); });
+    mz.remove();
+    const room = wIn - 6;
+    if(need > room && need > 0) f = Math.max(11, f * room / need);
+    inn.style.setProperty("--wf", f.toFixed(2) + "px");
+    const hRoom = inn.parentElement.clientHeight - 8;
+    if(hRoom > 120 && !stacked) for(let i = 0; i < 4 && inn.scrollHeight > hRoom && f > 10; i++){ f = Math.max(10, f * clamp(hRoom / inn.scrollHeight, .7, .985)); inn.style.setProperty("--wf", f.toFixed(2) + "px"); }
+  }
+  function renderWork(){
+    const rows = $("workIn").children;
+    WL.forEach((x, i) => { if((x.live || typeof x.h === "function" || typeof x.sent === "function") && rows[i]){ const h = rowHTML(x), wx = rows[i].firstElementChild; if(wx && wx.dataset.h !== h){ wx.innerHTML = h; wx.dataset.h = h; } } });
+    let cur = -1, any = false;
+    const quick = ST[S.step] && ST[S.step].lin;
+    WL.forEach((x, i) => {
+      const el = rows[i]; if(!el) return;
+      const a = x.s < S.step ? 1 : x.s > S.step ? 0 : quick && x.end ? seg(S.pr, .86, 1) : quick ? seg(S.pr, 0, .12) : seg(S.pr, .35, .9), gone = x.until != null && S.step >= (IDX[x.until] == null ? 1e9 : IDX[x.until]) || x.gate && S.step === x.s && S.votes[x.gate] == null;
+      el.style.opacity = a.toFixed(3);
+      el.style.display = a <= .001 && !x.keep || gone ? "none" : "";
+      el.setAttribute("aria-hidden", a <= .001 ? "true" : "false");
+      el.style.transform = a < 1 ? `translateY(${((1 - a) * 7).toFixed(1)}px)` : "";
+      if(a > .5 && !x.tab && !gone) cur = i;
+      if(a > .02 && !gone) any = true;
+    });
+    $("workCol").classList.toggle("blank", !any);
+    WL.forEach((x, i) => { const el = rows[i]; if(!el) return; el.classList.toggle("ansL", !!x.ans && S.step >= x.s && S.pr > .3); el.classList.toggle("cur", !x.ans && i === cur); });
+    fitWork();
+  }
+  function paintCard(){
+    const P = cardParts();
+    $("qAva").innerHTML = P.ic ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P.ic}</svg>` : document.querySelector(`#mode${S.q.tab} .sym`).innerHTML;
+    $("qTitle").innerHTML = P.t; $("qSub").innerHTML = P.s; $("qTag").textContent = S.q.own ? "Your own" : P.tag || TAG[S.q.tab];
+    $("qSlot").innerHTML = NB(P.slot); $("qFigBox").innerHTML = P.fig || ""; $("qNote").innerHTML = P.note ? NB(P.note) : "";
+  }
+  function sizeVeil(){
+    const tb = document.querySelector(".mmtTopbar"), top = tb && !$("app").classList.contains("fs") ? Math.max(0, tb.getBoundingClientRect().bottom) : 0;
+    $("qVeil").style.top = top + "px";
+  }
+  function renderIntro(){
+    sizeVeil();
+    const m = introM(), veil = $("qVeil"), box = $("qBox"), fast = ST[1] && ST[1].lin, vo = 1 - ease(seg(m, 0, fast ? .1 : .3));
+    veil.style.opacity = vo.toFixed(3); veil.style.visibility = vo > .002 ? "visible" : "hidden";
+    if(vo <= .002) veil.classList.remove("pop");
+    veil.style.pointerEvents = m < (fast ? .04 : .12) ? "auto" : "none";
+    const bo = ease(seg(m, 0, fast ? .07 : .2));
+    box.style.opacity = (1 - bo).toFixed(3); box.style.transform = bo > 0 ? `translateY(${(-14 * bo).toFixed(1)}px) scale(${(1 - .05 * bo).toFixed(4)})` : "";
+  }
+  function popCard(){
+    if(reduceMotion) return;
+    const v = $("qVeil"); v.classList.remove("pop"); void v.offsetWidth; v.classList.add("pop");
+    S.settle = performance.now() + 650; wake();
+  }
+  $("qVeil").addEventListener("animationend", e => { if(e.target.classList.contains("qPop")) $("qVeil").classList.remove("pop"); });
+  /* on a narrow board there is no room beside the picture: what an answer means is said here, in place of the tip */
+  const whyOf = (s, v) => { const a = s.ask, w = !G.wide && a && !a.hold && v != null && a.why && a.why[v]; return w ? `<span class="hw${rightA(a, v) ? " good" : ""}">${NB(w)}</span>` : ""; };
+  const hintHTML = s => `<span><b>${ST.indexOf(s)}. ${s.t}</b> ${whyOf(s, S.votes[s.id]) || tipOf(s)}</span>`;
+  function fitHint(hint){
+    const key = qKey + "|" + ST.length + "@" + hint.clientWidth + "/" + getComputedStyle(hint).fontSize + G.wide;
+    if(key === hintKey) return;
+    hintKey = key;
+    const keep = hint.innerHTML; hint.style.minHeight = "";
+    let mx = 0; ST.forEach((s, i) => { if(!i) return; [tipOf(s)].concat(s.ask ? s.ask.opts.map(o => whyOf(s, o[0])).filter(Boolean) : []).forEach(w => { hint.innerHTML = `<span><b>${i}. ${s.t}</b> ${w}</span>`; mx = Math.max(mx, hint.scrollHeight); }); });
+    hint.innerHTML = keep; hint.dataset.sig = "\u0000"; hint.style.minHeight = mx + "px";
+  }
+  function renderText(){
+    const k = S.step, hint = $("bHint"); fitHint(hint);
+    const quick = ST[k] && ST[k].lin, handing = k >= 2 && S.pr < (quick ? .05 : .2), n = handing ? k - 1 : k, s = ST[n];
+    const o = k === 0 ? 0 : quick ? (handing ? 1 - S.pr / .05 : clamp((S.pr - .05) / .06, 0, 1)) : handing ? 1 - S.pr / .2 : clamp((S.pr - (k === 1 ? .3 : .2)) / .2, 0, 1);
+    const h = k === 0 ? "" : hintHTML(s);
+    if(hint.dataset.sig !== h){ hint.innerHTML = h; hint.dataset.sig = h; }
+    const inn = hint.firstElementChild; if(inn) inn.style.opacity = o.toFixed(3);
+    $("board").setAttribute("aria-label", k === 0 ? "The board, waiting for the question" : `Step ${k}: ${s.t.replace(/<[^>]+>/g, "")}`);
+  }
+
+  /* ---------------- motion ---------------- */
+  function draw(){
+    if(!S.q) return;
+    layoutBoard(); renderIntro(); renderOverlay(); renderBoard(); renderWork(); renderText();
+    if(typeof onDraw === "function") onDraw();   // a tool that lays something of its own over the board
+    if(!S.drag) $("boardWrap").classList.remove("grabbing");
+    $("boardWrap").classList.toggle("liveB", liveOn());
+    const sig = S.step + "|" + ST.length + "|" + qKey;
+    if(sig !== storySig){ storySig = sig; shell.story(ST, S.step, { busy:false }); }
+  }
+  let raf = 0, lastT = 0;
+  function wake(){ if(!raf){ lastT = performance.now(); raf = requestAnimationFrame(loop); } }
+  function loop(now){
+    raf = 0;
+    const dt = Math.min(64, Math.max(0, now - lastT)) * (S.speed || 1); lastT = now;
+    let busy = false;
+    if(S.tw){
+      S.pr += S.tw.dir * dt / S.tw.dur;
+      if(S.tw.dir > 0 && S.pr >= 1){ S.pr = 1; S.tw = null; stepDone(); }
+      else if(S.tw.dir < 0 && S.pr <= 0){ S.step--; S.pr = 1; S.tw = null; }
+      else busy = true;
+    }
+    /* a button beside a live picture: the picture moves to the new place */
+    if(S.go && S.live){
+      const g = S.go; g.t = Math.min(1, g.t + dt / g.dur); const e = ease(g.t);
+      Object.keys(g.to).forEach(p => { S.live[p] = mixV(g.from[p], g.to[p], e); });
+      if(g.t >= 1){ Object.assign(S.live, JSON.parse(JSON.stringify(g.to))); S.go = null; if(g.then) g.then(); } else busy = true;
+    }
+    if(S.run){ if(runStep(dt) === false) S.run = null; else busy = true; }
+    if(S.settle && now < S.settle) busy = true;
+    draw();
+    if(busy && !raf) raf = requestAnimationFrame(loop);
+  }
+  function stepDone(){ if(typeof onStepDone === "function") onStepDone(curId()); }
+  function stopLive(){ S.go = null; S.run = null; S.drag = null; }
+  function startTw(dir){
+    const st = ST[S.step];
+    if(reduceMotion){ if(dir > 0){ S.pr = 1; stepDone(); } else { S.step--; S.pr = 1; } S.tw = null; draw(); return; }
+    S.tw = { dir, dur:(st.dur || 1200) * (dir < 0 ? (st.lin ? .45 : .7) : 1) };
+    wake();
+  }
+  function next(){
+    stopLive();
+    if(S.tw){
+      if(S.tw.dir > 0){ S.pr = 1; S.tw = null; stepDone(); draw(); } else { S.tw.dir = 1; wake(); }
+      return;
+    }
+    if(S.step >= lastStep()) return;
+    HOLD.clear(); REST.delete(S.step); S.step++; S.pr = 0; startTw(1);
+  }
+  function back(){
+    stopLive();
+    if(S.tw){
+      if(S.tw.dir < 0){ S.step--; S.pr = 1; S.tw = null; draw(); } else { S.tw.dir = -1; wake(); }
+      return;
+    }
+    if(S.step <= 0) return;
+    REST.delete(S.step); S.pr = 1; startTw(-1);
+  }
+  function again(){ S.tw = null; stopLive(); const was = S.step; S.step = 0; S.pr = 1; S.live = null; HOLD.clear(); if(was) popCard(); draw(); }
+  function showAll(){ S.tw = null; stopLive(); S.step = lastStep(); S.pr = 1; draw(); }
+  function setQuestion(q){
+    S.tw = null; stopLive(); HOLD.clear(); REST.clear();
+    S.q = q; S.R = derive(q); S.step = 0; S.pr = 1; S.votes = {}; S.live = null;
+    if(S.set.tab !== q.tab){ setTab(q.tab); paintMode(); }
+    qKey++; buildSteps(); buildWork(); paintCard(); const tag = $("outTag").textContent; paintTag(); if(tag !== $("outTag").textContent) fitChrome();
+    storySig = ""; hintKey = ""; lastSvg = ""; topSig = "";
+    popCard(); draw();
+  }
+  /* the same question, worked again (a setting changed) */
+  function rework(){
+    const atEnd = S.step >= lastStep(), was = ST[S.step] ? ST[S.step].id : "card";
+    S.tw = null; stopLive(); REST.clear(); qKey++;
+    buildSteps(); buildWork(); paintCard();
+    S.step = atEnd && S.step > 1 ? lastStep() : IDX[was] != null ? IDX[was] : Math.min(S.step, lastStep()); S.pr = 1;
+    storySig = ""; hintKey = ""; lastSvg = ""; topSig = "";
+    draw();
+  }
+  function newQ(){
+    closeOwn();
+    const t = S.set.tab, cur = S.q ? qSig(S.q) : "";
+    let q = null;
+    for(let i = 0; i < 30; i++){ q = makeQ(t, S.set); if(q && okQ(q).ok && qSig(q) !== cur) break; }
+    setQuestion(q || DEFQ[t]());
+  }
+
+  /* ---------------- hands on the board ---------------- */
+  const atRest = () => !S.tw && S.pr >= 1;
+  const boardPt = e => { const r = $("boardWrap").getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  const hitHandle = p => (G.handles || []).map(h => ({ h, d:dist(p, [h.x, h.y]) })).filter(x => x.d < Math.max(x.h.r * 2.2, 24)).sort((a, b) => a.d - b.d).map(x => x.h)[0];
+  /* something on the board that answers the question: G.hits = [{ v, pts }], a way to click a part of a graph */
+  const dSeg = (p, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], L2 = dx * dx + dy * dy, t = L2 ? clamp(((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L2, 0, 1) : 0; return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy); };
+  const hitPart = p => (ST[S.step] && ST[S.step].ask && ST[S.step].ask.board && atRest() ? G.hits : []).map(h => ({ h, d:Math.min(...h.pts.slice(1).map((q, i) => dSeg(p, h.pts[i], q))) })).filter(x => x.d < 22).sort((a, b) => a.d - b.d).map(x => x.h)[0];
+  function vote(v){ const st = ST[S.step]; if(!st || !st.ask || !atRest()) return; const first = S.votes[st.id] == null; S.votes[st.id] = v; hintKey = ""; REST.clear(); topSig = ""; if(typeof onVote === "function") onVote(st.id, v, first); draw(); }
+  $("boardWrap").addEventListener("pointerdown", e => {
+    if(e.target.closest(".ov")) return;
+    const p = boardPt(e), h = hitPart(p);
+    if(h){ vote(h.v); e.preventDefault(); return; }
+    if(!atRest() || !handDown(p, e)) return;
+    S.go = null; $("boardWrap").classList.add("grabbing"); try { $("boardWrap").setPointerCapture(e.pointerId); } catch(x){} e.preventDefault(); draw();
+  });
+  $("boardWrap").addEventListener("pointermove", e => {
+    const p = boardPt(e);
+    if(S.drag){ handMove(p, e); if(!S.run) draw(); return; }
+    const c = hitPart(p) ? "pointer" : atRest() ? handOver(p) || "" : "", w = $("boardWrap");
+    ["grab", "pointer", "cross"].forEach(x => w.classList.toggle(x, x === c));
+  });
+  function endDrag(){ if(!S.drag) return; handUp(); S.drag = null; $("boardWrap").classList.remove("grabbing"); draw(); }
+  $("boardWrap").addEventListener("pointerup", endDrag);
+  $("boardWrap").addEventListener("pointercancel", endDrag);
+  /* the live picture moves to a new place */
+  function goLive(to, dur, then){
+    const L = S.live, from = {}; if(!L) return;
+    Object.keys(to).forEach(p => { from[p] = JSON.parse(JSON.stringify(L[p])); });
+    if(reduceMotion){ Object.assign(L, to); S.go = null; if(then) then(); draw(); return; }
+    S.go = { t:0, dur:dur || 700, from, to, then }; wake();
+  }
+  $("bOv").addEventListener("click", e => {
+    const b = e.target.closest("[data-act]"); if(!b || b.disabled) return;
+    e.stopPropagation();
+    if(b.dataset.act === "vote"){ vote(b.dataset.v); return; }
+    onAct(b.dataset.act, b.dataset.v, b);
+  });
+
+  /* ---------------- your own ---------------- */
+  function openOwn(){
+    const t = S.set.tab; if(!canOwn(t)) return;
+    const pop = $("ownPop");
+    if(!pop.hidden){ closeOwn(); return; }
+    if(S.q && curId() === "card"){ next(); setTimeout(openOwn, 0); return; }
+    const F = ownForm(t); $("ownTitle").textContent = F.title; $("ownGrid").innerHTML = F.html; $("ownNote").innerHTML = F.note || ""; $("ownMsg").textContent = ""; ownWire(t);
+    $("ownGrid").querySelectorAll("input,textarea,select").forEach(i => { i.addEventListener("keydown", e => { if(e.key === "Enter" && i.tagName !== "TEXTAREA"){ e.preventDefault(); useOwn(); } }); i.addEventListener("input", () => { $("ownMsg").textContent = ""; }); });
+    pop.style.left = pop.style.right = ""; pop.hidden = false; $("ownBtn").setAttribute("aria-expanded", "true");
+    if(innerWidth > 700 && pop.getBoundingClientRect().left < 8){ pop.style.right = "auto"; pop.style.left = "0"; }
+    setTimeout(() => { const i = $("ownGrid").querySelector("input,textarea,select"); if(i) i.focus(); }, 0);
+  }
+  function closeOwn(){ $("ownPop").hidden = true; $("ownBtn").setAttribute("aria-expanded", "false"); }
+  function useOwn(){
+    const r = ownParse(S.set.tab);
+    if(r.err){ $("ownMsg").textContent = r.err; return; }
+    const ok = okQ(r.q); if(!ok.ok){ $("ownMsg").textContent = ok.msg; return; }
+    closeOwn(); setQuestion(Object.assign(r.q, { own:true }));
+  }
+  $("ownBtn").addEventListener("click", e => { e.stopPropagation(); openOwn(); });
+  $("ownPop").addEventListener("click", e => { e.stopPropagation(); });
+  document.addEventListener("click", closeOwn);
+  $("ownGo").addEventListener("click", useOwn);
+  $("qNew").addEventListener("click", newQ);
+  $("qOwn").addEventListener("click", e => { e.stopPropagation(); next(); setTimeout(openOwn, 0); });
+  $("qStart").addEventListener("click", next);
+
+  /* ---------------- tabs and settings ---------------- */
+  function paintTag(){ const [code, words, path] = outcomeOf(S.q || { tab:S.set.tab }); const t = $("outTag"); t.textContent = code; t.title = words; t.classList.toggle("path", !!path); }
+  /* a heading in the settings with nothing under it goes, and so does the line above it */
+  function tidySettings(){
+    document.querySelectorAll("#settingsMenu .settingsHead").forEach(h => { let any = false; for(let x = h.nextElementSibling; x && !x.classList.contains("settingsRule"); x = x.nextElementSibling) if(!x.hidden) any = true; h.hidden = !any; const r = h.previousElementSibling; if(r && r.classList.contains("settingsRule")) r.hidden = !any; });
+  }
+  function paintMode(){
+    TABS.forEach(t => $("mode" + t).setAttribute("aria-selected", S.set.tab === t ? "true" : "false"));
+    const t = S.set.tab, own = canOwn(t); $("ownBtn").disabled = !own; $("qOwn").hidden = !own; $("ownBtn").title = own ? "Your own (Y)" : "Your own: not on this tab";
+    paintRows(t); tidySettings(); paintTag();
+  }
+  function setMode(t){ if(!TABS.includes(t)) return; if(S.set.tab === t && S.q && S.q.tab === t) return; closeOwn(); setTab(t); paintMode(); setQuestion(DEFQ[t]()); }
+  TABS.forEach(t => $("mode" + t).addEventListener("click", () => setMode(t)));
+  /* a switch or a list in the settings: how = "rework" (same question), "new" (a new one) or a function */
+  function wireSet(id, key, how){
+    const el = $(id), box = el.type === "checkbox";
+    if(box) el.checked = !!S.set[key]; else { el.value = String(S.set[key]); if(el.selectedIndex < 0){ el.selectedIndex = 0; S.set[key] = el.value; } }
+    el.addEventListener("change", () => { S.set[key] = box ? el.checked : el.value; delete urlKeep[key]; save(); if(how === "new") newQ(); else if(typeof how === "function") how(); else rework(); });
+  }
+
+  /* ---------------- the calculator: the MMT-100AU, docked beside the board (or in its own window on a small screen) ---------------- */
+  const CALC_URL = "../../../../calculator/", dockOk = () => window.innerWidth > 980;
+  function sizeDock(){ const h = $("boardMain").clientHeight || 500, w = clamp((h - 34) * 10 / 19, 200, 330); $("calcDock").style.width = w.toFixed(0) + "px"; $("calcFrame").style.maxHeight = (w * 1.9).toFixed(0) + "px"; }
+  function openCalcWindow(){ let w = null; try { w = window.open(CALC_URL, "mmtCalculator", "width=430,height=820,resizable=yes"); } catch(e){} if(!w) window.open(CALC_URL, "_blank"); }
+  function setCalc(on){
+    if(on && !dockOk()){ openCalcWindow(); return; }
+    S.calc = !!on; $("calcDock").hidden = !S.calc; $("calcBtn").classList.toggle("on", S.calc); $("calcBtn").setAttribute("aria-pressed", String(S.calc));
+    if(S.calc){ const fr = $("calcFrame"); if(!fr.getAttribute("src")) fr.setAttribute("src", CALC_URL + "?embed=1"); sizeDock(); }
+    requestAnimationFrame(() => { fitChrome(); draw(); });
+  }
+  $("calcBtn").addEventListener("click", e => { e.stopPropagation(); setCalc(!S.calc); });
+  $("cdClose").addEventListener("click", () => setCalc(false));
+  $("cdPop").addEventListener("click", () => { openCalcWindow(); setCalc(false); });
+
+  /* ---------------- the working opens large ---------------- */
+  const lensOpen = () => $("workCol").classList.contains("lensOn");
+  /* opened with a click, it gives the focus back when it closes, or the next Enter would open it again instead of asking a new question */
+  let lensKey = false;
+  function setLens(on, byKey){
+    if(on) lensKey = !!byKey; else if(!lensKey && $("workCol").contains(document.activeElement)) document.activeElement.blur();
+    $("workCol").classList.toggle("lensOn", on); $("lensBk").hidden = !on; $("workCol").title = on ? "" : "Click to enlarge";
+    $("lensBtn").setAttribute("aria-label", on ? "Close" : "Enlarge"); $("lensBtn").innerHTML = on ? "&times;" : $("lensBtn").dataset.ico;
+    workFit = ""; fitWork(); wake();
+  }
+  $("lensBtn").dataset.ico = $("lensBtn").innerHTML;
+  $("workCol").addEventListener("click", e => { if(e.target.closest("#lensBtn")){ setLens(!lensOpen()); return; } if(!lensOpen()) setLens(true); });
+  $("workCol").addEventListener("keydown", e => { if((e.key === "Enter" || e.key === " ") && e.target === $("workCol")){ e.preventDefault(); e.stopPropagation(); setLens(!lensOpen(), true); } });
+  $("lensBk").addEventListener("click", () => setLens(false));
+  window.addEventListener("resize", () => { if(lensOpen()){ workFit = ""; fitWork(); } if(S.calc){ if(!dockOk()) setCalc(false); else sizeDock(); } });
+  /* the tabs and the tools stay on one row: first the words of the tools go, then the tabs' pictures, then the outcome tag */
+  function fitChrome(){
+    const app = $("app"), card = $("boardCard"), tr = document.querySelector(".topRight"); if(!card || !tr) return;
+    const pop = $("ownPop"), was = pop.hidden, top = card.querySelector(".boardTop"), one = () => innerWidth <= 980 || top.scrollHeight < 66;
+    /* measured with transitions off, or a button still changing its padding is measured part-way */
+    pop.hidden = true; app.classList.add("noTr"); app.classList.remove("tightA", "noSym", "tightB");
+    const over = () => card.scrollWidth > card.clientWidth + 1 || tr.scrollWidth > tr.clientWidth + 1 || $("modeSw").scrollWidth > $("modeSw").clientWidth + 1 || top.scrollHeight > 120;
+    if(card.clientWidth < 1180 || over() || !one()) app.classList.add("tightA");
+    if(!one()) app.classList.add("noSym");
+    if(over() || !one()) app.classList.add("tightB");
+    /* two rows whatever we do: then there is room for the outcome */
+    if(!one()){ app.classList.remove("tightB"); if(over()) app.classList.add("tightB"); }
+    void app.offsetWidth; app.classList.remove("noTr"); pop.hidden = was;
+  }
+  window.addEventListener("resize", () => requestAnimationFrame(fitChrome));
+
+  /* ---------------- start: called last by the tool ---------------- */
+  let shell = { story(){} };
+  function startStage(o){
+    o = o || {};
+    try { if(!localStorage.getItem(STORE + ":shell")) localStorage.setItem(STORE + ":shell", JSON.stringify({ panel:true, fsz:"s" })); } catch(e){}
+    const modes = {}; TABS.forEach(t => { modes[String(t)] = () => setMode(t); });
+    shell = MMTShell({
+      store:STORE, layout:() => { fitChrome(); REST.clear(); }, render:() => draw(), next, back, again, all:showAll, newQ, modes,
+      escape:() => { if(lensOpen()){ setLens(false); return; } if(!$("ownPop").hidden) closeOwn(); const f = document.activeElement; if(f && /^(INPUT|SELECT|TEXTAREA)$/.test(f.tagName)) f.blur(); },
+      key:e => {
+        if(e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return false;
+        if(o.key && o.key(e) === true) return true;
+        if(e.key === "y" || e.key === "Y"){ if(!canOwn(S.set.tab)) return true; if(S.step === 0 && $("ownPop").hidden){ next(); setTimeout(openOwn, 0); } else openOwn(); return true; }
+        if(e.key === "c" || e.key === "C"){ setCalc(!S.calc); return true; }
+        return false;
+      }
+    });
+    window.addEventListener("resize", () => draw());
+    if(window.ResizeObserver){ new ResizeObserver(() => draw()).observe($("workCol")); new ResizeObserver(() => draw()).observe($("boardWrap")); }
+    paintMode(); fitChrome(); setQuestion(DEFQ[S.set.tab]());
+    /* measured again whenever a font arrives, and once the page has settled */
+    const refit = () => { TW.clear(); FONTS = null; fitChrome(); workFit = ""; hintKey = ""; lastSvg = ""; topSig = ""; REST.clear(); paintCard(); draw(); };
+    if(document.fonts && document.fonts.ready){ document.fonts.ready.then(refit); if(document.fonts.addEventListener) document.fonts.addEventListener("loadingdone", refit); }
+    if(document.readyState === "complete") requestAnimationFrame(refit); else window.addEventListener("load", () => requestAnimationFrame(refit), { once:true });
+  }
+
+  /* ================= relate/steps.js: what a tool's steps, pictures and cards have in common (shared by the Linear and Non-linear series) =================
+     After stage.js, graph.js, bits.js and bars.js. The tool sets const REVEAL = [ids]: the questions whose answer moves in on the board.
+       words      shufBy(q, choices, salt) mixes the choices, the same way each time for one question · verdict(id, words, ok) " You said …" for a held prediction · EQ an equation as HTML
+       tables     cmpT(heads, rows, on) columns side by side · grows([[step, rows] …], f) a table in the record that gets longer · told(id) that question has been answered · doneS(id) that step has finished
+       answers    rv(k, id) from 0 to 1 while the answer to a question moves in (ask.ms: how long that takes) · onVote, runStep (stage.js calls them)
+       pictures   liveOn (the last step, Explore, and any step with hands:true: things on the board can be moved and the picture is drawn again each time) · lw how thick a graph is · plotAt(k, window, o) the room for a graph on step k · leftM room for the numbers up the side · curveS a curve
+       cards      met(…) See also · stepr a number with − and + · gBtn the grapher's button */
+  /* the choices keep their order for one question, and it is not always the right one first */
+  function shufBy(q, a, salt){ let h = 7; for(const ch of qSig(q) + (salt || "")) h = (h * 31 + ch.charCodeAt(0)) >>> 0; const b = a.slice(); for(let i = b.length - 1; i > 0; i--){ h = (h * 1103515245 + 12345) >>> 0; const j = (h >>> 8) % (i + 1); [b[i], b[j]] = [b[j], b[i]]; } return b; }
+  const verdict = (id, words, ok) => { const v = S.votes[id]; return v == null || !words[v] ? "" : ` You said ${words[v]}. ${v === ok ? "Yes." : "Look again."}`; };
+  const EQ = t => `<span class="nw eqn">${t}</span>`;
+  /* two or more columns side by side: [head, class] and rows of words */
+  const cmpT = (heads, rows, on) => `<table class="cmp"><tr>${heads.map(h => `<th class="${h[1] || ""}">${h[0]}</th>`).join("")}</tr>${rows.map((r, i) => `<tr class="${i === on ? "on" : ""}">${r.map((v, j) => `<td class="${heads[j][1] || ""}">${v}</td>`).join("")}</tr>`).join("")}</table>`;
+  /* a table in the record that gets longer: once a step has finished, its rows are there. L = [[step, rows], …] */
+  const told = id => S.step > IDX[id] || S.step === IDX[id] && S.votes[id] != null && (RV.id !== id || RV.t >= 1);   /* that question has been answered, and its answer has arrived */
+  const doneS = id => IDX[id] != null && (S.step > IDX[id] || S.step === IDX[id] && S.pr >= .97), grows = (L, f) => () => f((L.filter(x => x[0] === "" || doneS(x[0])).pop() || L[0])[1]);
+  function onStepDone(){ workFit = ""; }
+  const liveOn = () => !!(S.q && atRest() && ST[S.step] && (ST[S.step].sideKey === "live" || ST[S.step].hands)), lw = () => Math.max(3, G.u * .21);
+  /* an answer that has just been given moves in; when a step is seen again it is there at once */
+  let RV = { id:"", key:-1, t:1 };
+  const rv = (k, id) => { const i = IDX[id]; if(i == null || k < i) return 0; if(k > i) return 1; if(S.votes[id] == null) return 0; return RV.id === id && RV.key === qKey ? ease(RV.t) : 1; };
+  function onVote(id, v, first){ workFit = ""; if(!first || reduceMotion || !REVEAL.includes(id)) return; RV = { id, key:qKey, t:0 }; S.run = { rv:true }; wake(); }
+  function runStep(dt){ if(S.run && S.run.rv){ RV.t = Math.min(1, RV.t + dt / (ST[IDX[RV.id]].ask.ms || 1100)); REST.clear(); if(RV.t >= 1) workFit = ""; return RV.t < 1; } return false; }
+  /* the room for the graph on step k. o = { top, bot rows kept free (in units of the text), l room for the numbers up the side } */
+  function plotAt(k, win, o){
+    const b = o.box || boxAt(k), u = G.u, T = (o.top == null ? 2.2 : o.top) * u, D = (o.bot == null ? 3 : o.bot) * u, F = plotF({ x:b.x + o.l, y:b.y + T, w:Math.max(70, b.w - o.l - u * 1.5), h:Math.max(60, b.h - T - D) }, win);
+    G.rc = { x0:F.x - o.l, x1:F.R + u * 1.4, y0:b.y, y1:b.y + b.h }; return F;
+  }
+  /* wide enough for every number up the side, at every scale this question uses, so the graph never jumps sideways */
+  const LM = new Map();
+  function leftM(tops, yf, tag){ const u = G.u, key = [qKey, tag || "", u.toFixed(2), tops.length].join("|"); let v = LM.get(key); if(v == null){ const h = G.H * .6; v = Math.max(...tops.map(y1 => { const st = nice(h / y1, Math.max(30, u * 2.3)); return Math.max(txW(yf(Math.floor(y1 / st) * st), u * .82), txW(yf(st), u * .82)); })) + u * .95; if(LM.size > 80) LM.clear(); LM.set(key, v); } return v; }
+  const curveS = (sp, key, F, f, a, b, c, o) => { const n = 72, P = []; for(let i = 0; i <= n; i++){ const x = lerp(a, b, i / n), y = f(x); if(y <= F.y1 * 1.002 && y >= F.y0 - 1e-9 && x >= F.x0 - 1e-6 && x <= F.x1 + 1e-6) P.push([F.X(x), F.Y(y)]); } if(P.length > 1) sp.push(plS(key, P, c, Object.assign({ sw:lw(), z:2, soft:true }, o || {}))); };
+  const met = (...a) => `<div class="met">See also: ${a.map(m => `<a href="${m[1]}" target="_blank" rel="noopener">${m[0]}</a>${m[2] ? ` (${m[2]})` : ""}`).join(", ")}</div>`;
+  const stepr = (act, words, val, lo, hi) => `<div class="stepr"><span>${words}</span><button type="button" data-act="${act}" data-v="-1" aria-label="less"${lo ? " disabled" : ""}>−</button><b>${val}</b><button type="button" data-act="${act}" data-v="1" aria-label="more"${hi ? " disabled" : ""}>+</button></div>`;
+  const gBtn = `<button type="button" class="ovChip" data-act="grapher" data-v="1">On the grapher</button>`;
+
+  /* ================= relate/parts.js: fractions, decimals and percentages as pictures (the Fractions, Decimals and Percentages series) =================
+     After stage.js, bits.js and steps.js. Not with net.js or poly.js (they have their own askD).
+       numbers    a number is { k, … } with its value kept exactly in q = { n, d, v }: FN(3, 4) a fraction as it is written · MN(1, 1, 2) a mixed number (MN(…, true) below zero) · DN("0.45") a decimal · RN("0.1", "6") recurring · PCN("45") a percentage
+                  nmH(x) as HTML, nmS(sp, key, x, y, z, o) on the board, nmW its width · decOf(q) its decimal, exact or with a dot over what repeats · readNum(text) reads one that was typed, or says what is wrong
+                  partN(8, 3) eighths, pN(3, 8) 3 eighths, an(8) an · lcm, HC (highest common factor), facs (factors), cmpQ(a, b) (−1, 0, 1), mxH(n, d) an improper fraction as a mixed number, fH(n, d) a fraction as it is written (4/6 stays 4/6)
+       pictures   fracS a stacked fraction on the board · barP a bar cut into parts, with more cuts (m, mt) or parts joined into groups (g, gt) · rodS lengths laid end to end, and what is left over · nlS a number line, with X(v) · sumS a row such as 3/4 = 15/20, its parts arriving in turn
+       questions  askD(q, [[words, reason], …]) the first is right · Yes · mixAdd(add, q) wraps the kit's add: the choices are mixed
+       steps      LINE(html, o) a line of working · liveD the last step, Explore (the tool has liveCard and needLive) · liveAt(k) its state while the board shows it · capS words on the board · wholeS "one whole" above a bar · chalB a challenge and its button
+       room       roomK(k) the room for the picture on step k; it glides when a card comes or goes · pg(k, id, a, b) how far step id has gone
+     ================= */
+  const lcm = (a, b) => a / gcd(a, b) * b, HC = (a, b) => gcd(a, b), facs = n => { const o = []; for(let i = 1; i <= n; i++) if(n % i === 0) o.push(i); return o; };
+  const wN = n => ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"][n] || String(n);
+  /* the names of the parts: 3 quarters, 1 tenth, 5 twenty-firsts */
+  const ORD = ["", "first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth", "eleventh", "twelfth", "thirteenth", "fourteenth", "fifteenth", "sixteenth", "seventeenth", "eighteenth", "nineteenth"], TENS = ["", "", "twent", "thirt", "fort", "fift", "sixt", "sevent", "eight", "ninet"];
+  const partW = d => d === 2 ? "half" : d === 4 ? "quarter" : d === 100 ? "hundredth" : d === 1000 ? "thousandth" : d === 10000 ? "ten-thousandth" : d < 20 ? ORD[d] : d < 100 ? TENS[Math.floor(d / 10)] + (d % 10 ? `y-${ORD[d % 10]}` : "ieth") : `${d}th`;
+  const partN = (d, n) => n === 1 ? partW(d) : d === 2 ? "halves" : partW(d) + "s", pN = (n, d) => `${n} ${partN(d, n)}`, an = d => /^(8|11|18|8\d)$/.test(String(d)) ? "an" : "a";
+  const cmpQ = (a, b) => Math.sign(a.n * b.d - b.n * a.d), eqQ = (a, b) => cmpQ(a, b) === 0;
+  const fH = (n, d) => n < 0 ? `<span class="nw">${MINUS}${FR(vs(-n), vs(d))}</span>` : FR(vs(n), vs(d));
+  const mxH = (n, d) => { const a = Math.abs(n), w = Math.floor(a / d), r = a % d, s = n < 0 ? MINUS : ""; return r === 0 ? s + vs(w) : w ? `${s}${vs(w)}${FR(r, d)}` : s + FR(r, d); };
+
+  /* ---------------- numbers, as they are written ---------------- */
+  const FN = (n, d) => ({ k:"f", n, d, q:rat(n, d) });
+  const MN = (w, n, d, neg) => ({ k:"m", w, n, d, neg:!!neg, q:rat((neg ? -1 : 1) * (w * d + n), d) });
+  function DN(s){ s = String(s); const neg = /^[-\u2212]/.test(s), t = s.replace(/^[-\u2212]/, ""), dp = (t.split(".")[1] || "").length, p = Math.pow(10, dp), n = Math.round(+t * p); return { k:"d", s:t, neg, dp, q:rat((neg ? -1 : 1) * n, p) }; }
+  /* RN("0.1", "6") is 0.1666… */
+  function RN(a, rep, neg){ const dp = (a.split(".")[1] || "").length, p = Math.pow(10, dp), m = Math.pow(10, rep.length) - 1, n = Math.round(+a * p) * m + +rep; return { k:"r", a:/\./.test(a) ? a : a + ".", rep, neg:!!neg, q:rat((neg ? -1 : 1) * n, p * m) }; }
+  function PCN(s){ const D = DN(s); return { k:"p", s:D.s, neg:D.neg, q:rat(D.q.n, D.q.d * 100) }; }
+  /* the digits that repeat have a dot over the first and the last. In a string that dot is the character U+0307 after its digit;
+     dotH makes the HTML (parts.css draws the dot, so it never depends on the font) and dtS the board */
+  const DOT = "\u0307", noDot = s => String(s).split(DOT).join(""), dotH = s => String(s).replace(/(\d)\u0307/g, `<span class="rd">$1</span>`);
+  function dtS(sp, key, x, y, s, fs, o){
+    const t = noDot(s), w = txW(t, fs), x0 = o && o.a === "start" ? x : x - w / 2; sp.push(txS(key, x0, y, t, Object.assign({ fs, a:"start", fix:true, own:true }, o, { a:"start" })));
+    let i = 0; for(const ch of String(s)){ if(ch === DOT){ const c = x0 + txW(t.slice(0, i - 1), fs) + txW(t[i - 1], fs) / 2; sp.push(rawS(key + "d" + i, `<circle cx="${f1(c)}" cy="${f1(y - fs * .82)}" r="${f1(fs * .085)}" fill="${(o && o.c) || COL.ink}"/>`, { o:!o || o.o == null ? 1 : o.o, z:!o || o.z == null ? 3 : o.z })); } else i++; }
+    return w;
+  }
+  const dots = r => r.length === 1 ? r + DOT : r[0] + DOT + r.slice(1, -1) + r[r.length - 1] + DOT;
+  function nmT(x){ const s = x.neg || x.k === "f" && x.n < 0 ? MINUS : ""; return x.k === "d" ? s + x.s : x.k === "r" ? s + x.a + dots(x.rep) : x.k === "p" ? s + x.s + "%" : x.k === "m" ? `${s}${x.w} ${x.n}/${x.d}` : `${s}${Math.abs(x.n)}/${x.d}`; }
+  const nmH = x => x.k === "f" ? fH(x.n, x.d) : x.k === "m" ? `<span class="nw">${x.neg ? MINUS : ""}${x.w}${FR(x.n, x.d)}</span>` : `<span class="nw">${dotH(nmT(x))}</span>`;
+  /* the decimal for an exact value: { s, rep } */
+  function decOf(q){
+    const neg = q.n < 0, a = Math.abs(q.n), w = Math.floor(a / q.d); let r = a % q.d, s = ""; const seen = new Map();
+    while(r && !seen.has(r) && s.length < 40){ seen.set(r, s.length); r *= 10; s += Math.floor(r / q.d); r %= q.d; }
+    const i = r ? seen.get(r) : null; return { neg, w, s:i == null ? s : s.slice(0, i), rep:i == null ? "" : s.slice(i) };
+  }
+  const decT = q => { const D = decOf(q); return (D.neg ? MINUS : "") + D.w + (D.s || D.rep ? "." + D.s + (D.rep ? dots(D.rep) : "") : ""); };
+  const pctT = q => { const D = decT(rat(q.n * 100, q.d)); return D + "%"; };
+  const N_ = t => readNum(t).x;   /* a number from the way it is written */
+  /* what someone typed: 3/4, 1 1/2, -0.35, 45%, 0.(3) or 0.3... for recurring */
+  function readNum(t){
+    let s = String(t).trim().replace(/[\u2212\u2013\u2014]/g, "-").replace(/\u2026/g, "...").replace(/,/g, "."); if(!s) return { err:"Type a number, such as 3/4, 0.35 or 45%." };
+    const neg = s[0] === "-"; if(neg) s = s.slice(1).trim(); let m, x = null;
+    if(m = /^(\d{1,3})\s*\/\s*(\d{1,4})$/.exec(s)){ if(+m[2] === 0) return { err:"You can’t have 0 on the bottom: you can’t cut a whole into no parts." }; x = FN((neg ? -1 : 1) * +m[1], +m[2]); }
+    else if(m = /^(\d{1,3})\s+(\d{1,3})\s*\/\s*(\d{1,4})$/.exec(s)){ if(+m[3] === 0) return { err:"You can’t have 0 on the bottom." }; if(+m[2] >= +m[3]) return { err:"In a mixed number the fraction part is less than 1." }; x = MN(+m[1], +m[2], +m[3], neg); }
+    else if(m = /^(\d{1,3}(?:\.\d{1,3})?)\s*%$/.exec(s)) x = PCN((neg ? "-" : "") + m[1]);
+    else if(m = /^(\d{1,3})?\.(\d{0,3})\((\d{1,3})\)$/.exec(s)){ if(/^(0+|9+)$/.test(m[3])) return { err:"Choose other digits to repeat." }; x = RN(`${m[1] || "0"}.${m[2]}`, m[3], neg); }
+    else if(m = /^(\d{1,3})?\.(\d)(\2{1,8})\.\.\.?$/.exec(s) || /^(\d{1,3})?\.(\d)()\.\.\.$/.exec(s)){ if(m[2] === "0" || m[2] === "9") return { err:"Choose other digits to repeat." }; x = RN(`${m[1] || "0"}.`, m[2], neg); }
+    else if(/^(\d{1,3}(\.\d{1,4})?|\.\d{1,4})$/.test(s)) x = DN((neg ? "-" : "") + (s[0] === "." ? "0" + s : s));
+    return x ? { x } : { err:`I can’t read “${esc(String(t).trim())}”. Type 3/4, 1 1/2, 0.35, 45%, or 0.(3) for a recurring decimal.` };
+  }
+
+  /* ---------------- on the board ---------------- */
+  /* a stacked fraction with its middle at (x, y). o = { fs, c, o, a:"start" | "middle" } → its box */
+  function fracS(sp, key, x, y, n, d, o){
+    o = o || {}; const fs = o.fs || G.u, c = o.c || COL.ink, op = o.o == null ? 1 : o.o, N = String(n), D = String(d), w = Math.max(txW(N, fs), txW(D, fs)) + fs * .3, x0 = o.a === "start" ? x : x - w / 2, xm = x0 + w / 2, T = { fs, c, o:op, fix:true, own:true, halo:o.halo === false ? false : undefined, z:o.z == null ? 3 : o.z };
+    sp.push(txS(key + "n", xm, y - fs * .28, N, T), txS(key + "d", xm, y + fs * .98, D, T), lnS(key + "l", [x0 + 1, y], [x0 + w - 1, y], c, { sw:Math.max(1.5, fs * .085), o:op, z:T.z }));
+    return { x0, x1:x0 + w, y0:y - fs * 1.05, y1:y + fs * 1.05, w };
+  }
+  const fracW = (n, d, fs) => Math.max(txW(String(n), fs), txW(String(d), fs)) + fs * .3;
+  function nmW(x, fs){ const s = x.neg || x.k === "f" && x.n < 0 ? txW(MINUS, fs) : 0; return x.k === "f" ? s + fracW(Math.abs(x.n), x.d, fs * .82) : x.k === "m" ? s + txW(String(x.w), fs) + fs * .06 + fracW(x.n, x.d, fs * .74) : txW(noDot(nmT(x)), fs); }
+  /* a number as it is written, middle at (x, y) */
+  function nmS(sp, key, x, y, z, o){
+    o = o || {}; const fs = o.fs || G.u, c = o.c || COL.ink, op = o.o == null ? 1 : o.o, W = nmW(z, fs), T = { fs, c, o:op, fix:true, own:true, halo:false, z:o.z == null ? 3 : o.z }, neg = z.neg || z.k === "f" && z.n < 0; let x0 = x - W / 2;
+    if(z.k === "f" || z.k === "m"){
+      if(neg){ sp.push(txS(key + "s", x0, y + fs * .34, MINUS, Object.assign({}, T, { a:"start" }))); x0 += txW(MINUS, fs); }
+      if(z.k === "m"){ sp.push(txS(key + "w", x0, y + fs * .34, String(z.w), Object.assign({}, T, { a:"start" }))); x0 += txW(String(z.w), fs) + fs * .06; }
+      fracS(sp, key, x0, y, Math.abs(z.n), z.d, { fs:fs * (z.k === "m" ? .74 : .82), c, o:op, a:"start", z:T.z, halo:false });
+    } else dtS(sp, key + "t", x, y + fs * .34, nmT(z), fs, { c, o:op, halo:false, z:T.z });
+    return { x0:x - W / 2, x1:x + W / 2, w:W };
+  }
+  /* a bar cut into parts. F = { x, y, w (one whole), h }. o = { n of d shaded, W wholes drawn, c colour, f its pale colour, show how much of the shading is there (0 to 1), cut how much of the cuts,
+       m each part cut into m more, mt how far those cuts have come · g parts joined into groups of g, gt how far · thin no heavy lines · hat [from, to, colour] hatched · flat the wholes not marked } */
+  function barP(sp, key, F, o){
+    const W = o.W || 1, d = o.d, m = o.m || 1, mt = o.mt == null ? 0 : o.mt, g = o.g || 1, gt = o.gt == null ? 0 : o.gt, cut = o.cut == null ? 1 : o.cut, show = o.show == null ? 1 : o.show, c = o.c || COL.start, f = o.f || "#bfdbfe", x1 = F.x + F.w * W, r = Math.min(7, F.h * .16); let s = "";
+    s += `<rect x="${f1(F.x)}" y="${f1(F.y)}" width="${f1(F.w * W)}" height="${f1(F.h)}" rx="${f1(r)}" fill="#fff"/>`;
+    const id = `cp${key}${qKey}${G.card ? "c" : ""}`; s += `<clipPath id="${id}"><rect x="${f1(F.x)}" y="${f1(F.y)}" width="${f1(F.w * W)}" height="${f1(F.h)}" rx="${f1(r)}"/></clipPath><g clip-path="url(#${id})">`;
+    const nx = o.n / d * F.w * show; if(nx > .2) s += `<rect x="${f1(F.x)}" y="${f1(F.y)}" width="${f1(nx)}" height="${f1(F.h)}" fill="${f}"/>`;
+    if(o.hat){ const [a, b, hc] = o.hat, xa = F.x + a * F.w, xb = F.x + b * F.w; s += `<rect x="${f1(xa)}" y="${f1(F.y)}" width="${f1(xb - xa)}" height="${f1(F.h)}" fill="${hc}" opacity=".16"/>`; for(let x = xa - F.h; x < xb; x += 9) s += `<line x1="${f1(Math.max(x, xa))}" y1="${f1(F.y + F.h - Math.max(0, xa - x))}" x2="${f1(Math.min(x + F.h, xb))}" y2="${f1(F.y + F.h - (Math.min(x + F.h, xb) - x))}" stroke="${hc}" stroke-width="1.6" opacity=".7"/>`; }
+    const px = F.w / d; let L = "";
+    if(cut > .01) for(let i = 1, fine = px < 3.2 && d % 10 === 0; i < d * W - 1e-9; i++){ if(fine && i % 10) continue; const keep = i % d === 0 || g === 1 || i % g === 0, a = keep ? 1 : 1 - gt; if(a < .02) continue; const x = F.x + i * px, wh = i % d === 0 && !o.flat; L += `<line x1="${f1(x)}" y1="${f1(F.y)}" x2="${f1(x)}" y2="${f1(F.y + F.h * (wh ? 1 : cut))}" stroke="${wh ? COL.ink : c}" stroke-width="${wh ? 2.6 : px < 9 ? 1 : px < 18 ? 1.4 : 2}"${a < 1 ? ` opacity="${a.toFixed(2)}"` : ""}/>`; }
+    if(m > 1 && mt > .01 && px / m >= 3.2){ const pm = px / m; for(let i = 0; i < d * W - 1e-9; i++) for(let j = 1; j < m; j++){ const x = F.x + i * px + j * pm; L += `<line x1="${f1(x)}" y1="${f1(F.y)}" x2="${f1(x)}" y2="${f1(F.y + F.h * mt)}" stroke="${COL.times}" stroke-width="${pm < 5 ? .7 : pm < 9 ? 1 : 1.5}"${pm < 5 ? ` opacity=".7"` : ""}/>`; } }
+    s += L + "</g>";
+    s += `<rect x="${f1(F.x)}" y="${f1(F.y)}" width="${f1(F.w * W)}" height="${f1(F.h)}" rx="${f1(r)}" fill="none" stroke="${o.ed || COL.line}" stroke-width="2.4"/>`;
+    sp.push(rawS(key, s, { z:o.z == null ? 1 : o.z, o:o.o == null ? 1 : o.o, keep:o.keep === false ? undefined : { x0:F.x, x1, y0:F.y, y1:F.y + F.h } }));
+  }
+  /* rods of length r laid along a length T, F = { x, y, s (one unit), h }: whole rods, then what is left over */
+  function rodS(sp, key, F, T, r, o){
+    o = o || {}; const n = Math.floor(T / r + 1e-9), left = r6(T - n * r), upto = o.t == null ? 1 : o.t, c = o.c || COL.tealD; let s = "", shown = upto * (n + (left > 0 ? 1 : 0));
+    for(let i = 0; i < n; i++){ const a = clamp(shown - i, 0, 1); if(a <= 0) break; const x = F.x + i * r * F.s; s += `<rect x="${f1(x + .8)}" y="${f1(F.y)}" width="${f1(Math.max(.5, r * F.s - 1.6))}" height="${f1(F.h)}" rx="${f1(Math.min(5, F.h * .2, r * F.s * .3))}" fill="${i % 2 ? "#5eead4" : "#99f6e4"}" stroke="${c}" stroke-width="1.5" opacity="${a.toFixed(2)}"/>`; }
+    if(left > 0){ const a = clamp(shown - n, 0, 1), xa = F.x + n * r * F.s, xb = F.x + T * F.s; if(a > 0){ s += `<g opacity="${a.toFixed(2)}"><rect x="${f1(xa + .8)}" y="${f1(F.y)}" width="${f1(Math.max(.5, xb - xa - 1.6))}" height="${f1(F.h)}" fill="#fee2e2" stroke="${COL.red}" stroke-width="1.5" stroke-dasharray="4 3"/></g>`; } }
+    sp.push(rawS(key, s, { z:1, o:o.o == null ? 1 : o.o }));
+    const fs = Math.min(G.u * .86, F.h * .62), lab = String(r); if(upto >= 1 && r * F.s > txW(lab, fs) + 5) for(let i = 0; i < n; i++) if(n < 13 || i % 2 === 0) sp.push(txS(key + "n" + i, F.x + (i + .5) * r * F.s, F.y + F.h / 2 + fs * .34, lab, { fs, c:"#115e59", fix:true, own:true, halo:false, z:2, o:o.o == null ? 1 : o.o }));
+    if(left > 0 && upto >= 1 && left * F.s > txW(vs(left), fs) + 3) sp.push(txS(key + "L", F.x + (n * r + left / 2) * F.s, F.y + F.h / 2 + fs * .34, vs(left), { fs, c:COL.red, fix:true, own:true, halo:false, z:2, o:o.o == null ? 1 : o.o }));
+    return { n, left };
+  }
+  /* a number line. F = { x0, x1, y, a, b }: a and b are the numbers at its ends */
+  const nlF = (x0, x1, y, a, b) => ({ x0, x1, y, a, b, X:v => x0 + (v - a) / (b - a) * (x1 - x0), V:x => a + (x - x0) / (x1 - x0) * (b - a) });
+  /* o = { big:[values with a number], lab(v), small: a mark every so often } */
+  function nlS(sp, key, F, o){
+    const u = G.u; let s = `<line x1="${f1(F.x0 - u * .5)}" y1="${f1(F.y)}" x2="${f1(F.x1 + u * .5)}" y2="${f1(F.y)}" stroke="${COL.line}" stroke-width="3" stroke-linecap="round"/>`;
+    if(o.small){ const px = o.small / (F.b - F.a) * (F.x1 - F.x0); if(px > 4) for(let i = Math.ceil(F.a / o.small - 1e-6); i * o.small <= F.b + 1e-6; i++){ const x = F.X(i * o.small); s += `<line x1="${f1(x)}" y1="${f1(F.y - u * .28)}" x2="${f1(x)}" y2="${f1(F.y + u * .28)}" stroke="${COL.soft}" stroke-width="1.5"/>`; } }
+    const B = o.big.filter(v => v >= F.a - 1e-9 && v <= F.b + 1e-9); B.forEach(v => { const x = F.X(v); s += `<line x1="${f1(x)}" y1="${f1(F.y - u * .5)}" x2="${f1(x)}" y2="${f1(F.y + u * .5)}" stroke="${COL.line}" stroke-width="2.6"/>`; });
+    sp.push(rawS(key, s, { z:0, o:o.o == null ? 1 : o.o, lines:[{ x1:F.x0, y1:F.y, x2:F.x1, y2:F.y }] }));
+    B.forEach((v, i) => sp.push(txS(key + "b" + r6(v), F.X(v), F.y + u * 1.6, o.lab ? o.lab(v) : vs(v, 3), { fs:u * .92, c:COL.muted, fix:true, own:true, z:2, o:o.o == null ? 1 : o.o })));
+  }
+  /* a row of numbers and signs with its middle at x. L = [["f", n, d, colour, from], ["x", number, colour, from], ["t", "=", colour, from], …]; from: when it arrives, on the scale of t */
+  function sumS(sp, key, x, y, L, fs, t){
+    const ws = L.map(z => z[0] === "f" ? fracW(z[1], z[2], fs) : z[0] === "x" ? nmW(z[1], fs * 1.1) : txW(z[1], fs * 1.05) + (z[1].length < 2 ? fs * .5 : fs * .24)), on = L.map(z => { const f = z[0] === "f" ? z[4] : z[3]; return f == null ? 1 : clamp((t == null ? 9 : t) - f, 0, 1); }), tot = ws.reduce((a, w, i) => a + w * on[i], 0); let cx = x - tot / 2;
+    L.forEach((z, i) => { const w = ws[i] * on[i], o = seg(on[i], .35, 1); if(o > 0){ if(z[0] === "f") fracS(sp, key + i, cx + w / 2, y, z[1], z[2], { fs, c:z[3], o }); else if(z[0] === "x") nmS(sp, key + i, cx + w / 2, y, z[1], { fs:fs * 1.1, c:z[2], o }); else sp.push(txS(key + i, cx + w / 2, y + fs * .36, z[1], { fs:fs * 1.05, c:z[2] || COL.ink, fix:true, own:true, o })); } cx += w; });
+    return tot;
+  }
+
+  /* ---------------- questions: the first choice is the right one, then the wrong ones, each with its reason ---------------- */
+  function optsL(L, n){ const O2 = [], W = {}, seen = new Set(); L.forEach(z => { if(!z) return; const [h, why, svg] = z, key = String(h).replace(/<span class="fd">/g, "/").replace(/<span class="rd">/g, "^").replace(/<[^>]+>/g, "").replace(/\s/g, "") + (svg || ""); if(seen.has(key) || O2.length >= (n || 3)) return; seen.add(key); const id = "abcd"[O2.length]; O2.push(svg ? [id, String(h), svg] : [id, String(h)]); W[id] = why; }); return { ok:"a", opts:O2, why:W }; }
+  const askD = (q, L, o) => Object.assign({ q, ms:1300 }, optsL(L, o && o.n), o || {}), Yes = t => `Yes: ${t}`;
+  /* a full stop after a fraction never starts the next line */
+  const F1 = `<span class="fr"><span class="fn">[^<]*</span><span class="fd">[^<]*</span></span>`, STOP = new RegExp(`((?:<span class="nw">(?:[^<]|${F1}|<span class="rd">[^<]*</span>)*</span>)|${F1})([.,?;:])`, "g"), noOrph = s => typeof s === "string" ? s.replace(/…\./g, "…").replace(STOP, `<span class="nw">$1$2</span>`) : s;
+  function mixAdd(add0, q){
+    return (id, t, tip, o) => {
+      if(o && o.ask){ const a = o.ask; if(!a.keep) a.opts = shufBy(q, a.opts, id); a.q = noOrph(a.q); Object.keys(a.why || {}).forEach(k => { a.why[k] = noOrph(a.why[k]); }); a.opts = a.opts.map(z => [z[0], noOrph(z[1]), ...z.slice(2)]); }
+      if(o && typeof o.say === "string") o.say = noOrph(o.say); if(o && o.w) o.w.forEach(x => { if(typeof x.sent === "string") x.sent = noOrph(x.sent); }); add0(id, t, noOrph(tip), o);
+    };
+  }
+  /* ---------------- the room for the picture on step k: it glides when a card comes or goes, and keeps still while something is dragged ---------------- */
+  let LASTR = null; const bxM = (a, b, t) => ({ x:lerp(a.x, b.x, t), y:lerp(a.y, b.y, t), w:lerp(a.w, b.w, t), h:lerp(a.h, b.h, t) });
+  function roomK(k){
+    let b;
+    if(G.e >= 1 || k === 0){ const id = [qKey, k, G.W, G.H].join("/"); if(k === S.step && S.drag && LASTR && LASTR.id === id) return LASTR.b; b = boxAt(k); if(k === S.step){ if(!G.wide && LASTR && LASTR.id === id && liveOn()) b.h = Math.min(b.h, LASTR.b.h); LASTR = { id, b }; } }   // on a phone a card that grows doesn't make the picture bounce
+    else b = bxM(boxAt(k - 1), boxAt(k), ease(seg(G.e, 0, ST[k].lin ? .14 : .7)));
+    G.rc = { x0:b.x, x1:b.x + b.w, y0:b.y, y1:b.y + b.h }; return b;
+  }
+  const pg = (k, id, a, b) => { const i = IDX[id]; return i == null || k < i ? 0 : k > i ? 1 : seg(G.e, a || 0, b == null ? 1 : b); };
+
+  /* ---------------- steps, words on the board and challenges ---------------- */
+  const liveD = o => Object.assign({ dur:900, side:liveCard, sideKey:"live" }, o || {});
+  const LINE = (h, o) => Object.assign({ h }, o || {});
+  const liveAt = k => isS(k, "live") && !G.card ? needLive() : null, capS = (sp, key, x, y, t, o) => sp.push(txS(key, x, y, t, Object.assign({ cls:"ui", fs:G.u * .92, c:COL.muted, fix:true, own:true }, o || {})));
+  /* one whole, shown above a bar */
+  function wholeS(sp, F, o){ const u = G.u, y = F.y - u * .75, op = o == null ? 1 : o; sp.push(rawS("wh1", `<path d="M${f1(F.x)} ${f1(y - u * .3)}V${f1(y + u * .3)}M${f1(F.x)} ${f1(y)}H${f1(F.x + F.w)}M${f1(F.x + F.w)} ${f1(y - u * .3)}V${f1(y + u * .3)}" stroke="${COL.soft}" stroke-width="1.8" fill="none"/>`, { z:0, o:op })); capS(sp, "wh1t", F.x + F.w / 2, y - u * .5, "one whole", { fs:u * .84, o:op }); }
+  const chalB = (L, text, done, go) => `${text ? `<div class="chal${done ? " done" : ""}">${done ? `Done ✓ ${text}` : text}</div>` : ""}<div class="ovBtns">${chip("chal", 1, text ? done ? "Another one" : "Skip this one" : "Give me a challenge", text && done ? " go" : "")}${go || ""}</div>`;
+
+  /* =====================================================================
+     THE QUESTIONS: numbers are kept the way they are written, "2 1/2"
+     ===================================================================== */
+  const LMIX = ["sweet", "mild", "mild", "med", "med", "spicy"];
+  const q2 = t => N_(t).q, rAdd = (a, b) => rat(a.n * b.d + b.n * a.d, a.d * b.d), rSub = (a, b) => rat(a.n * b.d - b.n * a.d, a.d * b.d), R1 = n => rat(n, 1), flo = r => Math.floor(r.n / r.d);
+  const frOf = r => rSub(r, R1(flo(r))), vH = r => nmH(xOf(r));
+  const xOf = r => { const w = flo(r), n = r.n - w * r.d; return r.d === 1 ? DN(String(r.n)) : w ? MN(w, n, r.d) : FN(r.n, r.d); };
+  const wr = (w, n, d) => n ? w ? `${w} ${n}/${d}` : `${n}/${d}` : String(w);   // the way it is typed
+  /* the parts of a number in cuts of 1/L: { w wholes, p parts } */
+  const cutBy = (r, L) => { const w = flo(r); return { w, p:Math.round((r.v - w) * L) }; };
+
+  /* stories. Each one says the question for these numbers */
+  const ST_ = {
+    add:[{ t:"A walk", u:"km", q:(a, b) => `Mia walks ${a} km before lunch and ${b} km after lunch. How far does she walk altogether?` }, { t:"Baking", u:"cups", q:(a, b) => `A recipe uses ${a} cups of flour and ${b} cups of oats. How many cups is that altogether?` }, { t:"Timber", u:"m", q:(a, b) => `Two boards are ${a} m and ${b} m long. How long are they, end to end?` }],
+    sub:[{ t:"A plank", u:"m", q:(a, b) => `A plank is ${a} m long. You cut off ${b} m. How much is left?` }, { t:"A jug", u:"L", q:(a, b) => `A jug holds ${a} L of water. You pour out ${b} L. How much is left?` }, { t:"A movie", u:"h", q:(a, b) => `A movie is ${a} hours long. You have watched ${b} hours. How much is left?` }],
+    miss:[{ t:"How much more?", u:"km", q:(a, b) => `A track is ${a} km long. Ari has run ${b} km. How much further to the end?` }, { t:"How much more?", u:"L", q:(a, b) => `A bucket holds ${a} L. There are ${b} L in it. How much more will fit?` }]
+  };
+  const fr = (lo, hi, ok) => { for(;;){ const d = rnd(lo, hi), n = rnd(1, d - 1); if(gcd(n, d) === 1 && (!ok || ok(n, d))) return [n, d]; } };
+
+  /* tab 3. Two mixed numbers, and what the parts are like: how = { same | one (one of the bottoms fits the other) | any }, need: for +, do the parts pass a whole? for −, is there a whole to cut? */
+  function pair(op, how, need, big){
+    for(let i = 0; i < 4000; i++){
+      const x = fr(2, how === "same" ? 8 : 6), y = how === "same" ? fr(x[1], x[1]) : fr(2, how === "one" ? 10 : 6), L = lcm(x[1], y[1]), pa = x[0] * L / x[1], pb = y[0] * L / y[1];
+      if(how === "same" ? x[1] < 3 : x[1] === y[1]) continue; if(how === "one" && L !== Math.max(x[1], y[1])) continue; if(how === "any" && L === Math.max(x[1], y[1])) continue; if(L > 12 && !(how === "any" && L <= 20 && big)) continue;
+      const wb = rnd(1, 2), wa = op === "add" ? rnd(1, big ? 3 : 2) : wb + rnd(need ? 1 : 0, 2) + (need ? 0 : 1);
+      if(wa > 5 || L > 12 && wa > 4) continue;
+      if(op === "add" ? need === "one" ? pa + pb !== L : need ? pa + pb <= L : pa + pb >= L : need ? pa >= pb : pa <= pb) continue;
+      return [wr(wa, ...x), wr(wb, ...y)];
+    }
+    return op === "add" ? ["1 3/4", "2 1/2"] : ["3 1/4", "1 1/2"];
+  }
+  function mkMix(l){
+    const add = (how, need, big, c) => { const [a, b] = pair("add", how, need, big); return { kind:"madd", a, b, c:c ? rnd(1, 3) : 0 }; }, sub = (how, need, big, c, f) => { const [a, b] = pair("sub", how, need, big); return Object.assign({ kind:"msub", a, b, c:c ? rnd(1, f ? 2 : 3) : 0 }, f ? { f:"miss" } : {}); }, half = () => Math.random() < .5;
+    if(l === "sweet") return pick([() => add("same", false), () => add("same", false), () => add("same", "one"), () => sub("same", false), () => sub("same", false)])();
+    if(l === "mild") return pick([() => add("same", true), () => add("one", true), () => add("one", true, false, half()), () => sub("one", false), () => sub("one", false, false, half())])();
+    if(l === "med") return pick([() => add("any", true, false, half()), () => sub("same", true), () => sub("one", true), () => sub("one", true, false, half()), () => sub("one", true, false, true)])();
+    return pick([() => add("any", true, true, half()), () => sub("any", true, true), () => sub("any", true, true, true), () => sub("any", true, false, half(), true), () => sub("one", true, false, true, true)])();
+  }
+
+  /* tab 4. n − b */
+  function mkWhole(l){
+    const W = (n, b, c, f) => Object.assign({ kind:"whole", n, b, c:c ? rnd(1, f ? 2 : 3) : 0 }, f ? { f:"miss" } : {}), half = () => Math.random() < .5, P = (lo, hi, ok) => wr(0, ...fr(lo, hi, ok));
+    if(l === "sweet") return pick([() => W(1, P(3, 10)), () => W(1, P(3, 8)), () => W(2, P(2, 8, n => n === 1)), () => W(2, P(3, 6))])();
+    if(l === "mild") return W(rnd(3, 6), P(3, 10), half());
+    if(l === "med"){ const w = rnd(1, 3); return W(w + rnd(1, 3), wr(w, ...fr(2, 9)), half()); }
+    return pick([() => { const d = rnd(2, 5), w = rnd(1, 2), r = fr(d, d); return W(w + rnd(2, 3), `${w * d + r[0]}/${d}`); }, () => { const w = rnd(1, 3); return W(w + rnd(1, 3), wr(w, ...fr(3, 10)), half(), true); }, () => { const w = rnd(5, 8); return W(w + rnd(1, 2), wr(w, ...fr(4, 12, (n, d) => n > d / 2)), half()); }])();
+  }
+
+  let lastL = "", lastK = "";
+  const FIRST = {
+    3:{ sweet:{ kind:"madd", a:"1 2/5", b:"2 1/5", c:0 }, mild:{ kind:"madd", a:"1 3/4", b:"2 1/2", c:0 }, med:{ kind:"msub", a:"3 1/4", b:"1 1/2", c:0 }, spicy:{ kind:"msub", a:"4 1/2", b:"1 2/3", c:0, f:"miss" } },
+    4:{ sweet:{ kind:"whole", n:1, b:"3/8", c:0 }, mild:{ kind:"whole", n:4, b:"2/3", c:0 }, med:{ kind:"whole", n:3, b:"1 2/5", c:0 }, spicy:{ kind:"whole", n:4, b:"7/3", c:0 } }
+  };
+  function atLev(t, l, i){ if(!["sweet", "mild", "med", "spicy"].includes(l)) l = "sweet"; return Object.assign({ tab:t, l }, i === 0 ? JSON.parse(JSON.stringify(FIRST[t][l])) : t === 3 ? mkMix(l) : mkWhole(l)); }
+  function makeQ(t, set){ let l = set.lev; if(l === "mix"){ do l = pick(LMIX); while(l === lastL && Math.random() < .8); } lastL = l; let q; for(let i = 0; i < 6; i++){ q = atLev(t, l); if(q.kind !== lastK) break; } lastK = q.kind; return q; }
+  const DEFQ = {}; TABS.forEach(t => { DEFQ[t] = () => atLev(t, S.set.lev === "mix" ? t === 3 ? "mild" : "sweet" : S.set.lev, 0); });
+  const qSig = q => q.kind + JSON.stringify([q.a, q.b, q.n, q.c, q.f]);
+  const okQ = () => ({ ok:true, msg:"" });
+  const outcomeOf = () => ["MA4-FRC-C-01", "Represents and operates with fractions, decimals and percentages to solve problems", false];
+
+  /* ---------------- what follows from the question ---------------- */
+  function derive(q){
+    const R = {}, add = q.kind === "madd"; R.op = add ? "add" : "sub"; R.whole = q.kind === "whole";
+    R.A = R.whole ? DN(String(q.n)) : N_(q.a); const B0 = N_(q.b); R.imp = B0.k === "f" && B0.n > B0.d; R.B0 = B0; R.B = R.imp ? xOf(B0.q) : B0;
+    const a = R.A.q, b = R.B.q; R.a = a; R.b = b; R.da = a.d; R.db = b.d; R.L = lcm(a.d, b.d); R.x = cutBy(a, R.L); R.y = cutBy(b, R.L); R.fa = frOf(a); R.fb = frOf(b);
+    R.v = add ? rAdd(a, b) : rSub(a, b); R.P = R.x.p + R.y.p; R.W = R.x.w + R.y.w; R.over = add && R.P >= R.L; R.cut = !add && R.x.p < R.y.p;
+    /* taking away: what there is to take from, once a whole is cut */
+    R.x2 = R.cut ? { w:R.x.w - 1, p:R.x.p + R.L } : R.x; R.left = add ? null : { w:R.x2.w - R.y.w, p:R.x2.p - R.y.p };
+    R.M = add ? Math.max(1, Math.ceil(R.v.v - 1e-9)) : Math.ceil(a.v - 1e-9); R.S = q.c ? ST_[q.f === "miss" ? "miss" : add ? "add" : "sub"][q.c - 1] : null; R.u = R.S ? "\u00a0" + R.S.u : "";
+    R.hops = add ? [] : hopsOf(b, a); return R;
+  }
+  /* counting up from b to a: to the next whole, then the wholes, then the rest. [[from, how far], …] */
+  function hopsOf(b, a){ const H = [], c = Math.ceil(b.v - 1e-9), f = Math.floor(a.v + 1e-9); if(c > f) return [[b, rSub(a, b)]]; if(c > b.v + 1e-9) H.push([b, rSub(R1(c), b)]); if(f > c) H.push([R1(c), R1(f - c)]); if(a.v > f + 1e-9) H.push([R1(f), rSub(a, R1(f))]); return H; }
+
+  /* =====================================================================
+     THE STEPS
+     ===================================================================== */
+  const REVEAL = ["mx", "same", "cnt", "over", "cut", "take", "up", "why", "quick"];
+  /* choices that keep their own order: less, exactly, more */
+  const askO = (q1, words, ok, why) => ({ q:q1, ms:1300, keep:true, ok:"abc"[ok], opts:words.map((w, i) => ["abc"[i], w]), why:Object.fromEntries(words.map((w, i) => ["abc"[i], why[i]])) }), BX = `<span class="boxQ"></span>`;
+  function stepsFor(add0, q, R, set){ ({ madd:stepsAdd, msub:stepsSub, whole:stepsWhole })[q.kind](mixAdd(add0, q), q, R, set); }
+  /* the wrong choices, without any that are worth the same as the right one or as each other. L = [[words, reason, value], …] */
+  function wrongs(v, L){ const seen = [v]; return L.filter(z => z && isFinite(z[2]) && z[2] >= 0 && !seen.some(x => Math.abs(x - z[2]) < 1e-9) && seen.push(z[2])).map(z => [z[0], z[1]]); }
+  const askV = (q1, right, v, L, o) => askD(q1, [right].concat(wrongs(v, L)), o), nwj = (a, op, b) => `<span class="nw">${a} ${op} ${b}</span>`;
+  const wp = (w, p, L) => nmH(p ? w ? MN(w, p, L) : FN(p, L) : DN(String(w)));   // 2 5/4, as it is
+  const PW = (n, w) => `${n} ${n === 1 ? w : w + "s"}`, LEV = () => ({ tip:"Drag the ends of the bars, or try the challenge.", o:liveD() });
+
+  /* parts of the same size: asked only when the bottoms are different */
+  function stepSame(add, R, set){
+    const { da, db, L } = R, fa = vH(R.fa), fb = vH(R.fb), ok = d => (R.fa.n * d) % R.fa.d === 0 && (R.fb.n * d) % R.fb.d === 0, no = d => { const [f, g] = (R.fa.n * d) % R.fa.d ? [fa, R.fa] : [fb, R.fb]; return `${f} isn’t a whole number of ${partN(d, 2)}: ${g.v * d < 1 ? "it is less than one of them" : `it is between ${Math.floor(g.v * d)} and ${Math.ceil(g.v * d)} of them`}.`; };
+    const C = []; [da + db, Math.min(da, db), Math.max(da, db), L + 1, da * db].forEach(d => { if(d !== L && d > 1 && d <= 60 && !C.includes(d)) C.push(d); }); const bad = C.filter(d => !ok(d)), big = C.filter(ok), use = bad.slice(0, big.length ? 1 : 2).concat(big.slice(0, 1)); if(use.length < 2) use.push(...bad.slice(1, 2));
+    const O = askD(`Which parts can you use for both ${fa} and ${fb}?`, [[cap(partN(L, 2)), Yes(`${listAnd([da !== L ? `${fa} is ${FR(R.x.p, L)}` : "", db !== L ? `${fb} is ${FR(R.y.p, L)}` : ""].filter(Boolean))}.`)]].concat(use.map(d => [cap(partN(d, 2)), ok(d) ? `They work, but they are smaller than they need to be. ${cap(partN(L, 2))} are enough.` : no(d)])), { ms:1300 });
+    O.also = O.opts.filter((o, i) => i && ok(use[i - 1])).map(o => o[0]);
+    add("same", "Parts of the same size", "You can only count parts that are the same size.", { ask:O, w:[[R.fa, da, R.x.p], [R.fb, db, R.y.p]].filter(z => z[1] !== L).map(z => LINE(`${vH(z[0])} = ${FR(z[2], L)}`, { gate:"same" })) });
+  }
+
+  /* ---------------- tab 3: adding ---------------- */
+  function stepsAdd(add, q, R, set){
+    const a = nmH(R.A), b = nmH(R.B), { x, y, L, P, W } = R, fa = vH(R.fa), fb = vH(R.fb), Ls = partN(L, 2), X = nwj(a, "+", b), V = vH(R.v), gap = rSub(R1(1), R.fa), c = cmpQ(R.fb, gap), nd = vH(gap);
+    const w3 = ["Less than 1", "Exactly 1", "More than 1"], why = [`${fa} needs ${nd} to make 1, and ${fb} is less than that.`, `${fa} and ${fb} make exactly 1.`, `${fa} needs ${nd} to make 1, and ${fb} is more than that.`], i0 = c + 1;
+    add("est", "Look at the parts first", "The wholes are easy. The parts decide what happens.", { ask:askO(`${fa} and ${fb}: how much do the <b>parts</b> make?`, w3, i0, [0, 1, 2].map(i => i === i0 ? Yes(why[i0]) : why[i0])), w:[LINE(X)] });
+    if(set.tem){ const n = R.fa.n + R.fb.n, d = R.da + R.db; add("tem", "A tempting mistake", "Add everything: tops with tops, bottoms with bottoms.", { say:`${W}${FR(n, d)} can’t be right. ${cmpQ(R.fa, R.fb) >= 0 ? fa : fb} on its own is ${cmpQ(rat(n, d), cmpQ(R.fa, R.fb) >= 0 ? R.fa : R.fb) < 0 ? "more than" : "already"} ${FR(n, d)}, and there is ${cmpQ(R.fa, R.fb) >= 0 ? fb : fa} to add to it.` }); }
+    add("who", "Wholes with wholes", "Put the wholes together. The parts wait.", { dur:1500, say:x.w && y.w ? `${x.w} and ${y.w} make <b>${PW(W, "whole")}</b>.` : `Only one of them has wholes, so there ${W === 1 ? "is" : "are"} <b>${PW(W, "whole")}</b>.`, w:[LINE(`${x.w} + ${y.w} = ${W}`)] });
+    if(R.da !== R.db) stepSame(add, R, set);
+    const na = R.fa.n, nb = R.fb.n;
+    add("cnt", "Count the parts", `They are all ${Ls}${R.da !== R.db ? " now" : ""}.`, { ask:askV(`What is ${nwj(FR(x.p, L), "+", FR(y.p, L))}?`, [FR(P, L), Yes(`${pN(x.p, L)} and ${pN(y.p, L)} are ${pN(P, L)}.`)], P / L, [[FR(P, 2 * L), `You added the bottoms too. They are still ${Ls}, not ${partN(2 * L, 2)}.`, P / L / 2], R.da !== R.db ? [FR(na + nb, L), `Use the new names: ${pN(x.p, L)} and ${pN(y.p, L)}.`, (na + nb) / L] : null, [FR(P + 1, L), `Count again: ${x.p} + ${y.p}.`, (P + 1) / L], [FR(Math.abs(x.p - y.p) || P + 2, L), x.p === y.p ? `Count again: ${x.p} + ${y.p}.` : "That is taking away.", (Math.abs(x.p - y.p) || P + 2) / L]], { ms:1500 }), w:[LINE(`${FR(x.p, L)} + ${FR(y.p, L)} = ${FR(P, L)}`, { gate:"cnt" })] });
+    const r = P - L, m = rat(P, L);
+    if(R.over) add("over", "Another whole", `${L} ${Ls} make one whole.`, { ask:askV(`How many wholes and ${Ls} is ${FR(P, L)}?`, [wp(1, r, L), Yes(r ? `${L} ${Ls} make 1, and ${pN(r, L)} ${r === 1 ? "is" : "are"} left.` : `${L} ${Ls} make exactly 1.`)], P / L, [r ? [wp(1, r, P), `The parts are still ${Ls}.`, 1 + r / P] : [String(L), `That is ${L} wholes. You have ${L} ${Ls}.`, L], r ? [FR(r, L), `The other ${L} ${Ls} make a whole. Keep it.`, r / L] : ["0", "They don’t disappear. Together they fill a whole.", 0], [String(P), `That is ${P} wholes. You have ${P} ${Ls}.`, P]], { ms:1400 }), w:[LINE(`${FR(P, L)} = ${wp(1, r, L)}`, { gate:"over" })] });
+    const pr = R.over ? r : P, ww = R.over ? W + 1 : W, simp = pr && gcd(pr, L) > 1, sum = R.over ? wp(1, r, L) : FR(P, L);
+    add("res", "Put them together", R.S ? R.S.q(a, b) : `The bars, end to end, reach ${V}.`, { dur:1500, say:`${W} + ${sum} = ${simp ? `${wp(ww, pr, L)} = ` : ""}<b>${V}</b>${R.u ? R.u + " altogether" : ""}.`, w:[LINE(`${X} = ${simp ? `${wp(ww, pr, L)} = ` : ""}${V}`, { ans:true })] });
+    if(set.what) add("why", "Another way to see it", "Move a little, and the total stays the same.", { ask:whyAdd(R) });
+    add("live", "Explore", LEV().tip, LEV().o);
+  }
+  function whyAdd(R){
+    const a = R.a, b = R.b, up = rSub(R1(Math.ceil(a.v)), a), ub = rSub(R1(Math.ceil(b.v)), b), first = cmpQ(up, ub) <= 0, [p, q, g] = first ? [a, b, up] : [b, a, ub], P2 = rAdd(p, g), Q2 = rSub(q, g), X = nwj(vH(a), "+", vH(b));
+    return askD(`Which one has the same total as ${X}?`, [[nwj(vH(P2), "+", vH(Q2)), Yes(`${vH(g)} moved from one to the other, and it is easier to add.`)], [nwj(vH(P2), "+", vH(q)), `That is ${vH(g)} too much. Take ${vH(g)} from ${vH(q)}.`], [nwj(vH(P2), "+", vH(rAdd(q, g))), `Both numbers went up by ${vH(g)}, so the total did too.`]]);
+  }
+
+  /* ---------------- taking away ---------------- */
+  /* which calculation finds the missing number? */
+  function stepMiss(add, q, R, a, b){ add("op", "What do you need to do?", "The two parts make the whole amount.", { ask:askD(R.S ? "Which calculation finds it?" : `Which calculation finds the missing number?`, [[nwj(a, "−", b), Yes(`take ${b} away, and the missing part is left.`)], [nwj(a, "+", b), `${a} is already the total.`], [nwj(b, "−", a), `${a} is the bigger one. Start with the total.`]]), w:[LINE(R.S ? `${b} + ${BX} = ${a}` : `${BX} + ${b} = ${a}`)] }); }
+  function stepUp(add, q, R, a, b, t, tip){
+    const H = R.hops, u = R.u, h0 = H[0], to = vH(rAdd(h0[0], h0[1])), v = h0[1], fb = R.fb, n1 = H.length === 1;
+    add("up", t, tip, { ask:askV(`Count up from ${b} to ${a}. How far ${n1 ? "is it" : `to ${to} first`}?`, [vH(v), Yes(n1 ? `${b} and ${vH(v)} make ${a}.` : `${b} and ${vH(v)} make ${to}.`)], v.v, [[vH(fb), `${vH(fb)} is already there. How much more makes a whole?`, fb.v], [vH(rAdd(v, R1(1))), `That goes past ${to}, to ${vH(rAdd(rAdd(h0[0], v), R1(1)))}.`, v.v + 1], [vH(rat(v.n + 1, v.d)), `Count the ${partN(v.d, 2)} again.`, (v.n + 1) / v.d], [vH(rat(Math.max(1, v.n - 1), v.d)), `Count the ${partN(v.d, 2)} again.`, Math.max(1, v.n - 1) / v.d]], { ms:1900 }), w:[LINE(n1 ? `${b} + ${vH(v)} = ${a}` : `${H.map(h => vH(h[1])).join(" + ")} = ${vH(R.v)}`, { gate:"up" })] });
+  }
+  function stepTake(add, R, set, o){
+    const { x2, y, L, left } = R, Ls = partN(L, 2), V = vH(R.v), raw = wp(left.w, left.p, L), simp = left.p && gcd(left.p, L) > 1 || !left.w && !left.p, A2 = wp(x2.w, x2.p, L), B2 = wp(y.w, y.p, L);
+    add("take", "Take it away", o.tip, { ask:askV(`What is ${nwj(A2, "−", B2)}?`, [raw, Yes(`${y.w ? `${x2.w} − ${y.w} = ${left.w}, and ` : ""}${pN(x2.p, L)} take away ${y.p} ${left.p ? `is ${pN(left.p, L)}` : "leaves none"}.`)], R.v.v, o.bad.concat(!R.cut && y.w ? [[wp(x2.w, left.p, L), `Take the wholes away too: ${x2.w} − ${y.w}.`, x2.w + left.p / L]] : [], [[wp(left.w + 1, left.p, L), R.cut ? x2.w ? `One whole was cut up, so there ${x2.w === 1 ? "is only 1 whole" : `are only ${x2.w} wholes`} to take from.` : "The only whole was cut up, so there are just parts." : `Count the wholes again: ${x2.w} − ${y.w}.`, R.v.v + 1], [wp(left.w, left.p + 1, L), `Count the ${Ls} again: ${x2.p} − ${y.p}.`, R.v.v + 1 / L], [wp(x2.w, left.p, L), `Take the wholes away too: ${x2.w} − ${y.w}.`, x2.w + left.p / L]])), w:[LINE(`${R.cut || R.da !== R.db ? `${A2} − ${B2}` : o.X} = ${raw}${simp && raw !== V ? ` = ${V}` : ""}`, { gate:"take", ans:true })] });
+  }
+  function stepsSub(add, q, R, set){
+    const a = nmH(R.A), b = nmH(R.B), { x, y, L } = R, fa = vH(R.fa), fb = vH(R.fb), X = nwj(a, "−", b), V = vH(R.v), Ls = partN(L, 2), c = cmpQ(R.fa, R.fb);
+    if(q.f === "miss") stepMiss(add, q, R, a, b);
+    const g = R.da === R.db ? `${R.fa.n} ${partN(R.da, R.fa.n)}` : "", cmpW = R.da === R.db ? `there ${x.p === 1 ? "is" : "are"} ${x.p} ${partN(L, x.p)}, and you need ${y.p}.` : `${fa} is ${c < 0 ? "less" : "more"} than ${fb}.`;
+    add("est", "Look at the parts first", "Is there enough to take from?", { ask:askD(`${X}: can you take ${fb} from ${fa}?`, c < 0 ? [["No, there isn’t enough", Yes(cmpW)], ["Yes, there is enough", cap(cmpW)], ["Swap them: take the smaller one away", `You are taking ${b} away, not ${fa}.`]] : [["Yes, there is enough", Yes(cmpW)], ["No, there isn’t enough", cap(cmpW)], ["Swap them: take the smaller one away", "It is the right way round already."]]), w:[LINE(X)] });
+    if(set.tem && R.cut){ const w = rAdd(R1(x.w - y.w), rSub(R.fb, R.fa)); add("tem", "A tempting mistake", "Take the smaller part from the bigger one.", { say:`${nwj(x.w, "−", y.w)} = ${x.w - y.w} and ${nwj(fb, "−", fa)} = ${vH(rSub(R.fb, R.fa))}, so ${vH(w)}? Check it: ${nwj(vH(w), "+", b)} is ${vH(rAdd(w, R.b))}, not ${a}.` }); }
+    if(R.da !== R.db) stepSame(add, R, set);
+    const A1 = wp(x.w, x.p, L); if(R.cut) add("cut", "Cut one whole", `There aren’t enough ${Ls}, but every whole has ${L} in it.`, { ask:askV(`Cut one whole into ${Ls}. ${A1} is ${x.w - 1} and how many ${Ls}?`, [FR(x.p + L, L), Yes(`${L} from the whole, and the ${x.p} that ${x.p === 1 ? "was" : "were"} there.`)], (x.p + L) / L, [[FR(L, L), `You also have the ${pN(x.p, L)} that ${x.p === 1 ? "was" : "were"} there.`, 1], [FR(x.p + 10, L), `One whole is ${L} ${Ls}, not 10.`, (x.p + 10) / L], [FR(x.p, L), "Then a whole has gone missing.", x.p / L]], { ms:1500 }), w:[LINE(`${A1} = ${wp(x.w - 1, x.p + L, L)}`, { gate:"cut" })] });
+    stepTake(add, R, set, { X, tip:R.cut ? "Now there are enough." : `Wholes from wholes, ${Ls} from ${Ls}.`, bad:R.cut ? [[wp(x.w - y.w, y.p - x.p, L), `The ${Ls} went the wrong way round. Take ${y.p} from ${x.p + L}.`, x.w - y.w + (y.p - x.p) / L]] : [] });
+    stepUp(add, q, R, a, b, "Check: count up", "Taking away finds the gap. So does counting up.");
+    add("res", "The answer", R.S ? R.S.q(a, b) : "The gap between the two bars is the answer.", { say:`${q.f === "miss" && !R.S ? `<b>${V}</b> + ${b} = ${a}` : `${X} = <b>${V}</b>${R.u}`}.`, w:[LINE(`${V} + ${b} = ${a}`)] });
+    if(set.what) add("why", "Another way to see it", "Slide both numbers the same distance.", { ask:whySub(R) });
+    add("live", "Explore", LEV().tip, LEV().o);
+  }
+  /* add the same to both: the difference stays the same */
+  function whySub(R){ const g = rSub(R1(Math.ceil(R.b.v)), R.b), a = vH(R.a), b = vH(R.b), A2 = rAdd(R.a, g), B2 = rAdd(R.b, g); return askD(`Which one has the same answer as ${nwj(a, "−", b)}?`, [[nwj(vH(A2), "−", vH(B2)), Yes(`both went up by ${vH(g)}, so the gap is the same. And it is easier.`)], [nwj(a, "−", vH(B2)), `Only one of them went up. That takes away ${vH(g)} too much.`], [nwj(vH(A2), "−", b), `Only one of them went up. The gap is ${vH(g)} bigger.`]]); }
+
+  /* ---------------- tab 4: from a whole number ---------------- */
+  function stepsWhole(add, q, R, set){
+    const n = q.n, b = nmH(R.B), a = String(n), { y, L } = R, X = nwj(a, "−", b), V = vH(R.v), Ls = partN(L, 2), fb = vH(R.fb), lo = n - 1 - y.w, hi = lo + 1;
+    if(R.imp) add("mx", "How big is it?", "It is more than 1. Find the wholes in it.", { ask:askV(`What is ${nmH(R.B0)} as a mixed number?`, [b, Yes(`${y.w * L} ${Ls} make ${PW(y.w, "whole")}, and ${pN(y.p, L)} ${y.p === 1 ? "is" : "are"} left.`)], R.b.v, [[wp(y.w, L - y.p, L), `Count the ${Ls} left over: ${R.B0.n} − ${y.w * L}.`, y.w + (L - y.p) / L], [wp(y.w + 1, y.p, L), `${y.w + 1} wholes would be ${(y.w + 1) * L} ${Ls}. There are only ${R.B0.n}.`, y.w + 1 + y.p / L], [wp(y.w, y.p, L + 1), `The parts are still ${Ls}.`, y.w + y.p / (L + 1)]]), w:[LINE(`${nmH(R.B0)} = ${b}`, { gate:"mx" })] });
+    if(q.f === "miss") stepMiss(add, q, R, a, b);
+    if(n === 1){ const c = cmpQ(R.v, rat(1, 2)), O = ["Less than a half", "Exactly a half", "More than a half"]; add("est", "About how much is left?", "Is what you take more than a half, or less?", { ask:askO(`${X}: how much is left?`, O, c + 1, [0, 1, 2].map(i => i === c + 1 ? Yes(c ? `${fb} is ${c > 0 ? "less" : "more"} than a half, so ${c > 0 ? "more" : "less"} than a half is left.` : "you take a half, and a half is left.") : `You take ${fb}. Is that more or less than a half?`)), w:[LINE(X)] }); }
+    else { const B2 = i => i === 0 ? "Less than 1" : `Between ${i} and ${i + 1}`; add("est", "About how much is left?", "Between which two whole numbers?", { ask:askD(`${X}: how much is left?`, [[B2(lo), Yes(y.w ? `${n} − ${y.w} = ${hi}, and then ${fb} more comes off.` : `a bit less than ${n}, because ${fb} is less than 1.`)], [B2(hi), y.w ? `${n} − ${y.w} is ${hi}, and there is still ${fb} to take.` : `That is more than you started with.`], [lo > 0 ? B2(lo - 1) : `Exactly ${hi}`, lo > 0 ? `That would be taking more than ${y.w + 1}.` : `There is still ${fb} to take away.`]]), w:[LINE(X)] }); }
+    if(set.tem && n > 1){ const w = rAdd(R1(n - y.w), R.fb); add("tem", "A tempting mistake", y.w ? "Take the wholes away, and keep the fraction." : "Take 1 away, and keep the fraction.", { say:y.w ? `${n} − ${y.w} = ${hi}, so ${vH(w)}? But the ${fb} has to come off as well. ${vH(w)} is more than ${hi}, and the answer is less than ${hi}.` : `${n} − 1 = ${n - 1}, so ${vH(rAdd(R1(n - 1), R.fb))}? ${R.fb.v === .5 ? `This time it works, but only because ${FR(1, 2)} and ${FR(1, 2)} make 1.` : `Check it: ${nwj(vH(rAdd(R1(n - 1), R.fb)), "+", fb)} is ${vH(rAdd(rAdd(R1(n - 1), R.fb), R.fb))}, not ${n}.`}` }); }
+    const w1 = n - 1; add("cut", "Way 1: cut one whole", `There are no ${Ls} to take from yet.`, { ask:askV(w1 ? `Cut one whole into ${Ls}. ${n} is ${w1} and how many ${Ls}?` : `Cut the whole into ${Ls}. How many ${Ls} is 1?`, [FR(L, L), Yes(`${L} ${Ls} make one whole.`)], 1, [[FR(y.p, L), `That is what you take away. How many ${Ls} make a whole?`, y.p / L], L !== 10 ? [FR(10, L), `One whole is ${L} ${Ls}, not 10.`, 10 / L] : [FR(100, L), "That is 10 wholes.", 10], [FR(1, L), `That is only one of them.`, 1 / L]], { ms:1500 }), w:[LINE(`${n} = ${wp(w1, L, L)}`, { gate:"cut" })] });
+    stepTake(add, R, set, { X, tip:`Now there are ${Ls} to take from.`, bad:[[wp(R.left.w, y.p, L), `${L} ${Ls} take away ${y.p}. How many are left?`, R.left.w + y.p / L]] });
+    stepUp(add, q, R, a, b, "Way 2: count up", `Start at ${b} and go up to ${n}.`);
+    add("res", "Two ways, one answer", "Cutting shows what is left. Counting up finds the gap.", { say:`${q.f === "miss" && !R.S ? `${b} + <b>${V}</b> = ${n}` : `${X} = <b>${V}</b>${R.u}`}, both ways.`, w:[SENT("What is left, and the gap between them, are the same amount.")] });
+    if(set.what && n > 1) add("quick", "Which way is quicker?", "Look at how close the two numbers are.", { ask:whichWay(q, R) });
+    add("live", "Explore", "Drag the end of the pink bar, or try the challenge.", LEV().o);
+  }
+  /* two that are close together: counting up. Cutting one whole works too; cutting all of them is work for nothing */
+  const quickQ = (q, R) => ({ n:q.n + 6, d:[4, 5, 8, 10][(q.n + R.L) % 4] });
+  function whichWay(q, R){
+    const { n, d } = quickQ(q, R), b = wr(n - 1, d - 1, d), B = nmH(N_(b)), O = askD(`What is a quick way to do ${nwj(n, "−", B)}?`, [["Count up", Yes(`it is only ${FR(1, d)} from ${B} to ${n}.`)], [`Cut one whole into ${partN(d, 2)}`, `That works too: ${n - 1}${FR(d, d)} take away ${B}. Counting up is quicker here.`], [`Cut all ${n} wholes`, `One is enough. The other ${n - 1} can stay whole.`]]); O.also = O.opts.filter(o => /^Cut one/.test(o[1])).map(o => o[0]); return O;
+  }
+  /* =====================================================================
+     THE PICTURES: lengths along a number line, as in tabs 1 and 2. Purple and blue are added, pink is taken away
+     ===================================================================== */
+  const CA = ["#ddd6fe", "#6d28d9"], CB = ["#bfdbfe", "#1d4ed8"], CT = ["#fce7f3", "#be185d"], CG = ["#dcfce7", COL.ans];
+  function sceneRaw(k){ const sp = [], b = roomK(k), L = liveAt(k); G.ends = []; if(L) pLive(sp, b, L); else if(isS(k, "quick")) pQuick(sp, k, b); else (S.R.op === "add" ? pAdd : pSub)(sp, k, b); return sp; }
+  /* where the rows go. M = how many wholes fit across */
+  function geo(b, M, rows){
+    const u = G.u, lab = u * 3.7, x0 = b.x + lab, sc = (b.w - lab - u * 1.1) / M; if(G.card){ const h = Math.min(u * 2.6, b.h * .3), y1 = b.y + (b.h - 2 * h - u * 1.3) / 2; return { x0, sc, h, y1, y2:y1 + h + u * 1.3, y3:0, yl:0, M }; }
+    const f = clamp(b.h / (u * 20), .55, 1.25), h = Math.min(u * 2.6, b.h * .13), g1 = u * 1.5 * f, g2 = u * 2.7 * f, g3 = u * 1.3 * f, tot = 3 * h + g1 + g2 + g3 + u * 4.6, y1 = b.y + u * 1.1 + Math.max(0, b.h - tot - u * 1.1) * .4, y2 = y1 + h + g1, y3 = y2 + h + g2;
+    return { x0, sc, h, y1, y2, y3, yl:y3 + h + g3, M };
+  }
+  const rct = (x, y, w, h, f, c, o) => w > .4 ? `<rect x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(h)}" rx="${f1(Math.min(4, w * .2))}" fill="${f}" stroke="${c}" stroke-width="${(o && o.sw) || 1.8}"${o && o.dash ? ` stroke-dasharray="${o.dash}"` : ""}/>` : "";
+  /* wholes, one after another */
+  const whG = (x, y, h, sc, n, C) => { let s = ""; for(let i = 0; i < n; i++) s += rct(x + i * sc + 1, y, sc - 2, h, C[0], C[1]); return s; };
+  /* n parts of 1/d. Then every part is cut into m, and t says how far the cuts have come */
+  function paG(x, y, h, sc, n, d, C, m, t){
+    if(!n) return ""; const w = sc / d; let s = rct(x + 1, y, n * w - 1.4, h, C[0], C[1]); const ln = (X, hh, sw) => `<line x1="${f1(X)}" y1="${f1(y)}" x2="${f1(X)}" y2="${f1(y + hh)}" stroke="${C[1]}" stroke-width="${sw}"/>`;
+    for(let i = 1; i < n; i++) s += ln(x + i * w, h, w < 7 ? .8 : 1.6); if(m > 1 && t > .01 && w / m > 2.4) for(let i = 0; i < n; i++) for(let j = 1; j < m; j++) s += ln(x + i * w + j * w / m, h * t, w / m < 6 ? .7 : 1.4); return s;
+  }
+  const hatG = (x, y, w, h, c) => { let s = `<rect x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(h)}" fill="#fce7f3" opacity=".82"/>`; for(let X = x - h; X < x + w; X += 8){ const a = Math.max(X, x), e = Math.min(X + h, x + w); if(e > a) s += `<line x1="${f1(a)}" y1="${f1(y + h - (a - X))}" x2="${f1(e)}" y2="${f1(y + h - (e - X))}" stroke="${c}" stroke-width="1.7"/>`; } return s + `<rect x="${f1(x + 1)}" y="${f1(y)}" width="${f1(Math.max(1, w - 2))}" height="${f1(h)}" rx="4" fill="none" stroke="${c}" stroke-width="2"/>`; };
+  const rowL = (sp, key, F, y, x, c, o) => nmS(sp, key, F.x0 - G.u * 1.9, y + F.h / 2, x, { fs:G.u * 1.25, c, o:o == null ? 1 : o });
+  const frames = (F, y, n) => { let s = ""; for(let i = 0; i < n; i++) s += rct(F.x0 + i * F.sc + 1, y, F.sc - 2, F.h, "#fff", COL.faint, { dash:"5 4", sw:1.5 }); return s; };
+  function lineS(sp, F, o){ const N = nlF(F.x0, F.x0 + F.M * F.sc, F.yl, 0, F.M), big = []; for(let i = 0; i <= F.M; i++) big.push(i); nlS(sp, "nl", N, { big, o }); return N; }
+  /* the place where the answer is, under the line */
+  function markS(sp, key, N, r, c, o){ if(o < .01) return; const u = G.u, x = N.X(r.v); sp.push(dotS(key, [x, N.y], c, u * .42, { o })); if(r.d > 1) nmS(sp, key + "v", x, N.y + u * 2.9, xOf(r), { fs:u * 1.25, c, o }); }
+
+  /* ---------------- adding ---------------- */
+  function pAdd(sp, k, b){
+    const R = S.R, u = G.u, { x, y, L, W, P } = R, F = geo(b, R.M), { x0, sc, h, y1, y2, y3 } = F, X = v => x0 + v * sc;
+    if(isS(k, "why") || G.card === false && k > (IDX.why == null ? 1e9 : IDX.why)) return pWhyA(sp, k, F);
+    const tw = G.card ? 0 : pg(k, "who", .1, .95), ts = R.da === R.db ? 0 : rv(k, "same"), tc = rv(k, "cnt"), to = R.over ? rv(k, "over") : 0, tr = pg(k, "res", .1, .9), e = ease(tw), ec = ease(tc);
+    if(tw > 0) sp.push(rawS("gh", frames(F, y1, x.w) + frames(F, y2, y.w), { z:0, o:tw * .8 })); if(tc > 0) sp.push(rawS("gp", rct(X(x.w) + 1, y1, x.p / L * sc - 1.4, h, "#fff", COL.faint, { dash:"5 4", sw:1.5 }) + rct(X(y.w) + 1, y2, y.p / L * sc - 1.4, h, "#fff", COL.faint, { dash:"5 4", sw:1.5 }), { z:0, o:tc * .8 }));
+    if(!G.card) sp.push(rawS("fr", frames(F, y3, R.M), { z:0, o:.35 + .4 * tw }));
+    sp.push(rawS("aw", whG(x0, lerp(y1, y3, e), h, sc, x.w, CA), { z:1 }), rawS("bw", whG(x0 + lerp(0, x.w, e) * sc, lerp(y2, y3, e), h, sc, y.w, CB), { z:1 }));
+    const ga = [R.fa.n, R.da, L / R.da], gb = [R.fb.n, R.db, L / R.db]; sp.push(rawS("ap", paG(X(lerp(x.w, W, ec)), lerp(y1, y3, ec), h, sc, ga[0], ga[1], CA, ga[2], ts), { z:2 }), rawS("bp", paG(X(lerp(y.w, W + x.p / L, ec)), lerp(y2, y3, ec), h, sc, gb[0], gb[1], CB, gb[2], ts), { z:2 }));
+    const lab = (key, yy, z, C, w, p) => { const same = L === z.q.d; rowL(sp, key, F, yy, z, C[1], same ? 1 : 1 - ts); if(!same && ts > 0) rowL(sp, key + "2", F, yy, w ? MN(w, p, L) : FN(p, L), C[1], ts); }; lab("la", y1, R.A, CA, x.w, x.p); lab("lb", y2, R.B, CB, y.w, y.p); sp.push(txS("pl", x0 - u * 3.35, (y1 + y2 + h) / 2 + u * .45, "+", { fs:u * 1.5, c:COL.line, fix:true, own:true }));
+    if(G.card) return;
+    if(tw === 0) sp.push(txS("q", X(R.M / 2), y3 + h / 2 + u * .6, "?", { fs:u * 1.8, c:COL.unk, cls:"ui", fix:true, own:true, halo:false }));
+    const N = lineS(sp, F, 1); if(tc > 0) capS(sp, "cn", clamp(X(W + P / L / 2), x0 + u * 3, b.x + b.w - u * 3.4), y3 - u * .55, pN(P, L), { c:COL.line, o:seg(tc, .7, 1) * (1 - seg(to, 0, .4)) * (1 - tr) });
+    if(to > 0){ sp.push(rawS("ov", `<rect x="${f1(X(W) - 1)}" y="${f1(y3 - 4)}" width="${f1(sc + 2)}" height="${f1(h + 8)}" rx="6" fill="none" stroke="${COL.ans}" stroke-width="4"/>`, { z:3, o:to * (1 - .5 * tr) })); capS(sp, "ovt", X(W + .5), y3 - u * .75, sc > u * 6 ? "another whole" : "1 more", { c:COL.ans, o:to * (1 - tr) }); }
+    if(tr > 0){ const V = R.v; sp.push(rawS("tot", `<path d="M${f1(X(0))} ${f1(y3 - u * .9)}V${f1(y3 - u * .4)}M${f1(X(0))} ${f1(y3 - u * .65)}H${f1(X(V.v * ease(tr)))}M${f1(X(V.v * ease(tr)))} ${f1(y3 - u * .9)}V${f1(y3 - u * .4)}" stroke="${COL.ans}" stroke-width="2.4" fill="none"/>`, { z:3 })); markS(sp, "an", N, V, COL.ans, seg(tr, .7, 1)); rowL(sp, "lv", F, y3, xOf(V), COL.ans, seg(tr, .7, 1)); }
+  }
+  /* a little moves from one to the other */
+  function pWhyA(sp, k, F){
+    const R = S.R, u = G.u, { x0, sc, h, y1, y2 } = F, ua = rSub(R1(Math.ceil(R.a.v)), R.a), ub = rSub(R1(Math.ceil(R.b.v)), R.b), fst = cmpQ(ua, ub) <= 0, g = fst ? ua : ub, t = ease(rv(k, "why")), X = v => x0 + v * sc, a = R.a.v, bv = R.b.v;
+    const dr = (key, y, v, C) => { const w = Math.floor(v + 1e-9), p = v - w; sp.push(rawS(key, whG(x0, y, h, sc, w, C) + (p > 1e-6 ? rct(X(w) + 1, y, p * sc - 1.4, h, C[0], C[1]) : ""), { z:1 })); }, giv = fst ? bv : a, yg = fst ? y2 : y1, yp = fst ? y1 : y2, pv = fst ? a : bv;
+    dr("aw", y1, fst ? a : a - g.v, CA); dr("bw", y2, fst ? bv - g.v : bv, CB); sp.push(rawS("mv", rct(lerp(X(giv - g.v), X(pv), t) + 1, lerp(yg, yp, t), g.v * sc - 1.6, h, CG[0], CG[1], { sw:2.4 }), { z:3 }));
+    const A2 = fst ? rAdd(R.a, g) : rSub(R.a, g), B2 = fst ? rSub(R.b, g) : rAdd(R.b, g); rowL(sp, "la", F, y1, xOf(R.a), CA[1], 1 - seg(t, .4, .7)); rowL(sp, "lb", F, y2, xOf(R.b), CB[1], 1 - seg(t, .4, .7)); rowL(sp, "wa", F, y1, xOf(A2), CA[1], seg(t, .6, 1)); rowL(sp, "wb", F, y2, xOf(B2), CB[1], seg(t, .6, 1)); sp.push(txS("pl", x0 - u * 3.35, (y1 + y2 + h) / 2 + u * .45, "+", { fs:u * 1.5, c:COL.line, fix:true, own:true }));
+    sp.push(rawS("aw3", rct(X(0) + 1, F.y3, R.v.v * sc - 2, h, CG[0], CG[1]), { z:1 })); rowL(sp, "lv", F, F.y3, xOf(R.v), COL.ans); const N = lineS(sp, F, 1); markS(sp, "an", N, R.v, COL.ans, 1);
+  }
+
+  /* ---------------- taking away ---------------- */
+  function pSub(sp, k, b){
+    const q = S.q, R = S.R, u = G.u, { x, y, L, x2, left } = R, wy = isS(k, "why"), g = rSub(R1(Math.ceil(R.b.v)), R.b), M2 = wy ? lerp(R.M, Math.ceil(R.a.v + g.v - 1e-9), ease(pg(k, "why", 0, .7))) : R.M, F = geo(b, Math.max(R.M, 1)); F.sc *= F.M / M2; const { x0, sc, h, y1, y2, y3 } = F, X = v => x0 + v * sc;
+    const mxs = R.imp && !G.card && IDX.mx != null ? rv(k, "mx") : R.imp ? 0 : 1, ts = R.whole || R.da === R.db ? R.whole ? 1 : 0 : rv(k, "same"), tk = R.cut ? rv(k, "cut") : 0, tt = rv(k, "take"), up = IDX.up != null && k >= IDX.up && !G.card, tu = up ? rv(k, "up") : 0, back = isS(k, "up") ? pg(k, "up", .1, .8) : up ? 1 : 0;
+    /* the row there is to take from */
+    const hat = seg(tt, 0, .4) * (1 - back), go = ease(seg(tt, .4, 1)), off = 1 - back; let s = "";
+    if(up) s = whG(x0, y1, h, sc, x.w, CA) + (x.p ? paG(X(x.w), y1, h, sc, R.fa.n, R.da, CA) : ""); else { const nw = R.cut ? x.w - 1 : x.w; s = whG(x0, y1, h, sc, nw, CA); if(R.cut) s += paG(X(nw), y1, h, sc, 1, 1, CA, L, tk); if(x.p) s += paG(X(x.w), y1, h, sc, R.fa.n, R.da, CA, L / R.da, R.da === L ? 0 : ts); }
+    sp.push(rawS(up ? "au" : "aw", s, { z:1 }));
+    if(hat > 0){ let H = ""; for(let i = left.w; i < x2.w; i++) H += hatG(X(i), y1, sc, h, CT[1]); if(y.p) H += hatG(X(x2.w + left.p / L), y1, y.p / L * sc, h, CT[1]); sp.push(rawS("ht", H, { z:2, o:hat })); }
+    /* what is taken away */
+    const imp = R.imp && mxs < 1; if(imp) sp.push(rawS("bi", paG(x0, y2, h, sc, R.B0.n, R.db, CT), { z:1, o:1 - mxs }));
+    if(mxs > 0) sp.push(rawS(up ? "bu" : "bw", whG(x0, y2, h, sc, y.w, CT) + paG(X(y.w), y2, h, sc, R.fb.n, R.db, CT, L / R.db, up ? 0 : R.whole ? 1 : ts), { z:1, o:mxs }));
+    const same = L === R.da && L === R.db;
+    if(up || G.card) rowL(sp, "la", F, y1, R.A, CA[1]); else { const o2 = tk, o1 = x.p && L !== R.da ? ts * (1 - o2) : 0; rowL(sp, "la", F, y1, R.A, CA[1], (1 - o2) * (x.p && L !== R.da ? 1 - ts : 1)); if(o1 > 0) rowL(sp, "la1", F, y1, MN(x.w, x.p, L), CA[1], o1); if(o2 > 0) rowL(sp, "la2", F, y1, x2.w ? MN(x2.w, x2.p, L) : FN(x2.p, L), CA[1], o2); }
+    const lb2 = !up && !G.card && L !== R.db ? ts : 0; if(imp || G.card) rowL(sp, "lb0", F, y2, R.B0, CT[1], G.card ? 1 : 1 - mxs); if(mxs > 0 && !(G.card && R.imp)) rowL(sp, G.card ? "lbc" : "lb", F, y2, R.B, CT[1], G.card ? R.imp ? 0 : 0 : mxs * (1 - lb2)); if(lb2 > 0) rowL(sp, "lb2", F, y2, y.w ? MN(y.w, y.p, L) : FN(y.p, L), CT[1], lb2);
+    sp.push(txS("pl", x0 - u * 3.35, (y1 + y2 + h) / 2 + u * .45, "−", { fs:u * 1.5, c:COL.line, fix:true, own:true })); if(G.card){ if(q.f === "miss") gapS(sp, F, R, 1, "?", COL.unk); return; }
+    if(isS(k, "op")) gapS(sp, F, R, 1, "?", COL.unk);
+    const N = lineS(sp, F, wy ? 0 : 1);
+    if(wy){ const t = ease(rv(k, "why")); sp.push(rawS("ga", rct(X(R.a.v) + 1, y1, g.v * sc * t - 1.4, h, CG[0], CG[1], { sw:2.2 }) + rct(X(R.b.v) + 1, y2, g.v * sc * t - 1.4, h, CG[0], CG[1], { sw:2.2 }), { z:2 })); const xa = X(R.b.v + g.v * t), xb = X(R.a.v + g.v * t); sp.push(rawS("gp", rct(xa + 2, y2, xb - xa - 3, h, "#fff", COL.ans, { dash:"6 4", sw:2.2 }), { z:1 })); nmS(sp, "gpv", (xa + xb) / 2, y2 + h / 2, xOf(R.v), { fs:Math.min(u * 1.25, h * .5), c:COL.ans }); if(t > .6){ capS(sp, "wyt", x0, y2 + h + u * 1.7, "Both a little longer. The gap is the same.", { a:"start", c:COL.line, o:seg(t, .6, 1) }); } return; }
+    if(!up){
+      sp.push(rawS("fr", frames(F, y3, R.M), { z:0, o:.5 })); if(tt < .02) sp.push(txS("q", X(R.M / 2), y3 + h / 2 + u * .6, "?", { fs:u * 1.8, c:COL.unk, cls:"ui", fix:true, own:true, halo:false }));
+      if(go > 0) sp.push(rawS("lf", whG(x0, lerp(y1, y3, go), h, sc, left.w, CG) + paG(X(lerp(x2.w, left.w, go)), lerp(y1, y3, go), h, sc, left.p, L, CG), { z:3, o:seg(go, 0, .3) })); if(tt >= .9){ rowL(sp, "lv", F, y3, xOf(R.v), COL.ans, seg(tt, .9, 1)); markS(sp, "an", N, R.v, COL.ans, seg(tt, .9, 1)); }
+    } else {
+      /* counting up from one end to the other */
+      sp.push(lnS("d1", [X(R.b.v), y2 + h], [X(R.b.v), F.yl], CT[1], { sw:2, dash:"5 5", z:0 }), lnS("d2", [X(R.a.v), y1 + h], [X(R.a.v), F.yl], CA[1], { sw:2, dash:"5 5", z:0 }));
+      const mk = (key, r, c) => { sp.push(dotS(key, [X(r.v), F.yl], c, u * .36)); if(r.d > 1) nmS(sp, key + "v", X(r.v), F.yl + u * 2.9, xOf(r), { fs:u * 1.1, c }); }; mk("mb", R.b, CT[1]); mk("ma", R.a, CA[1]); hopsS(sp, F, R.hops, tu, y2 + h + u * .8);
+      if(IDX.res != null && k >= IDX.res){ const o = isS(k, "res") ? pg(k, "res", .2, .9) : 1; gapS(sp, F, R, o, null, COL.ans); }
+    }
+  }
+  /* the gap beside the shorter bar */
+  function gapS(sp, F, R, o, t, c){ const xa = F.x0 + R.b.v * F.sc, xb = F.x0 + R.a.v * F.sc, h = F.h; sp.push(rawS("gap", rct(xa + 2, F.y2, xb - xa - 3, h, "#fff", c, { dash:"6 4", sw:2.2 }), { z:0, o })); if(t) sp.push(txS("gapq", (xa + xb) / 2, F.y2 + h / 2 + G.u * .5, t, { fs:G.u * 1.5, c, cls:"ui", fix:true, own:true, halo:false, o })); else { const fs = Math.min(G.u * 1.3, h * .5, (xb - xa) / Math.max(1, nmW(xOf(R.v), 1)) * .9); if(fs > 7) nmS(sp, "gapv", (xa + xb) / 2, F.y2 + h / 2, xOf(R.v), { fs, c, o }); } }
+  function hopsS(sp, F, H, t, top, b2){
+    const u = G.u, X = v => F.x0 + v * F.sc, n = H.length, room = F.yl - top; H.forEach((z, i) => { const a = ease(clamp(t * n - i, 0, 1)); if(a <= 0) return; const xa = X(z[0].v), xb = X(z[0].v + z[1].v), xm = (xa + xb) / 2, hh = Math.min(room * .5, u * 2.6, Math.max(u * 1.1, (xb - xa) * .45)); let d = `M${f1(xa)} ${f1(F.yl)}`; for(let j = 1; j <= 24; j++){ const p = j / 24 * a; d += `L${f1(lerp(xa, xb, p))} ${f1(F.yl - 4 * hh * p * (1 - p))}`; }
+      sp.push(rawS("hp" + i, `<path d="${d}" fill="none" stroke="${COL.ans}" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>`, { z:2 })); const x = xOf(z[1]), fs = u * 1.12, wd = u * (1.5 + .95 * nmW(x, 1)), nar = xb - xa < wd * 1.25 && b2 !== 0; sumS(sp, "hv" + i, !nar ? xm : i === 0 && (n > 1 || xb + wd + u * .3 > F.x0 + F.M * F.sc + u) ? xa - wd * .5 - u * .3 : xb + wd * .5 + u * .3, F.yl - (nar ? u * 1.75 : hh + u * (x.k === "d" ? .75 : 1.25)), [["t", "+", COL.ans], ["x", x, COL.ans]], fs * .92, 9); if(a < 1) for(let j = sp.length - 1; j >= 0 && /^hv/.test(sp[j].k) && sp[j].k.startsWith("hv" + i); j--) sp[j].o = seg(a, .5, 1); });
+  }
+  /* two numbers that are close together */
+  function pQuick(sp, k, b){
+    const u = G.u, { n, d } = quickQ(S.q, S.R), F = { x0:b.x + u * 1.6, sc:(b.w - u * 3.2) / 2, yl:b.y + b.h * .52 }, N = nlF(F.x0, F.x0 + 2 * F.sc, F.yl, n - 2, n), B = rat(n * d - 1, d), t = rv(k, "quick"); nlS(sp, "nq", N, { big:[n - 2, n - 1, n], small:F.sc / d > 7 ? 1 / d : 0 });
+    sp.push(dotS("qb", [N.X(B.v), F.yl], CT[1], u * .4), dotS("qa", [N.X(n), F.yl], CA[1], u * .4)); nmS(sp, "qbv", N.X(B.v) - u * .6, F.yl + u * 3.2, xOf(B), { fs:u * 1.3, c:CT[1] }); hopsS(sp, { x0:F.x0 - (n - 2) * F.sc, sc:F.sc, yl:F.yl }, [[B, rat(1, d)]], t, b.y, 0);
+  }
+  /* Explore */
+  function pLive(sp, b, L){
+    const R = S.R, u = G.u, add = L.op === "add", A = rat(L.a, L.da), B = rat(L.b, L.db), Q = lcm(L.da, L.db), M = add ? L.MA + L.MB : L.MA, F = geo(b, M), { x0, sc, h, y1, y2, y3 } = F, X = v => x0 + v * sc, v = add ? rAdd(A, B) : rSub(A, B), CC2 = add ? CB : CT, dr = (key, y, r, d, C) => { const w = flo(r), p = Math.round((r.v - w) * d); sp.push(rawS(key, whG(x0, y, h, sc, w, C) + paG(X(w), y, h, sc, p, d, C), { z:1 })); };
+    dr("aw", y1, A, L.da, CA); dr("bw", y2, B, L.db, CC2); rowL(sp, "la", F, y1, xOf(A), CA[1]); rowL(sp, "lb", F, y2, xOf(B), CC2[1]); sp.push(txS("pl", x0 - u * 3.35, (y1 + y2 + h) / 2 + u * .45, add ? "+" : "−", { fs:u * 1.5, c:COL.line, fix:true, own:true })); const N = lineS(sp, F, 1);
+    G.lF = F; const end = (key, r, y, c) => { const p = [X(r.v), y + h / 2]; sp.push(hdlS(key, p, c, u * .5)); G.ends.push({ k:key, p }); }; if(!S.R.whole) end("ea", A, y1, CA[1]); end("eb", B, y2, CC2[1]);
+    if(add){ const x = cutBy(A, Q), y = cutBy(B, Q), W = x.w + y.w; sp.push(rawS("r3", frames(F, y3, M), { z:0, o:.4 }), rawS("s3", whG(x0, y3, h, sc, x.w, CA) + whG(X(x.w), y3, h, sc, y.w, CB) + paG(X(W), y3, h, sc, x.p, Q, CA) + paG(X(W + x.p / Q), y3, h, sc, y.p, Q, CB), { z:1 })); if(x.p + y.p >= Q) sp.push(rawS("ov", `<rect x="${f1(X(W) - 1)}" y="${f1(y3 - 4)}" width="${f1(sc + 2)}" height="${f1(h + 8)}" rx="6" fill="none" stroke="${COL.ans}" stroke-width="3.4"/>`, { z:3 })); rowL(sp, "lv", F, y3, xOf(v), COL.ans); markS(sp, "an", N, v, COL.ans, 1); return; }
+    if(v.v > 1e-9){ gapS(sp, F, { a:A, b:B, v }, 1, null, COL.ans); sp.push(lnS("d1", [X(B.v), y2 + h], [X(B.v), F.yl], CT[1], { sw:2, dash:"5 5", z:0 }), lnS("d2", [X(A.v), y1 + h], [X(A.v), F.yl], CA[1], { sw:2, dash:"5 5", z:0 })); hopsS(sp, F, hopsOf(B, A), 1, y2 + h + u * .8); }
+    const mk = (key, r, c) => { sp.push(dotS(key, [X(r.v), F.yl], c, u * .32)); }; mk("mb", B, CT[1]); mk("ma", A, CA[1]);
+  }
+
+  /* ---------------- the question card ---------------- */
+  function cardParts(){
+    const q = S.q, R = S.R, K = q.kind, lin = h => `<span class="eqn">${h}</span>`, a = nmH(R.A), b = nmH(R.B0), fig = cardFig(460, 150, 12), st = R.S;
+    const slot = st ? `<div class="prb">${st.q(a, b)}</div>` : lin(q.f === "miss" ? `${BX} + ${b} = ${a}` : nwj(a, K === "madd" ? "+" : "−", b));
+    if(K === "madd") return { t:st ? st.t : "Add mixed numbers", s:"Wholes and parts", slot, fig, note:"Look at the parts first. Will they make another whole?" };
+    if(K === "msub") return { t:st ? st.t : q.f === "miss" ? "The missing number" : "Take away a mixed number", s:"Wholes and parts", slot, fig, note:q.f === "miss" ? "What do you need to do to find it?" : "Look at the parts first. Is there enough to take from?" };
+    return { t:st ? st.t : q.f === "miss" ? "The missing number" : "From a whole number", s:"Two ways: cut one, or count up", slot, fig, note:q.f === "miss" ? "What do you need to do to find it?" : q.n === 1 ? "Will more than a half be left, or less?" : "About how much will be left?" };
+  }
+
+  /* =====================================================================
+     EXPLORE
+     ===================================================================== */
+  function firstLive(){
+    const q = S.q, R = S.R, w = R.whole, add = R.op === "add", up = r => Math.ceil(r.v - 1e-9), L = { op:w ? "sub" : R.op, da:w ? 1 : R.da, db:R.db, a:Math.round(R.a.v * (w ? 1 : R.da)), b:Math.round(R.b.v * R.db), ch:null }; if(add){ L.MA = Math.max(2, up(R.a)); L.MB = Math.max(2, up(R.b)); } else L.MA = Math.max(w ? 3 : 4, up(R.a)); return L;
+  }
+  function needLive(){ if(S.live && S.live.key === qKey) return S.live; S.live = Object.assign({ key:qKey }, firstLive()); return S.live; }
+  const lv = L => { const A = rat(L.a, L.da), B = rat(L.b, L.db); return { A, B, v:L.op === "add" ? rAdd(A, B) : rSub(A, B), Q:lcm(L.da, L.db) }; };
+  /* how far each end goes */
+  const limA = L => L.MA * L.da, limB = L => L.op === "add" ? L.MB * L.db : Math.ceil(L.a / L.da * L.db - 1e-9) - (Number.isInteger(r6(L.a / L.da * L.db)) ? 0 : 1);
+  function setA(L, a){ L.a = clamp(a, 1, limA(L)); L.b = clamp(L.b, 1, Math.max(1, limB(L))); if(L.op === "sub" && L.b / L.db > L.a / L.da + 1e-9) L.a = Math.min(limA(L), Math.ceil(L.b / L.db * L.da - 1e-9)); }
+  const setB = (L, b) => { L.b = clamp(b, 1, Math.max(1, limB(L))); };
+  const need = L => { const { A, B, Q } = lv(L); return cutBy(A, Q).p < cutBy(B, Q).p; };
+  const CH = {
+    add:[L => { const n = rnd(2, 5); return { h:`Make the total exactly ${n}, with parts in both numbers.`, chk:L => { const z = lv(L); return eqQ(z.v, R1(n)) && z.A.d > 1 && z.B.d > 1; } }; }, () => ({ h:"Make the <b>parts</b> make exactly one whole.", chk:L => { const z = lv(L), p = cutBy(z.A, z.Q).p + cutBy(z.B, z.Q).p; return p === z.Q; } }), () => ({ h:"Make the parts go past a whole.", chk:L => { const z = lv(L); return cutBy(z.A, z.Q).p + cutBy(z.B, z.Q).p > z.Q; } }), L => { const w = rnd(2, 4); return { h:`Make a total between ${w} and ${w}${FR(1, 2)}.`, chk:L => { const v = lv(L).v.v; return v > w + 1e-9 && v < w + .5 - 1e-9; } }; }],
+    sub:[() => ({ h:"Make one where you <b>have to cut a whole</b>, and the answer is more than 1.", chk:L => need(L) && lv(L).v.v > 1 }), () => ({ h:"Make one where there are enough parts, so nothing has to be cut.", chk:L => { const z = lv(L); return !need(L) && z.A.d > 1 && z.B.d > 1; } }), () => ({ h:"Leave exactly 1, with parts in both numbers.", chk:L => { const z = lv(L); return eqQ(z.v, R1(1)) && z.A.d > 1; } }), () => ({ h:`Leave less than ${FR(1, 2)}.`, chk:L => { const v = lv(L).v.v; return v > 1e-9 && v < .5 - 1e-9; } }), () => { const w = rnd(1, 2); return { h:`Leave between ${w} and ${w}${FR(1, 2)}.`, chk:L => { const v = lv(L).v.v; return v > w + 1e-9 && v < w + .5 - 1e-9; } }; }],
+    whole:[() => { const d = pick([3, 4, 5, 6, 8]), n = rnd(1, d - 1), w = rnd(0, 1); return { h:`Leave exactly ${vH(rat(w * d + n, d))}.`, chk:L => eqQ(lv(L).v, rat(w * d + n, d)) }; }, () => ({ h:`Leave more than 0 and less than ${FR(1, 4)}.`, chk:L => { const v = lv(L).v.v; return v > 1e-9 && v < .25 - 1e-9; } }), () => ({ h:"Take away more than 1, and leave more than 1.", chk:L => lv(L).B.v > 1 + 1e-9 && lv(L).v.v > 1 + 1e-9 }), () => ({ h:`Make what you take away and what is left the same, and not whole numbers.`, chk:L => { const z = lv(L); return eqQ(z.B, z.v) && z.B.d > 1; } }), () => { const d = pick([5, 6, 7, 9]); return { h:`Leave exactly ${FR(1, d)}.`, chk:L => eqQ(lv(L).v, rat(1, d)) }; }]
+  };
+  const chK = L => S.R.whole ? "whole" : L.op;
+  /* is there a way? Every place the ends can go */
+  function can(L, c){ const ds = S.R.whole ? [2, 3, 4, 5, 6, 7, 8, 9, 10, 12] : [L.db]; for(const db of ds) for(let a = 1; a <= limA(L); a++){ const T = Object.assign({}, L, { a, db }); for(let b = 1; b <= limB(T); b++){ T.b = b; if(c.chk(T)) return true; } } return false; }
+  function newChal(L){ for(let i = 0; i < 80; i++){ const c = pick(CH[chK(L)])(L); if(!c.chk(L) && !(L.ch && L.ch.h === c.h) && can(L, c)) return c; } return null; }
+
+  function liveCard(){
+    const L = needLive(), R = S.R, w = R.whole, { A, B, v, Q } = lv(L), add = L.op === "add", c = L.ch, done = c && c.chk(L), x = cutBy(A, Q), y = cutBy(B, Q), P = x.p + y.p, Ps = partN(Q, 2);
+    const say = add ? !P ? "Only wholes." : P >= Q ? `The parts are ${FR(P, Q)}: another whole${P > Q ? `, and ${FR(P - Q, Q)}` : ""}.` : `The parts are ${FR(P, Q)}: less than a whole.` : v.n === 0 ? "They are the same, so nothing is left." : w ? `Count up: <span class="nw">${hopsOf(B, A).map(h => vH(h[1])).join(" + ")}</span>.` : need(L) ? `Not enough ${Ps}: ${wp(x.w, x.p, Q)} is ${wp(x.w - 1, x.p + Q, Q)}.` : "There are enough parts to take from.";
+    return `${w ? stepr("ea", "Start with", L.a, L.a <= 1 || L.a - 1 < L.b / L.db, L.a >= limA(L)) : `<div class="ovBtns">${tog("op", add, "Add").replace('data-act="op"', 'data-act="op" data-v="add"')}${tog("op", !add, "Take away").replace('data-act="op"', 'data-act="op" data-v="sub"')}</div>${stepr("ea", "First", vH(A), L.a <= 1 || !add && (L.a - 1) / L.da < L.b / L.db - 1e-9, L.a >= limA(L))}`}${stepr("eb", w || !add ? "Take away" : "Second", vH(B), L.b <= 1, L.b >= limB(L))}${w ? stepr("dn", "Parts in 1", L.db, L.db <= 2, L.db >= 12) : ""}<div class="bigN">${nwj(vH(A), add ? "+" : "−", vH(B))} <span class="nw">= ${vH(v)}</span></div>${vsay(say, "ask")}${chalB(L, c && c.h, done)}`;
+  }
+
+  /* ---------------- hands on the board ---------------- */
+  const endAt = p => (G.ends || []).map(z => ({ z, d:dist(p, z.p) })).filter(x => x.d < Math.max(26, G.u * 1.9)).sort((a, b) => a.d - b.d).map(x => x.z)[0];
+  function handDown(p){ if(!liveOn()) return false; const z = endAt(p); if(!z) return false; S.drag = { k:z.k, dx:z.p[0] - p[0] }; return true; }
+  function handMove(p){ const D = S.drag, L = needLive(), F = G.lF; if(!D || !F) return; const v = (p[0] + D.dx - F.x0) / F.sc; if(D.k === "ea"){ const m = L.op === "sub" ? Math.ceil(L.b / L.db * L.da - 1e-9) : 1; L.a = clamp(Math.round(v * L.da), Math.max(1, m), limA(L)); } else setB(L, Math.round(v * L.db)); }
+  function handUp(){}
+  function handOver(p){ return liveOn() && endAt(p) ? "grab" : ""; }
+  function onAct(act, v){
+    if(!liveOn()) return; const L = needLive(), d = +v;
+    if(act === "op"){ if(L.op !== v){ L.op = v; L.ch = null; if(v === "add"){ L.MA = Math.max(2, Math.ceil(L.a / L.da)); L.MB = Math.max(2, Math.ceil(L.b / L.db)); } else { L.MA = Math.max(4, Math.ceil(L.a / L.da), Math.ceil(L.b / L.db)); if(L.b / L.db > L.a / L.da) L.a = Math.min(limA(L), Math.ceil(L.b / L.db * L.da - 1e-9)); setB(L, L.b); } } }
+    else if(act === "ea"){ const a = L.a + d; if(a >= 1 && a <= limA(L) && (L.op === "add" || a / L.da >= L.b / L.db - 1e-9)) L.a = a; } else if(act === "eb") setB(L, L.b + d);
+    else if(act === "dn"){ const w = Math.floor(L.b / L.db), p = L.b - w * L.db, n = clamp(L.db + d, 2, 12); L.db = n; setB(L, w * n + (p ? clamp(p, 1, n - 1) : 0) || 1); }
+    else if(act === "chal") L.ch = newChal(L);
+    draw();
+  }
+  function dynText(){ return null; }
+
+  /* ---------------- your own ---------------- */
+  const OWN = { 3:["1 3/4", "add", "2 1/2"], 4:["3", "", "1 2/5"] }, canOwn = () => true;
+  function ownForm(t){
+    const O_ = OWN[t], i1 = (id, v, w) => `<input id="${id}" value="${esc(v)}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="${w}">`;
+    if(t === 3) return { title:"Your own mixed numbers", html:`<span class="lab">First</span>${i1("oA", O_[0], "The first number")}<span class="lab">+ or −</span><select id="oP" aria-label="Add or take away"><option value="add"${O_[1] === "add" ? " selected" : ""}>+ add</option><option value="sub"${O_[1] === "sub" ? " selected" : ""}>− take away</option></select><span class="lab">Second</span>${i1("oB", O_[2], "The second number")}`, note:"Mixed numbers such as 1 3/4, up to 6. Bottom numbers up to 12." };
+    return { title:"Your own whole number", html:`<span class="lab">Start with</span>${i1("oA", O_[0], "The whole number")}<span class="lab">Take away</span>${i1("oB", O_[2], "The number to take away")}`, note:"A whole number from 1 to 10, then a fraction or a mixed number, such as 2/3, 1 2/5 or 7/3." };
+  }
+  function ownWire(){}
+  function ownParse(t){
+    const val = id => { const e = $(id); return e ? e.value : ""; }; OWN[t] = [val("oA"), val("oP") || OWN[t][1], val("oB")]; const bad = m => ({ err:m }), ra = readNum(val("oA")), rb = readNum(val("oB")), base = { tab:t, l:"own", own:1, c:0 }; if(!val("oA").trim() || !val("oB").trim()) return bad(`Type two numbers, such as ${t === 4 ? "3 and 1 2/5" : "1 3/4 and 2 1/2"}.`); if(ra.err || rb.err) return bad(ra.err || rb.err);
+    const A = ra.x, B = rb.x, w = x => x.q.d === 1, op = OWN[3][1], str = x => { const r = x.q, n = flo(r); return wr(n, r.n - n * r.d, r.d); }; if([A, B].some(x => x.k === "d" && !w(x) || x.k === "p" || x.k === "r")) return bad("Use fractions and mixed numbers here, such as 1 3/4."); if(A.q.v <= 0 || B.q.v <= 0) return bad("Use numbers bigger than 0."); if([A, B].some(x => x.q.d > 12)) return bad("Use bottom numbers up to 12, so that the parts are big enough to see.");
+    if([A, B].some(x => (x.k === "f" || x.k === "m") && gcd(x.n, x.d) > 1)) return bad(`Write fractions in simplest form: ${[A, B].filter(x => (x.k === "f" || x.k === "m") && gcd(x.n, x.d) > 1).map(x => { const g = gcd(x.n, x.d); return `${x.n}/${x.d} is ${x.d / g === 1 ? x.n / g : `${x.n / g}/${x.d / g}`}`; }).join(", ")}.`);
+    if(t === 4){
+      if(!w(A)) return bad("Start with a whole number. Tab 3 does mixed numbers."); if(A.q.v > 10) return bad("Start with a whole number up to 10."); if(w(B)) return bad("Take away a fraction or a mixed number, such as 2/3 or 1 2/5."); if(B.q.v > A.q.v) return bad(`${nmT(B)} is more than ${A.q.v}. Take away less than you start with.`); return { q:Object.assign(base, { kind:"whole", n:A.q.v, b:B.k === "f" && B.n > B.d ? `${B.n}/${B.d}` : str(B) }) };
+    }
+    if(op === "sub" && w(A) && !w(B)){ if(A.q.v > 10 || B.q.v > A.q.v) return bad("Start with the bigger number, up to 10."); return { q:Object.assign(base, { tab:4, kind:"whole", n:A.q.v, b:str(B) }) }; }
+    if(A.q.v > 6 || B.q.v > 6) return bad("Use numbers up to 6."); if(w(A) || w(B)) return bad("With a whole number, only the wholes change. Use two numbers with a fraction part."); if(A.q.v < 1 && B.q.v < 1) return bad("Tabs 1 and 2 do two fractions that are less than 1. Use at least one mixed number here."); const L = lcm(A.q.d, B.q.d); if(L > 40) return bad(`Those need parts of 1/${L}, too small to see. Use other bottom numbers.`);
+    if(op === "sub"){ if(cmpQ(A.q, B.q) <= 0) return bad(cmpQ(A.q, B.q) ? "Start with the bigger number." : "Those two are the same, so nothing is left. Use two different numbers."); return { q:Object.assign(base, { kind:"msub", a:str(A), b:str(B) }) }; } return { q:Object.assign(base, { kind:"madd", a:str(A), b:str(B) }) };
+  }
+
+  /* ---------------- settings, and the start ---------------- */
+  function paintRows(){ $("workTitle").textContent = "The working"; }
+  { const l = new URLSearchParams(location.search).get("level"), el = $("levSel"); if(l && [...el.options].some(o => o.value === l)) urlSet("lev", l); }
+  wireSet("levSel", "lev", "new"); wireSet("whatToggle", "what"); wireSet("temToggle", "tem");
+  startStage({});
+  TWIN.enter("new", () => { paintMode(); fitChrome(); lastSvg = topSig = hintKey = workFit = storySig = ""; REST.clear(); if(S.step === 0) popCard(); });
+  TWIN.start({ old:"New pair", new:"New question" });
+
+  window.__AFX__ = {
+    S, get ST(){ return ST; }, get IDX(){ return IDX; }, get WL(){ return WL; }, G, REST, REVEAL, CH, CHK:chK, can, newChal, lv, limA, limB, readNum, N_, nmT, nmH, vH, xOf, hopsOf, get RV(){ return RV; }, setRV(id, t){ RV = { id, key:qKey, t }; },
+    derive, makeQ, okQ, qSig, DEFQ, outcomeOf, sceneAt, sceneRaw, frame, ovFor, resFor, boxOf, hitB, txW, needLive, onAct, handDown, handMove, handUp, handOver, liveOn, boxAt, rowHTML, tipOf, atLev, ownParse,
+    setQuestion, next, back, again, showAll, newQ, draw, setMode, rework, openOwn, closeOwn, useOwn, setCalc, setLens, vote, get shell(){ return shell; }
+  };
 })();
 </script>
 </body>
