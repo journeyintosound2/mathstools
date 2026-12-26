@@ -366,6 +366,7 @@ function polynomialGraphFeaturesQuestion() {
 function whichPolynomialGraphQuestion() {
   const roots = cubicRoots().map(r => Math.max(-3, Math.min(3, r)));
   if (new Set(roots).size < 3) return whichPolynomialGraphQuestion();
+  if (roots.every(r => roots.includes(-r || 0))) return whichPolynomialGraphQuestion();   // zeroes like −2, 0, 2: changing every sign gives the same graph, so two choices would be right
   const a = choice([1, -1]);
   const sets = [
     { a, roots },

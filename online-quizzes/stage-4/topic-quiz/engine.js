@@ -429,6 +429,25 @@
     return box;
   }
 
+  /* Four graphs in one picture (A to D) can't be read on a phone: the numbers on them came out 7 pixels high. There, each graph goes
+     on its own answer button, one under another, below the question. If the question is about one of them ("Graph C"), only
+     that one is drawn. Bigger screens keep the one picture. */
+  const smallScreen = () => innerWidth <= 700 || innerHeight <= 500;
+  function graphChoices(q) {
+    const d = q && q.diagram, c = d && d.config;
+    if (!c || q.mode !== "mc" || !smallScreen()) return null;
+    const key = c.diagramType === "options" ? "panels" : c.diagramType === "graph-options" ? "cards" : "", list = key ? c[key] : null;
+    if (!Array.isArray(list) || list.length < 2) return null;
+    const nameOf = (p, i) => bare(p.label || p.option || "ABCDEF"[i]);
+    const one = (p, named) => ({ engine: d.engine, scale: .95, config: Object.assign({}, c, { columns: 1, panelWidth: 230, panelHeight: 140, [key]: [named ? p : Object.assign({}, p, { label: "", option: "" })] }) });
+    if (q.lettered) {
+      const each = q.options.map(o => list.find((p, i) => nameOf(p, i) === bare(o)));
+      return each.every(Boolean) ? { each: each.map(p => one(p)) } : null;
+    }
+    const m = /\b[Gg]raph ([A-F])\b/.exec(bare(q.prompt)), p = m && list.find((x, i) => nameOf(x, i) === m[1]);
+    return p ? { only: one(p, true) } : null;
+  }
+
   function showQuestion() {
     const q = S.qs[S.i], rec = S.recs[S.i];
     S.mcPick = rec ? rec.input : null; S.plotPt = rec && q.mode === "plot" ? rec.input : null;
@@ -437,8 +456,10 @@
     $("qPrompt").innerHTML = q.prompt;
     const dh = $("qDiagram");
     const body = $("qBody");
-    body.classList.toggle("hasDiag", !!q.diagram || q.mode === "plot" || q.mode === "nline");
-    dh.hidden = !q.diagram && q.mode !== "plot" && q.mode !== "nline";
+    const graphs = graphChoices(q); S.graphs = !!graphs;
+    const pic = graphs ? graphs.only || null : q.diagram;
+    body.classList.toggle("hasDiag", !!pic || q.mode === "plot" || q.mode === "nline");
+    dh.hidden = !pic && q.mode !== "plot" && q.mode !== "nline";
     paintSpeak(q);
     if (q.mode === "nline") {
       dh.innerHTML = "";
@@ -449,10 +470,10 @@
       dh.appendChild(g);
       if (rec) { g.classList.add("locked"); g.setPoint && g.setPoint(rec.input); }   // the marks (theirs, and the right point) come from markAnswer
       dh._grid = g;
-    } else drawDiagram(dh, q.diagram);
+    } else drawDiagram(dh, pic);
     // A long, flat picture (a number line, a bar model, a time line) reads better across the
     // card, between the question and the answer box, than squeezed into the right column.
-    body.classList.toggle("wideDiag", q.mode === "nline" || !!(q.diagram && (q.diagram.wide || [...dh.querySelectorAll(".engHolder > svg, .engHolder svg")].some(v => {
+    body.classList.toggle("wideDiag", q.mode === "nline" || !!(pic && (pic.wide || [...dh.querySelectorAll(".engHolder > svg, .engHolder svg")].some(v => {
       const b = (v.getAttribute("viewBox") || "").split(/\s+/).map(Number); return b.length === 4 && b[3] > 0 && b[2] / b[3] > 2.6;
     }))));
 
@@ -461,20 +482,25 @@
     const chk = $("checkBtn"); $("nextBtn").before(chk);
     area.innerHTML = "";
     area.className = "answerArea mode-" + q.mode;
-    body.classList.toggle("picOpts", q.mode === "mc" && q.options.every(o => /<svg/.test(o)));
+    const each = graphs && graphs.each;
+    body.classList.toggle("picOpts", !!each || (q.mode === "mc" && q.options.every(o => /<svg/.test(o))));
     if (q.mode === "mc") {
       /* how long a choice is = its words, not its markup (a fraction is a lot of markup and few words);
          picture choices sit side by side, as wide as the widest picture needs */
       const words = o => String(o).replace(/<svg[\s\S]*?<\/svg>/g, "").replace(/<[^>]*>/g, "").replace(/&#?\w+;/g, "x").length;
       const pics = body.classList.contains("picOpts");
-      const wrap = document.createElement("div"); wrap.className = "choices" + (q.lettered ? " letters" : "") + (pics ? " pics" : q.options.some(o => words(o) > 38) ? " long" : "");
+      const wrap = document.createElement("div"); wrap.className = "choices" + (each ? " graphs" : q.lettered ? " letters" : "") + (pics ? " pics" : q.options.some(o => words(o) > 38) ? " long" : "");
       q.options.forEach((o, k) => {
-        const b = document.createElement("button"); b.type = "button"; b.className = "choice"; b.innerHTML = `<span class="cl">${"ABCDEF"[k]}</span><span class="ct">${foldable(o)}</span>`;
+        const b = document.createElement("button"); b.type = "button"; b.className = "choice"; b.innerHTML = `<span class="cl">${"ABCDEF"[k]}</span><span class="ct">${each ? "" : foldable(o)}</span>`;
+        if (each) b.setAttribute("aria-label", "Graph " + bare(o));
         b.addEventListener("click", () => { if (S.recs[S.i]) return; S.mcPick = k; wrap.querySelectorAll(".choice").forEach((x, j) => x.classList.toggle("sel", j === k)); clearNudge(); submit(); });
         wrap.appendChild(b);
       });
       area.appendChild(wrap);
-      if (pics) wrap.style.setProperty("--pw", Math.ceil(Math.max(...[...wrap.querySelectorAll("svg")].map(s => parseFloat(s.getAttribute("width")) || s.getBoundingClientRect().width || 60))) + "px");
+      if (each) {
+        wrap.querySelectorAll(".ct").forEach((h, k) => drawDiagram(h, each[k]));
+        wrap.style.setProperty("--pw", Math.ceil(Math.max(...[...wrap.querySelectorAll("svg")].map(s => parseFloat(s.style.width) || 60))) + "px");
+      } else if (pics) wrap.style.setProperty("--pw", Math.ceil(Math.max(...[...wrap.querySelectorAll("svg")].map(s => parseFloat(s.getAttribute("width")) || s.getBoundingClientRect().width || 60))) + "px");
     } else if (q.mode === "tf") {
       const wrap = document.createElement("div"); wrap.className = "choices tf";
       [["True", true], ["False", false]].forEach(([t, v]) => {
@@ -777,7 +803,7 @@
     if (left > 1) { card.classList.add("wideText", "most"); if (over() >= left) card.classList.remove("most", ...(cut() ? [] : ["wideText"])); }
   }
   let fitT = 0;
-  addEventListener("resize", () => { clearTimeout(fitT); fitT = setTimeout(() => { if (S.qs && S.qs[S.i]) fitCard(); }, 120); });
+  addEventListener("resize", () => { clearTimeout(fitT); fitT = setTimeout(() => { const q = S.qs && S.qs[S.i]; if (!q || $("quizMain").hidden) return; if (!!graphChoices(q) !== !!S.graphs) showQuestion(); else fitCard(); }, 120); });
   const PRAISE = ["Correct!", "Nice work!", "Spot on!", "Yes!", "That’s it!", "Great thinking!"];
   const pickPraise = () => C.pick(PRAISE);
 

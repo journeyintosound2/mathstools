@@ -50,11 +50,22 @@ Counts are the ones the runs printed on 26 December.
 | Whole-topic worksheets (same banks and pictures), all 130 built again | `test.py`: 130 of 130 OK |
 | Revision Generator tests | `verify.mjs`, `stages.mjs` and all the stage tests pass |
 
+## Added the same day (Jeff: "both yes, go for it")
+
+- **Only the first try scores in every whole-topic quiz.** Integers, Algebraic Techniques, Equations and Angle Relationships used to give the mark for a right answer on Retry. Retry
+  is still there, to put it right: the result line says *Only your first try scores*, then *Correct now* in amber, with no confetti (English, Arabic and Farsi). The first try's record stays
+  while the question is open again (`again` in the record; `first` in Integers), so Retry, Skip, a change of language, going back or submitting early can't win the mark back
+  (`older-five/t_first.py`). The start screen says so (`data-lead` on `legacy-start.js`). In the quizzes for Early Stage 1 to Stage 2 the second go already scored nothing.
+- **Four graphs to choose from, on a phone:** each graph is on its own answer button, under the question (`graphChoices` in `engine.js`; 11 question types). A question about one of them
+  ("Which equation best matches Graph C?") shows only that graph. Numbers on the graphs were 6.8 px high and are now 8.9 px or more at 320 px wide, bigger on a 390 px phone. Bigger screens keep the one picture.
+  Choices that are only letters (A, B, C, D) are in one row on a phone, so the picture and the letters fit together.
+- **Two choices could be the same graph**, found while testing that: Polynomials (*Which graph could be y = x(x − 2)(x + 2)?*: changing the sign of every zero gives the same graph, so a right answer could
+  be marked wrong, about 1 time in 40) and circles in Non-linear Relationships C (two of the wrong choices). Both fixed; `same.py` looks for it.
+- "Which graph does show a function?" is now "Which graph shows a function?". Result lines in Arabic and Farsi read from right to left.
+
 ## Left as it is
 
-- **A right answer on the second try still scores in four of the older five** (Integers, Algebraic Techniques, Equations, Angle Relationships). Fractions, Decimals and
-  Percentages, and the other 125, score only the first check. Jeff to decide.
 - Integers results saved before this, after a Retry, have a total larger than the quiz.
-- On a phone some picture labels are small: 6.8 px at the smallest (four graphs to choose from). Laptops and iPads are fine.
+- On a phone some picture labels are still small, 7.3 to 9.5 px: graphs with many numbers, box plots, networks. Laptops and iPads are fine.
 - After Skip, a few long Stage 5 types (tax tables, a 3D problem, a proof, two graphs) are 120 to 260 px taller than a 1366 × 768 screen; the page scrolls to the feedback.
 - The new Arabic and Farsi wording in the older quizzes wants a fluent proofread.

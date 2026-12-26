@@ -416,9 +416,9 @@ window.MMT_NONLINEAR_ENGINE = (() => {
     const P = typeof window !== "undefined" && window.MMT_PLANE_ENGINE; if (!P) return false;
     if (type === "graph-grid") { const c = planeConfig(config); if (!c) return false; P.render(target, c); return true; }
     if (type === "graph-options") {
-      const panels = (config.cards || []).slice(0, 4).map((k, i) => { const c = planeConfig({ xMin: config.xMin ?? -4, xMax: config.xMax ?? 4, yMin: config.yMin ?? -2, yMax: config.yMax ?? 10, ...k }, true); return c && { ...c, label: k.option || String.fromCharCode(65 + i) }; });
+      const panels = (config.cards || []).slice(0, 4).map((k, i) => { const c = planeConfig({ xMin: config.xMin ?? -4, xMax: config.xMax ?? 4, yMin: config.yMin ?? -2, yMax: config.yMax ?? 10, ...k }, true); return c && { ...c, label: k.option ?? String.fromCharCode(65 + i) }; });
       if (!panels.length || panels.some(p => !p)) return false;
-      P.render(target, { diagramType: "options", columns: 2, panelWidth: 240, panelHeight: 190, panels }); return true;
+      P.render(target, { diagramType: "options", columns: config.columns || 2, panelWidth: config.panelWidth || 240, panelHeight: config.panelHeight || 190, panels }); return true;
     }
     return false;
   }

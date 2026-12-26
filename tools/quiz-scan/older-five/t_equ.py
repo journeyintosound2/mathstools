@@ -34,7 +34,7 @@ with sync_playwright() as pw:
                 if m=='tf': assert not pg.locator('#retryBtn').is_visible()
                 else:
                     tx=pg.locator('#badge').inner_text(); assert E(pg,"tr('correctAnswer')") not in tx,tx
-                    pg.locator('#retryBtn').click(); go(True); exp+=1
+                    pg.locator('#retryBtn').click(); go(True); pg.wait_for_timeout(20); assert 'fixed' in pg.locator('#badge').get_attribute('class'),pg.locator('#badge').inner_text(); assert E(pg,"tr('firstOnly')") in tx,tx   # the first try is the one that scores
             elif k==2: # wrong twice, then shown
                 go(False)
                 if m!='tf': pg.locator('#retryBtn').click(); go(False)

@@ -74,6 +74,7 @@ window.MMT_SERIES = {
       "/interactive-tools/stage-4/number/which-is-bigger/",
       "/interactive-tools/stage-4/number/adding-fractions/",
       "/interactive-tools/stage-4/number/multiplying-fractions-area-model/",
+      "/interactive-tools/stage-4/number/how-many-fit/",
       "/interactive-tools/stage-4/number/fraction-to-percentage/"
     ]
   },
@@ -1119,6 +1120,14 @@ window.MMT_TOOL_RELATED = {
       "/interactive-tools/stage-5/algebra/factorising/",
       "/interactive-tools/stage-5/algebra/simplifying-algebraic-fractions/",
       "/interactive-tools/stage-5/statistics-probability/venn-diagrams/"
+    ]
+  },
+  "/interactive-tools/stage-4/number/how-many-fit/": {
+    "related": [
+      "/interactive-tools/stage-3/number/fraction-of-amount-division/",
+      "/interactive-tools/stage-4/number/negatives-on-the-number-line/",
+      "/interactive-tools/stage-4/number/rounding-decimals/",
+      "/interactive-tools/stage-3/number/multiply-divide-by-ten/"
     ]
   },
   "/interactive-tools/stage-4/number/which-is-bigger/": {
@@ -2736,6 +2745,10 @@ window.MMT_MENU_TEXT = {
   "/interactive-tools/stage-5/number/powers-ladder/?stage=4": {
     "label": "Stage 4 version",
     "small": "Down the ladder to the zero index: MA4-IND-C-01"
+  },
+  "/interactive-tools/stage-4/number/how-many-fit/": {
+    "label": "How Many Fit? Multiplying and Dividing",
+    "small": "Fractions and decimals: bigger or smaller, rectangles, and why you turn it over"
   },
   "/interactive-tools/stage-4/number/which-is-bigger/": {
     "label": "Which Is Bigger? Comparing and Ordering",

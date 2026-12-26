@@ -400,7 +400,7 @@ window.MMT_PLANE_ENGINE = (() => {
     panels.forEach((p, i) => {
       const cx = 10 + (i % cols) * cw; const cy = Math.floor(i / cols) * rh;
       const sub = el("g");
-      text(sub, p.label, cx - 4, cy + 16, { weight: 700, size: TEXT + 4, anchor: "start" });
+      if (p.label) text(sub, p.label, cx - 4, cy + 16, { weight: 700, size: TEXT + 4, anchor: "start" });
       drawPlane(sub, { numbers: false, grid: false, ...p }, { x: cx + 22, y: cy + 26, w: pw, h: ph }, true);
       g.appendChild(sub);
     });

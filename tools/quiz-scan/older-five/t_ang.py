@@ -24,7 +24,7 @@ with sync_playwright() as pw:
                 go(str(a),other) if R else go(str(a+5),None)
                 t=pg.locator('#badge').inner_text(); assert pg.locator('#retryBtn').is_visible()
                 pg.locator('#retryBtn').click(); assert pg.locator('#diagramCard svg').evaluate('e=>e.innerHTML')==svg0,'picture changed'
-                go(str(a),R); right+=1
+                go(str(a),R); tx=t; assert 'fixed' in pg.locator('#badge').get_attribute('class'),pg.locator('#badge').inner_text(); assert E(pg,"tr('firstOnly')") in tx,tx   # the first try is the one that scores
                 if i<8: print(' ',q['id'],'|',t.replace('\n',' '))
             elif m==2:
                 go(str(a+5),R); t1=pg.locator('#badge').inner_text(); pg.locator('#retryBtn').click(); go(str(a+10),R); t=pg.locator('#badge').inner_text(); assert not pg.locator('#retryBtn').is_visible() and str(a) in t,(t,a)

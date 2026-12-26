@@ -23,6 +23,7 @@
  *   <script src="/online-quizzes/stage-4/topic-quiz/legacy-start.js?v=…" defer
  *     data-id="integers" data-title="Computation with Integers" data-outcome="MA4-INT-C-01"
  *     data-basic="…" data-expected="…"></script>
+ * data-lead="…" (optional) replaces the sentence under the title.
  */
 (function () {
   "use strict";
@@ -33,6 +34,7 @@
     id: me.getAttribute("data-id") || location.pathname,
     title: me.getAttribute("data-title") || document.title,
     outcome: me.getAttribute("data-outcome") || "",
+    lead: me.getAttribute("data-lead") || "",
     sub: { basic: me.getAttribute("data-basic") || "", expected: me.getAttribute("data-expected") || "" }
   };
   var root = document.documentElement;
@@ -175,6 +177,7 @@
       prefsId: CFG.id,
       eyebrow: [CFG.outcome && /^MA(\d)/.test(CFG.outcome) ? "Stage " + CFG.outcome.charAt(2) : "", "Whole-topic quiz", CFG.outcome].filter(Boolean).join(" · "),
       title: CFG.title,
+      lead: CFG.lead || undefined,   // the quizzes that let a student fix a wrong answer say that the first try is the one that scores
       counts: counts(), defaultCount: 15,
       levels: levels,
       onStart: begin,

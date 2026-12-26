@@ -2933,6 +2933,14 @@ window.MMT_TOOL_LINKS = {
 
   "MA4-FRC-C-01": [
     {
+      title: "How Many Fit? Multiplying and Dividing",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-4/number/how-many-fit/",
+      ideas: ["multiply-divide"],
+      note: "Multiplying and dividing fractions and decimals, from pictures first. Five tabs. Bigger or smaller? Decide before you work it out: × 3/4 shrinks a bar, ÷ 1/2 cuts it into more pieces, and 1 is where nothing changes (negatives too). Rectangle: 0.3 × 0.4 is 3 rows of 4 in a square of 100, and 1 1/2 × 2 1/3 is four pieces, not two. How many fit? Cut both into the same parts and count, and say what fraction of a piece is left over. Turn it over: 3/4 of a tank is 6 L, so ÷ 3 then × 4, which is why you multiply by the reciprocal. About how much? Problems with an estimate first, and calculator answers you should or shouldn’t trust. Four levels, Sweet to Spicy. Challenges, and type your own.",
+      tags: ["multiplying fractions", "dividing fractions", "multiply fractions", "divide fractions", "multiplying decimals", "dividing decimals", "mixed numbers", "improper fractions", "reciprocal", "invert and multiply", "turn it over", "multiply by the reciprocal", "quotative division", "how many fit", "area model", "rectangle", "partial products", "common denominator", "tenths", "hundredths", "less than 1", "multiplying makes smaller", "dividing makes bigger", "negative", "estimate", "estimation", "reasonable", "calculator", "word problems", "double number line", "unit rate", "bar model", "predict first", "challenge", "type your own", "stage 4"]
+    },
+    {
       title: "Which Is Bigger? Comparing and Ordering",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-4/number/which-is-bigger/",

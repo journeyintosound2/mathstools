@@ -388,11 +388,13 @@ function comparePowerCurvesQuestion() {
 }
 
 /* which-graph: four option cards */
+/* a centre with its numbers swapped, or with one sign wrong: never the right centre, and never the one with both signs wrong */
+const otherCentre = (h, k) => { const [a, b] = [[k, h], [h, -k || 0], [-h || 0, k], [h + 1, k]].find(([x, y]) => !(x === h && y === k) && !(x === (-h || 1) && y === (-k || 1))); return { h: a, k: b }; };
 const FAMILY = {
   parabola: () => { const a = choice([1, -1]); const k = randInt(-3, 3); return { eq: `y = ${a < 0 ? MINUS : ""}x²${addK(k)}`, curve: { kind: "quadratic", a, h: 0, k }, alt: [{ kind: "quadratic", a: -a, h: 0, k }, { kind: "quadratic", a, h: 0, k: -k || 2 }, { kind: "quadratic", a, h: k || 2, k: 0 }] }; },
   exponential: () => { const k = randInt(-2, 2); const neg = Math.random() < 0.5; return { eq: expStr(1, 2, k, neg), curve: { kind: "exp", a: 1, base: neg ? 0.5 : 2, h: 0, k }, alt: [{ kind: "exp", a: 1, base: neg ? 2 : 0.5, h: 0, k }, { kind: "exp", a: -1, base: neg ? 0.5 : 2, h: 0, k }, { kind: "exp", a: 1, base: neg ? 0.5 : 2, h: 0, k: k === 0 ? 2 : -k }] }; },
   hyperbola: () => { const k = choice([2, -2, 4, -4]); const h = randInt(-2, 2); return { eq: hypStr(k, h, 0), curve: { kind: "hyperbola", k, h, v: 0 }, alt: [{ kind: "hyperbola", k: -k, h, v: 0 }, { kind: "hyperbola", k, h: h === 0 ? 2 : -h, v: 0 }, { kind: "hyperbola", k, h: 0, v: h === 0 ? 2 : h }] }; },
-  circle: () => { const h = randInt(-2, 2); const k = randInt(-2, 2); const r = choice([2, 3]); return { eq: circStr(h, k, r * r), curve: { kind: "circle", h, k, r }, alt: [{ kind: "circle", h: -h || 1, k: -k || 1, r }, { kind: "circle", h, k, r: r === 2 ? 3 : 2 }, { kind: "circle", h: k || -1, k: h || 1, r: r + 1 }] }; }
+  circle: () => { const h = randInt(-2, 2); const k = randInt(-2, 2); const r = choice([2, 3]); return { eq: circStr(h, k, r * r), curve: { kind: "circle", h, k, r }, alt: [{ kind: "circle", h: -h || 1, k: -k || 1, r }, { kind: "circle", h, k, r: r === 2 ? 3 : 2 }, { kind: "circle", ...otherCentre(h, k), r }] }; }
 };
 
 function whichGraphQuestion() {

@@ -169,7 +169,6 @@
   };
   const NEG = [["-3/4", "-0.7"], ["-2/5", "-0.35"], ["-1/4", "-0.3"], ["-5/8", "-0.7"], ["-1/2", "-0.45"], ["-0.6", "-0.55"], ["-1/10", "-0.05"], ["-3/5", "-0.65"], ["-4/5", "-0.9"], ["-0.2", "-0.25"], ["-7/8", "-0.8"], ["-1/3", "-0.4"]];
   const CLOSE = [[1, 3], [2, 3], [1, 6], [5, 6], [3, 8], [5, 9], [4, 9], [5, 11], [7, 8], [3, 7], [7, 9], [2, 11]];
-  const N_ = t => readNum(t).x;
   function mkOrd(l){
     if(l === "spicy"){
       const [n, d] = pick(CLOSE), v = n / d, lo = Math.floor(v * 100 + 1e-9), s = Math.random() < .3 ? -1 : 1, sg = s < 0 ? "-" : "", D = decOf(rat(n, d)), F = FN(s * n, d), X = DN(`${sg}0.${String(lo).padStart(2, "0")}`), Y = PCN(`${sg}${lo + 1}`);
@@ -230,8 +229,8 @@
   const REVEAL = ["fit", "use", "cut", "grp", "j1", "j2", "k", "top", "whole", "left", "wh", "add", "parts", "to", "unit", "mid", "close", "hund"];
   const STEPS = { hcf:stepsHcf, cut:stepsCut, join:stepsJoin, miss:stepsMiss, mix:stepsMix, unmix:stepsUnmix, cmp:stepsCmp, dec:stepsDec, btw:stepsBtw, ord:stepsOrd };
   function stepsFor(add0, q, R, set){ STEPS[q.kind](mixAdd(add0, q), q, R, set); }
-  const liveD = o => Object.assign({ dur:900, side:liveCard, sideKey:"live" }, o || {});
-  const LINE = (h, o) => Object.assign({ h }, o || {}), ops = (n, d, k, s) => `${FR(`${n} ${s || "×"} ${k}`, `${d} ${s || "×"} ${k}`)}`;
+
+  const ops = (n, d, k, s) => `${FR(`${n} ${s || "×"} ${k}`, `${d} ${s || "×"} ${k}`)}`;
 
   /* ---------------- tab 1: what fits both? ---------------- */
   function stepsHcf(add, q, R, set){
@@ -400,9 +399,6 @@
   /* =====================================================================
      THE PICTURES
      ===================================================================== */
-  const liveAt = k => isS(k, "live") && !G.card ? needLive() : null, capS = (sp, key, x, y, t, o) => sp.push(txS(key, x, y, t, Object.assign({ cls:"ui", fs:G.u * .92, c:COL.muted, fix:true, own:true }, o || {})));
-  /* one whole, shown above a bar */
-  function wholeS(sp, F, o){ const u = G.u, y = F.y - u * .75, op = o == null ? 1 : o; sp.push(rawS("wh1", `<path d="M${f1(F.x)} ${f1(y - u * .3)}V${f1(y + u * .3)}M${f1(F.x)} ${f1(y)}H${f1(F.x + F.w)}M${f1(F.x + F.w)} ${f1(y - u * .3)}V${f1(y + u * .3)}" stroke="${COL.soft}" stroke-width="1.8" fill="none"/>`, { z:0, o:op })); capS(sp, "wh1t", F.x + F.w / 2, y - u * .5, "one whole", { fs:u * .84, o:op }); }
 
   function sceneRaw(k){ const q = S.q, sp = [], b = roomK(k); ({ hcf:pHcf, cut:pCut, join:pJoin, miss:pMiss, mix:pMix, unmix:pMix, cmp:pCmp, dec:pDec, btw:pBtw, ord:pOrd })[q.kind](sp, k, b); return sp; }
 
@@ -586,7 +582,6 @@
   const near4 = i => { const P = placed()[i], q = S.q; return P != null && Math.abs(P - S.R.X[i].q.v) <= .06 * (q.r[1] - q.r[0]) + 1e-9; };
 
   /* ---------------- the cards ---------------- */
-  const chalB = (L, text, done, go) => `${text ? `<div class="chal${done ? " done" : ""}">${done ? `Done ✓ ${text}` : text}</div>` : ""}<div class="ovBtns">${chip("chal", 1, text ? done ? "Another one" : "Skip this one" : "Give me a challenge", text && done ? " go" : "")}${go || ""}</div>`;
   const pcs = (T, r, u) => { const n = Math.floor(T / r), z = T - n * r; return z ? `${n} ${n === 1 ? "piece" : "pieces"}, and ${z} ${u} left over` : `${n} ${n === 1 ? "piece" : "pieces"} exactly`; };
   function tryCard(){
     const q = S.q, T = tryOf(), u = S.R.C.u, r = T.r, okA = q.a % r === 0, okB = q.b % r === 0; if(okA && okB) T.seen[r] = 1; const L = Object.keys(T.seen).map(Number).sort((a, b) => a - b);

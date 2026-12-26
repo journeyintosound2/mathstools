@@ -112,7 +112,7 @@ function verticalLineTestQuestion() {
   const correct = LETTERS[cards.indexOf(odd)];
   return q({
     type: "vertical-line-test", marks: 1,
-    prompt: `Which graph does ${pickNo ? "NOT " : ""}show a function?`,
+    prompt: `Which graph ${pickNo ? "does NOT show" : "shows"} a function?`,
     diagram: plane({ diagramType: "options", columns: 2, panels: cards.map((g, i) => ({ label: LETTERS[i], xMin: -5, xMax: 5, yMin: -5, yMax: 5, numbers: false, grid: true, curves: g.c ? [g.c] : [], polylines: g.pl ? [{ pts: g.pl }] : [] })) }),
     answer: correct,
     working: [`Graph ${correct} (${odd.n}) ${odd.f ? "passes" : "fails"} the vertical line test.`],

@@ -31,11 +31,11 @@ with sync_playwright() as pw:
                 go(True); exp+=1
             elif k==1:
                 go(False); pg.wait_for_timeout(30); assert E(pg,'state.answered'),q; tx=pg.locator('#badge').inner_text(); assert ca not in tx,tx
-                pg.locator('#retryBtn').click(); go(True); exp+=1
+                pg.locator('#retryBtn').click(); go(True); pg.wait_for_timeout(20); assert 'fixed' in pg.locator('#badge').get_attribute('class'),pg.locator('#badge').inner_text(); assert E(pg,"tr('firstOnly')") in tx,tx   # the first try is the one that scores
             elif k==2:
                 go(False); pg.locator('#retryBtn').click(); go(False); pg.wait_for_timeout(30); assert not pg.locator('#retryBtn').is_visible(); assert ca in pg.locator('#badge').inner_text(); shot('w')
             else: pg.locator('#skipBtn').click(); assert ca in pg.locator('#badge').inner_text(); assert not pg.locator('#retryBtn').is_visible(); shot('w')
-            seen.add(t); rec=json.loads(E(pg,'JSON.stringify(state.records[state.index])')); want=k in(0,1)
+            seen.add(t); rec=json.loads(E(pg,'JSON.stringify(state.records[state.index])')); want=k==0
             if rec['ok']!=want: print('MARK',q,rec)
             if i==5 and L=='en':   # changing language redraws the same question and keeps its mark
                 a=E(pg,'state.questions[5].key'); pg.select_option('#languageSelect','ar'); assert E(pg,'state.answered') and E(pg,'state.questions[5].key')==a; assert 'nativeLine' in pg.locator('#qLabel').inner_html(); pg.select_option('#languageSelect','en')

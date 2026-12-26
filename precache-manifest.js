@@ -1,6 +1,6 @@
 /* Written by tools/build-pwa.mjs — do not edit by hand. */
 self.MMT_PRECACHE = {
- "version": "bc0d9523e5",
+ "version": "8cb12de181",
  "files": [
   "./",
   "assessment/exam-builder/app.js",
@@ -885,6 +885,7 @@ self.MMT_PRECACHE = {
   "interactive-tools/stage-4/number/fraction-bar-number-line/index.html",
   "interactive-tools/stage-4/number/fraction-grid-number-line/index.html",
   "interactive-tools/stage-4/number/fraction-to-percentage/index.html",
+  "interactive-tools/stage-4/number/how-many-fit/index.html",
   "interactive-tools/stage-4/number/integer-addition/index.html",
   "interactive-tools/stage-4/number/integer-combined-signs/index.html",
   "interactive-tools/stage-4/number/integer-combined-signs/lesson-plan.html",

@@ -456,6 +456,8 @@
     .badge .rightAns{ display:inline-block; margin-inline-start:10px; color:#0f172a; font-weight:800; }
     .btn.signBtn{ min-width:46px; padding-left:12px; padding-right:12px; font-size:1.15rem; }
     .nlHelper .nlSvg{ height:auto; max-height:170px; }
+    .badge.fixed{ border-color:rgba(217,119,6,.45); background:rgba(245,158,11,.12); color:#92400e; }
+    .badge .firstOnly{ display:inline-block; margin-inline-start:8px; color:#475569; font-weight:700; font-size:.92em; }
     .badge.ok{ border-color: rgba(22,163,74,.45); background: rgba(22,163,74,.08); color: var(--ok); }
     .badge.bad{ border-color: rgba(220,38,38,.45); background: rgba(220,38,38,.08); color: var(--bad); }
 
@@ -762,7 +764,7 @@
 <script src="/online-quizzes/stage-4/topic-quiz/legacy-skin.js?v=19464dc1" data-title="Computation with Integers — Whole-topic Quiz" defer></script>
 <link rel="stylesheet" href="/online-quizzes/stage-4/topic-quiz/start-screen.css?v=fe8bffe0">
 <script src="/online-quizzes/stage-4/topic-quiz/start-screen.js?v=54f6a44a" defer></script>
-<script src="/online-quizzes/stage-4/topic-quiz/legacy-start.js?v=b418a9eb" defer data-id="integers" data-title="Computation with Integers" data-outcome="MA4-INT-C-01" data-basic="Place integers on a number line, add and subtract with a number line, compare and order integers, and multiply and divide integers." data-expected="Integers on a number line, calculations with all four operations, comparing expressions, combining signs and the order of operations."></script>
+<script src="/online-quizzes/stage-4/topic-quiz/legacy-start.js?v=8d2e3934" defer data-id="integers" data-lead="Choose a level and the question types, then start. Your first try at each question is the one that scores. If you miss one, you can fix it." data-title="Computation with Integers" data-outcome="MA4-INT-C-01" data-basic="Place integers on a number line, add and subtract with a number line, compare and order integers, and multiply and divide integers." data-expected="Integers on a number line, calculations with all four operations, comparing expressions, combining signs and the order of operations."></script>
 </head>
 
 <body>
@@ -2107,7 +2109,7 @@ function scaleHardExpressions(){
     if(currentLevel){
       setLevelUI(currentLevel);
       if(typeOverlay.classList.contains('show')) renderTypesForLevel(currentLevel);
-      if(questions.length && !levelOverlay.classList.contains('show') && !typeOverlay.classList.contains('show') && !resultOverlay.classList.contains('show')){ if(hasMarked) undoMark(); renderQuestion(); }
+      if(questions.length && !levelOverlay.classList.contains('show') && !typeOverlay.classList.contains('show') && !resultOverlay.classList.contains('show'))renderQuestion();
     }else{
       resetShell();
     }
@@ -2318,6 +2320,7 @@ function scaleHardExpressions(){
   function clearBadge(){
     badge.className = "badge";
     badge.innerHTML = "";
+    badge.dir = language === "en" ? "ltr" : "rtl";   // the result reads right to left in Arabic and Farsi
   }
 
   function showBadge(kind, text){
@@ -2341,7 +2344,7 @@ function scaleHardExpressions(){
   function initScoreMap(){
     if (MMTSubmit) MMTSubmit.reset();
     scoreByType = new Map();
-    lastMark = null; wrongTries = 0; triesFor = -1;
+    first = null; wrongTries = 0;
     for (const t of selectedTypes){
       scoreByType.set(t, { correct:0, total:0, skipped:0 });
     }
@@ -2945,15 +2948,12 @@ function scaleHardExpressions(){
     if (q.mode === "order") return q.answer.map(showInt).join(", ");
     return showInt(Number(q.answer));
   }
-  /* the mark just given for this question, so that Retry (or a change of language) can take it back */
-  let lastMark = null, wrongTries = 0, triesFor = -1;
-  function undoMark(){
-    if (!lastMark) return;
-    const o = scoreByType.get(lastMark.type);
-    if (o){ o.total -= 1; if (lastMark.correct) o.correct -= 1; if (lastMark.skipped) o.skipped -= 1; }
-    lastMark = null; hasMarked = false;
-    if (MMTSubmit) MMTSubmit.refresh();
-  }
+  /* ONLY THE FIRST TRY SCORES (Jeff, 26 Dec 2026), as in the other whole-topic quizzes. `first` is this question's first try: it is
+     counted once and never taken back, so Retry, a change of language or an early submit can't change the mark. */
+  let first = null, wrongTries = 0;
+  const FIXED_NOW = { en:"Correct now ✓", fa:"حالا درست است ✓", ar:"صحيح الآن ✓" };
+  const FIRST_ONLY = { en:"Only your first try scores.", fa:"فقط تلاش اول امتیاز دارد.", ar:"تُحسب المحاولة الأولى فقط." };
+  const firstOnly = () => ` <span class="firstOnly" dir="auto">${FIRST_ONLY[language]}</span>`;
 
   function markCurrent(isSkip=false){
     const q = questions[idx];
@@ -2962,14 +2962,13 @@ function scaleHardExpressions(){
       showBadge("bad", ({ en:"Answer first, or press Skip.", fa:"ابتدا پاسخ دهید یا Skip را بزنید.", ar:"أجب أولًا أو اضغط Skip." })[language]);
       return;
     }
-    if (triesFor !== idx){ triesFor = idx; wrongTries = 0; }
-
-    bump(type, "total");
+    const again = !!first && first.idx === idx;   // this question has had its first try
+    if (!again){ wrongTries = 0; bump(type, "total"); }
 
     let correct = false;
 
     if (isSkip){
-      bump(type, "skipped");
+      if (!again) bump(type, "skipped");
       showBadge("bad", L().skippedWrong);
     } else {
       if (q.mode === "numberline"){
@@ -2994,20 +2993,22 @@ function scaleHardExpressions(){
       }
 
       if (correct){
-        bump(type, "correct");
-        showBadge("ok", L().correct);
+        if (!again) bump(type, "correct");
+        if (again && !first.correct) showBadge("fixed", FIXED_NOW[language] + firstOnly());
+        else showBadge("ok", L().correct);
       } else {
         wrongTries++;
-        showBadge("bad", L().incorrect);
+        showBadge("bad", L().incorrect + firstOnly());
       }
     }
-    lastMark = { type, correct, skipped:isSkip };
+    if (!again) first = { idx, correct };
     /* a skipped question, or a second wrong go, shows the answer (and then there is no more Retry) */
     const settled = correct || isSkip || wrongTries >= 2;
     if (!correct && settled){
       if (interactionApi && interactionApi.showAnswer) interactionApi.showAnswer(q.mode === "numberline" ? q.v : q.answer);
       const a = shownAnswer(q);
-      if (a) showBadge("bad", `${isSkip ? L().skippedWrong : L().incorrect} <span class="rightAns" dir="auto">${CORRECT_ANSWER[language]} <bdi dir="ltr">${a}</bdi></span>`);
+      if (!a) showBadge("bad", isSkip ? L().skippedWrong : L().incorrect);   // the number line shows the answer itself
+      else showBadge("bad", `${isSkip ? L().skippedWrong : L().incorrect} <span class="rightAns" dir="auto">${CORRECT_ANSWER[language]} <bdi dir="ltr">${a}</bdi></span>`);
     }
 
     if (interactionApi && typeof interactionApi.setDisabled === "function") interactionApi.setDisabled(true);
@@ -3019,7 +3020,6 @@ function scaleHardExpressions(){
 
   function goNext(){
     if (!hasMarked) return;
-    lastMark = null;
     idx++;
     if (idx >= questions.length){
       finish();
@@ -3030,7 +3030,6 @@ function scaleHardExpressions(){
 
   function retry(){
     if (!hasMarked) return;
-    undoMark();   // the earlier try is replaced, not added: the quiz is still out of its own number of questions
     clearBadge();
     hideActionButtons();
     renderQuestion();

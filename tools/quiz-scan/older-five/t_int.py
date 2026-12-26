@@ -6,7 +6,7 @@ with sync_playwright() as pw:
     for lev,types in [('basic','place,calc,ineq,order,mult,div'),('expected','place_ce,calc_ce,comp_ce,signs_ce,oop_ce')]:
         pg=open_(c,'int',f'?assignment=1&level={lev}&types={types}&count=12',src)
         pg.get_by_role('button',name='Skip student code').click(); pg.wait_for_timeout(200)
-        seen=set()
+        seen=set(); right=0
         for i in range(12):
             q=json.loads(E(pg,"JSON.stringify(questions[idx])"))
             if q['type'] not in seen: seen.add(q['type']); pg.wait_for_timeout(60); pg.screenshot(path=f"{SHOT}{q['type']}.png")
@@ -31,15 +31,15 @@ with sync_playwright() as pw:
                     pg.locator('.ansInput').first.fill(v.replace('-','−') if i%2 and not src else v)
             if i%3==0:   # wrong, retry, right
                 ans(False); pg.keyboard.press('Enter'); pg.wait_for_timeout(40)
-                pg.locator('#retryBtn').click(); ans(True); pg.keyboard.press('Enter')
+                assert 'Only your first try scores' in pg.locator('#badge').inner_text(); pg.locator('#retryBtn').click(); ans(True); pg.keyboard.press('Enter'); assert 'fixed' in pg.locator('#badge').get_attribute('class')
             elif i%3==1 and i<8:  # wrong twice
                 ans(False); pg.keyboard.press('Enter'); pg.locator('#retryBtn').click(); ans(False); pg.keyboard.press('Enter'); pg.wait_for_timeout(250)
                 print(q['type'],'|',pg.locator('#badge').inner_text().replace('\n',' '),'| retry shown',pg.locator('#retryBtn').is_visible(), q.get('answer',q.get('sym',q.get('v'))))
                 pg.screenshot(path=f"{SHOT}wrong_{q['type']}.png")
             else:
                 if not src: pg.keyboard.press('Enter'); assert E(pg,"hasMarked")==False,(q)
-                ans(True); pg.keyboard.press('Enter')
+                ans(True); pg.keyboard.press('Enter'); right+=1
             pg.wait_for_timeout(30); print(q['type'],q.get('prompt',''),E(pg,"JSON.stringify(currentScoreTotals())"))
             pg.locator('#nextBtn').click()
-        pg.wait_for_timeout(100); print('FINISH',pg.locator('#scoreLine').inner_text()); print(pg.errs)
+        pg.wait_for_timeout(100); print('FINISH',pg.locator('#scoreLine').inner_text(),'expected',right); assert json.loads(E(pg,'JSON.stringify(currentScoreTotals())'))=={'total':12,'correct':right,'skipped':0}; print(pg.errs)
     b.close()

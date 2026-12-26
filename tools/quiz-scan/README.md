@@ -14,11 +14,13 @@ picture engine, `online-quizzes/stage-4/topic-quiz/` or `s1.js` … `s5.js`, `k.
 | `dom.py N width height [pages]` | draws the questions on the real page: missing or empty pictures, labels cut off or on top of each other, small labels, sideways scroll | `dom.py 2 390 844` |
 | `odd.py N [pages]` | pictures drawn much smaller or emptier than the others of their type | `odd.py 14 stage-5` |
 | `graph-window.mjs N` | every point of a number-plane picture inside its grid, and the y-axis in it | `node graph-window.mjs 100` |
+| `four.py N` | on a phone, four lettered graphs are four answer buttons: right one marked right, labels big enough, back to one picture when the screen grows | `four.py 5` |
+| **`same.py N [pages]`** | two choices with the same picture, so that a right answer could be marked wrong | `same.py 300 stage-5` |
 | `play.py [pages]` | start screen → skip through → result screen; the teacher's link → straight into question 1 | `play.py` |
 | `many.py page type n out.png [width] [after]` | a sheet of n questions of one type, to look at | after `gen.py` |
 
 `older-five/` is for the five Stage 4 quizzes with engines of their own (Integers, Fractions Decimals Percentages, Algebraic Techniques, Equations, Angle
-Relationships): `g_*.py` work every answer out again from the words on the page, `t_*.py width height language` play them through, and `saves.py` signs in to a
+Relationships): `g_*.py` work every answer out again from the words on the page, `t_*.py width height language` play them through, `t_first.py language` tries every way of winning back a mark after a wrong first try, and `saves.py` signs in to a
 stand-in for the cloud and prints what each one saves (one record each, no typed answers).
 
 **Look as well as run.** The rules find what they were told to look for; the pictures of a new or changed type still need a look (`many.py`).
