@@ -418,6 +418,14 @@ export const MMT_TOOLS = Object.freeze([
     notes: "3D classroom game (2026-11-28); category Quiz so it can be set from Set an Online Task. Students practise throwing from 2/4/6 m, set a cost to play and run a prize stall, then answer 6 auto-marked check-for-understanding questions built from their own data. The achievement is saved when the check is finished: score = right out of 6; types[] in the object shape bt-estimate / bt-complement / bt-expected / bt-breakeven / bt-luck / bt-sample, plus facets throws:n, days:n, bestProfit:n, spot:x, lang:x, hard:on. Every practice throw is ALSO saved separately (binTossThrows / binTossStudents / binTossStats via the recordBinTossThrows function) for the teacher view inside the game. No typed answers stored. masteryTopic 'bin-toss'.",
   },
   {
+    toolId: "run-the-stall", title: "Run the Stall", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "run-the-stall-student-game", topics: ["statistics-probability"], stage: "Stage 5",
+    launchUrl: "/interactive-tools/stage-5/statistics-probability/run-the-stall/",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "Student game (2026-12-27), Phase 5 of the Probability series; category Quiz so it can be set from Set an Online Task. Three days of a school fair (two throws, two counters, a second chance), 21 marks, Sweet/Mild/Medium/Spicy, plus a free 'Your own stall' that saves nothing. Only the FIRST try at a question scores. types[] in the object shape: rs-results, rs-share, rs-remember, rs-groups, rs-none, rs-design, rs-cost, rs-profit, rs-luck, rs-better, plus facets level:, stars:, raised:, help:, calc:. No typed answers stored. masteryTopic 'run-the-stall'.",
+  },
+  {
     toolId: "kids-chess-adventure", title: "Kids Chess Adventure", category: "Game",
     enabled: true, resultCollection: "achievements", richCollection: null,
     achievementToolName: "kids-chess-adventure", topics: ["chess"], stage: "All stages",

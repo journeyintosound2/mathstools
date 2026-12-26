@@ -257,6 +257,7 @@ window.MMT_SERIES = {
     "name": "Properties of Geometrical Figures",
     "tools": [
       "/interactive-tools/stage-4/measurement-space/where-can-c-go/",
+      "/interactive-tools/stage-4/measurement-space/is-a-square-a-rectangle/",
       "/interactive-tools/stage-5/measurement-space/same-shape-any-size/",
       "/interactive-tools/stage-5/measurement-space/enough-to-be-sure/",
       "/interactive-tools/stage-5/measurement-space/all-the-way-round/",
@@ -540,6 +541,15 @@ window.MMT_TOOL_RELATED = {
       "/interactive-tools/stage-4/measurement-space/perimeter-plane-shapes/",
       "/interactive-tools/stage-4/measurement-space/area-of-a-triangle/",
       "/interactive-tools/stage-4/measurement-space/squares-on-the-sides/"
+    ]
+  },
+  "/interactive-tools/stage-4/measurement-space/is-a-square-a-rectangle/": {
+    "related": [
+      "/interactive-tools/stage-4/measurement-space/area-of-a-parallelogram/",
+      "/interactive-tools/stage-4/measurement-space/area-of-a-trapezium/",
+      "/interactive-tools/stage-4/measurement-space/angle-chase/",
+      "/interactive-tools/stage-5/algebra/slide-flip-turn/",
+      "/interactive-tools/stage-5/algebra/is-it-really/"
     ]
   },
   "/interactive-tools/stage-4/measurement-space/angle-chase/": {
@@ -1471,6 +1481,15 @@ window.MMT_TOOL_RELATED = {
       "/interactive-tools/stage-4/statistics-probability/bin-toss/",
       "/interactive-tools/stage-5/statistics-probability/financial-expectation-spinner/",
       "/interactive-tools/stage-5/statistics-probability/samples-and-surveys/"
+    ],
+    "practise": [
+      {
+        "href": "/interactive-tools/stage-5/statistics-probability/run-the-stall/",
+        "kind": "quiz",
+        "group": "Student game",
+        "label": "Run the Stall: the student game",
+        "small": "Build a stall, work out the chance, set the price; can be set as a task"
+      }
     ]
   },
   "/interactive-tools/stage-5/statistics-probability/at-least-one/": {
@@ -1478,6 +1497,15 @@ window.MMT_TOOL_RELATED = {
       "/interactive-tools/stage-4/statistics-probability/bin-toss/",
       "/interactive-tools/stage-4/number/multiplying-fractions-area-model/",
       "/interactive-tools/stage-5/number/compound-interest/"
+    ],
+    "practise": [
+      {
+        "href": "/interactive-tools/stage-5/statistics-probability/run-the-stall/",
+        "kind": "quiz",
+        "group": "Student game",
+        "label": "Run the Stall: the student game",
+        "small": "Build a stall, work out the chance, set the price; can be set as a task"
+      }
     ]
   },
   "/interactive-tools/stage-5/statistics-probability/does-it-remember/": {
@@ -1485,6 +1513,15 @@ window.MMT_TOOL_RELATED = {
       "/interactive-tools/stage-4/statistics-probability/bin-toss/",
       "/interactive-tools/stage-5/statistics-probability/samples-and-surveys/",
       "/interactive-tools/stage-4/number/multiplying-fractions-area-model/"
+    ],
+    "practise": [
+      {
+        "href": "/interactive-tools/stage-5/statistics-probability/run-the-stall/",
+        "kind": "quiz",
+        "group": "Student game",
+        "label": "Run the Stall: the student game",
+        "small": "Build a stall, work out the chance, set the price; can be set as a task"
+      }
     ]
   },
   "/interactive-tools/stage-5/statistics-probability/two-shots/": {
@@ -1493,6 +1530,15 @@ window.MMT_TOOL_RELATED = {
       "/interactive-tools/stage-5/statistics-probability/financial-expectation-spinner/",
       "/interactive-tools/stage-4/number/multiplying-fractions-area-model/",
       "/interactive-tools/stage-5/statistics-probability/samples-and-surveys/"
+    ],
+    "practise": [
+      {
+        "href": "/interactive-tools/stage-5/statistics-probability/run-the-stall/",
+        "kind": "quiz",
+        "group": "Student game",
+        "label": "Run the Stall: the student game",
+        "small": "Build a stall, work out the chance, set the price; can be set as a task"
+      }
     ]
   },
   "/interactive-tools/stage-5/statistics-probability/battle-royale/": {
@@ -2199,6 +2245,14 @@ window.MMT_MENU_TEXT = {
   "/interactive-tools/stage-4/measurement-space/where-can-c-go/": {
     "label": "Where Can C Go? Types of Triangles",
     "small": "Marks, equal sides, the largest angle, and two names"
+  },
+  "/interactive-tools/stage-4/measurement-space/is-a-square-a-rectangle/": {
+    "label": "Is a Square a Rectangle? Quadrilaterals",
+    "small": "Fold, turn and pull six shapes, then find every name that fits"
+  },
+  "/interactive-tools/stage-4/measurement-space/is-a-square-a-rectangle/lesson-plan.html": {
+    "label": "Fold It, Turn It",
+    "small": "A 50-minute paper lesson, with six shapes to cut out"
   },
   "/interactive-tools/stage-4/measurement-space/angle-chase/": {
     "label": "Angle Chase: Points, Parallel Lines and Reasons",

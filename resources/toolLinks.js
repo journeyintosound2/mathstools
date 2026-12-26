@@ -1157,6 +1157,14 @@ window.MMT_TOOL_LINKS = {
       tags: ["worksheet generator", "printable", "whole topic", "2D shapes", "triangles", "quadrilaterals", "symmetry", "transformations"]
     },
     {
+      title: "Where Can C Go? Types of Triangles (Stage 3: by their sides)",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-4/measurement-space/where-can-c-go/?tab=2&level=sweet&stage=3",
+      ideas: ["classify-shapes"],
+      note: "Naming triangles by their sides. A triangle with three lengths: is it equilateral, isosceles or scalene? Fold it to see which angles match, turn it round to see that its name doesn't change, and pull a corner to make another one. An equilateral triangle is isosceles too, and the class sees why. This opens the By its sides tab at Sweet; the other tabs and levels are Stage 4.",
+      tags: ["triangle", "triangles", "types of triangles", "classify triangles", "isosceles", "equilateral", "scalene", "equal sides", "tick marks", "sides", "properties", "2D shapes", "predict first", "stage 3"]
+    },
+    {
       title: "Slide, Flip, Turn (Stage 3: squares, no coordinates)",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-5/algebra/slide-flip-turn/?tab=1&stage=3",
@@ -3262,6 +3270,22 @@ window.MMT_TOOL_LINKS = {
       ideas: ["classify-triangles"],
       note: "A and B stay still, and C can go anywhere. Where can it go, and still make that kind of triangle? Four tabs. Read the marks: △ABC, side c opposite ∠C, equal marks and the right-angle box; then a triangle that looks isosceles but has no marks: pull a corner and see what was never a fact. By its sides: drag C until two sides are equal, mark every place, and they make one line and two circles; where they all cross, all three sides are equal, so an equilateral triangle is isosceles too. By its angles: paint the board by the largest angle; right-angled is only the edge between acute and obtuse (two lines and a circle, shown with the corner of a sheet of paper). Two names: the two maps together and a 3 × 3 table of sides by angles, where 7 of the 9 boxes can be made and two can't, and why. Predict first; Sweet to Spicy, from naming one triangle to finding every place for C; challenges; type your own marks, sides or angles.",
       tags: ["triangle", "triangles", "types of triangles", "classify triangles", "classifying triangles", "naming triangles", "label a triangle", "triangle notation", "marks", "equal marks", "tick marks", "right angle mark", "isosceles", "equilateral", "scalene", "acute-angled", "right-angled", "obtuse-angled", "acute", "obtuse", "right angle", "opposite side", "longest side", "largest angle", "equal angles", "base angles", "properties of triangles", "two names", "sides and angles", "perpendicular bisector", "circle", "locus", "triangle inequality", "is it possible", "predict first", "challenge", "type your own", "dynamic geometry", "stage 4"]
+    },
+    {
+      title: "Is a Square a Rectangle? Quadrilaterals and Their Properties",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-4/measurement-space/is-a-square-a-rectangle/",
+      ideas: ["classify-quadrilaterals"],
+      note: "Find the facts first, then the names. Four tabs. Go round it: name a quadrilateral in order round its corners, opposite and adjacent, diagonals; push a corner in until it is non-convex. Fold, turn, measure: predict what is true of every parallelogram, rectangle, rhombus, square, kite and trapezium, then test it with a half turn, a fold along a diagonal and a fold down the middle, and pull it to see what stays true. Clues: after each clue, what must it be, what could it be and what can't it be? More than one name: is a square a rectangle? Check what the name needs, turn the question round, and climb the family. Predict first; Sweet to Spicy, from one fact about one shape to which one more clue settles it; always, sometimes or never; challenges; type your own shape, clues or names. A trapezium has at least one pair of parallel sides, with a note for classes whose textbook says exactly one.",
+      tags: ["quadrilateral", "quadrilaterals", "properties of quadrilaterals", "classify quadrilaterals", "classifying quadrilaterals", "special quadrilaterals", "parallelogram", "rectangle", "rhombus", "square", "kite", "trapezium", "trapezoid", "is a square a rectangle", "hierarchy", "family tree", "inclusive definitions", "convex", "non-convex", "concave", "naming quadrilaterals", "diagonals", "diagonals bisect each other", "equal diagonals", "perpendicular diagonals", "opposite sides", "opposite angles", "adjacent sides", "parallel sides", "marks", "tick marks", "arrows", "folding", "half turn", "symmetry", "clues", "always sometimes never", "must be could be", "predict first", "challenge", "type your own", "dynamic geometry", "stage 4"]
+    },
+    {
+      title: "Is a Square a Rectangle? — Lesson Plan: Fold It, Turn It",
+      kind: "Lesson plan",
+      url: "/interactive-tools/stage-4/measurement-space/is-a-square-a-rectangle/lesson-plan.html",
+      ideas: ["classify-quadrilaterals"],
+      note: "50 minutes, in pairs, paper first. Students cut out six shapes and trace each one, then turn it halfway round on its outline and fold it along each diagonal and down the middle. Does it fit? They fill in one table, find what each test shows, and see that the square passes every test: so is a square a rectangle? The last ten minutes go to the board. One-page plan with the answers, and one page of shapes to cut out with the table on it.",
+      tags: ["lesson plan", "printable", "hands-on", "cut out", "scissors", "fold", "folding", "half turn", "tracing", "pairs", "quadrilaterals", "properties of quadrilaterals", "parallelogram", "rectangle", "rhombus", "square", "kite", "trapezium", "diagonals", "is a square a rectangle", "no devices", "predict first", "stage 4"]
     },
     {
       title: "All the Way Round: Angle Sums of Triangles and Quadrilaterals",
@@ -8215,6 +8239,14 @@ window.MMT_TOOL_LINKS = {
       ideas: ["simulations", "multistage-problems", "multistage"],
       note: "Design a simulation, use it, and decide whether to trust it. What can stand in for opening a packet, what is one go, and how many goes are enough? Collect a full set of stickers, paint the digits that mean a win, run tomorrow's stall 1,000 times to choose how many prizes to buy, name a hidden bag from its draws, and find the mistake in somebody else's plan. Three levels; type your own.",
       tags: ["probability", "simulation", "design a simulation", "random numbers", "random digits", "die", "coin", "spinner", "trial", "model", "relative frequency", "experimental probability", "theoretical probability", "expected number", "prediction", "sample size", "long run", "law of large numbers", "collector", "stickers", "game", "whole-class game", "class data", "multistage", "at least one"]
+    },
+    {
+      title: "Run the Stall (student game)",
+      kind: "Game",
+      url: "/interactive-tools/stage-5/statistics-probability/run-the-stall/",
+      ideas: ["multistage", "multistage-problems", "simulations"],
+      note: "Students run a two-stage prize stall on their own device for three days of the school fair. Build it to fit the fair's rule, test it 100 times, work out the chance, set a price, open for the day, then ask whether the day was luck or a good price. Two throws, two counters kept, then a second chance. Four levels, and a stall of their own to play with. Can be set as an online task; saves a score and which skills were right.",
+      tags: ["probability", "multistage", "tree diagram", "independent events", "dependent events", "without replacement", "at least one", "complement", "simulation", "relative frequency", "expected value", "average", "profit", "price", "game", "student game", "business", "school fair", "stall", "own device", "online task", "luck"]
     },
     {
       title: "Probability Spinner Simulator",

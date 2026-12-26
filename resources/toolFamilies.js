@@ -551,6 +551,9 @@ window.MMT_TOOL_FAMILIES = {
     "/online-quizzes/stage-4/measurement-space/perimeter-plane-shapes.html"
   ],
   "/interactive-tools/stage-4/measurement-space/where-can-c-go/": [],
+  "/interactive-tools/stage-4/measurement-space/is-a-square-a-rectangle/": [
+    "/interactive-tools/stage-4/measurement-space/is-a-square-a-rectangle/lesson-plan.html"
+  ],
   "/interactive-tools/stage-4/measurement-space/angle-chase/": [
     "/worksheet-creators/stage-4/measurement-space/angles-and-parallel-lines.html",
     "/online-quizzes/stage-4/measurement-space/angle-chase/naming-and-angles-at-a-point.html",
