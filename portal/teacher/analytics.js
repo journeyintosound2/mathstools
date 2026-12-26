@@ -10,7 +10,7 @@
  * marks were lost (per question type), reteach groups + matching teaching
  * tools, levels, and a student × question-type grid.
  */
-import { skillsOf, levelOf, quizKey, quizReport, taskRecords, taskLevel, skillsAcross, windowStats, DAY } from "../shared/quizInsights.js?v=6a25c26d";
+import { skillsOf, levelOf, quizKey, quizReport, taskRecords, taskLevel, skillsAcross, windowStats, DAY } from "../shared/quizInsights.js?v=9e167562";
 
 let C = null;
 const A = { tab: "overview", cls: "", win: 28, view: null, taskFilter: "open", sort: { key: "best", dir: 1 }, attempts: { tool: "", q: "" } };

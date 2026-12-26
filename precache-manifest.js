@@ -1,6 +1,6 @@
 /* Written by tools/build-pwa.mjs — do not edit by hand. */
 self.MMT_PRECACHE = {
- "version": "9d136025c0",
+ "version": "e72fd16a0f",
  "files": [
   "./",
   "assessment/exam-builder/app.js",
@@ -820,6 +820,8 @@ self.MMT_PRECACHE = {
   "interactive-tools/stage-4/measurement-space/area-of-a-trapezium/index.html",
   "interactive-tools/stage-4/measurement-space/area-of-a-triangle/index.html",
   "interactive-tools/stage-4/measurement-space/circumference-of-a-circle/index.html",
+  "interactive-tools/stage-4/measurement-space/is-a-square-a-rectangle/index.html",
+  "interactive-tools/stage-4/measurement-space/is-a-square-a-rectangle/lesson-plan.html",
   "interactive-tools/stage-4/measurement-space/perimeter-area-rectangle/index.html",
   "interactive-tools/stage-4/measurement-space/perimeter-area-rectangle/lesson-plan.html",
   "interactive-tools/stage-4/measurement-space/perimeter-plane-shapes/index.html",
@@ -1007,6 +1009,7 @@ self.MMT_PRECACHE = {
   "interactive-tools/stage-5/statistics-probability/does-it-remember/index.html",
   "interactive-tools/stage-5/statistics-probability/financial-expectation-spinner/index.html",
   "interactive-tools/stage-5/statistics-probability/quartiles-box-plots/index.html",
+  "interactive-tools/stage-5/statistics-probability/run-the-stall/index.html",
   "interactive-tools/stage-5/statistics-probability/samples-and-surveys/index.html",
   "interactive-tools/stage-5/statistics-probability/stand-in/index.html",
   "interactive-tools/stage-5/statistics-probability/standard-deviation/index.html",

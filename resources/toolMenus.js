@@ -258,6 +258,7 @@ window.MMT_SERIES = {
     "tools": [
       "/interactive-tools/stage-4/measurement-space/where-can-c-go/",
       "/interactive-tools/stage-4/measurement-space/is-a-square-a-rectangle/",
+      "/interactive-tools/stage-4/measurement-space/must-it-be/",
       "/interactive-tools/stage-5/measurement-space/same-shape-any-size/",
       "/interactive-tools/stage-5/measurement-space/enough-to-be-sure/",
       "/interactive-tools/stage-5/measurement-space/all-the-way-round/",
@@ -552,11 +553,20 @@ window.MMT_TOOL_RELATED = {
       "/interactive-tools/stage-5/algebra/is-it-really/"
     ]
   },
+  "/interactive-tools/stage-4/measurement-space/must-it-be/": {
+    "related": [
+      "/interactive-tools/stage-4/measurement-space/angle-chase/",
+      "/interactive-tools/stage-4/measurement-space/reading-a-protractor/",
+      "/interactive-tools/stage-4/measurement-space/area-of-a-triangle/",
+      "/interactive-tools/stage-4/measurement-space/angles-parallel-lines/",
+      "/interactive-tools/stage-4/algebra/multi-step-double-numberline/"
+    ]
+  },
   "/interactive-tools/stage-4/measurement-space/angle-chase/": {
     "related": [
       "/interactive-tools/stage-4/measurement-space/angles-parallel-lines/",
       "/interactive-tools/stage-4/measurement-space/reading-a-protractor/",
-      "/interactive-tools/stage-5/measurement-space/all-the-way-round/",
+      "/interactive-tools/stage-4/measurement-space/must-it-be/",
       "/interactive-tools/stage-5/measurement-space/look-up-look-down/",
       "/interactive-tools/stage-5/measurement-space/which-way-bearings/"
     ]
@@ -2254,6 +2264,14 @@ window.MMT_MENU_TEXT = {
     "label": "Fold It, Turn It",
     "small": "A 50-minute paper lesson, with six shapes to cut out"
   },
+  "/interactive-tools/stage-4/measurement-space/must-it-be/": {
+    "label": "Must It Be? Angle Sums and Reasons",
+    "small": "180°, the angle outside, 360°, and finding angles and sides with reasons"
+  },
+  "/interactive-tools/stage-4/measurement-space/must-it-be/tear-the-corners.html": {
+    "label": "Tear the Corners",
+    "small": "Half a page for each student, for the paper start"
+  },
   "/interactive-tools/stage-4/measurement-space/angle-chase/": {
     "label": "Angle Chase: Points, Parallel Lines and Reasons",
     "small": "Name it, at a point, crossing and parallel lines, a reason for every step"
@@ -2453,10 +2471,6 @@ window.MMT_MENU_TEXT = {
   "/interactive-tools/stage-5/measurement-space/all-the-way-round/": {
     "label": "All the Way Round: Angles in Polygons",
     "small": "Cut it into triangles, walk round the exterior angles, regular polygons, reason it out"
-  },
-  "/interactive-tools/stage-5/measurement-space/all-the-way-round/?tab=1&stage=4": {
-    "label": "Stage 4: triangles and quadrilaterals",
-    "small": "The angle sums of a triangle (180°) and a quadrilateral (360°), tagged MA4-GEO-C-01"
   },
   "/interactive-tools/stage-5/measurement-space/enough-to-be-sure/": {
     "label": "Enough to Be Sure: Congruent and Similar Triangles",

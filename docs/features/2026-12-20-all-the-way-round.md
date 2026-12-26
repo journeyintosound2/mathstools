@@ -9,7 +9,7 @@ Jeff's decisions (20 Dec 2026):
 1. The thing that walks round the polygon and turns at each corner is a **little walker** (a top-down figure), not an
    arrow or a turtle.
 2. **Reason it out** uses NSW reason wording, and each reason is **chosen from a bank** before the angle is found.
-3. The **Cut it into triangles** tab is also listed under Stage 4 **MA4-GEO-C-01** (triangle and quadrilateral sums).
+3. The **Cut it into triangles** tab is also listed under Stage 4 **MA4-GEO-C-01** (triangle and quadrilateral sums). That listing was taken away on 27 Dec 2026, when Must It Be? came in; the link still opens.
 
 ## Where it lives
 

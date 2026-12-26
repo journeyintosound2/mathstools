@@ -3288,12 +3288,20 @@ window.MMT_TOOL_LINKS = {
       tags: ["lesson plan", "printable", "hands-on", "cut out", "scissors", "fold", "folding", "half turn", "tracing", "pairs", "quadrilaterals", "properties of quadrilaterals", "parallelogram", "rectangle", "rhombus", "square", "kite", "trapezium", "diagonals", "is a square a rectangle", "no devices", "predict first", "stage 4"]
     },
     {
-      title: "All the Way Round: Angle Sums of Triangles and Quadrilaterals",
+      title: "Must It Be? Angle Sums and Reasons",
       kind: "Teacher tool",
-      url: "/interactive-tools/stage-5/measurement-space/all-the-way-round/?tab=1&stage=4",
+      url: "/interactive-tools/stage-4/measurement-space/must-it-be/",
       ideas: ["apply-properties"],
-      note: "The Stage 4 version of the Cut it into triangles tab: a triangle's angles carried to one corner by a parallel line (alternate angles) to make a straight line, 180°; a quadrilateral cut by a diagonal into 2 triangles, 360°; drag the corners and the sum stays the same.",
-      tags: ["angle sum", "angle sum of a triangle", "angle sum of a quadrilateral", "180", "360", "triangles", "quadrilaterals", "parallel line", "alternate angles", "stage 4"]
+      note: "Looking, tearing and measuring show what happens; a reason shows that it has to. Four tabs. Always 180°? Tear off the corners of a triangle, ask whether 179° would look any different, then prove it with one parallel line and pull C anywhere. The angle outside: the two far angles fill the exterior angle, and why; work backwards. Four corners: tear off four, a full turn; one cut makes two triangles, also when a corner points in; why don't two cuts give 720°? Find it, and say why: find angles and sides of triangles and quadrilaterals, one fact at a time, with a reason chosen for every step. Predict first; Sweet to Spicy, from one fact to three steps, a line that goes wrong, two ways to one answer, and x in the angles; what must stay true when you pull it; challenges; type your own numbers for 23 figures. With half-pages to print for the paper start.",
+      tags: ["angle sum", "angle sum of a triangle", "angle sum of a quadrilateral", "180 degrees", "360 degrees", "exterior angle", "exterior angle of a triangle", "interior opposite angles", "isosceles triangle", "base angles", "equilateral triangle", "parallelogram", "rectangle", "rhombus", "kite", "trapezium", "quadrilateral", "triangle", "unknown angles", "unknown sides", "find x", "reasons", "reasoning", "geometric reasoning", "proof", "parallel line", "alternate angles", "corresponding angles", "co-interior angles", "tear the corners", "non-convex", "reflex angle", "diagonals", "algebra in geometry", "always sometimes never", "spot the mistake", "error analysis", "two ways", "must be", "predict first", "challenge", "type your own", "dynamic geometry", "stage 4"]
+    },
+    {
+      title: "Must It Be? — Tear the Corners: Half-Pages to Print",
+      kind: "Lesson plan",
+      url: "/interactive-tools/stage-4/measurement-space/must-it-be/tear-the-corners.html",
+      ideas: ["apply-properties"],
+      note: "Half a page for each student, to start Always 180°? on paper. Guess first, tear off the three corners, glue them round a dot, compare with a neighbour's different triangle, then: could yours be 179°? A second page does the same with four corners. The third page is a note for the teacher: ten minutes in five steps, answers, what to watch for.",
+      tags: ["printable", "half page", "hands-on", "tear", "tearing", "torn corners", "cut out", "scissors", "glue", "angle sum", "angle sum of a triangle", "angle sum of a quadrilateral", "180 degrees", "360 degrees", "starter", "no devices", "predict first", "lesson plan", "stage 4"]
     },
     {
       title: "Properties of Geometrical Figures — Whole Topic Worksheet",

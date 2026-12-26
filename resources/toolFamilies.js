@@ -554,6 +554,9 @@ window.MMT_TOOL_FAMILIES = {
   "/interactive-tools/stage-4/measurement-space/is-a-square-a-rectangle/": [
     "/interactive-tools/stage-4/measurement-space/is-a-square-a-rectangle/lesson-plan.html"
   ],
+  "/interactive-tools/stage-4/measurement-space/must-it-be/": [
+    "/interactive-tools/stage-4/measurement-space/must-it-be/tear-the-corners.html"
+  ],
   "/interactive-tools/stage-4/measurement-space/angle-chase/": [
     "/worksheet-creators/stage-4/measurement-space/angles-and-parallel-lines.html",
     "/online-quizzes/stage-4/measurement-space/angle-chase/naming-and-angles-at-a-point.html",
