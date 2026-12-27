@@ -13,6 +13,7 @@
                          Practise ▾  this tool's student quizzes, student practice and worksheets;
                                      Set as task / Add to lesson for a signed-in teacher (plan.js)
                          Calculator and grapher  opens either one beside the tool (grapher/beside.js)
+                         assets/phone-labels.js   makes small labels bigger on a phone (no button)
                          Explore more ▾  Teach it · Other versions · In this series · Related tools ·
                                      Whole topic · Useful links · All resources for the outcome
      student quizzes     <!-- mmt-links:quiz --> … <!-- /mmt-links:quiz -->
@@ -48,6 +49,7 @@ function loadWindow(files){
 const W = loadWindow(["resources/toolLinks.js", "resources/toolFamilies.js", "resources/toolMenus.js"]);
 const LINKS = W.MMT_TOOL_LINKS || {}, FAM = W.MMT_TOOL_FAMILIES || {};
 const SERIES = W.MMT_SERIES || {}, REL = W.MMT_TOOL_RELATED || {}, TEXT = W.MMT_MENU_TEXT || {}, QX = W.MMT_QUIZ_EXTRA || {};
+const GONE = W.MMT_REPLACED || {};   // an old tool that is off the lists: its page gets one button, to the newer tool
 const WQ = W.MMT_WHOLE_TOPIC_QUIZZES || {}, WW = W.MMT_WHOLE_TOPIC_WORKSHEETS || {};
 
 /* a url as a key: "/x/y/" = "/x/y/index.html"; the query is dropped; case ignored */
@@ -311,7 +313,7 @@ function goesLine(pageUrl){
 /* ------------------------------------------------------------ the blocks */
 const md5 = f => crypto.createHash("md5").update(fs.readFileSync(path.join(ROOT, f))).digest("hex").slice(0, 8);
 const stamp = f => fs.existsSync(path.join(ROOT, f)) ? md5(f) : "";
-const V_ACCOUNT = stamp("portal/shared/mmtAccount.js"), V_PLAN = stamp("day-book/plan.js"), V_BESIDE = stamp("grapher/beside.js");
+const V_ACCOUNT = stamp("portal/shared/mmtAccount.js"), V_PLAN = stamp("day-book/plan.js"), V_BESIDE = stamp("grapher/beside.js"), V_LABELS = stamp("assets/phone-labels.js");
 
 const MENU_CSS = `.dropMenu.mmtlMenu{position:absolute;top:calc(100% + 8px);right:0;width:min(410px,calc(100vw - 24px));max-height:min(78vh,680px);overflow:auto;overscroll-behavior:contain;background:#fff;color:#0f172a;border:1px solid rgba(226,232,240,.95);border-radius:14px;box-shadow:0 18px 45px rgba(15,23,42,.22);padding:7px;display:none;z-index:130;text-align:left;font-family:inherit}
 .dropMenu.mmtlMenu.open{display:grid;gap:3px}
@@ -385,7 +387,8 @@ function toolBlock(base, self){
   if(!M) return null;
   const scripts = (V_ACCOUNT ? `<script src="/portal/shared/mmtAccount.js?v=${V_ACCOUNT}" defer></script>` : "") +
                   (V_PLAN ? `<script src="/day-book/plan.js?v=${V_PLAN}" defer data-quiet></script>` : "") +
-                  (V_BESIDE ? `<script src="/grapher/beside.js?v=${V_BESIDE}" defer></script>` : "");
+                  (V_BESIDE ? `<script src="/grapher/beside.js?v=${V_BESIDE}" defer></script>` : "") +
+                  (V_LABELS ? `<script src="/assets/phone-labels.js?v=${V_LABELS}" defer></script>` : ""); /* small labels on a phone */
   return `<!-- mmt-links${self ? ":self" : ""} --><!-- written by tools/build-links.mjs from resources/toolLinks.js, toolFamilies.js and toolMenus.js: do not edit by hand -->
         <div class="mmtlWrap">
           <button class="btn mmtlBtn fam-btn" id="practiseBtn" type="button" aria-label="Practise" aria-haspopup="true" aria-expanded="false" title="Student quizzes and worksheets for this tool">${ICON.practise}<span>Practise</span> &#9662;</button>
@@ -428,7 +431,8 @@ function processFile(f){
   const s = fs.readFileSync(f, "utf8"); let n = s;
   const u = urlOfFile(f);
   const tm = n.match(RX.tool);
-  if(tm){ const b = toolBlock(key(u), !!tm[1]); if(b) n = n.replace(RX.tool, () => b); else problems.push(`${u}: has <!-- mmt-links --> markers but no "Teacher tool" row in toolLinks.js`); }
+  if(tm && GONE[u]){ const t = toolOf(GONE[u]); if(t) n = n.replace(RX.tool, () => `<!-- mmt-links --><a class="btn" style="text-decoration:none" href="${GONE[u]}" title="${t.title}">Go to the newer tool</a><!-- /mmt-links -->`); else problems.push(`${u}: MMT_REPLACED names a page that is not a teaching tool in toolLinks.js: ${GONE[u]}`); }
+  else if(tm){ const b = toolBlock(key(u), !!tm[1]); if(b) n = n.replace(RX.tool, () => b); else problems.push(`${u}: has <!-- mmt-links --> markers but no "Teacher tool" row in toolLinks.js`); }
   if(RX.quiz.test(n)) n = n.replace(RX.quiz, () => quizBlock(u));
   if(RX.goes.test(n)) n = n.replace(RX.goes, () => goesBlock(u));
   if(n !== s){ changed.push(path.relative(ROOT, f)); if(!DRY) fs.writeFileSync(f, n); }
@@ -461,7 +465,7 @@ function check(){
     const s = fs.readFileSync(f, "utf8");
     if(rel.startsWith("interactive-tools/") && rel.endsWith("/index.html")){
       const T = toolOf(u);
-      if(!T && !rowOf(u)) out.errors.push(`interactive tool with no toolLinks row: ${rel}`);
+      if(!T && !rowOf(u) && !GONE[u]) out.errors.push(`interactive tool with no toolLinks row: ${rel}`);
       if(T && !RX.tool.test(s)) out.errors.push(`tool page without <!-- mmt-links --> markers: ${rel}`);
       if(T){ const ms = membersOf(key(u)), ex = relEntry(key(u)).practise || [];
         if(!ms.some(m => kindOf(m.url) === "quiz") && !ex.some(o => (o.kind || kindOf(o.href)) === "quiz")) out.gaps.push(`no student quiz: ${T.title}`);

@@ -460,7 +460,7 @@ function tall(){var t=bar.querySelector(".mmtTopTitle");return !!t&&H.classList.
 function fit(){if(!acts||!bar||!bar.getBoundingClientRect().height)return;C.concat("mmtl-t2").forEach(function(c){H.classList.remove(c);});var i=0;for(;i<C.length&&wrapped();i++)H.classList.add(C[i]);if(under())H.classList.add("mmtl-t2");for(;i<C.length&&(under()||i<3&&tall());i++)H.classList.add(C[i]);}
 var raf=0;function later(){cancelAnimationFrame(raf);raf=requestAnimationFrame(fit);}
 fit();window.addEventListener("resize",later);window.addEventListener("load",later);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(later);document.addEventListener("fullscreenchange",later);
-if(window.ResizeObserver&&acts){var ro=new ResizeObserver(later);[].forEach.call(acts.children,function(x){ro.observe(x);});}})();</script><script src="/portal/shared/mmtAccount.js?v=1b2dbeec" defer></script><script src="/day-book/plan.js?v=b2ff6b75" defer data-quiet></script><script src="/grapher/beside.js?v=23d24a0c" defer></script>
+if(window.ResizeObserver&&acts){var ro=new ResizeObserver(later);[].forEach.call(acts.children,function(x){ro.observe(x);});}})();</script><script src="/portal/shared/mmtAccount.js?v=1b2dbeec" defer></script><script src="/day-book/plan.js?v=b2ff6b75" defer data-quiet></script><script src="/grapher/beside.js?v=23d24a0c" defer></script><script src="/assets/phone-labels.js?v=727c2ac8" defer></script>
         <!-- /mmt-links -->
         <button class="btn btn-primary" id="resetBtn" type="button">Reset</button>
       </div>
@@ -666,8 +666,11 @@ const VBW = 1400;
 let VBH = 520;
 const GEO = { PADX:44, GAP:74, TOP:26, CAP:150, MINS:6.5, SEPW:64, NONEW:260, NONEH:170, CARDW:220, CARDH:170, MINPH:80, ZW:180, ZH:130 };
 
+/* on a phone the board is about 340 px across and most of its height is spare: bigger labels ("Fig. 3"), and less space between the figures (2026-12-28) */
+const onPhone = () => window.innerWidth <= 700;
 function labelSpace(spec){
   const anyNote = spec.slots.some(s=>s.note);
+  if(onPhone()) return (S.showCounts || anyNote) ? 130 : 62;
   return (S.showCounts || anyNote) ? 78 : 50;
 }
 
@@ -675,7 +678,7 @@ function labelSpace(spec){
 function layout(spec, over, opt){
   opt = opt || {};
   const W = opt.W || VBW, H = opt.H || VBH;
-  const PADX = opt.PADX ?? GEO.PADX, GAP = opt.GAP ?? GEO.GAP, TOP = opt.TOP ?? GEO.TOP, CAP = opt.CAP ?? GEO.CAP;
+  const PADX = opt.PADX ?? (onPhone() ? 16 : GEO.PADX), GAP = opt.GAP ?? (onPhone() ? 40 : GEO.GAP), TOP = opt.TOP ?? GEO.TOP, CAP = opt.CAP ?? GEO.CAP;
   const LAB = opt.LAB ?? labelSpace(spec);
   over = over || {};
   const items = spec.slots.map(sl=>{
@@ -732,7 +735,7 @@ function layout(spec, over, opt){
     }
     x += w + GAP;
   });
-  return { s, items, top, base, mid, yLabel: base + 34, LAB, GAP };
+  return { s, items, top, base, mid, yLabel: base + (onPhone() ? 46 : 34), LAB, GAP };
 }
 
 /* is the step's far figure small enough to be worth drawing? */
@@ -835,14 +838,15 @@ function setContent(sl, n, opt){
 function figLabel(sl, it){
   const lab = sl.lab;
   while(lab.firstChild) lab.removeChild(lab.firstChild);
-  const t = E('text', { x:0, y:0, 'text-anchor':'middle', 'font-size':23, 'font-weight':850, fill:'#334155' }, lab);
+  const ph = onPhone(), word = s => ph ? s.replace('Figure', 'Fig.') : s;
+  const t = E('text', { x:0, y:0, 'text-anchor':'middle', 'font-size': ph ? 38 : 23, 'font-weight':850, fill:'#334155' }, lab);
   if(it.mode==='sep') return;
   if(it.label==='Figure n'){
-    t.appendChild(document.createTextNode('Figure '));
-    const ts = E('tspan', { 'font-family':'var(--mathFont)', 'font-style':'italic', 'font-size':27, 'font-weight':700 }, t);
+    t.appendChild(document.createTextNode(word('Figure ')));
+    const ts = E('tspan', { 'font-family':'var(--mathFont)', 'font-style':'italic', 'font-size': ph ? 44 : 27, 'font-weight':700 }, t);
     ts.textContent = 'n';
   } else {
-    t.textContent = it.label || ('Figure ' + it.n);
+    t.textContent = word(it.label || ('Figure ' + it.n));
   }
   let note = it.note || null;
   const countable = (it.mode==='show' || it.mode==='none' || it.mode==='empty');
@@ -850,7 +854,12 @@ function figLabel(sl, it){
     const c = countOf(it.n);
     if(c!=null) note = `${c} ${nounFor(c)}`;
   }
-  if(note){
+  if(note && ph){      /* under a figure there is room for the number only; the question's own note keeps its word */
+    const s = it.note || note.split(' ')[0], w = Math.max(70, s.length*20 + 34);
+    E('rect', { x:-w/2, y:16, width:w, height:56, rx:28, fill: it.note ? '#fff7ed' : '#f1f5f9', stroke: it.note ? '#fdba74' : '#e2e8f0' }, lab);
+    const nt = E('text', { x:0, y:57, 'text-anchor':'middle', 'font-size':38, 'font-weight':850, fill: it.note ? '#c2410c' : '#475569' }, lab);
+    nt.textContent = s;
+  } else if(note){
     const w = Math.max(70, note.length*10.5 + 26);
     E('rect', { x:-w/2, y:12, width:w, height:30, rx:15, fill: it.note ? '#fff7ed' : '#f1f5f9', stroke: it.note ? '#fdba74' : '#e2e8f0' }, lab);
     const nt = E('text', { x:0, y:33, 'text-anchor':'middle', 'font-size':17, 'font-weight':850, fill: it.note ? '#c2410c' : '#475569' }, lab);
@@ -930,7 +939,7 @@ function applyLayout(L, opt){
     if(wantDiv){
       sl.div.style.transform = `translate(${it.left - L.GAP/2}px,0px)`;
       sl.line.setAttribute('y1', L.top - 6);
-      sl.line.setAttribute('y2', L.yLabel + (L.LAB>60 ? 44 : 12));
+      sl.line.setAttribute('y2', L.yLabel + (onPhone() ? (L.LAB>70 ? 76 : 16) : L.LAB>60 ? 44 : 12));
       sl.div.style.opacity = '1';
     } else sl.div.style.opacity = '0';
   });

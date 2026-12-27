@@ -3134,6 +3134,46 @@ export const MMT_TOOLS = Object.freeze([
     notes: "Stage 5 whole-topic quiz (MA5-PRO-C-01, Core; Basic and Expected levels), questions from online-quizzes/stage-5/topic-quiz/s5.js on the shared engine online-quizzes/stage-4/topic-quiz/.",
   },
   {
+    toolId: "venn-diagrams-and-sets-quiz", title: "Venn Diagrams and Sets — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "venn-diagrams-and-sets-student-quiz", topics: ["statistics-probability"], stage: "Stage 5",
+    launchUrl: "/online-quizzes/stage-5/statistics-probability/venn-diagrams-tables-and-claims/venn-diagrams-and-sets.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA5-PRO-P-01 (Path): venn-two-way, mutually-exclusive. masteryTopic venn-diagrams-and-sets. Ten questions, Sweet to Spicy, on Venn diagrams: put a number, a shape or a person in its place, find the rule, read and fill in the regions, and find chances. Meet ∩, ∪ and ′, choose the picture that is always true (circles that overlap, are apart, or sit one inside the other), find the fewest and the most that could be in both, and read three circles. It reviews factors, primes, fractions, quadrilaterals, graphs and expressions on the way. The teaching tool’s own board, for THIS question, is beside it at Sweet and Mild, on request at Medium (recorded as model:n/total) and only after checking at Spicy. The MMT-100AU calculator from Medium, where a question needs it. First check scores. Saves types[] in the object shape. No typed answer is saved."
+  },
+  {
+    toolId: "two-way-tables-quiz", title: "Two-way Tables — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "two-way-tables-student-quiz", topics: ["statistics-probability"], stage: "Stage 5",
+    launchUrl: "/online-quizzes/stage-5/statistics-probability/venn-diagrams-tables-and-claims/two-way-tables.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA5-PRO-P-01 (Path): venn-two-way. masteryTopic two-way-tables. Ten questions, Sweet to Spicy, on two-way tables: count the people and fill one in, read a box or a total, work out the gaps, and find chances. Change a table into a Venn diagram and back, use percentages and three columns, find the number that can’t be right, find the fewest in one box, and choose the clue that is worth having. The teaching tool’s own board, for THIS question, is beside it at Sweet and Mild, on request at Medium (recorded as model:n/total) and only after checking at Spicy. The MMT-100AU calculator from Medium, where a question needs it. First check scores. Saves types[] in the object shape. No typed answer is saved."
+  },
+  {
+    toolId: "and-or-not-quiz", title: "And, Or, Not — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "and-or-not-student-quiz", topics: ["statistics-probability"], stage: "Stage 5",
+    launchUrl: "/online-quizzes/stage-5/statistics-probability/venn-diagrams-tables-and-claims/and-or-not.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA5-PRO-P-01 (Path): mutually-exclusive, venn-two-way. masteryTopic and-or-not. Ten questions, Sweet to Spicy, on the words and, or, not, neither, only, but not both, at least, at most and exactly: who goes up, how many fit, and how to say it another way. Tap the tickets that fit one rule or another and see which were counted twice, then use P(A) + P(B) − P(both). Mutually exclusive, complementary, both or neither? And is mutually exclusive the same as independent? The teaching tool’s own board, for THIS question, is beside it at Sweet and Mild, on request at Medium (recorded as model:n/total) and only after checking at Spicy. The MMT-100AU calculator from Medium, where a question needs it. First check scores. Saves types[] in the object shape. No typed answer is saved."
+  },
+  {
+    toolId: "given-that-quiz", title: "Given That — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "given-that-student-quiz", topics: ["statistics-probability"], stage: "Stage 5",
+    launchUrl: "/online-quizzes/stage-5/statistics-probability/venn-diagrams-tables-and-claims/given-that.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA5-PRO-P-01 (Path): conditional-language, venn-two-way. masteryTopic given-that. Ten questions, Sweet to Spicy, on conditional chances: who is still in, a chance when you know something, and the same words the other way round. Say it with given, of, if and then, and knowing that; decide if a clue changes the chance (dependent or independent); work out percentages of a group; and find why most alarms can be false. Judge claims: valid, not valid, or can’t tell. Spicy puts conditions on a tree and makes a crowd to fit. The teaching tool’s own board, for THIS question, is beside it at Sweet and Mild, on request at Medium (recorded as model:n/total) and only after checking at Spicy. The MMT-100AU calculator from Medium, where a question needs it. First check scores. Saves types[] in the object shape. No typed answer is saved."
+  },
+  {
+    toolId: "venn-diagrams-tables-and-claims-mixed-quiz", title: "Venn Diagrams, Tables and Claims: Mixed — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "venn-diagrams-tables-and-claims-mixed-student-quiz", topics: ["statistics-probability"], stage: "Stage 5",
+    launchUrl: "/online-quizzes/stage-5/statistics-probability/venn-diagrams-tables-and-claims/mixed.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA5-PRO-P-01 (Path): venn-two-way, conditional-language, mutually-exclusive. masteryTopic venn-diagrams-tables-and-claims-mixed. Ten questions, Sweet to Spicy, from the whole of Probability B: Venn diagrams, two-way tables, and, or, not, conditional chances and claims. Some ask which picture fits best before any working, and some use algebra in a Venn diagram or a table. A good last quiz before a test. The teaching tool’s own board, for THIS question, is beside it at Sweet and Mild, on request at Medium (recorded as model:n/total) and only after checking at Spicy. The MMT-100AU calculator from Medium, where a question needs it. First check scores. Saves types[] in the object shape. No typed answer is saved."
+  },
+  {
     toolId: "s5-probability-b-quiz", title: "Probability B: Venn Diagrams, Two-Way Tables and Conditional Probability — Student Quiz", category: "Quiz",
     enabled: true, resultCollection: "achievements", richCollection: null,
     achievementToolName: "s5-probability-b-student-quiz", topics: ["statistics-probability"], stage: "Stage 5",

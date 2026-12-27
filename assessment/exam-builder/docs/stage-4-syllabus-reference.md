@@ -15,7 +15,7 @@ codes for build planning; every prompt in the banks is original.
 |---|---|---|---|---|
 | MA4-INT-C-01 | Integers | `question-banks/integers/` | 24 | **+7** (see below) |
 | MA4-FRC-C-01 | Fractions, Decimals and Percentages | `question-banks/fdp/` | 31 | **+5** (see below) |
-| MA4-RAT-C-01 | Ratios and Rates | `question-banks/ratios-rates/` | 21 | unchanged |
+| MA4-RAT-C-01 | Ratios and Rates | `question-banks/ratios-rates/` | 21 | same types; faults fixed and more stories, 27 December 2026 (`tools/stage4-ratios.mjs`) |
 | MA4-IND-C-01 | Indices | `question-banks/indices/` | 25 | **+1** |
 | MA4-ALG-C-01 | Algebraic Techniques | `question-banks/algebraic-techniques/` | 21 | unchanged |
 | MA4-EQU-C-01 | Equations | `question-banks/equations/` | 23 | unchanged |

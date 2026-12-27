@@ -603,6 +603,9 @@ window.MMT_TOOL_FAMILIES = {
   ],
 
   /* ---- Stage 4 · Ratios and rates ---- */
+  "/interactive-tools/stage-4/ratios-rates/how-many-times-as-much/": [],
+  "/interactive-tools/stage-4/ratios-rates/is-it-worth-it/": [],
+  "/interactive-tools/stage-4/ratios-rates/can-you-stack-them/": [],
   "/interactive-tools/stage-4/ratios-rates/stacked-bar-ratio/": [
     "/worksheet-creators/stage-4/ratios-rates/stacked-bar-ratio.html",
     "/online-quizzes/stage-4/ratios-rates/stacked-bar-ratio.html"
@@ -908,6 +911,31 @@ window.MMT_TOOL_FAMILIES = {
     "/worksheet-creators/stage-5/statistics-probability/plan-run-and-judge-a-simulation.html",
     "/online-quizzes/stage-5/statistics-probability/multistage-probability/simulations.html",
     "/online-quizzes/stage-5/statistics-probability/multistage-probability/mixed.html"
+  ],
+  "/interactive-tools/stage-5/statistics-probability/venn-diagrams/": [
+    "/worksheet-creators/stage-5/statistics-probability/venn-diagrams-and-two-way-tables.html?types=A,B,C,D,E,F",
+    "/online-quizzes/stage-5/statistics-probability/venn-diagrams-tables-and-claims/venn-diagrams-and-sets.html",
+    "/online-quizzes/stage-5/statistics-probability/venn-diagrams-tables-and-claims/mixed.html"
+  ],
+  "/interactive-tools/stage-5/statistics-probability/same-people-two-pictures/": [
+    "/worksheet-creators/stage-5/statistics-probability/venn-diagrams-and-two-way-tables.html?types=D,E,G,H,I,M",
+    "/online-quizzes/stage-5/statistics-probability/venn-diagrams-tables-and-claims/two-way-tables.html",
+    "/online-quizzes/stage-5/statistics-probability/venn-diagrams-tables-and-claims/mixed.html"
+  ],
+  "/interactive-tools/stage-5/statistics-probability/this-that-or-both/": [
+    "/worksheet-creators/stage-5/statistics-probability/venn-diagrams-and-two-way-tables.html?types=J,K,L,N,O",
+    "/online-quizzes/stage-5/statistics-probability/venn-diagrams-tables-and-claims/and-or-not.html",
+    "/online-quizzes/stage-5/statistics-probability/venn-diagrams-tables-and-claims/mixed.html"
+  ],
+  "/interactive-tools/stage-5/statistics-probability/who-is-it/": [
+    "/worksheet-creators/stage-5/statistics-probability/conditions-and-claims.html?types=A,B,C,D,E,F,G,H,I",
+    "/online-quizzes/stage-5/statistics-probability/venn-diagrams-tables-and-claims/given-that.html",
+    "/online-quizzes/stage-5/statistics-probability/venn-diagrams-tables-and-claims/mixed.html"
+  ],
+  "/interactive-tools/stage-5/statistics-probability/says-who/": [
+    "/worksheet-creators/stage-5/statistics-probability/conditions-and-claims.html?types=J,K,L,M,N",
+    "/online-quizzes/stage-5/statistics-probability/venn-diagrams-tables-and-claims/given-that.html",
+    "/online-quizzes/stage-5/statistics-probability/venn-diagrams-tables-and-claims/mixed.html"
   ],
   "/interactive-tools/stage-4/statistics-probability/bin-toss/": [
     "/interactive-tools/stage-4/statistics-probability/bin-toss/student-interactive/"

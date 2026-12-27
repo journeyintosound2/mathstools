@@ -183,10 +183,12 @@ window.MMT_SERIES = {
     ]
   },
   "ratio": {
-    "name": "Ratio",
+    "name": "Ratios and rates",
     "tools": [
-      "/interactive-tools/stage-4/ratios-rates/divide-a-ratio/",
-      "/interactive-tools/stage-4/ratios-rates/stacked-bar-ratio/"
+      "/interactive-tools/stage-4/ratios-rates/how-many-times-as-much/",
+      "/interactive-tools/stage-4/ratios-rates/stacked-bar-ratio/",
+      "/interactive-tools/stage-4/ratios-rates/can-you-stack-them/",
+      "/interactive-tools/stage-4/ratios-rates/is-it-worth-it/"
     ]
   },
   "indices": {
@@ -309,7 +311,8 @@ window.MMT_SERIES = {
       "/interactive-tools/stage-5/statistics-probability/venn-diagrams/",
       "/interactive-tools/stage-5/statistics-probability/same-people-two-pictures/",
       "/interactive-tools/stage-5/statistics-probability/this-that-or-both/",
-      "/interactive-tools/stage-5/statistics-probability/who-is-it/"
+      "/interactive-tools/stage-5/statistics-probability/who-is-it/",
+      "/interactive-tools/stage-5/statistics-probability/says-who/"
     ]
   }
 };
@@ -339,7 +342,7 @@ window.MMT_TOOL_RELATED = {
       "/interactive-tools/stage-5/algebra/same-graph-different-story/",
       "/interactive-tools/stage-4/measurement-space/unit-conversion-number-line/",
       "/interactive-tools/stage-5/algebra/start-and-step/",
-      "/interactive-tools/stage-4/ratios-rates/divide-a-ratio/"
+      "/interactive-tools/stage-4/ratios-rates/stacked-bar-ratio/"
     ]
   },
   "/interactive-tools/stage-5/algebra/does-it-fit/": {
@@ -739,7 +742,6 @@ window.MMT_TOOL_RELATED = {
       "/interactive-tools/stage-5/measurement-space/same-angle-same-shape/",
       "/interactive-tools/stage-4/measurement-space/angles-parallel-lines/",
       "/interactive-tools/stage-4/ratios-rates/stacked-bar-ratio/",
-      "/interactive-tools/stage-4/ratios-rates/divide-a-ratio/",
       "/interactive-tools/stage-4/measurement-space/unit-conversion-number-line/"
     ],
     "teach": [
@@ -963,7 +965,7 @@ window.MMT_TOOL_RELATED = {
       "/interactive-tools/stage-3/number/timestable-chart/",
       "/interactive-tools/stage-5/number/earning-money/",
       "/interactive-tools/stage-5/number/commission-piecework-royalties/",
-      "/interactive-tools/stage-4/ratios-rates/divide-a-ratio/"
+      "/interactive-tools/stage-4/ratios-rates/stacked-bar-ratio/"
     ]
   },
   "/interactive-tools/stage-3/number/timestable-chart/": {
@@ -1329,23 +1331,26 @@ window.MMT_TOOL_RELATED = {
       }
     ]
   },
-  "/interactive-tools/stage-4/ratios-rates/divide-a-ratio/": {
+  "/interactive-tools/stage-4/ratios-rates/how-many-times-as-much/": {
+    "related": [
+      "/interactive-tools/stage-4/number/percent-of-what/",
+      "/interactive-tools/stage-3/number/ratio-table-division/"
+    ]
+  },
+  "/interactive-tools/stage-4/ratios-rates/is-it-worth-it/": {
+    "related": [
+      "/interactive-tools/stage-5/algebra/walk-the-graph/",
+      "/interactive-tools/stage-4/number/percent-of-what/",
+      "/interactive-tools/stage-5/algebra/start-and-step/",
+      "/interactive-tools/stage-4/measurement-space/unit-conversion-number-line/"
+    ]
+  },
+  "/interactive-tools/stage-4/ratios-rates/can-you-stack-them/": {
     "related": [
       "/interactive-tools/stage-4/measurement-space/unit-conversion-number-line/",
-      "/interactive-tools/stage-3/number/ratio-table-division/",
-      "/interactive-tools/stage-5/algebra/one-line-two-units/"
-    ],
-    "also": [
-      {
-        "href": "/online-quizzes/stage-4/ratios-rates/stacked-bar-ratio.html",
-        "label": "Stacked Bar Model quiz",
-        "small": "Share a total, one share known, the difference known"
-      },
-      {
-        "href": "/worksheet-creators/stage-4/ratios-rates/stacked-bar-ratio.html",
-        "label": "Stacked Bar Model worksheet creator",
-        "small": "The same three types on paper, then bars they draw themselves"
-      }
+      "/interactive-tools/stage-5/algebra/walk-the-graph/",
+      "/interactive-tools/stage-5/algebra/one-line-two-units/",
+      "/interactive-tools/stage-3/number/ratio-table-division/"
     ]
   },
   "/interactive-tools/stage-4/ratios-rates/stacked-bar-ratio/": {
@@ -1583,6 +1588,11 @@ window.MMT_TOOL_RELATED = {
     ],
     "teach": [
       {
+        "href": "/interactive-tools/stage-5/statistics-probability/two-shots/teaching-order.html",
+        "label": "Stage 5 probability: what to open, and when",
+        "small": "One page to print: 11 steps, the tabs not to skip, and what to listen for"
+      },
+      {
         "href": "/interactive-tools/stage-5/statistics-probability/run-the-stall/teacher-guide.html",
         "label": "Run the Stall: teacher guide",
         "small": "One page to print: the lesson, the levels, and what to listen for"
@@ -1605,6 +1615,11 @@ window.MMT_TOOL_RELATED = {
       }
     ],
     "teach": [
+      {
+        "href": "/interactive-tools/stage-5/statistics-probability/two-shots/teaching-order.html",
+        "label": "Stage 5 probability: what to open, and when",
+        "small": "One page to print: 11 steps, the tabs not to skip, and what to listen for"
+      },
       {
         "href": "/interactive-tools/stage-5/statistics-probability/run-the-stall/teacher-guide.html",
         "label": "Run the Stall: teacher guide",
@@ -1629,6 +1644,11 @@ window.MMT_TOOL_RELATED = {
     ],
     "teach": [
       {
+        "href": "/interactive-tools/stage-5/statistics-probability/two-shots/teaching-order.html",
+        "label": "Stage 5 probability: what to open, and when",
+        "small": "One page to print: 11 steps, the tabs not to skip, and what to listen for"
+      },
+      {
         "href": "/interactive-tools/stage-5/statistics-probability/run-the-stall/teacher-guide.html",
         "label": "Run the Stall: teacher guide",
         "small": "One page to print: the lesson, the levels, and what to listen for"
@@ -1652,6 +1672,11 @@ window.MMT_TOOL_RELATED = {
       }
     ],
     "teach": [
+      {
+        "href": "/interactive-tools/stage-5/statistics-probability/two-shots/teaching-order.html",
+        "label": "Stage 5 probability: what to open, and when",
+        "small": "One page to print: 11 steps, the tabs not to skip, and what to listen for"
+      },
       {
         "href": "/interactive-tools/stage-5/statistics-probability/run-the-stall/teacher-guide.html",
         "label": "Run the Stall: teacher guide",
@@ -1678,11 +1703,32 @@ window.MMT_TOOL_RELATED = {
       "/interactive-tools/stage-5/statistics-probability/venn-diagrams/"
     ]
   },
+  "/interactive-tools/stage-5/statistics-probability/says-who/": {
+    "related": [
+      "/interactive-tools/stage-5/statistics-probability/does-it-remember/",
+      "/interactive-tools/stage-5/statistics-probability/two-shots/",
+      "/interactive-tools/stage-5/statistics-probability/stand-in/"
+    ],
+    "teach": [
+      {
+        "href": "/interactive-tools/stage-5/statistics-probability/two-shots/teaching-order.html",
+        "label": "Stage 5 probability: what to open, and when",
+        "small": "One page to print: 11 steps, the tabs not to skip, and what to listen for"
+      }
+    ]
+  },
   "/interactive-tools/stage-5/statistics-probability/who-is-it/": {
     "related": [
       "/interactive-tools/stage-5/statistics-probability/does-it-remember/",
       "/interactive-tools/stage-5/statistics-probability/at-least-one/",
       "/interactive-tools/stage-4/statistics-probability/bin-toss/"
+    ],
+    "teach": [
+      {
+        "href": "/interactive-tools/stage-5/statistics-probability/two-shots/teaching-order.html",
+        "label": "Stage 5 probability: what to open, and when",
+        "small": "One page to print: 11 steps, the tabs not to skip, and what to listen for"
+      }
     ]
   },
   "/interactive-tools/stage-5/statistics-probability/this-that-or-both/": {
@@ -1690,6 +1736,13 @@ window.MMT_TOOL_RELATED = {
       "/interactive-tools/stage-5/statistics-probability/at-least-one/",
       "/interactive-tools/stage-5/statistics-probability/does-it-remember/",
       "/interactive-tools/stage-4/statistics-probability/bin-toss/"
+    ],
+    "teach": [
+      {
+        "href": "/interactive-tools/stage-5/statistics-probability/two-shots/teaching-order.html",
+        "label": "Stage 5 probability: what to open, and when",
+        "small": "One page to print: 11 steps, the tabs not to skip, and what to listen for"
+      }
     ]
   },
   "/interactive-tools/stage-5/statistics-probability/same-people-two-pictures/": {
@@ -1697,6 +1750,13 @@ window.MMT_TOOL_RELATED = {
       "/interactive-tools/stage-5/statistics-probability/at-least-one/",
       "/interactive-tools/stage-5/statistics-probability/samples-and-surveys/",
       "/interactive-tools/stage-4/statistics-probability/what-kind-of-data/"
+    ],
+    "teach": [
+      {
+        "href": "/interactive-tools/stage-5/statistics-probability/two-shots/teaching-order.html",
+        "label": "Stage 5 probability: what to open, and when",
+        "small": "One page to print: 11 steps, the tabs not to skip, and what to listen for"
+      }
     ]
   },
   "/interactive-tools/stage-5/statistics-probability/venn-diagrams/": {
@@ -1705,11 +1765,50 @@ window.MMT_TOOL_RELATED = {
       "/interactive-tools/stage-4/measurement-space/is-a-square-a-rectangle/",
       "/interactive-tools/stage-5/statistics-probability/at-least-one/",
       "/interactive-tools/stage-5/statistics-probability/financial-expectation-spinner/"
+    ],
+    "teach": [
+      {
+        "href": "/interactive-tools/stage-5/statistics-probability/two-shots/teaching-order.html",
+        "label": "Stage 5 probability: what to open, and when",
+        "small": "One page to print: 11 steps, the tabs not to skip, and what to listen for"
+      }
     ]
   }
 };
 
 window.MMT_MENU_TEXT = {
+  "/online-quizzes/stage-5/statistics-probability/venn-diagrams-tables-and-claims/venn-diagrams-and-sets.html": {
+    "label": "Venn Diagrams and Sets",
+    "small": "Regions, rules, ∩ and ∪, and the picture that is always true"
+  },
+  "/online-quizzes/stage-5/statistics-probability/venn-diagrams-tables-and-claims/two-way-tables.html": {
+    "label": "Two-way Tables",
+    "small": "Read it, fill in the gaps, and change it into a Venn diagram"
+  },
+  "/online-quizzes/stage-5/statistics-probability/venn-diagrams-tables-and-claims/and-or-not.html": {
+    "label": "And, Or, Not",
+    "small": "The little words, mutually exclusive, and who was counted twice"
+  },
+  "/online-quizzes/stage-5/statistics-probability/venn-diagrams-tables-and-claims/given-that.html": {
+    "label": "Given That",
+    "small": "Only these count now: conditions, claims, and the other way round"
+  },
+  "/online-quizzes/stage-5/statistics-probability/venn-diagrams-tables-and-claims/mixed.html": {
+    "label": "Mixed",
+    "small": "The whole outcome, with choosing the picture and some algebra"
+  },
+  "/worksheet-creators/stage-5/statistics-probability/venn-diagrams-and-two-way-tables.html": {
+    "label": "Venn Diagrams and Two-way Tables",
+    "small": "Printable: sort, read, fill in and convert; and, or, not; the answers are drawn"
+  },
+  "/worksheet-creators/stage-5/statistics-probability/conditions-and-claims.html": {
+    "label": "Conditions and Claims",
+    "small": "Printable: given, turned round, and claims to judge, mend and explain in sentences"
+  },
+  "/interactive-tools/stage-5/statistics-probability/says-who/": {
+    "label": "Says Who?",
+    "small": "Claims about chance: valid, not valid or can’t tell?"
+  },
   "/online-quizzes/stage-4/number/integers/size-and-order.html": {
     "label": "Size and Order",
     "small": "Which side of zero, how far, which is greater, clues"
@@ -3350,6 +3449,22 @@ window.MMT_MENU_TEXT = {
     "label": "Student quiz",
     "small": "Integers on a number line, Sweet to Extra Hot: find one jump, count to the box, place a number between…"
   },
+  "/interactive-tools/stage-4/ratios-rates/how-many-times-as-much/": {
+    "label": "How Many Times as Much? Comparing with Ratios",
+    "small": "Compare, equal ratios and simplest form, a part of the whole"
+  },
+  "/interactive-tools/stage-4/ratios-rates/stacked-bar-ratio/": {
+    "label": "What Is One Box Worth? The Stacked Bar Model",
+    "small": "Where the amount goes, sharing, one part or the gap, mixes and scales"
+  },
+  "/interactive-tools/stage-4/ratios-rates/is-it-worth-it/": {
+    "label": "Is It Worth It? Best Buys, Speed and Other Rates",
+    "small": "Best buys, speed, everyday rates, and lines that become a graph"
+  },
+  "/interactive-tools/stage-4/ratios-rates/can-you-stack-them/": {
+    "label": "Can You Stack Them? From Ratios to Rates",
+    "small": "Ratio or rate, what goes with 1, along and across, km/h to m/s"
+  },
   "/online-quizzes/stage-4/ratios-rates/stacked-bar-ratio.html": {
     "label": "Student quiz",
     "small": "Ten questions that save to the teacher dashboard"
@@ -3740,7 +3855,7 @@ window.MMT_MENU_TEXT = {
   },
   "/worksheet-creators/stage-4/ratios-rates/stacked-bar-ratio.html": {
     "label": "Worksheet creator",
-    "small": "The same three types on paper, then bars they draw themselves"
+    "small": "Share a total, one part or the difference on paper, then bars they draw themselves"
   },
   "/worksheet-creators/stage-5/algebra/algebraic-fractions.html": {
     "label": "Worksheet creator",
@@ -3864,4 +3979,10 @@ window.MMT_MENU_TEXT = {
    script expects a button there (Perimeter of Plane Shapes: Start this level again). */
 window.MMT_QUIZ_EXTRA = {
   "/online-quizzes/stage-4/measurement-space/perimeter-plane-shapes.html": "<button class=\"toolLink\" id=\"resetQuizBtn\" type=\"button\"><span class=\"mmtlT\">Start this level again<small>New questions, same level</small></span></button>"
+};
+
+/* MMT_REPLACED  "<old tool url>": "<the tool that took its place>". The old page is off every list, but its link still
+   opens; build-links.mjs gives it one button, to the newer tool, in place of its two menus. */
+window.MMT_REPLACED = {
+  "/interactive-tools/stage-4/ratios-rates/divide-a-ratio/": "/interactive-tools/stage-4/ratios-rates/stacked-bar-ratio/"
 };

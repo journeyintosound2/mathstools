@@ -18,3 +18,4 @@ Rules learned:
 - Never size anything that sets the board's height from the board's own measured size (a font size from the tile size made a resize loop).
   Statement sizes come from CSS clamp() on the viewport.
 - Steps are states: `go(k)` must land exactly where a jump to k would; Back plays the move in reverse.
+- On a phone the words on a board should be 10 px or more at 390 px wide. `assets/phone-labels.js` (in every tool page, through the links block) makes smaller ones bigger where there is room, but it is a safety net: draw for the phone first (28 Dec 2026, `docs/features/2026-12-28-phone-labels.md`).

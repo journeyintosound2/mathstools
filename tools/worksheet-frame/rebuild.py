@@ -102,6 +102,8 @@ MAP = {
   'working-with-percentages': ('worksheet-creators/stage-4/number/working-with-percentages.html', 'wwp'),
   'multistage-experiments': ('worksheet-creators/stage-5/statistics-probability/multistage-experiments.html', 'mse'),
   'plan-run-and-judge-a-simulation': ('worksheet-creators/stage-5/statistics-probability/plan-run-and-judge-a-simulation.html', 'prs'),
+  'venn-diagrams-and-two-way-tables': ('worksheet-creators/stage-5/statistics-probability/venn-diagrams-and-two-way-tables.html', 'vtt'),
+  'conditions-and-claims': ('worksheet-creators/stage-5/statistics-probability/conditions-and-claims.html', 'cac'),
   'triangles-and-quadrilaterals': ('worksheet-creators/stage-4/measurement-space/triangles-and-quadrilaterals.html', 'taq'),
   'angles-and-sides-with-reasons': ('worksheet-creators/stage-4/measurement-space/angles-and-sides-with-reasons.html', 'asr'),
   'integers-size-order-and-stories': ('worksheet-creators/stage-4/number/integers-size-order-and-stories.html', 'iso'),

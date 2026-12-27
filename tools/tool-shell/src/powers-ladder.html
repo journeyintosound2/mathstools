@@ -324,6 +324,7 @@
     .lawToast{ position:absolute; left:50%; bottom:14px; transform:translateX(-50%); z-index:6; background:#052e16; color:#dcfce7; border-radius:999px; padding:8px 14px;
       font-weight:900; font-size:.82rem; box-shadow:0 10px 24px rgba(5,46,22,.3); pointer-events:none; opacity:0; transition:opacity .3s ease; white-space:nowrap; }
     .lawToast.on{ opacity:1; }
+    @media (max-width:700px){ .lawToast{ width:max-content; max-width:92%; white-space:normal; text-align:center; border-radius:18px; } }
     @media (max-width:760px){ .lbBody{ grid-template-columns:1fr; } .lbHead{ flex-wrap:wrap; } .lbActs{ margin-left:0; } }
     @media print{
       body.lbPrint .app, body.lbPrint .qVeil, body.lbPrint .qFly, body.lbPrint .lbBk{ display:none !important; }
@@ -2222,12 +2223,17 @@
     const gg = E("g", { opacity:op.toFixed(3) }, g), b = o.b;
     cardBg(gg, o, "Where the values sit");
     const fsT = clamp(Math.min(o.w, o.hh) * .055, 10, 18);
-    const x0 = o.x + o.w * .3, x1 = o.x + o.w * .88, y = o.y + o.hh * .46;
+    const thin = o.w < 260;      /* a narrow card (a phone): the two notes in red go on two lines each, big enough to read */
+    const x0 = o.x + o.w * (thin ? .36 : .3), x1 = o.x + o.w * .88, y = o.y + o.hh * .46;
     const X = v => x0 + (x1 - x0) * v;      /* 0 → x0, 1 → x1 */
-    E("rect", { x:o.x + o.w * .04, y:y - fsT * 3.2, width:x0 - o.x - o.w * .06, height:fsT * 6.4, rx:10, fill:"rgba(220,38,38,.06)", stroke:"rgba(220,38,38,.35)", "stroke-dasharray":"5 4" }, gg);
+    E("rect", { x:o.x + o.w * .04, y:y - fsT * (thin ? 4 : 3.2), width:x0 - o.x - o.w * .06, height:fsT * (thin ? 8 : 6.4), rx:10, fill:"rgba(220,38,38,.06)", stroke:"rgba(220,38,38,.35)", "stroke-dasharray":"5 4" }, gg);
     const rcx = (o.x + o.w * .04 + x0 - o.w * .02) / 2, rw = x0 - o.w * .06 - o.x, rf = Math.min(fsT * .74, rw / 6.4);
-    ui(gg, "less than 0", rcx, y - fsT * 2.1, rf, "#b91c1c", 1, "middle", 800);
-    if(o.mis == null) ui(gg, "no rung here", rcx, y + fsT * 2.1, rf * .92, "#b91c1c", .85, "middle", 700);
+    if(thin){
+      const tf = Math.min(fsT * .95, rw / 4.1);
+      ["less", "than 0"].forEach((t, i) => ui(gg, t, rcx, y - fsT * 2.9 + i * tf * 1.12, tf, "#b91c1c", 1, "middle", 800));
+      if(o.mis == null) ["no rung", "here"].forEach((t, i) => ui(gg, t, rcx, y + fsT * 1.75 + i * tf * 1.12, tf, "#b91c1c", .85, "middle", 700));
+    } else ui(gg, "less than 0", rcx, y - fsT * 2.1, rf, "#b91c1c", 1, "middle", 800);
+    if(!thin && o.mis == null) ui(gg, "no rung here", rcx, y + fsT * 2.1, rf * .92, "#b91c1c", .85, "middle", 700);
     E("line", { x1:o.x + o.w * .06, x2:o.x + o.w * .95, y1:y, y2:y, stroke:INK, "stroke-width":2.2 }, gg);
     E("path", { d:`M${o.x + o.w * .95},${y}l-8,-5v10z`, fill:INK }, gg);
     [[0, "0"], [1, "1"]].forEach(([v, t]) => { E("line", { x1:X(v), x2:X(v), y1:y - fsT * .7, y2:y + fsT * .7, stroke:INK, "stroke-width":2.2 }, gg); mtext(gg, [{ t }], X(v), y + fsT * 1.6, fsT * 1.2, INK, 1); });

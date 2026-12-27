@@ -38,7 +38,7 @@
    the types that need their own wording. Types that only make sense on paper
    (draw, sketch, prove in full) are in PAPER_ONLY and left to the worksheets.
 */
-import { OUTCOMES, FN } from "./s5-map.js?v=2d806e40";
+import { OUTCOMES, FN } from "./s5-map.js?v=9608d980";
 export { OUTCOMES };
 
 const C = (typeof window !== "undefined" ? window : globalThis).MMTQCore;
@@ -943,6 +943,19 @@ spec("probability-b", "shade-venn", (q, ctx) => {
   const tidy = t => { const p = t.split(/,\s*/); return cap1(p.length > 1 ? p.slice(0, -1).join(", ") + " and " + p[p.length - 1] : p[0]); }, right = tidy(a[1]);
   return MCQ(q, `Which part (or parts) of a two-circle Venn diagram should be shaded to show ${m[1]}?`, right, shuffle(all.filter(x => normW(x) !== normW(right))).slice(0, 3), { noDiagram: false });
 });
+
+/* a drawing task on paper; here, one number to put in its place */
+spec("probability-b", "sort-venn", q => {
+  const m = /^(.+?) only: ([\d, ]+|none); both: ([\d, ]+|none); (.+?) only: ([\d, ]+|none); outside both circles: ([\d, ]+|none)$/.exec(plain(q.answer)); if (!m) return null;
+  const R = [[`${m[1]} only`, m[2]], ["The overlap", m[3]], [`${m[4]} only`, m[5]], ["Outside both circles", m[6]]], names = R.map(r => r[0]);
+  const [name, list] = pick(R.filter(r => r[1] !== "none")), n = pick(list.split(", ")), low = t => t[0].toLowerCase() + t.slice(1);
+  const say = { [names[0]]: `${n} fits “${low(m[1])}”, but not “${low(m[4])}”.`, [names[1]]: `${n} fits both rules.`, [names[2]]: `${n} fits “${low(m[4])}”, but not “${low(m[1])}”.`, [names[3]]: `${n} fits neither rule.` }[name];
+  return MCQ(q, `Where does ${n} go in this Venn diagram?`, name, names.filter(x => x !== name), { keepOrder: names, why: say });
+});
+spec("probability-b", "list-set", (q, ctx) => /^How many|How many numbers/.test(plain(q.prompt)) ? undefined : convert(q, ctx, { mcOnly: true }));
+spec("probability-b", "complementary", q => MCQ(q, plain(q.prompt).replace(/ Are they complementary.+$/, " Which describes them?"), plain(q.answer), q.mcDistractors, { keepOrder: ["Complementary", "Mutually exclusive, but not complementary", "Not mutually exclusive"] }));
+spec("probability-b", "show-not-valid", q => { const short = t => plain(t).replace(/^Of the (\d+) \S+ (who|that) (.+), (\d+) (.+)$/, "$4 of $1 $2 $3 $5").replace(/^Of all (\d+) \S+, (\d+) (.+)$/, "$2 of all $1 $3").replace(/who didn’t (?:have a map|wear a cap)/, m => (/map/.test(m) ? "with no map" : "with no cap")).replace("passed the test", "passed"); return MCQ(q, plain(q.prompt).replace(/ Use numbers from the table to show that this is not valid\.$/, " Which numbers show that this is not valid?"), short(q.answer), q.mcDistractors.map(short)); });
+spec("probability-b", "knowing-changes", q => MCQ(q, String(q.prompt).replace(/ Show both chances\.$/, ""), plain(q.answer).split(":")[0], q.mcDistractors, { keepOrder: ["It goes up", "It goes down", "It stays the same"] }));
 
 /* --- two types whose bank answer never changes: mix in statements that go the other way --- */
 spec("area-and-surface-area-a", "recognise-valid-nets", q => {

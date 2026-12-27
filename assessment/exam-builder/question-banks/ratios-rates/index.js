@@ -50,6 +50,13 @@ function choice(items) {
   return items[randInt(0, items.length - 1)];
 }
 
+/* a number from min to max that isn't n */
+function differentFrom(n, min, max) {
+  let m = randInt(min, max);
+  while (m === n) m = randInt(min, max);
+  return m;
+}
+
 function shuffle(items) {
   const arr = items.slice();
   for (let i = arr.length - 1; i > 0; i--) {
@@ -154,8 +161,8 @@ function simplifyRatiosQuestion() {
   const withUnitConversion = Math.random() < 0.35;
 
   if (withUnitConversion) {
-    const minutes = choice([15, 20, 30, 45, 90, 120]);
     const hours = choice([1, 2, 3]);
+    const minutes = choice([15, 20, 30, 45, 90, 120].filter(m => m !== hours * 60));
     const hourMinutes = hours * 60;
     const s = simplifyTwo(minutes, hourMinutes);
 
@@ -173,8 +180,9 @@ function simplifyRatiosQuestion() {
     });
   }
 
+  // never two equal numbers: 24:24 leaves nothing to think about
   const a = randInt(2, 12);
-  const b = randInt(2, 12);
+  const b = differentFrom(a, 2, 12);
   const factor = randInt(2, 8);
   const left = a * factor;
   const right = b * factor;
@@ -195,35 +203,47 @@ function simplifyRatiosQuestion() {
 
 function ratioAsFractionQuestion() {
   const contexts = [
-    ["red counters", "blue counters"],
-    ["boys", "girls"],
-    ["cats", "dogs"],
-    ["wins", "losses"],
-    ["green marbles", "yellow marbles"]
+    ["red counters", "blue counters", "counters"],
+    ["boys", "girls", "students"],
+    ["cats", "dogs", "animals"],
+    ["wins", "losses", "games"],
+    ["green marbles", "yellow marbles", "marbles"]
   ];
 
-  const [partA, partB] = choice(contexts);
+  const [partA, partB, all] = choice(contexts);
   const a = randInt(2, 8);
-  const b = randInt(2, 8);
+  const b = differentFrom(a, 2, 8);
   const askA = Math.random() < 0.5;
   const total = a + b;
+  const part = askA ? a : b;
+  const name = askA ? partA : partB;
+  const s = simplifyTwo(part, total);
+  const working = [
+    `Total parts = ${a} + ${b} = ${total}.`,
+    `${capitaliseFirst(name)} are ${part} of the ${total} parts.`
+  ];
+  if (s.g > 1) working.push(`${frac(part, total)} = ${frac(s.a, s.b)}`);
 
-  return ratiosRatesQuestion({
+  const question = ratiosRatesQuestion({
     type: "ratio-as-fraction",
     marks: 1,
-    prompt: `The ratio of ${partA} to ${partB} is ${a}:${b}. What fraction of the total is ${askA ? partA : partB}?`,
-    answer: askA ? frac(a, total) : frac(b, total),
-    working: [
-      `Total parts = ${a} + ${b} = ${total}.`,
-      `${askA ? partA : partB} make up ${askA ? a : b} out of ${total} parts.`
-    ],
+    prompt: `The ratio of ${partA} to ${partB} is ${a}:${b}. What fraction of the ${all} are ${name}?${s.g > 1 ? " Give your answer in simplest form." : ""}`,
+    answer: frac(s.a, s.b),
+    working,
     space: SPACE_SIZES.SMALL
   });
+
+  // the Arabic and Farsi sentences are looked up from the English one, so use the words they know
+  const { translations } = attachQuestionTranslations({
+    ...question,
+    prompt: `The ratio of ${partA} to ${partB} is ${a}:${b}. What fraction of the total is ${name}?`
+  });
+  return translations ? { ...question, translations } : question;
 }
 
 function equivalentRatiosQuestion() {
   const a = randInt(2, 9);
-  const b = randInt(2, 9);
+  const b = differentFrom(a, 2, 9);
   const factor = randInt(2, 8);
   const blank = "_______";
   const missingFirst = Math.random() < 0.5;
@@ -335,25 +355,106 @@ function realLifeRatioProblemsQuestion() {
     });
   }
 
-  const flour = randInt(2, 6);
-  const sugar = randInt(1, 4);
-  const batches = randInt(3, 8);
-  const flourUsed = flour * batches;
-  const sugarNeeded = sugar * batches;
+  const made = choice(RATIO_STORIES)();
 
   return ratiosRatesQuestion({
     type: "real-life-ratio-problems",
     marks: 2,
-    prompt: `A recipe uses flour:sugar in the ratio ${flour}:${sugar}.\nIf ${flourUsed} cups of flour are used, how many cups of sugar are needed?`,
-    answer: `${sugarNeeded} cups`,
-    working: [
-      `${flour} parts of flour corresponds to ${flourUsed} cups.`,
-      `1 part = ${flourUsed} ÷ ${flour} = ${batches} cups.`,
-      `Sugar = ${sugar} × ${batches} = ${sugarNeeded} cups.`
-    ],
+    prompt: made.prompt,
+    answer: made.answer,
+    working: made.working,
     space: SPACE_SIZES.MEDIUM
   });
 }
+
+/* One part is known. Every ratio is in simplest form, and every story is made up. */
+const RATIO_STORIES = [
+  () => {
+    const [flour, sugar] = choice([[2, 1], [3, 1], [3, 2], [4, 1], [4, 3], [5, 2], [5, 3], [6, 1]]);
+    const batches = randInt(3, 8);
+    return {
+      prompt: `A recipe uses flour:sugar in the ratio ${flour}:${sugar}.\nIf ${flour * batches} cups of flour are used, how many cups of sugar are needed?`,
+      answer: `${sugar * batches} cups`,
+      working: [
+        `${flour} parts of flour corresponds to ${flour * batches} cups.`,
+        `1 part = ${flour * batches} ÷ ${flour} = ${batches} cups.`,
+        `Sugar = ${sugar} × ${batches} = ${sugar * batches} cups.`
+      ]
+    };
+  },
+  () => {
+    const [blue, yellow] = choice([[2, 3], [1, 4], [3, 5], [2, 7], [3, 4], [5, 2]]);
+    const one = randInt(2, 9);
+    return {
+      prompt: `Green paint is mixed from blue and yellow in the ratio ${blue}:${yellow}.\nHow many litres of yellow are needed with ${blue * one} L of blue?`,
+      answer: `${yellow * one} L`,
+      working: [
+        `1 part = ${blue * one} ÷ ${blue} = ${one} L.`,
+        `Yellow = ${yellow} × ${one} = ${yellow * one} L.`
+      ]
+    };
+  },
+  () => {
+    const [cement, sand, gravel] = choice([[1, 2, 3], [1, 2, 4], [1, 3, 5], [2, 3, 6], [1, 3, 4]]);
+    const one = randInt(2, 6);
+    return {
+      prompt: `Concrete is mixed from cement, sand and gravel in the ratio ${ratio3(cement, sand, gravel)}.\nHow many buckets of gravel are needed with ${sand * one} buckets of sand?`,
+      answer: `${gravel * one} buckets`,
+      working: [
+        `1 part = ${sand * one} ÷ ${sand} = ${one} buckets.`,
+        `Gravel = ${gravel} × ${one} = ${gravel * one} buckets.`
+      ]
+    };
+  },
+  () => {
+    const each = choice([8, 9, 12, 15]);
+    const adults = randInt(4, 9);
+    return {
+      prompt: `On an excursion the ratio of adults to students is 1:${each}.\nThere are ${each * adults} students. How many adults are there?`,
+      answer: `${adults} adults`,
+      working: [
+        `${each} parts are ${each * adults} students, so 1 part = ${each * adults} ÷ ${each} = ${adults}.`,
+        `Adults = 1 part = ${adults}.`
+      ]
+    };
+  },
+  () => {
+    const one = choice([5, 6, 8, 10, 12]);
+    return {
+      prompt: `The ratio of the width of a screen to its height is 16:9.\nThe screen is ${16 * one} cm wide. How high is it?`,
+      answer: `${9 * one} cm`,
+      working: [
+        `1 part = ${16 * one} ÷ 16 = ${one} cm.`,
+        `Height = 9 × ${one} = ${9 * one} cm.`
+      ]
+    };
+  },
+  () => {
+    const petrol = choice([2, 3, 4, 5, 6]);
+    const parts = choice([25, 40, 50]);
+    return {
+      prompt: `A mower needs oil and petrol in the ratio 1:${parts}.\nHow many millilitres of oil are needed with ${petrol} L of petrol?`,
+      answer: `${petrol * 1000 / parts} mL`,
+      working: [
+        `${petrol} L = ${petrol * 1000} mL, so that the units match.`,
+        `1 part = ${petrol * 1000} ÷ ${parts} = ${petrol * 1000 / parts} mL.`
+      ]
+    };
+  },
+  () => {
+    const [more, less] = choice([[5, 3], [5, 2], [7, 4], [4, 1], [3, 1], [7, 3]]);
+    const one = choice([4, 5, 6, 8, 10, 12]);
+    return {
+      prompt: `Ava and Ben share some money in the ratio ${more}:${less}.\nAva gets $${(more - less) * one} more than Ben. How much does Ava get?`,
+      answer: `$${more * one}`,
+      working: [
+        `Ava has ${more} − ${less} = ${more - less} more parts, and they are worth $${(more - less) * one}.`,
+        `1 part = $${(more - less) * one} ÷ ${more - less} = $${one}.`,
+        `Ava gets ${more} × $${one} = $${more * one}.`
+      ]
+    };
+  }
+];
 
 /* -----------------------------
    Rate generators
@@ -395,37 +496,75 @@ function simplifyRatesQuestion() {
   });
 }
 
-function convertRatesQuestion() {
-  if (Math.random() < 0.5) {
+/* the usual pair, km/h and m/s, comes up most often */
+const RATE_CONVERSIONS = [
+  () => {
+    const kmh = choice([18, 36, 54, 72, 90, 108]);
+    return {
+      prompt: `Convert ${kmh} km/h to m/s.`,
+      answer: `${kmh * 1000 / 3600} m/s`,
+      working: [
+        `${kmh} km = ${kmh * 1000} m.`,
+        `1 hour = 60 × 60 = 3600 seconds.`,
+        `${kmh} km/h = ${kmh * 1000} ÷ 3600 = ${kmh * 1000 / 3600} m/s.`
+      ]
+    };
+  },
+  () => {
+    const ms = choice([5, 10, 15, 20, 25, 30]);
+    return {
+      prompt: `Convert ${ms} m/s to km/h.`,
+      answer: `${ms * 3600 / 1000} km/h`,
+      working: [
+        `1 hour = 60 × 60 = 3600 seconds, so ${ms} m in 1 second is ${ms} × 3600 = ${ms * 3600} m in 1 hour.`,
+        `${ms * 3600} m = ${ms * 3600 / 1000} km.`,
+        `${ms} m/s = ${ms * 3600 / 1000} km/h.`
+      ]
+    };
+  },
+  () => {
     const kmh = choice([30, 60, 90, 120]);
-    const mPerMin = kmh * 1000 / 60;
-
-    return ratiosRatesQuestion({
-      type: "convert-rates",
-      marks: 2,
+    return {
       prompt: `Convert ${kmh} km/h to m/min.`,
-      answer: `${cleanNumber(mPerMin)} m/min`,
+      answer: `${kmh * 1000 / 60} m/min`,
       working: [
         `${kmh} km = ${kmh * 1000} m.`,
         `1 hour = 60 minutes.`,
-        `${kmh} km/h = ${kmh * 1000} ÷ 60 = ${cleanNumber(mPerMin)} m/min.`
-      ],
-      space: SPACE_SIZES.MEDIUM
-    });
+        `${kmh} km/h = ${kmh * 1000} ÷ 60 = ${kmh * 1000 / 60} m/min.`
+      ]
+    };
+  },
+  () => {
+    const ms = choice([2, 3, 4, 5, 6, 8, 10]);
+    return {
+      prompt: `Convert ${ms} m/s to m/min.`,
+      answer: `${ms * 60} m/min`,
+      working: [`1 minute = 60 seconds.`, `${ms} m/s = ${ms} × 60 = ${ms * 60} m/min.`]
+    };
+  },
+  () => {
+    const lmin = choice([3, 6, 9, 12, 15]);
+    return {
+      prompt: `Convert ${lmin} L/min to mL/s.`,
+      answer: `${lmin * 1000 / 60} mL/s`,
+      working: [
+        `${lmin} L = ${lmin * 1000} mL.`,
+        `1 minute = 60 seconds.`,
+        `${lmin} L/min = ${lmin * 1000} ÷ 60 = ${lmin * 1000 / 60} mL/s.`
+      ]
+    };
   }
+];
 
-  const ms = choice([2, 3, 4, 5, 6, 8, 10]);
-  const mPerMin = ms * 60;
+function convertRatesQuestion() {
+  const made = RATE_CONVERSIONS[choice([0, 0, 0, 1, 1, 1, 2, 3, 4])]();
 
   return ratiosRatesQuestion({
     type: "convert-rates",
     marks: 2,
-    prompt: `Convert ${ms} m/s to m/min.`,
-    answer: `${mPerMin} m/min`,
-    working: [
-      `1 minute = 60 seconds.`,
-      `${ms} m/s = ${ms} × 60 = ${mPerMin} m/min.`
-    ],
+    prompt: made.prompt,
+    answer: made.answer,
+    working: made.working,
     space: SPACE_SIZES.MEDIUM
   });
 }
@@ -454,6 +593,62 @@ function rateProblemsQuestion() {
         prompt: `A worker earns ${money(pay)} for ${knownHours} hours. How much would they earn for ${targetHours} hours?`,
         answer: money(answer),
         working: [`Hourly rate = ${money(pay)} ÷ ${knownHours} = ${money(hourly)} per hour.`, `${money(hourly)} × ${targetHours} = ${money(answer)}.`]
+      };
+    },
+    () => {
+      const seconds = choice([10, 15, 20, 30]);
+      const perMin = choice([60, 72, 84, 90, 96, 108, 120].filter(b => b * seconds % 60 === 0));
+      const beats = perMin * seconds / 60;
+      return {
+        prompt: `Sam counts ${beats} heartbeats in ${seconds} seconds. How many beats is that in 1 minute?`,
+        answer: `${perMin} beats`,
+        working: [`60 ÷ ${seconds} = ${60 / seconds}, so 1 minute is ${60 / seconds} times as long.`, `${beats} × ${60 / seconds} = ${perMin} beats.`]
+      };
+    },
+    () => {
+      const cents = choice([280, 320, 350, 420, 450, 560]);
+      const kg = choice([2, 3, 4]);
+      const target = kg + choice([1, 2, 3]);
+      return {
+        prompt: `${kg} kg of apples cost ${money(cents * kg / 100)}. How much do ${target} kg cost?`,
+        answer: money(cents * target / 100),
+        working: [`1 kg costs ${money(cents * kg / 100)} ÷ ${kg} = ${money(cents / 100)}.`, `${money(cents / 100)} × ${target} = ${money(cents * target / 100)}.`]
+      };
+    },
+    () => {
+      const per100 = choice([6, 7, 8, 9, 12]);
+      const km = choice([200, 250, 300, 350, 450, 500].filter(d => Number.isInteger(per100 * d / 100)));
+      return {
+        prompt: `A car uses ${per100} L of petrol for every 100 km. How much petrol does it use to travel ${km} km?`,
+        answer: `${per100 * km / 100} L`,
+        working: [`${km} ÷ 100 = ${cleanNumber(km / 100)}`, `${per100} × ${cleanNumber(km / 100)} = ${per100 * km / 100} L.`]
+      };
+    },
+    () => {
+      const perLitre = choice([8, 10, 12, 14, 16]);
+      const litres = randInt(3, 9);
+      return {
+        prompt: `Paint covers ${perLitre} m² per litre. How many litres are needed to paint ${perLitre * litres} m²?`,
+        answer: `${litres} L`,
+        working: [`Every litre covers ${perLitre} m².`, `${perLitre * litres} ÷ ${perLitre} = ${litres} L.`]
+      };
+    },
+    () => {
+      const perSecond = choice([4, 5, 8, 12, 15, 20]);
+      const minutes = choice([1, 2, 3, 5]);
+      return {
+        prompt: `A game downloads at ${perSecond} MB/s. How many megabytes is that in ${minutes} minute${minutes === 1 ? "" : "s"}?`,
+        answer: `${perSecond * 60 * minutes} MB`,
+        working: [`${minutes} minute${minutes === 1 ? "" : "s"} = ${60 * minutes} seconds.`, `${perSecond} × ${60 * minutes} = ${perSecond * 60 * minutes} MB.`]
+      };
+    },
+    () => {
+      const rate = choice([90, 95, 110, 120]);
+      const dollars = choice([20, 40, 50, 60, 80, 200]);
+      return {
+        prompt: `A bank gives ${rate} Japanese yen for 1 Australian dollar. How many yen is that for $${dollars}?`,
+        answer: `${rate * dollars} yen`,
+        working: [`${rate} yen for each dollar.`, `${rate} × ${dollars} = ${rate * dollars} yen.`]
       };
     }
   ];
@@ -605,7 +800,7 @@ function speedDistanceTimeQuestion() {
 
   if (mode === "speed") {
     const time = choice([2, 3, 4, 5]);
-    const speed = choice([40, 50, 60, 80, 90]);
+    const speed = choice([12, 14, 15, 16, 18, 20, 24]);
     const distance = time * speed;
 
     return ratiosRatesQuestion({
@@ -965,16 +1160,104 @@ function rateDoubleNumberLineQuestion() {
 
 // ── Reasoning: spot the error ────────────────────────────
 
+/* What the student wrote is always wrong, and each one has its own wrong choices */
+const RATIO_ERRORS = [
+  () => {   // took the same from both
+    const [a, b] = choice([[2, 3], [3, 4], [2, 5], [3, 5], [4, 5]]);
+    const k = choice([2, 3, 4]);
+    return {
+      wrong: `${a * k}:${b * k} simplifies to ${a * k - k}:${b * k - k}`,
+      issue: `they took ${k} from both numbers. Divide both by ${k} instead`,
+      correct: `${a}:${b}`,
+      others: [`${b}:${a}`, `${a * k}:${b}`, `${a}:${b * k}`]
+    };
+  },
+  () => {   // divided only one number
+    const [a, b] = choice([[2, 3], [3, 4], [2, 5], [3, 5], [4, 5], [1, 3]]);
+    const k = choice([3, 4, 5, 6]);
+    return {
+      wrong: `${a * k}:${b * k} simplifies to ${a}:${b * k}`,
+      issue: `they divided only the first number by ${k}. Divide both`,
+      correct: `${a}:${b}`,
+      others: [`${b}:${a}`, `${a * k}:${b}`, `${a}:${b * (k + 1)}`]
+    };
+  },
+  () => {   // stopped too soon
+    const [a, b] = choice([[2, 3], [3, 4], [2, 5], [3, 5], [4, 5]]);
+    const k = choice([4, 6, 8]);
+    return {
+      wrong: `${a * k}:${b * k} in simplest form is ${a * k / 2}:${b * k / 2}`,
+      issue: `${a * k / 2}:${b * k / 2} can still be divided by ${k / 2}. Divide by the highest common factor, ${k}`,
+      correct: `${a}:${b}`,
+      others: [`${b}:${a}`, `${a * 2}:${b * 2}`, `${a * k}:${b}`]
+    };
+  },
+  () => {   // out of the other part, not the whole
+    const [a, b] = choice([[2, 3], [3, 4], [1, 3], [3, 5], [2, 5], [1, 4]]);
+    return {
+      wrong: `In the ratio ${a}:${b}, the first quantity is ${frac(a, b)} of the total`,
+      issue: `the total is ${a} + ${b} = ${a + b} parts, not ${b}`,
+      correct: `${frac(a, a + b)} of the total`,
+      others: [`${frac(b, a + b)} of the total`, `${a === 1 ? frac(1, b + 3) : frac(b, a)} of the total`, `${frac(1, a + b + 1)} of the total`]
+    };
+  },
+  () => {   // the units don't match
+    const [cm, m, a, b] = choice([[40, 2, 1, 5], [50, 2, 1, 4], [60, 3, 1, 5], [80, 2, 2, 5], [30, 3, 1, 10]]);
+    const g = gcd(cm, m);
+    return {
+      wrong: `${cm} cm : ${m} m = ${cm / g}:${m / g}`,
+      issue: `the units don't match. ${m} m = ${m * 100} cm, so the ratio is ${cm}:${m * 100}`,
+      correct: `${a}:${b}`,
+      others: [`${b}:${a}`, `${m / g}:${cm / g}`, `${a}:${b * 10}`]
+    };
+  },
+  () => {   // the order of the words
+    const [a, b] = choice([[5, 3], [7, 4], [5, 2], [8, 3], [7, 5]]);
+    return {
+      wrong: `There are ${a} dogs and ${b} cats, so the ratio of cats to dogs is ${a}:${b}`,
+      issue: "cats are named first, so their number goes first",
+      correct: `${b}:${a}`,
+      others: [`${b}:${a + b}`, `${a}:${a + b}`, `${a - b}:${a}`]
+    };
+  },
+  () => {   // added instead of multiplied
+    const [a, b] = choice([[2, 3], [3, 4], [2, 5], [3, 5]]);
+    const k = choice([3, 4, 5]);
+    const more = a * k - a;
+    return {
+      wrong: `${a}:${b} = ${a * k}:${b + more}`,
+      issue: `they added ${more} to both numbers. ${a} was multiplied by ${k}, so multiply ${b} by ${k} too`,
+      correct: `${a}:${b} = ${a * k}:${b * k}`,
+      others: [`${a}:${b} = ${a * k}:${b}`, `${a}:${b} = ${a * k}:${b * k + 1}`, `${a}:${b} = ${a * k}:${b * (k + 1)}`]
+    };
+  },
+  () => {   // divided by one share, not by all of the parts
+    const [a, b] = choice([[3, 5], [2, 3], [3, 4], [1, 4], [2, 5]]);
+    const one = b * choice([1, 2, 3]);
+    const total = (a + b) * one;
+    return {
+      wrong: `$${total} is shared in the ratio ${a}:${b}, so one part is $${total} ÷ ${b} = $${total / b}`,
+      issue: `there are ${a} + ${b} = ${a + b} parts altogether, so divide by ${a + b}`,
+      correct: `One part is $${one}`,
+      others: [total / a !== one && Number.isInteger(total / a) ? `One part is $${total / a}` : `One part is $${one + 1}`, `One part is $${total}`, `One part is $${one * 2 === total / b ? one * 3 : one * 2}`]
+    };
+  },
+  () => {   // minutes and hours
+    const km = choice([1, 2, 3]);
+    const min = choice([2, 3, 4, 5, 6]);
+    const right = km * 60 / min;
+    return {
+      wrong: `${km} km in ${min} minutes is a speed of ${cleanNumber(km / min)} km/h`,
+      issue: `that is the distance in 1 minute. 1 hour is 60 minutes, so ${km} × ${60 / min} = ${right}`,
+      correct: `${right} km/h`,
+      others: [`${km * min} km/h`, `${right * 10} km/h`, `${km * 60} km/h`]
+    };
+  }
+];
+
 function errorSpotRatioQuestion() {
-  const scenarios = [
-    () => { const k = choice([2, 3, 4]); const a = 2 * k, b = 3 * k; return { wrong: `${a}:${b} simplifies to ${a / 2}:${b / 2}`, issue: "divide both parts by the HCF, not just by 2", correct: "2:3" }; },
-    () => { return { wrong: `In the ratio 2:3, the first quantity is 2/3 of the total`, issue: "it is 2 out of 2+3 = 5 parts", correct: "2/5 of the total" }; },
-    () => { const d = choice([2, 4, 5]); return { wrong: `${d} km in ${d} min is a speed of 1 km/h`, issue: "convert minutes to hours first", correct: "60 km/h" }; }
-  ];
-  const s = choice(scenarios)();
-  const distractors = shuffle([s.correct, "3:2", "1:1", "5:3", "2/3 of the total", "30 km/h"])
-    .filter(d => d !== undefined);
-  const choices = [s.correct, ...distractors.filter(d => d !== s.correct)].slice(0, 4);
+  let s = choice(RATIO_ERRORS)();
+  while (new Set([s.correct, ...s.others]).size < 4 || s.others.some(x => s.wrong.endsWith(x))) s = choice(RATIO_ERRORS)();
 
   return createQuestion({
     id: randomId(),
@@ -984,7 +1267,7 @@ function errorSpotRatioQuestion() {
     kind: QUESTION_KINDS.MULTIPLE_CHOICE,
     marks: 1,
     prompt: `A student wrote:  ${s.wrong}\nThis is incorrect. What is the correct answer?`,
-    choices: shuffle(choices),
+    choices: shuffle([s.correct, ...s.others]),
     answer: s.correct,
     working: [`The error: ${s.issue}.`, `Correct answer: ${s.correct}.`],
     space: SPACE_SIZES.NONE,

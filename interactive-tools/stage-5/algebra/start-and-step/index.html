@@ -665,7 +665,7 @@ function tall(){var t=bar.querySelector(".mmtTopTitle");return !!t&&H.classList.
 function fit(){if(!acts||!bar||!bar.getBoundingClientRect().height)return;C.concat("mmtl-t2").forEach(function(c){H.classList.remove(c);});var i=0;for(;i<C.length&&wrapped();i++)H.classList.add(C[i]);if(under())H.classList.add("mmtl-t2");for(;i<C.length&&(under()||i<3&&tall());i++)H.classList.add(C[i]);}
 var raf=0;function later(){cancelAnimationFrame(raf);raf=requestAnimationFrame(fit);}
 fit();window.addEventListener("resize",later);window.addEventListener("load",later);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(later);document.addEventListener("fullscreenchange",later);
-if(window.ResizeObserver&&acts){var ro=new ResizeObserver(later);[].forEach.call(acts.children,function(x){ro.observe(x);});}})();</script><script src="/portal/shared/mmtAccount.js?v=1b2dbeec" defer></script><script src="/day-book/plan.js?v=b2ff6b75" defer data-quiet></script><script src="/grapher/beside.js?v=23d24a0c" defer></script>
+if(window.ResizeObserver&&acts){var ro=new ResizeObserver(later);[].forEach.call(acts.children,function(x){ro.observe(x);});}})();</script><script src="/portal/shared/mmtAccount.js?v=1b2dbeec" defer></script><script src="/day-book/plan.js?v=b2ff6b75" defer data-quiet></script><script src="/grapher/beside.js?v=23d24a0c" defer></script><script src="/assets/phone-labels.js?v=727c2ac8" defer></script>
         <!-- /mmt-links -->
         <button class="btn btn-primary" id="newBtn" type="button" title="New question (Enter)">New question</button>
       </div>
@@ -2365,7 +2365,7 @@ function MMTShell(o){
   /* ---------------- tab 1: a number at every point ---------------- */
   const QF = v => { if(!isFinite(v)) return ""; const r = rat(Math.round(v * 60), 60), t = r.d === 1 ? vs(r.n) : r.d <= 4 && r.n < 120 ? ratT(r) : ""; return t; };
   function numsOf(F, op, o){
-    o = o || {}; const s = F.s, fs = clamp(s * .42, 7.5, G.u * 1.1), f = OPS[op].f, x0 = Math.max(Math.ceil(F.x0 + .3), o.pos ? 0 : -99), x1 = Math.floor(F.x1 - .3), y0 = Math.max(Math.ceil(F.y0 + .3), o.pos ? 0 : -99), y1 = Math.floor(F.y1 - .3), skip = o.skip || (() => false); let h = "";
+    o = o || {}; const s = F.s, fs = clamp(s * (s < 24 ? .5 : .42), 7.5, G.u * 1.1), f = OPS[op].f, x0 = Math.max(Math.ceil(F.x0 + .3), o.pos ? 0 : -99), x1 = Math.floor(F.x1 - .3), y0 = Math.max(Math.ceil(F.y0 + .3), o.pos ? 0 : -99), y1 = Math.floor(F.y1 - .3), skip = o.skip || (() => false); let h = "";
     const on = (x, y) => (x === 0 || y === 0) ? `<circle cx="${f1(F.X(x))}" cy="${f1(F.Y(y))}" r="${f1(s * .4)}" fill="#fff"/>` : "";
     for(let x = x0; x <= x1; x++) for(let y = y0; y <= y1; y++){ if(skip(x, y)) continue; const t = op === "quo" ? QF(f(x, y)) : vs(f(x, y)), a = o.t == null ? 1 : seg(o.t, (x + y) / 32, (x + y) / 32 + .16); if(!t || a <= 0) continue; h += on(x, y) + `<text x="${f1(F.X(x))}" y="${f1(F.Y(y) + fs * .35)}" font-size="${f1(fs * (t.length > 2 ? .84 : 1))}" text-anchor="middle" class="mt halo" fill="${COL.muted}"${a < 1 ? ` opacity="${a.toFixed(2)}"` : ""}>${t}</text>`; }
     return rawS("cnum", h, { o:o.o == null ? 1 : o.o, z:1 });
@@ -2832,8 +2832,8 @@ function MMTShell(o){
   /* ---------------- the scene of a step, and the question card ---------------- */
   function sceneRaw(k){ const q = S.q; G.hits = []; return q.kind === "chart" ? sceneChart(k) : isDnl(q) ? sceneDnl(k) : isStory(q) ? sceneStory(k) : q.tab === 5 ? scenePair(k) : sceneLine(k); }
   function cardParts(){
-    const q = S.q, R = S.R, s = R.s, fig = (H, u) => cardFig(560, H, u || 15), E = (L, f) => eqH(L, { flip:f });
-    if(q.kind === "chart"){ const o = OPS[q.op], w = { sum:"Where do two numbers add to", diff:`Where is ${y_} more than ${x_} by`, quo:`Where is ${y_} ÷ ${x_} always`, prod:"Where do two numbers multiply to make", y:`Where is ${y_} always`, x:`Where is ${x_} always` }[q.op]; return { t:"What stays the same?", s:"A number at every point", slot:`${w} ${vs(q.v)}?`, fig:fig(300, 14), note:"What will all those points look like together?" }; }
+    const q = S.q, R = S.R, s = R.s, fig = (H, u) => cardFig(innerWidth <= 700 ? 440 : 560, H, u || 15), E = (L, f) => eqH(L, { flip:f });
+    if(q.kind === "chart"){ const o = OPS[q.op], w = { sum:"Where do two numbers add to", diff:`Where is ${y_} more than ${x_} by`, quo:`Where is ${y_} ÷ ${x_} always`, prod:"Where do two numbers multiply to make", y:`Where is ${y_} always`, x:`Where is ${x_} always` }[q.op]; return { t:"What stays the same?", s:"A number at every point", slot:`${w} ${vs(q.v)}?`, fig:innerWidth <= 700 ? cardFig(350, 300, 14) : fig(300, 14), note:"What will all those points look like together?" }; }
     if(q.kind === "story") return { t:s.t, s:s.sub, slot:s.say(q.m), fig:fig(210, 15), note:`What would the graph of this look like?` };
     if(q.kind === "plain" && q.tab === 2) return { t:"For every", s:"Numbers only", slot:`${q.m < 1 ? "For every 2 across, 1 up" : `For every 1 across, ${vs(q.m)} up`}: ${E(R.L)}`, fig:fig(210, 15), note:"What will its graph look like?" };
     if(q.kind === "temp") return { t:"°C and °F", s:"Science", slot:"Two thermometers measure the same temperatures. One reads in °C, the other in °F.", fig:fig(210, 15), note:"What is the relationship between them?" };

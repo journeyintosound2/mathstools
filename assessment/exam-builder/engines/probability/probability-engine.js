@@ -330,8 +330,15 @@ window.MMT_PROBABILITY_ENGINE = (() => {
       text(g, sets[1], centres[1][0] + R - 6, centres[1][1] - R + 10, { weight: 700 });
       text(g, sets[2], centres[2][0] + R + 10, centres[2][1] + R - 12, { weight: 700, anchor: "start" });
     } else {
-      text(g, sets[0], centres[0][0] - R + 8, centres[0][1] - R + 6, { weight: 700 });
-      text(g, sets[1], centres[1][0] + R - 8, centres[1][1] - R + 6, { weight: 700 });
+      // longer names go along the top edge, clear of the circles
+      const long = sets.some(t => String(t).length > 5);
+      if (long) {
+        text(g, sets[0], 44, 32, { weight: 700, anchor: "start" });
+        text(g, sets[1], W - 20, 32, { weight: 700, anchor: "end" });
+      } else {
+        text(g, sets[0], centres[0][0] - R + 8, centres[0][1] - R + 6, { weight: 700 });
+        text(g, sets[1], centres[1][0] + R - 8, centres[1][1] - R + 6, { weight: 700 });
+      }
     }
     const pos = three
       ? { A: [W / 2 - 88, 100], B: [W / 2 + 88, 100], C: [W / 2, 232], AB: [W / 2, 88], AC: [W / 2 - 50, 176], BC: [W / 2 + 50, 176], ABC: [W / 2, 145] }

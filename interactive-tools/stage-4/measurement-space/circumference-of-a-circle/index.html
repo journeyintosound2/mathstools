@@ -188,6 +188,7 @@
     .hint .eq{ font-family:var(--mathFont); font-weight:700; font-size:1.3em; color:var(--purple); white-space:nowrap; }
     .hint .eq em{ font-style:italic; }
     .hint .w{ font-size:.92em; }
+    @media (max-width:700px){ .hint .eq{ white-space:normal; font-size:1.12em; } }
     .piSym{ font-family:var(--mathFont); font-style:italic; color:var(--purple); }
     .app.fs .hint{ font-size:1.2rem; }
 
@@ -529,7 +530,7 @@ function tall(){var t=bar.querySelector(".mmtTopTitle");return !!t&&H.classList.
 function fit(){if(!acts||!bar||!bar.getBoundingClientRect().height)return;C.concat("mmtl-t2").forEach(function(c){H.classList.remove(c);});var i=0;for(;i<C.length&&wrapped();i++)H.classList.add(C[i]);if(under())H.classList.add("mmtl-t2");for(;i<C.length&&(under()||i<3&&tall());i++)H.classList.add(C[i]);}
 var raf=0;function later(){cancelAnimationFrame(raf);raf=requestAnimationFrame(fit);}
 fit();window.addEventListener("resize",later);window.addEventListener("load",later);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(later);document.addEventListener("fullscreenchange",later);
-if(window.ResizeObserver&&acts){var ro=new ResizeObserver(later);[].forEach.call(acts.children,function(x){ro.observe(x);});}})();</script><script src="/portal/shared/mmtAccount.js?v=1b2dbeec" defer></script><script src="/day-book/plan.js?v=b2ff6b75" defer data-quiet></script><script src="/grapher/beside.js?v=23d24a0c" defer></script>
+if(window.ResizeObserver&&acts){var ro=new ResizeObserver(later);[].forEach.call(acts.children,function(x){ro.observe(x);});}})();</script><script src="/portal/shared/mmtAccount.js?v=1b2dbeec" defer></script><script src="/day-book/plan.js?v=b2ff6b75" defer data-quiet></script><script src="/grapher/beside.js?v=23d24a0c" defer></script><script src="/assets/phone-labels.js?v=727c2ac8" defer></script>
         <!-- /mmt-links -->
         <button class="btn btn-primary" id="resetBtn" type="button">Reset</button>
       </div>
@@ -694,6 +695,8 @@ if(window.ResizeObserver&&acts){var ro=new ResizeObserver(later);[].forEach.call
      the class has to be able to grab it and see the start mark.
      ============================================================ */
   const VBW = 1400, VBH = 600;
+  /* on a phone the whole board is about 340 px across: the words on it are drawn this much bigger so they can be read (2026-12-28) */
+  const BIG = () => innerWidth <= 700 ? 2.1 : 1;
   const CX = 700, CY = 232, R = 160;          // the circle
   const LX = R + 24, LY = 512;                 // the number line
   const LW = VBW - LX - 40;
@@ -1288,11 +1291,11 @@ if(window.ResizeObserver&&acts){var ro=new ResizeObserver(later);[].forEach.call
           g += `<g>${instant ? "" : `<animateTransform attributeName="transform" type="translate" values="0 0;16 0;0 0" dur="1.4s" repeatCount="indefinite"/>`}`;
           g += `<path d="M ${ax} ${ay} h 70 m -16 -14 l 16 14 l -16 14" fill="none" stroke="#7c3aed" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`;
           g += `</g>`;
-          g += `<text x="${ax}" y="${ay - 26}" font-size="20" font-weight="900" fill="#7c3aed">drag to roll</text>`;
+          g += `<text x="${ax}" y="${ay - 26}" font-size="${20*BIG()}" font-weight="900" fill="#7c3aed">drag to roll</text>`;
           g += `</g>`;
         }
         if(S.rolled && wheel.q > .999){
-          g += `<text x="${wheel.x.toFixed(1)}" y="${(wheel.y - R - 18).toFixed(1)}" text-anchor="middle" font-size="19" font-weight="900" fill="#0f172a">one full turn</text>`;
+          g += `<text x="${wheel.x.toFixed(1)}" y="${(wheel.y - R - 18).toFixed(1)}" text-anchor="middle" font-size="${19*BIG()}" font-weight="900" fill="#0f172a">one full turn</text>`;
         }
       }
       g += `</g>`;
@@ -1302,13 +1305,13 @@ if(window.ResizeObserver&&acts){var ro=new ResizeObserver(later);[].forEach.call
     if(S.count && (settled > 0 || animWrap) && lift > 0){
       const shown = animWrap && animWrap.kind === "roll" ? animWrap.j + 1 : settled;
       const word = shown === 1 ? "diameter" : "diameters";
-      g += `<g transform="translate(40,26)" opacity="${lift.toFixed(3)}">`;
+      g += `<g transform="translate(40,26) scale(${BIG()})" opacity="${lift.toFixed(3)}">`;
       g += `<rect x="0" y="0" width="196" height="44" rx="14" fill="#eff6ff" stroke="#bfdbfe"/>`;
       g += `<text x="98" y="29" text-anchor="middle" font-size="19" font-weight="900" fill="#1d4ed8">${shown} ${word} so far</text>`;
       g += `</g>`;
     }
     if(S.meas && S.step >= S_GAP && lift > 0){
-      g += `<g transform="translate(${VBW-236},26)" opacity="${lift.toFixed(3)}">`;
+      g += `<g transform="translate(${VBW-40-196*BIG()},26) scale(${BIG()})" opacity="${lift.toFixed(3)}">`;
       g += `<rect x="0" y="0" width="196" height="44" rx="14" fill="#faf5ff" stroke="#e9d5ff"/>`;
       g += `<text x="98" y="29" text-anchor="middle" font-size="19" font-weight="900" fill="#6d28d9">C = ${(PI*S.dcm).toFixed(2)} cm</text>`;
       g += `</g>`;
@@ -1364,6 +1367,9 @@ if(window.ResizeObserver&&acts){var ro=new ResizeObserver(later);[].forEach.call
        the back; otherwise only the two the answer falls between. */
     let fs = 14, labelAll = false;
     [20, 18, 16, 14].some(f => { if((k + 3) * f * 0.56 + 16 < LW/10){ fs = f; labelAll = true; return true; } return false; });
+    /* on a phone: every mark at a size that can be read, a long number by its last three digits (the line of words under the board has it in full) */
+    const big = BIG() > 1, nm = v => { const t = v.toFixed(k+1); return big && t.length > 5 ? "\u2026" + t.slice(-3) : t; };
+    if(big){ fs = 41; labelAll = true; }
     for(let i = B - 4; i <= B + 5; i++){
       const v = i/p;
       const x = xOf(v, w);
@@ -1372,7 +1378,7 @@ if(window.ResizeObserver&&acts){var ro=new ResizeObserver(later);[].forEach.call
       if(isBr) g += `<line x1="${x.toFixed(1)}" y1="${LY-24}" x2="${x.toFixed(1)}" y2="${LY+24}" stroke="#7c3aed" stroke-width="3.5"/>`;
       else g += flank(x);
       if(isBr || labelAll){
-        g += `<text class="mth" x="${x.toFixed(1)}" y="${LY+48}" text-anchor="middle" font-size="${fs}" font-weight="${isBr?900:750}" fill="${isBr?"#7c3aed":"#64748b"}" opacity="${lo.toFixed(3)}">${v.toFixed(k+1)}</text>`;
+        g += `<text class="mth" x="${x.toFixed(1)}" y="${LY+(big?62:48)}" text-anchor="middle" font-size="${fs}" font-weight="${isBr?900:750}" fill="${isBr?"#7c3aed":"#64748b"}" opacity="${lo.toFixed(3)}">${nm(v)}</text>`;
       }
     }
     return `<g opacity="${o}">${g}</g>`;
@@ -1472,7 +1478,7 @@ if(window.ResizeObserver&&acts){var ro=new ResizeObserver(later);[].forEach.call
       chipOp = fk === 0 ? e : tk === 0 ? 1 - e : 1;
     }
     if(chipK > 0 && chipOp > .01){
-      g += `<g transform="translate(40,80)" opacity="${chipOp.toFixed(3)}">`;
+      g += `<g transform="translate(40,${BIG() > 1 ? 130 : 80}) scale(${BIG()})" opacity="${chipOp.toFixed(3)}">`;
       g += `<rect x="0" y="0" width="214" height="38" rx="12" fill="#faf5ff" stroke="#e9d5ff"/>`;
       g += `<text x="107" y="26" text-anchor="middle" font-size="17" font-weight="900" fill="#6d28d9">zoomed in &#215;${bigNum(chipK)}</text>`;
       g += `</g>`;

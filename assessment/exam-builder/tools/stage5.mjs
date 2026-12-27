@@ -165,6 +165,35 @@ const crossings = G => { let k = 0; const o = (a, b, c) => Math.sign((b[0] - a[0
 function walkOf(G, W) { const left = {}, all = {}; eKeys(G).forEach(k => { all[k] = left[k] = (left[k] || 0) + 1; }); let twice = false; for (let i = 1; i < W.length; i++) { const k = [W[i - 1], W[i]].sort().join(""); if (!all[k]) return null; if (--left[k] < 0) twice = true; } const closed = W[0] === W[W.length - 1], inside = closed ? W.slice(0, -1) : W, again = new Set(inside).size < inside.length; return { closed, again, twice, every: Object.values(left).every(x => x === 0) && !twice, name: twice ? "walk" : closed ? (again ? "circuit" : "cycle") : again ? "trail" : "path" }; }
 const KON = drop => { const B = [["A", "B"], ["A", "B"], ["A", "C"], ["A", "C"], ["A", "D"], ["B", "D"], ["C", "D"]]; return { V: ["A", "B", "C", "D"], E: drop ? B.filter((e, i) => i !== B.findIndex(x => x.join("") === drop)) : B }; };
 const oddOf = G => { const d = vDeg(G); return G.V.filter(v => d[v] % 2); }, wordNo = { two: 2, three: 3, four: 4, five: 5, six: 6 };
+/* Probability B: the answer worked out again from the words and the table */
+function checkProbB(id, q) {
+  const P = q.prompt, N = P.replace(/,(?=\d{3})/g, "").match(/\d+(?=%)|\b\d+\b/g)?.map(Number) || [], g = (a, b) => (b ? g(b, a % b) : a);
+  const fr = (n, d) => (n === 0 ? "0" : n === d ? "1" : `[[frac:${n / g(n, d)}:${d / g(n, d)}]]`), ids = n => Array.from({ length: n }, (_, i) => i + 1);
+  const rule = t => { let m; t = t.toLowerCase();
+    if ((m = /multiples? of (\d+)/.exec(t))) return n => n % +m[1] === 0; if ((m = /factors? of (\d+)/.exec(t))) return n => +m[1] % n === 0;
+    if (/even/.test(t)) return n => n % 2 === 0; if (/odd/.test(t)) return n => n % 2 === 1; if (/square/.test(t)) return n => [1, 4, 9, 16, 25, 36].includes(n);
+    if (/prime/.test(t)) return n => [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31].includes(n); throw new Error("no rule: " + t); };
+  const same = (a, b, w) => (String(a) === String(b) ? "" : `${w || "answer"} ${a}, worked out again ${b}`);
+  if (id === "sort-venn") { const m = /^(.+?) only: (.+?); both: (.+?); (.+?) only: (.+?); outside both circles: (.+)$/.exec(q.answer), A = rule(m[1]), B = rule(m[4]), n = +/1 to (\d+)/.exec(P)[1], L = f => ids(n).filter(f).join(", ") || "none";
+    return same(m[2], L(k => A(k) && !B(k))) || same(m[3], L(k => A(k) && B(k))) || same(m[5], L(k => !A(k) && B(k))) || same(m[6], L(k => !A(k) && !B(k))) || same(q.diagram.config.sets.join(), m[1] + "," + m[4]) || same(q.answerDiagram.config.counts.AB, m[3]); }
+  if (id === "list-set") { const m = /1 to (\d+)\. A is the set of (.+?), and B is the set of (.+?)\. (List the numbers|How many numbers are) in (.+?)[.?]$/.exec(P), a = rule(m[2]), b = rule(m[3]);
+    const F = { "A ∩ B": k => a(k) && b(k), "A ∪ B": k => a(k) || b(k), "A ∩ B′": k => a(k) && !b(k), "A′ ∩ B": k => !a(k) && b(k), "(A ∪ B)′": k => !(a(k) || b(k)), "A′": k => !a(k), "B′": k => !b(k) }[m[5]], L = ids(+m[1]).filter(F); return same(q.answer, m[4][0] === "L" ? L.join(", ") : L.length); }
+  if (id === "or-from-list") { const m = /1 to (\d+),.*number is (.+) or (.+)\.$/.exec(P), a = rule(m[2]), b = rule(m[3]); return same(q.answer, fr(ids(+m[1]).filter(k => a(k) || b(k)).length, +m[1])); }
+  if (id === "or-words") { const c = q.diagram.config.counts, k = /but not both|exactly/.test(P) ? c.A + c.B : /at most/.test(P) ? c.A + c.B + c.none : /or both|at least/.test(P) ? c.A + c.B + c.AB : -1, T = c.A + c.B + c.AB + c.none; return same(q.answer, /How many/.test(P) ? k : fr(k, T)); }
+  if (id === "fewest-most") { const [T, a, b] = N, ok = ids(T + 1).map(k => k - 1).filter(k => k <= a && k <= b && a + b - k <= T); return same(q.subparts[0].answer, ok[0]) || same(q.subparts[1].answer, ok[ok.length - 1]); }
+  if (id === "percent-of-percent") return same(q.answer, /of all the/.test(P) ? `${N[0] * N[1] / 100}%` : `${N[1] * 100 / N[0]}%`);
+  if (id === "small-share") { const p = N[1] / 100, f = N[2] / 100, h = N[3] / 100; return same(q.answer, fr(Math.round(1000 * p * f), Math.round(1000 * p * f + 1000 * (1 - p) * h))); }
+  if (["show-not-valid", "knowing-changes", "conditional-table"].includes(id)) { const [, [, a, b, r1], [, c, d, r2], [, c1, c2, T]] = q.table.rows.map(r => r.map((x, i) => (i ? +x : x)));
+    if (a + b !== r1 || c + d !== r2 || a + c !== c1 || b + d !== c2 || r1 + r2 !== T) return "the table doesn’t add up";
+    if (id === "show-not-valid") return !(2 * a > c1 && 2 * a < r1) ? "the claim isn’t wrong" : same(q.answer.match(/\d+/g).join(), [r1, a].join());
+    if (id === "knowing-changes") { const x = c1 / T, y = a / r1, w = Math.abs(x - y) < 1e-9 ? `It stays the same: ${fr(c1, T)} both times` : `It goes ${y > x ? "up" : "down"}: from ${fr(c1, T)} to ${fr(a, r1)}`; return same(q.answer, w); }
+    return same(q.answer, /passed, given that they studied/.test(P) ? fr(a, r1) : /studied, given that they passed/.test(P) ? fr(a, c1) : fr(d, r2)); }
+  if (id === "say-another-way") { // who counts, and who of them: the same two in the question and the answer, the other way round in the first wrong choice
+    const V = [[/drums/, /chess/], [/whistle/, /juggle/], [/big wheel/, /popcorn/], [/prize/, /cap/], [/tent/, /map/]].find(v => v.every(r => r.test(P)));
+    const who = t => { const i = V.map(r => t.search(r)); const first = i[0] < i[1] ? 0 : 1; return /% of the/.test(t) || /^(If|Knowing)/.test(t) ? first : 1 - first; }; // "of", "if", "knowing that" name the group first; "given that" names it second
+    const no = /doesn’t|can’t|didn’t/; return who(P.split(". ")[0]) !== who(q.answer) || no.test(q.answer) ? "the answer is about a different group" : who(q.mcDistractors[0]) === who(q.answer) ? "the first wrong choice says the same thing" : ""; }
+  return "";
+}
 function checkNet(id, q) {
   const P = String(q.prompt), A = String(q.answer), S = q.subparts || [], N = (P.match(/\d+/g) || []).map(Number), pair = q.diagram && q.diagram.config.graphs ? q.diagram.config.graphs.map(g => netOf({ config: g })) : null, G = q.diagram && !pair && q.diagram.config.diagramType !== "konigsberg" ? netOf(q.diagram) : null, d = G ? vDeg(G) : null, few = (q.mcDistractors || []).length === 1 ? "only one distractor" : "";
   if (q.choices && q.choices.filter(c => c === q.answer).length !== 1) return "the answer is not one of the choices";
@@ -249,7 +278,11 @@ for (const bank of banks) {
         const roots = q.answer.replace(/^x = /, "").split(", ").map(toNum);
         if (roots.some(r => evalPoly(P, r) !== 0)) { fail(bank, t.id, "stated root does not satisfy P(x) = 0", q); break; }
       }
-      if (bank.startsWith("probability") && /^\[\[frac|^\d$|^0$/.test(String(q.answer))) {
+      if (bank === "probability-b") {
+        let bad; try { bad = checkProbB(t.id, q); } catch (e) { bad = `could not be checked: ${e.message}`; }
+        if (bad) { fail(bank, t.id, bad, q); break; }
+      }
+      if (bank.startsWith("probability") && t.id !== "list-set" && /^\[\[frac|^\d$|^0$/.test(String(q.answer))) {
         const v = fracVal(q.answer); if (!(v >= 0 && v <= 1)) { fail(bank, t.id, `probability ${q.answer} outside [0, 1]`, q); break; }
       }
       if (bank === "circle-geometry" && /°$/.test(String(q.answer))) {

@@ -172,9 +172,10 @@
   function measure(){
     const wrap = $("boardWrap"), w = Math.max(300, wrap.clientWidth), h = Math.max(240, wrap.clientHeight);
     // 760 units of height always fit; narrow boards widen to hold both arms, tall boards add room above and below
-    const W = clamp(760 * w / h, 1180, 2200), H = Math.max(760, W * h / w), oy = (H - 760) / 2;
+    // on a phone the arms are a little shorter, so the protractor is bigger, and its numbers are bigger on it (28 Dec 2026)
+    const phone = w < 560, W = clamp(760 * w / h, phone ? 1000 : 1180, 2200), H = Math.max(760, W * h / w), oy = (H - 760) / 2;
     const up = !reflex();
-    return { W, H, vx:W / 2, vy:oy + (up ? 760 * .87 : 760 * .3), arm:PRO.R * PRO.k * 1.24, scale:w / W };
+    return { W, H, vx:W / 2, vy:oy + (up ? 760 * .87 : 760 * .3), arm:PRO.R * PRO.k * (phone ? 1.2 : 1.24), scale:w / W, phone };
   }
   const pt = (x, y, b, l) => [x + Math.cos(b * D2R) * l, y + Math.sin(b * D2R) * l];
   const lp = (r, th) => [Math.cos(th * D2R) * r, -Math.sin(th * D2R) * r];
@@ -224,7 +225,7 @@
     svg.setAttribute("aria-label", `An angle of ${reached("ans") ? S.m + " degrees" : "unknown size"}.`);
   }
   function drawAngle(svg, P){
-    const vx = G.vx, vy = G.vy, e1 = pt(vx, vy, S.base, G.arm * 1.08), e2 = pt(vx, vy, a2(), G.arm);
+    const vx = G.vx, vy = G.vy, e1 = pt(vx, vy, S.base, G.arm * (G.phone ? 1 : 1.08)), e2 = pt(vx, vy, a2(), G.arm);
     const r = 70, n = Math.max(8, Math.ceil(S.m / 4)), pts = [];
     for(let i = 0; i <= n; i++) pts.push(pt(vx, vy, S.base - S.s * S.m * i / n, r));
     el("path", { d:`M${vx} ${vy} L` + pts.map(q => q[0].toFixed(1) + " " + q[1].toFixed(1)).join(" L") + " Z", class:"angle-sector" }, svg);
@@ -252,7 +253,7 @@
     if(counted > 0){
       el("path", { d:arcPath(inner ? PRO.inner - 28 : PRO.outer + 28, thetaOf(0), thetaOf(counted)), class:"sweep" }, g);
     }
-    [["outer", PRO.outer, 20], ["inner", PRO.inner, 18]].forEach(([which, r, fs]) => {
+    [["outer", PRO.outer, G.phone ? 30 : 20], ["inner", PRO.inner, G.phone ? 27 : 18]].forEach(([which, r, fs]) => {
       for(let th = 0; th <= 180; th += 10){
         const val = which === "outer" ? 180 - th : th;
         const q = lp(r, th), isThis = (which === "inner") === inner;
@@ -260,7 +261,7 @@
         if(chosen && !isThis && !S.set.both) cls += " dim";
         if(chosen && isThis && val === 0) cls += " zero";
         else if(isThis && counted >= 0 && val <= counted + .01) cls += " lit";
-        txt(g, 0, 0, String(val), cls, th === 90 ? fs + 6 : fs, { transform:`translate(${q[0]} ${q[1]}) rotate(${90 - th})` });
+        txt(g, 0, 0, String(val), cls, th === 90 ? fs + (G.phone ? 2 : 6) : fs, { transform:`translate(${q[0]} ${q[1]}) rotate(${90 - th})` });
       }
     });
     if(chosen){

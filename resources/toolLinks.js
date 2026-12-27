@@ -4112,20 +4112,36 @@ window.MMT_TOOL_LINKS = {
       tags: ["quiz", "unit conversion", "metric", "double number line", "length", "mass", "capacity", "km", "m", "cm", "mm", "kg", "g", "L", "mL", "choose the unit", "compare", "spot the mistake", "proportional reasoning", "ratio", "rates", "stage 4"]
     },
     {
-      title: "Ratio Splitter",
+      title: "How Many Times as Much? Comparing with Ratios",
       kind: "Teacher tool",
-      url: "/interactive-tools/stage-4/ratios-rates/divide-a-ratio/",
-      ideas: ["ratio-problems"],
-      note: "Divide a quantity in a given ratio, with the parts shown live.",
-      tags: ["ratio", "dividing a ratio", "parts", "visual"]
+      url: "/interactive-tools/stage-4/ratios-rates/how-many-times-as-much/",
+      ideas: ["simplify-ratios"],
+      note: "Stacked bars of equal boxes. Four tabs. Two ways to compare: 4 and 6 are 2 apart, and so are 14 and 16, but is it the same comparison? How many more, how many times as much, then the ratio and the order of its words; three amounts; and 50 cm to 2 m, where the boxes don’t match until the units do. Same mix? Cut every box, join boxes, or make a bigger batch of green paint or cordial: a pointer on a strip stays where it is, so the ratio is the same, and simplest form is the biggest box that fits every bar; decimals, fractions and three parts. A part of what? The bars slide together, so blue is 2/3 of the red and 2/5 of the whole; from a fraction back to a ratio. Is it always? Always, sometimes or never, which drink is stronger, and make a ratio to fit. Sweet to Spicy; tempting mistakes to switch on; challenges; your own amounts and ratios.",
+      tags: ["ratio", "ratios", "compare", "how many more", "how many times as much", "additive", "multiplicative", "multiplicative thinking", "proportional reasoning", "equivalent ratios", "equal ratios", "simplify", "simplest form", "highest common factor", "order of a ratio", "three-part ratio", "units", "different units", "decimals", "fractions", "part of the whole", "part of a part", "fraction of the whole", "bar model", "tape diagram", "stacked bars", "boxes", "paint", "mixing", "cordial", "strength", "concrete", "always sometimes never", "spot the mistake", "error analysis", "misconceptions", "predict first", "challenge", "type your own", "whole-class teaching", "stage 4"]
     },
     {
-      title: "Stacked Bar Model — Ratio",
+      title: "What Is One Box Worth? The Stacked Bar Model",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-4/ratios-rates/stacked-bar-ratio/",
       ideas: ["ratio-problems"],
-      note: "Two bars, one box per part: share a total, find the rest from one known share, or work from the difference. Demo, Practice and a 15-question Quiz, with the written working beside the model.",
-      tags: ["ratio", "bar model", "stacked bar", "dividing a ratio", "sharing in a ratio", "difference", "proportion", "visual", "quiz"]
+      note: "The Stacked Bar Model, rebuilt. Read the story, then drag the amount to where it goes: both bars, one bar, or the gap. Then find what one box is worth, and everything else follows. Five tabs. Where does it go? The same $60 in different places, so one box is worth $12, $20 or $60. Share it: two or three shares, money and measures, angles in a triangle, a raffle prize shared by what each one paid. Part or gap: one share is known, or the difference is. Mixes and changes: how much more blue to match the tin, how much you can make before something runs out, and a club before and after more juniors join. Too many boxes: a map at 1 : 25 000 swaps the bars for two lines with their zeros together. Sweet to Spicy; tempting mistakes to switch on; challenges; your own amounts, mixes and scales.",
+      tags: ["ratio", "ratios", "ratio problems", "bar model", "stacked bar model", "stacked bars", "tape diagram", "unitary method", "one part", "dividing a ratio", "divide a quantity in a ratio", "sharing in a ratio", "three-part ratio", "one part known", "difference", "difference between shares", "more than", "less than", "total", "drag", "mixing", "paint", "cordial", "mortar", "concrete", "best batch", "runs out first", "ratio changes", "before and after", "scale", "scales", "maps", "plans", "scale drawing", "model car", "double number line", "angles in a triangle", "perimeter", "proportion", "proportional reasoning", "multiplicative thinking", "spot the mistake", "error analysis", "predict first", "challenge", "type your own", "whole-class teaching", "stage 4"]
+    },
+    {
+      title: "Can You Stack Them? From Ratios to Rates",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-4/ratios-rates/can-you-stack-them/",
+      ideas: ["simplify-rates", "rate-problems"],
+      note: "Ratios and rates, and how to tell them apart. Four tabs. Stack or line up? Drag each pair of amounts to one side: 160 km and 80 km can share a box, so they stack and make a ratio with no units; 240 km and 3 h can’t, so each gets its own line and it is a rate. What goes with 1? Slide the pair back along two number lines with their zeros together: 80 km for each hour, and the other unit rate too, such as 400 g for each dollar. Stepping stones when the time is 1.5 h. Along, then across: the same × on both lines, or × the unit rate from one line to the other, landing on the same mark, with a ratio table beside the board; which way uses only whole numbers, and which pair doesn’t line up. New names for the marks: 72 km/h to 20 m/s without a rule to remember, because nothing moves when 1 h becomes 3600 s. Sweet to Spicy; tempting mistakes to switch on; challenges; your own amounts and rates.",
+      tags: ["rates", "rate", "ratio", "ratios", "ratio or rate", "difference between ratios and rates", "unit rate", "simplify rates", "simplified rate", "per", "double number line", "ratio table", "unitary method", "what goes with 1", "stepping stones", "speed", "km/h", "m/s", "km/h to m/s", "m/s to km/h", "convert rates", "change units", "conversion", "L/min", "mL/s", "price", "cost per kg", "pay per hour", "flow", "heart rate", "typing speed", "constant speed", "pace", "drag", "slide", "additive", "multiplicative", "multiplicative thinking", "proportional reasoning", "stacked bars", "bar model", "spot the mistake", "error analysis", "misconceptions", "predict first", "challenge", "type your own", "whole-class teaching", "stage 4"]
+    },
+    {
+      title: "Is It Worth It? Best Buys, Speed and Other Rates",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-4/ratios-rates/is-it-worth-it/",
+      ideas: ["rate-problems", "distance-time"],
+      note: "Rate problems on number lines whose zeros go together. Five tabs. Best buy: two packets share one line, so the same place is the same size (or the same money) for both; find the cost of 100 g, as on a shelf label, or what $1 buys, and see why one wants the smaller number and the other wants the bigger one; packs of 6, buy 2 get 1 free, and is the better buy always the one to buy? Speed, distance and time: one pair of lines finds any of the three, with no triangle to memorise; 2.5 h is 2 h 30 min; there at 60 km/h and back at 40 km/h. Rates around us: pulse, petrol, food labels, money for another country, pay; which 1 is useful, and two rates that share an amount. Is it a rate? Drag each story: do both amounts double? Shirts on a line, painters, and a taxi with something to pay first, where the two zeros aren’t together (from Medium). Stand it up: swing the km line up and every pair becomes a point on a distance–time graph; stops, coming home, the average speed. Sweet to Spicy; tempting mistakes to switch on; challenges; your own prices, trips and rates.",
+      tags: ["rates", "rate", "rate problems", "best buy", "best buys", "better buy", "unit price", "unit pricing", "cost per 100 g", "shelf label", "value for money", "shopping", "supermarket", "speed", "distance", "time", "speed distance time", "average speed", "km/h", "fuel consumption", "litres per 100 km", "petrol", "pay per hour", "heart rate", "exchange rate", "currency", "flat fee", "fixed cost", "taxi", "direct proportion", "not proportional", "doubling", "inverse", "double number line", "ratio table", "unitary method", "distance–time graph", "distance-time graph", "travel graph", "steepness", "stop", "drag", "slide", "additive", "multiplicative thinking", "proportional reasoning", "financial mathematics", "spot the mistake", "error analysis", "misconceptions", "predict first", "challenge", "type your own", "whole-class teaching", "stage 4"]
     },
     {
       title: "Stacked Bar Model \u2014 Ratio \u2014 Worksheet Creator",
@@ -8361,6 +8377,14 @@ window.MMT_TOOL_LINKS = {
       tags: ["worksheet generator", "printable", "whole topic", "probability", "tree diagrams", "multistage"]
     },
     {
+      title: "Stage 5 Probability: What to Open, and When",
+      kind: "Lesson plan",
+      url: "/interactive-tools/stage-5/statistics-probability/two-shots/teaching-order.html",
+      ideas: ["multistage", "multistage-problems", "simulations"],
+      note: "One page to print: a teaching order for the whole of Stage 5 probability in 11 steps, Core then Path. Each step has a question for the class, the tool to open and the tabs not to skip, the quiz and worksheet that go with it, and what to listen for before you move on.",
+      tags: ["teaching order", "teaching sequence", "unit plan", "scope and sequence", "lesson plan", "printable", "one page", "probability", "multistage", "simulation", "venn diagram", "two-way table", "conditional probability"]
+    },
+    {
       title: "Two Shots: Both, One or None",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-5/statistics-probability/two-shots/",
@@ -8375,6 +8399,14 @@ window.MMT_TOOL_LINKS = {
       ideas: ["multistage", "multistage-problems", "simulations"],
       note: "With and without replacement, and what independent and dependent mean. Two counters from a bag: is it a fair game if you keep the first one? Follow a crowd to see the second chance change, build a fair bag as a team game, find out if going first in the line is better, and use your class's own shots to ask if people remember. Three levels; type your own.",
       tags: ["probability", "multistage", "with replacement", "without replacement", "independent events", "dependent events", "tree diagram", "area model", "sample space", "counters", "bag", "marbles", "socks", "raffle", "fair game", "game", "simulation", "class data", "two-way table", "gambler's fallacy", "fractions", "decimals", "percentages"]
+    },
+    {
+      title: "Says Who? Claims About Chance",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/statistics-probability/says-who/",
+      ideas: ["multistage"],
+      note: "Three claims to test on this outcome. 'Five reds in a row, so blue is due': not for a coin or a spinner, but it is for a bag when you keep what you take out (independent and dependent). 'One of these strips of coin flips was made up': which one, and how can you tell? 'I win or I don't, so it's 50-50': count the ways, not the results. The class makes its call, then tests it with a crowd. Three levels; type your own.",
+      tags: ["probability", "claims", "valid", "not valid", "validity", "misconceptions", "common mistakes", "gambler’s fallacy", "independent", "dependent", "independent events", "dependent events", "random", "randomness", "coin flips", "runs", "equally likely", "50-50", "dice", "spinner", "game", "whole-class game", "team game", "confidence"]
     },
     {
       title: "At Least One: Who Is Left?",
@@ -8496,7 +8528,7 @@ window.MMT_TOOL_LINKS = {
       kind: "Student quiz",
       url: "/online-quizzes/stage-5/statistics-probability/probability-b.html",
       ideas: ["venn-two-way", "conditional-language", "mutually-exclusive"],
-      note: "Whole-topic quiz (Path outcome): Venn diagrams, two-way tables, conditional probability and mutually exclusive events. Basic and Expected levels; question types can be chosen. Algebra is typed and set out as maths as it is read. Saves to the student dashboard.",
+      note: "Whole-topic quiz (Path outcome): sort and read Venn diagrams, sets, two-way tables, the fewest and the most in both, conditional probability, saying it another way, showing that a claim is not valid, and mutually exclusive or complementary events. Basic and Expected levels; question types can be chosen. Saves to the student dashboard.",
       tags: ["quiz", "whole topic", "subset builder", "stage 5", "probability b"]
     },
     {
@@ -8505,6 +8537,70 @@ window.MMT_TOOL_LINKS = {
       url: "/worksheet-creators/stage-5/statistics-probability/probability-b/",
       note: "Path outcome. Covers solve problems involving Venn diagrams and 2-way tables; use the language, 'if … then', 'given', 'of' and 'knowing that', to examine conditional statements and identify common mistakes in interpreting the language; describe mutually and non-mutually exclusive events using specific language and calculate related probabilities. Basic keeps to the first steps of each content statement; Expected is the whole outcome. Every content statement, with an answer key and reasons. English only for now.",
       tags: ["worksheet generator", "printable", "whole topic", "Venn diagrams", "two-way tables", "conditional probability"]
+    },
+    {
+      title: "Venn Diagrams and Two-way Tables — Worksheet Creator",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-5/statistics-probability/venn-diagrams-and-two-way-tables.html",
+      ideas: ["venn-two-way", "mutually-exclusive"],
+      note: "Printable, Sweet to Spicy, from the teaching tools Venn Diagrams: Guess My Rules, Same People, Two Pictures and This, That or Both?, with an answer key that draws every picture: sort numbers into circles, find the rule, which picture is always true, read and fill in a Venn diagram, sets and their symbols, read and fill in a two-way table, change one into the other, and, or, not, can they both happen, the chance of this or that, the fewest and the most, spot the mistake, and always, sometimes or never. A page for asking your own class, and fluency, are off until ticked. Buttons choose a set of sections.",
+      tags: ["worksheet generator", "printable", "probability", "venn diagram", "venn diagrams", "two-way table", "two-way tables", "2-way table", "sets", "set notation", "union", "intersection", "complement", "three circles", "and", "or", "not", "mutually exclusive", "complementary", "addition rule", "fewest", "most", "survey", "spot the mistake", "answer key", "stage 5", "path"]
+    },
+    {
+      title: "Conditions and Claims — Worksheet Creator",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-5/statistics-probability/conditions-and-claims.html",
+      ideas: ["conditional-language"],
+      note: "Printable, Sweet to Spicy, from the teaching tools Who Is It? and Says Who?, with an answer key: who is still in, a chance when you know something, the same words turned round, say it another way, if and then turned round, does knowing it change the chance, percentages of a group, a table to a tree, false alarms, is the claim valid, what else do we need to know, mend the claim, spot the mistake, and always, sometimes or never. Students write reasons in sentences, with sentence starters at Sweet and Mild and model answers in the key. A claim of your own, and fluency, are off until ticked. Every claim is made up.",
+      tags: ["worksheet generator", "printable", "probability", "conditional probability", "conditional statements", "given", "given that", "of", "if then", "knowing that", "converse", "independent", "dependent", "percentages", "tree diagram", "two-way table", "false alarms", "false positive", "claims", "valid", "not valid", "can’t tell", "critical thinking", "explain", "written reasons", "sentence starters", "media", "headlines", "common mistakes", "spot the mistake", "answer key", "stage 5", "path"]
+    },
+    {
+      title: "Venn Diagrams and Sets — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/statistics-probability/venn-diagrams-tables-and-claims/venn-diagrams-and-sets.html",
+      ideas: ["venn-two-way", "mutually-exclusive"],
+      note: "Ten questions, Sweet to Spicy, on Venn diagrams: put a number, a shape or a person in its place, find the rule, read and fill in the regions, and find chances. Meet ∩, ∪ and ′, choose the picture that is always true (circles that overlap, are apart, or sit one inside the other), find the fewest and the most that could be in both, and read three circles. It reviews factors, primes, fractions, quadrilaterals, graphs and expressions on the way. The teaching tool’s own board, for this question, is beside it at Sweet and Mild, and comes on request at Medium. Saves to the student dashboard.",
+      tags: ["quiz", "probability", "venn diagram", "venn diagrams", "sets", "set notation", "union", "intersection", "complement", "elements", "regions", "overlap", "three circles", "fewest", "most", "factors", "multiples", "prime", "square numbers", "quadrilaterals", "mutually exclusive", "find the rule", "work backwards", "spot the mistake", "stage 5", "path"]
+    },
+    {
+      title: "Two-way Tables — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/statistics-probability/venn-diagrams-tables-and-claims/two-way-tables.html",
+      ideas: ["venn-two-way"],
+      note: "Ten questions, Sweet to Spicy, on two-way tables: count the people and fill one in, read a box or a total, work out the gaps, and find chances. Change a table into a Venn diagram and back, use percentages and three columns, find the number that can’t be right, find the fewest in one box, and choose the clue that is worth having. The teaching tool’s own board, for this question, is beside it at Sweet and Mild, and comes on request at Medium. Saves to the student dashboard.",
+      tags: ["quiz", "probability", "two-way table", "two-way tables", "2-way table", "totals", "fill in the table", "convert", "venn diagram", "survey", "data", "percentages", "fewest", "clues", "find the mistake", "work backwards", "stage 5", "path"]
+    },
+    {
+      title: "And, Or, Not — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/statistics-probability/venn-diagrams-tables-and-claims/and-or-not.html",
+      ideas: ["mutually-exclusive", "venn-two-way"],
+      note: "Ten questions, Sweet to Spicy, on the words and, or, not, neither, only, but not both, at least, at most and exactly: who goes up, how many fit, and how to say it another way. Tap the tickets that fit one rule or another and see which were counted twice, then use P(A) + P(B) − P(both). Mutually exclusive, complementary, both or neither? And is mutually exclusive the same as independent? The teaching tool’s own board, for this question, is beside it at Sweet and Mild, and comes on request at Medium. Saves to the student dashboard.",
+      tags: ["quiz", "probability", "and", "or", "not", "neither", "only", "but not both", "inclusive or", "exclusive or", "at least", "at most", "exactly", "mutually exclusive", "complementary events", "addition rule", "counted twice", "overlap", "tickets", "independent", "work backwards", "spot the mistake", "stage 5", "path"]
+    },
+    {
+      title: "Given That — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/statistics-probability/venn-diagrams-tables-and-claims/given-that.html",
+      ideas: ["conditional-language", "venn-two-way"],
+      note: "Ten questions, Sweet to Spicy, on conditional chances: who is still in, a chance when you know something, and the same words the other way round. Say it with given, of, if and then, and knowing that; decide if a clue changes the chance (dependent or independent); work out percentages of a group; and find why most alarms can be false. Judge claims: valid, not valid, or can’t tell. Spicy puts conditions on a tree and makes a crowd to fit. The teaching tool’s own board, for this question, is beside it at Sweet and Mild, and comes on request at Medium. Saves to the student dashboard.",
+      tags: ["quiz", "probability", "conditional probability", "conditional statements", "given", "given that", "of", "if then", "knowing that", "converse", "confusion of the inverse", "independent", "dependent", "percentages", "false positive", "base rate", "spam filter", "tree diagram", "two-way table", "claims", "valid", "can’t tell", "common mistakes", "spot the mistake", "work backwards", "stage 5", "path"]
+    },
+    {
+      title: "Venn Diagrams, Tables and Claims: Mixed — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/statistics-probability/venn-diagrams-tables-and-claims/mixed.html",
+      ideas: ["venn-two-way", "conditional-language", "mutually-exclusive"],
+      note: "Ten questions, Sweet to Spicy, from the whole of Probability B: Venn diagrams, two-way tables, and, or, not, conditional chances and claims. Some ask which picture fits best before any working, and some use algebra in a Venn diagram or a table. A good last quiz before a test. The teaching tool’s own board, for this question, is beside it at Sweet and Mild, and comes on request at Medium. Saves to the student dashboard.",
+      tags: ["quiz", "probability", "mixed", "revision", "venn diagrams", "two-way tables", "and or not", "conditional probability", "mutually exclusive", "claims", "algebra", "equations", "stage 5", "path"]
+    },
+    {
+      title: "Stage 5 Probability: What to Open, and When",
+      kind: "Lesson plan",
+      url: "/interactive-tools/stage-5/statistics-probability/two-shots/teaching-order.html",
+      ideas: ["venn-two-way", "conditional-language", "mutually-exclusive"],
+      note: "One page to print: a teaching order for the whole of Stage 5 probability in 11 steps, Core then Path. Each step has a question for the class, the tool to open and the tabs not to skip, the quiz and worksheet that go with it, and what to listen for before you move on.",
+      tags: ["teaching order", "teaching sequence", "unit plan", "scope and sequence", "lesson plan", "printable", "one page", "probability", "multistage", "simulation", "venn diagram", "two-way table", "conditional probability"]
     },
     {
       title: "Venn Diagrams: Guess My Rules",
@@ -8537,6 +8633,14 @@ window.MMT_TOOL_LINKS = {
       ideas: ["conditional-language", "venn-two-way"],
       note: "One person at the fair is picked in secret. Each clue makes some people step back, so the chance changes: 'given' means only these count. Is a hat, given a balloon, the same as a balloon, given a hat? Hear of, given, if and then, and knowing that, and press the people who are still in. Find the clue that helps the most, and the one that doesn't help at all (independent). Then a spam filter: most spam says FREE, so why is an email that says FREE probably not spam? Every tab ends in a game. Use the counts from your own class. Three levels; type your own.",
       tags: ["probability", "conditional probability", "conditional statements", "given", "given that", "of", "if then", "if … then", "knowing that", "language", "common mistakes", "confusion of the inverse", "converse", "restricted sample space", "independent", "dependent", "two-way table", "2-way table", "Venn diagram", "three-circle Venn", "tree diagram", "base rate", "false positive", "spam filter", "percentages", "clues", "game", "whole-class game", "team game", "class data"]
+    },
+    {
+      title: "Says Who? Claims About Chance",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/statistics-probability/says-who/",
+      ideas: ["conditional-language"],
+      note: "'8 out of 10 winners wore our cap. Wear one and win!' Valid, not valid, or can't we tell? Find the question that is missing, compare the two groups, and say what the headline was the chance of: 8 out of 10 of whom? Then a team game: six made-up claims from people, headlines and ads. Each team calls it and says how sure it is, and the points reward teams that know how sure to be. The class can write its own claims for the game. Three levels.",
+      tags: ["probability", "claims", "valid", "not valid", "validity", "misconceptions", "common mistakes", "gambler’s fallacy", "independent", "dependent", "independent events", "dependent events", "random", "randomness", "coin flips", "runs", "equally likely", "50-50", "dice", "spinner", "game", "whole-class game", "team game", "confidence", "conditional probability", "conditional statements", "given", "if then", "converse", "two-way table", "2-way table", "advertising", "headlines", "news", "media", "critical thinking", "causation", "correlation"]
     }
   ]
 };

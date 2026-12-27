@@ -177,9 +177,9 @@ OUT = {
    'multistage-problems': 'tree-independent tree-without-replacement +at-least-one +three-stage',
    'simulations': 'choose-stand-in one-go random-digits relative-frequency expected-frequency +repeated-number +judge-simulation +design-simulation'}),
  'MA5-PRO-P-01': ('probability-b', 'statistics-probability/probability-b', 'Probability B: Venn Diagrams, Two-Way Tables and Conditional Probability', 'Path', {
-   'venn-two-way': 'read-venn complete-venn venn-probability two-way-table shade-venn +three-set-venn +table-to-venn',
-   'conditional-language': 'conditional-venn conditional-table',
-   'mutually-exclusive': 'mutually-exclusive addition-rule'}),
+   'venn-two-way': 'sort-venn list-set read-venn complete-venn venn-probability two-way-table shade-venn +three-set-venn +table-to-venn +fewest-most',
+   'conditional-language': 'conditional-venn conditional-table say-another-way turned-round percent-of-percent +show-not-valid +knowing-changes +small-share',
+   'mutually-exclusive': 'mutually-exclusive complementary or-words or-from-list addition-rule'}),
 }
 
 

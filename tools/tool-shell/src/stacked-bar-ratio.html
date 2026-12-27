@@ -1,0 +1,760 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>What Is One Box Worth? The Stacked Bar Model for Ratio Problems | Mills Maths Tools</title>
+  <meta name="description" content="Ratio problems with the stacked bar model. Drag the amount to where it belongs: both bars, one bar or the gap. Find what one box is worth, then everything else. Share an amount, use one part or the difference, fix a mix, and swap the bars for two lines when a scale needs too many boxes." />
+  <style>
+/*@SHELL_CSS@*/
+/*@INC relate/stage.css@*/
+/*@INC relate/bits.css@*/
+/*@INC relate/steps.css@*/
+/*@INC relate/parts.css@*/
+
+    /* ================= What Is One Box Worth? (2026-12-28; the Stacked Bar Model, rebuilt) ================= */
+    .bigN{ font-size:1.7em; line-height:1.2; white-space:normal; margin:.05em 0 .1em; } .bigN small{ font-size:.5em; margin-left:.3em; font-family:var(--uiFont); font-weight:850; color:var(--muted); } .bigN .fr{ font-size:.82em; }
+    .chal{ border:1.5px solid #f9a8d4; background:#fdf2f8; color:#831843; border-radius:.8em; padding:.4em .65em; font-weight:850; font-size:.94em; line-height:1.4; margin-top:.5em; } .chal.done{ border-color:#86efac; background:#dcfce7; color:#14532d; }
+    .ovRow .ovChip{ white-space:normal; max-width:100%; text-align:left; line-height:1.25; }
+    .qSlot .prb{ font-family:var(--uiFont); font-weight:800; font-size:.64em; line-height:1.45; color:var(--ink); } .prbS{ display:block; font-weight:750; font-size:.88em; line-height:1.38; color:var(--line); margin-bottom:.4em; }
+    .stepr .cB{ color:#1d4ed8; } .stepr .cD{ color:#b91c1c; } .stepr .cY{ color:#a16207; } .stepr .cR{ color:#be123c; } .stepr .cW{ color:#0369a1; } .ovCard .stepr{ margin:.32em 0; }
+    .goalT{ font-weight:900; font-size:1.08em; line-height:1.35; margin-bottom:.35em; color:var(--ink); }
+    .qSlot .rts{ display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:.1em .9em; } .qSlot .rts small{ font-family:var(--uiFont); font-weight:850; font-size:.5em; color:var(--muted); }
+    /* on a tablet held upright, and on a phone, the settings open on the screen, not off the side of it */
+    @media (max-width:1000px){ .menuWrap:has(> #settingsMenu){ position:static; } .settingsMenu.open{ left:8px; right:auto; transform:none; min-width:0; max-width:calc(100vw - 16px); } .settingsMenu .selRow select{ min-width:0; max-width:64vw; } }
+    .fr, .nw{ font-family:var(--mathFont); font-weight:700; } .wl .numL{ font-size:1.3em; }
+    .askL.two .ovChip{ padding-left:.45em; padding-right:.45em; } .askL:has(> [data-v="all"]){ display:grid; grid-template-columns:1fr 1fr; } .askL:has(> [data-v="all"]) .ovChip{ justify-content:center; text-align:center; padding-left:.4em; padding-right:.4em; }
+    /* where does it go? A wrong place doesn't show the right one: the card can be moved again */
+    :is(.askL, .ovRow):has(> .ovChip[data-v="all"]):has(> .ovChip.no) > .ovChip.ok{ border-color:var(--border); background:#fff; color:var(--line); }
+    .stepr .cN{ color:#334155; } #qSlot .prb + .prb{ margin-top:.4em; }
+    .ownGrid select{ width:100%; min-width:0; }
+    @media (max-height:480px) and (orientation:landscape){ #qFigBox{ display:none; } .ownPop{ gap:6px; padding:10px 14px; } .qSlotWrap{ padding-top:0; } }
+</style>
+<!--@HEAD@-->
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="mmtTopbar">
+      <!--@BRAND@-->
+      <div class="mmtTopTitle">What Is One Box Worth?</div>
+      <div class="topActions">
+        <div class="menuWrap">
+          <button class="btn" id="settingsBtn" type="button" aria-haspopup="true" aria-expanded="false">Settings &#9662;</button>
+          <nav class="dropMenu settingsMenu" id="settingsMenu" aria-label="Settings">
+            <div class="settingsHead">New questions</div>
+            <label class="selRow" id="levRow"><span>Level</span>
+              <select id="levSel" aria-label="Level"><option value="mix">Mixed</option><option value="sweet">Sweet: two parts, easy boxes</option><option value="mild">Mild: bigger ratios, the gap</option><option value="med">Medium: three parts, smaller units</option><option value="spicy">Spicy: find the total or the ratio first</option></select></label>
+            <label class="selRow" id="unitRow"><span>Amounts</span>
+              <select id="unitSel" aria-label="Amounts"><option value="mixed">Money, measures and counting</option><option value="money">Money only</option></select></label>
+            <label class="selRow" id="knowRow"><span>You know</span>
+              <select id="knowSel" aria-label="What you know"><option value="both">One part, or the difference</option><option value="part">One part</option><option value="gap">The difference</option></select></label>
+            <div class="settingsRule" role="separator"></div>
+            <div class="settingsHead">Steps</div>
+            <label class="sw" id="whatRow"><input type="checkbox" id="whatToggle"><span class="track"></span><span>The extra questions</span></label>
+            <label class="sw" id="temRow"><input type="checkbox" id="temToggle"><span class="track"></span><span>Tempting mistakes</span></label>
+            <div class="settingsRule" role="separator"></div>
+            <div class="settingsHead">On screen</div>
+            <!--@FSZ@-->
+          </nav>
+        </div>
+        <!-- mmt-links -->
+        <!-- /mmt-links -->
+        <button class="btn btn-primary" id="newBtn" type="button" title="New question (Enter)">New question</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="card boardCard" id="boardCard">
+        <div class="boardTop">
+          <div class="modeSwitch" id="modeSw" role="tablist" aria-label="Part">
+            <button class="modeBtn" id="mode1" role="tab" aria-selected="true" type="button" title="Where does it go? (1)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="8" height="5" rx="1"/><rect x="3" y="15" width="13" height="5" rx="1"/><path d="M19 4h1.500v16H19"/></svg></span>
+              <span class="txt">Where does it go?<small>the same amount, new places</small></span>
+            </button>
+            <button class="modeBtn" id="mode2" role="tab" aria-selected="false" type="button" title="Share it (2)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="8" rx="1.500"/><path d="M9 8v8M15 8v8"/></svg></span>
+              <span class="txt">Share it<small>the total is known</small></span>
+            </button>
+            <button class="modeBtn" id="mode3" role="tab" aria-selected="false" type="button" title="Part or gap: the total isn’t known (3)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.500" width="8" height="6" rx="1"/><rect x="3" y="14" width="18" height="6" rx="1"/><path d="M13.500 7.500h1.500M17 7.500h1.500M20.500 7.500h.5"/></svg></span>
+              <span class="txt">Part or gap<small>the total isn’t known</small></span>
+            </button>
+            <button class="modeBtn" id="mode4" role="tab" aria-selected="false" type="button" title="Mixes and changes (4)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.500s5.500 6 5.500 10a5.500 5.500 0 0 1-11 0c0-4 5.500-10 5.500-10z"/><path d="M12 10.500v5M9.500 13h5"/></svg></span>
+              <span class="txt">Mixes and changes<small>fix a mix, before and after</small></span>
+            </button>
+            <button class="modeBtn" id="mode5" role="tab" aria-selected="false" type="button" title="Too many boxes (5)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h17M3 16h17M6 6v4M13 6v4M6 14v4M13 14v4"/></svg></span>
+              <span class="txt">Too many boxes<small>maps and plans</small></span>
+            </button>
+          </div>
+          <!--@INC relate/topright.html@-->
+        </div>
+        <!--@INC relate/boardmain.html@-->
+      </section>
+
+      <!--@INC relate/side.html@-->
+    </main>
+  </div>
+
+  <!--@INC relate/qcard.html@-->
+
+<script>
+/*@SHELL_JS@*/
+</script>
+<script>
+(function(){
+  "use strict";
+/*@INC relate/util.js@*/
+
+/*@INC relate/bits.js@*/
+
+  /* =====================================================================
+     WHAT IS ONE BOX WORTH?: settings
+     ===================================================================== */
+  const STORE = "mmt.whatIsOneBoxWorth.v1";
+  const TABS = [1, 2, 3, 4, 5];
+  const TAG = { 1:"Where does it go?", 2:"Share it", 3:"One part or the difference", 4:"Mixes and changes", 5:"Too many boxes" };
+  const SET0 = { tab:1, lev:"mix", unit:"mixed", know:"both", what:true, tem:false };
+
+/*@INC relate/stage.js@*/
+
+/*@INC relate/steps.js@*/
+
+/*@INC relate/parts.js@*/
+
+/*@INC relate/pct.js@*/
+
+/*@INC relate/stack.js@*/
+
+/*@INC relate/worth.js@*/
+
+/*@INC relate/dnl.js@*/
+
+  /* =====================================================================
+     THE QUESTIONS. Every amount in them is made up
+     ===================================================================== */
+  const LMIX = ["sweet", "mild", "mild", "med", "med", "spicy"], near0 = (a, b) => Math.abs(a - b) < 1e-6 * Math.max(1, Math.abs(b));
+  const until = (f, ok, alt) => { for(let i = 0; i < 600; i++){ const q = f(); if(q && ok(q)) return q; } return alt; };
+  const nw = t => `<span class="nw">${t}</span>`, bxs = n => n === 1 ? "1 box" : `${vs(n)} boxes`, low1 = z => z.charAt(0).toLowerCase() + z.slice(1), Q_ = t => `“${t}”`;
+  const lotsW = n => n === 2 ? "both" : `all ${wN(n)}`;
+
+  /* ---------------- who and what: people who share, and things with parts ---------------- */
+  const NM2 = [["Mia", "Zoe"], ["Ben", "Ava"], ["Sam", "Ivy"], ["Leo", "Isla"], ["Noah", "Ruby"], ["Omar", "Ella"]], NM3 = [["Mia", "Ben", "Zoe"], ["Ava", "Leo", "Sam"], ["Ivy", "Noah", "Omar"], ["Ruby", "Max", "Ella"]];
+  const PC3 = [CB.b, CB.d, CB.y];
+  const CP = {
+    prize:{ t:"Prize money", u:"$", v:"get", some:"some prize money", of:N => `${N} of prize money` },
+    job:{ t:"A weekend job", u:"$", v:"get", some:"the pay for a weekend job", of:N => `${N} for a weekend job` },
+    rent:{ t:"The rent", u:"$", v:"pay", some:"the rent", of:N => `a rent of ${N}`, big:1 },
+    phone:{ t:"A phone bill", u:"$", v:"pay", some:"a phone bill", of:N => `a phone bill of ${N}` },
+    food:{ t:"The groceries", u:"$", v:"pay", some:"a grocery bill", of:N => `a grocery bill of ${N}` },
+    trail:{ t:"Trail mix", u:"g", v:"get", some:"a bag of trail mix", of:N => `${N} of trail mix` },
+    rope:{ t:"Rope", u:"m", v:"get", some:"a roll of rope", of:N => `${N} of rope` },
+    screen:{ t:"Screen time", u:"min", v:"get", some:"their screen time", of:N => `${N} of screen time` },
+    water:{ t:"Water for a hike", u:"L", v:"get", some:"the water for a hike", of:N => `${N} of water` }
+  };
+  const CG = {
+    bead:{ t:"A box of beads", u:"", in:"In a box of beads, ", has:N => `A box has ${N} beads in it.`, n:["Blue", "Red", "Yellow"], w:["blue beads", "red beads", "yellow beads"], C:PC3, un:"beads", all:N => `There are ${N} beads altogether.`, part:(N, i, w) => `There are ${N} ${w}.`, gap:(N, a, b) => `There are ${N} more ${a} than ${b}.`, less:(N, a, b) => `There are ${N} fewer ${b} than ${a}.`, qi:w => `How many ${w} are there?`, qt:"How many beads are there altogether?", whole:"all the beads", whole3:"all the beads", mw:"how many more", are:"there are" },
+    club:{ t:"A swimming club", u:"", in:"In a swimming club, ", has:N => `A swimming club has ${N} members.`, n:["Juniors", "Seniors", "Masters"], w:["juniors", "seniors", "masters"], C:PC3, un:"members", all:N => `There are ${N} members altogether.`, part:(N, i, w) => `There are ${N} ${w}.`, gap:(N, a, b) => `There are ${N} more ${a} than ${b}.`, less:(N, a, b) => `There are ${N} fewer ${b} than ${a}.`, qi:w => `How many ${w} are there?`, qt:"How many members are there altogether?", whole:"all the members", mw:"how many more", are:"there are" },
+    farm:{ t:"A farm", u:"", in:"On a farm, ", has:N => `A farm has ${N} animals.`, n:["Goats", "Sheep", "Cows"], w:["goats", "sheep", "cows"], C:PC3, un:"animals", all:N => `There are ${N} animals altogether.`, part:(N, i, w) => `There are ${N} ${w}.`, gap:(N, a, b) => `There are ${N} more ${a} than ${b}.`, less:(N, a, b) => `There are ${N} fewer ${b} than ${a}.`, qi:w => `How many ${w} are there?`, qt:"How many animals are there altogether?", whole:"all the animals", mw:"how many more", are:"there are" },
+    conc:{ t:"Concrete", u:"kg", in:"In a dry concrete mix, ", has:N => `A builder makes ${N} of dry concrete mix.`, n:["Cement", "Sand", "Gravel"], w:["cement", "sand", "gravel"], C:[CB.n, CB.y, CB.d], all:N => `There is ${N} of mix altogether.`, part:(N, i, w) => `There is ${N} of ${w}.`, gap:(N, a, b) => `There is ${N} more ${a} than ${b}.`, less:(N, a, b) => `There is ${N} less ${b} than ${a}.`, qi:w => `How much ${w} is there?`, qt:"How much mix is there altogether?", whole:"the whole mix", mw:"how much more", are:"there is" },
+    paint:{ t:"Green paint", u:"L", two:1, in:"In a green paint, ", has:N => `A painter makes ${N} of green paint.`, n:["Blue", "Yellow"], w:["blue", "yellow"], C:[CB.b, CB.y], all:N => `There is ${N} of green altogether.`, part:(N, i, w) => `There is ${N} of ${w}.`, gap:(N, a, b) => `There is ${N} more ${a} than ${b}.`, less:(N, a, b) => `There is ${N} less ${b} than ${a}.`, qi:w => `How much ${w} is there?`, qt:"How much green is there altogether?", whole:"all the green paint", mw:"how much more", are:"there is" }
+  };
+  /* everything that is said about a question, in one place: so a wrong place is explained with the words that would be true of it */
+  function talk(q){
+    const V = q.V, n = V.length, P = CP[q.c], u = q.u != null ? q.u : (P || CG[q.c]).u, own = !!q.own;
+    if(P){
+      const N = own ? ["Ava", "Ben", "Cal"].slice(0, n) : (n > 2 ? NM3 : NM2)[q.nm % (n > 2 ? NM3 : NM2).length], v = P.v, vs_ = v + "s", T = { t:own ? "Your own" : P.t, u, n:N, w:N, C:PC3.slice(0, n), people:true, bar:N.map(x => `${x}’s bar`) };
+      T.all = A => `Altogether they ${v} ${A}.`; T.part = (A, i) => `${N[i]} ${vs_} ${A}.`; T.gap = (A, i) => `${N[hiV(V)]} ${vs_} ${A} more than ${N[i]}.`; T.less = (A, i) => `${N[i]} ${vs_} ${A} less than ${N[hiV(V)]}.`;
+      T.intro = `${listAnd(N)} share ${own ? "an amount" : P.some} in the ratio ${RT(...V)}.`; T.share = A => `${listAnd(N)} share ${own ? A : P.of(A)} in the ratio ${RT(...V)}.`; T.qi = i => `How much does ${N[i]} ${v}?`; T.qt = `How much is it altogether?`;
+      T.is = { all:A => `the ${A} is for ${n > 2 ? "all three of them" : "both of them"} together`, p:(A, i) => `the ${A} is just ${N[i]}’s`, g:(A, i) => `the ${A} is how much more ${N[hiV(V)]} ${vs_} than ${N[i]}` }; T.who = i => N[i]; T.bo = i => `${N[i]}’s ${bxs(V[i])}`; return T;
+    }
+    const C = CG[q.c], W = C.w.slice(0, n), T = { t:own ? "Your own" : C.t, u, n:C.n.slice(0, n), w:W, C:C.C.slice(0, n), bar:W.map(x => `The ${x}`), un:C.un };
+    T.all = A => C.all(A); T.part = (A, i) => C.part(A, i, W[i]); T.gap = (A, i) => C.gap(A, W[hiV(V)], W[i]); T.less = (A, i) => C.less(A, W[hiV(V)], W[i]);
+    const ord = `the ratio of ${W.join(" to ")} is ${RT(...V)}.`; T.intro = C.in + ord; T.share = A => `${C.has(A)} ${cap(ord)}`; T.qi = i => C.qi(W[i]); T.qt = C.qt; T.whole = C.whole;
+    T.is = { all:A => `the ${A} is ${C.whole}`, p:(A, i) => `the ${A} is just the ${W[i]}`, g:(A, i) => `the ${A} is ${C.mw} ${W[hiV(V)]} ${C.are} than ${W[i]}` }; T.who = i => `the ${W[i]}`; T.bo = i => `the ${bxs(V[i])} of ${W[i]}`; return T;
+  }
+  const sayP = (T, p, A, ls) => p === "all" ? T.all(A) : p[0] === "p" ? T.part(A, +p[1]) : ls ? T.less(A, +p[1]) : T.gap(A, +p[1]), isP = (T, p, A) => p === "all" ? T.is.all(A) : T.is[p[0]](A, +p[1]);
+
+  /* ---------------- tab 1: the same amount in different places ---------------- */
+  const S1 = { sweet:[[2, 3, 30], [1, 3, 12], [2, 3, 60], [1, 4, 20], [1, 3, 24], [3, 2, 30], [1, 2, 12], [3, 1, 12], [4, 1, 40]], mild:[[2, 3, 60], [2, 3, 30], [1, 3, 24], [1, 3, 36], [3, 5, 120], [2, 5, 105], [3, 4, 84], [1, 4, 60], [3, 5, 80], [2, 3, 90]], tri:[[[1, 2, 3], 36], [[2, 3, 4], 36], [[1, 3, 4], 24], [[2, 3, 5], 60], [[1, 2, 5], 40], [[1, 2, 4], 84], [[2, 3, 6], 132], [[1, 4, 5], 60]] };
+  const okN = (V, N, u, pls) => pls.every(p => { const z = r6(N / nP(V, p)); return aX(z, u) && (u && u !== "" ? z >= 1 && isInt(r6(z * (u === "$" ? 2 : 1))) : isInt(z)); }), difC = (V, L) => new Set(L.map(p => nP(V, p))).size === L.length;
+  const ctxFor = (n, u0) => { const m = S.set.unit === "money", P = Object.keys(CP).filter(k => !m || CP[k].u === "$"), G_ = m ? [] : Object.keys(CG).filter(k => n < 3 || !CG[k].two); return P.concat(G_); };
+  /* amounts that suit the thing: a rent isn't $12, and a hike doesn't take 90 L of water */
+  const FITS = { prize:[10, 600], job:[20, 400], rent:[240, 900], phone:[30, 200], food:[40, 400], trail:[100, 1500], rope:[6, 120], screen:[30, 240], water:[2, 24], bead:[8, 300], club:[12, 200], farm:[8, 200], conc:[10, 200], paint:[4, 80] };
+  /* there is never more cement than sand */
+  const okV = q => q.c !== "conc" || q.V[0] <= q.V[1];
+  const fitC = (c, tot, lo) => { const F = FITS[c]; return !F || tot >= F[0] && tot <= F[1]; };
+  function mk1(l){
+    if(l === "spicy") return until(() => { const n = Math.random() < .4 ? 3 : 2, V = n > 2 ? pick(V3) : pick(V2.mild.concat(V2.sweet)), c = pick(ctxFor(n)), pl = pick(plL(V)), k = nP(V, pl), u = (CP[c] || CG[c]).u, z = pick(BX(u)), N = r6(z * k); return { kind:"rev", c, nm:rnd(0, 5), V, pl, N, i:rnd(0, n - 1), ls:rnd(0, 1) }; }, q => okV(q) && fitC(q.c, sumL(q.V) * q.N / nP(q.V, q.pl)) && plL(q.V).length > 3 && nP(q.V, q.pl) !== sumL(q.V) - nP(q.V, q.pl), { kind:"rev", c:"prize", nm:0, V:[2, 5], pl:"g0", N:36, i:1, ls:0 });
+    return until(() => {
+      const med = l === "med", z = med && Math.random() < .6 ? pick(S1.tri) : pick(S1[l === "sweet" ? "sweet" : "mild"]), V = Array.isArray(z[0]) ? z[0] : [z[0], z[1]], N = z[z.length - 1], c = pick(ctxFor(V.length)), hi = hiV(V); let L;
+      if(l === "sweet") L = ["all", "p" + hi]; else { const P = shuffle(plL(V).filter(p => p !== "all")); L = ["all"]; P.forEach(p => { if(L.length < (med && V.length < 3 ? 4 : 3) && difC(V, L.concat([p]))) L.push(p); }); if(!L.some(p => p[0] === "g")) return null; if(med) L = shuffle(L); }
+      return { kind:"same", c, nm:rnd(0, 5), V, N, L, ls:med ? rnd(0, 1) : 0 };
+    }, q => okV(q) && okN(q.V, q.N, (CP[q.c] || CG[q.c]).u, q.L) && q.L.every(p => { const t = sumL(q.V) * q.N / nP(q.V, p), F = FITS[q.c]; return t <= F[1] * 1.6 && t >= F[0] * .5; }) && q.L.length >= (l === "sweet" ? 2 : 3), { kind:"same", c:"prize", nm:0, V:[2, 3], N:60, L:["all", "p1", "g0"], ls:0 });
+  }
+
+  /* ---------------- tab 2: share it ---------------- */
+  const V2 = { sweet:[[1, 2], [1, 3], [2, 3], [1, 4], [3, 2], [2, 1], [3, 1], [4, 1]], mild:[[2, 5], [3, 5], [3, 4], [4, 3], [5, 3], [2, 7], [3, 7], [5, 4], [5, 2], [1, 5], [4, 5]] }, V3 = [[1, 2, 3], [2, 3, 4], [2, 3, 5], [1, 3, 5], [3, 4, 5], [4, 3, 2], [5, 3, 2], [1, 2, 4], [2, 5, 3], [3, 1, 2]];
+  const BX = u => ({ $:[2, 3, 4, 5, 6, 8, 10, 12, 15, 20, 25, 30, 40, 50, 60], g:[20, 25, 40, 50, 60, 100, 150], m:[2, 3, 4, 5, 6, 8], min:[5, 6, 10, 12, 15, 20], L:[2, 3, 4, 5, 6], kg:[2, 3, 4, 5, 6, 8, 10], "":[2, 3, 4, 5, 6, 7, 8, 9, 12] }[u || ""] || [2, 3, 4, 5]);
+  const CV = [["trail", 1.5, "kg", "g"], ["trail", 1.2, "kg", "g"], ["trail", 1, "kg", "g"], ["screen", 2, "h", "min"], ["screen", 1.5, "h", "min"], ["screen", 3, "h", "min"], ["rope", 3, "m", "cm"], ["rope", 1.5, "m", "cm"], ["rope", 2.4, "m", "cm"], ["water", 2, "L", "mL"], ["water", 1.5, "L", "mL"], ["water", 3, "L", "mL"]];
+  /* the total isn't told: it is a fact */
+  const HD = {
+    tri:{ t:"The angles in a triangle", u:"°", N:180, n:["Angle A", "Angle B", "Angle C"], V:[[1, 2, 3], [2, 3, 4], [3, 4, 5], [2, 3, 5], [1, 3, 5], [4, 5, 6], [2, 5, 5], [1, 1, 4], [3, 5, 7]], s:r => `The angles in a triangle are in the ratio ${r}.`, qa:"What do the three angles add up to?", yes:"the angles in a triangle always add up to 180°.", bad:[[360, "That is the angles in a quadrilateral, or a full turn."], [90, "That is one right angle."]], qi:i => `How big is ${["angle A", "angle B", "angle C"][i]}?`, note:"How big is each angle?", bo:(i, b) => `angle ${"ABC"[i]}’s ${b}` },
+    line:{ t:"Angles on a straight line", u:"°", N:180, n:["Angle A", "Angle B"], V:[[1, 2], [2, 3], [4, 5], [1, 5], [2, 7], [3, 7], [7, 5], [1, 3], [5, 4]], s:r => `Two angles on a straight line are in the ratio ${r}.`, qa:"What do the two angles add up to?", yes:"angles on a straight line add up to 180°.", bad:[[360, "That is all the way round. This is half of a turn."], [90, "That is one right angle. A straight line is two of them."]], qi:i => `How big is ${["angle A", "angle B"][i]}?`, note:"How big is each angle?", bo:(i, b) => `angle ${"ABC"[i]}’s ${b}` },
+    day:{ t:"A day", u:"h", N:24, n:["Asleep", "Awake"], V:[[3, 5], [1, 2], [1, 3], [5, 7], [5, 11]], s:r => `In one day, the ratio of a teenager’s hours asleep to hours awake is ${r}.`, qa:"How many hours are there to share out?", yes:"a day is 24 hours, asleep or awake.", bad:[[12, "That is half of a day."], [60, "That is minutes in an hour."]], qi:i => i ? "How long is the teenager awake?" : "How long is the teenager asleep?", note:"How long is each one?", bo:(i, b) => `the ${b} for ${i ? "being awake" : "sleep"}` }
+  };
+  const PER = [[3, 2, 40], [2, 1, 36], [5, 3, 64], [3, 1, 56], [4, 3, 70], [5, 2, 42], [3, 2, 90], [7, 3, 80], [5, 4, 72], [4, 1, 50]];
+  const PAY = [[4, 6, 250], [2, 6, 120], [5, 10, 90], [6, 9, 400], [8, 12, 150], [3, 12, 200], [10, 15, 75], [6, 4, 80], [9, 6, 60], [4, 10, 210], [12, 8, 300]];
+  function mk2(l){
+    const share = (n, Vs, zs) => until(() => { const c = pick(ctxFor(n)), V = pick(Vs), u = (CP[c] || CG[c]).u, z = pick(zs || BX(u)); return { kind:"share", c, nm:rnd(0, 5), V, N:r6(z * sumL(V)), i:rnd(0, n - 1) }; }, q => okV(q) && fitC(q.c, q.N) && (!zs || (CP[q.c] || CG[q.c]).u === "$"), { kind:"share", c:"prize", nm:0, V:n > 2 ? [2, 3, 5] : [2, 3], N:60, i:1 });
+    if(l === "sweet") return share(2, V2.sweet); if(l === "mild") return share(2, V2.mild);
+    if(l === "med"){ const r = Math.random(), m = S.set.unit === "money"; if(r < .45) return share(3, V3); if(r < .65 || m) return share(2, V2.mild, [2.5, 1.5, 4.5, 6.5, 7.5, 12.5, 8.5, 6.25]); return until(() => { const z = pick(CV), V = pick(V2.mild.concat(V2.sweet)); return { kind:"share", c:z[0], nm:rnd(0, 5), V, N:z[1], u0:z[2], u:z[3], i:rnd(0, 1) }; }, q => { const N = q.N * UN[q.u0][1] / UN[q.u][1], x = N / sumL(q.V); return isInt(r6(x)) && !isInt(r6(q.N / sumL(q.V))); }, { kind:"share", c:"water", nm:1, V:[3, 5], N:2, u0:"L", u:"mL", i:0 }); }
+    const r = Math.random(); if(S.set.unit === "money" || r < .4){ const z = pick(PAY); return { kind:"pay", c:"prize", nm:rnd(0, 5), a:z[0], b:z[1], N:z[2], i:rnd(0, 1) }; }
+    if(r < .6){ const z = pick(PER); return { kind:"per", V:[z[0], z[1]], N:z[2], i:rnd(0, 1) }; }
+    const h = pick(["tri", "tri", "line", "day"]), V = pick(HD[h].V); return { kind:"hid", h, V, i:rnd(0, V.length - 1) };
+  }
+
+  /* ---------------- tab 3: one part, or the difference ---------------- */
+  function mk3(l){
+    const g = (n, Vs, ps) => until(() => { const c = pick(ctxFor(n)), V = pick(Vs), u = (CP[c] || CG[c]).u, z = pick(BX(u)), P = plL(V).filter(p => ps.includes(p[0])), pl = pick(P), N = r6(z * nP(V, pl)), O = V.map((v, i) => i).filter(i => pl !== "p" + i); return { kind:"know", c, nm:rnd(0, 5), V, pl, N, i:pick(O), ls:l === "sweet" ? 0 : rnd(0, 1) }; }, q => okV(q) && fitC(q.c, sumL(q.V) * q.N / nP(q.V, q.pl)) && nP(q.V, q.pl) !== sumL(q.V) / 2, { kind:"know", c:"prize", nm:0, V:[2, 3], pl:"p1", N:60, i:0, ls:0 });
+    const w = S.set.know, ps = w === "part" ? ["p"] : w === "gap" ? ["g"] : l === "sweet" ? ["p"] : ["p", "g"], one = () => [pick(ps)];
+    if(l === "sweet") return g(2, V2.sweet, ps); if(l === "mild") return g(2, V2.mild.concat([[2, 3], [1, 4], [1, 3]]), one()); if(l === "med") return Math.random() < .6 ? g(3, V3, one()) : g(2, V2.mild, ps.includes("g") ? ["g"] : ["p"]);
+    return until(() => { const q = g(2, [[2, 3], [3, 4], [2, 5], [3, 2], [5, 2], [4, 3], [3, 5], [5, 3], [1, 4], [3, 1]], ps); return Object.assign(q, { kind:"frac" }); }, q => CP[q.c] || CG[q.c], null);
+  }
+
+  /* ---------------- tab 4: mixes and changes ---------------- */
+  const MX = {
+    paint:{ t:"Green paint", k:"paint", u:"L", n:["Blue", "Yellow"], w:["blue", "yellow"], C:[CB.b, CB.y], mk:"green", up:"bluer", dn:"yellower", lo:"all yellow", hi:"all blue", cl:"#713f12", ch:"#ffffff", rec:r => `The green on the tin is blue to yellow, ${r}.` },
+    cord:{ t:"Cordial", k:"cordial", u:"cups", n:["Cordial", "Water"], w:["cordial", "water"], C:[CB.r, CB.w], mk:"drink", up:"stronger", dn:"weaker", lo:"all water", hi:"all cordial", cl:"#0c4a6e", ch:"#ffffff", rec:r => `The label says to mix cordial and water, ${r}.` },
+    conc:{ t:"Concrete", u:"buckets", n:["Cement", "Sand"], w:["cement", "sand"], C:[CB.n, CB.y], mk:"mortar", rec:r => `Mortar for a brick wall is cement to sand, ${r}.` }
+  };
+  MX.conc.t = "Mortar";
+  const JN = { club:{ add:(N, w) => `Then ${N} more ${w} join.`, aft:(N, w) => `After ${N} more ${w} join, it is `, w0:"in a swimming club" }, farm:{ add:(N, w) => `Then ${N} more ${w} arrive.`, aft:(N, w) => `After ${N} more ${w} arrive, it is `, w0:"on a farm" }, bead:{ add:(N, w) => `Then ${N} more ${w} go in.`, aft:(N, w) => `After ${N} more ${w} go in, it is `, w0:"in a box of beads" } };
+  const JO = [[2, 3, 1], [1, 3, 1], [1, 2, 2], [3, 5, 1], [2, 5, 2], [1, 4, 2], [3, 4, 2], [2, 3, 2], [1, 3, 4], [3, 4, 1], [2, 5, 4], [3, 2, 1], [4, 3, 2]], BE = [[2, 3, 1, 1], [3, 4, 5, 4], [2, 5, 4, 5], [1, 2, 3, 4], [1, 3, 5, 6], [2, 3, 5, 6], [3, 5, 7, 5], [1, 2, 3, 2], [1, 4, 1, 2], [2, 7, 4, 7], [1, 3, 3, 4], [3, 4, 9, 8], [1, 2, 5, 6]];
+  function mk4(l){
+    const mx = () => pick(["paint", "cord", "conc"]);
+    if(l === "sweet" || l === "mild") return until(() => { const V = pick(l === "sweet" ? V2.sweet.filter(v => v.includes(1)) : V2.mild.concat([[2, 3], [3, 2]]).filter(v => !v.includes(1) && Math.max(...v) < 6)), s = rnd(0, 1), z = rnd(1, 5), H = [0, 0]; H[s] = V[s] * z; H[1 - s] = rnd(1, V[1 - s] * z - 1); return { kind:"more", c:mx(), a:V[0], b:V[1], x:H[0], y:H[1] }; }, q => (q.c === "paint" || q.a < q.b) && q.x > 0 && q.y > 0 && q.x + q.y > 5 && Math.max(q.x, q.y) <= 20 && Math.max(q.x, q.y) <= 9 * Math.min(q.x, q.y), Object.assign({ kind:"more" }, { c:"paint", a:1, b:3, x:4, y:9 }));
+    if(l === "med"){ if(Math.random() < .55) return until(() => { const V = pick(V2.mild.concat([[2, 3], [1, 3], [1, 2], [1, 4], [3, 2]]).filter(v => Math.max(...v) < 6)); return { kind:"most", c:mx(), a:V[0], b:V[1], x:V[0] * rnd(1, 7), y:V[1] * rnd(1, 7) }; }, q => (q.c === "paint" || q.a < q.b) && q.x * q.b !== q.y * q.a && Math.max(q.x, q.y) <= 24 && Math.min(q.x, q.y) >= 2 && Math.max(q.x, q.y) <= 8 * Math.min(q.x, q.y), { kind:"most", c:"paint", a:2, b:3, x:10, y:12 }); const z = pick(JO); return { kind:"join", c:pick(["club", "farm", "bead"]), V:[z[0], z[1]], e:z[2], z:pick([2, 3, 4, 5, 6, 8]) }; }
+    const z = pick(BE); return { kind:"bef", c:pick(["club", "farm", "bead"]), a:z[0], b:z[1], p:z[2], q:z[3], z:pick([2, 3, 4, 5, 6, 8]) };
+  }
+
+  /* ---------------- tab 5: a scale, too many boxes ----------------
+     s: 1 : s · m the length on the plan, in cm · the real one is m × s cm */
+  const C5 = {
+    room:{ t:"A plan of a flat", d:"plan", s:[50, 100], r:[200, 900], it:[["A bedroom", "the bedroom"], ["The kitchen", "the kitchen"], ["The living room", "the living room"], ["The hallway", "the hallway"], ["The balcony", "the balcony"]], m:[3, 4, 5, 6, 7, 8, 9, 12] },
+    yard:{ t:"A plan of a school", d:"plan", s:[200, 500, 1000], r:[1500, 9000], it:[["The hall", "the hall"], ["The library", "the library"], ["The car park", "the car park"], ["The playground", "the playground"]], m:[3, 4, 5, 6, 7, 8, 9, 12] },
+    car:{ t:"A model car", d:"model", s:[20, 40, 50], r:[350, 520], md:1, it:[["The model", "the real car"]], m:[8, 9, 10, 12, 20] },
+    track:{ t:"A map of a national park", d:"map", s:[10000, 20000, 25000, 50000], r:[80000, 1200000], it:[["The walking track", "the walking track"], ["The creek", "the creek"], ["The bike path", "the bike path"], ["The fire trail", "the fire trail"]], m:[3, 4, 5, 6, 8, 12] },
+    road:{ t:"A road map", d:"map", s:[100000, 200000, 250000, 500000], r:[400000, 6000000], it:[["The road between two towns", "the road"], ["The railway line", "the railway line"], ["The river", "the river"]], m:[3, 4, 5, 6, 8] },
+    own:{ t:"Your own", d:"map", it:[["The distance", "the distance"]] }
+  };
+  /* a length in cm, in the unit people would use */
+  const bigU = cm => cm >= 100000 - 1e-6 ? "km" : cm >= 100 - 1e-6 ? "m" : "cm", inU = (cm, u) => r6(cm / ({ cm:1, m:100, km:100000 }[u])), lenT = (cm, u) => { u = u || bigU(cm); while(u !== "cm" && !isInt(r6(inU(cm, u) * 1000))) u = u === "km" ? "m" : "cm"; return aT(inU(cm, u), u); },   /* written exactly: 187.5 m, not 0.188 km */
+   cntU = u => u !== "°" && !UN[u || ""],   /* things that are counted: no halves */
+    lenH = (cm, u) => nw(lenT(cm, u));
+  function mk5(l){
+    const g = (cs, ss, k) => until(() => { const c = pick(cs), s = pick(C5[c].s.filter(x => !ss || ss.includes(x))); return s ? { kind:k, c, j:rnd(0, C5[c].it.length - 1), s, m:pick(C5[c].m) } : null; }, q => q.m * q.s >= C5[q.c].r[0] && q.m * q.s <= C5[q.c].r[1], { kind:k, c:"track", j:0, s:25000, m:6 });
+    if(l === "sweet") return g(["room"], [100], "out"); if(l === "mild") return g(["room", "yard", "car"], [20, 40, 50, 200, 500, 1000], Math.random() < .6 ? "out" : "in");
+    if(l === "med") return g(["track", "road"], null, Math.random() < .55 ? "out" : "in"); return g(["track", "road", "yard"], null, "find");
+  }
+
+  let lastL = "", lastK = "";
+  const FIRST = {
+    1:{ sweet:{ kind:"same", c:"prize", nm:0, V:[2, 3], N:30, L:["all", "p1"], ls:0 }, mild:{ kind:"same", c:"prize", nm:0, V:[2, 3], N:60, L:["all", "p1", "g0"], ls:0 }, med:{ kind:"same", c:"prize", nm:0, V:[2, 3, 4], N:36, L:["p2", "all", "g0"], ls:1 }, spicy:{ kind:"rev", c:"prize", nm:0, V:[2, 5], pl:"g0", N:36, i:1, ls:0 } },
+    2:{ sweet:{ kind:"share", c:"prize", nm:0, V:[2, 3], N:20, i:1 }, mild:{ kind:"share", c:"prize", nm:0, V:[3, 5], N:80, i:1 }, med:{ kind:"share", c:"job", nm:0, V:[2, 3, 5], N:120, i:2 }, spicy:{ kind:"pay", c:"prize", nm:0, a:4, b:6, N:250, i:0 } },
+    3:{ sweet:{ kind:"know", c:"prize", nm:0, V:[2, 3], pl:"p1", N:15, i:0, ls:0 }, mild:{ kind:"know", c:"prize", nm:0, V:[2, 5], pl:"g0", N:36, i:1, ls:0 }, med:{ kind:"know", c:"job", nm:0, V:[2, 3, 5], pl:"g0", N:45, i:1, ls:0 }, spicy:{ kind:"frac", c:"prize", nm:0, V:[2, 3], pl:"g0", N:12, i:1, ls:0 } },
+    4:{ sweet:{ kind:"more", c:"paint", a:1, b:3, x:4, y:9 }, mild:{ kind:"more", c:"paint", a:2, b:3, x:4, y:9 }, med:{ kind:"most", c:"paint", a:2, b:3, x:10, y:12 }, spicy:{ kind:"bef", c:"club", a:1, b:2, p:3, q:4, z:6 } },
+    5:{ sweet:{ kind:"out", c:"room", s:100, m:4 }, mild:{ kind:"out", c:"yard", s:500, m:6 }, med:{ kind:"out", c:"track", s:25000, m:6 }, spicy:{ kind:"find", c:"track", s:40000, m:5 } }
+  };
+  function atLev(t, l, i){ if(!["sweet", "mild", "med", "spicy"].includes(l)) l = "sweet"; let q = i === 0 ? JSON.parse(JSON.stringify(FIRST[t][l])) : [mk1, mk2, mk3, mk4, mk5][t - 1](l); if(i === 0 && t === 3 && S.set.know !== "both" && (q.pl[0] === "p") !== (S.set.know === "part")) q = mk3(l); return Object.assign({ tab:t, l }, q); }
+  const kSig = q => q.kind + (q.pl ? q.pl[0] : "") + (q.V ? q.V.length : "") + (q.u0 || "") + (q.h || "");
+  function makeQ(t, set){ let l = set.lev; if(l === "mix"){ do l = pick(LMIX); while(l === lastL && Math.random() < .8); } lastL = l; let q; for(let i = 0; i < 6; i++){ q = atLev(t, l); if(kSig(q) !== lastK) break; } lastK = kSig(q); return q; }
+  const DEFQ = {}; TABS.forEach(t => { DEFQ[t] = () => atLev(t, S.set.lev === "mix" ? "mild" : S.set.lev, 0); });
+  const qSig = q => q.kind + JSON.stringify([q.c, q.nm, q.V, q.N, q.L, q.pl, q.i, q.ls, q.u0, q.u, q.h, q.a, q.b, q.x, q.y, q.e, q.z, q.p, q.q, q.s, q.m, q.j]);
+  const okQ = q => ({ ok:true, msg:"" });
+  const outcomeOf = () => ["MA4-RAT-C-01", "Solves problems involving ratios and rates, and analyses distance–time graphs", false];
+
+  /* ---------------- what follows from the question ---------------- */
+  function derive(q){
+    const R = {}, K = q.kind;
+    if(["same", "rev", "share", "know", "frac", "pay"].includes(K)){
+      let V = q.V; if(K === "pay"){ const h = gcd(q.a, q.b); V = [q.a / h, q.b / h]; R.h = h; }
+      const T = R.T = talk(Object.assign({}, q, { V })); R.V = V; R.u = T.u; R.B = sumL(V); R.C2 = T.C; R.n = T.n; const f = v => aH(v, R.u); R.f = f;
+      if(K === "same"){ R.S = q.L.map(p => ({ p, n:nP(V, p), z:r6(q.N / nP(V, p)), s:sayP(T, p, f(q.N), q.ls) })); R.N = q.N; R.best = R.S.reduce((a, s, i) => s.n < R.S[a].n ? i : a, 0); R.txt = T.intro; return R; }
+      R.pl = K === "share" || K === "pay" ? "all" : q.pl; R.N0 = q.N; R.N = q.u0 ? r6(q.N * UN[q.u0][1] / UN[q.u][1]) : q.N; R.k = nP(V, R.pl); R.z = r6(R.N / R.k); R.am = V.map(v => r6(v * R.z)); R.tot = r6(R.B * R.z);
+      R.A0 = q.u0 ? aH(q.N, q.u0) : f(q.N); R.say = sayP(T, R.pl, R.A0, q.ls);
+      if(K === "share") R.txt = T.share(R.A0); else if(K === "pay"){ const p = v => aH(v, "$"), N = T.n; R.txt = `${N[0]} puts in ${p(q.a)} and ${N[1]} puts in ${p(q.b)} for a raffle ticket. It wins ${p(q.N)}. They share the prize in the same ratio.`; } else if(K === "frac"){ const r = rat(V[0], V[1]), kH = r.v < 1 ? FR(r.n, r.d) : `${nw(mxH(r.n, r.d))} times`; R.fr = r; R.kH = kH; R.txt = `${T.people ? `${T.n[0]} ${CP[q.c].v}s ${kH} as much as ${T.n[1]}.` : R.u ? `${CG[q.c].in}there is ${kH} as much ${T.w[0]} as ${T.w[1]}.` : `${CG[q.c].in}there are ${kH} as many ${T.w[0]} as ${T.w[1]}.`} ${R.say}`; } else R.txt = `${T.intro} ${R.say}`; return R;
+    }
+    if(K === "hid" || K === "per"){
+      const H = K === "per" ? { t:"A rectangle", u:"cm", N:q.N / 2, n:["Length", "Width"], s:r => `A rectangle has a perimeter of ${aH(q.N, "cm")}. The ratio of its length to its width is ${r}.`, qa:"What do <b>one</b> length and <b>one</b> width add up to?", yes:`the perimeter is two lengths and two widths, so half of ${aT(q.N, "cm")}.`, bad:[[q.N, "That is two lengths and two widths, all the way round."], [q.N / 4, "Halve it, don’t quarter it: a length and a width aren’t the same."]], qi:i => i ? "How wide is the rectangle?" : "How long is the rectangle?", note:"How long and how wide is it?", bo:(i, b) => `the ${b} of ${i ? "width" : "length"}` } : HD[q.h];
+      const V = R.V = q.V; R.H = H; R.u = H.u; R.N = H.N; R.B = sumL(V); R.k = R.B; R.pl = "all"; R.z = r6(R.N / R.B); R.am = V.map(v => r6(v * R.z)); R.tot = R.N; R.C2 = PC3.slice(0, V.length); R.n = H.n.slice(0, V.length); R.f = v => aH(v, R.u); R.txt = H.s(RT(...V)); R.T = { n:R.n, w:R.n.map(low1), qi:H.qi, people:false, bo:i => H.bo(i, bxs(V[i])) }; return R;
+    }
+    if(K === "more" || K === "most"){
+      const C = R.C = MX[q.c], V = R.V = [q.a, q.b], H = R.H = [q.x, q.y], X = R.X = [q.x / q.a, q.y / q.b]; R.u = C.u; R.f = v => aH(v, C.u); R.C2 = C.C; R.B = q.a + q.b;
+      if(K === "more"){ const s = R.s = X[0] > X[1] ? 0 : 1; R.o = 1 - s; R.z = r6(X[s]); R.nd = r6(R.z * V[R.o]); R.d = r6(R.nd - H[R.o]); R.txt = `${C.rec(RT(...V))} You have ${R.f(q.x)} of ${C.w[0]} and ${R.f(q.y)} of ${C.w[1]}.`; }
+      else { const s = R.s = X[0] < X[1] ? 0 : 1; R.o = 1 - s; R.z = r6(X[s]); R.zo = r6(X[1 - s]); R.us = V.map(v => r6(v * R.z)); R.left = r6(H[R.o] - R.us[R.o]); R.tot = r6(R.B * R.z); R.txt = `${C.rec(RT(...V))} You have ${R.f(q.x)} of ${C.w[0]} and ${R.f(q.y)} of ${C.w[1]}.`; }
+      return R;
+    }
+    if(K === "join"){ const C = R.C = CG[q.c], J = R.J = JN[q.c], V = R.V = q.V; R.B = sumL(V); R.z = q.z; R.N = R.B * q.z; R.am = V.map(v => v * q.z); R.x = q.e * q.z; R.now = [R.am[0] + R.x, R.am[1]]; R.W = [V[0] + q.e, V[1]]; R.s = simR(R.W); R.n = C.n.slice(0, 2); R.w = C.w.slice(0, 2); R.C2 = [CB.b, CB.d]; R.txt = `${C.has(R.N)} The ratio of ${R.w[0]} to ${R.w[1]} is ${RT(...V)}. ${J.add(R.x, R.w[0])}`; return R; }
+    if(K === "bef"){ const C = R.C = CG[q.c], J = R.J = JN[q.c], L = lcm(q.b, q.q), m1 = L / q.b, m2 = L / q.q; R.m1 = m1; R.m2 = m2; R.V0 = [q.a, q.b]; R.W0 = [q.p, q.q]; R.V = [q.a * m1, L]; R.W = [q.p * m2, L]; R.e = R.W[0] - R.V[0]; R.z = q.z; R.x = R.e * q.z; R.first = R.V[0] * q.z; R.oth = L * q.z; R.n = C.n.slice(0, 2); R.w = C.w.slice(0, 2); R.C2 = [CB.b, CB.d]; R.txt = `The ratio of ${R.w[0]} to ${R.w[1]} ${J.w0} is ${RT(...R.V0)}. ${J.aft(R.x, R.w[0])}${RT(...R.W0)}.`; return R; }
+    /* a scale */
+    const C = R.C = C5[q.c], s = q.s, m = q.m; [R.th, R.o] = C.it[q.j || 0]; R.s = s; R.m = m; R.real = r6(m * s); R.u1 = q.u1 || bigU(s); R.one = inU(s, R.u1); R.uR = q.uR || (R.u1 === "cm" ? bigU(R.real) : inU(R.real, "km") >= 1 && bigU(R.real) === "km" ? "km" : bigU(R.real)); R.rT = lenT(R.real, R.uR); R.rH = nw(R.rT); R.sT = `1 : ${vs(s)}`; R.sH = nw(R.sT); R.oT = lenT(s, R.u1); R.oH = nw(R.oT); R.mH = aH(m, "cm"); const md = C.md, on = `on the ${C.d}`;
+    R.txt = K === "find" ? `${R.th} is ${R.mH} long ${on}. The real one is ${R.rH} long.` : K === "out" ? md ? `A model car is made to a scale of ${R.sH}. The model is ${R.mH} long.` : `A ${C.d} has a scale of ${R.sH}. ${R.th} is ${R.mH} long ${on}.` : md ? `A model car is made to a scale of ${R.sH}. The real car is ${R.rH} long.` : `A ${C.d} has a scale of ${R.sH}. ${R.th} is really ${R.rH} long.`; return R;
+  }
+  const shade = (C, f0, f1_) => near0(f0, f1_) ? "the same" : f1_ > f0 ? C.up : C.dn, shr = V => V[0] / (V[0] + V[1]);
+
+  /* =====================================================================
+     THE STEPS
+     ===================================================================== */
+  const REVEAL = ["bx0", "bx1", "bx2", "bx3", "big", "rat", "tot0", "cv", "cnt", "box", "ans", "tot", "frac", "bx", "nd", "add", "b0", "b1", "fit", "mk", "left", "xb", "back", "mat", "fst", "say", "many", "unit", "far", "oth", "one", "sc"];
+  const STEPS = { same:stepsSame, rev:stepsRev, share:stepsShare, pay:stepsShare, hid:stepsHid, per:stepsHid, know:stepsKnow, frac:stepsKnow, more:stepsMore, most:stepsMost, join:stepsJoin, bef:stepsBef, out:stepsScale, in:stepsScale, find:stepsFind };
+  function stepsFor(add0, q, R, set){ STEPS[q.kind](mixAdd(add0, q), q, R, set); }
+  const easyL = q => q.l === "sweet" || q.l === "mild";
+
+  /* where does the amount go? Each wrong place is told in the words that would be true of it */
+  const plW = (T, V, p) => p === "all" ? V.length > 2 ? "All three bars" : "Both bars" : p[0] === "p" ? T.bar[+p[1]] : V.length > 2 ? T.people ? `The gap after ${T.n[+p[1]]}` : `The gap after ${T.w[+p[1]]}` : "The gap";
+  const plN = (T, V, p) => p === "all" ? `${lotsW(V.length)} bars` : p[0] === "p" ? T.people ? T.bar[+p[1]] : `${T.w[+p[1]]}` : "the gap";
+  function putAsk(T, V, pl, A, first, ls){
+    const why = {}; plL(V).forEach(p => { why[p] = p === pl ? Yes(`${isP(T, p, A)}.`) : `That would mean ${Q_(cutDot(sayP(T, p, A, ls && p[0] === "g")))}. But ${isP(T, pl, A)}. Try again.`; });
+    return { q:first, ms:700, keep:true, ok:pl, opts:plL(V).map(p => [p, plW(T, V, p)]), why };
+  }
+  const cutDot = s => s.replace(/\.(<\/span>)?$/, "$1");
+  const putStep = (add, id, t, T, V, pl, A, first, ls, o) => add(id, t, `Drag the ${plain0(A)} to where it goes.`, Object.assign({ hands:true, put:pl, dur:900, ask:putAsk(T, V, pl, A, first, ls) }, o || {}));
+  const plain0 = h => h.replace(/<[^>]+>/g, "");
+  /* one box: the amount shared by the boxes it goes with, not by some others */
+  function boxAsk(q1, T, V, pl, N, u, f, o){
+    const k = nP(V, pl), z = r6(N / k), B = sumL(V), L = [], ex = v => aX(v, u) && (!cntU(u) || isInt(v)), put = (n, w) => { const v = r6(N / n); if(n !== k && n > 0 && ex(v)) L.push([f(v), w, v]); };
+    if(pl !== "all") put(B, `That shares it between all ${B} boxes. It only goes with ${k === 1 ? "1" : k}.`);
+    V.map((v, i) => i).sort((a, b) => V[b] - V[a]).forEach(i => { if(pl !== "p" + i && V[i] > 1) put(V[i], `That shares it between ${T.bo(i)}. It goes with ${bxs(k)}.`); });
+    if(k > 1) L.push([f(N), `That is what ${k === 2 ? "both boxes are" : `all ${k} boxes are`} worth together.`, N]);
+    if(k > 1 && N - k > 0) L.push([f(r6(N - k)), "Share it equally between the boxes. Don’t take away.", N - k]);
+    if(ex(r6(z * 2))) L.push([f(r6(z * 2)), k === 1 ? "It goes with just 1 box." : `${k} boxes of ${plain0(f(r6(z * 2)))} would be ${plain0(f(r6(z * 2 * k)))}.`, z * 2]);
+    if(k === 1 && B > 1) L.push([f(r6(N * B)), "That is all of the boxes together.", N * B]);
+    return askV(q1 || "What is <b>one box</b> worth?", [f(z), Yes(k === 1 ? "it goes with just 1 box." : `${plain0(f(N))} ÷ ${k}.`)], z, L, { u });
+  }
+  const boxW = (k, N, z, f) => k === 1 ? [LINE(`1 box = ${f(z)}`)] : [LINE(`${bxs(k)} = ${f(N)}`), LINE(`1 box = ${f(N)} ÷ ${k} = ${f(z)}`)];
+  const gateW = (L, id) => L.map(x => Object.assign(x, { gate:id }));
+
+  /* ---------------- tab 1 ---------------- */
+  function stepsSame(add, q, R, set){
+    const { T, V, S:L, N, f, u, B } = R, A = f(N), words = s => s.p === "all" ? "together" : s.p[0] === "p" ? T.people ? T.n[+s.p[1]] : T.w[+s.p[1]] : V.length > 2 ? `gap, ${T.people ? T.n[+s.p[1]] : T.w[+s.p[1]]}` : "the gap";
+    L.forEach((s, i) => {
+      putStep(add, "pt" + i, ["First story", "Second story", "Third story", "Fourth story"][i], T, V, s.p, A, `${Q_(s.s)}<br>Where does the ${A} go?`, q.ls, { si:i });
+      add("bx" + i, "One box", `Count the boxes it goes with.`, { si:i, ask:Object.assign(boxAsk("", T, V, s.p, N, u, f), { ms:1500 }), w:[LINE(`${cap(words(s))}: ${s.n === 1 ? `1 box = ${f(s.z)}` : `${f(N)} ÷ ${s.n} = ${f(s.z)}`}`, { gate:"bx" + i })] });
+      if(set.tem && i === 1 && s.p !== "all") add("wr", "What went wrong?", "Look at where the card is.", { si:i, ask:askD(`A student says, “One box is ${f(N)} ÷ ${B}, because there are ${B} boxes.” What went wrong?`, [[`The ${A} doesn’t go with all of them`, Yes(`in this story it goes with ${bxs(s.n)}.`)], ["Nothing. There are that many boxes", `Count the boxes that the ${A} goes with.`], ["They should multiply", `Then one box would be worth more than the ${A}.`]]) });
+    });
+    const bst = L[R.best], sh = s => s.p === "all" ? T.people ? `When it was for ${lotsW(V.length)} of them together` : `When it was ${T.whole}` : s.p[0] === "p" ? T.people ? `When it was just ${T.n[+s.p[1]]}’s` : `When it was just the ${T.w[+s.p[1]]}` : V.length > 2 ? `When it was the gap after ${T.people ? T.n[+s.p[1]] : T.w[+s.p[1]]}` : "When it was the gap";
+    add("big", "The same amount, different boxes", `Every row is ${plain0(A)} long.`, { ask:askD(`The ${A} never changed. When was one box worth the <b>most</b>?`, [[sh(bst), Yes(`only ${bxs(bst.n)} shared the ${A}.`)]].concat(L.filter(s => s !== bst).sort((a, b) => b.n - a.n).map(s => [sh(s), `Then ${s.n} boxes shared it, so each one was only ${f(s.z)}.`])), { n:4, ms:1100 }) });
+    if(set.what) add("read", "What to ask first", "In every story like these.", { ask:askD("The ratio and the amount were the same each time. What do you have to find out first?", [["Which boxes the amount goes with", Yes("then you know how many boxes share it.")], ["The total", "The total isn’t always told, and you can find one box without it."], ["Which number is bigger", "That doesn’t tell you which boxes the amount goes with."]]) });
+    add("live", "Explore", "Drag the card to another place.", liveD());
+  }
+  function stepsRev(add, q, R, set){
+    const { T, V, pl, N, f, u, k, z, am } = R, A = f(N), oth = plL(V).filter(p => p !== pl && nP(V, p) !== k), O = shufBy(q, oth, "st").sort((a, b) => (b[0] === "g") - (a[0] === "g")).slice(0, 2);
+    add("sto", "Read the picture", "Look at what the bracket covers.", { ask:askD("Which story fits the picture?", [[sayP(T, pl, A, q.ls), Yes(`${isP(T, pl, A)}.`)]].concat(O.map(p => [sayP(T, p, A, 0), `Then the ${A} would go with ${bxs(nP(V, p))}. In the picture it goes with ${k}.`]))) });
+    add("box", "One box", easyL(q) ? k === 1 ? "It goes with just 1 box." : `Share it between ${k} boxes.` : "Count the boxes it goes with.", { ask:Object.assign(boxAsk("", T, V, pl, N, u, f), { ms:1500 }), w:gateW(boxW(k, N, z, f), "box") });
+    ansStep(add, q, R, q.i === +pl[1] && pl[0] === "p" ? V.findIndex((v, i) => "p" + i !== pl) : q.i);
+    if(set.what) add("tot", "Altogether", "All of the boxes.", { ask:totAsk(T, R), w:[LINE(`Total: ${R.B} × ${f(z)} = ${f(R.tot)}`, { gate:"tot" })] });
+    add("live", "Explore", "Drag the card to another place.", liveD());
+  }
+
+  /* how much one of them gets */
+  const mulT = (n, z, f) => n === 1 ? f(z) : `${n} × ${f(z)} = ${f(r6(n * z))}`;
+  function ansStep(add, q, R, i, o){
+    const { T, V, z, am, f, u, N, pl, tot } = R, j = V.map((v, x) => x).filter(x => x !== i), nm = T.bo || (x => bxs(V[x]));
+    const L = j.map(x => [f(am[x]), `That is ${nm(x)}.`, am[x]]); if(pl[0] === "g") L.unshift([f(N), "That is the gap, not the whole bar.", N]); L.push([f(z), "That is one box.", z], [f(r6(am[i] + z)), `Count the boxes again: there ${V[i] === 1 ? "is" : "are"} ${V[i]}.`, am[i] + z], [f(tot), "That is everything together.", tot]);
+    add("ans", T.people ? `${T.n[i]}’s amount` : cap(plain0(R.H ? R.n[i] : T.w[i])), "Every box is worth the same.", { ask:askV(T.qi(i), [f(am[i]), Yes(`${bxs(V[i])} of ${plain0(f(z))}.`)], am[i], L, { u:u === "°" ? "" : u, ms:900 }), w:V.map((v, x) => LINE(`${R.n[x]}: ${mulT(v, z, f)}`, { gate:"ans", ans:x === i || !(o && o.one) })).concat(o && o.w ? o.w : []) });
+  }
+  const totAsk = (T, R) => { const { V, z, f, u, N, tot, am, pl, B } = R, hi = Math.max(...am), L = [[f(hi), "That is just one of the bars.", hi], [f(r6(tot + (pl[0] === "g" ? N : z))), pl[0] === "g" ? `The gap doesn’t count. Count only the coloured boxes: ${B}.` : `Count the boxes again: there are ${B}.`, tot + (pl[0] === "g" ? N : z)], [f(N), pl[0] === "g" ? "That is the gap." : "That is what you were told: just one bar.", N], [f(r6(tot - z)), `Count the boxes again: there are ${B}.`, tot - z]]; return askV(T.qt, [f(tot), Yes(`${B} boxes of ${plain0(f(z))}.`)], tot, L, { u }); };
+
+  /* ---------------- tab 2 ---------------- */
+  function stepsShare(add, q, R, set){
+    const { T, V, B, N, z, am, f, u, tot } = R, A = f(N), n = V.length, i = q.i;
+    if(q.kind === "pay") add("rat", "The ratio first", "They share it in the same ratio as they paid.", { ask:askR(`What is ${RT(q.a, q.b)} in simplest form?`, [V, Yes(`each number ÷ ${R.h}.`)], [[[V[1], V[0]], `That is ${T.n[1]} to ${T.n[0]}.`], [[q.a - 1, q.b - 1], "Taking 1 from each changes the ratio."], [[V[0], V[1] + V[0]], `That compares ${T.n[0]} with both together.`]]), w:[LINE(`${RT(q.a, q.b)} = ${RT(...V)}`, { gate:"rat" })] });
+    putStep(add, "put", "Where does it go?", T, V, "all", R.A0, `Where does the ${R.A0} go?`, 0);
+    if(q.u0){ const fc = UN[q.u0][1] / UN[u][1], w = uW(u, 2); add("cv", "Use a smaller unit", `${R.A0} ÷ ${B} isn’t a whole number.`, { ask:askV(`How many ${w} are in ${R.A0}?`, [A, Yes(`${vs(q.N)} × ${vs(fc)}.`)], N, fc === 60 ? [[f(q.N * 100), `There are 60 ${w} in an hour, not 100.`, q.N * 100], [f(q.N * 10), `There are 60 ${w} in an hour, not 10.`, q.N * 10]] : [[f(r6(q.N * fc / 10)), `There are ${vs(fc)} ${w} in ${aH(1, q.u0)}.`, q.N * fc / 10], [f(q.N * fc * 10), `There are ${vs(fc)} ${w} in ${aH(1, q.u0)}.`, q.N * fc * 10]]), w:[LINE(`${R.A0} = ${A}`, { gate:"cv" })] }); }
+    if(easyL(q)) add("cnt", "Count the boxes", "How many boxes share it?", { ask:cntAsk(T, V, "all", A), w:[LINE(`${V.join(" + ")} = ${bxs(B)}`, { gate:"cnt" })] });
+    add("box", "One box", `Share it between all of the boxes.`, { ask:Object.assign(boxAsk("", T, V, "all", N, u, f), { ms:1700 }), w:gateW(boxW(B, N, z, f), "box") });
+    if(set.tem) { const m = Math.max(...V), v = r6(N / m); add("wr", "What went wrong?", "Look at which boxes share it.", { ask:askD(`A student says one box is ${nw(`${plain0(A)} ÷ ${m}`)}. What went wrong?`, [[`They only counted ${T.people ? `${T.n[hiV(V)]}’s boxes` : `the boxes of ${T.w[hiV(V)]}`}`, Yes(`the ${A} is shared by all ${B} boxes.`)], ["Nothing. That is right", `Then ${m} boxes would use up all of the ${A}, with nothing left for the others.`], ["They should multiply", `Then one box would be worth more than the ${A}.`]]) }); }
+    ansStep(add, q, R, i);
+    if(set.what){
+      const W = V.slice(); if(W[0] > 1){ W[0]--; W[n - 1]++; } else { W[0]++; W[n - 1]--; } const w = W.map(v => r6(v * z)), s = simR(W);
+      if(W.every(v => v > 0) && !eqR(W, V)) add("chk", "Two things to check", "The total, and the ratio.", { ask:askD(`Another student shares it as ${listAnd(w.map(v => f(v)))}. Is that right?`, [[`No: it adds up, but the ratio is ${RT(...s)}`, Yes(`check both. The shares must add up to ${plain0(A)} and be in the ratio ${RT(...V)}.`)], [`Yes: it adds up to ${A}`, `It does add up. But is ${RT(...w)} the same as ${RT(...V)}?`], [`No: it doesn’t add up to ${A}`, `${w.map(v => plain0(f(v))).join(" + ")} is ${plain0(A)}.`]]), w:[LINE(`Check: ${am.map(v => f(v)).join(" + ")} = ${A}`, { gate:"chk" })] });
+      if(!easyL(q)){ const a = rat(V[i], B), r = rat(V[i], B - V[i]), o = V.map((v, x) => x).filter(x => x !== i)[0], b = rat(V[o], B); add("frac", "Another way", "Count the boxes.", { ask:askD(`What <b>fraction</b> of the ${A} ${T.people ? `does ${T.n[i]} ${CP[q.c].v}` : `${T.u === "" ? "are" : "is"} ${T.w[i]}`}?`, [[FR(a.n, a.d), Yes(`${V[i]} of the ${B} boxes. ${FR(a.n, a.d)} of ${plain0(A)} is ${plain0(f(am[i]))} too.`)], [r.d === 1 ? vs(r.n) : FR(r.n, r.d), `That compares with the other${n > 2 ? "s" : ""}, not with all of it.`], [FR(b.n, b.d), T.people ? `That is ${T.n[o]}’s part.` : T.u === "" ? `Those are the ${T.w[o]}.` : `That is the ${T.w[o]}.`], [FR(1, B), "That is just one box."]]), w:[LINE(`${FR(a.n, a.d)} of ${A} = ${f(am[i])}`, { gate:"frac" })] }); }
+    }
+    add("live", "Explore", "Change the ratio or the amount.", liveD());
+  }
+  function cntAsk(T, V, pl, A){
+    const k = nP(V, pl), B = sumL(V), hi = Math.max(...V), L = []; if(pl !== "all") L.push([vs(B), `That is every box. The ${A} only goes with some of them.`, B]); V.forEach((v, i) => { if(pl !== "p" + i) L.push([vs(v), `That is just ${T.bo(i)}.`, v]); }); L.push([vs(k + 1), "Count them again.", k + 1], [vs(V.length), "That is how many bars there are.", V.length]);
+    return askV(`How many boxes does the ${A} go with?`, [vs(k), Yes(pl === "all" ? `${V.join(" + ")}.` : pl[0] === "g" ? `${hi} − ${V[+pl[1]]}.` : "count them in the picture.")], k, L);
+  }
+  function stepsHid(add, q, R, set){
+    const { H, V, B, N, z, f, u } = R, A = f(N);
+    add("tot0", "What is the total?", "The question doesn’t say it.", { ask:askV(H.qa, [A, Yes(H.yes)], N, H.bad.map(b => [f(b[0]), b[1], b[0]])), w:[LINE(`${V.length > 2 ? "All three" : "Both"}: ${A}`, { gate:"tot0" })] });
+    add("box", "One box", `Share it between all of the boxes.`, { ask:Object.assign(boxAsk("", R.T, V, "all", N, "", f), { ms:1700 }), w:gateW(boxW(B, N, z, f), "box") });
+    ansStep(add, q, R, q.i);
+    if(set.what && q.kind === "per") add("chk", "Check it", "All the way round.", { ask:askD(`How can you check with the perimeter?`, [[`${f(R.am[0])} + ${f(R.am[1])}, then double it`, Yes(`that is ${plain0(f(q.N))}.`)], [`${f(R.am[0])} + ${f(R.am[1])}`, `That is ${plain0(f(N))}: only halfway round.`], [`${f(R.am[0])} × ${f(R.am[1])}`, "That is the area."]]) });
+    if(set.what && q.h === "tri") { const m = Math.max(...R.am), nam = m === 90 ? "right-angled" : m > 90 ? "obtuse-angled" : "acute-angled"; add("chk", "What kind of triangle?", "Look at the biggest angle.", { ask:askD("What kind of triangle is it?", [[cap(nam), Yes(`its biggest angle is ${plain0(f(m))}.`)]].concat(["right-angled", "obtuse-angled", "acute-angled"].filter(x => x !== nam).map(x => [cap(x), `Its biggest angle is ${plain0(f(m))}.`]))) }); }
+    add("live", "Explore", "Change the ratio or the amount.", liveD());
+  }
+
+  /* ---------------- tab 3 ---------------- */
+  function stepsKnow(add, q, R, set){
+    const { T, V, B, N, z, k, pl, f, u } = R, A = f(N), P2 = plN(T, V, pl);
+    if(q.kind === "frac"){ const r = R.fr; add("rat", "The ratio first", `One bar is ${plain0(R.kH).length > 9 ? "a part of" : "compared with"} the other.`, { ask:askR(`What is the ratio of ${T.people ? `${T.n[0]} to ${T.n[1]}` : `${T.w[0]} to ${T.w[1]}`}?`, [V, Yes(`for every ${bxs(V[1])} of the second bar there ${V[0] === 1 ? "is" : "are"} ${V[0]} in the first.`)], [[[V[1], V[0]], "That is the other way round."], [V[0] < V[1] ? [V[0], V[0] + V[1]] : [V[0], V[0] - V[1]], V[0] < V[1] ? "That compares the first with both together." : "Compare the two bars, not the extra."], [[V[0], V[1] + 1], "Count the boxes again."]]), w:[LINE(RT(...V), { gate:"rat" })] }); }
+    putStep(add, "put", "Where does it go?", T, V, pl, A, `${Q_(R.say)}<br>Where does the ${A} go?`, q.ls);
+    if(easyL(q)) add("cnt", "Count the boxes", `Only the ones the ${plain0(A)} goes with.`, { ask:cntAsk(T, V, pl, A), w:[LINE(pl[0] === "g" ? `${Math.max(...V)} − ${V[+pl[1]]} = ${bxs(k)}` : `${T.n[+pl[1]]}: ${bxs(k)}`, { gate:"cnt" })] });
+    add("box", "One box", easyL(q) ? k === 1 ? "It goes with just 1 box." : `Share it between ${k} boxes.` : "Count the boxes it goes with.", { ask:Object.assign(boxAsk("", T, V, pl, N, u, f), { ms:1700 }), w:gateW(boxW(k, N, z, f), "box") });
+    if(set.tem && k !== B) add("wr", "What went wrong?", `Look at where the ${plain0(A)} is.`, { ask:askD(`A student says one box is ${nw(`${plain0(A)} ÷ ${B}`)}, because there are ${B} boxes. What went wrong?`, [[`The ${A} isn’t the total`, Yes(`${isP(T, pl, A)}, so it goes with ${bxs(k)}.`)], ["Nothing. That is right", `Then all ${B} boxes together would be ${plain0(A)}.`], ["They should multiply", `Then one box would be worth more than the ${A}.`]]) });
+    ansStep(add, q, R, q.i);
+    add("tot", "Altogether", "All of the boxes.", { ask:totAsk(T, R), w:[LINE(`Total: ${B} × ${f(z)} = ${f(R.tot)}`, { gate:"tot" })] });
+    add("live", "Explore", "Drag the card to another place.", liveD());
+  }
+
+  /* ---------------- tab 4 ---------------- */
+  function stepsMore(add, q, R, set){
+    const { C, V, H, s, o, z, nd, d, f } = R, W = C.w, wd = { 0:`more ${W[0]}`, 1:`more ${W[1]}`, s:"nothing" }, ok = String(o), nDif = r6(H[s] - (V[s] - V[o])), L = [];
+    add("vote", "Does it match?", "You can change your mind later.", { ask:holdA(`Does it match ${RT(...V)}? What does it need?`, [["0", `More ${W[0]}`], ["1", `More ${W[1]}`], ["s", "Nothing: it matches"]]) });
+    const zo = r6(H[o] / V[o]), zs = r6(H[s] / V[o]);
+    add("bx", "Start with the one that can stay", `The ${W[s]} is ${bxs(V[s])}.`, { ask:askV(`Leave the ${W[s]} as it is. ${f(H[s])} makes ${bxs(V[s])}. What is one box?`, [f(z), Yes(V[s] === 1 ? "it is all in 1 box." : `${plain0(f(H[s]))} ÷ ${V[s]}.`)], z, [aX(zs, "g") ? [f(zs), `That uses the ${W[o]}’s number of boxes.`, zs] : null, [f(r6(H[s] / R.B)), `That shares it between both bars. It is just the ${W[s]}.`, H[s] / R.B], [f(H[s]), `That is all ${V[s]} boxes.`, H[s]], [f(r6(z + 1)), `${bxs(V[s])} of ${plain0(f(r6(z + 1)))} would be ${plain0(f(r6(V[s] * (z + 1))))}.`, z + 1], [f(r6(z * 2)), `${bxs(V[s])} of ${plain0(f(r6(z * 2)))} would be ${plain0(f(r6(V[s] * z * 2)))}.`, z * 2]].filter(x => x && isInt(r6(x[2] * 4)))), w:[LINE(`${cap(W[s])}: ${bxs(V[s])} = ${f(H[s])}`, { gate:"bx" }), V[s] > 1 ? LINE(`1 box = ${f(z)}`, { gate:"bx" }) : null].filter(Boolean) });
+    add("nd", `How much ${W[o]} goes with it?`, "The boxes are all the same size.", { ask:askV(`How much ${W[o]} matches ${f(H[s])} of ${W[s]}?`, [f(nd), Yes(V[o] === 1 ? "1 box." : `${V[o]} boxes of ${plain0(f(z))}.`)], nd, [nDif > 0 ? [f(nDif), `That keeps the numbers ${Math.abs(V[s] - V[o])} apart, as in ${RTt(...V)}. A ratio is about how many boxes.`, nDif] : null, [f(H[s]), `Then there would be the same amount of each.`, H[s]], [f(r6(nd + z)), `That is ${bxs(V[o] + 1)}.`, nd + z], [f(H[o]), "That is what you have now.", H[o]]]), w:[LINE(`${cap(W[o])}: ${mulT(V[o], z, f)}`, { gate:"nd" })] });
+    add("add", "How much more?", "You have some already.", { tipNow:() => `You have some already.${verdict("vote", wd, ok)}`, ask:askV(`You have ${f(H[o])} of ${W[o]}. How much <b>more</b> do you need?`, [f(d), Yes(`${vs(nd)} − ${vs(H[o])}.`)], d, [[f(nd), `That is how much you need altogether. You have ${plain0(f(H[o]))} already.`, nd], [f(r6(nd + H[o])), "Take away what you have already.", nd + H[o]], [f(r6(d + 1)), `Then there would be ${plain0(f(r6(nd + 1)))}.`, d + 1]]), w:[LINE(`${f(nd)} − ${f(H[o])} = ${f(d)} more`, { gate:"add", ans:true })] });
+    if(set.tem && nDif > 0 && !near0(nDif, nd)){ const X = s ? [nDif, H[1]] : [H[0], nDif], g = C.k ? shade(C, shr(V), shr(X)) : ""; add("wr", "What went wrong?", "Check it with the boxes.", { ask:askD(`A student uses ${f(nDif)} of ${W[o]}, because ${V[s]} and ${V[o]} are ${Math.abs(V[s] - V[o])} apart. What went wrong?`, [[`A ratio isn’t about how far apart they are`, Yes(`${RTt(...X)} is ${eqR(simR(X.map(v => r6(v * 100))), X) ? "not the same ratio" : `${RTt(...simR(X.map(v => r6(v * 100))))}, not ${RTt(...V)}`}.${g ? ` It would be ${g}.` : ""}`)], ["Nothing. That is right", `Is ${RTt(...X)} the same as ${RTt(...V)}?`], [`They should use as much ${W[o]} as ${W[s]}`, `Then it would be 1 : 1.`]]) }); }
+    add("live", "Explore", "Change how much there is of each.", liveD());
+  }
+  function stepsMost(add, q, R, set){
+    const { C, V, H, X, s, o, z, zo, tot, left, f, us } = R, W = C.w, wd = { 0:`the ${W[0]}`, 1:`the ${W[1]}`, s:"both at once" };
+    add("vote", "What runs out first?", "You can change your mind later.", { ask:holdA(`Mix as much as you can at ${RT(...V)}. Which will you run out of first?`, [["0", `The ${W[0]}`], ["1", `The ${W[1]}`], ["s", "Both at the same time"]]) });
+    [0, 1].forEach(i => { const j = 1 - i, x = X[i]; add("b" + i, `Use all of the ${W[i]}`, `At ${RTt(...V)}, how many boxes does it fill?`, { ask:askV(`If all ${f(H[i])} of the ${W[i]} goes in, how much is one box?`, [f(x), Yes(V[i] === 1 ? "it is all in 1 box." : `${plain0(f(H[i]))} ÷ ${V[i]}.`)], x, [[f(r6(H[i] / V[j])), `That shares it between ${bxs(V[j])}. The ${W[i]} is ${V[i]}.`, H[i] / V[j]], [f(H[i]), `That is ${V[i] === 1 ? "right only if it is 1 box" : `all ${V[i]} boxes`}.`, H[i]], [f(r6(x + 1)), `${bxs(V[i])} of ${plain0(f(r6(x + 1)))} would be ${plain0(f(r6(V[i] * (x + 1))))}.`, x + 1], [f(r6(x + 2)), `${bxs(V[i])} of ${plain0(f(r6(x + 2)))} would be ${plain0(f(r6(V[i] * (x + 2))))}.`, x + 2]].filter(a => isInt(r6(a[2] * 2)))), w:[LINE(`All the ${W[i]}: 1 box = ${f(x)}`, { gate:"b" + i })] }); });
+    add("fit", "One size of box", "Both bars must use the same box.", { ask:askD("How big can the box be?", [[f(z), Yes(`the ${W[s]} is all used then, and there is enough ${W[o]}.`)], [f(zo), `Then you would need ${plain0(f(r6(V[s] * zo)))} of ${W[s]}. There is only ${plain0(f(H[s]))}.`], [`${f(X[0])} and ${f(X[1])}`, "The boxes in both bars must be the same size, or the ratio changes."]]), w:[LINE(`Same box for both: ${f(z)}`, { gate:"fit" })] });
+    add("mk", "How much does it make?", "Count all of the boxes.", { ask:askV(`How much ${C.mk} can you make?`, [f(tot), Yes(`${R.B} boxes of ${plain0(f(z))}.`)], tot, [[f(H[0] + H[1]), "That uses all of both. Then it wouldn’t match the ratio.", H[0] + H[1]], [f(r6(R.B * zo)), `There isn’t enough ${W[s]} for boxes that big.`, R.B * zo], [f(r6(tot - z)), `Count the boxes again: there are ${R.B}.`, tot - z]]), w:[LINE(cap(V.map((v, i) => `${W[i]} ${f(us[i])}`).join(", ")), { gate:"mk" }), LINE(`${R.B} × ${f(z)} = ${f(tot)}`, { gate:"mk", ans:true })] });
+    add("left", "What is left over?", `Look at the end of the ${W[o]}.`, { tipNow:() => `Look at the end of the ${W[o]}.${verdict("vote", wd, String(s))}`, ask:askD("What is left over?", [[`${f(left)} of ${W[o]}`, Yes(`${vs(H[o])} − ${vs(us[o])}.`)], [`${f(left)} of ${W[s]}`, `The ${W[s]} is all used up.`], [`Nothing`, `${plain0(f(us[o]))} of the ${W[o]} is used, and there was ${plain0(f(H[o]))}.`]]), w:[LINE(`Left over: ${f(left)} of ${W[o]}`, { gate:"left" })] });
+    if(set.what) add("small", "Which one runs out?", "Compare the two boxes.", { ask:askD(`How can you tell which one runs out first?`, [["The one that fills smaller boxes", Yes("share each amount between its own boxes, and compare.")], ["The one there is less of", H[s] < H[o] ? `Here it is. But it also depends on how many boxes each one has to fill.` : `Here there is ${H[s] === H[o] ? "as much" : "more"} ${W[s]}, and it still runs out first.`], ["The one with more boxes", V[s] > V[o] ? "Here it is. But if there is plenty of it, it won’t run out." : `Here the ${W[s]} has fewer boxes, and it still runs out first.`]]) });
+    add("live", "Explore", "Change how much there is of each.", liveD());
+  }
+  function stepsJoin(add, q, R, set){
+    const { C, V, B, N, z, am, x, now, W, s, w } = R, e = q.e, un = C.un, f = v => vs(v), k = x * V[1] / V[0];
+    add("box", "One box", `The boxes together are ${N} ${un}.`, { ask:Object.assign(boxAsk("How many are in <b>one box</b> to begin with?", { people:false, w, n:R.n, bo:i => `the ${bxs(V[i])} of ${w[i]}` }, V, "all", N, "", f), { ms:1500 }), w:[LINE(`1 box = ${N} ÷ ${B} = ${z}`, { gate:"box" })] });
+    add("xb", `${x} more is how many boxes?`, `A box is ${z} ${un}.`, { ask:askV(`${x} more ${w[0]}. How many more <b>boxes</b> is that?`, [vs(e), Yes(`${x} ÷ ${z}.`)], e, [[vs(x), `A box isn’t 1. It is ${z} ${un}.`, x], [vs(e + 1), `${bxs(e + 1)} would be ${z * (e + 1)}.`, e + 1], [vs(z), `That is how many are in a box.`, z]]), w:[LINE(`${x} more = ${bxs(e)}`, { gate:"xb" })] });
+    const sm = RTt(...s) !== RTt(...W); add("rat", "The new ratio", "Count the boxes now.", { ask:askR(`What is the ratio of ${w[0]} to ${w[1]} now, in simplest form?`, [s, Yes(sm ? `${W[0]} boxes to ${W[1]}, which is ${RTt(...s)}.` : `${W[0]} ${W[0] === 1 ? "box" : "boxes"} to ${W[1]}.`)], [[[V[0] + x, V[1]], `${x} ${w[0]} isn’t ${x} boxes. It is ${bxs(e)}.`], [V, `That is the old ratio. Only the ${w[0]} went up.`], [[W[0], V[1] + e], `No ${w[1]} joined. Only the ${w[0]} went up.`]], { eq:true }), w:[LINE(`${RT(...now)} = ${RT(...s)}`, { gate:"rat", ans:true })] });
+    if(set.what && isInt(k) && k !== x) add("back", "Back to the old ratio", `${now[0]} ${w[0]} must be ${bxs(V[0])} again.`, { ask:askV(`How many more <b>${w[1]}</b> would make it ${RT(...V)} again?`, [vs(k), Yes(`${now[0]} ${w[0]} need ${now[0]} ÷ ${V[0]} × ${V[1]} = ${am[1] + k} ${w[1]}.`)], k, [[vs(x), `The same number keeps the difference, not the ratio. ${RTt(now[0], now[1] + x)} isn’t ${RTt(...V)}.`, x], [vs(am[1] + k), `That is how many ${w[1]} there would be altogether.`, am[1] + k], [vs(z), `That is one box of ${w[1]}. It isn’t enough.`, z]].filter(a => a[2] !== z || z < k)) });
+    add("live", "Explore", "Make a mix, and change it.", liveD());
+  }
+  function stepsBef(add, q, R, set){
+    const { C, V0, W0, V, W, m1, m2, e, z, x, first, oth, w } = R, un = C.un, f = v => vs(v);
+    add("same", "What stays the same?", "Read the story again.", { ask:askD("Which bar is the same length before and after?", [[`The ${w[1]}`, Yes(`no ${w[1]} came or went.`)], [`The ${w[0]}`, `${x} more ${w[0]} came.`], ["Neither of them", `Only the ${w[0]} changed.`]]) });
+    if(m1 > 1 || m2 > 1){ const both = m1 > 1 && m2 > 1, bf = m1 > 1, O = bf ? V0 : W0, M = bf ? m1 : m2, G_ = bf ? V : W, S3 = { 2:"in two", 3:"into three", 4:"into four" }[M] || `into ${M}`;
+      add("mat", "Make the boxes match", `The ${w[1]} need the same boxes before and after.`, { ask:askR(`Cut every box ${S3} in the <b>${bf ? "before" : "after"}</b> bars. What is ${RT(...O)} now?`, [G_, Yes(`every box became ${wN(M)}.`)], [[[O[0], O[1] * M], `The ${w[0]} are cut too.`], [[O[0] + M, O[1] + M], `Cutting makes ${M} times as many. It doesn’t add ${M}.`], [O, "Count the smaller boxes."]]), w:[LINE(`${bf ? "Before" : "After"}: ${RT(...O)} = ${RT(...G_)}`, { gate:"mat" })] }); }
+    add("xb", `${x} more is how many boxes?`, `Compare the two bars of ${w[0]}.`, { ask:askV(`How many more <b>boxes</b> of ${w[0]} are there after?`, [vs(e), Yes(`${W[0]} − ${V[0]}.`)], e, [[vs(x), `That is how many ${w[0]}, not how many boxes.`, x], [vs(W[0]), "That is all of them, after.", W[0]], [vs(e + 1), "Count them again.", e + 1], [vs(V[0]), "That is how many there were before.", V[0]]]), w:[LINE(`${x} more = ${bxs(e)}`, { gate:"xb" }), e === 1 ? LINE(`1 box = ${z}`, { gate:"xb" }) : null].filter(Boolean) });
+    if(e > 1) add("bx", "One box", e === 1 ? "It is just 1 box." : `Share ${x} between ${e} boxes.`, { ask:askV("How many are in <b>one box</b>?", [vs(z), Yes(e === 1 ? `the 1 extra box is ${x}.` : `${x} ÷ ${e}.`)], z, [[vs(x * 2), "Look at how many boxes the extra ones fill.", x * 2], e > 1 ? [vs(x), `That is ${bxs(e)}.`, x] : [vs(r6(x / 2)), "It is one whole box.", x / 2], [vs(z + 1), e === 1 ? `The extra box is ${x}.` : `${bxs(e)} would be ${e * (z + 1)}.`, z + 1]].filter(a => isInt(a[2]))), w:[LINE(`1 box = ${z}`, { gate:"bx" })] });
+    add("fst", "At first", "Look at the bars before.", { ask:askV(`How many ${w[0]} were there <b>at first</b>?`, [vs(first), Yes(`${bxs(V[0])} of ${z}.`)], first, [[vs(first + x), "That is how many there are after.", first + x], [vs(oth), `That is the ${w[1]}.`, oth], [vs(x), "That is how many came.", x], [vs(first + z), `Count the boxes again: there ${V[0] === 1 ? "is" : "are"} ${V[0]}.`, first + z]]), w:[LINE(`At first: ${mulT(V[0], z, f)}`, { gate:"fst", ans:true }), LINE(`Before: ${RT(first, oth)} = ${RT(...V0)}`, { gate:"fst" }), LINE(`After: ${RT(first + x, oth)} = ${RT(...W0)}`, { gate:"fst" })] });
+    add("live", "Explore", "Make a mix, and change it.", liveD());
+  }
+
+  /* ---------------- tab 5 ---------------- */
+  const UL = { cm:"centimetres", m:"metres", km:"kilometres" };
+  const sayStep = (add, R, C) => add("say", "What does it say?", "The units are the same on both sides.", { ask:askD(`What does ${R.sH} mean?`, [[`1 cm on the ${C.d} is ${aH(R.s, "cm")} in real life`, Yes("a ratio compares amounts in the same units.")], [`1 cm on the ${C.d} is ${aH(R.s, "m")} in real life`, "The units must be the same on both sides: centimetres and centimetres."], [`The ${C.d} is ${aH(R.s, "cm")} wide`, `It compares the ${C.d} with real life. It doesn’t say how big the ${C.d} is.`]]), w:[LINE(`1 cm stands for ${aH(R.s, "cm")}`, { gate:"say" })] });
+  function unitStep(add, R, C){ if(R.u1 === "cm") return; const { s, u1, one } = R, k = u1 === "km" ? 100000 : 100; add("unit", "A bigger unit", u1 === "km" ? `${vs(100000)} cm is 1 km.` : "100 cm is 1 m.", { ask:askV(`${aH(s, "cm")} is how many ${UL[u1]}?`, [R.oH, Yes(`${vs(s)} ÷ ${vs(k)}.`)], one, [[aH(r6(one * 10), u1), `${aT(r6(one * 10), u1)} is ${aT(s * 10, "cm")}.`, one * 10], [aH(r6(one / 10), u1), `${aT(r6(one / 10), u1)} is ${aT(s / 10, "cm")}.`, one / 10], [aH(s, u1), `The number changes when the unit does.`, s]]), w:[LINE(`${aH(s, "cm")} = ${R.oH}`, { gate:"unit" })] }); }
+  const manyStep = (add, R, C, set) => add("many", "Too many boxes", `So give each one a line, with the zeros together.`, { ask:askD(`Draw the ${C.d} as <b>1</b> box. How many boxes would the real bar need?`, [[vs(R.s), Yes(R.s > 150 ? "nobody can draw that many. So use two lines instead of two bars." : "that is a lot of boxes to draw. Two lines are easier.")], [vs(R.s / 10), `The scale is ${R.sH}, so 1 box goes with ${vs(R.s)}.`], ["1", `Then the ${C.d} would be as big as the real one.`]], { ms:1500 }) });
+  function stepsScale(add, q, R, set){
+    const C = R.C, { s, m, one, u1, oH, rH, mH, real, uR } = R, out = q.kind === "out"; sayStep(add, R, C); manyStep(add, R, C, set); unitStep(add, R, C);
+    const jl = u1 === uR ? "" : ` = ${rH}`, prod = r6(m * one);
+    if(out){ add("far", "The same on both lines", `${plain0(mH)} is ${vs(m)} lots of 1 cm.`, { ask:askV(`${mH} on the ${C.d}. How long is ${R.o} really?`, [rH, Yes(`${vs(m)} lots of ${plain0(oH)}${u1 === uR ? "" : `, which is ${aT(prod, u1)}`}.`)], real, [[lenH(real * 10, uR), `That is ${vs(m)} lots of ${lenT(s * 10, u1)}.`, real * 10], [lenH(real / 10, uR), `That is ${vs(m)} lots of ${lenT(s / 10, u1)}.`, real / 10], [aH(r6(one + m), u1), `Don’t add. ${plain0(mH)} is ${vs(m)} lots of 1 cm, so multiply both lines by ${vs(m)}.`, inC(one + m, u1)]], { ms:1500 }), w:[LINE(`${vs(m)} × ${oH} = ${aH(prod, u1)}${jl}`, { gate:"far", ans:true })] }); }
+    else { const r1 = r6(inU(real, u1)); add("far", "The same on both lines", `How many lots of ${plain0(oH)}?`, { ask:askV(`${rH} in real life. How long is that on the ${C.d}?`, [mH, Yes(`${u1 === uR ? "" : `${plain0(rH)} is ${aT(r1, u1)}, and `}${aT(r1, u1)} ÷ ${plain0(oH)} = ${vs(m)}.`)], m, [[aH(r6(m * 10), "cm"), `That would be ${lenT(real * 10, uR)}.`, m * 10], [aH(r6(m / 10), "cm"), `That would be ${lenT(real / 10, uR)}.`, m / 10], [aH(r6(m + 2), "cm"), `That would be ${lenT((m + 2) * s, uR)}.`, m + 2], [aH(r6(m / 2), "cm"), `That would be ${lenT(m * s / 2, uR)}.`, m / 2]], { ms:1500 }), w:[u1 === uR ? null : LINE(`${rH} = ${aH(r1, u1)}`, { gate:"far" }), LINE(`${aH(r1, u1)} ÷ ${oH} = ${vs(m)}`, { gate:"far" }), LINE(`On the ${C.d}: ${mH}`, { gate:"far", ans:true })].filter(Boolean) }); }
+    if(set.tem) add("wr", "What went wrong?", "Check the units.", { ask:askD(out ? `A student says, “${vs(m)} × ${vs(s)} = ${vs(m * s)}, so it is ${aH(m * s, "m")} long.” What went wrong?` : `A student says, “1 cm is ${aH(s, "m")}.” What went wrong?`, [["The number is in centimetres", Yes(`both sides of a scale are in the same unit.${out ? ` ${aT(m * s, "cm")} is ${plain0(rH)}.` : ` ${R.sT} means 1 cm goes with ${aT(s, "cm")}.`}`)], ["Nothing. That is right", out ? `That is ${aT(r6(m * s / 1000), "km")}. Is that sensible?` : `Then ${plain0(mH)} would be ${lenT(m * s * 100)}.`], ["They should divide", out ? "It is right to multiply. Look at the unit." : "Look at the unit."]]) });
+    if(set.what && !C.md && isInt(m / 2 * 2)){ const s2 = s * 2; add("oth", "A different scale", "Each centimetre covers twice as much.", { ask:askV(`On a ${C.d} with a scale of ${nw(`1 : ${vs(s2)}`)}, how long would ${R.o} be?`, [aH(r6(m / 2), "cm"), Yes(`1 cm covers ${lenT(s2, u1 === "cm" ? undefined : u1)} now, so it takes half as many.`)], m / 2, [[aH(m * 2, "cm"), "Each centimetre covers more now, so it takes fewer of them.", m * 2], [mH, `Then ${R.o} would be twice as long in real life.`, m]]) }); }
+    add("live", "Explore", "Drag the marker along the lines.", liveD());
+  }
+  const inC = (v, u) => v * ({ cm:1, m:100, km:100000 }[u]);
+  function stepsFind(add, q, R, set){
+    const C = R.C, { s, m, one, u1, oH, rH, mH, real, uR } = R, r1 = r6(inU(real, u1));
+    add("one", "Go back to 1 cm", `Divide both by ${vs(m)}.`, { ask:askV(`${mH} on the ${C.d} is ${rH}. How far is <b>1 cm</b>?`, [oH, Yes(`${aT(r1, u1)} ÷ ${vs(m)}.`)], s, [[lenH(s * 10, u1), `Then ${plain0(mH)} would be ${lenT(real * 10, uR)}.`, s * 10], [lenH(s / 10, u1), `Then ${plain0(mH)} would be ${lenT(real / 10, uR)}.`, s / 10], [lenH(real * m, uR), `1 cm is less than ${plain0(mH)}, so it is less than ${plain0(rH)}.`, real * m]], { ms:1500 }), w:[LINE(`${aH(r1, u1)} ÷ ${vs(m)} = ${oH}`, { gate:"one" })] });
+    if(u1 !== "cm") add("unit", "Make the units match", u1 === "km" ? `1 km is ${vs(100000)} cm.` : "1 m is 100 cm.", { ask:askV(`${oH} is how many centimetres?`, [aH(s, "cm"), Yes(`${vs(one)} × ${vs(s / one)}.`)], s, [[aH(s / 10, "cm"), `That is ${lenT(s / 10, u1)}.`, s / 10], [aH(s * 10, "cm"), `That is ${lenT(s * 10, u1)}.`, s * 10], [aH(one, "cm"), "The number changes when the unit does.", one]]), w:[LINE(`${oH} = ${aH(s, "cm")}`, { gate:"unit" })] });
+    add("sc", "Write the scale", "The same units on both sides, then no units.", { ask:askD(`What is the scale of the ${C.d}?`, [[R.sH, Yes(`1 cm goes with ${aT(s, "cm")}.`)], [nw(`1 : ${vs(one)}`), `That says 1 cm goes with ${aT(one, "cm")}. The units don’t match yet.`], [nw(`${vs(m)} : ${vs(r6(inU(real, uR)))}`), "Those are in different units."], [nw(`${vs(s)} : 1`), `Then the ${C.d} would be bigger than the real thing.`]]), w:[LINE(`Scale: ${R.sH}`, { gate:"sc", ans:true })] });
+    if(set.tem && u1 !== "cm") add("wr", "What went wrong?", "Check the units.", { ask:askD(`A student writes the scale as ${nw(`1 : ${vs(one)}`)}. What does that say?`, [[`1 cm goes with ${aH(one, "cm")}`, Yes(`that would make ${R.o} only ${lenT(m * one, undefined)} long.`)], [`1 cm goes with ${oH}`, "In a ratio both sides are in the same unit."], [`${vs(one)} cm goes with 1 cm`, `The order is ${C.d}, then real life.`]]) });
+    if(set.what) add("oth", "Use it again", "The scale works for every length.", { ask:askV(`Something else is ${aH(2 * m, "cm")} long on this ${C.d}. How long is it really?`, [lenH(2 * real, uR), Yes(`twice as long on the ${C.d}, so twice as long really.`)], 2 * real, [[rH, `That goes with ${plain0(mH)}.`, real], [lenH(real / 2, uR), `It is longer on the ${C.d}, so it is longer really.`, real / 2], [lenH(4 * real, uR), "Double it once.", 4 * real]]) });
+    add("live", "Explore", "Drag the marker along the lines.", liveD());
+  }
+
+  /* =====================================================================
+     THE PICTURES
+     ===================================================================== */
+  const DRAWP = { same:pBars, rev:pBars, share:pBars, pay:pBars, hid:pBars, per:pBars, know:pBars, frac:pBars, more:pMore, most:pMost, join:pJoin, bef:pBef, out:pScale, in:pScale, find:pScale };
+  function sceneRaw(k){ const sp = [], b = roomK(k), L = liveAt(k); if(k === S.step && !G.card){ G.hd = null; G.D = null; } (L ? LIVEP[S.set.tab] : DRAWP[S.q.kind])(sp, k, b, L); if(L) sp.forEach(s => { s.k = "L" + s.k; }); return sp; }
+  const rvC = (k, id) => G.card || IDX[id] == null ? 0 : rv(k, id), pgC = (k, id, a, b) => G.card || IDX[id] == null ? 0 : pg(k, id, a, b), on = (k, id) => !G.card && IDX[id] != null && k >= IDX[id], IDK = "?";
+  const CA = { f:"#fed7aa", c:"#c2410c", i:"#7c2d12" };
+
+  /* ---------------- where the card with the amount is ---------------- */
+  const mvOn = () => !!(S.mv && S.run && S.run.mv), setW = (k, W) => { if(k === S.step && !G.card) G.W1 = W; };
+  const putId = k => ST[k] && ST[k].put ? ST[k].id : "", isPut = () => !!putId(S.step);
+  /* id: the step that asks where it goes; pl the right place; from: where it was before that step */
+  function cardAt_(k, id, pl, from){
+    const i = IDX[id]; if(G.card || i == null || k < i) return null; const v = S.votes[id];
+    if(k === i){
+      if(S.drag && S.drag.chip && k === S.step) return { at:S.drag.at, lift:true, grip:true };
+      if(mvOn() && k === S.step) return { mv:[S.mv.from, S.mv.to, ease(S.mv.t)], grip:true };
+      if(v == null) return from ? { mv:[from, "tray", ease(seg(G.e, 0, .6))], grip:true } : { at:"tray", grip:true, o:seg(G.e, .2, .8) }; return { at:v, grip:v !== pl, bad:v !== pl ? v : "" };
+    }
+    if(k === i + 1) return v === pl ? { at:pl } : { mv:[v == null ? "tray" : v, pl, ease(seg(G.e, 0, .7))] }; return { at:pl };
+  }
+
+  function pBars(sp, k, b){
+    const R = S.R, q = S.q, K = q.kind, { V, u, N, C2, n } = R, u_ = G.u, f = v => aT(v, u), foot_ = [], M = { V, n, C:C2, u, card:G.card, text:f(N || 0) };
+    if(G.card){ if(K === "frac") M.uncut = 1; if(K === "pay") M.join = { h:R.h, t:0 }; worthS(sp, b, M); return; }
+    if(k === 0){ if(K === "frac") M.uncut = 1; if(K === "pay") M.join = { h:R.h, t:0 }; if(K === "hid" || K === "per") M.text = IDK; worthS(sp, b, M); return; }
+    const eq = (L, t, a, c) => { M.foot = L.map(z => typeof z === "string" ? tS(z) : z).concat([tS("="), tS(t >= .5 ? a : IDK, t >= .5 ? c || COL.ans : COL.unk)]); };
+    if(K === "same"){
+      if(isS(k, "big") || isS(k, "read")){ pRows(sp, k, b); return; }
+      const si = ST[k].si, s = R.S[si], id = "pt" + si, bx = "bx" + si, t = rvC(k, bx), c = cardAt_(k, id, s.p, si ? R.S[si - 1].p : null), A = f(N); if(c) Object.assign(M, c); M.pl = s.p; M.z = s.z; const put = isS(k, id), v = S.votes[id];
+      M.zones = put ? v === s.p ? mvOn() ? 1 - S.mv.t : 0 : seg(G.e, .3, .9) : 0; if(S.drag && put) M.hot = S.drag.over; if(!put && k > IDX[id]){ M.t = t; M.t2 = seg(t, .72, 1); eq(s.n === 1 || t < .5 ? ["1 box"] : ["1 box", "=", `${A} ÷ ${s.n}`], t, f(s.z)); } setW(k, worthS(sp, b, M)); return;
+    }
+    const pl = R.pl, t = rvC(k, "box"), an = rvC(k, "ans"), tt = rvC(k, "tot"), z = R.z; M.pl = pl; M.z = z; M.t = t; M.t2 = seg(t, .72, 1); const A = f(N), A0 = q.u0 ? aT(q.N, q.u0) : A;
+    if(K === "rev") M.at = pl;
+    else if(K === "hid" || K === "per"){ M.at = "all"; M.text = rvC(k, "tot0") >= .5 ? A : IDK; M.wide = A; if(M.text === IDK) M.bad = "all"; }
+    else {
+      const v = S.votes.put, put = isS(k, "put"), c = cardAt_(k, "put", pl, null); if(c) Object.assign(M, c); M.zones = put ? v === pl ? mvOn() ? 1 - S.mv.t : 0 : seg(G.e, .3, .9) : 0; if(S.drag && put) M.hot = S.drag.over;
+      if(q.u0){ M.text = rvC(k, "cv") >= .5 ? A : A0; M.wide = A.length > A0.length ? A : A0; }
+      if(K === "frac") M.uncut = 1 - rvC(k, "rat"); if(K === "pay") M.join = { h:R.h, t:rvC(k, "rat") };
+    }
+    M.amt = V.map(() => an); M.tot = pl === "all" ? 0 : tt; M.totT = f(R.tot); if(M.at_ == null && !aX(z, u)) M.at_ = R.am.map(f);
+    const i = q.i, nk = `${nP(V, pl)}`;
+    if(isS(k, "rat")) M.foot = ratF2(R, K === "pay" ? rvC(k, "rat") >= .5 ? V : [q.a, q.b] : V, K === "pay" || rvC(k, "rat") >= .5);
+    else if(isS(k, "tot0")) eq(["Total"], rvC(k, "tot0"), A);
+    else if(isS(k, "cv")) eq([A0], rvC(k, "cv"), A);
+    else if(isS(k, "cnt")){ const cn = rvC(k, "cnt"); M.foot = [tS(cn >= .5 ? `${nk} boxes`.replace(/^1 boxes/, "1 box") : "? boxes", cn >= .5 ? COL.ans : COL.unk), tS("="), tS(A)]; }
+    else if(on(k, "box") && k < IDX.ans) eq(R.k === 1 || t < .5 && !IDX.cnt ? ["1 box"] : ["1 box", "=", `${A} ÷ ${R.k}`], t, f(z));
+    else if(on(k, "ans")){ const id = curAt(k); if(id === "tot") eq(tt < .5 && !IDX.cnt ? ["Total"] : ["Total", "=", `${R.B} × ${f(z)}`], tt, f(R.tot)); else if(id === "frac"){ const r = rat(V[i], R.B), fr = rvC(k, "frac"); M.foot = fr >= .5 ? [["f", r.n, r.d, COL.ans], tS(`\u00a0of ${A}`), tS("="), tS(f(R.am[i]))] : [tS(IDK, COL.unk), tS(`\u00a0of ${A}`), tS("="), tS(f(R.am[i]))]; } else eq(V[i] === 1 || an < .5 && !IDX.cnt ? [`${n[i]}`] : [`${n[i]}`, "=", `${V[i]} × ${f(z)}`], an, f(R.am[i])); }
+    setW(k, worthS(sp, b, M));
+  }
+  const curAt = k => ST[k] ? ST[k].id : "";
+  const ratF2 = (R, V, ok) => { const L = []; R.n.forEach((x, i) => { if(i) L.push(tS(":")); L.push(tS(x, R.C2[i].c)); }); L.push(tS("=")); V.forEach((v, i) => { if(i) L.push(tS(":")); L.push(tS(ok ? vs(v, 3) : IDK, ok ? R.C2[i].c : COL.unk)); }); return L; };
+  /* the same amount, cut into as many boxes as shared it: every row is the same length */
+  function pRows(sp, k, b){
+    const R = S.R, { T, V, S:L, N, u } = R, u_ = G.u, t = rvC(k, "big"), n = L.length, nm = L.map(s => s.p === "all" ? "Together" : s.p[0] === "p" ? T.n[+s.p[1]] : V.length > 2 ? `Gap (${T.n[+s.p[1]]})` : "The gap"), H = [2.4].concat(...L.map(() => [n > 3 ? 2.1 : 2.6, n > 3 ? .7 : 1.1])).concat([.4]), Y = rows(b, H, .4), z = Y[Y.length - 1], h = (n > 3 ? 2.1 : 2.6) * u_ * z, LL = layB(b, nm, [[N, aT(N, u)]], N), F0 = amtF(LL.x, LL.s, Y[1], h);
+    overS(sp, "tp", F0, [[0, N, aT(N, u), COL.step, 1]]);
+    L.forEach((s, i) => { const F = amtF(LL.x, LL.s, Y[1 + 2 * i], h); boxC(sp, "rw" + i, F, 1, N, s.n, t, CA); nameS(sp, "rn" + i, F, nm[i], LL); if(t > .5) inS(sp, "rt" + i, F, Array.from({ length:s.n }, (_, j) => [j * s.z, (j + 1) * s.z, aT(s.z, u === "$" ? "$" : ""), CA.i, seg(t, .5, 1)]), { fs:u_ * 1.15 }); });
+  }
+
+  /* ---------------- tab 4 ---------------- */
+  const stripM = (sp, b, C, y, h, marks) => stripS(sp, "st", { x:b.x + G.u * .8, y, w:b.w - G.u * 1.6, h }, C.k, marks, { lo:C.lo, hi:C.hi, cl:C.cl, ch:C.ch });
+  function lay2(b, names, ends, most, st){ const u = G.u, H = G.card ? [.4, 2.7, 1, 2.7, .4] : st ? [1.7, 2.9, 1.9, 2.9, 1.5, 2.2, 1.6, 1.7, 1.9] : [2, 3.1, 2.2, 3.1, 1.6, 2.6], Y = rows(b, H, .3), z = Y[Y.length - 1], h = (G.card ? 2.7 : st ? 2.9 : 3.1) * u * z, L = layB(b, names, ends.map(e => [most, e]), most), F = [0, 1].map(i => amtF(L.x, L.s, Y[1 + 2 * i], h)); return { Y, z, h, L, F, fy:Y[5] + u * 1.1, sy:Y[7], sh:1.7 * u * z }; }
+  const hatS = (sp, key, F, a, c, C, o) => amtS(sp, key, F, [[a, c, "#fff", C.c, { hat:1, dash:1, o:o == null ? 1 : o }]], { z:1 });
+  const valsB = (sp, key, F, n, z, t, C, o) => { if(o > .01) inS(sp, key, F, Array.from({ length:n }, (_, j) => [j * z, (j + 1) * z, t, C.i, o]), { fs:G.u * 1.15 }); };
+  function pMore(sp, k, b){
+    const R = S.R, { C, V, H, s, o, z, nd, d, C2 } = R, u = G.u, f = v => aT(v, C.u), M = Math.max(H[s], nd), st = !!C.k, D = lay2(b, C.n, [f(M).length > f(H[o]).length ? f(M) : f(H[o])], M, st), bx = rvC(k, "bx"), n1 = rvC(k, "nd"), ad = rvC(k, "add"), F = D.F; [0, 1].forEach(i => nameS(sp, "n" + i, F[i], C.n[i], D.L, C2[i]));
+    boxC(sp, "b" + s, F[s], 1, H[s], V[s], V[s] === 1 ? 0 : bx, C2[s]); valsB(sp, "vs", F[s], V[s], z, vs(z), C2[s], bx); endS(sp, "e" + s, F[s], M, f(H[s]), C2[s]);
+    boxS(sp, "b" + o, F[o], 1, H[o], C2[o]); if(n1 > 0) for(let j = 0; j < V[o]; j++){ const X0 = F[o].X(j * z), w = z * F[o].s; sp.push(rawS("fr" + j, `<rect x="${f1(X0 + 1.5)}" y="${f1(F[o].y - 4)}" width="${f1(w - 3)}" height="${f1(D.h + 8)}" rx="6" fill="none" stroke="${COL.times}" stroke-width="2.6"/>`, { z:2, o:n1 })); }
+    if(ad > 0) hatS(sp, "ad", F[o], H[o], H[o] + d * ad, C2[o]); if(on(k, "add")) inS(sp, "adt", F[o], [[H[o], nd, ad >= .5 ? `+${vs(d)}` : IDK, ad >= .5 ? COL.step : COL.unk]], { fs:u * 1.15 }); endS(sp, "e" + o, F[o], M, ad >= .9 ? f(nd) : f(H[o]), C2[o]);
+    if(n1 > 0) overS(sp, "on", F[o], [[0, nd, `${bxs(V[o])}: ${f(nd)}`, COL.times, n1]]);
+    if(G.card) return; if(st){ const f0 = shr(V), f1_ = shr(H), mk = [[f0, RTt(...V), 1, COL.ink]]; if(on(k, "add")){ const nw_ = s ? [H[0] + d * ad, H[1]] : [H[0], H[1] + d * ad]; mk.push([shr(nw_), ad >= .98 ? RTt(...(s ? [nd, H[1]] : [H[0], nd])) : RTt(...H), 1, ad >= .98 ? COL.ans : COL.step, 1]); } stripM(sp, b, C, D.sy, D.sh, mk); }
+    const id = curAt(k), E = (L, t, a) => foot(sp, b, D.fy, L.map(x => tS(x)).concat([tS("="), tS(t >= .5 ? a : IDK, t >= .5 ? COL.ans : COL.unk)]));
+    if(id === "vote") foot(sp, b, D.fy, [tS(C.n[0], C2[0].c), tS(":"), tS(C.n[1], C2[1].c), tS("="), tS(vs(V[0]), C2[0].c), tS(":"), tS(vs(V[1]), C2[1].c), tS("?", COL.unk)]); else if(id === "bx") E(V[s] === 1 ? ["1 box"] : ["1 box", "=", `${f(H[s])} ÷ ${V[s]}`], bx, f(z)); else if(id === "nd") E(V[o] === 1 ? [C.n[o], "=", "1 box"] : [C.n[o], "=", `${V[o]} × ${f(z)}`], n1, f(nd)); else if(id === "add" || id === "wr") E([`${f(nd)} − ${f(H[o])}`], ad, f(d));
+  }
+  function pMost(sp, k, b){
+    const R = S.R, { C, V, H, X, s, o, z, zo, C2, us, left, tot } = R, u = G.u, f = v => aT(v, C.u), M = Math.max(...H), D = lay2(b, C.n, [f(H[0]).length > f(H[1]).length ? f(H[0]) : f(H[1])], M, false), F = D.F, B = [rvC(k, "b0"), rvC(k, "b1")], ft = rvC(k, "fit"), lf = rvC(k, "left"), mk = rvC(k, "mk");
+    [0, 1].forEach(i => {
+      nameS(sp, "n" + i, F[i], C.n[i], D.L, C2[i]); endS(sp, "e" + i, F[i], M, f(H[i]), C2[i]);
+      if(i === o && ft > 0){ if(ft < 1) sp.push(rawS("b" + i, boxP(F[i], V[i], X[i], C2[i], {}), { z:1, o:1 - ft })); boxS(sp, "c" + i, F[i], V[i], z, C2[i], { o:ft }); hatS(sp, "lf", F[i], us[i], H[i], C2[i], ft); valsB(sp, "w" + i, F[i], V[i], z, vs(z), C2[i], ft); if(ft < .6) valsB(sp, "v" + i, F[i], V[i], X[i], vs(X[i]), C2[i], 1 - ft / .6); if(on(k, "left")) overS(sp, "ol", F[i], [[us[i], H[i], lf >= .5 ? `${f(left)} left` : IDK, lf >= .5 ? COL.ans : COL.unk, 1]]); }
+      else { if(V[i] === 1) boxS(sp, "b" + i, F[i], 1, H[i], C2[i]); else boxC(sp, "b" + i, F[i], 1, H[i], V[i], B[i], C2[i]); valsB(sp, "v" + i, F[i], V[i], X[i], vs(X[i]), C2[i], B[i]); }
+    });
+    if(G.card) return; const id = curAt(k), E = (L, t, a) => foot(sp, b, D.fy, L.map(x => tS(x)).concat([tS("="), tS(t >= .5 ? a : IDK, t >= .5 ? COL.ans : COL.unk)])), i = id === "b1" ? 1 : 0;
+    if(id === "vote") foot(sp, b, D.fy, [tS(C.n[0], C2[0].c), tS(":"), tS(C.n[1], C2[1].c), tS("="), tS(vs(V[0]), C2[0].c), tS(":"), tS(vs(V[1]), C2[1].c)]); else if(id === "b0" || id === "b1") E(V[i] === 1 || B[i] < .5 ? ["1 box"] : ["1 box", "=", `${f(H[i])} ÷ ${V[i]}`], B[i], f(X[i])); else if(id === "fit") E(["One box"], ft, f(z)); else if(on(k, "mk")) E(mk < .5 ? [cap(C.mk)] : [cap(C.mk), "=", `${R.B} × ${f(z)}`], mk, f(tot));
+  }
+  function pJoin(sp, k, b){
+    const R = S.R, q = S.q, { V, z, am, x, now, W, C2, n } = R, e = q.e, u = G.u, kk = x * V[1] / V[0], bk = isS(k, "back"), M = Math.max(W[0], V[1] + (IDX.back != null ? kk / z : 0)), D = lay2(b, n, [vs(Math.max(now[0], am[1] + (IDX.back != null ? kk : 0)))], M, false), F = D.F, bx = rvC(k, "box"), xb = rvC(k, "xb"), rt = rvC(k, "rat"), ba = rvC(k, "back");
+    [0, 1].forEach(i => { nameS(sp, "n" + i, F[i], n[i], D.L, C2[i]); boxS(sp, "b" + i, F[i], V[i], 1, C2[i]); valsB(sp, "v" + i, F[i], V[i], 1, vs(z), C2[i], bx); });
+    if(G.card) return; const pre = pgC(k, "xb", 0, .5); if(on(k, "box")) [0, 1].forEach(i => endS(sp, "e" + i, F[i], M, bx < .5 ? "" : i || xb < .5 ? vs(am[i]) : vs(now[0]), C2[i], { o:bx }));
+    if(on(k, "xb")){ if(xb < 1) capS(sp, "pl", F[0].X(V[0]) + u * .5, F[0].y + D.h / 2 + u * .42, `+ ${x}`, { a:"start", fs:u * 1.2, c:COL.step, o:pre * (1 - seg(xb, 0, .3)), z:3 }); if(xb > 0){ boxS(sp, "bx", F[0], e, 1, CA, { at:V[0], o:xb }); inS(sp, "vx", F[0], Array.from({ length:e }, (_, j) => [V[0] + j, V[0] + j + 1, vs(z), CA.i, seg(xb, .3, 1)]), { fs:u * 1.15 }); overS(sp, "ox", F[0], [[V[0], W[0], `${x} more`, COL.step, xb]]); } }
+    if(bk){ const w = ba >= .5 ? `${vs(kk)} more` : "? more"; ghoS(sp, "gk", F[1], V[1], V[1] + kk / z, COL.step, { f:"#fff7ed" }); overS(sp, "ok", F[1], [[V[1], V[1] + kk / z, w, ba >= .5 ? COL.ans : COL.unk, 1]]); }
+    const id = curAt(k), E = (L, t, a) => foot(sp, b, D.fy, L.map(y => tS(y)).concat([tS("="), tS(t >= .5 ? a : IDK, t >= .5 ? COL.ans : COL.unk)]));
+    if(id === "box") E(bx < .5 ? ["1 box"] : ["1 box", "=", `${R.N} ÷ ${R.B}`], bx, vs(z)); else if(id === "xb") E([`${x} ÷ ${z}`], xb, bxs(e)); else if(id === "rat" || bk) foot(sp, b, D.fy, bk ? ratF2(R, V, true) : ratF2(R, R.s, rt >= .5), 1, bk ? "fb" : "fr");
+  }
+  function pBef(sp, k, b){
+    const R = S.R, { V0, W0, V, W, m1, m2, e, z, x, first, oth, n, C2 } = R, u = G.u, mt = IDX.mat == null ? 1 : rvC(k, "mat"), xb = rvC(k, "xb"), bx = rvC(k, IDX.bx == null ? "xb" : "bx"), fs_ = rvC(k, "fst"), Y = rows(b, G.card ? [.1, 2, .3, 2, 1, 2, .3, 2, .1] : [1.9, 2.3, .45, 2.3, 1.7, 2.3, .45, 2.3, 1, 2.6], .3), zz = Y[Y.length - 1], h = (G.card ? 2 : 2.3) * u * zz, nm = [`${n[0]} before`, n[1], `${n[0]} after`, n[1]], M = Math.max(V[0], W[0], V[1]), L = layB(b, nm, [[M, G.card ? "" : vs(Math.max(first + x, oth))]], M, { cap:.32 }), F = [0, 1, 2, 3].map(i => amtF(L.x, L.s, Y[1 + 2 * i], h)), Q = [[V0[0], m1], [V0[1], m1], [W0[0], m2], [W0[1], m2]], val = [V[0], V[1], W[0], W[1]];
+    Q.forEach(([c, m], i) => { boxC(sp, "b" + i, F[i], c, m, m, m > 1 ? mt : 0, C2[i % 2]); nameS(sp, "n" + i, F[i], nm[i], L, C2[i % 2]); valsB(sp, "v" + i, F[i], val[i], 1, vs(z), C2[i % 2], bx); if(fs_ > 0) endS(sp, "e" + i, F[i], M, vs(val[i] * z), C2[i % 2], { o:fs_ }); });
+    if(G.card) return; if(on(k, "xb")){ ghoS(sp, "g", F[0], V[0], W[0], COL.step, { f:"#fff7ed", o:pgC(k, "xb", .2, .8) }); overS(sp, "og", F[0], [[V[0], W[0], `${x} more`, COL.step, pgC(k, "xb", .2, .8)]]); }
+    const id = curAt(k), fy = Y[9] + u * 1.1, E = (P, t, a) => foot(sp, b, fy, P.map(y => tS(y)).concat([tS("="), tS(t >= .5 ? a : IDK, t >= .5 ? COL.ans : COL.unk)]));
+    if(id === "xb") E([`${x} more`], xb, bxs(e)); else if(id === "bx") E(bx < .5 ? ["1 box"] : ["1 box", "=", `${x} ÷ ${e}`], bx, vs(z)); else if(id === "fst") E(V[0] === 1 || fs_ < .5 ? ["At first"] : ["At first", "=", `${V[0]} × ${z}`], fs_, vs(first)); else if(id === "mat"){ const bf = m1 > 1; foot(sp, b, fy, ratF2(R, bf ? V : W, mt >= .5)); }
+  }
+
+  /* ---------------- tab 5: the bars become two lines ---------------- */
+  const markN = m => m <= 12 ? 1 : m <= 24 ? 2 : 5;
+  function pScale(sp, k, b){
+    const R = S.R, q = S.q, C = R.C, { s, m, u1, uR, oT, rT, one, real } = R, u = G.u, K = q.kind, nm = [cap(C.d), "Real"], find = K === "find", mn = rvC(k, "many"), sy = rvC(k, "say"), un = rvC(k, "unit"), fr = rvC(k, "far"), on1 = rvC(k, "one"), sc = rvC(k, "sc");
+    const tl = find ? 1 : G.card || k < IDX.many ? 0 : isS(k, "many") ? seg(mn, .5, 1) : 1, tb = 1 - seg(tl, 0, .6);
+    if(tb > 0 && !find){
+      const Y = rows(b, G.card ? [.4, 2.6, 1.6, 2.6, 1.4] : [1.2, 3, 2.6, 3, 2.4, 2.4], .3), h = (G.card ? 2.6 : 3) * u * Y[Y.length - 1], L = layB(b, nm, [[1, ""]], 1), F = [0, 1].map(i => amtF(L.x, L.s, Y[1 + 2 * i], h)), px = L.s / s; [0, 1].forEach(i => nameS(sp, "bn" + i, F[i], nm[i], L, i ? CB.d : CB.b, tb));
+      const w0 = Math.max(2, px); sp.push(rawS("bm", `<rect x="${f1(L.x)}" y="${f1(F[0].y)}" width="${f1(w0)}" height="${f1(h)}" fill="${CB.b.f}" stroke="${CB.b.c}" stroke-width="${px < 5 ? 1.6 : 2}"/>`, { z:1, o:tb })); boxS(sp, "br", F[1], s, 1 / s, CB.d, { o:tb });
+      if(!G.card){ capS(sp, "bw0", L.x + w0 + u * .6, F[0].y + h / 2 + u * .36, "1 cm: 1 box", { a:"start", fs:u * 1.05, c:CB.b.c, o:tb }); capS(sp, "bw1", F[1].X(.5), F[1].y + h + u * 1.4, mn >= .3 || isS(k, "say") === false && k > IDX.many ? `${vs(s)} boxes` : sy >= .5 ? `${aT(s, "cm")}: how many boxes?` : "how long?", { fs:u * 1.05, c:mn >= .3 ? CB.d.c : sy >= .5 ? COL.ink : COL.unk, o:tb }); }
+    }
+    if(tl <= 0 || G.card && !find) return;
+    const D = dnlF(b, nm, { top:4.4, bot:4.6, h:5 }), st = markN(m), rT1 = v => aT(r6(v * one), u1), t = [[0, "0"]], bt = [[0, "0"]], tie = [[1, COL.soft, .8]], P1 = find ? on1 : 1, bu = find ? isS(k, "one") ? on1 >= .5 ? oT : IDK : un >= .5 ? aT(s, "cm") : oT : u1 === "cm" ? oT : un >= .5 ? oT : aT(s, "cm");
+    const far = find || on(k, "far"), inn = K === "in", fv = inn ? fr : 0; if(far){ for(let j = st; j < m - 1e-9; j += st) if(j > 1){ const o = find ? 0 : seg(fr, .15 + .6 * j / m, .35 + .6 * j / m); t.push([j / m, aT(j, "cm"), COL.ink, o]); bt.push([j / m, rT1(j), COL.ink, o]); } }
+    const one_ = G.card ? 0 : find ? on(k, "one") ? 1 : 0 : 1; if(m > 1 || !far){ t.push([1 / m, "1 cm", CB.b.c, one_, "o"]); bt.push([1 / m, bu, bu === IDK ? COL.unk : find && un >= .5 ? COL.ans : CB.d.c, one_, "o"]); if(one_) tie.push([1 / m, COL.soft, .8]); }
+    if(far){ const kt = !inn || fr >= .5, kb = K !== "out" || fr >= .5; t.push([1, kt ? aT(m, "cm") : IDK, kt ? inn ? COL.ans : CB.b.c : COL.unk, find ? 1 : pgC(k, "far", 0, .5), "e"]); bt.push([1, kb ? rT : IDK, kb ? K === "out" ? COL.ans : CB.d.c : COL.unk, find ? 1 : pgC(k, "far", 0, .5), "e"]); } else tie.shift();
+    dnlS(sp, "d", D, { t, b:bt, names:nm, nc:[CB.b.i, CB.d.i], tie, o:seg(tl, .4, 1) });
+    if(!G.card && far && m > 1){ if(find){ if(on1 > 0) jmpS(sp, "j", D, 1, 1 / m, `÷ ${vs(m)}`, { t:on1 }); } else jmpS(sp, "j", D, 1 / m, 1, fr >= .5 || !inn ? `× ${vs(m)}` : "× ?", { t:inn ? 1 : pgC(k, "far", .3, 1) }); }
+    if(find && on(k, "sc")) foot(sp, b, b.y + b.h - u * 1.5, [tS("Scale"), tS("="), tS(sc >= .5 ? R.sT : "1 : ?", sc >= .5 ? COL.ans : COL.unk)]);
+  }
+
+  /* ---------------- the question card ---------------- */
+  function cardParts(){
+    const q = S.q, R = S.R, K = q.kind, T = R.T, fig = (w, h, u) => cardFig(w, h, u), prb = h => `<div class="prb">${h}</div>`, n = R.V ? R.V.length : 2, own = !!q.own;
+    if(K === "same") return { t:T.t, s:"One amount, different stories", slot:prb(T.intro), fig:fig(440, n > 2 ? 132 : 104, 11), note:`Then it says ${R.f(q.N)}, in ${wN(q.L.length)} different ways. What is one box worth each time?` };
+    if(K === "rev") return { t:T.t, s:"Which story fits?", slot:prb(T.intro), fig:fig(440, n > 2 ? 132 : 104, 11), note:`The picture shows where ${R.f(q.N)} goes. Which story is it?` };
+    if(K === "share") return { t:T.t, s:"Share it", slot:prb(R.txt), fig:fig(440, n > 2 ? 132 : 104, 11), note:T.people ? `How much does each one ${own ? "get" : CP[q.c].v}?` : T.u === "" ? "How many of each are there?" : "How much of each is there?" };
+    if(K === "pay") return { t:"A raffle prize", s:"Share it fairly", slot:prb(R.txt), fig:fig(440, 104, 11), note:"How much does each one get?" };
+    if(K === "hid" || K === "per") return { t:R.H.t, s:"Share it", slot:prb(R.txt), fig:fig(440, n > 2 ? 132 : 104, 11), note:R.H.note };
+    if(K === "know") return { t:T.t, s:q.pl[0] === "p" ? "One part is known" : "The difference is known", slot:prb(R.txt), fig:fig(440, n > 2 ? 132 : 104, 11), note:T.qi(q.i) };
+    if(K === "frac") return { t:T.t, s:q.pl[0] === "p" ? "One part is known" : "The difference is known", slot:prb(R.txt), note:T.qi(q.i) };
+    if(K === "more") return { t:R.C.t, s:"Fix the mix", slot:prb(R.txt), fig:fig(440, 104, 11), note:"What do you need more of, and how much?" };
+    if(K === "most") return { t:R.C.t, s:"As much as you can", slot:prb(R.txt), fig:fig(440, 104, 11), note:`How much ${R.C.mk} can you make?` };
+    if(K === "join") return { t:R.C.t, s:"The ratio changes", slot:prb(R.txt), fig:fig(440, 104, 11), note:`What is the ratio now?` };
+    if(K === "bef") return { t:R.C.t, s:"Before and after", slot:prb(R.txt), fig:fig(440, 150, 11), note:`How many ${R.w[0]} were there at first?` };
+    return { t:R.C.t, s:K === "find" ? "Find the scale" : "Use the scale", slot:prb(R.txt), note:K === "find" ? `What is the scale of the ${R.C.d}?` : K === "out" ? `How long is ${R.o} really?` : `How long is it on the ${R.C.d}?` };
+  }
+
+  /* =====================================================================
+     EXPLORE
+     ===================================================================== */
+  const hd = (sp, key, x, y, c) => { G.hd = G.hd || {}; G.hd[key] = [x, y]; if(liveOn() || S.step === IDX.live) sp.push(hdlS(key, [x, y], c, G.u * .55)); };
+  const SCL = [20, 50, 100, 200, 500, 1000, 5000, 10000, 20000, 25000, 50000, 100000, 200000, 250000, 500000], MCM = 12;
+  const nStep = N => { const L = [.5, 1, 2, 5, 10, 20, 25, 50, 100, 200, 500, 1000].filter(s => isInt(r6(N / s)) && N / s >= 5); return L.length ? L[L.length - 1] : isInt(N) ? 1 : .5; };
+  function firstLive(){
+    const q = S.q, R = S.R, t = S.set.tab;
+    if(t <= 3){ const V = R.V.slice(), same = q.kind === "same", N = R.N, pl = same ? R.S[R.S.length - 1].p : R.pl, u = R.u, st = nStep(N), n = R.n; return { V, V0:V.slice(), N, N0:N, pl, u, n, C:R.C2, st, top:r6(st * Math.max(40, Math.ceil(N / st * 2))), mb:Math.max(V.length > 2 ? 7 : 9, Math.max(...V) + 2), ch:null, ppl:!!(R.T && R.T.people) }; }
+    if(t === 4){ const mix = q.kind === "more" || q.kind === "most"; return { V:mix ? [q.a, q.b] : [2, 3], H:mix ? [q.x, q.y] : [10, 12], c:mix ? q.c : "paint", M:Math.min(60, Math.max(14, Math.ceil(Math.max(...(mix ? [q.x, q.y] : [12])) * 1.6))), ch:null }; }
+    let s = SCL.indexOf(q.s); if(s < 0) s = SCL.reduce((a, x, i) => Math.abs(x - q.s) < Math.abs(SCL[a] - q.s) ? i : a, 0); return { s, m:Math.min(q.m, MCM), d:R.C.d, ch:null };
+  }
+  function needLive(){ if(S.live && S.live.key === qKey) return S.live; S.live = Object.assign({ key:qKey }, firstLive()); return S.live; }
+  const zL = L => r6(L.N / nP(L.V, L.pl)), xL = L => [L.H[0] / L.V[0], L.H[1] / L.V[1]], zM = L => Math.min(...xL(L)), sU = L => MCM * SCL[L.s] >= 200000 ? "km" : MCM * SCL[L.s] >= 1000 ? "m" : "cm";
+  function barLive(sp, k, b, L){
+    const z = zL(L), B = sumL(L.V), D = S.drag && S.drag.chip && k === S.step ? S.drag : null, M = { V:L.V, n:L.n, C:L.C, u:L.u, text:aT(L.N, L.u), pl:L.pl, z, t:1, t2:1, amt:L.V.map(() => 1), at_:L.V.map(v => aA(v * z, L.u)), tot:L.pl === "all" ? 0 : 1, totT:aA(B * z, L.u), ghost:true, grip:true, zones:D ? 1 : 0, hot:D ? D.over : "" };
+    if(!aX(z, L.u)) M.zz = 1; if(D){ M.at = D.at; M.lift = true; } else if(mvOn() && k === S.step) M.mv = [S.mv.from, S.mv.to, ease(S.mv.t)]; else M.at = L.pl; const c = nP(L.V, L.pl); M.foot = [tS("1 box")].concat(c === 1 ? [] : [tS("="), tS(`${aT(L.N, L.u)} ÷ ${c}`)], [tS(aX(z, L.u) ? "=" : "≈"), tS(aT(z, L.u), COL.ans)]); setW(k, worthS(sp, b, M));
+  }
+  const LIVEP = {
+    1:barLive, 2:barLive, 3:barLive,
+    4:(sp, k, b, L) => {
+      const C = MX[L.c], u = G.u, f = v => aT(v, C.u), D = lay2(b, C.n, [f(L.M)], L.M, false), z = zM(L), X = xL(L), us = L.V.map(v => r6(v * z)); G.F = D.F[0];
+      [0, 1].forEach(i => { const F = D.F[i], lf = r6(L.H[i] - us[i]); nameS(sp, "n" + i, F, C.n[i], D.L, C.C[i]); boxS(sp, "b" + i, F, L.V[i], z, C.C[i]); valsB(sp, "v" + i, F, L.V[i], z, vs(z), C.C[i], 1); if(lf > 1e-6){ hatS(sp, "l" + i, F, us[i], L.H[i], C.C[i]); overS(sp, "o" + i, F, [[us[i], L.H[i], `${aA(lf, C.u)} left`, COL.step, 1]]); } hd(sp, "h" + i, F.X(L.H[i]), F.y + D.h / 2, C.C[i].c); endS(sp, "e" + i, F, L.H[i] + u * .75 / F.s > L.M - .01 ? L.M + u * .3 / F.s : L.H[i] + u * .75 / F.s, f(L.H[i]), C.C[i]); });
+      foot(sp, b, D.fy, [tS(`${sumL(L.V)} boxes`), tS("×"), tS(aA(z, C.u).replace("≈ ", "≈\u00a0")), tS(aX(r6(z), "g") ? "=" : "≈"), tS(f(r6(sumL(L.V) * z)), COL.ans)]);
+    },
+    5:(sp, k, b, L) => {
+      const s = SCL[L.s], U = sU(L), D = dnlF(b, [cap(L.d), "Real"], { top:3.4, bot:3.6, h:5.4 }), t = [[0, "0"]], bt = [[0, "0"]]; for(let j = 1; j <= MCM; j++){ t.push([j / MCM, aT(j, "cm")]); bt.push([j / MCM, lenT(j * s, U)]); } G.D = D;
+      t.push([L.m / MCM, aT(L.m, "cm"), CB.b.c, 1, "m"]); bt.push([L.m / MCM, lenT(L.m * s, U), CB.d.c, 1, "m"]); dnlS(sp, "d", D, { t, b:bt, names:[cap(L.d), "Real"], nc:[CB.b.i, CB.d.i], tie:[[L.m / MCM, COL.times, 1]] }); hd(sp, "m", D.X(L.m / MCM), (D.yT + D.yB) / 2, COL.times);
+    }
+  };
+
+  /* things to make. Each one is found by looking through what the buttons can do, so it can be done */
+  const fL = (v, L) => aH(v, L.u), am_ = (L, i) => r6(L.V[i] * zL(L)), exL = L => aX(zL(L), L.u), who = L => L.ppl ? i => `${L.n[i]}’s bar` : i => `the ${L.n[i].charAt(0).toLowerCase()}${L.n[i].slice(1)} bar`, keepV = L => eqR(L.V, L.V0) && L.V.every((v, i) => v === L.V0[i]);
+  const mvC = () => { const L0 = needLive(), O = plL(L0.V0).map(p => r6(L0.N0 / nP(L0.V0, p))).filter(z => aX(z, L0.u)), z = pick(O.length ? O : [L0.N0]); return { h:`Keep the ratio ${RT(...L0.V0)} and the ${fL(L0.N0, L0)}. Make one box worth <b>${fL(z, L0)}</b>.`, chk:L => keepV(L) && near0(L.N, L0.N0) && near0(zL(L), z) }; };
+  const CHB = [
+    () => { const L0 = needLive(), i = rnd(0, L0.V.length - 1), x = r6(L0.st * rnd(2, 12)); return { h:`Keep the ${fL(L0.N0, L0)}. Make ${who(L0)(i)} worth <b>${fL(x, L0)}</b>.`, chk:L => near0(L.N, L0.N0) && exL(L) && near0(am_(L, i), x) && L.pl !== "p" + i }; },
+    () => { const L0 = needLive(), x = r6(L0.st * pick([6, 8, 9, 10, 12, 15, 20])); return { h:`Put the card on <b>one bar</b>, and make the total <b>${fL(x, L0)}</b>.`, chk:L => L.pl[0] === "p" && exL(L) && near0(sumL(L.V) * zL(L), x) }; },
+    () => { const L0 = needLive(), x = r6(L0.st * pick([6, 8, 9, 10, 12, 15, 20])); return { h:`Put the card on <b>the gap</b>, and make the total <b>${fL(x, L0)}</b>.`, chk:L => L.pl[0] === "g" && exL(L) && near0(sumL(L.V) * zL(L), x) }; }
+  ];
+  const CH = {
+    1:[mvC, mvC, CHB[0], CHB[2]],
+    2:[() => { const L0 = needLive(), n = pick([4, 5, 6, 8, 10].filter(n => n !== sumL(L0.V) && aX(r6(L0.N0 / n), L0.u) && (L0.u || isInt(L0.N0 / n)))) || 4; return { h:`Share ${fL(L0.N0, L0)} so that one box is <b>${fL(r6(L0.N0 / n), L0)}</b>.`, chk:L => L.pl === "all" && near0(L.N, L0.N0) && near0(zL(L), L0.N0 / n) }; }, () => { const L0 = needLive(), [p, q] = pick([[1, 4], [1, 3], [2, 5], [3, 8], [1, 5], [3, 4]]), i = rnd(0, L0.V.length - 1); return { h:`Make ${who(L0)(i)} exactly <b>${FR(p, q)}</b> of the total.`, chk:L => near0(L.V[i] / sumL(L.V), p / q) }; }, () => { const L0 = needLive(), d = r6(L0.st * pick([1, 2, 3, 4, 5, 6])); return { h:`Share ${fL(L0.N0, L0)} so that the most and the least are <b>${fL(d, L0)}</b> apart.`, chk:L => L.pl === "all" && near0(L.N, L0.N0) && exL(L) && near0((Math.max(...L.V) - Math.min(...L.V)) * zL(L), d) }; }],
+    3:[CHB[1], CHB[2], CHB[0], mvC],
+    4:[() => ({ h:`Use up <b>all</b> of both, with more than <b>10</b> of the first one.`, chk:L => near0(...xL(L)) && L.H[0] > 10 }), () => { const n = pick([1, 2, 3, 4]), C = MX[needLive().c]; return { h:`Leave exactly <b>${aH(n, C.u)}</b> of ${C.w[1]} over.`, chk:L => near0(L.H[1] - L.V[1] * zM(L), n) }; }, () => { const n = pick([15, 18, 20, 24, 25, 28, 30]), C = MX[needLive().c]; return { h:`Make exactly <b>${aH(n, C.u)}</b> of ${C.mk}, with some left over.`, chk:L => near0(sumL(L.V) * zM(L), n) && !near0(...xL(L)) }; }, () => { const C = MX[needLive().c]; return { h:`Have <b>less ${C.w[0]}</b> than ${C.w[1]}, but run out of the <b>${C.w[1]}</b> first.`, chk:L => L.H[0] < L.H[1] && xL(L)[1] < xL(L)[0] - 1e-9 }; }],
+    5:[() => { const x = pick([100000, 200000, 150000, 300000, 50000, 250000, 400000]), L0 = needLive(); return { h:`Find <b>${lenH(x)}</b> of real life on the ${L0.d}.`, chk:L => near0(L.m * SCL[L.s], x) }; }, () => { const x = pick([1000, 600, 2000, 5000, 300000, 500000, 1000000]), L0 = needLive(); return { h:`Choose a scale so that <b>${lenH(x)}</b> is between 5 cm and 10 cm on the ${L0.d}, and put the marker on it.`, chk:L => near0(L.m * SCL[L.s], x) && L.m >= 5 && L.m <= 10 }; }, () => { const [m, x] = pick([[4, 100000], [2, 100000], [5, 100000], [10, 500000], [8, 400000], [4, 200], [2, 200], [5, 500]]); return { h:`Make <b>${aH(m, "cm")}</b> stand for <b>${lenH(x)}</b>.`, chk:L => near0(L.m, m) && near0(L.m * SCL[L.s], x) }; }]
+  };
+  const fixPl = L => { if(!plL(L.V).includes(L.pl)) L.pl = plL(L.V).find(p => p[0] === "g") || "all"; return L; };
+  function can(t, c){
+    const L = needLive(), ok = z => c.chk(Object.assign({}, L, z));
+    if(t <= 3){ const n = L.V.length, mb = L.mb, Vs = []; const go = (i, V) => { if(i === n){ Vs.push(V.slice()); return; } for(let v = 1; v <= mb; v++) go(i + 1, V.concat([v])); }; go(0, []); const Ns = [L.N0]; for(let x = L.st; x <= L.top + 1e-9; x += L.st) if(!near0(x, L.N0)) Ns.push(r6(x)); for(const N of Ns) for(const V of Vs) for(const pl of plL(V)) if(ok({ V, N, pl })) return true; return false; }
+    if(t === 4){ for(let a = 1; a <= 6; a++) for(let b = 1; b <= 6; b++) for(let x = 1; x <= L.M; x++) for(let y = 1; y <= L.M; y++) if(ok({ V:[a, b], H:[x, y] })) return true; return false; }
+    for(let s = 0; s < SCL.length; s++) for(let m = .5; m <= MCM; m += .5) if(ok({ s, m })) return true; return false;
+  }
+  function newChal(L, t){ for(let i = 0; i < 60; i++){ const c = pick(CH[t])(); if(!c.chk(L) && !(L.ch && L.ch.h === c.h) && can(t, c)) return c; } return null; }
+
+  const CLS = C => C === CB.b ? "cB" : C === CB.d ? "cD" : C === CB.y ? "cY" : C === CB.r ? "cR" : C === CB.w ? "cW" : "cN";
+  function liveCard(){
+    const L = needLive(), t = S.set.tab, c = L.ch, done = c && c.chk(L), chal = chalB(L, c && c.h, done), nm = (x, C) => `<span class="${CLS(C)}">${x}</span>`;
+    if(t <= 3){ const z = zL(L), k = nP(L.V, L.pl), f = v => aAH(v, L.u), hi = hiV(L.V), g = L.pl[0] === "g" ? +L.pl[1] : -1; return `${L.V.map((v, i) => stepr("v" + i, nm(L.n[i], L.C[i]), bxs(v), v <= 1, v >= L.mb)).join("")}${stepr("N", "The card", fL(L.N, L), L.N <= L.st + 1e-9, L.N >= L.top - 1e-9)}${vsay(`${fL(L.N, L)} goes with ${L.pl === "all" ? `all ${bxs(k)}` : g >= 0 ? `the gap: ${bxs(k)}` : `${bxs(k)}`}.<br><b>1 box ${aX(z, L.u) ? "=" : ""} ${f(z)}</b>`, "ask")}${chal}`; }
+    if(t === 4){ const C = MX[L.c], z = zM(L), X = xL(L), us = L.V.map(v => r6(v * z)), lf = L.H.map((h, i) => r6(h - us[i])), j = lf.findIndex(v => v > 1e-6), f = v => aAH(v, C.u); return `${[0, 1].map(i => stepr("h" + i, nm(C.n[i], C.C[i]), aH(L.H[i], C.u), L.H[i] <= 1, L.H[i] >= L.M)).join("")}${stepr("a0", `Boxes of ${C.w[0]}`, L.V[0], L.V[0] <= 1, L.V[0] >= 6)}${stepr("a1", `Boxes of ${C.w[1]}`, L.V[1], L.V[1] <= 1, L.V[1] >= 6)}${vsay(j < 0 ? `At ${RT(...L.V)}, <b>all of it</b> gets used.` : `At ${RT(...L.V)}, the ${C.w[1 - j]} runs out first. <b>${f(lf[j])}</b> of ${C.w[j]} is left.`, j < 0 ? "good" : "ask")}${chal}`; }
+    const s = SCL[L.s]; return `${stepr("sc", "Scale", nw(`1 : ${vs(s)}`), L.s <= 0, L.s >= SCL.length - 1)}${stepr("m", `On the ${L.d}`, aH(L.m, "cm"), L.m <= .5, L.m >= MCM)}<div class="bigN">${lenH(L.m * s, sU(L))}<small>in real life</small></div>${chal}`;
+  }
+
+  /* ---------------- hands on the board ---------------- */
+  const snap = (v, st, lo, hi) => clamp(r6(Math.round(v / st) * st), lo, hi), reach = () => Math.max(27, G.u * 1.9);
+  const nearH = p => G.hd ? Object.keys(G.hd).map(k => [k, dist(p, G.hd[k])]).filter(z => z[1] < reach()).sort((a, b) => a[1] - b[1])[0] : null;
+  const onCard = p => { const W = G.W1; return !!(W && W.at && Math.abs(p[0] - W.at[0]) < Math.max(26, W.chW / 2 + 6) && Math.abs(p[1] - W.at[1]) < Math.max(24, W.chH * .8)); };
+  const putOpen = () => isPut() && S.votes[curId()] !== ST[S.step].put, barsL = () => isS(S.step, "live") && S.set.tab <= 3;
+  function handDown(p){
+    if(!liveOn() || mvOn()) return false; if(putOpen() || barsL()){ if(barsL()) needLive(); const W = G.W1; if(!W) return false; if(onCard(p)){ S.drag = { chip:true, at:W.at.slice(), off:[W.at[0] - p[0], W.at[1] - p[1]], over:"", p0:p }; REST.clear(); return true; } const z = placeAt(W, p); if(z){ S.drag = { tap:z, p0:p }; return true; } return false; }
+    if(!isS(S.step, "live")) return false; needLive(); const h = nearH(p); if(!h) return false; S.drag = { k:h[0], dx:G.hd[h[0]][0] - p[0] }; return true;
+  }
+  function handMove(p){
+    const D = S.drag; if(!D) return; if(D.tap){ if(dist(p, D.p0) > 12) D.tap = "no"; return; }
+    if(D.chip){ D.at = [clamp(p[0] + D.off[0], 10, G.W - 10), clamp(p[1] + D.off[1], 10, G.H - 10)]; D.over = G.W1 ? placeAt(G.W1, D.at) || placeAt(G.W1, p) : ""; if(!barsL() || true) REST.clear(); return; }
+    const L = needLive(); if(S.set.tab === 4 && G.F) L.H[+D.k[1]] = snap(G.F.V(p[0] + D.dx), 1, 1, L.M); else if(S.set.tab === 5 && G.D) L.m = snap(G.D.f(p[0] + D.dx) * MCM, .5, .5, MCM);
+  }
+  const flyTo = (from, to) => { REST.clear(); if(reduceMotion) return; S.mv = { from, to, t:0 }; S.run = { mv:true }; wake(); };
+  function handUp(){
+    const D = S.drag; if(!D) return; S.drag = null; REST.clear(); const pl = D.chip ? D.over : D.tap && D.tap !== "no" ? D.tap : "", from = D.chip ? D.at : null;
+    if(barsL()){ const L = needLive(), was = L.pl; if(pl) L.pl = pl; if(D.chip || pl) flyTo(from || was, L.pl); return; }
+    if(isPut()){ if(pl){ S.putFrom = from; vote(pl); S.putFrom = null; } else if(D.chip) flyTo(from, S.votes[curId()] || "tray"); }
+  }
+  function handOver(p){ if(!liveOn()) return ""; if(putOpen() || barsL()) return onCard(p) ? "grab" : G.W1 && placeAt(G.W1, p) ? "pointer" : ""; return isS(S.step, "live") && nearH(p) ? "grab" : ""; }
+  /* a choice on a card moves the card on the board too */
+  const onVote0 = onVote, runStep0 = runStep; let putWas = {};
+  onVote = function(id, v, first){ const s = ST[IDX[id]]; if(s && s.put){ workFit = ""; const w = putWas[id + qKey]; putWas = { [id + qKey]:v }; if(!first && w === v && !S.putFrom) return; flyTo(S.putFrom || (first || !w ? "tray" : w), v); return; } onVote0(id, v, first); };
+  runStep = function(dt){ if(S.run && S.run.mv){ if(!S.mv) return false; S.mv.t = Math.min(1, S.mv.t + dt / 480); REST.clear(); if(S.mv.t >= 1){ S.mv = null; return false; } return true; } return runStep0(dt); };
+  function onAct(act, v){
+    if(!liveOn() || !isS(S.step, "live")) return; const t = S.set.tab, d = +v, L = needLive(); REST.clear(); S.mv = null;
+    if(act === "chal") L.ch = newChal(L, t);
+    else if(t <= 3){ if(act === "N") L.N = clamp(r6(L.N + d * L.st), L.st, L.top); else if(/^v\d$/.test(act)){ L.V = L.V.slice(); L.V[+act[1]] = clamp(L.V[+act[1]] + d, 1, L.mb); fixPl(L); } }
+    else if(t === 4){ const i = +act[1]; if(act[0] === "h") L.H[i] = clamp(L.H[i] + d, 1, L.M); else L.V[i] = clamp(L.V[i] + d, 1, 6); }
+    else if(act === "sc") L.s = clamp(L.s + d, 0, SCL.length - 1); else if(act === "m") L.m = clamp(r6(L.m + d * .5), .5, MCM);
+    draw();
+  }
+  function dynText(){ return null; }
+
+  /* ---------------- your own ---------------- */
+  const OWN = { 1:["2 : 3", "$60"], 2:["3 : 5", "$80"], 3:["p1", "2 : 3", "$60"], 4:["2 : 3", "10", "12"], 5:["out", "1 : 25 000", "6 cm"] }, canOwn = () => true;
+  function ownForm(t){
+    const O_ = OWN[t], F = (l, id, v, w) => `<span class="lab">${l}</span><input id="${id}" value="${esc(v)}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="${w}">`, SL = (l, id, L, v) => `<span class="lab">${l}</span><select id="${id}" aria-label="${l}">${L.map(x => `<option value="${x[0]}"${x[0] === v ? " selected" : ""}>${x[1]}</option>`).join("")}</select>`;
+    if(t === 1) return { title:"Your own amount", html:F("Ratio", "oA", O_[0], "The ratio") + F("Amount", "oB", O_[1], "The amount"), note:"A ratio of two or three whole numbers, and an amount such as $60, 24 or 1200 g. It goes in every place where one box comes out exactly." };
+    if(t === 2) return { title:"Your own share", html:F("Ratio", "oA", O_[0], "The ratio") + F("Total", "oB", O_[1], "The total"), note:"A ratio of two or three whole numbers, and a total such as $80, 45 or 2.4 m." };
+    if(t === 3) return { title:"Your own problem", html:SL("You know", "oC", [["p0", "the first part"], ["p1", "the second part"], ["g", "the difference"]], O_[0]) + F("Ratio", "oA", O_[1], "The ratio") + F("Amount", "oB", O_[2], "The amount you know"), note:"A ratio such as 2 : 3, and the amount you know, such as $60." };
+    if(t === 4) return { title:"Your own mix", html:F("Blue : yellow", "oA", O_[0], "The ratio of blue to yellow") + F("Litres of blue", "oB", O_[1], "How much blue there is") + F("Litres of yellow", "oC", O_[2], "How much yellow there is"), note:"A ratio such as 2 : 3, and how much paint there is of each, up to 60 L." };
+    return { title:"Your own scale", html:SL("You know", "oC", [["out", "the map length"], ["in", "the real length"]], O_[0]) + F("Scale", "oA", O_[1], "The scale") + F("Length", "oB", O_[2], "The length you know"), note:"A scale such as 1 : 25 000, and a length such as 6 cm on the map or 1.5 km in real life." };
+  }
+  function ownWire(){}
+  function readRatio(s, mxB){ const P = String(s).replace(/[\s\u202f]*:[\s\u202f]*/g, ":").replace(/(\d)[\s\u202f]+(?=\d{3}\b)/g, "$1").trim().split(/:|\bto\b/i).map(x => x.trim()); if(P.length < 2 || P.some(x => !x)) return { err:"Type a ratio with : between the numbers, such as 2 : 3." }; if(P.length > 3) return { err:"Use two or three numbers." }; if(P.some(x => !/^\d+$/.test(x)) || P.some(x => +x < 1)) return { err:"Use whole numbers bigger than 0 in the ratio." }; const V = P.map(Number); if(mxB && (sumL(V) > 24 || Math.max(...V) > 16)) return { err:"Use smaller numbers in the ratio, so that you can see the boxes (24 boxes or fewer)." }; return { V }; }
+  function ownParse(t){
+    const val = id => { const e = $(id); return e ? e.value.trim() : ""; }, bad = m => ({ err:m }), base = { tab:t, l:"own", own:1, nm:0, c:"prize" };
+    const amount = s => { const a = readAmt(s); if(a.err) return a; if(!(a.v > 0)) return { err:"Use an amount bigger than 0." }; if(a.v > 1000000) return { err:"Use a smaller amount." }; return a; };
+    if(t <= 3){
+      if(t === 3) OWN[3] = [val("oC"), val("oA"), val("oB")]; else OWN[t] = [val("oA"), val("oB")];
+      const [rs, as] = t === 3 ? OWN[3].slice(1) : OWN[t], X = readRatio(rs, true); if(X.err) return bad(X.err); const A = amount(as); if(A.err) return bad(A.err); const V = X.V, N = r6(A.v), u = A.u || "", okz = n => { const z = r6(N / n); return aX(z, u) && aX(N, u) && (!cntU(u) || isInt(z)); }, near = n => { const a = [1, 5, 10, 100].map(s => Math.round(N / (n * s)) * n * s).filter(x => x > 0), c = a.find(x => Math.abs(x - N) <= N * .2) || a[0] || n; return aT(c, u); };
+      if(!aX(N, u)) return bad("Use an amount with fewer decimal places.");
+      if(cntU(u) && !isInt(N)) return bad(u ? `Use a whole number of ${u}.` : "Use a whole number, or an amount with a unit, such as 2.5 L.");
+      if(t === 1){ const L = []; ["all", "p" + hiV(V)].concat(plL(V).filter(p => p[0] === "g"), plL(V).filter(p => p[0] === "p" && p !== "p" + hiV(V))).forEach(p => { if(L.length < 4 && okz(nP(V, p)) && difC(V, L.concat([p]))) L.push(p); }); if(L.length < 2){ const n = sumL(V) * Math.max(...V); const e = V.reduce((m, v) => lcm(m, v), sumL(V)); return bad(`One box doesn’t come out exactly in enough places. Try ${e <= 400 ? aT(e, u) : `an easier ratio, such as 2 : 3 with ${aT(60, u)}`}.`); } return { q:Object.assign(base, { kind:"same", V, N, u, L, ls:0 }) }; }
+      if(t === 2){ if(!okz(sumL(V))) return bad(`${aT(N, u)} ÷ ${sumL(V)} doesn’t come out exactly. Try ${near(sumL(V))}.`); return { q:Object.assign(base, { kind:"share", V, N, u, i:V.length - 1 }) }; }
+      let pl = OWN[3][0]; if(pl === "g"){ if(V.every(v => v === V[0])) return bad("Those parts are equal, so there is no difference. Change the ratio."); pl = plL(V).find(p => p[0] === "g"); } const k = nP(V, pl); if(!okz(k)) return bad(`${aT(N, u)} ÷ ${k} doesn’t come out exactly. Try ${near(k)}.`); return { q:Object.assign(base, { kind:"know", V, pl, N, u, i:pl === "p0" ? 1 : pl === "p1" ? 0 : hiV(V), ls:0 }) };
+    }
+    if(t === 4){
+      OWN[4] = [val("oA"), val("oB"), val("oC")]; const X = readRatio(OWN[4][0]); if(X.err) return bad(X.err); if(X.V.length > 2) return bad("Use two numbers: blue and yellow."); if(Math.max(...X.V) > 9) return bad("Use numbers up to 9 in the ratio."); const H = OWN[4].slice(1).map(s => { const a = readAmt(s); return a.err || a.u && a.u !== "L" ? NaN : a.v; }); if(H.some(x => !(x > 0) || x > 60)) return bad("Type how many litres there are of each, up to 60."); const Z = H.map((h, i) => r6(h / X.V[i])); if(Z.some(z => !isInt(r6(z * 4)))){ const i = Z.findIndex(z => !isInt(r6(z * 4))); return bad(`${vs(H[i])} L doesn’t fill ${bxs(X.V[i])} exactly. Try ${vs(Math.max(1, Math.round(H[i] / X.V[i])) * X.V[i])} L of ${i ? "yellow" : "blue"}.`); }
+      if(near0(...Z)) return bad("That already matches, with nothing left over. Change one of the amounts."); if(Math.max(...H) / Math.min(...H) > 14) return bad("Use amounts closer together, so that you can see both bars."); return { q:{ tab:4, l:"own", own:1, kind:"most", c:"paint", a:X.V[0], b:X.V[1], x:H[0], y:H[1] } };
+    }
+    OWN[5] = [val("oC"), val("oA"), val("oB")]; const X = readRatio(OWN[5][1]); if(X.err) return bad("Type a scale such as 1 : 25 000."); if(X.V.length > 2 || X.V[0] !== 1) return bad("Start the scale with 1, such as 1 : 25 000."); const s = X.V[1]; if(s < 2 || s > 5000000) return bad("Use a scale between 1 : 2 and 1 : 5 000 000."); const A = readAmt(OWN[5][2]); if(A.err) return bad(A.err); if(!A.u || !["mm", "cm", "m", "km"].includes(A.u)) return bad("Type the length with its unit, such as 6 cm or 1.5 km."); const cm = r6(A.v * UN[A.u][1] / 10), m = OWN[5][0] === "out" ? cm : r6(cm / s); if(!isInt(r6(m * 100))) return bad(`That is ${vs(m, 3)} cm on the map. Try a length that comes out more neatly.`); if(m > 60 || m < .5) return bad(`That is ${aT(m, "cm")} on the map. Use a length between 0.5 cm and 60 cm on the map.`); const o = inU(s, bigU(s)); if(!isInt(r6(o * 100)) || !isInt(r6(m * o * 100))) return bad("Use a rounder scale, such as 1 : 20 000 or 1 : 25 000."); return { q:{ tab:5, l:"own", own:1, kind:OWN[5][0], c:"own", s, m } };
+  }
+
+  /* ---------------- settings, and the start ---------------- */
+  function paintRows(t){ $("workTitle").textContent = "The working"; $("knowRow").hidden = t !== 3; $("unitRow").hidden = t > 3; }
+  { const P = new URLSearchParams(location.search), l = P.get("level"), el = $("levSel"), w = P.get("know"); if(l && [...el.options].some(o => o.value === l)) urlSet("lev", l); if(w === "part" || w === "gap") urlSet("know", w); }
+  wireSet("levSel", "lev", "new"); wireSet("unitSel", "unit", "new"); wireSet("knowSel", "know", "new"); wireSet("whatToggle", "what"); wireSet("temToggle", "tem");
+  startStage({});
+
+  window.__WBW__ = {
+    S, get ST(){ return ST; }, get IDX(){ return IDX; }, get WL(){ return WL; }, G, REST, REVEAL, CH, CP, CG, HD, MX, JN, C5, S1, V2, V3, JO, BE, PER, PAY, SCL, FITS, simR, hcfL, eqR, nP, plL, talk, sayP, aT, bigU, inU, lenT, readAmt, readRatio, newChal, can, get RV(){ return RV; }, setRV(id, t){ RV = { id, key:qKey, t }; },
+    derive, makeQ, okQ, qSig, DEFQ, outcomeOf, sceneAt, sceneRaw, frame, ovFor, resFor, boxOf, hitB, txW, needLive, onAct, handDown, handMove, handUp, handOver, liveOn, boxAt, rowHTML, tipOf, atLev, ownParse, mvOn,
+    setQuestion, next, back, again, showAll, newQ, draw, setMode, rework, openOwn, closeOwn, useOwn, setCalc, setLens, vote, get shell(){ return shell; }
+  };
+})();
+</script>
+</body>
+</html>
