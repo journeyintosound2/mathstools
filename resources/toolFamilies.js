@@ -323,6 +323,8 @@ window.MMT_TOOL_FAMILIES = {
     "/worksheet-creators/stage-4/number/fraction-to-percentage.html",
     "/online-quizzes/stage-4/number/fraction-to-percentage.html"
   ],
+  "/interactive-tools/stage-4/number/how-far-which-way/": [],
+  "/interactive-tools/stage-4/number/what-is-the-minus-doing/": [],
   "/interactive-tools/stage-4/number/integer-addition/": [
     "/worksheet-creators/stage-4/number/integer-addition.html",
     "/online-quizzes/stage-4/number/integer-addition.html"

@@ -2023,6 +2023,14 @@ window.MMT_TOOL_LINKS = {
       tags: ["worksheet generator", "printable", "whole topic", "place value", "millions", "billions", "rounding", "integers", "negative numbers"]
     },
     {
+      title: "How Far, Which Way? Integers on a Number Line",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-4/number/how-far-which-way/?tab=1&level=sweet&stage=3",
+      ideas: ["integers"],
+      note: "Tabs 1 and 3 for Stage 3. Read integers from the sea, a thermometer and a lift: which way from zero, and how far? Write one number for both, then turn the line on its side. In order: drag four cards to where they belong on the line.",
+      tags: ["integers", "negative numbers", "number line", "vertical number line", "locate integers", "represent integers", "temperature", "below zero", "sea level", "lift", "opposites", "order integers", "predict first", "stage 3"]
+    },
+    {
       title: "Place Value: Multiply & Divide by 10",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-3/number/multiply-divide-by-ten/",
@@ -3476,12 +3484,28 @@ window.MMT_TOOL_LINKS = {
 
   "MA4-INT-C-01": [
     {
+      title: "How Far, Which Way? Size and Order of Integers",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-4/number/how-far-which-way/",
+      ideas: ["compare-order"],
+      note: "Every integer says two things: which way from zero, and how far. Four tabs. How far, which way? Read a diver, a thermometer, a lift, money and a rocket launch, write one number for both, then turn the line on its side and go over zero to the opposite. Which is greater? Two questions about every pair, because they have different answers below zero: which is further from zero, and which is greater? Then take opposites and see the order turn round. In order: drag cards onto the line, put right a list that went wrong. What could it be? Find every integer that fits the clues, and decide if a statement is always, sometimes or never true. Predict first; Sweet to Spicy; a line that stands up, lies flat or turns; tempting mistakes to switch on; challenges; your own integers, cards or clues.",
+      tags: ["integers", "directed numbers", "negative numbers", "positive and negative", "number line", "vertical number line", "horizontal number line", "compare integers", "order integers", "ascending", "descending", "greater than", "less than", "inequality signs", "opposites", "opposite integers", "zero", "magnitude", "size", "direction", "distance from zero", "distance between integers", "halfway", "scale", "temperature", "sea level", "lift", "money", "debt", "golf", "countdown", "clues", "always sometimes never", "spot the mistake", "error analysis", "misconceptions", "predict first", "challenge", "type your own", "whole-class teaching", "stage 4"]
+    },
+    {
       title: "Order of Operations \u2014 Say What You See",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-4/number/order-of-operations-in-words/",
       ideas: ["four-operations"],
       note: "No acronym: every expression is read as words and drawn as tiles. 5 + 3 \u00d7 5 is \u201c5 and 3 groups of 5\u201d, 10 \u2212 4 \u00f7 2 is \u201c10 take away half of 4\u201d \u2014 each \u00d7 and \u00f7 names ONE amount, found before the amounts are put together. Integers use green and red tiles with zero pairs, and \u2018the other reading\u2019 shows the picture a left-to-right or bracket-dropping student would get.",
       tags: ["order of operations", "integers", "directed numbers", "BODMAS", "BIDMAS", "PEMDAS", "misconceptions", "groups of", "zero pairs", "brackets", "language of mathematics", "visual", "whole-class teaching"]
+    },
+    {
+      title: "What Is the Minus Doing? Adding and Subtracting Integers",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-4/number/what-is-the-minus-doing/",
+      ideas: ["add-subtract"],
+      note: "A minus sign can say three things: this number is negative, take something out, or the opposite of. Five tabs. What does it say? Name the job of each sign, and read it aloud: negative 5 subtract negative 3. Put it in: add with arrows on a number line and with tiles under the steps they match, and see why 1 and −1 make a zero pair. Take it out: is there a −3 there to take out? If not, put in zero pairs first, then see that taking out −3 leaves the same arrow as putting in 3. Story to sentence: temperature, sea level, a lift and money, with the start, the change or the end missing. Same or different? 5 − (−3) and 5 + 3, −4 − 3 and −(4 + 3): always, sometimes or never. Show arrows, zero pairs or both; predict first; Sweet to Spicy; tempting mistakes to switch on; challenges; your own numbers and stories.",
+      tags: ["integers", "directed numbers", "negative numbers", "adding integers", "subtracting integers", "add and subtract integers", "subtracting a negative", "double negative", "two negatives", "minus sign", "negative sign", "opposite of", "zero pairs", "zero pair", "counters", "integer tiles", "tiles", "arrows", "vectors", "number line", "put in take out", "combined signs", "number sentences", "word problems", "temperature", "sea level", "lift", "money", "debt", "missing number", "pattern", "always sometimes never", "spot the mistake", "error analysis", "misconceptions", "predict first", "challenge", "type your own", "whole-class teaching", "stage 4"]
     },
     {
       title: "Integer Add/Subtract — Explore",
@@ -8417,6 +8441,14 @@ window.MMT_TOOL_LINKS = {
       ideas: ["venn-two-way", "mutually-exclusive"],
       note: "Two secret rules, one for each circle: give a number, see where it goes, and find the rules in as few goes as you can. Then sort a set and find out why circles overlap, choose the picture that is always true (overlap, apart, or one inside the other), say it in sets with its chance, and find something for every region with three circles. Reviews factors, primes, fractions, quadrilaterals, graphs and expressions on the way. Three levels; choose your own rules.",
       tags: ["venn diagram", "venn", "guess my rule", "sorting", "regions", "sets", "set notation", "union", "intersection", "complement", "and", "or", "not", "neither", "mutually exclusive", "three circles", "review", "factors", "multiples", "prime", "square numbers", "fractions", "decimals", "quadrilaterals", "inclusive", "straight line", "parabola", "gradient", "expressions", "algebra", "probability", "game", "team game", "whole-class game"]
+    },
+    {
+      title: "Same People, Two Pictures: Venn Diagrams and Two-Way Tables",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/statistics-probability/same-people-two-pictures/",
+      ideas: ["venn-two-way"],
+      note: "Two hands-up questions, two pictures of the same people. 14 have a hat and 17 have a balloon, but only 24 people are here: slide the ribbons to find the fewest and the most in both. Watch the Venn diagram square up into a two-way table with the people still in it, and change each one into the other. Fewest Clues: every number you open costs $1, so work out the rest. Race to see which picture answers a question with fewer numbers, and find the report that can't be right. Use the counts from your own class. Three levels; type your own.",
+      tags: ["probability", "Venn diagram", "Venn diagrams", "two-way table", "two-way tables", "2-way table", "construct", "convert", "compound events", "both", "either", "neither", "only", "or", "and", "survey", "class data", "hands up", "attributes", "totals", "game", "whole-class game", "fewest clues", "logic", "inclusion", "find the mistake", "percentages"]
     }
   ]
 };

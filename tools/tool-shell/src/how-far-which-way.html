@@ -1,0 +1,777 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>How Far, Which Way? Size and Order of Integers | Mills Maths Tools</title>
+  <meta name="description" content="Every integer has a direction from zero and a size. Read integers from the sea, a thermometer, a lift and money, then find their opposites. Ask two questions of any pair: which is further from zero, and which is greater? Put integers in order on one line, and use clues to find every integer that fits." />
+  <style>
+/*@SHELL_CSS@*/
+/*@INC relate/stage.css@*/
+/*@INC relate/bits.css@*/
+/*@INC relate/steps.css@*/
+/*@INC relate/parts.css@*/
+
+    /* ================= How Far, Which Way? (2026-12-27) ================= */
+    .bigN{ font-size:1.7em; line-height:1.2; margin:.05em 0 .1em; } .bigN small{ font-size:.5em; margin-left:.3em; } .bigN .fr{ font-size:.82em; }
+    .goL{ display:flex; flex-wrap:wrap; gap:.36em; align-items:center; margin-top:.6em; } .goL > small{ font-weight:850; font-size:.8em; color:var(--muted); } .ovCard .goL .ovChip{ min-width:2.35em; justify-content:center; font-size:.92em; padding:.36em .55em; box-shadow:none; } .goL .ovChip.on{ border-color:var(--acc); background:var(--accF); color:var(--accD); }
+    .ck{ list-style:none; margin:.45em 0 0; padding:0; font-weight:800; font-size:.95em; line-height:1.32; color:var(--line); } .ck li{ display:flex; gap:.45em; padding:.16em 0; } .ck li::before{ content:"\25CB"; color:var(--muted); font-weight:900; } .ck li.y{ color:#166534; } .ck li.y::before{ content:"\2713"; color:#16a34a; } .ck li.n{ color:#9f1239; } .ck li.n::before{ content:"\2717"; color:#e11d48; }
+    .taskL{ font-weight:850; font-size:.98em; line-height:1.35; color:var(--ink); } .qSlot .taskL{ font-size:.86em; line-height:1.35; }
+    .chal{ border:1.5px solid #f9a8d4; background:#fdf2f8; color:#831843; border-radius:.8em; padding:.4em .65em; font-weight:850; font-size:.94em; line-height:1.4; margin-top:.5em; } .chal.done{ border-color:#86efac; background:#dcfce7; color:#14532d; }
+    .ovRow .ovChip{ white-space:normal; max-width:100%; text-align:left; line-height:1.25; }
+    .qSlot .vs{ font-family:var(--uiFont); font-weight:850; font-size:.5em; color:var(--muted); margin:0 .8em; vertical-align:middle; }
+    .qSlot .cds{ display:flex; flex-wrap:wrap; gap:.35em; justify-content:center; } .qSlot .cds > span{ border:2px solid var(--border); border-radius:.5em; background:#fff; padding:.1em .45em; font-size:.8em; display:inline-flex; align-items:center; min-height:1.9em; }
+    .four .stepr{ margin:.3em 0; font-size:.92em; } .stepr .cStart{ color:var(--blue-dark); } .stepr .cStep{ color:var(--step); }
+    /* on a tablet held upright, and on a phone, the settings open on the screen, not off the side of it */
+    @media (max-width:1000px){ .menuWrap:has(> #settingsMenu){ position:static; } .settingsMenu.open{ left:8px; right:auto; transform:none; min-width:0; max-width:calc(100vw - 16px); } .settingsMenu .selRow select{ min-width:0; max-width:64vw; } }
+    @media (max-width:760px){ .app .modeSwitch{ grid-template-columns:repeat(4,minmax(0,1fr)); } }
+    .fr, .nw{ font-family:var(--mathFont); font-weight:700; } .wl .numL{ font-size:1.3em; }
+    .hist{ font-family:var(--mathFont); font-weight:700; font-size:1.06em; line-height:1.9; margin-top:.35em; color:var(--ink); } .wl .fac{ font-family:var(--mathFont); font-weight:700; font-size:1.12em; } .wl .fac b{ color:var(--teal); }
+    .ownGrid .lab small{ font-weight:700; }
+    .stm{ font-weight:850; font-size:1.02em; line-height:1.36; color:var(--ink); margin-bottom:.45em; } .nwL .nw{ margin-right:.12em; } .nwL.big{ font-size:1.22em; line-height:1.5; } .cks li::before{ content:"\2022"; }
+    .ovCard .tiles b.wd{ font-family:var(--uiFont); font-weight:850; font-size:.84em; } .clr .ovChip{ white-space:normal; line-height:1.15; } .clr{ display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:.3em; margin:.25em 0; } .ovCard .clr .ovChip{ box-shadow:none; font-size:.86em; padding:.42em .5em; justify-content:center; } .clr .stepr{ margin:0; font-size:.92em; gap:.15em; } .clr .stepr > span:empty{ display:none; } .clr .stepr b{ min-width:1.7em; }
+    .stepr b .nw{ font-size:1.05em; }
+</style>
+<!--@HEAD@-->
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="mmtTopbar">
+      <!--@BRAND@-->
+      <div class="mmtTopTitle">How Far, Which Way?</div>
+      <div class="topActions">
+        <div class="menuWrap">
+          <button class="btn" id="settingsBtn" type="button" aria-haspopup="true" aria-expanded="false">Settings &#9662;</button>
+          <nav class="dropMenu settingsMenu" id="settingsMenu" aria-label="Settings">
+            <div class="settingsHead">New questions</div>
+            <label class="selRow" id="levRow"><span>Level</span>
+              <select id="levSel" aria-label="Level"><option value="mix">Mixed</option><option value="sweet">Sweet: see it on an upright line</option><option value="mild">Mild: write it, and check it</option><option value="med">Medium: say why first</option><option value="spicy">Spicy: find them all, or explain one</option></select></label>
+            <label class="selRow" id="lineRow"><span>The line</span>
+              <select id="lineSel" aria-label="The line"><option value="auto">Upright, then flat</option><option value="up">Always upright</option><option value="flat">Always flat</option></select></label>
+            <div class="settingsRule" role="separator"></div>
+            <div class="settingsHead">Steps</div>
+            <label class="sw" id="whatRow"><input type="checkbox" id="whatToggle"><span class="track"></span><span>The extra questions</span></label>
+            <label class="sw" id="temRow"><input type="checkbox" id="temToggle"><span class="track"></span><span>Tempting mistakes</span></label>
+            <div class="settingsRule" role="separator"></div>
+            <div class="settingsHead">On screen</div>
+            <!--@FSZ@-->
+          </nav>
+        </div>
+        <!-- mmt-links -->
+        <!-- /mmt-links -->
+        <button class="btn btn-primary" id="newBtn" type="button" title="New question (Enter)">New question</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="card boardCard" id="boardCard">
+        <div class="boardTop">
+          <div class="modeSwitch" id="modeSw" role="tablist" aria-label="Part">
+            <button class="modeBtn" id="mode1" role="tab" aria-selected="true" type="button" title="How far, which way? (1)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M9 6l3-3 3 3M9 18l3 3 3-3"/><path d="M8 12h8" stroke-width="3"/></svg></span>
+              <span class="txt">How far, which way?<small>direction and size</small></span>
+            </button>
+            <button class="modeBtn" id="mode2" role="tab" aria-selected="false" type="button" title="Which is greater? (2)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17h18M12 14v6M6 14.500v5M18 14.500v5"/><path d="M8 4l7 3.500L8 11"/></svg></span>
+              <span class="txt">Which is greater?<small>two at a time</small></span>
+            </button>
+            <button class="modeBtn" id="mode3" role="tab" aria-selected="false" type="button" title="In order (3)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.500 19h19M6 19v-6M12 19V9M18 19v-4"/><rect x="3.500" y="8" width="5" height="5" rx="1"/><rect x="9.500" y="4" width="5" height="5" rx="1"/><rect x="15.500" y="10" width="5" height="5" rx="1"/></svg></span>
+              <span class="txt">In order<small>cards on a line</small></span>
+            </button>
+            <button class="modeBtn" id="mode4" role="tab" aria-selected="false" type="button" title="What could it be? (4)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500L21 21M8.500 9a2 2 0 1 1 2.600 2c-.5.200-.6.500-.6 1M10.500 13.600v.01"/></svg></span>
+              <span class="txt">What could it be?<small>clues, and always true?</small></span>
+            </button>
+          </div>
+          <!--@INC relate/topright.html@-->
+        </div>
+        <!--@INC relate/boardmain.html@-->
+      </section>
+
+      <!--@INC relate/side.html@-->
+    </main>
+  </div>
+
+  <!--@INC relate/qcard.html@-->
+
+<script>
+/*@SHELL_JS@*/
+</script>
+<script>
+(function(){
+  "use strict";
+/*@INC relate/util.js@*/
+
+/*@INC relate/bits.js@*/
+
+  /* =====================================================================
+     HOW FAR, WHICH WAY?: settings
+     ===================================================================== */
+  const STORE = "mmt.howFarWhichWay.v1";
+  const TABS = [1, 2, 3, 4];
+  const TAG = { 1:"How far, which way?", 2:"Which is greater?", 3:"In order", 4:"What could it be?" };
+  const SET0 = { tab:1, lev:"mix", line:"auto", what:true, tem:false };
+
+/*@INC relate/stage.js@*/
+
+/*@INC relate/steps.js@*/
+
+/*@INC relate/parts.js@*/
+
+/*@INC relate/ints.js@*/
+
+/*@INC relate/places.js@*/
+
+  /* =====================================================================
+     THE QUESTIONS
+     ===================================================================== */
+  const LMIX = ["sweet", "mild", "mild", "med", "med", "spicy"];
+  const NAMES = ["Ana", "Ben", "Cleo", "Dan", "Ella", "Finn", "Grace", "Hugo", "Isla", "Jack", "Kiri", "Leo", "Mia", "Noah", "Omar", "Priya"];
+  const two = L => { const a = pick(L); let b; do b = pick(L); while(b === a); return [a, b]; };
+
+  /* ---------------- tab 1: things that are above and below ---------------- */
+  /* c the situation, w a thing in it, s its sign, r how far it may be */
+  const THINGS = [
+    { c:"sea", s:-1, w:"A diver", ic:"diver", r:[3, 9] }, { c:"sea", s:-1, w:"A fish", ic:"fish", r:[2, 9] }, { c:"sea", s:1, w:"A gull", ic:"gull", r:[2, 9] }, { c:"sea", s:1, w:"A kite", ic:"kite", r:[4, 9] },
+    { c:"temp", s:-1, w:"A mountain town at dawn", r:[2, 9] }, { c:"temp", s:-1, w:"A tray of ice cream", r:[3, 9] }, { c:"temp", s:1, w:"A fridge", r:[2, 5] }, { c:"temp", s:1, w:"A garden at breakfast time", r:[5, 9] },
+    { c:"lift", s:-1, w:"The lift", r:[2, 5] }, { c:"lift", s:1, w:"The lift", r:[2, 8] }
+  ];
+  /* sentences to turn into one integer: [situation, sign, sentence, from, to, step] */
+  const SAYS = [
+    ["temp", -1, n => `It is ${plU(n, "degree", "degrees")} colder than freezing point, 0°C.`, 2, 14], ["temp", 1, n => `It is ${plU(n, "degree", "degrees")} above zero.`, 3, 18],
+    ["sea", -1, n => `A diver is ${n}\u00a0m under the surface of the sea.`, 5, 18], ["sea", 1, n => `A lookout is ${n}\u00a0m above sea level.`, 4, 18],
+    ["lift", -1, n => `A car park is ${plU(n, "floor", "floors")} below the ground floor.`, 2, 5], ["lift", 1, n => `A shop is ${plU(n, "floor", "floors")} above the ground floor.`, 2, 9],
+    ["bank", -1, (n, w) => `${w} owes $${n} and has no money.`, 4, 18], ["bank", 1, (n, w) => `${w} has $${n} and owes nothing.`, 4, 18],
+    ["golf", -1, (n, w) => `${w} finished ${n} under par.`, 2, 8], ["golf", 1, (n, w) => `${w} finished ${n} over par.`, 2, 12],
+    ["time", -1, n => `The engines start ${plU(n, "second", "seconds")} before lift-off.`, 3, 15], ["time", 1, n => `The first photo is taken ${plU(n, "second", "seconds")} after lift-off.`, 4, 18]
+  ];
+  const ZEROS = [["lift", () => "The lift is at the ground floor."], ["sea", () => "A boat floats at sea level."], ["bank", w => `${w} has no money and owes nothing.`], ["golf", w => `${w} finished level with par.`]];
+  function mk1(l){
+    const read = () => { const i = rnd(0, THINGS.length - 1), z = THINGS[i]; return { kind:"read", i, v:z.s * rnd(...z.r) }; };
+    const word = () => { const i = Math.random() < .65 ? 2 * rnd(0, 5) : 2 * rnd(0, 5) + 1, z = SAYS[i]; return { kind:"word", i, v:z[1] * rnd(z[3], z[4]), w:pick(NAMES) }; };
+    const zero = () => ({ kind:"zero", i:rnd(0, ZEROS.length - 1), w:pick(NAMES), v:0 });
+    const scale = () => { for(;;){ const st = pick([2, 5, 10, 20, 25, 50, 100]), k = rnd(3, 6), m = rnd(3, 9) * (Math.random() < .75 ? -1 : 1); if(st !== k && absI(m) !== k && absI(m) !== st) return { kind:"scale", st, k, v:m * st }; } };
+    const six = () => ({ kind:"six", n:rnd(3, 12) }), apart = () => ({ kind:"apart", D:2 * rnd(3, 15) });
+    const gap = () => { const a = -rnd(2, 12), b = rnd(2, 12); return a + b === 0 ? { kind:"gap", a:a - 1, b } : { kind:"gap", a, b }; }, gapN = () => { const b = -rnd(2, 8), a = b - rnd(3, 9); return { kind:"gap", a, b }; };
+    const half = () => { for(;;){ const a = -rnd(3, 14), b = rnd(-2, 12), m = (a + b) / 2; if(isInt(m) && b - a >= 6 && m !== 0 && b !== 0) return { kind:"half", a, b }; } };
+    return { sweet:[read, read, read], mild:[word, word, word, zero], med:[scale, scale, six, gap], spicy:[apart, gapN, half, half] }[l];
+  }
+  /* ---------------- tab 2: two at a time ---------------- */
+  const OWE = { bank:{ q:"Who owes more?", q2:"Whose balance is greater?", st:5, r:[2, 16], say:(w, v) => `${w} owes $${absI(v)}.`, far:"owes more", gr:"has the greater balance" }, sea:{ q:"Who is deeper?", q2:"Whose height is greater?", st:1, r:[4, 38], say:(w, v) => `${w} is ${absI(v)}\u00a0m below sea level.`, far:"is deeper", gr:"has the greater height" }, golf:{ q:"Who is further under par?", q2:"Whose score is greater?", st:1, r:[2, 12], say:(w, v) => `${w} is ${absI(v)} under par.`, far:"is further under par", gr:"has the greater score" } };
+  function mk2(l){
+    const mixS = (a, b) => Math.random() < .5 ? [a, b] : [b, a], cmp = (f, x) => () => { const [a, b] = f(), z = mixS(a, b); return Object.assign({ kind:"cmp", a:z[0], b:z[1] }, x ? x() : {}); };
+    const ctx = L => () => ({ c:pick(L) }), opp = cmp(() => { const b = rnd(2, 9); let a; do a = rnd(1, 9); while(a === b); return [-a, b]; }, ctx(["temp", "sea"])), pos = cmp(() => { const a = rnd(1, 5); return [a, a + rnd(2, 5)]; }, ctx(["temp", "sea"])), negS = cmp(() => { const a = rnd(1, 5); return [-a, -a - rnd(2, 5)]; }, ctx(["temp", "sea"]));
+    const neg = cmp(() => { const a = rnd(2, 12); return [-a, -a - rnd(1, 8)]; }, () => Math.random() < .4 ? { c:pick(["temp", "sea", "bank"]) } : {}), zr = cmp(() => [0, -rnd(2, 15)]), sgnC = cmp(() => { const a = rnd(3, 15); let b; do b = rnd(1, 15); while(b === a); return [-a, b]; });
+    const close = cmp(() => { const a = rnd(12, 98); return [-a, -a - 1]; }), dig = cmp(() => { const t = rnd(2, 9), n = pick([rnd(10, 19), 10 * t + rnd(0, 9)]); return [-t, -n]; }), three = cmp(() => { const a = 10 * rnd(1, 8) + rnd(1, 9); return [-a, -(100 + rnd(1, 40))]; }), opps = cmp(() => { const a = rnd(3, 40); return [a, -a]; });
+    const owe = () => { const c = pick(["bank", "sea", "golf"]), O_ = OWE[c], a = rnd(...O_.r); let b; do b = rnd(...O_.r); while(b === a); return { kind:"owe", c, a:-a * O_.st, b:-b * O_.st, w:two(NAMES) }; };
+    const chain = () => { for(;;){ const L = [-rnd(6, 25), -rnd(1, 9), rnd(1, 20)]; if(L[0] < L[1] - 1 && L[2] !== -L[1] && L[2] !== -L[0]) return { kind:"chain", L, up:Math.random() < .5 }; } }, pq = () => { const L = pick([[-8, -3], [-6, 4], [2, 7], [-3, 8], [-9, -5]]); return { kind:"pq", a:L[0], b:L[1] }; };
+    return { sweet:[opp, opp, pos, negS], mild:[neg, neg, zr, sgnC, neg], med:[dig, close, owe, three, opps], spicy:[chain, pq, owe, chain, pq] }[l];
+  }
+  /* ---------------- tab 3: cards for the line ---------------- */
+  function mk3(l){
+    const draw_ = (n, lo, hi, gap, negs, must) => { for(let t = 0; t < 900; t++){ const L = must ? must.slice() : []; for(let i = 0; i < 60 && L.length < n; i++){ const v = rnd(lo, hi); if(L.every(x => absI(x - v) >= gap)) L.push(v); } if(L.length === n && L.filter(x => x < 0).length === negs && new Set(L.map(absI)).size >= n - 1) return shuffle(L); } return [-7, 3, -2, 6]; };
+    const S1 = () => ({ kind:"ord", L:draw_(4, -9, 9, 2, 2), r:[-10, 10], K:pick([5, 10]), c:Math.random() < .7 ? "temp" : "sea" }), M1 = () => ({ kind:"ord", L:draw_(5, -18, 18, 3, 3), r:[-20, 20], K:10 });
+    const D1 = () => { const s = pick([5, 10]), L = draw_(5, -19, 19, 2, 3).map(x => x * s); return { kind:"ord", L, r:[-20 * s, 20 * s], K:10 * s }; }, D2 = () => { const a = rnd(3, 9); return { kind:"ord", L:draw_(5, -98, 98, 12, 3, [-a, -(10 * a + rnd(0, 9))]), r:[-100, 100], K:50 }; };
+    const X1 = () => { const h = pick([100, 200, 300]), d = rnd(1, 5); return { kind:"ord", L:draw_(6, -h - 90, h + 90, Math.round(h * .16), 4, [-h - d, -h + d]).slice(), r:[-h - 100, h + 100], K:h, tight:true }; }, X2 = () => { let L; do L = draw_(6, -12, 12, 1, 3); while(L.includes(0) || L.filter(x => x > 0).length !== 3); return { kind:"fix", L:fixL(L), r:[-12, 12], w:pick(NAMES) }; };
+    return { sweet:[S1], mild:[M1], med:[D1, D2], spicy:[X1, X2] }[l];
+  }
+  /* the order someone gets who looks only at the size of the negatives */
+  const fixL = L => { const N = L.filter(x => x < 0).sort((a, b) => b - a), P = L.filter(x => x >= 0).sort((a, b) => a - b); return N.concat(P); };
+  /* ---------------- tab 4: clues, and always, sometimes or never ---------------- */
+  /* a clue is [kind, number]. t: how it is said, ok: what fits */
+  const CLUE = {
+    gt:{ t:n => `greater than ${IN(n)}`, ok:(x, n) => x > n }, lt:{ t:n => `less than ${IN(n)}`, ok:(x, n) => x < n },
+    cl:{ t:n => `closer to zero than ${IN(n)}`, ok:(x, n) => absI(x) < absI(n) }, fa:{ t:n => `further from zero than ${IN(n)}`, ok:(x, n) => absI(x) > absI(n) },
+    neg:{ t:() => "negative", ok:x => x < 0 }, pos:{ t:() => "positive", ok:x => x > 0 },
+    og:{ t:n => `Its opposite is greater than ${IN(n)}`, ok:(x, n) => -x > n, full:1 }, ol:{ t:n => `Its opposite is less than ${IN(n)}`, ok:(x, n) => -x < n, full:1 },
+    at:{ t:n => `${IN(n)} from zero`, ok:(x, n) => absI(x) === n }
+  };
+  const clueS = ([k, n]) => CLUE[k].full ? CLUE[k].t(n) + "." : `It is ${CLUE[k].t(n)}.`, clueOk = (x, C) => C.every(([k, n]) => CLUE[k].ok(x, n)), fitsC = (C, M) => { const L = []; for(let x = -(M || 60); x <= (M || 60); x++) if(clueOk(x, C)) L.push(x); return L; };
+  function mk4(l){
+    const cl = (f, lo, hi, x) => () => { for(let i = 0; i < 400; i++){ const C = f(), F = fitsC(C); if(F.length >= lo && F.length <= hi && F[0] > -12 && F[F.length - 1] < 12 && C.every((c, j) => fitsC(C.filter((_, i2) => i2 !== j)).length > F.length) && (!x || x(F))) return { kind:"clue", C }; } return { kind:"clue", C:[["gt", -4], ["lt", 3]] }; };
+    const asn = L => () => ({ kind:"asn", i:pick(L) }), hasN = F => F[0] < 0;
+    const a1 = cl(() => [["gt", -rnd(3, 7)], ["neg", 0]], 2, 5), a2 = cl(() => [["gt", -rnd(2, 6)], ["lt", rnd(1, 5)]], 3, 6), b1 = cl(() => [["gt", -rnd(4, 11)], ["lt", rnd(-3, 4)]], 2, 7, hasN), b2 = cl(() => [["cl", rnd(3, 6) * pick([1, -1])], ["lt", rnd(-2, 1)]], 2, 5);
+    const c1 = cl(() => [["gt", -rnd(4, 9)], ["cl", rnd(3, 6) * pick([1, -1])], ["neg", 0]], 2, 4), c2 = cl(() => [["gt", -rnd(5, 11)], ["fa", rnd(2, 5) * pick([1, -1])], ["lt", rnd(0, 3)]], 2, 5), c3 = cl(() => [["lt", rnd(-6, -2)], ["cl", -rnd(6, 11)]], 2, 5);
+    const d1 = cl(() => [["og", rnd(1, 5)], ["gt", -rnd(5, 11)]], 2, 6), d2 = cl(() => [["og", rnd(-3, 2)], ["ol", rnd(3, 8)], ["fa", rnd(1, 3)]], 2, 6), d3 = cl(() => [["ol", rnd(1, 6)], ["cl", rnd(4, 8) * pick([1, -1])], ["lt", rnd(1, 5)]], 3, 7);
+    return { sweet:[a1, a2, a1, asn([0, 1])], mild:[b1, b2, b1, asn([2, 3])], med:[c1, c2, c3, asn([4, 5, 6])], spicy:[d1, d2, d3, asn([7, 8, 9, 10, 11])] }[l];
+  }
+  /* statements. n how many integers it talks about; ok is it true for these; y / z an example that makes it true / false; a the answer; why */
+  const OP = "opposite", ASN = [
+    { h:"A positive integer is greater than a negative integer.", n:2, nm:["The positive one", "The negative one"], sg:[1, -1], ok:(p, q) => p > q, a:"a", y:[4, -7], why:"Every positive integer is greater than zero, and every negative integer is less than zero." },
+    { h:"A negative integer is greater than zero.", n:1, nm:["The integer"], sg:[-1], ok:p => p > 0, a:"n", z:[-3], why:"Negative integers are all on the other side of zero, where numbers are less than zero." },
+    { h:`The ${OP} of an integer is negative.`, n:1, nm:["The integer"], ok:p => -p < 0, a:"s", y:[5], z:[-5], why:`True for a positive integer. But the ${OP} of ${IN(-5)} is 5.` },
+    { h:`An integer and its ${OP} are the same distance from zero.`, n:1, nm:["The integer"], ok:() => true, a:"a", y:[-6], why:"That is what makes them opposites: the same size, the other way." },
+    { h:"The integer that is further from zero is the greater one.", n:2, nm:["Further from zero", "Closer to zero"], ok:(p, q) => p > q, dom:(p, q) => absI(p) > absI(q), a:"s", y:[8, 3], z:[-8, 3], why:"True when the further one is positive. When it is negative, it is the lesser one." },
+    { h:`An integer is greater than its ${OP}.`, n:1, nm:["The integer"], ok:p => p > -p, a:"s", y:[5], z:[-5], why:`True for positive integers. ${IN(-5)} is less than 5, and 0 is its own ${OP}.` },
+    { h:"Of two negative integers, the one closer to zero is greater.", n:2, nm:["Closer to zero", "Further from zero"], sg:[-1, -1], ok:(p, q) => p > q, dom:(p, q) => absI(p) < absI(q), a:"a", y:[-3, -8], why:"Every step away from zero, in the negative direction, is one less." },
+    { h:`If one integer is less than another, its ${OP} is less than the other one’s ${OP}.`, n:2, nm:["The lesser one", "The greater one"], opp:1, ok:(p, q) => -p < -q, dom:(p, q) => p < q, a:"n", z:[-3, 8], why:"Going to the other side of zero turns the order round, every time." },
+    { h:`The distance between an integer and its ${OP} is an even number.`, n:1, nm:["The integer"], ok:() => true, a:"a", y:[-5], dist:1, why:"It is the same size twice: once to zero, and the same again." },
+    { h:"There is an integer between two different integers.", n:2, nm:["One", "The other"], ok:(p, q) => absI(p - q) > 1, dom:(p, q) => p !== q, a:"s", y:[-3, 1], z:[-3, -2], why:`Not when they are neighbours, such as ${IN(-3)} and ${IN(-2)}.` },
+    { h:`An integer is equal to its ${OP}.`, n:1, nm:["The integer"], ok:p => p === 0, a:"s", y:[0], z:[4], why:"True for one integer only: 0." },
+    { h:"Two integers that are the same distance from zero are equal.", n:2, nm:["One", "The other"], ok:(p, q) => p === q, dom:(p, q) => absI(p) === absI(q), pair:1, a:"s", y:[6, 6], z:[6, -6], why:`${IN(6)} and ${IN(-6)} are the same distance from zero, but they aren’t equal.` }
+  ];
+  const ASW = { a:"Always true", s:"Sometimes true", n:"Never true" };
+
+  let lastL = "", lastK = "";
+  const FIRST = {
+    1:{ sweet:{ kind:"read", i:0, v:-7 }, mild:{ kind:"word", i:6, v:-15, w:"Mia" }, med:{ kind:"scale", st:5, k:4, v:-35 }, spicy:{ kind:"apart", D:14 } },
+    2:{ sweet:{ kind:"cmp", a:-6, b:4, c:"temp" }, mild:{ kind:"cmp", a:-8, b:-3 }, med:{ kind:"owe", c:"bank", a:-50, b:-20, w:["Ana", "Ben"] }, spicy:{ kind:"pq", a:-8, b:-3 } },
+    3:{ sweet:{ kind:"ord", L:[3, -6, 7, -2], r:[-10, 10], K:5, c:"temp" }, mild:{ kind:"ord", L:[-12, 9, -3, 15, -16], r:[-20, 20], K:10 }, med:{ kind:"ord", L:[-7, 40, -75, 18, -32], r:[-100, 100], K:50 }, spicy:{ kind:"fix", L:[-2, -5, -9, 1, 4, 7], r:[-12, 12], w:"Leo" } },
+    4:{ sweet:{ kind:"clue", C:[["gt", -5], ["neg", 0]] }, mild:{ kind:"clue", C:[["gt", -6], ["lt", 2]] }, med:{ kind:"clue", C:[["gt", -8], ["cl", 4], ["neg", 0]] }, spicy:{ kind:"asn", i:7 } }
+  };
+  function atLev(t, l, i){
+    if(!["sweet", "mild", "med", "spicy"].includes(l)) l = "sweet";
+    const q = i === 0 ? JSON.parse(JSON.stringify(FIRST[t][l])) : pick({ 1:mk1, 2:mk2, 3:mk3, 4:mk4 }[t](l))();
+    return Object.assign({ tab:t, l }, q);
+  }
+  const kindOf = q => q.kind + (q.kind === "asn" ? q.i : "");
+  function makeQ(t, set){ let l = set.lev; if(l === "mix"){ do l = pick(LMIX); while(l === lastL && Math.random() < .8); } lastL = l; let q; for(let i = 0; i < 4; i++){ q = atLev(t, l); if(kindOf(q) !== lastK) break; } lastK = kindOf(q); return q; }
+  const DEFQ = {}; TABS.forEach(t => { DEFQ[t] = () => atLev(t, S.set.lev === "mix" ? t === 1 ? "sweet" : "mild" : S.set.lev, 0); });
+  const qSig = q => q.kind + JSON.stringify([q.i, q.v, q.a, q.b, q.c, q.st, q.k, q.n, q.D, q.L, q.C, q.w]);
+  const okQ = () => ({ ok:true, msg:"" });
+  /* ?stage=3: integers on a number line (Stage 3). Comparing with < and > and everything after it is Stage 4 */
+  const ST3 = new URLSearchParams(location.search).get("stage") === "3";
+  const outcomeOf = q => ST3 && q && (q.tab === 1 || q.tab === 3) && ["sweet", "mild"].includes(q.l) ? ["MA3-RN-01", "Applies an understanding of place value and the role of zero to represent the properties of numbers", false] : ["MA4-INT-C-01", "Compares, orders and calculates with integers to solve problems", false];
+
+  /* ---------------- what follows from the question ---------------- */
+  const upNow = q => { const s = S.set.line; if(s === "up") return true; if(s === "flat") return false; return q.l === "sweet" || q.kind === "read" || (q.kind === "word" || q.kind === "zero") && q.c !== "time" && q.c !== "golf"; };
+  function derive(q){
+    const R = {}, K = q.kind;
+    if(K === "read"){ const z = THINGS[q.i]; Object.assign(R, { c:z.c, C:CTX[z.c], z, r:q.own ? symR(absI(q.v)) : [-10, 10], nm:z.w }); }
+    if(K === "word"){ const z = SAYS[q.i]; Object.assign(R, { c:z[0], C:CTX[z[0]], say:z[2](absI(q.v), q.w), r:[-20, 20], back:n => SAYS[q.i ^ 1][2](n, q.w) }); }
+    if(K === "zero"){ const z = ZEROS[q.i]; Object.assign(R, { c:z[0], C:CTX[z[0]], say:z[1](q.w), r:[-10, 10] }); }
+    if(K === "own1"){ Object.assign(R, { r:symR(Math.max(absI(q.v), 5)) }); }
+    if(K === "scale"){ const m = Math.max(q.k, absI(q.v / q.st)); Object.assign(R, { r:[-q.st * Math.max(10, m + 1), q.st * Math.max(10, m + 1)], m:q.v / q.st, K:q.k * q.st }); }
+    if(K === "six") R.r = symR(Math.max(8, q.n)); if(K === "apart"){ R.h = q.D / 2; R.r = symR(Math.max(8, Math.min(q.D, R.h + 3))); }
+    if(K === "gap" || K === "half"){ R.r = symR(Math.max(absI(q.a), absI(q.b), 8)); R.d = q.b - q.a; R.m = (q.a + q.b) / 2; }
+    if(K === "cmp" || K === "owe" || K === "pq"){ const { a, b } = q; Object.assign(R, { C:q.c ? CTX[q.c] : null, r:K === "pq" ? [-10, 10] : symR(Math.max(absI(a), absI(b), 8)), gr:a > b ? "A" : a < b ? "B" : "", far:absI(a) > absI(b) ? "A" : absI(a) < absI(b) ? "B" : "", lo:Math.min(a, b), hi:Math.max(a, b) }); const w = R.r[1] - R.r[0], d = absI(a - b); if(K !== "pq" && d / w < .035 && a * b > 0){ const p = Math.max(5, d + 3); R.zr = [R.lo - p, R.hi + p]; } }
+    if(K === "chain") R.r = symR(Math.max(...q.L.map(absI)));
+    if(K === "ord" || K === "fix"){ const o = q.L.slice().sort((a, b) => a - b); let p = null; for(let i = 1; i < o.length; i++) if(o[i] < 0 && (!p || o[i] - o[i - 1] < p[1] - p[0])) p = [o[i - 1], o[i]]; Object.assign(R, { o, p, r:q.r, C:q.c ? CTX[q.c] : null, ne:o.filter(x => x < 0) }); }
+    if(K === "clue"){ const F = fitsC(q.C); Object.assign(R, { F, r:[-12, 12], ok:x => clueOk(x, q.C) }); }
+    if(K === "asn") Object.assign(R, { s:ASN[q.i], r:q.i === 9 ? [-6, 6] : [-10, 10] });
+    R.up = R.C && R.C.flat && S.set.line !== "up" ? false : upNow(Object.assign({ c:R.c }, q)); return R;
+  }
+
+  /* =====================================================================
+     THE STEPS
+     ===================================================================== */
+  const REVEAL = ["way", "far", "opp", "num", "who", "tot", "mid", "gr", "flip", "close", "swap", "even"];
+  const STEPS = { read:stepsRead, word:stepsWord, zero:stepsZero, own1:stepsOwn1, scale:stepsScale, six:stepsSix, apart:stepsApart, gap:stepsGap, half:stepsHalf, cmp:stepsCmp, owe:stepsOwe, chain:stepsChain, pq:stepsPq, ord:stepsOrd, fix:stepsFix, clue:stepsClue, asn:stepsAsn };
+  /* a right answer that starts with "No" is met with "Right:", not with "Yes:" */
+  function stepsFor(add0, q, R, set){ const add = mixAdd(add0, q); STEPS[q.kind]((id, t, tip, o) => { if(o && o.ask && o.ask.why) o.ask.opts.forEach(z => { if(/^No\b/.test(plain(String(z[1]).replace(/<[^>]+>/g, ""))) && o.ask.why[z[0]]) o.ask.why[z[0]] = o.ask.why[z[0]].replace(/^Yes: /, "Right: "); }); add(id, t, tip, o); }, q, R, set); }
+  const holdA = (q1, opts) => ({ q:q1, opts, ok:"", hold:true, why:{} });
+  const HL = (a, b, c) => `<span class="nw">${vs(a)} ${LTGT(a, b)} ${vs(b)}${c == null ? "" : ` ${LTGT(b, c)} ${vs(c)}`}</span>`, HS = (a, s, b) => `<span class="nw">${vs(a)} ${s} ${vs(b)}</span>`;
+  const awayW = (R, v) => R.up ? v < 0 ? "down from" : "up from" : v < 0 ? "to the left of" : "to the right of";
+  const lowF = s => s.charAt(0).toLowerCase() + s.slice(1), dirW = R => R.up ? ["up", "down"] : ["to the right", "to the left"], furth = R => R.up ? "further up" : "further to the right";
+  const MAG = `The size is also called the <b>magnitude</b>.`;
+  const turnStep = (add, R, set) => { if(R.up && set.line === "auto") add("turn", "Turn the line on its side", "Up becomes right, and down becomes left.", { dur:2000, say:"Up turned into <b>right</b>, and down turned into <b>left</b>. Every number is still just as far from zero." }); };
+  const liveS = (tip, o) => liveD(Object.assign({}, o));
+
+  /* ---------------- tab 1 ---------------- */
+  /* the opposite: the same size, the other way */
+  function oppQ(v, C){ const n = absI(v), o = -v; return askD(`What is the opposite of ${IN(v)}?`, [[IN(o), Yes(`the same size, ${n}, but the other way from zero.`)], [IN(0), `Zero is in the middle. Keep going, just as far again.`], [IN(v < 0 ? 2 * n : -2 * n), `That is ${2 * n} from zero. An opposite is the same distance from zero.`]], { ms:1700 }); }
+  const oppW = v => [LINE(`<span class="nw">${vs(-absI(v))} and ${absI(v)}</span>`), SENT("are <b>opposites</b>: the same size, on different sides of zero.")];
+  function temMinus(add, q, R, nm){ const v = R.vv, C = R.C, n = absI(v); if(v >= 0 || !["temp", "sea", "lift"].includes(R.c)) return; const half = C.size(n) + " " + lowF(C.dn), wr = R.c === "temp" ? `${C.f(v)} below zero` : R.c === "sea" ? `${C.f(v)} below sea level` : `${IN(v)} floors below the ground floor`; add("tem", "A tempting mistake", "What would you say to them?", { ask:askD(`Someone writes “${wr}”. What went wrong?`, [["It says “below” twice", Yes(`the minus sign already says “below”. Write ${C.f(v)}, or ${half}.`)], ["Nothing. It is right", "What does the minus sign say? And what does “below” say?"], ["The number should be bigger", `The size is right: ${C.size(n)} from ${C.zero}.`]]) }); }
+  function stepsRead(add, q, R, set){
+    const { C, nm } = R, v = q.v, n = absI(v), ne = v < 0; R.vv = v;
+    add("way", "Which way?", `Zero is ${C.zero}.`, { ask:askD(`Which way from ${C.z2}?`, [[ne ? C.dn : C.up, Yes(`it is ${lowF(ne ? C.dn : C.up)}.`)], [ne ? C.up : C.dn, `Find zero first: ${C.zero}.`]], { ms:700 }) });
+    add("far", "How far?", `Count the marks from zero. Each one is 1 ${C.u1}.`, { ask:askD("How far from zero?", [[C.size(n), Yes(`${n === 1 ? "one mark" : `${n} marks`} from zero.`)], [C.size(n + 1), "Zero is where you start, so don’t count it. The first mark after zero is 1."], [`<span class="nw">${plain(C.ft(-n))}</span>`, `“How far” is a size, and a size is never negative. The minus sign says which way.`]].map(z => z), { ms:1500 }), w:[SENT(`${ne ? C.dn : C.up}: that is the <b>direction</b>.`), SENT(`${C.size(n)} from zero: that is the <b>size</b>.`, { gate:"far" })] });
+    add("wr", "One number for both", "A minus sign says below zero.", { ask:askD("Write it as one number.", [[C.f(v), Yes(ne ? `the minus sign says ${lowF(C.dn)}, and ${n} is how far.` : `there is no minus sign, so it is ${lowF(C.up)}.`)], [C.f(-v), ne ? `That is ${C.size(n)} ${lowF(C.up)}. How do we say “below”?` : `The minus sign would say ${lowF(C.dn)}.`], [C.f(0), `That is ${C.zero}.`]]), w:[LINE(C.f(v), { ans:true, gate:"wr" })] });
+    turnStep(add, R, set);
+    add("opp", "The opposite", "Go over zero, and just as far again.", { ask:oppQ(v, C), w:oppW(v).map(x => Object.assign(x, { gate:"opp" })) });
+    add("two", "Direction and size", "", { say:`Every integer has a <b>direction</b> from zero and a <b>size</b>. ${MAG}`, w:[SENT(MAG)] });
+    if(set.tem) temMinus(add, q, R, nm);
+    add("live", "Explore", "Drag the pointer. Can you do the challenge?", liveS());
+  }
+  function stepsWord(add, q, R, set){
+    const { C } = R, v = q.v, n = absI(v), ne = v < 0; R.vv = v;
+    add("wr", "Write the integer", `Zero is ${C.zero}. Which side is this on?`, { ask:askD("Which integer is it?", [[IN(v), Yes(`${C.size(n)} ${lowF(ne ? C.dn : C.up).replace("money to spend", "to spend").replace("money owed", "owed")}.`)], [IN(-v), ne ? `${n} would mean this: ${lowW(R.back(n))}` : `The minus sign would mean this: ${lowW(R.back(n))}`], [IN(0), `0 is ${C.zero}.`]]), w:[SENT(R.say), LINE(C.f(v), { ans:true, gate:"wr" })] });
+    add("put", "Put it on the line", "Drag the pointer to where it belongs.", { dur:700, hands:true, sideKey:"put", side:() => putCard() });
+    add("in", "There it is", "", { dur:1200, say:`${C.f(v)} is ${n} ${awayW(R, v)} zero.`, w:[SENT(`Direction: ${ne ? "negative" : "positive"}. Size: ${n}.`)] });
+    add("opp", "The opposite", "The same size, the other way.", { ask:askD(`What would the opposite, ${IN(-v)}, mean?`, [[R.back(n), Yes(`the same size, ${n}, but the other way from zero.`)], [R.say, `That is ${IN(v)}. The opposite is on the other side of zero.`], [ZERO_W[R.c](q.w), "That is zero. The opposite is just as far from zero as we are now."]], { ms:1700 }), w:oppW(v).map(x => Object.assign(x, { gate:"opp" })) });
+    if(set.tem) temMinus(add, q, R);
+    add("live", "Explore", "Drag the pointer. Can you do the challenge?", liveS());
+  }
+  const lowW = s => s.replace(/^It is/, "it is").replace(/^(A|The) /, (m, a) => a.toLowerCase() + " ");
+  const ZERO_W = { temp:() => "It is exactly 0°C.", sea:() => "Someone is at the surface of the sea.", lift:() => "It is at the ground floor.", bank:w => `${w} has no money and owes nothing.`, golf:w => `${w} finished level with par.`, time:() => "It happens at lift-off." };
+  function stepsZero(add, q, R, set){
+    const { C } = R;
+    add("wr", "Write the integer", "How far from zero is it?", { ask:askD("Which integer is it?", [[IN(0), Yes(`it is ${C.zero}, so it is 0 from zero.`)], ["There isn’t one", "Zero is an integer too. It says exactly where we are."], [IN(1), `1 would be ${C.size(1)} ${lowF(C.up)}.`]]), w:[SENT(R.say), LINE(C.f(0), { ans:true, gate:"wr" })] });
+    add("sg", "Which side is zero on?", "Positive is above zero. Negative is below it.", { ask:askD("Is 0 positive or negative?", [["Neither", Yes("it is where the two sides meet.")], ["Positive", "Positive numbers are greater than zero. Is 0 greater than 0?"], ["Negative", "Negative numbers are less than zero. Is 0 less than 0?"]]), w:[SENT("0 is an integer. It isn’t positive, and it isn’t negative.", { gate:"sg" })] });
+    add("op0", "The opposite of zero", "How far is it to zero?", { ask:askD("What is the opposite of 0?", [[IN(0), Yes("it has no distance to go, so it stays where it is.")], ["It doesn’t have one", "The opposite is just as far from zero, the other way. How far is 0 from zero?"], [IN(-1), "That is 1 from zero. 0 is 0 from zero."]]), w:[SENT("0 is its own opposite.", { gate:"op0" })] });
+    add("live", "Explore", "Drag the pointer. Can you do the challenge?", liveS());
+  }
+  function stepsOwn1(add, q, R, set){
+    const v = q.v, n = absI(v);
+    add("put", "Put it on the line", `Where does ${IN(v)} go?`, { dur:700, hands:true, sideKey:"put", side:() => putCard() });
+    add("in", "There it is", "", { dur:1200, say:v ? `${IN(v)} is ${n} ${awayW(R, v)} zero. Its <b>direction</b> is ${wayW(v)}, and its <b>size</b> is ${n}.` : "0 is where the two sides meet.", w:[LINE(IN(v), { ans:true }), SENT(`Direction: ${v ? wayW(v) : "none"}. Size: ${n}. ${MAG}`)] });
+    if(v) add("opp", "The opposite", "Go over zero, and just as far again.", { ask:oppQ(v), w:oppW(v).map(x => Object.assign(x, { gate:"opp" })) });
+    add("live", "Explore", "Drag the pointer. Can you do the challenge?", liveS());
+  }
+  function stepsScale(add, q, R, set){
+    const { st, k, v } = q, { K, m } = R, n = absI(m);
+    add("each", "What is each mark worth?", `Use the two numbers that are there, 0 and ${K}.`, { ask:askD("What is each mark worth?", [[IN(st), Yes(`${k} equal steps from 0 to ${K}, and ${K} ÷ ${k} = ${st}.`)], [IN(1), `Then the mark at ${K} would be ${k}.`], [IN(k), `That is how many steps there are from 0 to ${K}.`]]), w:[LINE(`${K} ÷ ${k} = ${st}`, { gate:"each" })] });
+    add("num", "Which number is it?", `Count in steps of ${st}, away from zero.`, { ask:askD("Which number is the arrow at?", [[IN(v), Yes(`${n} steps of ${st} is ${absI(v)}${v < 0 ? ", on the negative side" : ""}.`)], [IN(-v), `The size is right. Which side of zero is it on?`], [IN(m), `That is how many marks. Each one is worth ${st}.`]], { ms:1600 }), w:[LINE(IN(v), { ans:true, gate:"num" })] });
+    if(set.what) add("opp", "The opposite", "Go over zero, and just as far again.", { ask:oppQ(v), w:oppW(v).map(x => Object.assign(x, { gate:"opp" })) });
+    add("live", "Explore", "Change the scale, and drag the pointer.", liveS());
+  }
+  function stepsSix(add, q, R, set){
+    const n = q.n;
+    add("who", "How far from zero?", "Distance is a size. It doesn’t say which way.", { ask:askD(`Which integers are exactly ${n} from zero?`, [[`${IN(-n)} and ${n}`, Yes(`${n} one way, and ${n} the other way.`)], [`Only ${n}`, "You can go the other way from zero too."], [`Every one from ${IN(-n)} to ${n}`, `Those are all <b>${n} or less</b> from zero. Which ones are exactly ${n}?`]], { ms:1600 }), w:[LINE(`<span class="nw">${vs(-n)} and ${n}</span>`, { ans:true, gate:"who" })] });
+    add("same", "The same size", "", { say:`${IN(-n)} and ${n} are <b>opposites</b>. They have the same size and different directions. ${MAG}`, w:[SENT(`Both have the size (magnitude) ${n}.`)] });
+    if(set.what) add("z0", "What about zero?", "How far is it to zero, from zero?", { ask:askD("How many integers are exactly 0 from zero?", [["One: 0", Yes("it is the only integer with no distance to go.")], ["Two", "Two integers for every other distance. But which two for 0?"], ["None", "How far is 0 from zero?"]]) });
+    add("live", "Explore", "Drag the pointer. Can you do the challenge?", liveS());
+  }
+  function stepsApart(add, q, R, set){
+    const D = q.D, h = R.h;
+    add("who", "Opposites, this far apart", "Zero is in the middle of every pair of opposites.", { ask:askD(`Two opposites are ${D} apart. What are they?`, [[`${IN(-h)} and ${h}`, Yes(`${h} from one to zero, and ${h} more to the other.`)], [`${IN(-D)} and ${D}`, `Those are ${D} from <b>zero</b>. So how far apart are they?`], [`0 and ${D}`, `They are ${D} apart. But are they the same distance from zero?`]], { ms:1700 }), w:[LINE(`${D} ÷ 2 = ${h}`, { gate:"who" }), LINE(`<span class="nw">${vs(-h)} and ${h}</span>`, { ans:true, gate:"who" })] });
+    add("even", "Any distance?", `Try it with ${D - 1}.`, { ask:askD(`Can two opposite integers be ${D - 1} apart?`, [["No", Yes(`half of ${D - 1} isn’t an integer. The distance is the same size twice, so it is always even.`)], ["Yes", `Zero is halfway between them. What is half of ${D - 1}?`]], { ms:1200 }), w:[SENT("Opposite integers are always an even number apart.", { gate:"even" })] });
+    add("live", "Explore", "Drag the pointer. Can you do the challenge?", liveS());
+  }
+  const wrongGap = (a, b) => a < 0 && b > 0 ? [absI(absI(a) - b), "Those are on different sides of zero. Go to zero first, then keep going."] : [absI(a) + absI(b), "They are on the same side of zero, so you don’t have to go through it."];
+  function gapQ(a, b, d){ const w = wrongGap(a, b), th = a < 0 && b > 0; return askD(`How far is it from ${IN(a)} to ${IN(b)}?`, [[IN(d), Yes(b === 0 ? `${IN(a)} is ${d} from zero.` : th ? `${absI(a)} to get to zero, and ${b} more.` : `${absI(a)} from zero take away ${absI(b)} from zero.`)], [IN(w[0]), w[1]], [IN(-d), "“How far” is a size, and a size is never negative."]], { ms:1800 }); }
+  function stepsGap(add, q, R, set){
+    const { a, b } = q, d = R.d, th = a < 0 && b > 0;
+    add("tot", "How far is it?", th ? "Zero is on the way." : "Both are on the same side of zero.", { ask:gapQ(a, b, d), w:[LINE(th ? `${absI(a)} + ${b} = ${d}` : `${absI(a)} − ${absI(b)} = ${d}`, { ans:true, gate:"tot" })] });
+    add("bk", "And back again?", "Now start from the other one.", { ask:askD(`How far is it from ${IN(b)} back to ${IN(a)}?`, [[IN(d), Yes("the same distance. Only the direction is different.")], [IN(-d), "The direction is negative now, but the distance is a size. It is the same as before."]]), w:[SENT("A distance has a size, but no direction.", { gate:"bk" })] });
+    add("live", "Explore", "Drag the pointers. Can you do the challenge?", liveS());
+  }
+  function stepsHalf(add, q, R, set){
+    const { a, b } = q, { d, m } = R, h = d / 2;
+    add("tot", "How far apart?", a < 0 && b > 0 ? "Zero is on the way." : "Count from one to the other.", { ask:gapQ(a, b, d), w:[LINE(`From ${IN(a)} to ${IN(b)}: ${d}`, { gate:"tot" })] });
+    add("mid", "Halfway", `Half of ${d} is ${h}.`, { ask:askD(`What is halfway between ${IN(a)} and ${IN(b)}?`, [[IN(m), Yes(`${h} from ${IN(a)}, and ${h} from ${IN(b)}.`)], h !== m ? [IN(h), `${h} is half the distance. Now start at ${IN(a)} and go ${h}.`] : null, [IN(-m), "The size is right, but it is on the wrong side of zero."], a - h !== -m ? [IN(a - h), `That is ${h} from ${IN(a)}, but going away from ${IN(b)}.`] : null], { ms:1700 }), w:[LINE(IN(m), { ans:true, gate:"mid" })] });
+    add("live", "Explore", "Drag the pointers. Can you do the challenge?", liveS());
+  }
+
+  /* ---------------- tab 2 ---------------- */
+  /* the choices for A and B, and which letter each one got, so that the board can be clicked too */
+  function abQ(R, id, qn, ok, whyA, whyB, extra, o){ const { a, b } = S.q, fA = R.fA, fB = R.fB, L = ok === "A" ? [[fA, whyA], [fB, whyB]] : [[fB, whyB], [fA, whyA]]; if(extra) L.push(extra); R.hit = R.hit || {}; R.hit[id] = ok === "A" ? { A:"a", B:"b" } : { A:"b", B:"a" }; return askD(qn, L, Object.assign({ board:true }, o)); }
+  function signQ(a, b, w){ return askD(w || "Which sign goes between them?", [[HL(a, b), Yes(`the open end is next to the greater one, ${IN(Math.max(a, b))}.`)], [HS(a, a < b ? "&gt;" : "&lt;", b), `That says ${IN(a)} is ${a < b ? "greater" : "less"} than ${IN(b)}. Look at the line again.`]]); }
+  function stepsCmp(add, q, R, set){
+    const { a, b } = q, { C, gr, far, lo, hi } = R, H = z => IN(z === "A" ? a : b), v = z => z === "A" ? a : b, oth = z => z === "A" ? "B" : "A", ot = oth(gr); R.fA = C ? C.f(a) : IN(a); R.fB = C ? C.f(b) : IN(b);
+    add("vote", "Decide first", "No line yet. What do you think?", { ask:holdA(`Which is ${C ? `the greater ${C.what === "balance" ? "balance" : C.what}` : "greater"}?`, [["a", R.fA], ["b", R.fB]]) });
+    add("put", "Put them on the line", "", { dur:1300, say:`Two questions about ${H("A")} and ${H("B")}: which is <b>further from zero</b>, and which is <b>greater</b>?` });
+    if(far) add("far", "Further from zero?", "This is about size.", { ask:abQ(R, "far", "Which is further from zero?", far, `${far === "A" ? "Yes: " : ""}${H("A")} is ${absI(a)} from zero.`, `${far === "B" ? "Yes: " : ""}${H("B")} is ${absI(b)} from zero.`), w:[SENT(`Further from zero: ${H(far)}`, { gate:"far" })] });
+    else add("far", "Further from zero?", "This is about size.", { ask:askD("Which is further from zero?", [["They are the same", Yes(`both are ${absI(a)} from zero. They are opposites.`)], [R.fA, `${H("A")} is ${absI(a)} from zero. How far is ${H("B")}?`], [R.fB, `${H("B")} is ${absI(b)} from zero. How far is ${H("A")}?`]]), w:[SENT(`Both are ${absI(a)} from zero.`, { gate:"far" })] });
+    const wy = z => { const g = z === gr; return g ? Yes(`it is ${furth(R)}${C ? `, so it is ${{ bank:"more money", golf:"more shots" }[q.c] || C.more}` : ""}.`) : far === z && lo < 0 && hi <= 0 ? `It is further from zero, but in the negative direction. That makes it <b>less</b>.` : `${cap(furth(R))} is greater.`; };
+    add("gr", "Greater?", `${R.zr ? "They are close, so look closer. " : ""}Greater means ${furth(R)}.`, { ask:abQ(R, "gr", "Which is greater?", gr, wy("A"), wy("B"), null, { ms:900 }), back:calledBack("vote", { a:R.fA, b:R.fB }, gr === "A" ? "a" : "b"), w:[SENT(`Greater: ${H(gr)}`, { gate:"gr" })] });
+    add("sign", "Write it with a sign", "&lt; is less than. &gt; is greater than.", { ask:signQ(a, b), tipNow:() => "&lt; is less than. &gt; is greater than." + verdict("vote", { a:R.fA, b:R.fB }, gr === "A" ? "a" : "b"), w:[LINE(HL(a, b), { ans:true, gate:"sign" })].concat(C ? [SENT(cmpS(C, q.c, a, b), { gate:"sign" })] : []) });
+    if(set.what && (a || b)) add("flip", "Swap to the other side", "Each number goes over zero, to its opposite.", { ask:askD(`Now take the opposite of each one. Which is true?`, [[HL(-a, -b), Yes(a < 0 && b < 0 || a > 0 && b > 0 || !a || !b ? "the one that was further from zero still is. But the order has turned round." : "they changed places, so the order has turned round.")], [HS(-a, a < b ? "&lt;" : "&gt;", -b), `Look at where they are now. Which one is ${furth(R)}?`]], { ms:1900 }), w:[LINE(HL(-a, -b), { gate:"flip" }), SENT("Taking opposites turns the order round.", { gate:"flip" })] });
+    if(set.tem && lo < 0 && hi < 0) add("tem", "A tempting mistake", "What would you say to them?", { ask:askD(`Someone says ${HS(lo, "&gt;", hi)}, “because ${absI(lo)} is bigger than ${absI(hi)}”. What went wrong?`, [["They compared the sizes only", Yes(`${absI(lo)} is the bigger <b>size</b>. But both are below zero, so the bigger size is the lesser number.`)], [`${absI(lo)} isn’t bigger than ${absI(hi)}`, "That part is right. What did they forget?"], ["Nothing. It is right", `Which one is ${furth(R)}?`]]) });
+    add("live", "Explore", "Drag both numbers. Can you do the challenge?", liveS());
+  }
+  /* the comparison in words */
+  const cmpS = (C, c, a, b) => { const lo = Math.min(a, b), hi = Math.max(a, b); return c === "bank" ? `A balance of ${C.f(lo)} is less money than ${C.f(hi)}.` : c === "golf" ? `${C.f(lo)} is fewer shots than ${C.f(hi)}.` : `${C.f(lo)} is ${C.less} than ${C.f(hi)}.`; };
+  function stepsOwe(add, q, R, set){
+    const { a, b, w, c } = q, O_ = OWE[c], { C, gr, far } = R, nm = z => w[z === "A" ? 0 : 1], v = z => z === "A" ? a : b, ot = far === "A" ? "B" : "A"; R.fA = w[0]; R.fB = w[1];
+    add("far", "The first question", "This one is about size.", { ask:abQ(R, "far", O_.q, far, `${far === "A" ? "Yes: " : ""}${O_.say(w[0], a)}`, `${far === "B" ? "Yes: " : ""}${O_.say(w[1], b)}`), w:[SENT(`${nm(far)} ${O_.far}: ${C.size(absI(v(far)))}.`, { gate:"far" })] });
+    const wy = z => z === gr ? Yes(`${C.f(v(z))} is ${furth(R)}.`) : `${nm(z)} ${O_.far}. That is a bigger size, but it is ${R.up ? "further down" : "further to the left"}.`;
+    add("gr", "The second question", `Greater means ${furth(R)}.`, { ask:abQ(R, "gr", O_.q2, gr, wy("A"), wy("B"), null, { ms:900 }), w:[SENT(`${nm(gr)} ${O_.gr}.`, { gate:"gr" })] });
+    add("sign", "Write it with a sign", "&lt; is less than. &gt; is greater than.", { ask:signQ(a, b), w:[LINE(HL(a, b), { ans:true, gate:"sign" })] });
+    add("both", "Two questions, two answers", "", { say:`${nm(far)} ${O_.far}, and ${nm(gr)} ${O_.gr}. Below zero, a bigger size means a <b>lesser</b> number.`, w:[SENT("Below zero, a bigger size means a lesser number.")] });
+    if(set.what) add("flip", "Swap to the other side", "Each number goes over zero, to its opposite.", { ask:askD(`Now take the opposite of each one. Which is true?`, [[HL(-a, -b), Yes("the order has turned round. Now the bigger size is the greater number.")], [HS(-a, a < b ? "&lt;" : "&gt;", -b), `Look at where they are now. Which one is ${furth(R)}?`]], { ms:1900 }), w:[LINE(HL(-a, -b), { gate:"flip" })] });
+    add("live", "Explore", "Drag both numbers. Can you do the challenge?", liveS());
+  }
+  function stepsChain(add, q, R, set){
+    const [a, b, c] = q.L, H = (x, s, y, t, z) => `<span class="nw">${vs(x)} ${s} ${vs(y)} ${t} ${vs(z)}</span>`;
+    add("vote", "Decide first", "Both signs have to be right.", { ask:holdA("Which one is true?", shufBy(q, [["x", H(a, "&lt;", b, "&lt;", c)], ["y", H(b, "&lt;", a, "&lt;", c)], ["z", H(c, "&lt;", b, "&lt;", a)]], "v")) });
+    add("put", "Put them on the line", "", { dur:1400, say:`From ${R.up ? "the bottom up" : "left to right"}: ${IN(a)}, ${IN(b)}, ${IN(c)}. So ${H(a, "&lt;", b, "&lt;", c)}.`, tipNow:() => `Read it from the ${R.up ? "bottom" : "left"}.` + verdict("vote", { x:H(a, "&lt;", b, "&lt;", c), y:H(b, "&lt;", a, "&lt;", c), z:H(c, "&lt;", b, "&lt;", a) }, "x"), w:[LINE(H(a, "&lt;", b, "&lt;", c), { ans:true }), SENT(`${IN(b)} is between ${IN(a)} and ${IN(c)}.`)] });
+    add("flip", "Swap to the other side", "Each number goes over zero, to its opposite.", { ask:askD("Now take the opposite of each one. Which is true?", [[H(-a, "&gt;", -b, "&gt;", -c), Yes("the whole order has turned round.")], [H(-a, "&lt;", -b, "&lt;", -c), `Look at where they are now. Is ${IN(-a)} less than ${IN(-b)}?`], [H(-b, "&gt;", -a, "&gt;", -c), `Which is greater, ${IN(-a)} or ${IN(-b)}?`]], { ms:2000 }), w:[LINE(H(-a, "&gt;", -b, "&gt;", -c), { gate:"flip" }), SENT("Taking opposites turns the order round.", { gate:"flip" })] });
+    add("live", "Explore", "Drag both numbers. Can you do the challenge?", liveS());
+  }
+  function stepsPq(add, q, R, set){
+    const p = `<i class="lv">p</i>`, k = `<i class="lv">q</i>`, op = "the opposite of ", N = { a:"it is greater", b:"it is less", c:"it depends" };
+    add("vote", "Decide first", "We don’t know the numbers. Only which is greater.", { ask:holdA(`${p} is less than ${k}. What about ${op}${p}?`, [["a", `It is greater than ${op}${k}`], ["b", `It is less than ${op}${k}`], ["c", "It depends on the numbers"]]) });
+    add("flip", "Swap to the other side", "Each one goes over zero, just as far again.", { dur:2300, say:`${cap(op)}${p} is <b>greater</b> than ${op}${k}. The order turned round.`, w:[LINE(`<span class="nw">${p} &lt; ${k}</span>`), SENT(`So ${op}${p} is greater than ${op}${k}.`)] });
+    add("any", "Does it always work?", "Think of zero in three places: between them, above both, or below both.", { ask:askD(`Would it still work with zero between ${p} and ${k}, or with both of them positive?`, [["Yes, wherever zero is", Yes("the whole line turns round at zero. So whatever was " + (R.up ? "furthest up is now furthest down." : "furthest to the right is now furthest to the left."))], ["Only if both are negative", `Try it: 2 &lt; 7. Now ${IN(-2)} and ${IN(-7)}.`], ["Only if zero is between them", `Try it: ${IN(-7)} &lt; ${IN(-2)}. Now 7 and 2.`]]), tipNow:() => "Think of zero between them, above both, or below both." + verdict("vote", N, "a"), w:[SENT("Taking opposites turns the order round, for any two integers.", { ans:true, gate:"any" })] });
+    add("live", "Explore", "Drag both numbers. Is it ever wrong?", liveS());
+  }
+
+  /* ---------------- tab 3 ---------------- */
+  const listC = L => `<span class="nwL">${L.map((x, i) => `<span class="nw">${vs(x)}${i < L.length - 1 ? "," : ""}</span>`).join(" ")}</span>`, chainH = L => `<span class="nwL big">${L.map((x, i) => `<span class="nw">${vs(x)}${i < L.length - 1 ? " &lt;" : ""}</span>`).join(" ")}</span>`;
+  function stepsOrd(add, q, R, set){
+    const { o, p, C } = R, mO = o.slice().reverse();
+    add("place", "Where do they go?", "Drag each card to where you think it belongs.", { dur:700, hands:true, sideKey:"place", side:() => placeCard() });
+    if(p){ const [lo, hi] = p; add("close", "These two", "Both are negative. Think about which one is closer to zero.", { ask:askD(`Which is greater, ${IN(lo)} or ${IN(hi)}?`, [[IN(hi), Yes(`it is closer to zero, so it is ${furth(R)}.`)], [IN(lo), `It has the bigger size, but it goes further in the negative direction. That makes it less.`]], { ms:1300 }), w:[LINE(HL(lo, hi), { gate:"close" })] }); }
+    add("ord", "In order", `Read them from the ${R.up ? "bottom up" : "left"}.`, { dur:2000, say:`From least to greatest is called <b>ascending</b> order. Backwards, it is <b>descending</b> order.${C ? ` The ${C.lst} is ${C.f(o[0])}.` : ""}`, w:[SENT(chainH(o), { ans:true }), SENT(`Descending: ${listC(mO)}`)] });
+    if(set.what && q.l !== "sweet") add("swap", "Turn every card over", "Each card goes over zero, to its opposite.", { ask:askD("Now every card shows its opposite. What is the ascending order?", [[listC(mO.map(oppV)), Yes("the last one is first now. Taking opposites turns the order round.")], [listC(o.map(oppV)), `That starts with ${IN(-o[0])}. Is that the least?`], [listC(o), "Those are the numbers from before. Each card has changed its sign."]], { ms:2100, note:"" }), w:[SENT(`Opposites: ${chainH(mO.map(oppV))}`, { gate:"swap" })] });
+    add("live", "Explore", "Drag the pointer in among the cards.", liveS());
+  }
+  function stepsFix(add, q, R, set){
+    const L = q.L, N = R.ne, w = q.w;
+    add("what", "What went wrong?", "Look at the first three numbers.", { ask:askD(`${w} wrote this as ascending order. What went wrong?`, [["The negatives are the wrong way round", Yes(`${w} put them in order of <b>size</b>. The one furthest from zero should come first.`)], ["The negatives should come last", "Every negative number is less than every positive one, so they do come first."], ["Nothing. It is right", `Is ${IN(L[0])} less than ${IN(L[1])}?`]]), w:[SENT(`${w}’s order: ${listC(L)}`), SENT("The negatives are in order of size, not of value.", { gate:"what" })] });
+    add("place", "Put it right", "Drag each card to its place on the line.", { dur:700, hands:true, sideKey:"place", side:() => placeCard() });
+    add("ord", "In order", `Read them from the ${R.up ? "bottom up" : "left"}.`, { dur:2000, say:`Below zero, the biggest size comes first: ${listC(N)}. Above zero, the smallest size comes first.`, w:[SENT(chainH(R.o), { ans:true })] });
+    add("live", "Explore", "Drag the pointer in among the cards.", liveS());
+  }
+
+  /* ---------------- tab 4 ---------------- */
+  const intN = n => `${n} ${n === 1 ? "integer" : "integers"}`, whyC = ([k, n]) => ({ gt:() => `So ${IN(n)} itself doesn’t fit.`, lt:() => `So ${IN(n)} itself doesn’t fit.`, cl:() => `Less than ${absI(n)} from zero, on either side.`, fa:() => `More than ${absI(n)} from zero, on either side.`, neg:() => "So zero doesn’t fit.", pos:() => "So zero doesn’t fit.", og:() => `The opposite is greater than ${IN(n)}, so the integer is less than ${IN(-n)}.`, ol:() => `The opposite is less than ${IN(n)}, so the integer is greater than ${IN(-n)}.`, at:() => `${absI(n)} one way, or ${absI(n)} the other way.` })[k]();
+  function stepsClue(add, q, R, set){
+    const C = q.C, F = R.F;
+    add("pick", "Which integers fit?", "Click every integer that fits all of the clues.", { dur:700, hands:true, sideKey:"pick", side:() => pickCard() });
+    C.forEach((c, i) => add("c" + (i + 1), `Clue ${i + 1}`, "", { dur:1300, say:`<b>${clueS(c)}</b> ${whyC(c)}`, w:[SENT(clueS(c))] }));
+    add("all", "What is left?", "", { dur:1000, say:`${cap(intN(F.length))} ${F.length === 1 ? "fits" : "fit"} every clue: ${listC(F)}.`, w:[SENT(listC(F), { ans:true })] });
+    const one = oneMore(q, F); if(set.what && one) add("last", "One more clue", `Which clue rules out all of them but one?`, { ask:askD(`Which extra clue would leave only ${IN(one.x)}?`, one.L.map(([c, w], i) => [clueS(c), i ? w : Yes(`it rules out all the others.`)])) });
+    const tm = set.tem && C.find(c => c[0] === "gt" && c[1] < 0 && c[1] > -11); if(tm) add("tem", "A tempting mistake", "What would you say to them?", { ask:askD(`Someone says ${IN(tm[1] - 2)} fits “${CLUE.gt.t(tm[1])}”, “because ${absI(tm[1]) + 2} is more than ${absI(tm[1])}”. What went wrong?`, [["They compared the sizes only", Yes(`${IN(tm[1] - 2)} is further from zero, but on the negative side. So it is <b>less</b> than ${IN(tm[1])}.`)], ["Nothing. It fits", `Where is ${IN(tm[1] - 2)} on the line? And ${IN(tm[1])}?`], ["Greater than means further from zero", "That is what they thought. But greater means further to the right, not further from zero."]]) });
+    add("live", "Explore", "Change the clues. Which integers fit now?", liveS());
+  }
+  /* one more clue that leaves only one integer, and two that don’t */
+  function oneMore(q, F){
+    if(F.length < 2 || F.length > 7) return null; const lo = F[0], hi = F[F.length - 1], say = c => { const L = F.filter(x => CLUE[c[0]].ok(x, c[1])); return [c, L.length ? `That would leave ${listC(L)}.` : "Then nothing would fit."]; }, near = F.slice().sort((x, y) => absI(x) - absI(y));
+    const T = [[lo, ["lt", lo + 1], [["gt", lo], ["lt", lo + 2], ["lt", lo]]], [hi, ["gt", hi - 1], [["lt", hi], ["gt", hi - 2], ["gt", hi]]]], v = absI(near[0]), w = absI(near[1]); if(w > v && v > 0 && w - v === 1 && near[0] < 0) T.push([near[0], ["cl", w], [["fa", v], ["cl", w + 1], ["cl", v]]]);
+    const z = T[(absI(lo) + absI(hi) + q.C.length) % T.length], N = c => F.filter(x => CLUE[c[0]].ok(x, c[1])).length, W = z[2].filter(c => N(c) !== 1 && !q.C.some(d => d[0] === c[0] && d[1] === c[1])).slice(0, 2); return N(z[1]) === 1 && W.length === 2 ? { x:z[0], L:[[z[1], ""], ...W.map(say)] } : null;
+  }
+  function stepsAsn(add, q, R, set){
+    const s = R.s, N = { a:"always true", s:"sometimes true", n:"never true" }, V = X => X.length < 2 ? IN(X[0]) : `${IN(X[0])} and ${IN(X[1])}`, truth = X => exS(s, X);
+    add("vote", "Decide first", "Think of an integer to try. Then another one.", { ask:holdA("Is it always, sometimes or never true?", [["a", ASW.a], ["s", ASW.s], ["n", ASW.n]]) });
+    add("try", "Try some", "Move it, and look for one that breaks it.", { dur:700, hands:true, sideKey:"try", side:() => tryCard() });
+    if(s.y) add("ey", "One where it is true", "", { dur:900, say:`${truth(s.y)} <b>True.</b>`, w:[SENT(`True for ${V(s.y)}.`)] });
+    if(s.z) add("ez", s.y ? "One where it isn’t" : "Try one", "", { dur:900, say:`${truth(s.z)} <b>Not true.</b>`, w:[SENT(`Not true for ${V(s.z)}.`)] });
+    add("ans", "So which is it?", s.a === "s" ? "Look back at the two you have just seen." : "One example isn’t enough. Is there a reason?", { tipNow:() => { const v = S.votes.vote; return (v ? `At first you said ${N[v]}. ` : "") + (s.a === "s" ? "Look back at the two you have just seen." : "One example isn’t enough. Is there a reason?"); }, ask:Object.assign({ q:"Always, sometimes or never?", ok:s.a, keep:true, opts:[["a", ASW.a], ["s", ASW.s], ["n", ASW.n]], why:{ a:s.a === "a" ? Yes(lowF(s.why)) : `It isn’t true for ${V(s.z)}.`, s:s.a === "s" ? Yes(lowF(s.why)) : s.a === "a" ? "Can you find one that breaks it?" : "Can you find one that makes it true?", n:s.a === "n" ? Yes(lowF(s.why)) : `It is true for ${V(s.y)}.` } }), back:calledBack("vote", { a:"always", s:"sometimes", n:"never" }, s.a), w:[SENT(`${ASW[s.a]}. ${s.why}`, { ans:true, gate:"ans" })] });
+    add("live", "Explore", "Move it, and watch the statement.", liveS());
+  }
+  /* what the statement says about these integers */
+  function exS(s, X){
+    const [p, q] = X, i = ASN.indexOf(s);
+    return [() => `${IN(p)} and ${IN(q)}: ${HL(p, q)}.`, () => `${IN(p)} is less than zero.`, () => `The opposite of ${IN(p)} is ${IN(oppV(p))}.`, () => `${IN(p)} and ${IN(oppV(p))} are both ${absI(p)} from zero.`, () => absI(p) === absI(q) ? `They are the same distance from zero.` : `${IN(p)} is further from zero than ${IN(q)}, and ${HL(p, q)}.`, () => `${IN(p)} and its opposite, ${IN(oppV(p))}: ${HL(p, oppV(p))}.`, () => `${IN(p)} is closer to zero than ${IN(q)}, and ${HL(p, q)}.`, () => `${HL(p, q)}. The opposites: ${HL(oppV(p), oppV(q))}.`, () => `From ${IN(p)} to ${IN(oppV(p))} is ${2 * absI(p)}.`, () => absI(p - q) > 1 ? `Between ${IN(Math.min(p, q))} and ${IN(Math.max(p, q))} there is ${IN(Math.min(p, q) + 1)}${absI(p - q) > 2 ? ", for one" : ""}.` : `${IN(Math.min(p, q))} and ${IN(Math.max(p, q))} are neighbours.`, () => `${IN(p)} and its opposite, ${IN(oppV(p))}: ${HL(p, oppV(p))}.`, () => `Both are ${absI(p)} from zero: ${IN(p)} and ${IN(q)}.`][i]();
+  }
+
+  /* =====================================================================
+     THE PICTURES
+     ===================================================================== */
+  const CA = COL.start, CB = COL.step, CT = COL.tealD, FA = "#dbeafe", FB = "#ffedd5", FG = "#dcfce7", SEL = "#ede9fe";
+  function sceneRaw(k){ const q = S.q, sp = [], b = roomK(k); G.hits = []; G.H1 = null; ({ read:pOne, word:pOne, zero:pOne, own1:pOne, scale:pScale, six:pSix, apart:pSix, gap:pGap, half:pGap, cmp:pCmp, owe:pCmp, chain:pChain, pq:pCmp, ord:pOrd, fix:pOrd, clue:pClue, asn:pAsn })[q.kind](sp, k, b); return sp; }
+  /* 0 upright, 1 flat, or on its way between the two */
+  const tilt = k => { const L = liveAt(k); if(L && L.t != null) return L.t; if(!S.R.up) return 1; if(IDX.turn == null || k < IDX.turn) return 0; return k > IDX.turn ? 1 : seg(G.e, .05, .95); };
+  const gone = (k, id) => IDX[id] == null || k < IDX[id] ? 1 : k > IDX[id] ? 0 : 1 - rv(k, id);
+  /* a number picked out where the line has its numbers */
+  function numI(sp, key, F, v, h, c, f, o){ o = o || {}; const fs = o.fs || G.u * 1.18, op = o.o == null ? 1 : o.o; if(op <= .01) return; const p = sideI(F, v, h, fs, G.u * .95, o.cls); sp.push(txS(key, p[0], p[1], h, { fs, c, bg:f, bc:c, cls:o.cls, fix:true, own:true, z:4, o:op })); }
+
+  /* ---------------- tab 1: one integer ---------------- */
+  function pOne(sp, k, b){
+    const q = S.q, R = S.R, u = G.u, L = liveAt(k), t = tilt(k), K = q.kind, v = q.v, c = R.c, F = lineI(b, R.r, t, { fx:c ? .6 : .5, fy:.58 }), st = tickI(F), nb = stepI(F, { both:IDX.turn != null || !!L || true });
+    if(L) return pPoint(sp, F, L, nb, st);
+    const put = isS(k, "put"), seen = K === "read" ? rv(k, "wr") : K === "own1" ? pg(k, "in", .1, .8) : K === "word" ? pg(k, "in", .1, .8) : rv(k, "wr"), nums = K === "read" ? rv(k, "wr") : 1, op = rv(k, "opp"), oo = op > 0 ? op : 0, tm = isS(k, "tem");
+    placeS(sp, c, F, K === "read" || seen > .5 ? v : K === "word" ? null : 0, 1 - oo * .75);
+    const wide = R.C && F.t > 0 && IDX.opp != null && k >= IDX.opp && 2 * absI(v) * F.s1 < txW(R.C.ft(-absI(v)), u * 1.18) + u * 1.6, tx_ = x => R.C && !wide ? R.C.ft(x) : vs(x); nlI(sp, "ln", F, { st, nb, av:[[v, tx_(v), seen], [-v, tx_(-v), op > 0 ? seg(op, .75, 1) : 0]], no:nums, z0:K === "zero" && k >= IDX.wr ? gone(k, "wr") : 1 });
+    if(G.card){ if(K !== "read") return; }
+    if(K === "zero"){ if(R.c === "lift" || R.c === "sea" && F.t < .5) sp.push(rawS("ic", ICON[R.c === "sea" ? "boat" : "lift"](F.P(0, -u * 4.2)[0], F.P(0, -u * 4.2)[1], u), { z:3 })); if(rv(k, "wr")) numI(sp, "n0", F, 0, R.C.ft(0), CA, FA, { o:rv(k, "wr"), fs:u * 1.3 }); return; }
+    if(K === "read"){
+      const ic = R.z.ic || (c === "lift" ? "lift" : ""), p = F.P(v, -u * (c === "lift" ? 4.2 : 5.4)), o = 1 - seg(oo, 0, .4);
+      if(ic){ if(c !== "lift") sp.push(lnS("lead", F.P(v, -u * 3.2), F.P(v, 0), "#64748b", { sw:1.8, dash:"3 5", z:1, o })); sp.push(rawS("ic", ICON[ic](p[0], p[1], u * 1.05), { z:3, o })); }
+      if(!ic || F.t > .5) sp.push(dotS("dv", F.P(v), CA, u * .3, { o:ic ? seg(F.t, .5, 1) : 1 }));
+      if(G.card) return;
+    }
+    if(put){ const P = needLive(), h = F.P(P.v); sp.push(lnS("pl1", F.P(P.v, -u * 2.2), h, COL.live, { sw:2.4, dash:"5 5" }), hdlS("mk", h, COL.live, u * .56)); G.H1 = { F, one:h }; return; }
+    /* the arrow from zero, first which way, then how far */
+    const off = -u * AO(c) * lerp(1, .55, F.t) - u * .2 * F.t, part = K === "read" ? lerp(Math.min(.5, 1.5 / absI(v)) * rv(k, "way"), 1, rv(k, "far")) : seen;
+    if(K === "read" ? rv(k, "way") > 0 : seen > 0) armI(sp, "am", F, v, off, CA, { part, lab:String(absI(v)), lo:K === "read" ? rv(k, "far") : seen });
+    if(seen > 0){ if(K !== "read") sp.push(dotS("dv", F.P(v), CA, u * .32, { o:seen })); numI(sp, "nv", F, v, tx_(v), CA, FA, { o:seen }); }
+    if(op > 0){ archI(sp, "ar", F, v, op, CB, Math.min(archRoom(F), u * 9)); armI(sp, "ao", F, -v, off, CB, { part:seg(op, .55, 1), lab:String(absI(v)), lo:seg(op, .8, 1) }); numI(sp, "no", F, -v, tx_(-v), CB, FB, { o:seg(op, .75, 1) }); }
+  }
+  /* Explore with one pointer */
+  function pPoint(sp, F, L, nb, st, o){
+    o = o || {}; const u = G.u, v = L.v, sw = L.sw == null ? 0 : L.sw, n = Math.round(v); nlI(sp, "ln", F, { st, nb, av:[[n, vs(n)]].concat(L.op ? [[-n, vs(-n)]] : []) });
+    const off = -u * 1.1; if(L.op && n){ archI(sp, "ar", F, v, 1, CB, Math.min(archRoom(F), u * 8), { o:.5 }); armI(sp, "ao", F, -v, off, CB, { sw:u * .2 }); numI(sp, "no", F, -v, vs(-n), CB, FB); }
+    armI(sp, "am", F, v, off, CA, {}); const h = sw > 0 && sw < 1 ? archP(F, L.from, sw, Math.min(archRoom(F), u * 8)) : F.P(v); numI(sp, "nv", F, v, vs(n), CA, FA, { fs:u * 1.3 }); sp.push(hdlS("mk", h, COL.live, u * .58)); G.H1 = { F, one:h };
+  }
+  /* a line with only two numbers on it */
+  function pScale(sp, k, b){
+    const q = S.q, R = S.R, u = G.u, L = liveAt(k), t = L ? L.t : R.up ? 0 : 1, st = L ? L.st : q.st, r = L ? [-10 * st, 10 * st] : R.r, F = lineI(b, r, t, { fy:.55 }), nb = stepI(F, { of:st });
+    if(L){ pPoint(sp, F, L, nb, st); return; }
+    const seen = rv(k, "num"), op = rv(k, "opp"), ec = G.card ? 0 : rv(k, "each"), hide = k > IDX.each ? 1 : 0;
+    nlI(sp, "ln", F, { st, nb:x => x === R.K || seen > 0 && isInt(x / nb) && (R.K % nb === 0 || absI(x - R.K) >= nb), av:[[q.v, vs(q.v), seg(seen, .7, 1)], [-q.v, vs(-q.v), op > 0 ? seg(op, .75, 1) : 0]] });
+    if(ec > 0 && !hide) hopsI(sp, "hp", F, 0, st, q.k, CT, ec, vs(st)); if(isS(k, "num") && seen > 0) hopsI(sp, "hq", F, 0, Math.sign(q.v) * st, absI(R.m), CT, seen, vs(st));
+    if(IDX.opp != null && k >= IDX.opp){ armI(sp, "am", F, q.v, -u * 1.1, CA, { lab:vs(absI(q.v)) }); }
+    const p0 = F.P(q.v, -u * 3.1), p1 = F.P(q.v, -u * .5); if(!(IDX.opp != null && k >= IDX.opp)) sp.push(linS("pt", isS(k, "num") && seen > 0 ? F.P(q.v, -u * 3.6) : p0, isS(k, "num") && seen > 0 ? F.P(q.v, -u * 1.9) : p1, COL.unk, { sw:3.4, z:3 })); if(k < IDX.num || seen <= 0){ if(!G.card){ const z = sideI(F, q.v, "?", u * 1.4, -u * 3.4); sp.push(txS("qm", z[0], z[1], "?", { fs:u * 1.4, c:COL.unk, cls:"ui", fix:true, own:true })); } }
+    if(seen > 0){ sp.push(dotS("dv", F.P(q.v), CA, u * .32, { o:seen })); numI(sp, "nv", F, q.v, vs(q.v), CA, FA, { o:seg(seen, .7, 1) }); }
+    if(op > 0){ archI(sp, "ar", F, q.v, op, CB, Math.min(archRoom(F), u * 9)); armI(sp, "ao", F, -q.v, -u * 1.1, CB, { part:seg(op, .55, 1), lab:vs(absI(q.v)), lo:seg(op, .8, 1) }); numI(sp, "no", F, -q.v, vs(-q.v), CB, FB, { o:seg(op, .75, 1) }); }
+  }
+  /* two opposites */
+  function pSix(sp, k, b){
+    const q = S.q, R = S.R, u = G.u, L = liveAt(k), ap = q.kind === "apart", n = ap ? R.h : q.n, F = lineI(b, R.r, L ? L.t : R.up ? 0 : 1, { fy:.6 }), st = tickI(F), nb = stepI(F, { both:true }); if(L){ pPoint(sp, F, L, nb, st); return; }
+    const w = G.card ? 0 : rv(k, "who"), e = seg(w, .75, 1); nlI(sp, "ln", F, { st, nb, av:[[n, vs(n), e], [-n, vs(-n), e]] }); if(w <= 0) return;
+    [[-n, CB, FB, "o"], [n, CA, FA, "v"]].forEach(([v, c, f, i]) => { armI(sp, "am" + i, F, v, -u * 1.2, c, { part:seg(w, 0, .8), lab:vs(n), lo:e }); sp.push(dotS("d" + i, F.P(v), c, u * .32, { o:e })); numI(sp, "n" + i, F, v, vs(v), c, f, { o:e }); });
+    if(ap) spanI(sp, "sp", F, -n, n, -u * lerp(4.2, 3.5, F.t), COL.times, vs(q.D), { o:e });
+  }
+  /* from one to another, and halfway */
+  function pGap(sp, k, b){
+    const q = S.q, R = S.R, u = G.u, L = liveAt(k), F = lineI(b, R.r, L ? L.t : R.up ? 0 : 1, { fy:.62 }), st = tickI(F), nb = stepI(F, { both:true }); if(L){ pTwo(sp, F, L, nb, st); return; }
+    const { a, b:z } = q, th = a < 0 && z > 0, w = G.card ? 0 : rv(k, "tot"), m = q.kind === "half" && !G.card ? rv(k, "mid") : 0, bk = IDX.bk != null && k >= IDX.bk; nlI(sp, "ln", F, { st, nb, av:[[a, vs(a)], [z, vs(z)], [R.m, vs(R.m), m > 0 ? seg(m, .7, 1) : 0]] });
+    [[a, CA, FA, "a"], [z, CB, FB, "b"]].forEach(([v, c, f, i]) => { sp.push(dotS("d" + i, F.P(v), c, u * .32)); if(v) numI(sp, "n" + i, F, v, vs(v), c, f); });
+    if(w > 0){ const o1 = 1 - seg(m, 0, .3), s1 = -u * 1.4, s2 = -u * lerp(4.4, 3.7, F.t); if(th && o1 > 0){ spanI(sp, "s1", F, a, 0, s1, CA, vs(-a), { part:seg(w, 0, .45), lo:seg(w, .4, .5), o:o1 }); spanI(sp, "s2", F, 0, z, s1, CB, vs(z), { part:seg(w, .5, .9), lo:seg(w, .85, .95), o:o1 }); } spanI(sp, "s3", F, a, z, th ? s2 : s1 * 1.4, COL.times, vs(R.d), { o:th ? seg(w, .85, 1) : 1, part:th ? 1 : seg(w, 0, .9), lo:seg(w, .85, 1) }); }
+    if(m > 0){ const h = R.d / 2, s1 = -u * 1.4; spanI(sp, "h1", F, a, R.m, s1, COL.ans, vs(h), { part:seg(m, 0, .6), lo:seg(m, .5, .7) }); spanI(sp, "h2", F, z, R.m, s1, COL.ans, vs(h), { part:seg(m, 0, .6), lo:seg(m, .5, .7) }); sp.push(dotS("dm", F.P(R.m), COL.ans, u * .36, { o:seg(m, .6, .8) })); numI(sp, "nm", F, R.m, vs(R.m), COL.ans, FG, { o:seg(m, .7, 1), fs:u * 1.3 }); }
+  }
+
+  /* ---------------- two numbers on cards ---------------- */
+  const fsP = (b, n) => clamp(Math.min(G.u * 1.22, b.w / (n || 16)), 12, 40);
+  /* a statement in words beside the line: rows go down from the top right of an upright line, or down from under a flat one */
+  function sayB(sp, key, F, row, h, c, o){ if(o <= .01) return; const u = G.u, fs = u * (row ? 1.35 : 1.5), w = txW(h, fs), xr = F.box.x + F.box.w, x0 = F.Z[0] + u * 3.2, up = [clamp((x0 + xr) / 2, x0 + w / 2, Math.max(x0 + w / 2, xr - w / 2 - 2)), F.Z[1] + u * (row * 2.5 - .6)], y1 = F.Z[1] + u * 4.4 + row * u * 2.1, fl = [F.box.x + F.box.w / 2, Math.min(y1, F.box.y + F.box.h - u * .5 - (1 - row) * u * 1.9 * (y1 > F.box.y + F.box.h - u * .5 ? 1 : 0))], p = lerp2(up, fl, F.t); sp.push(txS(key, p[0], p[1], h, { fs, c, fix:true, own:true, z:3, o })); }
+  function endsS(sp, F, o){ if(o <= .01) return; const u = G.u, fs = u * .92; [[F.a, "less", "l"], [F.b, "greater", "g"]].forEach(([v, h, i]) => { const w = txW(h, fs, "ui"), p = F.P(v, lerp(u * 2.4 + w / 2 + txW(vs(F.a), fs) * .4, u * 2.75, F.t)); sp.push(txS("en" + i, clamp(p[0], F.box.x + w / 2, F.box.x + F.box.w - w / 2), p[1] + fs * .34 * (1 - F.t), h, { fs, c:COL.ans, cls:"ui", fix:true, own:true, o })); }); }
+  function pCmp(sp, k, b){
+    const q = S.q, R = S.R, u = G.u, L = liveAt(k), pq = q.kind === "pq", ow = q.kind === "owe", zm = R.zr && !L && IDX.gr != null ? pg(k, "gr", 0, .9) * (1 - pg(k, "flip", 0, .5)) * (k > (IDX.flip == null ? 1e9 : IDX.flip) ? 0 : 1) : 0, F = lineI(b, zoomR(R.r, R.zr, zm), L ? L.t : R.up ? 0 : 1, { fx:.52, fy:.6 }), st = pq && !L ? 1000 : tickI(F), nb = stepI(F, { both:true }); if(L){ pTwo(sp, F, L, nb, st); return; }
+    const { a, b:z } = q, on = G.card ? 0 : ow ? 1 : pq ? 1 : pg(k, "put", 0, .9), fl = pq ? pg(k, "flip", .12, .92) : rv(k, "flip"), fs = fsP(b), hT = v => R.C ? R.C.ft(v) : vs(v), h = pq ? ["~p~", "~q~"] : ow ? [`${q.w[0]} ${hT(a)}`, `${q.w[1]} ${hT(z)}`] : [hT(a), hT(z)], cl = ow ? "ui" : "mt";
+    if(G.card){ if(!ow && !pq) return; }
+    const f = isS(k, "tem") ? 0 : fl, zo = pq ? pg(k, "flip", 0, .12) : 1; nlI(sp, "ln", F, { st, nb:x => !pq && isInt(x / nb), o:on, zo:G.card && pq ? 0 : zo, no:q.l === "med" && q.kind === "cmp" && k < IDX.gr ? .0 : 1 });
+    if(G.card && ow) return;
+    const V = [a, z], C = [CA, CB], Fc = [FA, FB], w = h.map(x => pinW(x, fs, cl)), near = apartI(F, a, z, w[0], w[1], fs), fr = R.far === "B" || !R.far ? 1 : 0, lv = [near && fr === 0 ? 1 : 0, near && fr === 1 ? 1 : 0], gap = u * 1.9;
+    const l2 = []; V.forEach((v, i) => { const wn = pinW(pq ? h[i] : hT(-v), fs); l2.push(freeLv(F, V.map((x, j) => [x, w[j], lv[j]]).concat(l2.map((l, j) => [-V[j], wn, l])), -v, wn, fs)); });
+    const arm = isS(k, "far") ? rv(k, "far") : IDX.far != null && k > IDX.far && k <= (IDX.gr == null ? 0 : IDX.gr) ? 1 : 0; if(arm > 0) V.forEach((v, i) => armI(sp, "am" + i, F, v, -u * (.62 + i * .62), C[i], { o:1 - seg(zm, 0, .3), part:arm, sw:Math.max(3, u * .2) }));
+    const g = IDX.gr == null ? 0 : rv(k, "gr"), gi = R.gr === "A" ? 0 : 1; if(!pq) endsS(sp, F, g);
+    const wait = i => [b.x + b.w / 2 + (i ? 1 : -1) * Math.max(w[i] / 2 + u * 2.2, b.w * .17), b.y + b.h * .5];
+    V.forEach((v, i) => {
+      const A = pinAt(F, v, h[i], { fs, cls:cl, lv:lv[i], gap }), p = keepX(lerp2(wait(i), A.p, on), A.w, b), hit = R.hit && ST[k] && ST[k].ask && ST[k].ask.board && R.hit[ST[k].id];
+      if(f > 0) pinI(sp, "gh" + i, F, v, h[i], C[i], { fs, cls:cl, lv:lv[i], gap, p:keepX(A.p, A.w, b), o:.42, dash:"5 4" });
+      if(f <= 0) { pinI(sp, "pn" + i, F, v, h[i], C[i], { fs, cls:cl, p, stem:on, f:g > 0 && gi === i && !pq ? FG : Fc[i], sc:g > 0 && gi === i && !pq ? COL.ans : C[i], sel:g > 0 && gi === i && !pq }); if(hit) G.hits.push({ v:hit["AB"[i]], pts:[p, F.P(v)] }); }
+      else { const nv = -v, H2 = pq ? h[i] : hT(nv), B = pinAt(F, nv, H2, { fs, cls:"mt", lv:l2[i], gap }), rm = rideRm(F, 9.5, Math.max(...lv), fs, gap), d = archP(F, v, f, rm), at = keepX(lerp2([d[0] - F.m[0] * A.off, d[1] - F.m[1] * A.off], B.p, seg(f, .7, 1)), B.w, b); archI(sp, "ac" + i, F, v, f, C[i], rm, { o:.45 }); pinI(sp, "pn" + i, F, f >= 1 ? nv : v * (1 - 2 * f), pq ? h[i] : f < .5 ? hT(v) : H2, C[i], { fs, p:at, stem:f >= 1 ? 1 : 0, f:Fc[i] }); if(pq && f >= .98){ const e = sideI(F, nv, "opposite", u * .8, u * .9, "ui"); sp.push(txS("op" + i, e[0], e[1], "opposite", { fs:u * .8, c:C[i], cls:"ui", fix:true, own:true })); } }
+    });
+    const sg = IDX.sign == null ? 0 : k > IDX.sign ? 1 : k === IDX.sign ? S.votes.sign != null ? 1 : 0 : 0; if(!pq){ sayB(sp, "s1", F, 0, `${vs(a)} ${ltgt(a, z)} ${vs(z)}`, COL.ink, sg); sayB(sp, "s2", F, 1, `${vs(-a)} ${ltgt(-a, -z)} ${vs(-z)}`, COL.times, isS(k, "tem") ? 0 : seg(fl, .85, 1)); }
+  }
+  /* the first row out from the line where a card at v touches none of the ones in P = [[value, width, row], …] */
+  const freeLv = (F, P, v, w, fs) => { for(let l = 0; l < 4; l++) if(!P.some(([x, z, m]) => m === l && apartI(F, x, v, z, w, fs))) return l; return 3; };
+  /* how high cards may ride over zero: the room less the cards themselves (gap, and lv rows of them) */
+  const rideRm = (F, m, lv, fs, gap) => { const r = Math.min(archRoom(F), G.u * m), h = fs * 1.55; return Math.max(G.u * 1.6, Math.min(r, archRoom(F) + G.u * .8 - F.t * (gap + h + lv * (h + G.u * .4)))); };
+  const keepX = (p, w, b) => [clamp(p[0], b.x + w / 2 + 2, Math.max(b.x + w / 2 + 2, b.x + b.w - w / 2 - 2)), p[1]];
+  /* Explore with two pointers */
+  function pTwo(sp, F, L, nb, st){
+    const u = G.u, q = S.q, pq = q.kind === "pq", fs = u * 1.15, f = L.f || 0, A = Math.round(L.a), B = Math.round(L.b), V = [L.a, L.b], h = pq ? ["~p~", "~q~"] : [vs(A), vs(B)], C = [CA, CB], Fc = [FA, FB], w = h.map(x => pinW(x, fs)), near = apartI(F, L.a, L.b, w[0], w[1], fs), lv = [0, near ? 1 : 0], g = u * 1.7, rm = rideRm(F, 9, near ? 1 : 0, fs, g); G.H1 = { F, two:[] };
+    nlI(sp, "ln", F, { st, nb, av:L.op ? [[-A, vs(-A)], [-B, vs(-B)]] : [] });
+    V.forEach((v, i) => { const go = f > 0 && f < 1, d = go ? archP(F, L.fr[i], f, rm) : F.P(v), Q = pinAt(F, v, h[i], { fs, lv:lv[i], gap:g }), p = keepX(go ? [d[0] - F.m[0] * Q.off, d[1] - F.m[1] * Q.off] : Q.p, Q.w, G.rcb || F.box); if(!go) armI(sp, "am" + i, F, v, -u * (.62 + i * .55), C[i], { sw:Math.max(3, u * .19) }); pinI(sp, "pn" + i, F, v, h[i], C[i], { fs, p, stem:go ? 0 : 1, f:Fc[i] }); sp.push(hdlS("mk" + i, d, C[i], u * .48)); G.H1.two.push({ i, p, w:Q.w, h:Q.h, d }); });
+    if(L.op && !(f > 0 && f < 1)) V.forEach((v, i) => { if(!Math.round(v)) return; archI(sp, "oa" + i, F, v, 1, C[i], rm, { o:.35 }); const z = sideI(F, -v, vs(-Math.round(v)), u, u * .95); sp.push(txS("on" + i, z[0] + (absI(v - V[0]) * F.s < u * 1.75 ? i * (txW(vs(-A), u) + u * .95) * (1 - F.t) : 0), z[1] + (near ? i * u * 1.5 * F.t : 0), vs(-Math.round(v)), { fs:u, c:C[i], bg:Fc[i], bc:C[i], fix:true, own:true, z:4 })); });
+  }
+  function pChain(sp, k, b){
+    const q = S.q, R = S.R, u = G.u, L = liveAt(k), F = lineI(b, R.r, L ? L.t : R.up ? 0 : 1, { fx:.5, fy:.6 }), st = tickI(F), nb = stepI(F, { both:true }); if(L){ pTwo(sp, F, L, nb, st); return; } if(G.card) return;
+    const V = q.L, on = pg(k, "put", 0, .9), f = rv(k, "flip"), C = [CA, CB, CT], Fc = [FA, FB, "#ccfbf1"], fs = fsP(b), h = V.map(vs), w = h.map(x => pinW(x, fs)), lvO = X => { const o = [0, 1, 2].sort((i, j) => X[i] - X[j]), l = [0, 0, 0]; for(let t = 1; t < 3; t++) if(apartI(F, X[o[t - 1]], X[o[t]], w[o[t - 1]], w[o[t]], fs)) l[o[t]] = l[o[t - 1]] ? 0 : 1; return l; }, l0 = lvO(V), l1 = V.reduce((A, v) => { const wn = pinW(vs(-v), fs); A.push(freeLv(F, V.map((x, j) => [x, w[j], l0[j]]).concat(A.map((l, j) => [-V[j], wn, l])), -v, wn, fs)); return A; }, []), gap = u * 1.4, rm = rideRm(F, 9.5, Math.max(...l0), fs, gap), sh = shufBy(q, [0, 1, 2], "w");
+    nlI(sp, "ln", F, { st, nb, o:on });
+    V.forEach((v, i) => { const A = pinAt(F, v, h[i], { fs, lv:l0[i], gap }), wt = [b.x + b.w / 2 + (sh.indexOf(i) - 1) * Math.max(u * 5, b.w * .2), b.y + b.h * .5]; if(f > 0) pinI(sp, "gh" + i, F, v, h[i], C[i], { fs, lv:l0[i], gap, p:keepX(A.p, A.w, b), o:.38, dash:"5 4" }); if(f <= 0) pinI(sp, "pn" + i, F, v, h[i], C[i], { fs, p:keepX(lerp2(wt, A.p, on), A.w, b), stem:on, f:Fc[i] }); else { const B = pinAt(F, -v, vs(-v), { fs, lv:l1[i], gap }), d = archP(F, v, f, rm); archI(sp, "ac" + i, F, v, f, C[i], rm, { o:.4 }); pinI(sp, "pn" + i, F, f >= 1 ? -v : v * (1 - 2 * f), f < .5 ? h[i] : vs(-v), C[i], { fs, p:keepX(lerp2([d[0] - F.m[0] * A.off, d[1] - F.m[1] * A.off], B.p, seg(f, .7, 1)), B.w, b), stem:f >= 1 ? 1 : 0, f:Fc[i] }); } });
+    sayB(sp, "s1", F, 0, V.map(vs).join(" < "), COL.ink, IDX.put != null && k >= IDX.put ? seg(on, .8, 1) : 0); sayB(sp, "s2", F, 1, V.map(v => vs(-v)).join(" > "), COL.times, seg(f, .85, 1));
+  }
+
+  /* ---------------- tab 3: cards for the line ---------------- */
+  function rowsI(F, V, fs){ const o = [...V.keys()].sort((i, j) => V[i] - V[j]), end = [], lv = []; o.forEach(i => { const at = V[i] * F.s, z = lerp(fs * 1.7, pinW(vs(V[i]), fs) + fs * .3, F.t); let l = 0; while(end[l] != null && end[l] > at - z / 2) l++; end[l] = at + z / 2; lv[i] = l; }); return lv; }
+  const ordFs = b => clamp(Math.min(G.u * 1.2, b.w / (S.q.L.length * 3.1)), 12, 34);
+  function pOrd(sp, k, b){
+    const q = S.q, R = S.R, u = G.u, X = q.L, n = X.length, L = liveAt(k), t = L ? L.t : R.up && !G.card ? 0 : 1, fs = ordFs(b), F = lineI(b, R.r, t, { fx:.72, fy:.72 }), st = tickI(F, q.K >= 100 ? 10 : 1), nb = stepI(F, { both:true }), P = G.card ? {} : placed(), put = isS(k, "place"), Pn = put ? needLive() : null;
+    const on = IDX.ord != null && k >= IDX.ord ? isS(k, "ord") ? seg(G.e, .05, .9) : 1 : 0, cl = R.p && IDX.close != null && k >= IDX.close && k < IDX.ord ? rv(k, "close") : 0, was = R.p && IDX.close != null && k >= IDX.ord, sw = IDX.swap != null ? isS(k, "swap") ? rv(k, "swap") : 0 : 0, all = L ? 1 : on;
+    nlI(sp, "ln", F, { st, nb:all > 0 ? nb : [q.K], no:1 }); if(G.card) return;
+    const W = X.map(x => pinW(vs(x), fs)), hh = fs * 1.55, mW = Math.max(...W), lv = rowsI(F, X, fs), lo = rowsI(F, X.map(oppV), fs), gap = u * 1.1, rm = rideRm(F, 9.5, Math.max(...lv), fs, gap), H = [], drag = S.drag && S.drag.i != null && put ? S.drag : null, cAt = i => ({ fs, gap, lv:lv[i] });
+    /* where the cards wait: along the top of a flat line, down the side of an upright one */
+    const tot = W.reduce((a, x) => a + x, 0), gp = Math.min(u * .8, (b.w - tot) / (n + 1)), sx = i => t ? [b.x + (b.w - tot - gp * (n - 1)) / 2 + W.slice(0, i).reduce((a, x) => a + x + gp, 0) + W[i] / 2, b.y + hh / 2 + 3] : [b.x + mW / 2 + u * .4, b.y + b.h / 2 + (i - (n - 1) / 2) * Math.min(hh * 1.35, (b.h - hh) / Math.max(1, n - 1))];
+    X.forEach((v, i) => {
+      const at = P[i], pr = cl > 0 && R.p.includes(v), go = was && R.p.includes(v) ? 1 : Math.max(all, pr ? cl : 0), A = pinAt(F, v, vs(v), cAt(i)), G0 = at == null ? null : pinAt(F, at, vs(v), { fs, gap, lv:(S.live && S.live.rw || {})[i] || 0 }), p0 = at == null ? sx(i) : G0.p; let p = keepX(lerp2(p0, A.p, go), W[i], b), stem = at == null ? go : 1, sv = at == null ? v : lerp(at, v, go), c = CA, f = "#fff";
+      if(drag && drag.i === i) p = [drag.x, drag.y]; else if(put && Pn.off && Pn.off[0] === i) p = [p[0] + Pn.off[1], p[1] + Pn.off[2]];
+      const ck = put && Pn.chk && at != null ? near3(i) : null; if(ck === true){ c = COL.ans; f = FG; } else if(ck === false){ c = "#e11d48"; f = "#ffe4e6"; } if(put && Pn.sel === i) f = SEL;
+      if(sw > 0){ const B = pinAt(F, -v, vs(-v), { fs, gap, lv:lo[i] }), d = archP(F, v, sw, rm); p = keepX(lerp2([d[0] - F.m[0] * A.off, d[1] - F.m[1] * A.off], B.p, seg(sw, .7, 1)), W[i], b); stem = sw >= 1 ? 1 : 0; sv = sw >= 1 ? -v : v; if(sw >= .5){ c = CB; f = FB; } }
+      const Z = pinI(sp, "c" + i, F, clamp(sv, F.a, F.b), vs(sw >= .5 ? -v : v), c, { fs, p, stem:drag && drag.i === i ? at == null ? 0 : 1 : stem, f, sel:put && Pn.sel === i, o:cl > 0 && !pr ? lerp(1, .35, cl) : was && isS(k, "ord") && !R.p.includes(v) ? lerp(.35, 1, seg(G.e, 0, .4)) : 1 }); if(Z) H.push(Object.assign({ i }, Z));
+    });
+    if(cl > 0) R.p.forEach((v, i) => armI(sp, "ar" + i, F, v, u * (3 + i * .75) * lerp(1.15, 1, F.t), i ? CB : CA, { part:cl, sw:Math.max(3, u * .2) }));
+    if(L){ const h = F.P(L.v); sp.push(lnS("mkl", F.P(L.v, -Math.min(rm, u * 6)), F.P(L.v, u * .4), COL.live, { sw:2.4, dash:"6 5", z:1 }), hdlS("mk", h, COL.live, u * .56)); G.H1 = { F, one:h }; } else G.H1 = { F, cards:H, top:b.y };
+  }
+
+  /* ---------------- tab 4: clues ---------------- */
+  const winC = C => { const P = []; C.forEach(([k, n]) => { if(["cl", "fa", "at"].includes(k)) P.push(-absI(n), absI(n)); else if(k === "og" || k === "ol") P.push(n, -n); else P.push(n); }); let lo = Math.min(0, ...P) - 2, hi = Math.max(0, ...P) + 2; const F = fitsC(C); if(F.length && F.length < 40){ lo = Math.min(lo, F[0] - 1); hi = Math.max(hi, F[F.length - 1] + 1); } while(hi - lo < 10) hi - 0 < 0 - lo ? hi++ : lo--; return [Math.max(lo, -16), Math.min(hi, 16)]; };
+  function chipsI(sp, F, st){ const u = G.u, w = Math.min(F.s * .92, u * 2.5), fs = Math.min(w * .52, u * 1.15); for(let v = Math.ceil(F.a); v <= F.b; v++){ const [f, c, o, tc] = st(v), p = F.P(v); sp.push(rawS("q" + v, `<rect x="${f1(p[0] - w / 2)}" y="${f1(p[1] - w / 2)}" width="${f1(w)}" height="${f1(w)}" rx="${f1(w * .24)}" fill="${f}" stroke="${c}" stroke-width="${v === 0 ? 3 : 2}"/>`, { z:2, o }), txS("qt" + v, p[0], p[1] + fs * .35, vs(v), { fs, c:tc || c, halo:false, fix:true, own:true, z:3, o })); } return w; }
+  /* what a clue lets through, as a bar beside the line */
+  function clueBar(sp, i, F, c, w, part, o){
+    const u = G.u, col = [COL.times, CT, COL.step][i % 3], off = -(w / 2 + u * (.7 + i * 1.25)), fit = []; for(let v = Math.ceil(F.a); v <= F.b; v++) if(CLUE[c[0]].ok(v, c[1])) fit.push(v); let run = [], R2 = []; fit.forEach(v => { if(run.length && v !== run[run.length - 1] + 1){ R2.push(run); run = []; } run.push(v); }); if(run.length) R2.push(run);
+    R2.forEach((r, j) => { const a = r[0], z = r[r.length - 1], ea = a <= Math.ceil(F.a) && CLUE[c[0]].ok(a - 1, c[1]), ez = z >= Math.floor(F.b) && CLUE[c[0]].ok(z + 1, c[1]), A = a - .4 - (ea ? .25 : 0), Z = z + .4 + (ez ? .25 : 0), m = (A + Z) / 2, p = F.P(lerp(m, A, part), off), q = F.P(lerp(m, Z, part), off); if(ea || ez) sp.push(linS(`b${i}_${j}`, p, q, col, { sw:4, h0:ea, h1:ez, z:2, o })); else sp.push(lnS(`b${i}_${j}`, p, q, col, { sw:4.4, z:2, o })); });
+    const P0 = F.t ? [F.box.x + u * .75, F.P(0, off)[1] + u * .3] : [F.P(0, off)[0], F.box.y + u * 1];
+    return P0;
+  }
+  function pClue(sp, k, b){
+    const q = S.q, R = S.R, u = G.u, L = liveAt(k), C = L ? live4(L) : q.C, r0 = L ? [-9, 9] : winC(C), n = r0[1] - r0[0], t = L ? 1 : R.up && b.h / n > 17 ? 0 : 1, nr = r0, F = lineI(b, [nr[0] - .3, nr[1] + .3], t, { fy:.68, fx:.62 }); if(G.card){ const F2 = lineI(b, r0, 1, { fy:.5 }); nlI(sp, "ln", F2, { st:1, nb:[] }); return; }
+    const e0 = F.P(nr[0] - .6), e1 = F.P(nr[1] + .6); sp.push(linS("ax", e0, e1, COL.line, { sw:3, h0:true, z:1 }));
+    const pick_ = isS(k, "pick"), P = pick_ ? needLive().pk : {}, F_ = L ? fitsC(C) : R.F, ck = pick_ && needLive().chk, on = i => L ? 1 : pg(k, "c" + (i + 1), .05, .75), fin = L ? 1 : pg(k, "all", 0, .8);
+    const w = chipsI(sp, F, v => { if(pick_){ const y = P[v]; return ck && y ? R.ok(v) ? [FG, COL.ans, 1] : ["#ffe4e6", "#e11d48", 1] : y ? [SEL, COL.live, 1] : ["#fff", COL.line, 1]; } let out = 0; C.forEach((c, i) => { if(!CLUE[c[0]].ok(v, c[1])) out = Math.max(out, on(i)); }); return fin > .4 && F_.includes(v) ? [FG, COL.ans, 1] : [mixC("#ffffff", "#f1f5f9", out), mixC(COL.line, "#cbd5e1", out), 1, mixC(COL.line, "#94a3b8", out)]; });
+    if(!pick_) C.forEach((c, i) => { if(on(i) > 0) clueBar(sp, i, F, c, w, on(i), 1); }); G.H1 = { F, chips:w };
+    if(IDX.last != null && isS(k, "last") && S.votes.last != null){ const one = oneMore(q, R.F), c = one.L["abc".indexOf(S.votes.last)]; if(c) clueBar(sp, C.length, F, c[0], w, 1, 1); }
+  }
+
+  /* ---------------- always, sometimes, never ---------------- */
+  function pAsn(sp, k, b){
+    const q = S.q, R = S.R, s = R.s, u = G.u, L = liveAt(k), T = isS(k, "try") ? needLive() : L, F = lineI(b, R.r, L ? L.t : R.up ? 0 : 1, { fy:.6 }), st = tickI(F), nb = stepI(F, { both:true }), X = T ? [T.a, T.b] : isS(k, "ey") ? s.y : isS(k, "ez") || isS(k, "ans") ? s.z || s.y : null, opp = [2, 3, 5, 7, 8, 10].includes(q.i);
+    if(T){ const Y = Object.assign({}, T, { op:opp }); if(s.n === 1) pPoint(sp, F, Object.assign({ v:T.a }, Y, { v:T.a }), nb, st); else { const h = {}; pTwo(sp, F, Y, nb, st); } return; }
+    nlI(sp, "ln", F, { st, nb, av:X ? X.slice(0, s.n).flatMap(x => [[x, vs(x)]].concat(opp ? [[-x, vs(-x)]] : [])) : [] }); if(!X || G.card) return; const e = G.e < 1 && !isS(k, "ans") ? seg(G.e, .1, .9) : 1, rm = Math.min(archRoom(F), u * 8);
+    X.slice(0, s.n).forEach((v, i) => { const c = i ? CB : CA, f = i ? FB : FA, tw = s.n === 2 && X[0] === X[1]; if(tw && i) return; armI(sp, "am" + i, F, v, -u * (1 + i * .8), c, { part:e }); sp.push(dotS("d" + i, F.P(v), c, u * .32)); numI(sp, "n" + i, F, v, vs(v), c, f); if(opp && v){ archI(sp, "ac" + i, F, v, e, c, rm, { o:.55 }); if(e >= .9) { const z = sideI(F, -v, vs(-v), u, u * .95); sp.push(txS("o" + i, z[0], z[1], vs(-v), { fs:u, c, bg:"#fff", bc:c, fix:true, own:true, z:4 })); } } });
+  }
+
+  /* ---------------- the question card ---------------- */
+  function cardParts(){
+    const q = S.q, R = S.R, K = q.kind, fig = (w, h, u) => innerHeight < 520 && K !== "read" ? "" : cardFig(w, Math.min(h, clamp(innerHeight - 556, 120, 220)), u), T = h => `<div class="taskL">${h}</div>`, big = h => `<span class="eqn">${h}</span>`, or = `<span class="vs">or</span>`;
+    if(K === "read") return { t:R.C.t, s:"How far, and which way?", slot:T(`${R.nm}`), fig:fig(330, 214, 10), note:R.C.flat ? "" : `Zero is ${R.C.zero}. Each mark is 1 ${R.C.u1}.` };
+    if(K === "word" || K === "zero") return { t:R.C.t, s:"One integer for it", slot:T(R.say), note:"Which integer says how far, and which way?" };
+    if(K === "own1") return { t:"One integer", s:"How far, and which way?", slot:big(IN(q.v)), note:"Where does it go on the line? And its opposite?" };
+    if(K === "scale") return { t:"Read the line", s:"Only two numbers are there", slot:T("Which number is the arrow at?"), fig:fig(520, 120, 12), note:"Start with what each mark is worth." };
+    if(K === "six") return { t:"How far from zero?", s:"Think of both ways", slot:T(`Which integers are exactly ${q.n} from zero?`), note:"" };
+    if(K === "apart") return { t:"Opposites", s:"The same size, the other way", slot:T(`Two opposites are ${q.D} apart. What are they?`), note:"Where is zero?" };
+    if(K === "gap") return { t:"How far apart?", s:"From one integer to another", slot:big(`${IN(q.a)}<span class="vs">to</span>${IN(q.b)}`), note:"How far is it from one to the other?" };
+    if(K === "half") return { t:"Halfway", s:"The same distance from both", slot:big(`${IN(q.a)}<span class="vs">and</span>${IN(q.b)}`), note:"Which integer is halfway between them?" };
+    if(K === "cmp") return { t:"Which is greater?", s:R.C ? R.C.t : "Two integers", slot:big(`${R.C ? R.C.f(q.a) : IN(q.a)}${or}${R.C ? R.C.f(q.b) : IN(q.b)}`), note:"Decide first. Then we’ll put them on the line." };
+    if(K === "owe") return { t:"Two questions", s:R.C.t, slot:T(`${OWE[q.c].say(q.w[0], q.a)}<br>${OWE[q.c].say(q.w[1], q.b)}`), note:`${OWE[q.c].q} ${OWE[q.c].q2}` };
+    if(K === "chain") return { t:"Three at once", s:"Two signs in one line", slot:big(shufBy(q, q.L, "c").map(IN).join(`<span class="vs">,</span>`)), note:"Which one is true when we write them in a line with &lt; signs?" };
+    if(K === "pq") return { t:"Any two integers", s:"Letters for the numbers", slot:big(`<i class="lv">p</i> &lt; <i class="lv">q</i>`), fig:fig(440, 100, 13), note:`<i class="lv">p</i> is less than <i class="lv">q</i>. What happens to the order when we take their opposites?` };
+    if(K === "ord") return { t:"Put them in order", s:R.C ? R.C.t : "Cards for the line", slot:`<div class="cds">${q.L.map(x => `<span>${IN(x)}</span>`).join("")}</div>`, fig:fig(480, 70, 12), note:R.C ? `Each card is a ${R.C.what}${q.c === "temp" ? " in °C" : " in metres"}. Where does it go?` : "Where does each one go on the line?" };
+    if(K === "fix") return { t:"What went wrong?", s:`${q.w}’s ascending order`, slot:big(listC(q.L)), note:`${q.w} wrote these in ascending order, from least to greatest. Is it right?` };
+    if(K === "clue") return { t:"What could it be?", s:`${q.C.length} clues`, slot:T(q.C.map(clueS).join("<br>")), note:"Which integers fit all of the clues?" };
+    return { t:"Always, sometimes, never?", s:"A statement about integers", slot:T(`“${R.s.h}”`), note:"Try some integers. Then decide." };
+  }
+
+  /* =====================================================================
+     EXPLORE, AND THE OTHER STEPS WHERE THINGS ARE MOVED
+     ===================================================================== */
+  const ONE = ["read", "word", "zero", "own1", "scale", "six", "apart"], TWO = ["gap", "half", "cmp", "owe", "chain", "pq"], ORDK = ["ord", "fix"];
+  function firstLive(){
+    const q = S.q, R = S.R, K = q.kind, t = R.up && IDX.turn == null ? 0 : 1;
+    if(ONE.includes(K)) return { v:K === "word" || K === "own1" ? 0 : K === "zero" ? 4 : K === "six" ? -q.n : K === "apart" ? R.h : q.v, t, op:false, sw:null, from:0, chk:false, st:q.st || 1, ch:null };
+    if(TWO.includes(K)) return { a:K === "chain" ? q.L[0] : q.a, b:K === "chain" ? q.L[1] : q.b, t, f:0, fr:[0, 0], op:false, ch:null };
+    if(ORDK.includes(K)) return { P:{}, sel:null, chk:false, off:null, v:0, t, ch:null };
+    if(K === "clue"){ const c = { gt:[1, -4], lt:[1, 3], cl:[0, 5] }; q.C.forEach(([k, n]) => { if(c[k]) c[k] = [1, n]; if(k === "neg") c.lt = [1, 0]; if(k === "og") c.lt = [1, -n]; if(k === "ol") c.gt = [1, -n]; }); if(!q.C.some(z => ["gt", "ol"].includes(z[0]))) c.gt[0] = 0; if(!q.C.some(z => ["lt", "neg", "og"].includes(z[0]))) c.lt[0] = 0; ["gt", "lt"].forEach(k => { c[k][1] = clamp(c[k][1], -8, 8); }); c.cl[1] = clamp(absI(c.cl[1]), 1, 9); return { pk:{}, chk:false, c, ch:null }; }
+    const s = R.s, sg = s.sg || [1, 1]; return { a:s.sg ? 2 * sg[0] : 3, b:s.pair ? 3 : s.sg ? (s.dom ? -6 : 5 * sg[1]) : 7, t, f:0, fr:[0, 0], yes:[], no:[] };
+  }
+  function needLive(){ if(S.live && S.live.key === qKey) return S.live; S.live = Object.assign({ key:qKey }, firstLive()); if(S.q.kind === "asn") noteA(S.live); return S.live; }
+  const placed = () => S.live && S.live.key === qKey && S.live.P || {}, near3 = i => { const P = placed()[i], r = S.q.r; return P != null && absI(P - S.q.L[i]) <= .05 * (r[1] - r[0]) + 1e-9; };
+  const live4 = L => ["gt", "lt", "cl"].filter(k => L.c[k][0]).map(k => [k, L.c[k][1]]);
+
+  /* ---------------- the cards ---------------- */
+  const arrB = (act, L) => `${chip(act, -1, L.t < .5 ? "▾" : "◂")}${chip(act, 1, L.t < .5 ? "▴" : "▸")}`;
+  function putCard(){
+    const L = needLive(), v = S.q.v, d = v - L.v, w = dirW(S.R);
+    return `<div class="vHead">Where is ${IN(v)}?</div><div class="ovBtns">${arrB("mv", L)}${chip("chk", 1, "Check", " go")}</div>${L.chk ? vsay(d ? `The pointer is at ${IN(L.v)}. ${IN(v)} is ${d > 0 ? w[0] === "up" ? "further up" : "further to the right" : w[0] === "up" ? "further down" : "further to the left"}.` : `Yes: ${absI(v)} from zero.`, d ? "ask" : "good") : `<div class="tryL">Count from zero, or from the nearest number.</div>`}`;
+  }
+  function placeCard(){
+    const L = needLive(), X = S.q.L, n = X.length, on = Object.keys(L.P).filter(i => L.P[i] != null).length, good = [...X.keys()].filter(near3).length;
+    return `<div class="goL">${X.map((x, i) => chip("sel", i, IN(x), L.sel === i ? " on" : "")).join("")}</div><div class="ovBtns">${chip("nud", -1, S.R.up ? "▾" : "◂", "", L.sel == null)}${chip("nud", 1, S.R.up ? "▴" : "▸", "", L.sel == null)}${chip("chk", 1, "Check", " go", !on)}</div>${L.chk ? vsay(good === n ? "All of them are close." : `${good} of ${n} ${good === 1 ? "is" : "are"} close.${on < n ? ` ${n - on} still to place.` : ""}`, good === n ? "good" : "ask") : `<div class="tryL">${on ? `${on} of ${n} placed` : "Drag a card, or choose one and click the line."}</div>`}`;
+  }
+  function pickCard(){
+    const q = S.q, R = S.R, L = needLive(), P = Object.keys(L.pk).filter(x => L.pk[x]).map(Number), ok = P.filter(R.ok).length, bad = P.length - ok, miss = R.F.length - ok;
+    return `<div class="vHead">Which integers fit?</div><ul class="ck cks">${q.C.map(c => `<li><span>${clueS(c)}</span></li>`).join("")}</ul><div class="ovBtns">${chip("chk", 1, "Check", " go", !P.length)}${chip("clr", 1, "Clear", "", !P.length)}</div>${L.chk ? vsay(!bad && !miss ? `All ${R.F.length} of them, and nothing else.` : `${ok ? `${ok} of these ${ok === 1 ? "fits" : "fit"}.` : "None of these fit."}${bad ? ` ${bad} ${bad === 1 ? "doesn’t" : "don’t"}.` : ""}${miss ? " There are more to find." : ""}`, !bad && !miss ? "good" : "ask") : `<div class="tryL">${P.length ? `${P.length} chosen` : "Click a number to choose it. Click again to put it back."}</div>`}`;
+  }
+  /* always, sometimes, never: who is who, and what it says for them */
+  function rolesA(L){ const s = S.R.s; if(s.n === 1) return [L.a]; if(!s.dom || s.dom(L.a, L.b)) return [L.a, L.b]; return s.dom(L.b, L.a) ? [L.b, L.a] : null; }
+  function noteA(L){ const s = S.R.s, X = rolesA(L); if(!X) return; const k = X.join(), D = s.ok(...X) ? L.yes : L.no; if(!D.includes(k)) D.push(k); }
+  function tryCard(){
+    const L = needLive(), s = S.R.s, X = rolesA(L), ok = X && s.ok(...X), one = s.n === 1;
+    return `<div class="stm">“${s.h}”</div>${one ? `<div class="ovBtns">${arrB("mv", L)}${chip("opp", 1, "Go to its opposite", "", !!s.sg || !L.a)}</div>` : `${stepr("sa", `<b class="cStart">Blue</b>`, IN(L.a), lim("a", L, -1), lim("a", L, 1))}${stepr("sb", `<b class="cStep">Orange</b>`, IN(L.b), lim("b", L, -1), lim("b", L, 1))}`}${X ? vsay(`${exS(s, X)} <b>${ok ? "True." : "Not true."}</b>`, ok ? "good" : "bad") : vsay(L.a === L.b ? "Use two different integers." : "They are the same distance from zero. Move one of them.", "ask")}<ul class="ck"><li class="${L.yes.length ? "y" : ""}">One where it is true</li><li class="${L.no.length ? "n" : ""}">One where it isn’t</li></ul>`;
+  }
+  const inR = v => v >= S.R.r[0] && v <= S.R.r[1];
+  function lim(k, L, d){ const s = S.R.s, v = L[k] + d; if(!inR(v)) return true; if(S.q.kind !== "asn") return false; if(s.sg && Math.sign(v) !== s.sg[k === "a" ? 0 : 1]) return true; return false; }
+  function rngOf(L){ const st = S.q.kind === "scale" ? L.st : 1; return S.q.kind === "scale" ? [-10 * st, 10 * st, st] : [...S.R.r, 1]; }
+
+  /* things to make in Explore. Each one can be done with what is there */
+  const top1 = L => rngOf(L)[1] / rngOf(L)[2], CH = {
+    one:[L => { const n = rnd(2, top1(L)) * rngOf(L)[2]; return { h:`Put it ${vs(n)} from zero, on the negative side.`, ok:v => v === -n }; }, L => { const n = rnd(1, top1(L)) * rngOf(L)[2] * pick([1, -1]); return { h:`Put it where its opposite is ${IN(n)}.`, ok:v => v === -n }; }, L => { const n = rnd(2, top1(L)) * rngOf(L)[2]; return { h:`Put it ${vs(2 * n)} from its opposite.`, ok:v => absI(v) === n }; }, () => ({ h:"Put it on the integer that is its own opposite.", ok:v => v === 0 }), L => { const s = rngOf(L)[2], a = rnd(1, Math.max(1, top1(L) - 5)) * s, d = rnd(2, 4) * s; return { h:`Put it at the number that is ${vs(d)} less than ${IN(-a)}.`, ok:v => v === -a - d }; }, L => { const s = rngOf(L)[2], a = rnd(1, 3) * s, d = rnd(4, Math.min(6, top1(L))) * s; return { h:`Put it at the number that is ${vs(d)} more than ${IN(-a)}.`, ok:v => v === d - a }; }],
+    two:[() => ({ h:"Make blue greater, with orange further from zero.", ok:(a, b) => a > b && absI(b) > absI(a) }), () => ({ h:"Make blue less than orange, and closer to zero.", ok:(a, b) => a < b && absI(a) < absI(b) }), () => ({ h:"Make them opposites.", ok:(a, b) => a === -b && a !== 0 }), () => { const d = rnd(5, 12); return { h:`Make them ${d} apart, with zero between them.`, ok:(a, b) => absI(a - b) === d && a * b < 0 }; }, () => { const d = rnd(2, 5); return { h:`Make them both negative, and ${d} apart.`, ok:(a, b) => absI(a - b) === d && a < 0 && b < 0 }; }, () => { const m = pick([-3, -2, -1, 1, 2]); return { h:`Make ${IN(m)} halfway between them.`, ok:(a, b) => a + b === 2 * m && a !== b }; }, () => ({ h:"Make both of them less than their opposites, with blue greater than orange.", ok:(a, b) => a < 0 && b < 0 && a > b })],
+    clue:[() => ({ h:"Leave exactly 1 integer.", ok:F => F && F.length === 1 }), () => ({ h:"Leave no integers at all.", ok:F => F && !F.length }), () => { const n = rnd(3, 6), p = rnd(1, n - 2); return { h:`Leave ${n} integers, with ${p} of them positive.`, ok:F => F && F.length === n && F.filter(x => x > 0).length === p }; }, () => { const v = -rnd(2, 7); return { h:`Leave only ${IN(v)}.`, ok:F => F && F.length === 1 && F[0] === v }; }, () => { const n = pick([3, 5, 7, 9]); return { h:`Leave ${n} integers with only one clue.`, ok:(F, L) => F && F.length === n && live4(L).length === 1 }; }]
+  };
+  function chalOrd(L){ const o = S.R.o, C = [], [lo, hi] = S.R.r; for(let i = 1; i < o.length; i++) if(o[i] - o[i - 1] > 1) C.push({ h:`Put the pointer between ${IN(o[i - 1])} and ${IN(o[i])}.`, ok:v => v > o[i - 1] && v < o[i] }); o.forEach(x => { if(!o.includes(x + 1) && x + 1 <= hi) C.push({ h:`Put it at the first integer greater than ${IN(x)}.`, ok:v => v === x + 1 }); }); if(o[0] > lo) C.push({ h:"Make it less than every card.", ok:v => v < o[0] }); return pick(C); }
+  const finC = L => L.c.cl[0] || L.c.gt[0] && L.c.lt[0], fitL = L => finC(L) ? fitsC(live4(L)) : null;
+  const okCh = (c, L) => { const K = S.q.kind; return !!(c && (ONE.includes(K) ? c.ok(L.v) : TWO.includes(K) ? c.ok(L.a, L.b) : ORDK.includes(K) ? c.ok(L.v) : c.ok(fitL(L), L))); };
+  function newChal(L){ const K = S.q.kind, G_ = ONE.includes(K) ? CH.one : TWO.includes(K) ? CH.two : CH.clue; for(let i = 0; i < 60; i++){ const c = ORDK.includes(K) ? chalOrd(L) : pick(G_)(L); if(!okCh(c, L) && !(L.ch && L.ch.h === c.h)) return c; } return null; }
+  const turnB = L => chip("turn", 1, L.t < .5 ? "Lay the line flat" : "Stand the line up");
+  function liveCard(){
+    const L = needLive(), q = S.q, K = q.kind, c = L.ch, done = okCh(c, L);
+    if(K === "asn") return tryCard() + `<div class="ovBtns">${turnB(L)}</div>`;
+    if(ONE.includes(K)){
+      const v = Math.round(L.v), r = rngOf(L), SCL = [1, 2, 5, 10, 20, 25, 50, 100]; return `<div class="bigN">${IN(v)}</div>${tiles([tile("Direction", v ? wayW(v) : "none", "wd"), tile("Size", vs(absI(v))), tile("Opposite", IN(oppV(v)), "cStep")])}${K === "scale" ? stepr("scl", "Each mark is worth", L.st, L.st <= 1, L.st >= 100) : ""}<div class="ovBtns">${arrB("mv", L)}${chip("opp", 1, "Go to its opposite", "", !v)}${tog("shop", L.op, "Show its opposite")}${turnB(L)}</div>${chalB(L, c && c.h, done)}`;
+    }
+    if(TWO.includes(K)){
+      const a = Math.round(L.a), b = Math.round(L.b), pq = K === "pq", P = `<i class="lv">p</i>`, Q = `<i class="lv">q</i>`; if(pq) return `${stepr("sa", P, IN(a), lim("a", L, -1), lim("a", L, 1))}${stepr("sb", Q, IN(b), lim("b", L, -1), lim("b", L, 1))}${vsay(`<span class="nw">${P} ${LTGT(a, b)} ${Q}</span>, and the opposite of ${P} ${a === b ? "is equal to" : a < b ? "is greater than" : "is less than"} the opposite of ${Q}: ${HL(oppV(a), oppV(b))}.`, "ask")}<div class="ovBtns">${chip("flip", 1, "Go to their opposites")}${tog("shop", L.op, "Show opposites")}${turnB(L)}</div>`;
+      return `${stepr("sa", `<b class="cStart">Blue</b>`, IN(a), lim("a", L, -1), lim("a", L, 1))}${stepr("sb", `<b class="cStep">Orange</b>`, IN(b), lim("b", L, -1), lim("b", L, 1))}${tiles([tile("Greater", a === b ? "equal" : IN(Math.max(a, b)), a === b ? "cG wd" : "cG"), tile("Further from 0", absI(a) === absI(b) ? "same" : IN(absI(a) > absI(b) ? a : b), absI(a) === absI(b) ? "wd" : ""), tile("Apart", vs(absI(a - b)))])}${vsay(HL(a, b), "ask")}<div class="ovBtns">${chip("flip", 1, "Go to their opposites")}${tog("shop", L.op, "Show opposites")}${turnB(L)}</div>${chalB(L, c && c.h, done)}`;
+    }
+    if(ORDK.includes(K)){ const o = S.R.o, v = L.v, lo = o.filter(x => x < v).pop(), hi = o.find(x => x > v), w = o.includes(v) ? `Exactly at ${IN(v)}.` : lo == null ? `Less than ${IN(hi)}, so less than every card.` : hi == null ? `Greater than ${IN(lo)}, so greater than every card.` : `Greater than ${IN(lo)}, and less than ${IN(hi)}.`; return `<div class="bigN">${IN(v)}</div>${vsay(w, "ask")}<div class="ovBtns">${arrB("mv", L)}${turnB(L)}</div>${chalB(L, c && c.h, done)}`; }
+    /* the clue maker */
+    const F = fitL(L), n = live4(L).length, row = (k, t, lo, hi) => `<div class="clr">${tog("on" + k, L.c[k][0], t)}${stepr("n" + k, "", IN(L.c[k][1]), !L.c[k][0] || L.c[k][1] <= lo, !L.c[k][0] || L.c[k][1] >= hi)}</div>`;
+    return `${row("gt", "Greater than", -9, 8)}${row("lt", "Less than", -8, 9)}${row("cl", "Closer to 0 than", 1, 9)}${vsay(!n ? "No clues yet, so every integer fits." : !F ? "They never stop. Add a clue to end them." : !F.length ? "No integer fits." : `${cap(intN(F.length))}: ${F.length > 9 ? `from ${IN(F[0])} to ${IN(F[F.length - 1])}` : listC(F)}.`, "ask")}${chalB(L, c && c.h, done)}`;
+  }
+
+  /* ---------------- hands on the board ---------------- */
+  const setOne = (L, v) => { const r = rngOf(L), K = S.q.kind, n = clamp(Math.round(v / r[2]) * r[2], r[0], r[1]); if(K === "asn"){ const s = S.R.s; L.a = s.sg && Math.sign(n) !== s.sg[0] ? s.sg[0] : n; noteA(L); } else L.v = n; L.chk = false; };
+  function setTwo(L, i, v){
+    const r = S.R.r, k = i ? "b" : "a", s = S.q.kind === "asn" ? S.R.s : null; let n = clamp(Math.round(v), r[0], r[1]); if(s && s.sg && Math.sign(n) !== s.sg[i]) n = s.sg[i];
+    L[k] = n; if(s && s.pair){ const o = i ? "a" : "b", g = Math.sign(L[o]) || 1; if(!n){ L[k] = n = Math.sign(v) >= 0 ? 1 : -1; } L[o] = g * absI(n); } if(s) noteA(L);
+  }
+  const cardAt = p => { const Z = G.H1; return Z && Z.cards ? Z.cards.slice().reverse().find(h => absI(p[0] - h.x) < Math.max(h.w / 2 + 4, 20) && absI(p[1] - h.y) < Math.max(h.h / 2 + 3, 18)) : null; };
+  const pinHit = p => { const Z = G.H1; if(!Z || !Z.two) return null; const I = Z.two.filter(h => absI(p[0] - h.p[0]) < Math.max(h.w / 2 + 4, 20) && absI(p[1] - h.p[1]) < Math.max(h.h / 2 + 4, 18)); if(I.length) return I[I.length - 1]; const D = Z.two.map(h => ({ h, d:dist(p, h.d) })).filter(x => x.d < Math.max(G.u * 1.5, 24)).sort((a, b) => a.d - b.d || b.h.i - a.h.i); return D.length ? D[0].h : null; };
+  const onAxis = (p, w) => { const Z = G.H1; if(!Z) return false; const v = Z.F.V(p); return absI(Z.F.off(p)) < w && v > Z.F.a - .6 && v < Z.F.b + .6; };
+  function handDown(p){
+    if(!liveOn() || S.go) return false; const L = needLive(), Z = G.H1, F = Z && Z.F; if(!F) return false;
+    if(Z.chips){ if(curId() !== "pick" || !onAxis(p, Math.max(Z.chips * .62, 16))) return false; const v = Math.round(F.V(p)); if(v < Math.ceil(F.a) || v > F.b) return false; L.pk[v] = !L.pk[v]; L.chk = false; REST.clear(); draw(); return false; }
+    if(Z.cards){
+      const h = cardAt(p); if(h){ L.sel = h.i; S.drag = { i:h.i, off:[h.x - p[0], h.y - p[1]], from:p, x:h.x, y:h.y, moved:false }; REST.clear(); return true; }
+      if(L.sel != null && onAxis(p, G.u * 2)){ putAt(L.sel, F.V(p)); draw(); } return false;
+    }
+    if(Z.two && !(S.q.kind === "asn" && S.R.s.n === 1)){ const h = pinHit(p); if(!h) return false; S.drag = { two:h.i, dv:(h.i ? L.b : L.a) - F.V(p) }; return true; }
+    if(Z.one && (dist(p, Z.one) < Math.max(G.u * 1.6, 26) || onAxis(p, G.u * 1.7))){ const near = dist(p, Z.one) < Math.max(G.u * 1.6, 26); S.drag = { one:true, dv:near ? (S.q.kind === "asn" ? L.a : L.v) - F.V(p) : 0 }; if(!near) setOne(L, F.V(p)); return true; }
+    return false;
+  }
+  /* a card keeps its row while nothing there touches it; if something does, it takes the first free one */
+  function putAt(i, v){ const L = needLive(), r = S.q.r, F = G.H1 && G.H1.F, X = S.q.L; L.P[i] = clamp(Math.round(v), r[0], r[1]); L.rw = L.rw || {};
+    if(F){ const fs = ordFs(F.box), T = Object.keys(L.P).filter(j => +j !== +i && L.P[j] != null).map(j => [L.P[j], pinW(vs(X[j]), fs), L.rw[j] || 0]), w = pinW(vs(X[i]), fs), free = l => !T.some(([x, z, m]) => m === l && apartI(F, x, L.P[i], z, w, fs)); if(L.rw[i] == null || !free(L.rw[i])) L.rw[i] = freeLv(F, T, L.P[i], w, fs); }
+    L.chk = false; REST.clear(); }
+  function handMove(p){
+    const D = S.drag, Z = G.H1; if(!D || !Z) return; const L = needLive(), F = Z.F;
+    if(D.one){ setOne(L, F.V(p) + D.dv); return; } if(D.two != null){ setTwo(L, D.two, F.V(p) + D.dv); return; }
+    if(!D.moved && dist(p, D.from) < 6) return; D.moved = true; const b = F.box; D.x = clamp(p[0] + D.off[0], b.x + 10, b.x + b.w - 10); D.y = clamp(p[1] + D.off[1], b.y + 8, b.y + b.h - 8); if(F.t) D.y = Math.min(D.y, F.Z[1] - G.u * 1.2); else D.x = Math.min(D.x, F.Z[0] - G.u * 1.2); putAt(D.i, F.V([D.x, D.y]));
+  }
+  function handUp(){ const D = S.drag; if(!D || D.i == null || !D.moved) return; const L = needLive(), F = G.H1.F, fs = ordFs(F.box), A = pinAt(F, L.P[D.i], vs(S.q.L[D.i]), { fs, gap:G.u * 1.1, lv:(L.rw || {})[D.i] || 0 }), Q = keepX(A.p, A.w, F.box); L.off = [D.i, D.x - Q[0], D.y - Q[1]]; goLive({ off:[D.i, 0, 0] }, 220, () => { L.off = null; }); }
+  function handOver(p){ if(!liveOn() || !G.H1) return ""; const Z = G.H1; if(Z.chips) return curId() === "pick" && onAxis(p, Math.max(Z.chips * .62, 16)) ? "pointer" : ""; if(Z.cards) return cardAt(p) ? "grab" : needLive().sel != null && onAxis(p, G.u * 2) ? "pointer" : ""; if(Z.two && !(S.q.kind === "asn" && S.R.s.n === 1)) return pinHit(p) ? "grab" : ""; return Z.one && (dist(p, Z.one) < Math.max(G.u * 1.6, 26) || onAxis(p, G.u * 1.7)) ? "grab" : ""; }
+
+  function onAct(act, v){
+    if(!liveOn() || S.go) return; const L = needLive(), q = S.q, K = q.kind, d = +v, asn = K === "asn";
+    if(act === "turn"){ goLive({ t:L.t < .5 ? 1 : 0 }, 1000, () => { L.t = Math.round(L.t); }); return; }
+    if(act === "mv"){ if(ORDK.includes(K)) L.v = clamp(L.v + d, ...S.R.r); else setOne(L, (asn ? L.a : L.v) + d * rngOf(L)[2]); }
+    else if(act === "chk"){ L.chk = true; REST.clear(); }
+    else if(act === "opp"){ const x = asn ? L.a : L.v; if(!x) return; L.from = x; L.sw = 0; goLive({ sw:1 }, 1300, () => { L.sw = null; if(asn){ L.a = -x; noteA(L); } else L.v = -x; draw(); }); return; }
+    else if(act === "shop") L.op = !L.op;
+    else if(act === "scl"){ const Z = [1, 2, 5, 10, 20, 25, 50, 100], i = clamp(Z.indexOf(L.st) + d, 0, Z.length - 1), m = L.v / L.st; L.st = Z[i]; L.v = m * L.st; L.ch = null; }
+    else if(act === "sa" || act === "sb") setTwo(L, act === "sb" ? 1 : 0, L[act[1]] + d + (asn && S.R.s.pair && L[act[1]] + d === 0 ? d : 0));
+    else if(act === "flip"){ L.fr = [L.a, L.b]; L.f = 0; goLive({ f:1 }, 1500, () => { L.a = oppV(L.fr[0]); L.b = oppV(L.fr[1]); L.f = 0; draw(); }); return; }
+    else if(act === "sel"){ L.sel = L.sel === d ? null : d; REST.clear(); } else if(act === "nud" && L.sel != null) putAt(L.sel, (L.P[L.sel] == null ? 0 : L.P[L.sel]) + d * Math.max(1, Math.round((q.r[1] - q.r[0]) / 40)));
+    else if(act === "clr"){ L.pk = {}; L.chk = false; REST.clear(); }
+    else if(/^on(gt|lt|cl)$/.test(act)) L.c[act.slice(2)][0] = L.c[act.slice(2)][0] ? 0 : 1;
+    else if(/^n(gt|lt|cl)$/.test(act)){ const k = act.slice(1), B = { gt:[-9, 8], lt:[-8, 9], cl:[1, 9] }[k]; L.c[k][1] = clamp(L.c[k][1] + d, ...B); }
+    else if(act === "chal") L.ch = newChal(L);
+    draw();
+  }
+  function dynText(){ return null; }
+
+  /* ---------------- your own ---------------- */
+  const OWN = { 1:["-12"], 2:["-8", "-3"], 3:["-7, 4, -2, 0, 9"], 4:["-6", "2", ""] }, canOwn = () => true;
+  function ownForm(t){
+    const O_ = OWN[t], i1 = (id, v, w) => `<input id="${id}" value="${esc(v)}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="${w}">`;
+    if(t === 1) return { title:"Your own integer", html:`<span class="lab">Integer</span>${i1("oA", O_[0], "An integer")}`, note:`From ${vs(-1000)} to 1000.` };
+    if(t === 2) return { title:"Your own pair", html:`<span class="lab">First</span>${i1("oA", O_[0], "The first integer")}<span class="lab">Second</span>${i1("oB", O_[1], "The second integer")}`, note:`Two different integers from ${vs(-1000)} to 1000.` };
+    if(t === 3) return { title:"Your own cards", html:`<span class="lab">Integers</span>${i1("oA", O_[0], "The integers for the cards")}`, note:`From 3 to 7 different integers, with commas between them. From ${vs(-1000)} to 1000.` };
+    return { title:"Your own clues", html:`<span class="lab">Greater than</span>${i1("oA", O_[0], "Greater than this")}<span class="lab">Less than</span>${i1("oB", O_[1], "Less than this")}<span class="lab">Closer to 0 than</span>${i1("oC", O_[2], "Closer to zero than this")}`, note:"Leave one empty if you don’t want it." };
+  }
+  function ownWire(){}
+  const readI = s => { const z = String(s).trim().replace(/[\u2212\u2013\u2014]/g, "-").replace(/\s+/g, ""); return /^[+-]?\d{1,7}$/.test(z) ? +z || 0 : null; };
+  function ownParse(t){
+    const val = id => { const e = $(id); return e ? e.value : ""; }; OWN[t] = OWN[t].map((o, i) => $("o" + "ABC"[i]) ? val("o" + "ABC"[i]) : o); const base = { tab:t, l:"own", own:1 }, bad = m => ({ err:m }), far = `Use integers from ${vs(-1000)} to 1000.`;
+    if(t === 1){ const v = readI(val("oA")); if(v == null) return bad("Type one integer, such as −12."); if(absI(v) > 1000) return bad(far); return { q:Object.assign(base, { kind:"own1", v }) }; }
+    if(t === 2){ const a = readI(val("oA")), b = readI(val("oB")); if(a == null || b == null) return bad("Type two integers, such as −8 and −3."); if(absI(a) > 1000 || absI(b) > 1000) return bad(far); if(a === b) return bad("Use two different integers."); return { q:Object.assign(base, { kind:"cmp", a, b }) }; }
+    if(t === 3){
+      const L = val("oA").split(/[,;]+|\s+(?=[-+\u2212\u2013\d])/).map(x => x.trim()).filter(Boolean).map(readI); if(L.some(x => x == null)) return bad("Type integers with commas between them: −7, 4, −2, 0, 9."); if(L.length < 3 || L.length > 7) return bad("Use from 3 to 7 integers."); if(L.some(x => absI(x) > 1000)) return bad(far); if(new Set(L).size < L.length) return bad("Use each integer once.");
+      const r = symR(Math.max(...L.map(absI), 8)), K = [5, 10, 20, 50, 100, 200, 500].filter(x => x <= r[1] * .7).pop() || 5; return { q:Object.assign(base, { kind:"ord", L, r, K }) };
+    }
+    const T = ["oA", "oB", "oC"].map(i => val(i).trim()), V = T.map(x => x === "" ? "" : readI(x)); if(V.some(x => x == null)) return bad("Type an integer, or leave the box empty."); if(V.every(x => x === "")) return bad("Give at least one clue."); if(V.some(x => x !== "" && absI(x) > 14)) return bad(`Use integers from ${vs(-14)} to 14 here.`); if(V[2] === 0) return bad("Nothing is closer to zero than 0. Try another number.");
+    const C = [["gt", V[0]], ["lt", V[1]], ["cl", V[2]]].filter(c => c[1] !== ""); if(V[2] === "" && (V[0] === "" || V[1] === "")) return bad("With only that clue they never stop. Add another one."); const F = fitsC(C); if(!F.length) return bad("No integer fits those clues."); return { q:Object.assign(base, { kind:"clue", C }) };
+  }
+
+  /* ---------------- settings, and the start ---------------- */
+  function paintRows(){ $("workTitle").textContent = "The record"; }
+  { const l = new URLSearchParams(location.search).get("level"), el = $("levSel"); if(l && [...el.options].some(o => o.value === l)) urlSet("lev", l); }
+  wireSet("levSel", "lev", "new"); wireSet("lineSel", "line", () => { setQuestion(S.q); }); wireSet("whatToggle", "what"); wireSet("temToggle", "tem");
+  startStage({});
+
+  window.__HFW__ = {
+    S, get ST(){ return ST; }, get IDX(){ return IDX; }, get WL(){ return WL; }, G, REST, REVEAL, CH, CTX, THINGS, SAYS, ASN, CLUE, clueS, clueOk, fitsC, oneMore, rolesA, noteA, tilt, lineI, winC, near3, placed, putAt, setOne, setTwo, newChal, okCh, live4, fitL, get RV(){ return RV; }, setRV(id, t){ RV = { id, key:qKey, t }; },
+    derive, makeQ, okQ, qSig, DEFQ, outcomeOf, sceneAt, sceneRaw, frame, ovFor, resFor, boxOf, hitB, txW, needLive, onAct, handDown, handMove, handUp, handOver, liveOn, boxAt, rowHTML, tipOf, atLev, ownParse,
+    setQuestion, next, back, again, showAll, newQ, draw, setMode, rework, openOwn, closeOwn, useOwn, setCalc, setLens, vote, get shell(){ return shell; }
+  };
+})();
+</script>
+</body>
+</html>

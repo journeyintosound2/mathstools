@@ -5,7 +5,7 @@ next, so a tree, a square, a list of outcomes and a row of piles are seen as fou
 
 Include these after `tools/relate/` `util.js`, `bits.js`, `stage.js`, `steps.js` and `parts.js`, in this order. Used by **Two Shots: Both, One or None**
 (`tools/tool-shell/src/two-shots.html`, without `play.js` and `bag.js`), **Does It Remember? Put It Back or Keep It** (`does-it-remember.html`) and **At Least One: Who Is Left?**
-(`at-least-one.html`), all 26 December 2026, and **Stand-In: Design a Simulation** (`stand-in.html`, 27 December 2026), which adds `share.js` and `standin.js`. **Venn Diagrams: Guess My Rules** (`venn-diagrams.html`, 27 December 2026) uses `chance.js`, `play.js` and `share.js`, with `decks.js` and `venn.js`. Plan for the series: project doc `claude/probability-series-plan.md`.
+(`at-least-one.html`), all 26 December 2026, and **Stand-In: Design a Simulation** (`stand-in.html`, 27 December 2026), which adds `share.js` and `standin.js`. **Venn Diagrams: Guess My Rules** (`venn-diagrams.html`, 27 December 2026) uses `chance.js`, `play.js` and `share.js`, with `decks.js` and `venn.js`. **Same People, Two Pictures** (`same-people-two-pictures.html`, 27 December 2026) uses `chance.js`, `crowd.js`, `play.js`, `share.js` and `venn.js`, with `twopics.js`. Plan for the series: project doc `claude/probability-series-plan.md`.
 
 | File | What it is |
 |---|---|
@@ -19,6 +19,7 @@ Include these after `tools/relate/` `util.js`, `bits.js`, `stage.js`, `steps.js`
 | `standin.js` | What can stand in: a coin, a die, digits 0 to 9, numbers 00 to 99, a spinner with 3 to 5 parts (`DEV`, `faceF`, `facesS`, `faceH`, `rollD`), painted green for yes. Ten stickers (`STK`, `stickerH`), each with its own shape and colour, and a packet (`packH`) |
 | `decks.js` | Cards and rules for sorting: numbers, fractions, quadrilaterals (real corners, so every property is worked out), graphs and expressions. Each rule has a test (`t`), its words (`lab`), and why a card fits (`y`) or does not (`n`); `whyR` picks one. `relOf` says whether two rules overlap, are apart, or sit one inside the other, for every card there could be. Used by Venn Diagrams |
 | `venn.js` | The Venn picture with two or three circles: overlapping, apart, inside, or the same circle. `fitV` gives every region room for its cards, `slotV` the place of each one, `midV` the middle of a region; shaded, hatched (impossible) and outlined regions |
+| `twopics.js` | The same people in a Venn diagram and in a two-way table. `twoP` makes room for both, `twoS` draws them at any moment of the change (`t` 0 the Venn, 1 the table), `pplS` walks the people across, `litS` lights a group in either. `tabP` and `tabS` draw a table with any number of rows and columns. The groups are 1 (first only), 2 (second only), 3 (both) and 0 (neither) |
 
 ## Rules for the series
 - **Say it the same way everywhere**: *a share of a share* (multiply), *put the groups together* (add), *who is left?* (take from 1).

@@ -61,6 +61,8 @@ window.MMT_SERIES = {
   "integers": {
     "name": "Integers",
     "tools": [
+      "/interactive-tools/stage-4/number/how-far-which-way/",
+      "/interactive-tools/stage-4/number/what-is-the-minus-doing/",
       "/interactive-tools/stage-4/number/negatives-on-the-number-line/",
       "/interactive-tools/stage-4/number/integer-addition/",
       "/interactive-tools/stage-4/number/integer-combined-signs/"
@@ -297,6 +299,13 @@ window.MMT_SERIES = {
       "/interactive-tools/stage-5/statistics-probability/stand-in/",
       "/interactive-tools/stage-5/statistics-probability/battle-royale/",
       "/interactive-tools/stage-5/statistics-probability/coin-flip/"
+    ]
+  },
+  "venn-tables": {
+    "name": "Venn diagrams and two-way tables",
+    "tools": [
+      "/interactive-tools/stage-5/statistics-probability/venn-diagrams/",
+      "/interactive-tools/stage-5/statistics-probability/same-people-two-pictures/"
     ]
   }
 };
@@ -1203,6 +1212,48 @@ window.MMT_TOOL_RELATED = {
       "/interactive-tools/stage-5/number/compound-interest/"
     ]
   },
+  "/interactive-tools/stage-4/number/how-far-which-way/": {
+    "related": [
+      "/interactive-tools/stage-4/number/which-is-bigger/",
+      "/interactive-tools/stage-4/algebra/double-numberline/",
+      "/interactive-tools/stage-4/number/order-of-operations-in-words/"
+    ],
+    "also": [
+      {
+        "href": "/worksheet-creators/stage-4/number/negatives-on-the-number-line.html",
+        "label": "Worksheet: Negatives on the Number Line",
+        "small": "Place, order and compare integers (from Number Line: Missing Value)"
+      },
+      {
+        "href": "/online-quizzes/stage-4/number/negatives-on-the-number-line.html",
+        "label": "Quiz: Negatives on the Number Line",
+        "small": "Place a number between the marks, compare and order (from Number Line: Missing Value)"
+      }
+    ]
+  },
+  "/interactive-tools/stage-4/number/what-is-the-minus-doing/": {
+    "related": [
+      "/interactive-tools/stage-4/algebra/double-numberline/",
+      "/interactive-tools/stage-4/number/order-of-operations-in-words/"
+    ],
+    "also": [
+      {
+        "href": "/worksheet-creators/stage-4/number/integer-addition.html",
+        "label": "Worksheet: Adding and Subtracting Integers",
+        "small": "From the older tool, until this series has its own"
+      },
+      {
+        "href": "/online-quizzes/stage-4/number/integer-addition.html",
+        "label": "Quiz: Adding and Subtracting Integers",
+        "small": "From the older tool, until this series has its own"
+      },
+      {
+        "href": "/online-quizzes/stage-4/number/integer-combined-signs.html",
+        "label": "Quiz: Combined Signs",
+        "small": "5 − (−3) and −2 + (−4), with arrows"
+      }
+    ]
+  },
   "/interactive-tools/stage-4/number/integer-addition/": {
     "related": [
       "/interactive-tools/stage-4/number/order-of-operations-in-words/"
@@ -1598,6 +1649,13 @@ window.MMT_TOOL_RELATED = {
       "/interactive-tools/stage-5/statistics-probability/venn-diagrams/"
     ]
   },
+  "/interactive-tools/stage-5/statistics-probability/same-people-two-pictures/": {
+    "related": [
+      "/interactive-tools/stage-5/statistics-probability/at-least-one/",
+      "/interactive-tools/stage-5/statistics-probability/samples-and-surveys/",
+      "/interactive-tools/stage-4/statistics-probability/what-kind-of-data/"
+    ]
+  },
   "/interactive-tools/stage-5/statistics-probability/venn-diagrams/": {
     "related": [
       "/interactive-tools/stage-4/number/factor-circles/",
@@ -1609,6 +1667,10 @@ window.MMT_TOOL_RELATED = {
 };
 
 window.MMT_MENU_TEXT = {
+  "/interactive-tools/stage-5/statistics-probability/same-people-two-pictures/": {
+    "label": "Same People, Two Pictures",
+    "small": "Turn a Venn diagram into a two-way table, then fill one in from the fewest clues"
+  },
   "/interactive-tools/stage-5/statistics-probability/venn-diagrams/": {
     "label": "Venn Diagrams: Guess My Rules",
     "small": "Find the two secret rules, then choose the picture that is always true"
@@ -2955,6 +3017,18 @@ window.MMT_MENU_TEXT = {
   "/interactive-tools/stage-4/number/factor-circles/lesson-plan.html": {
     "label": "Lesson plan",
     "small": "A lesson built around the circles"
+  },
+  "/interactive-tools/stage-4/number/how-far-which-way/": {
+    "label": "How Far, Which Way? Size and Order",
+    "small": "Which way from zero, how far, which is greater, in order, and clues"
+  },
+  "/interactive-tools/stage-4/number/how-far-which-way/?tab=1&level=sweet&stage=3": {
+    "label": "How Far, Which Way? Integers on a Number Line",
+    "small": "The sea, a thermometer and a lift: which way from zero, and how far"
+  },
+  "/interactive-tools/stage-4/number/what-is-the-minus-doing/": {
+    "label": "What Is the Minus Doing? Adding and Subtracting",
+    "small": "Read each sign, arrows and zero pairs side by side, stories, same or different"
   },
   "/interactive-tools/stage-4/number/integer-addition/": {
     "label": "Adding and Subtracting Integers"

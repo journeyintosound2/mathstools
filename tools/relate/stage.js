@@ -419,6 +419,8 @@
     S.settle = performance.now() + 650; wake();
   }
   $("qVeil").addEventListener("animationend", e => { if(e.target.classList.contains("qPop")) $("qVeil").classList.remove("pop"); });
+  /* a tab under the card's cover can still be chosen */
+  { const cv = $("qVeil"), under = e => e.target !== cv && !e.target.classList.contains("qPop") ? null : document.elementsFromPoint(e.clientX, e.clientY).map(n => n.closest(".modeBtn")).find(n => n && !n.disabled) || null; cv.addEventListener("click", e => { const b = under(e); if(b){ e.stopImmediatePropagation(); b.click(); } }, true); cv.addEventListener("pointermove", e => { cv.style.cursor = under(e) ? "pointer" : ""; }); }
   /* on a narrow board there is no room beside the picture: what an answer means is said here, in place of the tip */
   /* a step may carry back(long): what the class called at the start, said after a right answer; back(true) is its longest form, for the space it needs */
   const whyOf = (s, v, long) => { const a = s.ask, w = !G.wide && a && !a.hold && v != null && a.why && a.why[v], r = w && rightA(a, v); return w ? `<span class="hw${r ? " good" : ""}">${NB(w)}</span>${r && s.back ? NB(s.back(long)) : ""}` : ""; };
