@@ -2,4 +2,4 @@
    Revision Generator's Stage 5 bank imported here; the engine is ../../../stage-4/topic-quiz/engine.js. */
 import { stage5Bank } from "../s5.js?v=6d174184";
 import * as b0 from "/assessment/exam-builder/question-banks/stage-5/probability-b/index.js?v=acc728e4";
-window.MMTQ.run(stage5Bank("MA5-PRO-P-01", { "probability-b": b0 }, { related: [{"href": "/worksheet-creators/stage-5/statistics-probability/probability-b/", "label": "Whole-topic worksheet", "small": "Print the same topic on paper, with answers"}, {"href": "/interactive-tools/stage-5/statistics-probability/venn-diagrams/", "label": "Venn Diagrams: Sorting Numbers", "small": "Teaching tool"}] }));
+window.MMTQ.run(stage5Bank("MA5-PRO-P-01", { "probability-b": b0 }, { related: [{"href": "/worksheet-creators/stage-5/statistics-probability/probability-b/", "label": "Whole-topic worksheet", "small": "Print the same topic on paper, with answers"}, {"href": "/interactive-tools/stage-5/statistics-probability/venn-diagrams/", "label": "Venn Diagrams: Guess My Rules", "small": "Teaching tool"}] }));

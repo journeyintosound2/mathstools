@@ -1500,6 +1500,13 @@ window.MMT_TOOL_RELATED = {
         "label": "Run the Stall: the student game",
         "small": "Build a stall, work out the chance, set the price; can be set as a task"
       }
+    ],
+    "teach": [
+      {
+        "href": "/interactive-tools/stage-5/statistics-probability/run-the-stall/teacher-guide.html",
+        "label": "Run the Stall: teacher guide",
+        "small": "One page to print: the lesson, the levels, and what to listen for"
+      }
     ]
   },
   "/interactive-tools/stage-5/statistics-probability/at-least-one/": {
@@ -1515,6 +1522,13 @@ window.MMT_TOOL_RELATED = {
         "group": "Student game",
         "label": "Run the Stall: the student game",
         "small": "Build a stall, work out the chance, set the price; can be set as a task"
+      }
+    ],
+    "teach": [
+      {
+        "href": "/interactive-tools/stage-5/statistics-probability/run-the-stall/teacher-guide.html",
+        "label": "Run the Stall: teacher guide",
+        "small": "One page to print: the lesson, the levels, and what to listen for"
       }
     ]
   },
@@ -1532,6 +1546,13 @@ window.MMT_TOOL_RELATED = {
         "label": "Run the Stall: the student game",
         "small": "Build a stall, work out the chance, set the price; can be set as a task"
       }
+    ],
+    "teach": [
+      {
+        "href": "/interactive-tools/stage-5/statistics-probability/run-the-stall/teacher-guide.html",
+        "label": "Run the Stall: teacher guide",
+        "small": "One page to print: the lesson, the levels, and what to listen for"
+      }
     ]
   },
   "/interactive-tools/stage-5/statistics-probability/two-shots/": {
@@ -1548,6 +1569,13 @@ window.MMT_TOOL_RELATED = {
         "group": "Student game",
         "label": "Run the Stall: the student game",
         "small": "Build a stall, work out the chance, set the price; can be set as a task"
+      }
+    ],
+    "teach": [
+      {
+        "href": "/interactive-tools/stage-5/statistics-probability/run-the-stall/teacher-guide.html",
+        "label": "Run the Stall: teacher guide",
+        "small": "One page to print: the lesson, the levels, and what to listen for"
       }
     ]
   },
@@ -1573,13 +1601,18 @@ window.MMT_TOOL_RELATED = {
   "/interactive-tools/stage-5/statistics-probability/venn-diagrams/": {
     "related": [
       "/interactive-tools/stage-4/number/factor-circles/",
-      "/interactive-tools/stage-5/statistics-probability/financial-expectation-spinner/",
-      "/interactive-tools/stage-3/number/timestable-chart/"
+      "/interactive-tools/stage-4/measurement-space/is-a-square-a-rectangle/",
+      "/interactive-tools/stage-5/statistics-probability/at-least-one/",
+      "/interactive-tools/stage-5/statistics-probability/financial-expectation-spinner/"
     ]
   }
 };
 
 window.MMT_MENU_TEXT = {
+  "/interactive-tools/stage-5/statistics-probability/venn-diagrams/": {
+    "label": "Venn Diagrams: Guess My Rules",
+    "small": "Find the two secret rules, then choose the picture that is always true"
+  },
   "/online-quizzes/stage-5/statistics-probability/multistage-probability/every-outcome.html": {
     "label": "Every Outcome",
     "small": "List every outcome, tap the ones that win, and see what changes when one is kept"

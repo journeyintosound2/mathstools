@@ -6,6 +6,7 @@ Design: `claude/run-the-stall-design.md`. The first one in the series that stude
 - Page `interactive-tools/stage-5/statistics-probability/run-the-stall/`, one file. **Built** by `python3 tools/run-the-stall/build.py`; parts and rules in `tools/run-the-stall/README.md`.
 - Registry `run-the-stall` (category Quiz, so a teacher can set it in *Set an Online Task*), writes `tool: "run-the-stall-student-game"`, masteryTopic `run-the-stall`.
 - No new server function and no rules change.
+- **Teacher guide** `run-the-stall/teacher-guide.html`, one A4 page, written by hand (not by the build).
 
 ## The game
 Three days of the school fair, a stall a day: **Two Throws** (a share of a share), **Two Counters** (kept, so the bag remembers), **Second Chance** (at least one: who is left?). Each day is the same

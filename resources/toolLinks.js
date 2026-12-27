@@ -8305,6 +8305,14 @@ window.MMT_TOOL_LINKS = {
       tags: ["probability", "multistage", "tree diagram", "independent events", "dependent events", "without replacement", "at least one", "complement", "simulation", "relative frequency", "expected value", "average", "profit", "price", "game", "student game", "business", "school fair", "stall", "own device", "online task", "luck"]
     },
     {
+      title: "Run the Stall: Teacher Guide",
+      kind: "Lesson plan",
+      url: "/interactive-tools/stage-5/statistics-probability/run-the-stall/teacher-guide.html",
+      ideas: ["multistage", "multistage-problems", "simulations"],
+      note: "One page to print for the student game Run the Stall: how to run a 50-minute lesson, which level to give, what students may say and what to ask, and which tool to open next when marks are lost.",
+      tags: ["lesson plan", "teacher guide", "printable", "one page", "probability", "multistage", "at least one", "without replacement", "simulation", "misconceptions", "school fair", "student game"]
+    },
+    {
       title: "Multistage Experiments — Worksheet Creator",
       kind: "Worksheet maker",
       url: "/worksheet-creators/stage-5/statistics-probability/multistage-experiments.html",
@@ -8403,12 +8411,12 @@ window.MMT_TOOL_LINKS = {
       tags: ["worksheet generator", "printable", "whole topic", "Venn diagrams", "two-way tables", "conditional probability"]
     },
     {
-      title: "Venn Diagrams: Sorting Numbers",
+      title: "Venn Diagrams: Guess My Rules",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-5/statistics-probability/venn-diagrams/",
       ideas: ["venn-two-way", "mutually-exclusive"],
-      note: "A slow reveal for mini whiteboards: one circle, then a second that starts apart until a number belongs in both, then the overlap, the third circle, naming every region, practice numbers, fill every region (and spot the impossible ones). Probability Venns sort a whole sample space, count it and ask and / or / not / neither questions.",
-      tags: ["venn diagram", "venn", "sorting", "regions", "and", "or", "not", "neither", "mutually exclusive", "set notation", "even", "prime", "factors", "multiples", "probability", "mini whiteboards"]
+      note: "Two secret rules, one for each circle: give a number, see where it goes, and find the rules in as few goes as you can. Then sort a set and find out why circles overlap, choose the picture that is always true (overlap, apart, or one inside the other), say it in sets with its chance, and find something for every region with three circles. Reviews factors, primes, fractions, quadrilaterals, graphs and expressions on the way. Three levels; choose your own rules.",
+      tags: ["venn diagram", "venn", "guess my rule", "sorting", "regions", "sets", "set notation", "union", "intersection", "complement", "and", "or", "not", "neither", "mutually exclusive", "three circles", "review", "factors", "multiples", "prime", "square numbers", "fractions", "decimals", "quadrilaterals", "inclusive", "straight line", "parabola", "gradient", "expressions", "algebra", "probability", "game", "team game", "whole-class game"]
     }
   ]
 };

@@ -5,7 +5,7 @@ next, so a tree, a square, a list of outcomes and a row of piles are seen as fou
 
 Include these after `tools/relate/` `util.js`, `bits.js`, `stage.js`, `steps.js` and `parts.js`, in this order. Used by **Two Shots: Both, One or None**
 (`tools/tool-shell/src/two-shots.html`, without `play.js` and `bag.js`), **Does It Remember? Put It Back or Keep It** (`does-it-remember.html`) and **At Least One: Who Is Left?**
-(`at-least-one.html`), all 26 December 2026, and **Stand-In: Design a Simulation** (`stand-in.html`, 27 December 2026), the only one so far with the last two files, `share.js` and `standin.js`. Plan for the series: project doc `claude/probability-series-plan.md`.
+(`at-least-one.html`), all 26 December 2026, and **Stand-In: Design a Simulation** (`stand-in.html`, 27 December 2026), which adds `share.js` and `standin.js`. **Venn Diagrams: Guess My Rules** (`venn-diagrams.html`, 27 December 2026) uses `chance.js`, `play.js` and `share.js`, with `decks.js` and `venn.js`. Plan for the series: project doc `claude/probability-series-plan.md`.
 
 | File | What it is |
 |---|---|
@@ -17,6 +17,8 @@ Include these after `tools/relate/` `util.js`, `bits.js`, `stage.js`, `steps.js`
 | `bag.js` | Counters, lollies and socks (`thingH`; a dashed ring is the one that was kept, `goneH`), and what holds them: a bag, a jar, a drawer (`bagF`, `bagS`). The grid of every pair (`pairF`, `pairG`: `d` makes the same-counter-twice squares fall off, `s` colours the winners). The square with a step (`stepF`, `stepS`): the second cut is at a different height on each side when the second chance depends on the first |
 | `share.js` | Small things a run of goes needs. Words and numbers: `kn` writes 1,000 everywhere, `p1n`, `p1c`, `p1e` a percentage to one place (rounded, or said to be about), `kOf`, `gosW`. The share so far as a line (`gridF`, `axesG`, `lineG`, `tagG`, `runS`), columns that count goes (`barsF`, `barsS2`, `countM`), `atLeast` (n goes, at least k), and `nextCh`: the next Explore challenge, never one that is already done |
 | `standin.js` | What can stand in: a coin, a die, digits 0 to 9, numbers 00 to 99, a spinner with 3 to 5 parts (`DEV`, `faceF`, `facesS`, `faceH`, `rollD`), painted green for yes. Ten stickers (`STK`, `stickerH`), each with its own shape and colour, and a packet (`packH`) |
+| `decks.js` | Cards and rules for sorting: numbers, fractions, quadrilaterals (real corners, so every property is worked out), graphs and expressions. Each rule has a test (`t`), its words (`lab`), and why a card fits (`y`) or does not (`n`); `whyR` picks one. `relOf` says whether two rules overlap, are apart, or sit one inside the other, for every card there could be. Used by Venn Diagrams |
+| `venn.js` | The Venn picture with two or three circles: overlapping, apart, inside, or the same circle. `fitV` gives every region room for its cards, `slotV` the place of each one, `midV` the middle of a region; shaded, hatched (impossible) and outlined regions |
 
 ## Rules for the series
 - **Say it the same way everywhere**: *a share of a share* (multiply), *put the groups together* (add), *who is left?* (take from 1).
