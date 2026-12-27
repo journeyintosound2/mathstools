@@ -3,6 +3,8 @@
 > Moved word for word from CLAUDE.md on 2026-12-10 (the brief now keeps only the standards and an index).
 > Dated 2026-11-11. Where this disagrees with CLAUDE.md, CLAUDE.md wins.
 
+**The bands described here are one banner since 28 Dec 2026: see `2026-12-28-whole-topic-banner.md`.**
+
 **NEW (2026-11-11): RESOURCES BY STAGE — WHOLE-TOPIC QUIZ BANDS + ONE ROW PER INTERACTIVE.**
 `resources/index.html` + a new data file `resources/toolFamilies.js` (loaded as `?v=<md5 8>`; read
 ONLY by this page, not the teacher picker).

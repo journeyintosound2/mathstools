@@ -15,17 +15,24 @@
 
    MMT_WHOLE_TOPIC_QUIZZES
      "<quiz url>": "<topic name>"
-     These sit OUTSIDE the content statements, in a yellow band at the foot of
-     their outcome, titled "Whole Topic Quiz – <topic name>". A toolLinks row
+     These sit OUTSIDE the content statements, in the yellow part of the banner
+     at the foot of their outcome, titled "Whole Topic Quiz – <topic name>". A toolLinks row
      tagged "whole topic" is treated the same way (its title is the name).
 
    MMT_WHOLE_TOPIC_WORKSHEETS
      "<worksheet creator url>": "<topic name>"
      The same for the whole-topic worksheet creators (one per outcome, Basic
-     and Expected — Part A / Parts A and B in Stage 3 — every content statement): a light-blue band at the foot of
-     the outcome, titled "Whole Topic Worksheet – <topic name>", above the
-     quiz band. They are never filed under a content statement, so each shows
+     and Expected — Part A / Parts A and B in Stage 3 — every content statement): the light-blue part of the banner
+     at the foot of the outcome, titled "Whole Topic Worksheet – <topic name>", beside the
+     quiz. They are never filed under a content statement, so each shows
      once. A new one needs a line here.
+
+   MMT_WHOLE_TOPIC_ORDERS
+     "<page url>": "<topic name>"
+     A teaching order: one page that says what to open for a topic, and when.
+     Purple, third in the same banner (quiz, worksheet, teaching order). The
+     page needs a "Lesson plan" row in toolLinks.js under every outcome it
+     covers (with no ideas), and it shows in the banner of each of them.
    ========================================================================== */
 
 window.MMT_TOOL_FAMILIES = {
@@ -1216,4 +1223,8 @@ window.MMT_WHOLE_TOPIC_WORKSHEETS = {
   "/worksheet-creators/stage-5/statistics-probability/data-analysis-c/": "Data Analysis C: Statistical Inquiries and Media Reports",
   "/worksheet-creators/stage-5/statistics-probability/probability-a/": "Probability A: Multistage Chance Experiments",
   "/worksheet-creators/stage-5/statistics-probability/probability-b/": "Probability B: Venn Diagrams, Two-Way Tables and Conditional Probability"
+};
+
+window.MMT_WHOLE_TOPIC_ORDERS = {
+  "/interactive-tools/stage-5/statistics-probability/two-shots/teaching-order.html": "Stage 5 Probability",
 };

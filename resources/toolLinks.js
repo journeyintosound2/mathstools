@@ -8380,7 +8380,6 @@ window.MMT_TOOL_LINKS = {
       title: "Stage 5 Probability: What to Open, and When",
       kind: "Lesson plan",
       url: "/interactive-tools/stage-5/statistics-probability/two-shots/teaching-order.html",
-      ideas: ["multistage", "multistage-problems", "simulations"],
       note: "One page to print: a teaching order for the whole of Stage 5 probability in 11 steps, Core then Path. Each step has a question for the class, the tool to open and the tabs not to skip, the quiz and worksheet that go with it, and what to listen for before you move on.",
       tags: ["teaching order", "teaching sequence", "unit plan", "scope and sequence", "lesson plan", "printable", "one page", "probability", "multistage", "simulation", "venn diagram", "two-way table", "conditional probability"]
     },
@@ -8598,7 +8597,6 @@ window.MMT_TOOL_LINKS = {
       title: "Stage 5 Probability: What to Open, and When",
       kind: "Lesson plan",
       url: "/interactive-tools/stage-5/statistics-probability/two-shots/teaching-order.html",
-      ideas: ["venn-two-way", "conditional-language", "mutually-exclusive"],
       note: "One page to print: a teaching order for the whole of Stage 5 probability in 11 steps, Core then Path. Each step has a question for the class, the tool to open and the tabs not to skip, the quiz and worksheet that go with it, and what to listen for before you move on.",
       tags: ["teaching order", "teaching sequence", "unit plan", "scope and sequence", "lesson plan", "printable", "one page", "probability", "multistage", "simulation", "venn diagram", "two-way table", "conditional probability"]
     },
