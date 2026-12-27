@@ -137,11 +137,11 @@ window.WSFrame = function(cfg){
     return pages;
   }
   /* a different "Your turn" on each page that has room */
-  function yourTurnHTML(px, n, opts){
+  function yourTurnHTML(px, n, opts, on){      /* on: the sections on this page */
     const YT = cfg.yourTurn || [];
     if(!YT.length) return "";
     const drawPx = Math.max(18 * PX_MM, Math.min(110 * PX_MM, px - 24 * PX_MM));
-    const t = typeof YT === "function" ? YT(n, opts) : YT[n % YT.length];
+    const t = typeof YT === "function" ? YT(n, opts, on) : YT[n % YT.length];
     return `<div class="yourTurn"><div class="ytHead"><span class="star">★</span>${cfg.ytLabel ? cfg.ytLabel(opts) : "Your turn"}</div><div class="ytText">${t}</div>`
       + `<div class="drawBox" style="--drawH:${drawPx.toFixed(0)}px"></div></div>`;
   }
@@ -159,7 +159,7 @@ window.WSFrame = function(cfg){
         inner += `<div class="qGrid" style="--cols:${colsFor(u.g.T, opts)}">` + cardsHTML(u.row, u.g, opts, key) + "</div>";
       });
       if(open) inner += "</div>";
-      if(!key && pages.left[i] > 44 * PX_MM) inner += yourTurnHTML(pages.left[i] - 4 * PX_MM, ytN++, opts);
+      if(!key && pages.left[i] > 44 * PX_MM) inner += yourTurnHTML(pages.left[i] - 4 * PX_MM, ytN++, opts, pu.map(u => u.g.T.k));
       return inner;
     }).map((inner, i, all) => pageHTML(inner, opts, key, i + 1, all.length)).join("");
   }

@@ -100,6 +100,10 @@ MAP = {
   'comparing-fractions-and-decimals': ('worksheet-creators/stage-4/number/comparing-fractions-and-decimals.html', 'cfd'),
   'operating-with-fractions-and-decimals': ('worksheet-creators/stage-4/number/operating-with-fractions-and-decimals.html', 'ofd'),
   'working-with-percentages': ('worksheet-creators/stage-4/number/working-with-percentages.html', 'wwp'),
+  'multistage-experiments': ('worksheet-creators/stage-5/statistics-probability/multistage-experiments.html', 'mse'),
+  'plan-run-and-judge-a-simulation': ('worksheet-creators/stage-5/statistics-probability/plan-run-and-judge-a-simulation.html', 'prs'),
+  'triangles-and-quadrilaterals': ('worksheet-creators/stage-4/measurement-space/triangles-and-quadrilaterals.html', 'taq'),
+  'angles-and-sides-with-reasons': ('worksheet-creators/stage-4/measurement-space/angles-and-sides-with-reasons.html', 'asr'),
 }
 only = sys.argv[2:] 
 for name, dest in MAP.items():

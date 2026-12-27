@@ -234,6 +234,38 @@ export const MMT_TOOLS = Object.freeze([
   // Each page now shows the student-login modal on load and writes an `achievements`
   // record via window.MMTSave; achievementToolName MUST match the `tool` string the page writes.
   {
+    toolId: "triangles-and-quadrilaterals-triangles-quiz", title: "Triangles: Marks, Names and Kinds — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "triangles-and-quadrilaterals-triangles-student-quiz", topics: ["measurement-space"], stage: "Stage 4",
+    launchUrl: "/online-quizzes/stage-4/measurement-space/triangles-and-quadrilaterals/triangles.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA4-GEO-C-01. masteryTopic triangles-and-quadrilaterals-triangles. Ten questions, Sweet to Spicy, from the Where Can C Go? teaching tool: read the marks on a triangle and put marks on one, find the side opposite an angle and the longest side, name a triangle by its sides and by its angles, say what must be true and what only looks it, pull a corner to make a triangle that fits, decide whether there can be one, always, sometimes or never, and put a mistake right. Ten questions, one mark each; first check scores. The board beside a question shows the teaching tool's own figure and steps, and stops before the answer: free at Sweet and Mild, on request at Medium (recorded as model:n/total), only after checking at Spicy. Some answers are made (put marks on a figure, click its sides, pull a corner on dots): what is made is tested, so any right answer is right. Reasons are chosen from a list, never typed. The MMT scientific calculator is there from Medium, on the questions with something to work out. Never saves what was typed or drawn."
+  },
+  {
+    toolId: "triangles-and-quadrilaterals-quadrilaterals-quiz", title: "Quadrilaterals: Properties and Names — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "triangles-and-quadrilaterals-quadrilaterals-student-quiz", topics: ["measurement-space"], stage: "Stage 4",
+    launchUrl: "/online-quizzes/stage-4/measurement-space/triangles-and-quadrilaterals/quadrilaterals.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA4-GEO-C-01. masteryTopic triangles-and-quadrilaterals-quadrilaterals. Ten questions, Sweet to Spicy, from the Is a Square a Rectangle? teaching tool: name a quadrilateral in order, convex or non-convex, name one from its marks and put marks on one, what is true of every one, pull a corner to make a shape that fits, which names still fit after two or three clues, why a square is a rectangle, what the diagonals tell you, a picture that shows a rule is wrong, always, sometimes or never, and put a mistake right. Ten questions, one mark each; first check scores. The board beside a question shows the teaching tool's own figure and steps, and stops before the answer: free at Sweet and Mild, on request at Medium (recorded as model:n/total), only after checking at Spicy. Some answers are made (put marks on a figure, click its sides, pull a corner on dots): what is made is tested, so any right answer is right. Reasons are chosen from a list, never typed. The MMT scientific calculator is there from Medium, on the questions with something to work out. Never saves what was typed or drawn."
+  },
+  {
+    toolId: "triangles-and-quadrilaterals-find-it-and-say-why-quiz", title: "Triangles and Quadrilaterals: Find It and Say Why — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "triangles-and-quadrilaterals-find-it-and-say-why-student-quiz", topics: ["measurement-space"], stage: "Stage 4",
+    launchUrl: "/online-quizzes/stage-4/measurement-space/triangles-and-quadrilaterals/find-it-and-say-why.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA4-GEO-C-01. masteryTopic triangles-and-quadrilaterals-find-it-and-say-why. Ten questions, Sweet to Spicy, from the Must It Be? teaching tool: find an angle or a side and choose the reason for it: the angle sum of a triangle and of a quadrilateral, isosceles and equilateral triangles, the exterior angle, parallelograms, rhombuses, rectangles and kites; two and three steps with a reason for every line; is there enough to work it out; finish a proof; which line goes wrong; at Spicy, x in the angles and two ways to find x. A question is right only when the size and the reason are both right. Ten questions, one mark each; first check scores. The board beside a question shows the teaching tool's own figure and steps, and stops before the answer: free at Sweet and Mild, on request at Medium (recorded as model:n/total), only after checking at Spicy. Some answers are made (put marks on a figure, click its sides, pull a corner on dots): what is made is tested, so any right answer is right. Reasons are chosen from a list, never typed. The MMT scientific calculator is there from Medium, on the questions with something to work out. Never saves what was typed or drawn."
+  },
+  {
+    toolId: "triangles-and-quadrilaterals-mixed-quiz", title: "Triangles and Quadrilaterals: Mixed — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "triangles-and-quadrilaterals-mixed-student-quiz", topics: ["measurement-space"], stage: "Stage 4",
+    launchUrl: "/online-quizzes/stage-4/measurement-space/triangles-and-quadrilaterals/mixed.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA4-GEO-C-01. masteryTopic triangles-and-quadrilaterals-mixed. Ten questions, Sweet to Spicy, from every quiz of this outcome: names and kinds of triangles, properties of quadrilaterals, and angles and sides with a reason, put to work with perimeter, the number plane, ratio, averages and chance. Ten questions, one mark each; first check scores. The board beside a question shows the teaching tool's own figure and steps, and stops before the answer: free at Sweet and Mild, on request at Medium (recorded as model:n/total), only after checking at Spicy. Some answers are made (put marks on a figure, click its sides, pull a corner on dots): what is made is tested, so any right answer is right. Reasons are chosen from a list, never typed. The MMT scientific calculator is there from Medium, on the questions with something to work out. Never saves what was typed or drawn."
+  },
+  {
     toolId: "percentages-parts-and-percentages-quiz", title: "Percentages: Parts and Percentages — Student Quiz", category: "Quiz",
     enabled: true, resultCollection: "achievements", richCollection: null,
     achievementToolName: "percentages-parts-and-percentages-student-quiz", topics: ["fdp"], stage: "Stage 4",
@@ -3012,6 +3044,46 @@ export const MMT_TOOLS = Object.freeze([
     launchUrl: "/online-quizzes/stage-5/statistics-probability/data-analysis-c.html",
     supportsAdventureAttempts: false, supportsSkillBreakdown: true,
     notes: "Stage 5 whole-topic quiz (MA5-DAT-P-01, Path; Basic and Expected levels), questions from online-quizzes/stage-5/topic-quiz/s5.js on the shared engine online-quizzes/stage-4/topic-quiz/.",
+  },
+  {
+    toolId: "multistage-probability-every-outcome-quiz", title: "Multistage Probability: Every Outcome — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "multistage-probability-every-outcome-student-quiz", topics: ["statistics-probability"], stage: "Stage 5",
+    launchUrl: "/online-quizzes/stage-5/statistics-probability/multistage-probability/every-outcome.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA5-PRO-C-01 (Core): multistage, multistage-problems. masteryTopic multistage-probability-every-outcome. Ten questions, Sweet to Spicy, on listing every outcome of a multistage experiment: which one is missing, how many there are, tap the squares of a grid that win, choose the ends of a tree, and read a chance from the whole list. Two spinners, two dice, two and three coins, and two counters when the first one is kept. Then: is every outcome equally likely, is a game fair, and make one that is. The teaching tool’s own board, for THIS question, is beside it at Sweet and Mild, on request at Medium (recorded as model:n/total) and only after checking at Spicy. The MMT-100AU calculator from Medium, where a question needs it. First check scores. Saves types[] in the object shape. No typed answer is saved."
+  },
+  {
+    toolId: "multistage-probability-a-share-of-a-share-quiz", title: "Multistage Probability: A Share of a Share — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "multistage-probability-a-share-of-a-share-student-quiz", topics: ["statistics-probability"], stage: "Stage 5",
+    launchUrl: "/online-quizzes/stage-5/statistics-probability/multistage-probability/a-share-of-a-share.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA5-PRO-C-01 (Core): multistage, multistage-problems. masteryTopic multistage-probability-a-share-of-a-share. Ten questions, Sweet to Spicy, on why chances multiply: send a crowd down a tree diagram, see a share of a share as an area, choose the calculation, and find the chance of both, of exactly one, and of three in a row. Put the first counter back or keep it, say if events are independent or dependent, and choose the tree that fits. Medium and Spicy have a missing chance, a price that breaks even, and chances to make. The teaching tool’s own board, for THIS question, is beside it at Sweet and Mild, on request at Medium (recorded as model:n/total) and only after checking at Spicy. The MMT-100AU calculator from Medium, where a question needs it. First check scores. Saves types[] in the object shape. No typed answer is saved."
+  },
+  {
+    toolId: "multistage-probability-at-least-one-quiz", title: "Multistage Probability: At Least One — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "multistage-probability-at-least-one-student-quiz", topics: ["statistics-probability"], stage: "Stage 5",
+    launchUrl: "/online-quizzes/stage-5/statistics-probability/multistage-probability/at-least-one.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA5-PRO-C-01 (Core): multistage, multistage-problems. masteryTopic multistage-probability-at-least-one. Ten questions, Sweet to Spicy, on at least one: what at least and at most mean, the opposite of an event, and who is left when the people with no win are followed. Then 1 take away the chance of none, from spinners, coins and a bag, back-ups that all have to fail, one better go against more goes, how many goes are enough, and at least two of three. Is a win ever due? The teaching tool’s own board, for THIS question, is beside it at Sweet and Mild, on request at Medium (recorded as model:n/total) and only after checking at Spicy. The MMT-100AU calculator from Medium, where a question needs it. First check scores. Saves types[] in the object shape. No typed answer is saved."
+  },
+  {
+    toolId: "multistage-probability-simulations-quiz", title: "Multistage Probability: Simulations — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "multistage-probability-simulations-student-quiz", topics: ["statistics-probability"], stage: "Stage 5",
+    launchUrl: "/online-quizzes/stage-5/statistics-probability/multistage-probability/simulations.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA5-PRO-C-01 (Core): simulations. masteryTopic multistage-probability-simulations. Ten questions, Sweet to Spicy, on designing and using a simulation: choose or paint a stand-in with the same chance, decide what one go is, put a plan in order, and read random digits. Estimate, predict, and choose which result to trust; luck, or a mistake in the plan? Medium and Spicy use numbers from 00 to 99, build a whole plan, compare with the exact chance, and find what is wrong with somebody else’s. The teaching tool’s own board, for THIS question, is beside it at Sweet and Mild, on request at Medium (recorded as model:n/total) and only after checking at Spicy. The MMT-100AU calculator from Medium, where a question needs it. First check scores. Saves types[] in the object shape. No typed answer is saved."
+  },
+  {
+    toolId: "multistage-probability-mixed-quiz", title: "Multistage Probability: Mixed — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "multistage-probability-mixed-student-quiz", topics: ["statistics-probability"], stage: "Stage 5",
+    launchUrl: "/online-quizzes/stage-5/statistics-probability/multistage-probability/mixed.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA5-PRO-C-01 (Core): multistage, multistage-problems, simulations. masteryTopic multistage-probability-mixed. Ten questions, Sweet to Spicy, from the whole of Probability A: every outcome, trees and areas, put back or keep, at least one, and simulations. Some ask which way to use before any working, and some join chance to area, to money or to an equation. A good last quiz before a test. The teaching tool’s own board, for THIS question, is beside it at Sweet and Mild, on request at Medium (recorded as model:n/total) and only after checking at Spicy. The MMT-100AU calculator from Medium, where a question needs it. First check scores. Saves types[] in the object shape. No typed answer is saved."
   },
   {
     toolId: "s5-probability-a-quiz", title: "Probability A: Multistage Chance Experiments — Student Quiz", category: "Quiz",

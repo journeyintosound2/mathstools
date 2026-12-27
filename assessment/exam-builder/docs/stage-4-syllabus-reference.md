@@ -25,7 +25,7 @@ codes for build planning; every prompt in the banks is original.
 | MA4-VOL-C-01 | **Volume** | `question-banks/volume/` | 17 | **new** |
 | MA4-PYT-C-01 | Pythagoras Theorem | `question-banks/pythagoras/` | 12 | **+1** |
 | MA4-ANG-C-01 | Angle Relationships | `question-banks/angles/` | 14 | **+7** |
-| MA4-GEO-C-01 | **Properties of Geometrical Figures** | `question-banks/geometrical-figures/` | 18 | **new** |
+| MA4-GEO-C-01 | **Properties of Geometrical Figures** | `question-banks/geometrical-figures/` | 22 | **new** |
 | MA4-DAT-C-01 | **Data Classification and Visualisation** | `question-banks/data-visualisation/` | 17 | **new** |
 | MA4-DAT-C-02 | **Data Analysis** | `question-banks/data-analysis/` | 16 | **new** |
 | MA4-PRO-C-01 | **Probability** | `question-banks/probability/` | 16 | **new** |
@@ -53,17 +53,21 @@ cost, water-level rise, rainfall into a tank, a trough) · choosing units ·
 spot the error · multi-part.
 Stage 5 Volume A keeps part-circle prisms and composite cylinders.
 
-### Properties of Geometrical Figures — MA4-GEO-C-01 (18 types)
+### Properties of Geometrical Figures — MA4-GEO-C-01 (22 types)
 Naming conventions (∠ABC, △ABC, the side opposite a vertex, ∥, ⊥) ·
 classifying triangles by sides, by angles, and both · naming quadrilaterals
 from their markings · properties of the special quadrilaterals (sides,
-angles, diagonals) · the classification hierarchy, true or false · convex and
-non-convex polygons · angle sum of a triangle · isosceles and equilateral
+angles, diagonals) · the classification hierarchy, true or false · which names
+fit after two clues, always/sometimes/never, adding the marks to a figure (the
+key draws them) · convex and non-convex polygons · angle sum of a triangle · isosceles and equilateral
 triangles · exterior angle of a triangle · angle sum of a quadrilateral
 (including one with a reflex angle) · angles in parallelograms, rhombuses,
 kites and isosceles trapeziums · unknown sides from properties · angles as
 algebraic expressions · multi-step problems with reasons · explaining the
-angle-sum and exterior-angle results · multi-part.
+angle-sum and exterior-angle results · a proof or only an example · multi-part.
+**Definitions:** isosceles means at least two equal sides, a trapezium has at
+least one pair of parallel sides, and a square is a rectangle and a rhombus, so
+a question that wants one name asks for the most specific one.
 **Not included:** line/rotational symmetry and ruler-and-compass
 constructions — not clearly Stage 4 content in the 2022 syllabus; add them as
 types if the faculty wants them.

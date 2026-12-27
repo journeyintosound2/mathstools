@@ -60,7 +60,7 @@ All 41 outcomes have a bank and are registered in `STAGE5_TOPICS` (app.js), in s
 | MA5-DAT-C-01 | Data analysis A | C | `stage-5/data-analysis-a/` | **new (12 types)** |
 | MA5-DAT-C-02 | Data analysis B | C | `stage-5/data-analysis-b/` | **new (9 types)** |
 | MA5-DAT-P-01 | Data analysis C | Stn, Adv | `stage-5/data-analysis-c/` | **new (10 types)** |
-| MA5-PRO-C-01 | Probability A | C | `stage-5/probability-a/` | **new (10 types)** |
+| MA5-PRO-C-01 | Probability A | C | `stage-5/probability-a/` | **new (10 types; 16 since 27 Dec 2026, with designing and judging a simulation)** |
 | MA5-PRO-P-01 | Probability B | Adv | `stage-5/probability-b/` | **new (11 types)** |
 
 ---

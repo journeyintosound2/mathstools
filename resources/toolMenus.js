@@ -1580,6 +1580,58 @@ window.MMT_TOOL_RELATED = {
 };
 
 window.MMT_MENU_TEXT = {
+  "/online-quizzes/stage-5/statistics-probability/multistage-probability/every-outcome.html": {
+    "label": "Every Outcome",
+    "small": "List every outcome, tap the ones that win, and see what changes when one is kept"
+  },
+  "/online-quizzes/stage-5/statistics-probability/multistage-probability/a-share-of-a-share.html": {
+    "label": "A Share of a Share",
+    "small": "Trees, areas, put it back or keep it, and why the chance of both is a product"
+  },
+  "/online-quizzes/stage-5/statistics-probability/multistage-probability/at-least-one.html": {
+    "label": "At Least One",
+    "small": "Who is left? Take none away from one, and how many goes are enough"
+  },
+  "/online-quizzes/stage-5/statistics-probability/multistage-probability/simulations.html": {
+    "label": "Simulations",
+    "small": "A stand-in, one go, random digits, and how far to trust the result"
+  },
+  "/online-quizzes/stage-5/statistics-probability/multistage-probability/mixed.html": {
+    "label": "Mixed",
+    "small": "Every outcome, trees, at least one and simulations, with area, money and algebra"
+  },
+  "/worksheet-creators/stage-5/statistics-probability/multistage-experiments.html": {
+    "label": "Multistage Experiments",
+    "small": "Printable: lists, grids, trees, put back or keep, at least one, with an answer key"
+  },
+  "/worksheet-creators/stage-5/statistics-probability/plan-run-and-judge-a-simulation.html": {
+    "label": "Plan, Run and Judge a Simulation",
+    "small": "Printable: choose a stand-in, plan it, run it, judge it; spinners to cut out"
+  },
+  "/online-quizzes/stage-4/measurement-space/triangles-and-quadrilaterals/triangles.html": {
+    "label": "Triangles",
+    "small": "Read the marks, two names, what can be made"
+  },
+  "/online-quizzes/stage-4/measurement-space/triangles-and-quadrilaterals/quadrilaterals.html": {
+    "label": "Quadrilaterals",
+    "small": "Properties, marks, clues, more than one name"
+  },
+  "/online-quizzes/stage-4/measurement-space/triangles-and-quadrilaterals/find-it-and-say-why.html": {
+    "label": "Find It and Say Why",
+    "small": "An angle or a side, and the reason for it"
+  },
+  "/online-quizzes/stage-4/measurement-space/triangles-and-quadrilaterals/mixed.html": {
+    "label": "Triangles and Quadrilaterals: Mixed",
+    "small": "The whole outcome, with perimeter and the number plane"
+  },
+  "/worksheet-creators/stage-4/measurement-space/triangles-and-quadrilaterals.html": {
+    "label": "Triangles and Quadrilaterals",
+    "small": "Marks, dots, properties, and shapes to cut out and fold"
+  },
+  "/worksheet-creators/stage-4/measurement-space/angles-and-sides-with-reasons.html": {
+    "label": "Angles and Sides with Reasons",
+    "small": "A size and the reason for it, one to three steps"
+  },
   "/interactive-tools/stage-5/statistics-probability/stand-in/": {
     "label": "Stand-In: Design a Simulation",
     "small": "Find a stand-in, choose one go, then decide how many are enough"

@@ -14,6 +14,8 @@
     - dependent events: drawing without replacement
     - "at least one" through the complement
     - expected frequency and relative frequency; simulations
+    - designing a simulation: a device with the same chance, what one go is,
+      reading random digits, things that are not put back, and judging a result
 
   Trees are drawn by the probability engine; every probability in an answer
   is the exact product/sum of the fractions on the drawn branches.
@@ -35,7 +37,13 @@ const TYPE_LIST = [
   { id: "at-least-one", label: "At least one (complement)" },
   { id: "three-stage", label: "Three-stage experiments" },
   { id: "expected-frequency", label: "Expected frequency" },
-  { id: "relative-frequency", label: "Relative frequency and simulation" }
+  { id: "relative-frequency", label: "Relative frequency and simulation" },
+  { id: "choose-stand-in", label: "Choose a stand-in for a simulation" },
+  { id: "one-go", label: "Say what one go of a simulation is" },
+  { id: "random-digits", label: "Read random digits and estimate" },
+  { id: "repeated-number", label: "Simulate without replacement" },
+  { id: "judge-simulation", label: "Judge the result of a simulation" },
+  { id: "design-simulation", label: "Design a simulation" }
 ];
 
 const q = spec => makeQuestion(TOPIC, { ...spec, tags: ["stage5", "probability", ...(spec.tags || [])] });
@@ -214,6 +222,132 @@ function relativeFrequencyQuestion() {
   });
 }
 
+/* ── designing and using simulations ─────────────────────── */
+
+const WORDS = ["zero", "one", "two", "three", "four", "five"];
+// what happens, how often it works out, and the word for it
+const HAPPENS = [
+  { s: n => `A player gets ${n} in every 10 free throws in.`, w: "it goes in", one: "one free throw" },
+  { s: n => `${n} in every 10 of these seeds grow.`, w: "it grows", one: "one seed" },
+  { s: n => `A bus is on time ${n} days in every 10.`, w: "it’s on time", one: "one day" },
+  { s: n => `${n} in every 10 packets have a prize.`, w: "a prize", one: "one packet" }
+];
+const HUNDRED = [
+  { s: n => `${n}% of shots go in.`, w: "it goes in", one: "one shot" },
+  { s: n => `It rains on ${n}% of days in one month.`, w: "it rains", one: "one day" },
+  { s: n => `${n}% of visitors buy a ticket.`, w: "a ticket", one: "one visitor" }
+];
+const DIE = [
+  { s: "1 in every 3 cups has a star underneath.", w: "a star", one: "one cup", k: 2 },
+  { s: "1 in every 6 packets has a gold sticker.", w: "a gold sticker", one: "one packet", k: 1 },
+  { s: "2 in every 3 calls are answered.", w: "it’s answered", one: "one call", k: 4 }
+];
+const digs = (n, w) => `One digit, 0 to 9: ${n === 1 ? "0 means" : n === 2 ? "0 and 1 mean" : `0 to ${n - 1} mean`} ${w}`;
+const faces = (k, w) => `One roll of a die: ${k === 1 ? "6 means" : k === 2 ? "1 and 2 mean" : `1 to ${k} mean`} ${w}`;
+
+function chooseStandInQuestion() {
+  const v = choice(["ten", "ten", "hundred", "die"]); const coin = w => `One flip of a coin: heads means ${w}`;
+  const make = (C, story, answer, wrong, why) => q({
+    type: "choose-stand-in", marks: 1,
+    prompt: `${story} Which device can stand in for ${C.one} in a simulation, with exactly the same chance?`,
+    answer, working: [why], space: SPACE_SIZES.SMALL, mcDistractors: wrong, tags: ["simulation"]
+  });
+  if (v === "die") { const C = choice(DIE); return make(C, C.s, faces(C.k, C.w), [faces(C.k + 1, C.w), coin(C.w), digs(C.k === 4 ? 6 : 3, C.w)], `${C.k} of the 6 faces is ${fr(C.k, 6)} of the rolls, on average. A spinner with 6 equal parts works too.`); }
+  if (v === "hundred") {
+    const C = choice(HUNDRED); const n = choice([15, 24, 35, 45, 62, 65, 85]); const two = k => `Two digits, 00 to 99: 00 to ${k} mean ${C.w}`;
+    return make(C, C.s(n), two(n - 1), [two(n), two(n + 9), digs(Math.round(n / 10) === n / 10 ? 1 : Math.max(2, Math.floor(n / 10)), C.w)], `00 to ${n - 1} is ${n} of the 100 numbers. 00 to ${n} is ${n + 1} of them. Tickets numbered 1 to 100 work too.`);
+  }
+  const C = choice(HAPPENS); const n = choice([2, 3, 4, 6, 7, 8, 9]);
+  return make(C, C.s(n), digs(n, C.w), [digs(n + 1, C.w), coin(C.w), faces(n > 5 ? 5 : 2, C.w)].filter(x => x !== digs(10, C.w)).concat(n === 9 ? [digs(8, C.w)] : []), `${n === 2 ? "0 and 1 are" : `0 to ${n - 1} is`} ${n} of the 10 digits. 0 to ${n} is ${n + 1} of them. A spinner with 10 equal parts works too.`);
+}
+
+const GOES = [
+  () => { const m = choice([2, 3, 4]); return { p: `A player gets 7 in every 10 free throws in. The simulation finds the chance that ${m === 2 ? "both of the next two" : `all of the next ${WORDS[m]}`} go in. Each random digit is one free throw.`, a: `${m === 2 ? "Two" : m === 3 ? "Three" : "Four"} digits, one for each free throw`, w: ["One digit, for the first free throw", "Ten digits, one for each free throw in ten", "Digits until one free throw goes in"], y: `The question is about ${WORDS[m]} free throws, so one go has ${WORDS[m]} digits.` }; },
+  () => { const m = choice([3, 4, 5]); return { p: `8 in every 10 seeds grow, and a pot has ${WORDS[m]} seeds. The simulation finds the chance that at least ${WORDS[m - 1]} of them grow. Each random digit is one seed.`, a: `${m === 3 ? "Three" : m === 4 ? "Four" : "Five"} digits, one for each seed in the pot`, w: ["One digit, for the first seed in the pot", "Eight digits, one for each seed that grows", "Ten digits, one for each seed in ten"], y: `The question is about one pot of ${WORDS[m]} seeds.` }; },
+  () => ({ p: "Every packet has one of six different stickers, all equally likely. The simulation finds how many packets it takes to get all six. Each roll of a die is one packet.", a: "Roll the die until every number has come up", w: ["Roll the die once, for one packet", "Roll the die six times, once for each sticker", "Roll the die 100 times, for a good estimate"], y: "One go tells the whole story once: it stops when the set is full." }),
+  () => ({ p: "Two teams play until one of them has won three games, and each game is 50–50. The simulation finds how many games they need. Each flip of a coin is one game.", a: "Flip the coin until one side has come up three times", w: ["Flip the coin once, for one game", "Flip the coin three times, once for each win", "Flip the coin until it lands on heads"], y: "One go tells the whole story once: it stops when one team has three wins." })
+];
+function oneGoQuestion() {
+  const g = choice(GOES)();
+  return q({ type: "one-go", marks: 1, prompt: `${g.p} What is one go of the simulation?`, answer: g.a, working: [g.y], space: SPACE_SIZES.SMALL, mcDistractors: g.w, tags: ["simulation"] });
+}
+
+function randomDigitsQuestion() {
+  const k = choice([3, 4, 6, 7]); const m = choice([2, 3, 3]);
+  const E = m === 2 ? [["both go in", c => c === 2], ["exactly one goes in", c => c === 1], ["at least one goes in", c => c >= 1]] : [["all three go in", c => c === 3], ["exactly two go in", c => c === 2], ["at least two go in", c => c >= 2]];
+  const [ev, f] = choice(E); const go = () => Array.from({ length: m }, () => randInt(0, 9));
+  let G; let n; let t = 0;
+  do { G = Array.from({ length: 10 }, go); n = G.filter(g => f(g.filter(d => d < k).length)).length; t += 1; } while ((n < 2 || n > 8) && t < 200);
+  const yes = G.filter(g => f(g.filter(d => d < k).length)).map(g => g.join("")); const one = G.map(g => g.join(""));
+  return q({
+    type: "random-digits", marks: 2,
+    prompt: `A player gets ${k} in every 10 free throws in, and has ${WORDS[m]} left. In a simulation, the digits 0 to ${k - 1} mean in, and each group of ${WORDS[m]} digits is one go. Here are 10 goes. Estimate the chance that ${ev}, as a percentage.`,
+    table: { headerRow: false, rows: [["Goes 1 to 5", ...one.slice(0, 5)], ["Goes 6 to 10", ...one.slice(5)]] },
+    answer: `${n * 10}%`,
+    working: [`The goes that say yes: ${yes.join(", ")}.`, `${n} of the 10 goes: ${n * 10}%`],
+    space: SPACE_SIZES.SMALL,
+    mcDistractors: shuffle([(10 - n) * 10, k * 10, n * 10 + 10, n * 10 - 10, n]).filter((x, i, L) => x !== n * 10 && x > 0 && L.indexOf(x) === i).slice(0, 3).map(x => `${x}%`),
+    tags: ["simulation", "estimate"]
+  });
+}
+
+function repeatedNumberQuestion() {
+  const mine = choice([2, 3, 4]); const d = randInt(1, 8);
+  const S = choice([
+    { p: `A box has 10 raffle tickets, numbered 0 to 9, and ${WORDS[mine]} of them are yours. Two tickets are drawn, and the first ticket is not put back.`, it: "ticket" },
+    { p: `A team has 10 players, numbered 0 to 9. A captain is chosen at random, and then a different player is chosen as vice-captain.`, it: "player" },
+    { p: `A bag has 10 counters, numbered 0 to 9, and ${WORDS[mine]} of them are red. Two counters are taken, and the first counter is kept.`, it: "counter" }
+  ]);
+  return q({
+    type: "repeated-number", marks: 1,
+    prompt: `${S.p} In a simulation, each random digit is one ${S.it}. The first digit is ${d}, and the next digit is ${d} again. What should you do?`,
+    answer: `Leave out the second ${d} and take another digit`,
+    working: [`${S.it[0].toUpperCase()}${S.it.slice(1)} ${d} has gone, so it can’t come up again in this go.`],
+    space: SPACE_SIZES.SMALL,
+    mcDistractors: [`Count ${S.it} ${d} twice`, `Use ${d + 1}, because it is next`, "Stop, because the digits aren’t random"],
+    tags: ["simulation", "without replacement"]
+  });
+}
+
+function judgeSimulationQuestion() {
+  const p = choice([5, 6, 7, 8]); const e = p * p; const far = Math.random() < 0.5;
+  const got = far ? 100 - (10 - p) * (10 - p) + choice([-0.8, 0.6, 1.1]) : e + choice([-1.7, -1.2, 0.9, 1.4, 1.8]); const g = `${got.toFixed(1)}%`;
+  return q({
+    type: "judge-simulation", marks: 1,
+    prompt: `A player gets ${p} in every 10 free throws in, and one throw doesn’t change the next. The exact chance that both of the next two go in is ${e}%. A simulation of 1,000 goes gives ${g}. What does that tell you?`,
+    answer: far ? "The plan probably has a mistake: 1,000 goes should be much closer" : "The plan looks right: a small difference is luck",
+    working: [far ? `${g} is a long way from ${e}%. It is about the chance that at least one goes in, so the wrong goes may have been counted.` : `With 1,000 goes, a result within about 3 percentage points of ${e}% is usual.`],
+    space: SPACE_SIZES.SMALL,
+    mcDistractors: far ? ["It is only luck, so the plan is right", "The exact chance must be wrong", "Ten more goes will fix it"] : [`The plan has a mistake, because it isn’t exactly ${e}%`, "The exact chance must be wrong", `The next 1,000 goes will give ${g} as well`],
+    tags: ["simulation", "reasonableness"]
+  });
+}
+
+function designSimulationQuestion() {
+  const D = choice([
+    { p: "Each question in a quiz has four choices, and you guess three questions. What is the chance that at least one is right?", a: "Two flips of a coin: two heads mean right. Or a spinner with 4 equal parts, and one part means right", b: "One turn for each question, so three turns", c: "Goes with at least one right" },
+    { p: "A player gets 60% of shots in, and one shot doesn’t change the next. What is the chance that at least two of the next three go in?", a: "The digits 0 to 9: 0 to 5 mean in", b: "Three digits, one for each shot", c: "Goes with two or three digits from 0 to 5" },
+    { p: "About half of the babies born are girls. A family has four children. What is the chance that exactly two are girls?", a: "One flip of a coin: heads means a girl", b: "Four flips, one for each child", c: "Goes with exactly two heads" },
+    { p: "Every packet has one of six different stickers, all equally likely. How many packets does it usually take to get all six?", a: "One roll of a die: each number is a sticker", b: "Roll until every number has come up", c: "The number of rolls in each go, and then their mean" },
+    { p: "A machine works on 85% of days, and one day doesn’t change the next. What is the chance that it works on all five days of one week?", a: "Two digits, 00 to 99: 00 to 84 mean that it works", b: "Five pairs of digits, one for each day", c: "Goes where all five are from 00 to 84" }
+  ]);
+  const d = "As many as you can, such as 200 or more: with more goes, luck matters less";
+  return q({
+    type: "design-simulation", marks: 4,
+    prompt: `${D.p} Design a simulation to estimate the answer.`,
+    subparts: [
+      { label: "(a)", prompt: "Which device will you use, and what does each result mean?", marks: 1, answer: D.a, working: [] },
+      { label: "(b)", prompt: "What is one go?", marks: 1, answer: D.b, working: [] },
+      { label: "(c)", prompt: "What will you count or write down?", marks: 1, answer: D.c, working: [] },
+      { label: "(d)", prompt: "How many goes will you do, and why?", marks: 1, answer: d, working: [] }
+    ],
+    answer: `(a) ${D.a}; (b) ${D.b}; (c) ${D.c}; (d) ${d}. Other devices with the same chance are right too.`,
+    working: [],
+    space: SPACE_SIZES.MEDIUM,
+    tags: ["simulation", "design"]
+  });
+}
+
 const GENERATORS = {
   "list-sample-space": listSampleSpaceQuestion,
   "two-dice-grid": twoDiceGridQuestion,
@@ -224,7 +358,13 @@ const GENERATORS = {
   "at-least-one": atLeastOneQuestion,
   "three-stage": threeStageQuestion,
   "expected-frequency": expectedFrequencyQuestion,
-  "relative-frequency": relativeFrequencyQuestion
+  "relative-frequency": relativeFrequencyQuestion,
+  "choose-stand-in": chooseStandInQuestion,
+  "one-go": oneGoQuestion,
+  "random-digits": randomDigitsQuestion,
+  "repeated-number": repeatedNumberQuestion,
+  "judge-simulation": judgeSimulationQuestion,
+  "design-simulation": designSimulationQuestion
 };
 
 export function getProbabilityAQuestionTypes() { return TYPE_LIST; }

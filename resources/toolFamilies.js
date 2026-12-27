@@ -550,11 +550,21 @@ window.MMT_TOOL_FAMILIES = {
     "/worksheet-creators/stage-4/measurement-space/perimeter-plane-shapes.html",
     "/online-quizzes/stage-4/measurement-space/perimeter-plane-shapes.html"
   ],
-  "/interactive-tools/stage-4/measurement-space/where-can-c-go/": [],
+  "/interactive-tools/stage-4/measurement-space/where-can-c-go/": [
+    "/worksheet-creators/stage-4/measurement-space/triangles-and-quadrilaterals.html",
+    "/online-quizzes/stage-4/measurement-space/triangles-and-quadrilaterals/triangles.html",
+    "/online-quizzes/stage-4/measurement-space/triangles-and-quadrilaterals/mixed.html"
+  ],
   "/interactive-tools/stage-4/measurement-space/is-a-square-a-rectangle/": [
+    "/worksheet-creators/stage-4/measurement-space/triangles-and-quadrilaterals.html",
+    "/online-quizzes/stage-4/measurement-space/triangles-and-quadrilaterals/quadrilaterals.html",
+    "/online-quizzes/stage-4/measurement-space/triangles-and-quadrilaterals/mixed.html",
     "/interactive-tools/stage-4/measurement-space/is-a-square-a-rectangle/lesson-plan.html"
   ],
   "/interactive-tools/stage-4/measurement-space/must-it-be/": [
+    "/worksheet-creators/stage-4/measurement-space/angles-and-sides-with-reasons.html",
+    "/online-quizzes/stage-4/measurement-space/triangles-and-quadrilaterals/find-it-and-say-why.html",
+    "/online-quizzes/stage-4/measurement-space/triangles-and-quadrilaterals/mixed.html",
     "/interactive-tools/stage-4/measurement-space/must-it-be/tear-the-corners.html"
   ],
   "/interactive-tools/stage-4/measurement-space/angle-chase/": [
@@ -846,10 +856,39 @@ window.MMT_TOOL_FAMILIES = {
     "/online-quizzes/stage-4/statistics-probability/data-and-graphs/build-the-graph.html",
     "/online-quizzes/stage-4/statistics-probability/data-and-graphs/mixed.html"
   ],
-  "/interactive-tools/stage-5/statistics-probability/two-shots/": [],
-  "/interactive-tools/stage-5/statistics-probability/does-it-remember/": [],
-  "/interactive-tools/stage-5/statistics-probability/at-least-one/": [],
-  "/interactive-tools/stage-5/statistics-probability/stand-in/": [],
+  "/interactive-tools/stage-5/statistics-probability/two-shots/": [
+    "/worksheet-creators/stage-5/statistics-probability/multistage-experiments.html?types=A,B,C,D,E,G,J,L",
+    "/online-quizzes/stage-5/statistics-probability/multistage-probability/every-outcome.html",
+    "/online-quizzes/stage-5/statistics-probability/multistage-probability/a-share-of-a-share.html",
+    "/online-quizzes/stage-5/statistics-probability/multistage-probability/mixed.html"
+  ],
+  "/interactive-tools/stage-5/statistics-probability/does-it-remember/": [
+    "/worksheet-creators/stage-5/statistics-probability/multistage-experiments.html?types=F,G,H,K",
+    "/online-quizzes/stage-5/statistics-probability/multistage-probability/a-share-of-a-share.html",
+    "/online-quizzes/stage-5/statistics-probability/multistage-probability/every-outcome.html",
+    "/online-quizzes/stage-5/statistics-probability/multistage-probability/mixed.html"
+  ],
+  "/interactive-tools/stage-5/statistics-probability/at-least-one/": [
+    "/worksheet-creators/stage-5/statistics-probability/multistage-experiments.html?types=I,J,M,N",
+    "/online-quizzes/stage-5/statistics-probability/multistage-probability/at-least-one.html",
+    "/online-quizzes/stage-5/statistics-probability/multistage-probability/mixed.html"
+  ],
+  "/interactive-tools/stage-5/statistics-probability/battle-royale/": [
+    "/worksheet-creators/stage-5/statistics-probability/multistage-experiments.html?types=D,E,G,J,K",
+    "/online-quizzes/stage-5/statistics-probability/multistage-probability/a-share-of-a-share.html",
+    "/online-quizzes/stage-5/statistics-probability/multistage-probability/mixed.html"
+  ],
+  "/interactive-tools/stage-5/statistics-probability/coin-flip/": [
+    "/worksheet-creators/stage-5/statistics-probability/multistage-experiments.html?types=A,D,G,J,K",
+    "/online-quizzes/stage-5/statistics-probability/multistage-probability/every-outcome.html",
+    "/online-quizzes/stage-5/statistics-probability/multistage-probability/a-share-of-a-share.html",
+    "/online-quizzes/stage-5/statistics-probability/multistage-probability/mixed.html"
+  ],
+  "/interactive-tools/stage-5/statistics-probability/stand-in/": [
+    "/worksheet-creators/stage-5/statistics-probability/plan-run-and-judge-a-simulation.html",
+    "/online-quizzes/stage-5/statistics-probability/multistage-probability/simulations.html",
+    "/online-quizzes/stage-5/statistics-probability/multistage-probability/mixed.html"
+  ],
   "/interactive-tools/stage-4/statistics-probability/bin-toss/": [
     "/interactive-tools/stage-4/statistics-probability/bin-toss/student-interactive/"
   ]

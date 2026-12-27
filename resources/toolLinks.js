@@ -3304,6 +3304,54 @@ window.MMT_TOOL_LINKS = {
       tags: ["printable", "half page", "hands-on", "tear", "tearing", "torn corners", "cut out", "scissors", "glue", "angle sum", "angle sum of a triangle", "angle sum of a quadrilateral", "180 degrees", "360 degrees", "starter", "no devices", "predict first", "lesson plan", "stage 4"]
     },
     {
+      title: "Triangles: Marks, Names and Kinds — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-4/measurement-space/triangles-and-quadrilaterals/triangles.html",
+      ideas: ["classify-triangles"],
+      note: "Ten questions, Sweet to Spicy, from the Where Can C Go? teaching tool: read the marks on a triangle and put marks on one, find the side opposite an angle and the longest side, name a triangle by its sides and by its angles, say what must be true and what only looks it, pull a corner to make a triangle that fits, decide whether there can be one, always, sometimes or never, and put a mistake right. The teaching tool beside the question. The MMT scientific calculator from Medium. Saves to the student dashboard.",
+      tags: ["quiz", "triangles", "classify triangles", "equilateral", "isosceles", "scalene", "acute-angled", "right-angled", "obtuse-angled", "marks", "equal sides", "opposite side", "longest side", "always sometimes never", "find the mistake", "stage 4"]
+    },
+    {
+      title: "Quadrilaterals: Properties and Names — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-4/measurement-space/triangles-and-quadrilaterals/quadrilaterals.html",
+      ideas: ["classify-quadrilaterals"],
+      note: "Ten questions, Sweet to Spicy, from the Is a Square a Rectangle? teaching tool: name a quadrilateral in order, convex or non-convex, name one from its marks and put marks on one, what is true of every one, pull a corner to make a shape that fits, which names still fit after two or three clues, why a square is a rectangle, what the diagonals tell you, a picture that shows a rule is wrong, always, sometimes or never, and put a mistake right. The teaching tool beside the question. The MMT scientific calculator from Medium. Saves to the student dashboard.",
+      tags: ["quiz", "quadrilaterals", "classify quadrilaterals", "properties of quadrilaterals", "square", "rectangle", "rhombus", "parallelogram", "kite", "trapezium", "diagonals", "convex", "non-convex", "hierarchy", "counterexample", "always sometimes never", "find the mistake", "stage 4"]
+    },
+    {
+      title: "Triangles and Quadrilaterals: Find It and Say Why — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-4/measurement-space/triangles-and-quadrilaterals/find-it-and-say-why.html",
+      ideas: ["apply-properties"],
+      note: "Ten questions, Sweet to Spicy, from the Must It Be? teaching tool: find an angle or a side and choose the reason for it: the angle sum of a triangle and of a quadrilateral, isosceles and equilateral triangles, the exterior angle, parallelograms, rhombuses, rectangles and kites; two and three steps with a reason for every line; is there enough to work it out; finish a proof; which line goes wrong; at Spicy, x in the angles and two ways to find x. A question is right only when the size and the reason are both right. The teaching tool beside the question. The MMT scientific calculator from Medium. Saves to the student dashboard.",
+      tags: ["quiz", "angle sum", "triangle", "quadrilateral", "isosceles triangle", "equilateral triangle", "exterior angle", "parallelogram", "rhombus", "rectangle", "kite", "reasons", "geometric reasoning", "proof", "multi-step", "algebra", "find x", "find the mistake", "stage 4"]
+    },
+    {
+      title: "Triangles and Quadrilaterals: Mixed — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-4/measurement-space/triangles-and-quadrilaterals/mixed.html",
+      ideas: ["classify-triangles", "classify-quadrilaterals", "apply-properties"],
+      note: "Ten questions, Sweet to Spicy, from every quiz of this outcome: names and kinds of triangles, properties of quadrilaterals, and angles and sides with a reason, put to work with perimeter, the number plane, ratio, averages and chance. The teaching tool beside the question. The MMT scientific calculator from Medium. Saves to the student dashboard.",
+      tags: ["quiz", "mixed", "triangles", "quadrilaterals", "properties of geometrical figures", "angle sum", "reasons", "perimeter", "number plane", "coordinates", "ratio", "mean", "median", "probability", "revision", "stage 4"]
+    },
+    {
+      title: "Triangles and Quadrilaterals — Worksheet Creator",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-4/measurement-space/triangles-and-quadrilaterals.html",
+      ideas: ["classify-triangles", "classify-quadrilaterals"],
+      note: "Printable, Sweet to Spicy, from the Where Can C Go? and Is a Square a Rectangle? teaching tools, with an answer key that draws every figure: read the marks, two names for a triangle, put the marks on, draw it on dots, which triangles can be made, name a quadrilateral in order, name it from its marks, a table of properties, which names still fit, the family of quadrilaterals, what the diagonals tell you, always, sometimes or never, around us, other topics, and spot the mistake. Off until ticked: six shapes to cut out, fold and turn, and quick questions.",
+      tags: ["worksheet generator", "printable", "triangles", "quadrilaterals", "classify triangles", "classify quadrilaterals", "properties of quadrilaterals", "marks", "dot paper", "diagonals", "family of quadrilaterals", "convex", "non-convex", "hands-on", "cut out", "always sometimes never", "find the mistake", "stage 4"]
+    },
+    {
+      title: "Angles and Sides with Reasons — Worksheet Creator",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-4/measurement-space/angles-and-sides-with-reasons.html",
+      ideas: ["apply-properties"],
+      note: "Printable, Sweet to Spicy, from the Must It Be? teaching tool, with an answer key that writes every line and its reason: the corners torn off, finish the proof, triangles, the angle outside, quadrilaterals, parallelograms, rhombuses and kites, two steps, three steps, is there enough, angles with x in them, which line goes wrong, is it a proof, always, sometimes or never, and other topics. A bank of reasons at Sweet and Mild; reasons to write from Medium. Off until ticked: quick questions.",
+      tags: ["worksheet generator", "printable", "angle sum", "triangle", "quadrilateral", "isosceles triangle", "exterior angle", "parallelogram", "rhombus", "kite", "reasons", "geometric reasoning", "proof", "multi-step", "algebra", "find x", "find the mistake", "stage 4"]
+    },
+    {
       title: "Properties of Geometrical Figures — Whole Topic Worksheet",
       kind: "Worksheet maker",
       url: "/worksheet-creators/stage-4/measurement-space/properties-of-geometrical-figures/",
@@ -8206,7 +8254,7 @@ window.MMT_TOOL_LINKS = {
       kind: "Student quiz",
       url: "/online-quizzes/stage-5/statistics-probability/probability-a.html",
       ideas: ["multistage", "multistage-problems", "simulations"],
-      note: "Whole-topic quiz (Core outcome): Multistage experiments with and without replacement, tree diagrams and simulations. Basic and Expected levels; question types can be chosen. Algebra is typed and set out as maths as it is read. Saves to the student dashboard.",
+      note: "Whole-topic quiz (Core outcome): Multistage experiments with and without replacement, tree diagrams, at least one, and simulations: choose a stand-in, say what one go is, read random digits, and judge a result. Basic and Expected levels; question types can be chosen. Algebra is typed and set out as maths as it is read. Saves to the student dashboard.",
       tags: ["quiz", "whole topic", "subset builder", "stage 5", "probability a"]
     },
     {
@@ -8255,6 +8303,62 @@ window.MMT_TOOL_LINKS = {
       ideas: ["multistage", "multistage-problems", "simulations"],
       note: "Students run a two-stage prize stall on their own device for three days of the school fair. Build it to fit the fair's rule, test it 100 times, work out the chance, set a price, open for the day, then ask whether the day was luck or a good price. Two throws, two counters kept, then a second chance. Four levels, and a stall of their own to play with. Can be set as an online task; saves a score and which skills were right.",
       tags: ["probability", "multistage", "tree diagram", "independent events", "dependent events", "without replacement", "at least one", "complement", "simulation", "relative frequency", "expected value", "average", "profit", "price", "game", "student game", "business", "school fair", "stall", "own device", "online task", "luck"]
+    },
+    {
+      title: "Multistage Experiments — Worksheet Creator",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-5/statistics-probability/multistage-experiments.html",
+      ideas: ["multistage", "multistage-problems"],
+      note: "Printable, Sweet to Spicy, from the teaching tools Two Shots, Does It Remember? and At Least One, with an answer key: list every outcome, fill a grid and use it, send a crowd down a tree, trees with chances, a share of a share as an area, put it back or keep it, both, exactly one or none, independent or dependent, at least one, three stages, work backwards, set the price, spot the mistake, and always, sometimes or never. A stall of your own is a page to do, and fluency is there too: both are off until ticked. Buttons choose a set of sections.",
+      tags: ["worksheet generator", "printable", "probability", "multistage", "tree diagram", "sample space", "grid", "two dice", "area model", "independent events", "dependent events", "with replacement", "without replacement", "exactly one", "at least one", "three stages", "work backwards", "fair price", "spot the mistake", "answer key", "stage 5", "core"]
+    },
+    {
+      title: "Plan, Run and Judge a Simulation — Worksheet Creator",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-5/statistics-probability/plan-run-and-judge-a-simulation.html",
+      ideas: ["simulations"],
+      note: "Printable, Sweet to Spicy, from the Stand-In teaching tool, with an answer key: choose a stand-in with the same chance, paint it, write the plan, read random digits, run it with a tally, graph the share so far, estimate and predict, luck or a mistake, what is wrong with the plan, compare with the exact chance, and collect a full set. For a simulation done by hand there are spinners to cut out, a page of random digits and a recording sheet, off until ticked. Buttons choose a set of sections.",
+      tags: ["worksheet generator", "printable", "probability", "simulation", "design a simulation", "stand-in", "random digits", "random numbers", "spinner to cut out", "spinner template", "recording sheet", "tally", "relative frequency", "estimate", "predict", "number of trials", "exact probability", "collector", "stickers", "spot the mistake", "answer key", "stage 5", "core"]
+    },
+    {
+      title: "Multistage Probability: Every Outcome — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/statistics-probability/multistage-probability/every-outcome.html",
+      ideas: ["multistage", "multistage-problems"],
+      note: "Ten questions, Sweet to Spicy, on listing every outcome of a multistage experiment: which one is missing, how many there are, tap the squares of a grid that win, choose the ends of a tree, and read a chance from the whole list. Two spinners, two dice, two and three coins, and two counters when the first one is kept. Then: is every outcome equally likely, is a game fair, and make one that is. The teaching tool’s own board, for this question, is beside it at Sweet and Mild, and comes on request at Medium. Saves to the student dashboard.",
+      tags: ["quiz", "multistage", "multistage probability", "list outcomes", "sample space", "every outcome", "grid", "array", "two dice", "two coins", "three coins", "spinners", "counters", "tree diagram", "equally likely", "fair game", "expected number", "without replacement", "stage 5", "core"]
+    },
+    {
+      title: "Multistage Probability: A Share of a Share — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/statistics-probability/multistage-probability/a-share-of-a-share.html",
+      ideas: ["multistage", "multistage-problems"],
+      note: "Ten questions, Sweet to Spicy, on why chances multiply: send a crowd down a tree diagram, see a share of a share as an area, choose the calculation, and find the chance of both, of exactly one, and of three in a row. Put the first counter back or keep it, say if events are independent or dependent, and choose the tree that fits. Medium and Spicy have a missing chance, a price that breaks even, and chances to make. The teaching tool’s own board, for this question, is beside it at Sweet and Mild, and comes on request at Medium. Saves to the student dashboard.",
+      tags: ["quiz", "multistage", "multistage probability", "tree diagram", "multiply along the branches", "both", "exactly one", "three in a row", "area model", "independent events", "dependent events", "with replacement", "without replacement", "counters", "bag", "break even", "fair price", "work backwards", "spot the mistake", "stage 5", "core"]
+    },
+    {
+      title: "Multistage Probability: At Least One — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/statistics-probability/multistage-probability/at-least-one.html",
+      ideas: ["multistage", "multistage-problems"],
+      note: "Ten questions, Sweet to Spicy, on at least one: what at least and at most mean, the opposite of an event, and who is left when the people with no win are followed. Then 1 take away the chance of none, from spinners, coins and a bag, back-ups that all have to fail, one better go against more goes, how many goes are enough, and at least two of three. Is a win ever due? The teaching tool’s own board, for this question, is beside it at Sweet and Mild, and comes on request at Medium. Saves to the student dashboard.",
+      tags: ["quiz", "multistage", "multistage probability", "at least one", "at most", "complement", "complementary events", "opposite", "none", "who is left", "spinner", "coins", "counters", "how many goes", "at least two", "is it due", "back-up", "work backwards", "spot the mistake", "stage 5", "core"]
+    },
+    {
+      title: "Multistage Probability: Simulations — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/statistics-probability/multistage-probability/simulations.html",
+      ideas: ["simulations"],
+      note: "Ten questions, Sweet to Spicy, on designing and using a simulation: choose or paint a stand-in with the same chance, decide what one go is, put a plan in order, and read random digits. Estimate, predict, and choose which result to trust; luck, or a mistake in the plan? Medium and Spicy use numbers from 00 to 99, build a whole plan, compare with the exact chance, and find what is wrong with somebody else’s. The teaching tool’s own board, for this question, is beside it at Sweet and Mild, and comes on request at Medium. Saves to the student dashboard.",
+      tags: ["quiz", "multistage", "multistage probability", "simulation", "design a simulation", "stand-in", "random digits", "random numbers", "coin", "die", "trial", "relative frequency", "estimate", "predict", "long run", "number of trials", "exact probability", "without replacement", "spot the mistake", "stage 5", "core"]
+    },
+    {
+      title: "Multistage Probability: Mixed — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/statistics-probability/multistage-probability/mixed.html",
+      ideas: ["multistage", "multistage-problems", "simulations"],
+      note: "Ten questions, Sweet to Spicy, from the whole of Probability A: every outcome, trees and areas, put back or keep, at least one, and simulations. Some ask which way to use before any working, and some join chance to area, to money or to an equation. A good last quiz before a test. The teaching tool’s own board, for this question, is beside it at Sweet and Mild, and comes on request at Medium. Saves to the student dashboard.",
+      tags: ["quiz", "multistage", "multistage probability", "mixed", "revision", "sample space", "tree diagram", "at least one", "simulation", "independent events", "dependent events", "without replacement", "area", "equations", "expected value", "stage 5", "core"]
     },
     {
       title: "Probability Spinner Simulator",

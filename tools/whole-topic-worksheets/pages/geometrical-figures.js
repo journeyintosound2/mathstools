@@ -35,11 +35,28 @@
       'b-quad-name': 'classify-quadrilaterals', 'b-quad-sum': 'apply-properties', 'b-props': 'classify-quadrilaterals',
       'e-isosceles': 'apply-properties', 'e-exterior': 'apply-properties', 'e-special-quad': 'apply-properties',
       'e-algebraic': 'apply-properties', 'e-hierarchy': 'classify-quadrilaterals', 'e-both': 'classify-triangles',
-      'e-convex': 'classify-quadrilaterals', 'e-unknown-side': 'apply-properties'
+      'e-convex': 'classify-quadrilaterals', 'e-unknown-side': 'apply-properties',
+      'b-read-marks': 'classify-triangles', 'e-clues': 'classify-quadrilaterals', 'e-always': 'classify-quadrilaterals', 'e-proof': 'apply-properties'
     },
-    order: ['b-tri-sides', 'b-tri-angles', 'p-sketch-tri', 'b-tri-sum', 'b-quad-name', 'b-props', 'p-sketch-quad', 'b-quad-sum',
-      'e-both', 'p-possible', 'e-isosceles', 'e-exterior', 'e-hierarchy', 'e-convex', 'p-sketch-quad-e', 'e-special-quad', 'e-algebraic', 'e-unknown-side'],
+    order: ['b-read-marks', 'p-marks', 'b-tri-sides', 'b-tri-angles', 'p-sketch-tri', 'b-tri-sum', 'b-quad-name', 'b-props', 'p-sketch-quad', 'b-quad-sum',
+      'e-both', 'p-possible', 'e-isosceles', 'e-exterior', 'e-hierarchy', 'e-always', 'e-clues', 'e-convex', 'p-sketch-quad-e', 'e-special-quad', 'e-algebraic', 'e-unknown-side', 'e-proof'],
     paperTypes: [
+      { id: 'p-marks', level: 'basic', stmt: 'classify-triangles', label: 'Add the marks to a figure',
+        gen() {
+          const G = config => ({ engine: 'geometry-engine', config, scale: 1.05, maxH: 330 });
+          const k = pick(['iso', 'kite', 'par', 'rho', 'rai']), L = pick(k === 'iso' || k === 'rai' ? [['A', 'B', 'C'], ['P', 'Q', 'R'], ['X', 'Y', 'Z']] : [['A', 'B', 'C', 'D'], ['P', 'Q', 'R', 'S'], ['W', 'X', 'Y', 'Z']]);
+          const [a, b, c, d] = L, put = P => Object.fromEntries(P.map((p, i) => [L[i], p])), t = (x, y, n) => ({ from: x, to: y, count: n || 1 });
+          const h = pick([90, 110, 130]);
+          const S = {
+            iso: [put([[30, 170], [230, 170], [130, 170 - h]]), `In △${a}${b}${c}, ${a}${c} = ${b}${c}. Add marks to show it.`, { ticks: [t(a, c), t(b, c)] }, `The same mark on ${a}${c} and on ${b}${c}`, 'The same mark on two sides means that they are equal.'],
+            rai: [put([[30, 160], [250, 160], [140, 50]]), `In △${a}${b}${c}, ${a}${c} = ${b}${c} and ∠${c} = 90°. Add marks to show both facts.`, { ticks: [t(a, c), t(b, c)], angles: [{ at: c, from: b, to: a, right: true, label: false }] }, `The same mark on ${a}${c} and on ${b}${c}, and a small square at ${c}`, 'A small square means 90°.'],
+            kite: [put([[130, 20], [200, 80], [130, 210], [60, 80]]), `${L.join('')} is a kite with ${a}${b} = ${a}${d} and ${b}${c} = ${d}${c}. Add marks to show it.`, { ticks: [t(a, b), t(a, d), t(b, c, 2), t(d, c, 2)] }, `One mark on ${a}${b} and ${a}${d}, two marks on ${b}${c} and ${d}${c}`, 'The two pairs have different lengths, so they need different marks.'],
+            par: [put([[40, 160], [230, 160], [280, 60], [90, 60]]), `${L.join('')} is a parallelogram. Add arrows to show its parallel sides.`, { parallel: [t(a, b), t(d, c), t(a, d, 2), t(b, c, 2)] }, `One arrow on ${a}${b} and ${d}${c}, two arrows on ${a}${d} and ${b}${c}`, 'Sides with the same number of arrows are parallel.'],
+            rho: [put([[40, 160], [165, 160], [240, 60], [115, 60]]), `${L.join('')} is a rhombus. Add marks to show its equal sides.`, { ticks: [t(a, b), t(b, c), t(c, d), t(d, a)] }, 'The same mark on all four sides', 'All four sides of a rhombus are equal.']
+          }[k];
+          const base = { points: S[0], polygons: [{ pts: L }] };
+          return { prompt: S[1], diagram: G(base), keyDiagram: G(Object.assign({}, base, S[2])), mode: 'none', noAnswerBox: true, answerHTML: S[3], why: S[4], key: k + L.join('') + (k === 'iso' ? h : '') };
+        } },
       { id: 'p-sketch-tri', level: 'basic', stmt: 'classify-triangles', label: 'Sketch a triangle from its name',
         gen() {
           const t = pick(TRI.filter(x => x[2]));

@@ -31,7 +31,7 @@ function angleAt(P, spec) {
 }
 
 console.log("\nCOVERAGE");
-t("18 question types declared", TYPES.length === 18, String(TYPES.length));
+t("22 question types declared", TYPES.length === 22, String(TYPES.length));
 t("every type generates", TYPES.every(ty => by(ty.id).length === 300));
 t("every diagram uses the geometry engine", ALL.filter(q => q.diagram).every(q => q.diagram.engine === "geometry-engine"));
 
@@ -165,11 +165,51 @@ for (const q of by("unknown-sides").filter(q => /rhombus\. \(a\)/.test(q.prompt)
 }
 t("rhombus algebra: both sides equal at x, perimeter is 4 sides", bad === 0);
 
+console.log("\nNAMES, MARKS AND PROOFS (27 Dec 2026)");
+/* every convex quadrilateral with its corners on a 7 × 7 grid, tested with whole numbers only */
+{
+  const S = (a, b) => (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2, X = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const V = (a, b) => [b[0] - a[0], b[1] - a[1]], dt = (u, v) => u[0] * v[0] + u[1] * v[1], cr = (u, v) => u[0] * v[1] - u[1] * v[0];
+  const seen = {}; for (const z of bank.CLUE_PAIRS) seen[z.c.join("+")] = { all: true, n: 0, square: false, other: false };
+  const G = []; for (let x = 0; x < 7; x++) for (let y = 0; y < 7; y++) G.push([x, y]);
+  let shapes = 0;
+  for (const A of G) for (const B of G) for (const C of G) {
+    if (X(A, B, C) <= 0) continue;
+    for (const D of G) {
+      if (X(B, C, D) <= 0 || X(C, D, A) <= 0 || X(D, A, B) <= 0) continue;
+      const ab = S(A, B), bc = S(B, C), cd = S(C, D), da = S(D, A), p1 = cr(V(A, B), V(D, C)) === 0, p2 = cr(V(A, D), V(B, C)) === 0;
+      const r = [dt(V(A, B), V(A, D)), dt(V(B, A), V(B, C)), dt(V(C, B), V(C, D)), dt(V(D, C), V(D, A))].map(v => v === 0);
+      const parallel = p1 && p2, equalAll = ab === bc && bc === cd && cd === da, rightAll = r.every(Boolean);
+      const F = {
+        parallel, equalOpp: ab === cd && bc === da, equalAll, adjacent: ab === bc || bc === cd || cd === da || da === ab, kite: ab === da && bc === cd || ab === bc && cd === da,
+        right: r.some(Boolean), rightAll, oppAngles: parallel, bisect: A[0] + C[0] === B[0] + D[0] && A[1] + C[1] === B[1] + D[1], diagEqual: S(A, C) === S(B, D), diagRight: dt(V(A, C), V(B, D)) === 0
+      };
+      shapes++;
+      const is = { Rectangle: rightAll, Rhombus: equalAll, Square: rightAll && equalAll };
+      for (const z of bank.CLUE_PAIRS) if (F[z.c[0]] && F[z.c[1]]) { const k = seen[z.c.join("+")]; k.n++; if (!is[z.must]) k.all = false; if (is.Square) k.square = true; else k.other = true; }
+    }
+  }
+  t("two clues: every quadrilateral that fits has the name", bank.CLUE_PAIRS.every(z => { const k = seen[z.c.join("+")]; return k.all && k.n > 0; }), `${shapes} quadrilaterals`);
+  t("two clues: a square always fits, and nothing more specific than the answer is certain", bank.CLUE_PAIRS.every(z => { const k = seen[z.c.join("+")]; return k.square && (z.must === "Square" ? !k.other : k.other); }));
+}
+t("always, sometimes or never: the three answers all come up, and no statement twice", new Set(bank.ASN_STATEMENTS.map(z => z.a)).size === 3 && new Set(bank.ASN_STATEMENTS.map(z => z.s)).size === bank.ASN_STATEMENTS.length, `${bank.ASN_STATEMENTS.length} statements`);
+t("add the marks: the printed figure has no marks, and the key's has", by("add-the-marks").every(q => {
+  const a = q.diagram.config, b = q.answerDiagram.config, n = c => (c.ticks || []).length + (c.parallel || []).length + (c.angles || []).length;
+  return n(a) === 0 && n(b) >= 2 && JSON.stringify(a.points) === JSON.stringify(b.points);
+}));
+t("add the marks: equal marks are on equal sides, equal arrows on parallel sides, squares on right angles", by("add-the-marks").every(q => {
+  const c = q.answerDiagram.config, P = c.points, L = z => Math.hypot(P[z.from][0] - P[z.to][0], P[z.from][1] - P[z.to][1]), D = z => Math.atan2(P[z.to][1] - P[z.from][1], P[z.to][0] - P[z.from][0]);
+  const T = c.ticks || [], R = c.parallel || [], n = z => z.count || 1;
+  return T.every(a => T.every(b => (n(a) === n(b)) === (Math.abs(L(a) - L(b)) < 0.8))) && R.every(a => R.every(b => (n(a) === n(b)) === (Math.abs(Math.sin(D(a) - D(b))) < 0.01)))
+    && (c.angles || []).filter(a => a.right).every(a => Math.abs(angleAt(P, a) - 90) < 0.8) && (() => { const E = (c.angles || []).filter(a => !a.right); return E.length < 2 || Math.abs(angleAt(P, E[0]) - angleAt(P, E[1])) < 0.8; })();
+}));
+t("a proof: one right answer, three examples", by("proof-or-example").filter(q => q.choices).every(q => { const all = Object.values(bank.PROOFS); return q.choices.length === 4 && q.choices.filter(c => all.some(z => z.yes.some(y => y.t === c))).length === 1 && all.some(z => z.yes.some(y => y.t === q.answer)); }));
+
 console.log("\nANSWER SPACE AND MULTIPLE CHOICE");
 t("one-mark classification answers get a box (or lines when the word is too long for one)",
   [...by("classify-quadrilateral"), ...by("classify-triangle-sides")].every(q => resolveAnswerSpace(q).kind === (String(q.answer).length > 12 ? "lines" : "box")));
 t("reasoning questions get ruled lines",
-  [...by("angle-sum-reasoning"), ...by("hierarchy-true-false")].every(q => resolveAnswerSpace(q).kind === "lines"));
+  [...by("angle-sum-reasoning"), ...by("hierarchy-true-false"), ...by("always-sometimes-never")].every(q => resolveAnswerSpace(q).kind === "lines"));
 let mcOk = 0; let mcTried = 0;
 for (const q of ALL.filter(q => q.marks === 1 && q.mcEligible !== false)) { mcTried++; const m = makeMultipleChoiceQuestion(q); if (m && m.choices.length === 4 && m.choices.includes(m.correctAnswer)) mcOk++; }
 t("every one-mark question converts to a 4-option multiple choice", mcOk === mcTried, `${mcOk}/${mcTried}`);

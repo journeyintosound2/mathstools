@@ -175,7 +175,7 @@ OUT = {
  'MA5-PRO-C-01': ('probability-a', 'statistics-probability/probability-a', 'Probability A: Multistage Chance Experiments', 'Core', {
    'multistage': 'list-sample-space two-dice-grid complete-tree +with-vs-without',
    'multistage-problems': 'tree-independent tree-without-replacement +at-least-one +three-stage',
-   'simulations': 'relative-frequency expected-frequency'}),
+   'simulations': 'choose-stand-in one-go random-digits relative-frequency expected-frequency +repeated-number +judge-simulation +design-simulation'}),
  'MA5-PRO-P-01': ('probability-b', 'statistics-probability/probability-b', 'Probability B: Venn Diagrams, Two-Way Tables and Conditional Probability', 'Path', {
    'venn-two-way': 'read-venn complete-venn venn-probability two-way-table shade-venn +three-set-venn +table-to-venn',
    'conditional-language': 'conditional-venn conditional-table',

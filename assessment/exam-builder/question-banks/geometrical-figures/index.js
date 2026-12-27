@@ -16,13 +16,21 @@
     - the angle sum of a triangle and of a quadrilateral, the exterior angle
       of a triangle, and the angle properties of isosceles and equilateral
       triangles and of the special quadrilaterals
-    - the reasoning behind the angle-sum results
+    - the reasoning behind the angle-sum results, and what a proof is
+  - which names fit after two clues; always, sometimes or never; adding the
+    marks to a figure (27 Dec 2026, from the three Stage 4 teaching tools)
     - finding unknown sides and angles, with reasons, including algebraically
 
   Every figure is built from its angles (question-banks/_shared/figure-
   helpers.js) and drawn by engines/geometry/geometry-engine.js, so what is
   printed is the triangle the numbers describe. tools/stage4-geometry.mjs
   re-measures each figure and checks it against the answer.
+
+  Definitions (Jeff, Dec 2026, the same on every page): an isosceles triangle
+  has AT LEAST two equal sides, so an equilateral triangle is isosceles; a
+  trapezium has AT LEAST one pair of parallel sides, so a parallelogram is a
+  trapezium; a square is a rectangle and a rhombus. So a question that wants
+  one name asks for the most specific one.
 
   Conventions (same as the Stage 3 banks): every labelled angle is a whole
   number of degrees and at least 20°, so its arc can be labelled; one mark is
@@ -49,6 +57,9 @@ const TYPE_LIST = [
   { id: "classify-quadrilateral", label: "Name a quadrilateral from its markings" },
   { id: "quadrilateral-properties", label: "Properties of special quadrilaterals" },
   { id: "hierarchy-true-false", label: "Classification hierarchy: true or false" },
+  { id: "names-from-clues", label: "Which names fit after two clues" },
+  { id: "always-sometimes-never", label: "Always, sometimes or never true" },
+  { id: "add-the-marks", label: "Add the marks to a figure" },
   { id: "convex-non-convex", label: "Convex and non-convex polygons" },
   { id: "triangle-angle-sum", label: "Angle sum of a triangle" },
   { id: "isosceles-equilateral", label: "Isosceles and equilateral triangles" },
@@ -59,6 +70,7 @@ const TYPE_LIST = [
   { id: "algebraic-angles", label: "Angles with algebraic expressions" },
   { id: "multi-step-angles", label: "Multi-step angle problems (with reasons)" },
   { id: "angle-sum-reasoning", label: "Explain the angle-sum results" },
+  { id: "proof-or-example", label: "A proof, or only an example?" },
   { id: "multi-part-geometry", label: "Multi-part geometry problem" }
 ];
 
@@ -301,9 +313,9 @@ function classifyTriangleSidesQuestion() {
     return q({
       type: "classify-triangle-sides",
       marks: 1,
-      prompt: `A triangle has sides of length ${sides[0]} ${unit}, ${sides[1]} ${unit} and ${sides[2]} ${unit}. Classify the triangle by its sides.`,
+      prompt: `A triangle has sides of length ${sides[0]} ${unit}, ${sides[1]} ${unit} and ${sides[2]} ${unit}. Classify the triangle by its sides. Give the most specific name.`,
       answer: kind,
-      working: [kind === "Equilateral" ? "All three sides are equal." : kind === "Isosceles" ? "Exactly two sides are equal." : "No two sides are equal.", kind],
+      working: [kind === "Equilateral" ? "All three sides are equal." : kind === "Isosceles" ? "Two of its sides are equal." : "No two sides are equal.", kind],
       space: SPACE_SIZES.SMALL,
       mcDistractors: SIDE_CLASSES.filter(k => k !== kind).concat(["Right-angled"]),
       tags: ["geometry", "classify triangles", "sides"]
@@ -340,12 +352,12 @@ function classifyTriangleSidesQuestion() {
   return q({
     type: "classify-triangle-sides",
     marks: 1,
-    prompt: `Classify △${A}${B}${C} by its sides.`,
+    prompt: `Classify △${A}${B}${C} by its sides. Give the most specific name.`,
     diagram: figure(cfg, { notToScale }),
     answer: kind,
     working: [
       kind === "Equilateral" ? "The matching marks show all three sides are equal."
-        : kind === "Isosceles" ? "The matching marks show exactly two sides are equal."
+        : kind === "Isosceles" ? "The matching marks show two equal sides."
           : "All three sides have different lengths.",
       kind
     ],
@@ -630,6 +642,168 @@ function hierarchyTrueFalseQuestion() {
     working: [st.t ? "True." : "False.", st.why],
     space: SPACE_SIZES.MEDIUM,
     tags: ["geometry", "hierarchy", "reasoning"]
+  });
+}
+
+/* ── which names still fit after two clues? ──────────────── */
+
+/*
+  Two facts about a quadrilateral, the most specific name that they make
+  certain, and why. `more` is what would make it a square as well.
+*/
+const CLUES = {
+  parallel: "opposite sides are parallel", equalOpp: "opposite sides are equal", equalAll: "all four sides are equal",
+  adjacent: "two sides next to each other are equal", kite: "there are two pairs of equal sides, next to each other",
+  right: "one angle is 90°", rightAll: "all four angles are 90°", oppAngles: "opposite angles are equal",
+  bisect: "the diagonals bisect each other", diagEqual: "the diagonals are equal", diagRight: "the diagonals cross at 90°"
+};
+export const CLUE_PAIRS = [
+  { c: ["parallel", "right"], must: "Rectangle", why: "In a parallelogram, one angle of 90° makes all four 90°." },
+  { c: ["equalOpp", "right"], must: "Rectangle", why: "Equal opposite sides make a parallelogram, and one angle of 90° makes all four 90°." },
+  { c: ["parallel", "diagEqual"], must: "Rectangle", why: "Only a parallelogram with four right angles has equal diagonals." },
+  { c: ["bisect", "diagEqual"], must: "Rectangle", why: "Diagonals that bisect each other make a parallelogram, and equal diagonals make it a rectangle." },
+  { c: ["parallel", "adjacent"], must: "Rhombus", why: "In a parallelogram opposite sides are equal, so two equal sides next to each other make all four equal." },
+  { c: ["oppAngles", "adjacent"], must: "Rhombus", why: "Equal opposite angles make a parallelogram, and two equal sides next to each other make all four equal." },
+  { c: ["parallel", "diagRight"], must: "Rhombus", why: "In a parallelogram the diagonals bisect each other. When they also cross at 90°, all four sides are equal." },
+  { c: ["bisect", "diagRight"], must: "Rhombus", why: "Diagonals that bisect each other at 90° make four equal sides." },
+  { c: ["parallel", "kite"], must: "Rhombus", why: "Opposite sides are equal and sides next to each other are equal, so all four are equal." },
+  { c: ["equalAll", "right"], must: "Square", why: "Four equal sides make a rhombus, and one angle of 90° makes all four 90°." },
+  { c: ["rightAll", "adjacent"], must: "Square", why: "Four right angles make a rectangle, and two equal sides next to each other make all four equal." },
+  { c: ["rightAll", "diagRight"], must: "Square", why: "A rectangle whose diagonals cross at 90° has four equal sides." },
+  { c: ["equalAll", "diagEqual"], must: "Square", why: "A rhombus with equal diagonals has four right angles." }
+];
+
+function namesFromCluesQuestion() {
+  const z = choice(CLUE_PAIRS);
+  const [one, two] = shuffle(z.c).map(k => CLUES[k]);
+  const intro = `We know two things about a quadrilateral: ${one}, and ${two}.`;
+  const names = { Rectangle: ["Square", "Rhombus", "Parallelogram"], Rhombus: ["Square", "Rectangle", "Kite"], Square: ["Rectangle", "Rhombus", "Kite"] }[z.must];
+
+  if (Math.random() < 0.5) {
+    return q({
+      type: "names-from-clues",
+      marks: 1,
+      prompt: `${intro} What must it be? Give the most specific name.`,
+      answer: z.must,
+      working: [z.why, z.must],
+      space: SPACE_SIZES.SMALL,
+      mcDistractors: names,
+      tags: ["geometry", "quadrilateral properties", "hierarchy"]
+    });
+  }
+  const square = z.must === "Square";
+  const more = z.must === "Rectangle" ? "its four sides are equal" : "its angles are 90°";
+  return q({
+    type: "names-from-clues",
+    marks: 2,
+    prompt: `${intro} What must it be? Give the most specific name. ${square ? "Which other names does it have?" : "Could it also be a square? Give a reason."}`,
+    answer: square ? "Square. It is also a rectangle, a rhombus, a parallelogram, a kite and a trapezium."
+      : `${z.must}. It could be a square, but only if ${more}.`,
+    working: [z.why, square ? "A square has every property of a rectangle and of a rhombus, so it has all of their names." : `Both clues are true of every ${z.must.toLowerCase()}. A square is a special one, so it is possible but not certain.`],
+    space: SPACE_SIZES.MEDIUM,
+    mcEligible: false,
+    tags: ["geometry", "quadrilateral properties", "hierarchy", "reasoning"]
+  });
+}
+
+/* ── always, sometimes or never ──────────────────────────── */
+
+export const ASN_STATEMENTS = [
+  { s: "A square is a rectangle.", a: "Always", why: "A square has four right angles, and that is all a rectangle needs." },
+  { s: "A rectangle is a square.", a: "Sometimes", why: "It is a square only when its four sides are equal." },
+  { s: "A rhombus is a parallelogram.", a: "Always", why: "Both pairs of opposite sides of a rhombus are parallel." },
+  { s: "A parallelogram is a rhombus.", a: "Sometimes", why: "It is a rhombus only when its four sides are equal." },
+  { s: "A rhombus is a kite.", a: "Always", why: "A rhombus has two pairs of equal sides next to each other." },
+  { s: "A parallelogram has equal diagonals.", a: "Sometimes", why: "Its diagonals are equal only when it is a rectangle." },
+  { s: "The diagonals of a rhombus cross at 90°.", a: "Always", why: "A rhombus folds onto itself along both diagonals, so they cross at 90°." },
+  { s: "The diagonals of a rectangle cross at 90°.", a: "Sometimes", why: "They cross at 90° only when the rectangle is a square." },
+  { s: "The diagonals of a parallelogram bisect each other.", a: "Always", why: "Turn a parallelogram through 180° and it fits on itself, so each diagonal is cut in half." },
+  { s: "A parallelogram has exactly one right angle.", a: "Never", why: "In a parallelogram, one right angle makes all four 90°." },
+  { s: "A quadrilateral has exactly three right angles.", a: "Never", why: "Three right angles add to 270°, so the fourth is 90° as well." },
+  { s: "A quadrilateral has four obtuse angles.", a: "Never", why: "Four angles greater than 90° would add to more than 360°." },
+  { s: "An isosceles triangle is acute-angled.", a: "Sometimes", why: "It can also be right-angled (90°, 45°, 45°) or obtuse-angled (100°, 40°, 40°)." },
+  { s: "An equilateral triangle is isosceles.", a: "Always", why: "An isosceles triangle has at least two equal sides, and an equilateral triangle has three." },
+  { s: "An isosceles triangle is equilateral.", a: "Sometimes", why: "It is equilateral only when its third side is equal to the other two." },
+  { s: "A right-angled triangle is scalene.", a: "Sometimes", why: "A triangle with angles of 90°, 45° and 45° is right-angled and isosceles." },
+  { s: "A triangle has two obtuse angles.", a: "Never", why: "Two angles greater than 90° already add to more than 180°." },
+  { s: "An equilateral triangle is right-angled.", a: "Never", why: "All three of its angles are 60°." },
+  { s: "The longest side of a right-angled triangle is opposite the right angle.", a: "Always", why: "The right angle is the largest angle, and the longest side is opposite the largest angle." },
+  { s: "An exterior angle of a triangle is obtuse.", a: "Sometimes", why: "It is obtuse when the angle inside is acute. When the angle inside is obtuse, it is acute." }
+];
+
+function alwaysSometimesNeverQuestion() {
+  const z = choice(ASN_STATEMENTS);
+  return q({
+    type: "always-sometimes-never",
+    marks: 2,
+    prompt: `Is this statement always true, sometimes true or never true? “${z.s}” Give a reason.`,
+    answer: `${z.a} true. ${z.why}`,
+    working: [z.why, `${z.a} true.`],
+    space: SPACE_SIZES.MEDIUM,
+    mcEligible: false,
+    tags: ["geometry", "hierarchy", "reasoning"]
+  });
+}
+
+/* ── add the marks ───────────────────────────────────────── */
+
+function addTheMarksQuestion() {
+  const kind = choice(["Kite", "Parallelogram", "ParallelogramSides", "Rhombus", "Rectangle", "Isosceles", "RightIsosceles"]);
+
+  if (kind === "Isosceles" || kind === "RightIsosceles") {
+    const letters = choice(TRIANGLE_LETTERS);
+    const [A, B, C] = letters;
+    const base = kind === "RightIsosceles" ? 45 : choice([35, 50, 55, 65, 70, 75]);
+    const tri = buildTriangle(base, base, { letters, rotateBy: choice([0, 15, -15, 180]) });
+    const cfg = { points: tri.points, polygons: triPoly(letters) };
+    const right = kind === "RightIsosceles";
+    const answer = right ? `The same mark on ${A}${C} and ${B}${C}, and a right-angle square at ${C}.` : `The same mark on ${A}${C} and ${B}${C}, and the same arc at ${A} and at ${B}.`;
+    return q({
+      type: "add-the-marks",
+      marks: 2,
+      prompt: right
+        ? `In △${A}${B}${C}, ${A}${C} = ${B}${C} and ∠${C} = 90°. Add marks to the figure to show both facts.`
+        : `In △${A}${B}${C}, ${A}${C} = ${B}${C}. Add marks to the figure to show the equal sides, and the angles that must be equal.`,
+      diagram: figure(cfg),
+      answer,
+      answerDiagram: figure({
+        ...cfg,
+        ticks: [{ from: A, to: C }, { from: B, to: C }],
+        angles: right ? [interiorAngle(letters, C, false, { right: true })] : [interiorAngle(letters, A, false), interiorAngle(letters, B, false)]
+      }),
+      working: right ? ["The same mark on two sides means that they are equal. A small square means 90°."] : ["The same mark on two sides means that they are equal.", "The angles opposite the equal sides are equal, so they get the same arc."],
+      space: SPACE_SIZES.SMALL,
+      mcEligible: false,
+      tags: ["geometry", "conventions", "marks"]
+    });
+  }
+
+  const letters = choice(QUAD_LETTERS);
+  const [A, B, C, D] = letters;
+  const name = letters.join("");
+  const shape = kind === "ParallelogramSides" ? "Parallelogram" : kind;
+  const { cfg: marked, points } = quadFigure(shape, letters, { rotateBy: choice([0, 0, 10, -10, 25]) });
+  const plain = { points, polygons: [{ pts: letters.slice() }] };
+  const spec = {
+    // the kite's ring runs top, right, bottom, left
+    Kite: { fact: `${name} is a kite with ${A}${B} = ${A}${D} and ${B}${C} = ${C}${D}`, ask: "Add marks to the figure to show its equal sides.", keep: { ticks: marked.ticks }, ans: `One mark on ${A}${B} and on ${A}${D}, and two marks on ${B}${C} and on ${C}${D}.`, why: "Sides with the same mark are equal. The two pairs have different lengths, so they need different marks." },
+    Parallelogram: { fact: `${name} is a parallelogram`, ask: "Add arrows to the figure to show its parallel sides.", keep: { parallel: marked.parallel }, ans: `One arrow on ${A}${B} and on ${D}${C}, and two arrows on ${A}${D} and on ${B}${C}.`, why: "Sides with the same number of arrows are parallel, so each pair needs its own number." },
+    ParallelogramSides: { fact: `${name} is a parallelogram`, ask: "Add marks to the figure to show its equal sides.", keep: { ticks: marked.ticks }, ans: `One mark on ${A}${B} and on ${D}${C}, and two marks on ${A}${D} and on ${B}${C}.`, why: "Opposite sides of a parallelogram are equal. The two pairs have different lengths, so they need different marks." },
+    Rhombus: { fact: `${name} is a rhombus`, ask: "Add marks to the figure to show its equal sides.", keep: { ticks: marked.ticks }, ans: "The same mark on all four sides.", why: "All four sides of a rhombus are equal, so all four get the same mark." },
+    Rectangle: { fact: `${name} is a rectangle`, ask: "Add marks to the figure to show its right angles and its equal sides.", keep: { ticks: marked.ticks, angles: marked.angles }, ans: `Small squares at the four corners, one mark on ${A}${B} and on ${D}${C}, and two marks on ${A}${D} and on ${B}${C}.`, why: "Every angle of a rectangle is 90°, and opposite sides are equal." }
+  }[kind];
+
+  return q({
+    type: "add-the-marks",
+    marks: 2,
+    prompt: `${spec.fact}. ${spec.ask}`,
+    diagram: figure(plain),
+    answer: spec.ans,
+    answerDiagram: figure({ ...plain, ...spec.keep }),
+    working: [spec.why],
+    space: SPACE_SIZES.SMALL,
+    mcEligible: false,
+    tags: ["geometry", "conventions", "marks"]
   });
 }
 
@@ -1417,6 +1591,67 @@ function multiStepAnglesQuestion() {
   });
 }
 
+/* ── a proof, or only an example? ────────────────────────── */
+
+export const PROOFS = {
+  triangle: {
+    claim: "the angles of every triangle add to 180°",
+    yes: [
+      { t: "I drew a line through one corner, parallel to the opposite side. The alternate angles match, so the three angles make a straight line.", why: "A line like that can be drawn for every triangle, and alternate angles always match." }
+    ],
+    no: [
+      { t: "I measured the angles of 50 triangles, and they always came to about 180°.", why: "Fifty triangles aren’t every triangle, and “about 180°” isn’t exactly 180°." },
+      { t: "I tore the corners off a paper triangle, and they fitted along my ruler.", why: "That is one triangle, and 179° would look the same." },
+      { t: "In an equilateral triangle, 60° + 60° + 60° = 180°.", why: "That is only one kind of triangle." },
+      { t: "I moved the corners on a screen, and the total never changed.", why: "That shows that it happens, not why it has to." }
+    ]
+  },
+  quadrilateral: {
+    claim: "the angles of every quadrilateral add to 360°",
+    yes: [
+      { t: "One diagonal cuts any quadrilateral into two triangles, and 2 × 180° = 360°.", why: "Every quadrilateral can be cut like that, and the angles of every triangle add to 180°." }
+    ],
+    no: [
+      { t: "Squares and rectangles have four right angles, and 4 × 90° = 360°.", why: "That is only one kind of quadrilateral." },
+      { t: "I measured the angles of 20 quadrilaterals, and they always came to about 360°.", why: "Twenty quadrilaterals aren’t every quadrilateral, and “about 360°” isn’t exactly 360°." },
+      { t: "I tore off the four corners, and they fitted round a point.", why: "That is one quadrilateral, and 359° would look the same." },
+      { t: "Our whole class drew one each, and everyone got 360°.", why: "That is one quadrilateral each. It doesn’t say why it has to happen." }
+    ]
+  }
+};
+
+function proofOrExampleQuestion() {
+  const z = PROOFS[choice(["triangle", "quadrilateral"])];
+  const good = choice(z.yes);
+
+  if (Math.random() < 0.5) {
+    const wrong = sample(z.no, 3);
+    return q({
+      type: "proof-or-example",
+      marks: 1,
+      prompt: `Four students explain why ${z.claim}. Which one gives a proof?`,
+      choices: shuffle([good, ...wrong]).map(w => w.t),
+      answer: good.t,
+      working: [good.why, ...wrong.map(w => `“${w.t}” ${w.why}`)],
+      space: SPACE_SIZES.SMALL,
+      tags: ["geometry", "reasoning", "proof"]
+    });
+  }
+  const w = choice(z.no);
+  const isProof = Math.random() < 0.35;
+  const said = isProof ? good : w;
+  return q({
+    type: "proof-or-example",
+    marks: 2,
+    prompt: `A student wants to show that ${z.claim}. The student writes: “${said.t}” Is this a proof? Give a reason.`,
+    answer: `${isProof ? "Yes" : "No"}. ${said.why}`,
+    working: [isProof ? "A proof has to work for every one, and say why." : "A proof has to work for every one, and say why. Examples can’t do that, however many there are.", said.why],
+    space: SPACE_SIZES.MEDIUM,
+    mcEligible: false,
+    tags: ["geometry", "reasoning", "proof"]
+  });
+}
+
 /* ── the reasoning behind the results ────────────────────── */
 
 function angleSumReasoningQuestion() {
@@ -1549,6 +1784,9 @@ const GENERATORS = {
   "classify-quadrilateral": classifyQuadrilateralQuestion,
   "quadrilateral-properties": quadrilateralPropertiesQuestion,
   "hierarchy-true-false": hierarchyTrueFalseQuestion,
+  "names-from-clues": namesFromCluesQuestion,
+  "always-sometimes-never": alwaysSometimesNeverQuestion,
+  "add-the-marks": addTheMarksQuestion,
   "convex-non-convex": convexQuestion,
   "triangle-angle-sum": triangleAngleSumQuestion,
   "isosceles-equilateral": isoscelesEquilateralQuestion,
@@ -1559,6 +1797,7 @@ const GENERATORS = {
   "algebraic-angles": algebraicAnglesQuestion,
   "multi-step-angles": multiStepAnglesQuestion,
   "angle-sum-reasoning": angleSumReasoningQuestion,
+  "proof-or-example": proofOrExampleQuestion,
   "multi-part-geometry": multiPartGeometryQuestion
 };
 
