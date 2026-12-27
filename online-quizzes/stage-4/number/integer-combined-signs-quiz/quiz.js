@@ -210,7 +210,7 @@ function draw(ctx, it, k, t){
   }
   if(k >= 2 || (settled && !it.wayOnly)){
     const u = settled ? 1 : k === 2 ? t : 1;
-    vec(q.a, q.e, yB, C.b, `${br(q.b)} ${q.b > 0 ? "forwards" : "backwards"}`, u);
+    vec(q.a, q.e, yB, C.b, `${q.op === "−" ? "− " : ""}${br(q.b)} ${q.b > 0 ? "forwards" : "backwards"}`, u);
   }
   const img = el("image", { href:src, x:-iw / 2, y:-ih, width:iw, height:ih, preserveAspectRatio:"xMidYMax meet" });
   img.setAttribute("transform", `translate(${X(pos)} ${yL - 4}) scale(${Math.max(.06, Math.abs(flip))} 1)`);

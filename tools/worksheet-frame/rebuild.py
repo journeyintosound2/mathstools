@@ -104,6 +104,8 @@ MAP = {
   'plan-run-and-judge-a-simulation': ('worksheet-creators/stage-5/statistics-probability/plan-run-and-judge-a-simulation.html', 'prs'),
   'triangles-and-quadrilaterals': ('worksheet-creators/stage-4/measurement-space/triangles-and-quadrilaterals.html', 'taq'),
   'angles-and-sides-with-reasons': ('worksheet-creators/stage-4/measurement-space/angles-and-sides-with-reasons.html', 'asr'),
+  'integers-size-order-and-stories': ('worksheet-creators/stage-4/number/integers-size-order-and-stories.html', 'iso'),
+  'multiplying-and-dividing-integers': ('worksheet-creators/stage-4/number/multiplying-and-dividing-integers.html', 'mdi'),
 }
 only = sys.argv[2:] 
 for name, dest in MAP.items():

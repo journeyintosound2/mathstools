@@ -7,6 +7,13 @@
 
   This bank intentionally removes Basic/Expected separation.
   It blends friendly D/E-style items with C-expected items.
+
+  27 Dec 2026: seven types from the four Stage 4 teaching tools (which side of
+  zero and how far, every integer that fits, a number sentence for a situation,
+  what each minus sign says, repeated addition, missing numbers in × and ÷,
+  brackets to put in or to leave out). The four whole-number types (remainders,
+  rounding, estimating, place value) are not dot points of MA4-INT-C-01, so they
+  are marked extension: they start unticked.
 */
 
 import {
@@ -21,20 +28,27 @@ const TYPE_LIST = [
   { id: "place-number-line", label: "Place an integer on a number line" },
   { id: "number-line-jump", label: "Add/subtract on a number line" },
   { id: "integer-calculations", label: "Integer calculations" },
-  { id: "division-remainder", label: "Division with remainders" },
-  { id: "rounding", label: "Rounding whole numbers" },
-  { id: "estimation", label: "Estimating by rounding" },
-  { id: "place-value", label: "Place value of digits" },
+  { id: "direction-and-size", label: "Which side of zero, and how far" },
+  { id: "integers-that-fit", label: "Every integer that fits" },
   { id: "compare-integers", label: "Compare integers" },
   { id: "ordering-integers", label: "Ordering integers" },
+  { id: "meaning-of-signs", label: "What each minus sign says" },
   { id: "combining-signs", label: "Combining signs" },
+  { id: "number-sentence-situation", label: "A number sentence for a situation" },
+  { id: "repeated-addition", label: "Groups of a negative number" },
+  { id: "missing-number-multiply-divide", label: "Missing numbers in × and ÷" },
   { id: "order-of-operations", label: "Order of operations" },
+  { id: "place-brackets", label: "Brackets: put them in, or leave them out" },
   { id: "substitution-negatives", label: "Substitution with negatives" },
   { id: "thermometer-read", label: "Temperature (thermometer)" },
   { id: "real-world-integers", label: "Real-world integer problems" },
   { id: "true-false-integers", label: "True or false (reasoning)" },
   { id: "error-spot", label: "Spot the error" },
-  { id: "multi-part-integers", label: "Multi-part integer problem" }
+  { id: "multi-part-integers", label: "Multi-part integer problem" },
+  { id: "division-remainder", label: "Division with remainders", extension: true },
+  { id: "rounding", label: "Rounding whole numbers", extension: true },
+  { id: "estimation", label: "Estimating by rounding", extension: true },
+  { id: "place-value", label: "Place value of digits", extension: true }
 ];
 
 const STEPS = [1, 2, 3, 4, 5, 10];
@@ -75,7 +89,7 @@ function compareSymbol(a, b) {
 }
 
 function makeBalancedPlan(typeIds, count) {
-  const ids = typeIds.length ? typeIds.slice() : TYPE_LIST.map(t => t.id);
+  const ids = typeIds.length ? typeIds.slice() : TYPE_LIST.filter(t => !t.extension).map(t => t.id);
   const plan = [];
 
   let i = 0;
@@ -376,12 +390,12 @@ function realWorldIntegersQuestion() {
     },
     // Altitude / depth
     () => {
-      const depth = randInt(10, 400) * 10;
+      const depth = randInt(10, 60) * 10;
       const rise = randInt(1, Math.floor(depth / 10)) * 10;
       const start = -depth;
       const end = start + rise;
       return {
-        prompt: `A submarine is ${depth} m below sea level (${fmt(start)} m). It rises ${rise} m. What is its new depth?`,
+        prompt: `A submarine is ${depth} m below sea level (${fmt(start)} m). It rises ${rise} m. What is its new position, as an integer?`,
         answer: `${fmt(end)} m`,
         working: [
           `${fmt(start)} + ${rise} = ${fmt(end)}`,
@@ -397,7 +411,7 @@ function realWorldIntegersQuestion() {
       const start = -overdraft;
       const end = start + deposit;
       return {
-        prompt: `A bank account has an overdraft of $${overdraft} (balance: ${fmt(start)}). A deposit of $${deposit} is made. What is the new balance?`,
+        prompt: `A bank account has an overdraft of $${overdraft} (balance: −$${overdraft}). A deposit of $${deposit} is made. What is the new balance?`,
         answer: `$${fmt(end)}`,
         working: [
           `${fmt(start)} + ${deposit} = ${fmt(end)}`,
@@ -442,9 +456,7 @@ function realWorldIntegersQuestion() {
     },
     // Two-step: time zones
     () => {
-      const utc = randInt(-8, 8);
-      const local = randInt(-8, 8);
-      const diff = local - utc;
+      const diff = choice([-10, -9, -8, -7, -6, -5, -4, -3, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
       const utcHour = randInt(8, 20);
       let localHour = utcHour + diff;
       const nextDay = localHour >= 24;
@@ -455,10 +467,11 @@ function realWorldIntegersQuestion() {
       const sign = diff >= 0 ? "+" : "−";
       const absDiff = Math.abs(diff);
       return {
-        prompt: `A city is UTC ${diff >= 0 ? "+" : ""}${diff}. If the UTC time is ${utcHour}:00, what is the local time?`,
+        prompt: `A city’s time zone is UTC${sign}${absDiff}. When the time in UTC is ${utcHour}:00, what is the local time?`,
         answer: `${localHour}:00${dayNote}`,
         working: [
-          `${utcHour} ${sign} ${absDiff} = ${utcHour + diff}`,
+          `${utcHour} ${sign} ${absDiff} = ${fmt(utcHour + diff)}`,
+          ...(nextDay ? [`${utcHour + diff} − 24 = ${localHour}, on the next day.`] : prevDay ? [`${fmt(utcHour + diff)} + 24 = ${localHour}, on the day before.`] : []),
           `Local time is ${localHour}:00${dayNote}.`
         ],
         tags: ["integers", "real-world", "time zones"]
@@ -696,11 +709,11 @@ function substitutionNegativesQuestion() {
   const a = randInt(-6, 6) || -2;
   const b = randInt(-6, 6) || 3;
   const forms = [
-    { expr: "2a − b", val: 2 * a - b, show: `2(${paren(a)}) − (${paren(b)})` },
-    { expr: "a + 3b", val: a + 3 * b, show: `(${paren(a)}) + 3(${paren(b)})` },
-    { expr: "ab", val: a * b, show: `(${paren(a)}) × (${paren(b)})` },
-    { expr: "ab − 4", val: a * b - 4, show: `(${paren(a)}) × (${paren(b)}) − 4` },
-    { expr: "a² + b", val: a * a + b, show: `(${paren(a)})² + (${paren(b)})` }
+    { expr: "2a − b", val: 2 * a - b, show: `2 × ${paren(a)} − ${paren(b)}` },
+    { expr: "a + 3b", val: a + 3 * b, show: `${fmt(a)} + 3 × ${paren(b)}` },
+    { expr: "ab", val: a * b, show: `${paren(a)} × ${paren(b)}` },
+    { expr: "ab − 4", val: a * b - 4, show: `${paren(a)} × ${paren(b)} − 4` },
+    { expr: "a² + b", val: a * a + b, show: `(${fmt(a)})² + ${paren(b)}` }
   ];
   const f = choice(forms);
 
@@ -797,7 +810,7 @@ function trueFalseIntegersQuestion() {
 function errorSpotQuestion() {
   const scenarios = [
     () => {
-      const a = randInt(2, 9), b = randInt(2, 9);
+      const [a, b] = twoDifferent(2, 9);
       return {
         wrongLine: `${fmt(-a)} − (${fmt(-b)}) = ${fmt(-a - b)}`,
         issue: `subtracting a negative should add`,
@@ -805,7 +818,7 @@ function errorSpotQuestion() {
       };
     },
     () => {
-      const a = randInt(2, 9), b = randInt(2, 9);
+      const [a, b] = twoDifferent(2, 9);
       return {
         wrongLine: `(${fmt(-a)}) × (${fmt(-b)}) = ${fmt(-(a * b))}`,
         issue: `a negative times a negative is positive`,
@@ -813,7 +826,7 @@ function errorSpotQuestion() {
       };
     },
     () => {
-      const a = randInt(2, 9), b = randInt(2, 9);
+      const [a, b] = twoDifferent(2, 9);
       return {
         wrongLine: `${fmt(-a)} + ${b} = ${fmt(-a - b)}`,
         issue: `adding a positive moves right`,
@@ -822,10 +835,12 @@ function errorSpotQuestion() {
     }
   ];
   const s = choice(scenarios)();
-  const distractors = shuffle([s.correct, -s.correct, s.correct + choice([1, 2]), s.correct - choice([1, 2])])
-    .filter((v, i, arr) => arr.indexOf(v) === i)
-    .slice(0, 4);
-  if (!distractors.includes(s.correct)) distractors[0] = s.correct;
+  // four different values, and never the wrong one that the question gives
+  const wrong = Number(s.wrongLine.split(" = ")[1].replace("−", "-"));
+  const others = shuffle([-s.correct, s.correct + 1, s.correct - 1, s.correct + 2, s.correct - 2])
+    .filter((v, i, arr) => v !== s.correct && v !== wrong && arr.indexOf(v) === i)
+    .slice(0, 3);
+  const distractors = [s.correct, ...others];
   const choices = shuffle(distractors).map(fmt);
 
   return createQuestion({
@@ -936,10 +951,232 @@ function multiPartIntegersQuestion() {
   });
 }
 
+/* ── Added 27 Dec 2026, from the Stage 4 teaching tools ───── */
+
+const NAMES = ["Mia", "Noah", "Ella", "Omar", "Ruby", "Leo", "Priya", "Kai"];
+const listAnd = items => items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
+const nonZero = (min, max) => { let v; do v = randInt(min, max); while (v === 0); return v; };
+/* two whole numbers that are not the same */
+const twoDifferent = (min, max) => { const a = randInt(min, max); let b; do b = randInt(min, max); while (b === a); return [a, b]; };
+/* a question with its own wrong choices, for when it is turned into multiple choice */
+const withChoices = (question, wrong) => {
+  const list = [...new Set(wrong.map(String))].filter(w => w !== String(question.answer));
+  return list.length >= 3 ? Object.assign(question, { mcDistractors: list }) : Object.assign(question, { mcEligible: false });
+};
+const make = fields => createQuestion({ id: randomId(), topic: TOPIC, level: "mixed", ...fields });
+
+// ── Which side of zero, and how far ──────────────────────
+
+const SITUATIONS = [
+  [-1, n => `${n} m below sea level`, 5, 90], [1, n => `${n} m above sea level`, 5, 90],
+  [-1, n => `${n} degrees below zero`, 2, 18], [1, n => `${n} degrees above zero`, 2, 38],
+  [-1, n => `a debt of $${n}`, 5, 80], [1, n => `$${n} in the bank, and nothing owed`, 5, 80],
+  [-1, n => `${n} floors below the ground floor`, 2, 5], [-1, n => `${n} seconds before lift-off`, 3, 60], [1, n => `${n} seconds after lift-off`, 3, 60],
+  [-1, n => `${n} under par`, 2, 12], [1, n => `${n} over par`, 2, 12]
+];
+
+function directionAndSizeQuestion() {
+  const form = choice(["word", "word", "further", "opposite", "apart", "halfway"]);
+  const base = { type: "direction-and-size", space: SPACE_SIZES.SMALL, tags: ["integers", "direction and size"] };
+
+  if (form === "word") {
+    const [sign, words, lo, hi] = choice(SITUATIONS);
+    const n = randInt(lo, hi);
+    return withChoices(make({ ...base, marks: 1, prompt: `Write as an integer: ${words(n)}.`, answer: fmt(sign * n), working: [`The size is ${n}. It is on the ${sign < 0 ? "negative" : "positive"} side of zero.`, fmt(sign * n)] }), [fmt(-sign * n), "0", fmt(sign * n * 10)]);
+  }
+  if (form === "further") {
+    const [p, q] = twoDifferent(2, 30);
+    const a = -Math.max(p, q);
+    const b = choice([-1, 1, 1]) * Math.min(p, q);
+    const shown = shuffle([a, b]);
+    return make({ ...base, marks: 2, prompt: `Look at the integers ${fmt(shown[0])} and ${fmt(shown[1])}. Which one is greater? Which one is further from zero?`, answer: `${fmt(b)} is greater, and ${fmt(a)} is further from zero`, working: [`${fmt(b)} is further to the right on a number line, so it is greater.`, `${fmt(a)} is ${Math.abs(a)} from zero, and ${fmt(b)} is only ${Math.abs(b)} from zero.`], mcEligible: false });
+  }
+  if (form === "opposite") {
+    const n = randInt(3, 40);
+    return make({ ...base, marks: 1, prompt: `An integer is ${n} units from zero. Write both of the integers that it could be.`, answer: `${fmt(-n)} and ${n}`, working: [`One is on each side of zero: ${fmt(-n)} and ${n}.`], mcEligible: false });
+  }
+  if (form === "apart") {
+    const n = randInt(4, 30);
+    return make({ ...base, marks: 2, prompt: `Two integers are the same distance from zero, and they are ${2 * n} apart. What are they?`, answer: `${fmt(-n)} and ${n}`, working: [`Zero is halfway between them: ${2 * n} ÷ 2 = ${n}.`, `They are ${fmt(-n)} and ${n}.`], mcEligible: false });
+  }
+  const half = randInt(3, 12);
+  const a = -randInt(4, 15);
+  const b = a + 2 * half;
+  return withChoices(make({ ...base, marks: 2, prompt: `Which integer is halfway between ${fmt(a)} and ${fmt(b)}?`, answer: fmt(a + half), working: [`They are ${2 * half} apart, so go ${half} from ${fmt(a)}.`, `${fmt(a)} + ${half} = ${fmt(a + half)}`] }), [fmt(-(a + half)), fmt(half), fmt(a + half + 1), fmt(a + half - 1)]);
+}
+
+// ── Every integer that fits ──────────────────────────────
+
+function integersThatFitQuestion() {
+  const base = { type: "integers-that-fit", space: SPACE_SIZES.SMALL, mcEligible: false, tags: ["integers", "comparison"] };
+  const range = (lo, hi) => Array.from({ length: hi - lo + 1 }, (_, i) => lo + i);
+
+  if (Math.random() < 0.45) {
+    const n = randInt(3, 7);
+    const lo = -randInt(2, n - 1);
+    const fits = range(lo + 1, n - 1);
+    return make({ ...base, marks: 2, prompt: `List every integer that is greater than ${fmt(lo)} and closer to zero than ${choice([-1, 1]) < 0 ? fmt(-n) : n}.`, answer: fits.map(fmt).join(", "), working: [`Closer to zero than ${n} units: from ${fmt(-n + 1)} to ${n - 1}.`, `Of those, the ones greater than ${fmt(lo)} are ${listAnd(fits.map(fmt))}.`] });
+  }
+  if (Math.random() < 0.4) {
+    const a = -randInt(6, 30);
+    const b = Math.random() < 0.6 ? randInt(3, 25) : a + randInt(3, -a - 1 > 3 ? -a - 1 : 3);
+    const n = b - a - 1;
+    return make({ ...base, marks: 1, mcEligible: true, prompt: `How many integers are greater than ${fmt(a)} and less than ${fmt(b)}?`, answer: String(n), working: [`They go from ${fmt(a + 1)} to ${fmt(b - 1)}.`, `The difference is ${fmt(b)} − (${fmt(a)}) = ${b - a}, and the two ends don’t count: ${n}.`] });
+  }
+  const lo = -randInt(3, 9);
+  const hi = lo + randInt(4, 7);
+  const fits = range(lo + 1, hi - 1);
+  return make({ ...base, marks: 1, prompt: `List every integer that is greater than ${fmt(lo)} and less than ${fmt(hi)}.`, answer: fits.map(fmt).join(", "), working: [`Start just after ${fmt(lo)} and stop just before ${fmt(hi)}.`] });
+}
+
+// ── What each minus sign says ────────────────────────────
+
+function meaningOfSignsQuestion() {
+  const [p, q] = twoDifferent(2, 12);
+  const [sa, op, sb] = choice([[-1, "−", -1], [1, "−", -1], [-1, "−", 1], [-1, "+", -1]]);
+  const a = sa * p, b = sb * q;
+  const expr = `${fmt(a)} ${op} ${paren(b)}`;
+  const base = { type: "meaning-of-signs", tags: ["integers", "signs", "reasoning"] };
+  const say = n => n < 0 ? `negative ${-n}` : String(n);
+  const words = (x, o, y) => `${say(x)} ${o === "+" ? "add" : "subtract"} ${say(y)}`;
+  const flip = op === "+" ? "−" : "+";
+  const form = choice(["words", "each", "same"]);
+
+  if (form === "words") {
+    return withChoices(make({ ...base, marks: 1, prompt: `Write ${expr} in words, as you would read it aloud.`, answer: words(a, op, b), working: [`The sign between the two numbers says ${op === "+" ? "add" : "subtract"}. A minus that belongs to a number says negative.`], space: SPACE_SIZES.SMALL }), [words(a, flip, b), words(a, op, -b), words(-a, op, b)]);
+  }
+  if (form === "each") {
+    const parts = [];
+    if (a < 0) parts.push(`the one in front of ${p} says that the number is negative`);
+    if (op === "−") parts.push(`the one between the two numbers says subtract`);
+    if (b < 0) parts.push(`the one in front of ${q} says that the number is negative`);
+    return make({ ...base, marks: parts.length, prompt: `Look at ${expr}. What does each minus sign say?`, answer: `${parts.join("; ").replace(/^t/, "T")}.`, working: [`Read it aloud: ${words(a, op, b)}.`], space: SPACE_SIZES.MEDIUM, mcEligible: false });
+  }
+  const swap = `${fmt(a)} ${flip} ${paren(-b)}`;
+  const wrong = [`${fmt(a)} ${flip} ${paren(b)}`, `${fmt(a)} ${op} ${paren(-b)}`, `${fmt(-a)} ${flip} ${paren(-b)}`];
+  return make({ ...base, kind: QUESTION_KINDS.MULTIPLE_CHOICE, marks: 1, prompt: `Which one is always equal to ${expr}?`, choices: shuffle([swap, ...wrong]), answer: swap, working: [`Taking out a number does the same as putting in its opposite: ${expr} = ${swap}.`], space: SPACE_SIZES.NONE });
+}
+
+// ── A number sentence for a situation ────────────────────
+
+function numberSentenceSituationQuestion() {
+  const who = choice(NAMES);
+  const made = choice([
+    () => { const up = Math.random() < 0.5, d = randInt(4, 15), s = up ? -randInt(2, 14) : randInt(-6, d - 1) || 2; const e = up ? s + d : s - d; return { p: up ? `It is ${fmt(s)}°C at dawn. By noon the temperature has risen ${d} degrees. What is the temperature at noon?` : `It is ${fmt(s)}°C at sunset. By midnight the temperature has fallen ${d} degrees. What is the temperature at midnight?`, x: `${fmt(s)} ${up ? "+" : "−"} ${d} = ${fmt(e)}`, a: `${fmt(e)}°C`, w: `It starts at ${fmt(s)} and goes ${up ? "up" : "down"} ${d}.` }; },
+    () => { const hi = randInt(2, 20), lo = -randInt(2, 15); return { p: `It is ${fmt(hi)}°C at the beach and ${fmt(lo)}°C in the mountains. How much warmer is it at the beach?`, x: `${hi} − (${fmt(lo)}) = ${hi - lo}`, a: `${hi - lo} degrees`, w: `How much more is a subtraction: take the lower one from the higher one.` }; },
+    () => { const s = -randInt(10, 60), d = randInt(5, 70); return { p: `${who}’s bank balance is −$${-s}. ${who} earns $${d}. What is the balance now?`, x: `${fmt(s)} + ${d} = ${fmt(s + d)}`, a: `${s + d < 0 ? "−" : ""}$${Math.abs(s + d)}`, w: `It starts at ${fmt(s)}, and $${d} goes in.` }; },
+    () => { const s = -randInt(4, 30), d = randInt(3, 25); return { p: `A diver is ${-s} m below sea level, and goes down another ${d} m. Where is the diver now?`, x: `${fmt(s)} − ${d} = ${fmt(s - d)}`, a: `${fmt(s - d)} m`, w: `It starts at ${fmt(s)} and goes down ${d}.` }; },
+    () => { const e = -randInt(1, 5), d = randInt(6, 14); return { p: `A lift goes down ${d} floors and stops at floor ${fmt(e)}. At which floor did it start?`, x: `${fmt(e)} + ${d} = ${e + d}`, a: `floor ${fmt(e + d)}`, w: `Go back the other way: up ${d} from ${fmt(e)}.` }; },
+    () => { const r = randInt(2, 6), t = randInt(3, 8); return { p: `The temperature falls ${r} degrees every hour. It is 0°C now. What will it be ${t} hours from now?`, x: `${t} × (${fmt(-r)}) = ${fmt(-r * t)}`, a: `${fmt(-r * t)}°C`, w: `There are ${t} falls of ${r} degrees.` }; }
+  ])();
+
+  return make({ type: "number-sentence-situation", marks: 2, prompt: `${made.p} Write a number sentence, and work it out.`, answer: `${made.x}, so ${made.a}`, working: [made.w, made.x], space: SPACE_SIZES.MEDIUM, mcEligible: false, tags: ["integers", "real-world", "number sentence"] });
+}
+
+// ── Groups of a negative number ──────────────────────────
+
+function repeatedAdditionQuestion() {
+  const m = randInt(3, 5);
+  let n; do n = randInt(2, 12); while (n === m);
+  const sum = [fmt(-n), ...Array(m - 1).fill(`(${fmt(-n)})`)].join(" + ");
+  const product = `${m} × (${fmt(-n)})`;
+  const base = { type: "repeated-addition", tags: ["integers", "multiplication", "groups"] };
+  const form = choice(["to", "to", "from", "opposite"]);
+
+  if (form === "to") return make({ ...base, marks: 2, prompt: `Write ${sum} as a multiplication, and work it out.`, answer: `${product} = ${fmt(-m * n)}`, working: [`There are ${m} groups of ${fmt(-n)}.`, `${product} = ${fmt(-m * n)}`], space: SPACE_SIZES.SMALL, mcEligible: false });
+  if (form === "from") return make({ ...base, marks: 2, prompt: `Write ${product} as a repeated addition, and work it out.`, answer: `${sum} = ${fmt(-m * n)}`, working: [`${product} is ${m} groups of ${fmt(-n)}.`], space: SPACE_SIZES.SMALL, mcEligible: false });
+  const s = choice([-1, 1]);
+  return make({ ...base, marks: 2, prompt: `${m} × ${paren(s * n)} = ${fmt(s * m * n)}. Use this to work out (${fmt(-m)}) × ${paren(s * n)}, and explain your answer.`, answer: `${fmt(-s * m * n)}, because (${fmt(-m)}) × ${paren(s * n)} is the opposite of ${m} × ${paren(s * n)}`, working: [`The minus in front of the ${m} says the opposite of ${m} groups of ${fmt(s * n)}.`, `The opposite of ${fmt(s * m * n)} is ${fmt(-s * m * n)}.`], space: SPACE_SIZES.MEDIUM, mcEligible: false });
+}
+
+// ── Missing numbers in × and ÷ ───────────────────────────
+
+function missingNumberMultiplyDivideQuestion() {
+  let a, b;
+  do { a = nonZero(-12, 12); b = nonZero(-12, 12); } while (Math.abs(a) < 2 || Math.abs(b) < 2 || Math.abs(a) === Math.abs(b) || (a > 0 && b > 0));
+  const p = a * b;
+  const [text, x, how] = choice([
+    [`___ × ${paren(b)} = ${fmt(p)}`, a, `${fmt(p)} ÷ ${paren(b)} = ${fmt(a)}`],
+    [`${paren(a)} × ___ = ${fmt(p)}`, b, `${fmt(p)} ÷ ${paren(a)} = ${fmt(b)}`],
+    [`${fmt(p)} ÷ ___ = ${fmt(b)}`, a, `${paren(a)} × ${paren(b)} = ${fmt(p)}, so the missing number is ${fmt(a)}`],
+    [`___ ÷ ${paren(a)} = ${fmt(b)}`, p, `${paren(b)} × ${paren(a)} = ${fmt(p)}`]
+  ]);
+  const near = x + (x > 0 ? 1 : -1);
+  return withChoices(make({ type: "missing-number-multiply-divide", marks: 1, prompt: `Find the missing number: ${text}`, answer: fmt(x), working: ["Undo it: multiplying and dividing undo each other.", how], space: SPACE_SIZES.SMALL, tags: ["integers", "multiplication", "division", "missing number"] }), [fmt(-x), fmt(near), fmt(-near)]);
+}
+
+// ── Brackets: put them in, or leave them out ─────────────
+
+/* the numbers and signs worked out exactly, with a pair of brackets round the numbers from i to j; null when it isn't an integer */
+const HIGH = { "×": 2, "÷": 2, "+": 1, "−": 1 };
+function rowValue(numbers, signs, pair) {
+  if (pair) {
+    const [i, j] = pair;
+    const inside = rowValue(numbers.slice(i, j + 1), signs.slice(i, j), null);
+    return inside === null ? null : rowValue([...numbers.slice(0, i), inside, ...numbers.slice(j + 1)], [...signs.slice(0, i), ...signs.slice(j)], null);
+  }
+  const N = numbers.slice(), S = signs.slice();
+  for (const level of [2, 1]) {
+    for (let k = 0; k < S.length;) {
+      if (HIGH[S[k]] !== level) { k += 1; continue; }
+      const [a, b] = [N[k], N[k + 1]];
+      if (S[k] === "÷" && (b === 0 || a % b !== 0)) return null;
+      N.splice(k, 2, S[k] === "+" ? a + b : S[k] === "−" ? a - b : S[k] === "×" ? a * b : a / b);
+      S.splice(k, 1);
+    }
+  }
+  return N[0];
+}
+function rowText(numbers, signs, pair) {
+  return numbers.map((n, k) => {
+    const opens = pair && k === pair[0], closes = pair && k === pair[1];
+    return `${k ? ` ${signs[k - 1]} ` : ""}${opens ? "(" : ""}${k === 0 || opens ? fmt(n) : paren(n)}${closes ? ")" : ""}`;
+  }).join("");
+}
+
+function placeBracketsQuestion() {
+  const base = { type: "place-brackets", mcEligible: false, tags: ["integers", "order of operations", "brackets"] };
+  const longer = Math.random() < 0.5;
+  const size = longer ? 4 : 3;
+  const pairs = size === 3 ? [[0, 1], [1, 2]] : [[0, 1], [1, 2], [2, 3], [0, 2], [1, 3]];
+
+  for (let t = 0; t < 4000; t++) {
+    const numbers = Array.from({ length: size }, () => nonZero(-9, 12));
+    const signs = Array.from({ length: size - 1 }, () => choice(["+", "−", "×", "×", "÷"]));
+    const sizes = numbers.map(Math.abs);
+    if (sizes.includes(1) || new Set(sizes).size < size || numbers.filter(n => n < 0).length > 2 || !numbers.some(n => n < 0) || new Set(signs).size < 2) continue;
+    const plain = rowValue(numbers, signs, null);
+    const values = pairs.map(pair => rowValue(numbers, signs, pair));
+    if (plain === null || values.some(v => v === null || Math.abs(v) > 120)) continue;
+
+    if (Math.random() < 0.7) {
+      const options = pairs.map((pair, i) => [pair, values[i]]).filter(([, v]) => v !== plain && v !== 0);
+      if (!options.length) continue;
+      const [pair, target] = choice(options);
+      /* every place that works is in the answer */
+      const works = pairs.filter((q, i) => values[i] === target).map(q => rowText(numbers, signs, q));
+      if (works.length > 2) continue;
+      return make({ ...base, marks: 1, prompt: `Put in one pair of brackets, to make this true: ${rowText(numbers, signs, null)} = ${fmt(target)}`, answer: works.map(w => `${w} = ${fmt(target)}`).join(", or "), working: [`Without brackets it makes ${fmt(plain)}.`, `${rowText(numbers, signs, pair)} = ${fmt(target)}`], space: SPACE_SIZES.SMALL });
+    }
+    const i = randInt(0, pairs.length - 1);
+    const same = values[i] === plain;
+    const shown = rowText(numbers, signs, pairs[i]);
+    return make({ ...base, marks: 2, prompt: `Do the brackets in ${shown} change the answer? Show how you know.`, answer: same ? `No. It makes ${fmt(plain)} with the brackets, and without them as well` : `Yes. It makes ${fmt(values[i])} with the brackets, but ${fmt(plain)} without them`, working: [`${shown} = ${fmt(values[i])}`, `${rowText(numbers, signs, null)} = ${fmt(plain)}`], space: SPACE_SIZES.MEDIUM });
+  }
+  return orderOfOperationsQuestion();
+}
+
 const GENERATORS = {
   "place-number-line": placeNumberLineQuestion,
   "number-line-jump": numberLineJumpQuestion,
   "integer-calculations": integerCalculationQuestion,
+  "direction-and-size": directionAndSizeQuestion,
+  "integers-that-fit": integersThatFitQuestion,
+  "meaning-of-signs": meaningOfSignsQuestion,
+  "number-sentence-situation": numberSentenceSituationQuestion,
+  "repeated-addition": repeatedAdditionQuestion,
+  "missing-number-multiply-divide": missingNumberMultiplyDivideQuestion,
+  "place-brackets": placeBracketsQuestion,
   "division-remainder": divisionRemainderQuestion,
   "rounding": roundingQuestion,
   "estimation": estimationQuestion,
@@ -964,7 +1201,7 @@ export function generateIntegerQuestions({
   count = 8,
   allowedTypes = null
 } = {}) {
-  const typeIds = allowedTypes?.length ? allowedTypes : TYPE_LIST.map(t => t.id);
+  const typeIds = allowedTypes?.length ? allowedTypes : TYPE_LIST.filter(t => !t.extension).map(t => t.id);
   const plan = makeBalancedPlan(typeIds, count);
   const questions = [];
 

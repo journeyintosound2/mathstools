@@ -64,6 +64,7 @@ window.MMT_SERIES = {
       "/interactive-tools/stage-4/number/how-far-which-way/",
       "/interactive-tools/stage-4/number/what-is-the-minus-doing/",
       "/interactive-tools/stage-4/number/why-is-it-positive/",
+      "/interactive-tools/stage-4/number/where-do-the-brackets-go/",
       "/interactive-tools/stage-4/number/negatives-on-the-number-line/",
       "/interactive-tools/stage-4/number/integer-addition/",
       "/interactive-tools/stage-4/number/integer-combined-signs/"
@@ -307,7 +308,8 @@ window.MMT_SERIES = {
     "tools": [
       "/interactive-tools/stage-5/statistics-probability/venn-diagrams/",
       "/interactive-tools/stage-5/statistics-probability/same-people-two-pictures/",
-      "/interactive-tools/stage-5/statistics-probability/this-that-or-both/"
+      "/interactive-tools/stage-5/statistics-probability/this-that-or-both/",
+      "/interactive-tools/stage-5/statistics-probability/who-is-it/"
     ]
   }
 };
@@ -1242,12 +1244,12 @@ window.MMT_TOOL_RELATED = {
       {
         "href": "/worksheet-creators/stage-4/number/integer-addition.html",
         "label": "Worksheet: Adding and Subtracting Integers",
-        "small": "From the older tool, until this series has its own"
+        "small": "Read a jump, draw it, go through zero (from Adding and Subtracting Integers)"
       },
       {
         "href": "/online-quizzes/stage-4/number/integer-addition.html",
         "label": "Quiz: Adding and Subtracting Integers",
-        "small": "From the older tool, until this series has its own"
+        "small": "Go to zero first, then the rest (from Adding and Subtracting Integers)"
       },
       {
         "href": "/online-quizzes/stage-4/number/integer-combined-signs.html",
@@ -1266,6 +1268,18 @@ window.MMT_TOOL_RELATED = {
         "href": "/flip-cards/multiply-divide-integers.html",
         "label": "Flip cards: Integer Multiplication",
         "small": "Quick recall, once the class knows why"
+      }
+    ]
+  },
+  "/interactive-tools/stage-4/number/where-do-the-brackets-go/": {
+    "related": [
+      "/interactive-tools/stage-4/number/order-of-operations-in-words/"
+    ],
+    "also": [
+      {
+        "href": "/worksheet-creators/stage-4/number/order-of-operations-in-words.html",
+        "label": "Worksheet creator: Order of Operations",
+        "small": "Spicy has integers (from Order of Operations)"
       }
     ]
   },
@@ -1664,6 +1678,13 @@ window.MMT_TOOL_RELATED = {
       "/interactive-tools/stage-5/statistics-probability/venn-diagrams/"
     ]
   },
+  "/interactive-tools/stage-5/statistics-probability/who-is-it/": {
+    "related": [
+      "/interactive-tools/stage-5/statistics-probability/does-it-remember/",
+      "/interactive-tools/stage-5/statistics-probability/at-least-one/",
+      "/interactive-tools/stage-4/statistics-probability/bin-toss/"
+    ]
+  },
   "/interactive-tools/stage-5/statistics-probability/this-that-or-both/": {
     "related": [
       "/interactive-tools/stage-5/statistics-probability/at-least-one/",
@@ -1689,6 +1710,38 @@ window.MMT_TOOL_RELATED = {
 };
 
 window.MMT_MENU_TEXT = {
+  "/online-quizzes/stage-4/number/integers/size-and-order.html": {
+    "label": "Size and Order",
+    "small": "Which side of zero, how far, which is greater, clues"
+  },
+  "/online-quizzes/stage-4/number/integers/signs-and-stories.html": {
+    "label": "Signs and Stories",
+    "small": "What each sign is doing, add and subtract, write the row"
+  },
+  "/online-quizzes/stage-4/number/integers/multiplying-and-dividing.html": {
+    "label": "Multiplying and Dividing",
+    "small": "Groups, the opposite of groups, the sign and then the size"
+  },
+  "/online-quizzes/stage-4/number/integers/order-of-operations.html": {
+    "label": "Order of Operations",
+    "small": "What comes first, brackets to put in, fraction bars"
+  },
+  "/online-quizzes/stage-4/number/integers/mixed.html": {
+    "label": "Integers: Mixed",
+    "small": "The whole outcome, with substitution, the number plane and money"
+  },
+  "/worksheet-creators/stage-4/number/integers-size-order-and-stories.html": {
+    "label": "Integers: Size, Order and Stories",
+    "small": "Number lines, zero pairs, stories, and a strip to fold at zero"
+  },
+  "/worksheet-creators/stage-4/number/multiplying-and-dividing-integers.html": {
+    "label": "Multiplying and Dividing Integers",
+    "small": "Groups, signs, rates, brackets, fraction bars and one row for a story"
+  },
+  "/interactive-tools/stage-5/statistics-probability/who-is-it/": {
+    "label": "Who Is It?",
+    "small": "Given: only these count now, so the chance changes"
+  },
   "/interactive-tools/stage-5/statistics-probability/this-that-or-both/": {
     "label": "This, That or Both?",
     "small": "And, or, not: paint the words, then find who was counted twice"
@@ -3059,6 +3112,10 @@ window.MMT_MENU_TEXT = {
   "/interactive-tools/stage-4/number/why-is-it-positive/": {
     "label": "Why Is It Positive? Multiplying and Dividing",
     "small": "Groups in, groups out, undo it, and the sign of a chain"
+  },
+  "/interactive-tools/stage-4/number/where-do-the-brackets-go/": {
+    "label": "Where Do the Brackets Go? Four Operations",
+    "small": "Move brackets, hidden brackets, stories, and the calculator"
   },
   "/interactive-tools/stage-4/number/integer-addition/": {
     "label": "Adding and Subtracting Integers"

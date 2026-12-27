@@ -13,7 +13,7 @@ codes for build planning; every prompt in the banks is original.
 
 | Outcome | Topic in the generator | Bank | Types | Status |
 |---|---|---|---|---|
-| MA4-INT-C-01 | Integers | `question-banks/integers/` | 17 | unchanged |
+| MA4-INT-C-01 | Integers | `question-banks/integers/` | 24 | **+7** (see below) |
 | MA4-FRC-C-01 | Fractions, Decimals and Percentages | `question-banks/fdp/` | 31 | **+5** (see below) |
 | MA4-RAT-C-01 | Ratios and Rates | `question-banks/ratios-rates/` | 21 | unchanged |
 | MA4-IND-C-01 | Indices | `question-banks/indices/` | 25 | **+1** |
@@ -30,7 +30,7 @@ codes for build planning; every prompt in the banks is original.
 | MA4-DAT-C-02 | **Data Analysis** | `question-banks/data-analysis/` | 16 | **new** |
 | MA4-PRO-C-01 | **Probability** | `question-banks/probability/` | 16 | **new** |
 
-313 Stage 4 question types in total (was 227).
+320 Stage 4 question types in total (was 227).
 
 The outcome statements are in `resources/resourcesManifest.js`. The content
 points below were checked against the Adventure's Stage 4 skill lists
@@ -40,6 +40,20 @@ which were built to "full NESA coverage" for the same outcomes.
 ---
 
 ## What each new or extended topic covers
+
+### Integers — MA4-INT-C-01 (24 types, +7 on 27 December 2026)
+From the four Stage 4 teaching tools: which side of zero, and how far
+(situations, opposites, the same distance from zero, halfway) · every integer
+that fits · what each minus sign says · a number sentence for a situation
+(start, change or end; a difference; an even rate) · groups of a negative
+number, and the opposite of groups · missing numbers in × and ÷ · brackets to
+put in or to leave out (every place that works is in the answer).
+Division with remainders, rounding, estimating and place value are whole-number
+work, not dot points of this outcome: they are `extension: true`, so they start
+unticked. A dot with no number under it is gone from the number line, and
+small faults are fixed (UTC offsets that do not exist, double brackets in a
+substitution, "spot the error" always has four different choices). Checked by
+`tools/stage4-integers.mjs`.
 
 ### Volume — MA4-VOL-C-01 (17 types)
 Counting unit cubes · V = lwh · units of volume (mm³, cm³, m³) · units of

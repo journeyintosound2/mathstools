@@ -339,7 +339,7 @@
     const r = { top:0, right:0, bot:0 }; if(G.card) return r;
     if(G.wide){ r.right = G.cw + G.u * .9; return r; }
     const side = ovFor(k).find(o => o.place === "side");
-    if(side){ const el = OVS[side.key], h = el && el.offsetHeight ? el.offsetHeight : 0; r.bot = h ? h + G.u * .6 : G.u * 9; }
+    if(side){ const el = OVS[side.key] || OVS[side.key + "~"], h = el && el.offsetHeight ? el.offsetHeight : 0; r.bot = h ? h + G.u * .6 : G.u * 9; }
     else r.top = topRes(k);
     return r;
   }

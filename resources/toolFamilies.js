@@ -323,9 +323,26 @@ window.MMT_TOOL_FAMILIES = {
     "/worksheet-creators/stage-4/number/fraction-to-percentage.html",
     "/online-quizzes/stage-4/number/fraction-to-percentage.html"
   ],
-  "/interactive-tools/stage-4/number/how-far-which-way/": [],
-  "/interactive-tools/stage-4/number/what-is-the-minus-doing/": [],
-  "/interactive-tools/stage-4/number/why-is-it-positive/": [],
+  "/interactive-tools/stage-4/number/how-far-which-way/": [
+    "/worksheet-creators/stage-4/number/integers-size-order-and-stories.html",
+    "/online-quizzes/stage-4/number/integers/size-and-order.html",
+    "/online-quizzes/stage-4/number/integers/mixed.html"
+  ],
+  "/interactive-tools/stage-4/number/what-is-the-minus-doing/": [
+    "/worksheet-creators/stage-4/number/integers-size-order-and-stories.html",
+    "/online-quizzes/stage-4/number/integers/signs-and-stories.html",
+    "/online-quizzes/stage-4/number/integers/mixed.html"
+  ],
+  "/interactive-tools/stage-4/number/why-is-it-positive/": [
+    "/worksheet-creators/stage-4/number/multiplying-and-dividing-integers.html",
+    "/online-quizzes/stage-4/number/integers/multiplying-and-dividing.html",
+    "/online-quizzes/stage-4/number/integers/mixed.html"
+  ],
+  "/interactive-tools/stage-4/number/where-do-the-brackets-go/": [
+    "/worksheet-creators/stage-4/number/multiplying-and-dividing-integers.html",
+    "/online-quizzes/stage-4/number/integers/order-of-operations.html",
+    "/online-quizzes/stage-4/number/integers/mixed.html"
+  ],
   "/interactive-tools/stage-4/number/integer-addition/": [
     "/worksheet-creators/stage-4/number/integer-addition.html",
     "/online-quizzes/stage-4/number/integer-addition.html"

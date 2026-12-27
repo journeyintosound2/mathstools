@@ -350,6 +350,8 @@
       min-width: 72px;
       transition: transform .04s ease, background .15s ease, border-color .15s ease;
     }
+    .askT{ display:block; } .askT .altLine{ display:block; text-align:center; margin-top:.35em; }
+    .choiceBtn.wide{ width:min(420px, 88vw); direction:ltr; }
     .choiceBtn:active{ transform: scale(.98); }
     .choiceBtn.sel{
       border-color: rgba(37,99,235,.7);
@@ -1327,6 +1329,66 @@ function scaleHardExpressions(){
     return { type:"div", mode:"input", prompt:`${showInt(a)} ÷ ${tok(b)}`, answer: fmtInt(c) };
   }
 
+  /* ---- added 27 Dec 2026, from the Stage 4 teaching tools ---------------
+     ask: what the question says in each language (it is not a sum to calculate) */
+  const bd = v => `<bdi dir="ltr">${showInt(v)}</bdi>`;
+  const says = (en, fa, ar) => () => `<span class="askT">${en}${language === "en" ? "" : `<span class="altLine" dir="rtl">${language === "fa" ? fa : ar}</span>`}</span>`;
+
+  function genFar(){
+    const n = randInt(2, 20) * (rng() < 0.7 ? -1 : 1);
+    if (rng() < 0.5) return { type:"far", mode:"input", prompt:`far ${n}`, answer:fmtInt(Math.abs(n)), ask:says(`How far is ${showInt(n)} from zero?`, `فاصلهٔ ${bd(n)} تا صفر چقدر است؟`, `كم يبعد العدد ${bd(n)} عن الصفر؟`) };
+    return { type:"far", mode:"input", prompt:`opp ${n}`, answer:fmtInt(-n), ask:says(`What is the opposite of ${showInt(n)}?`, `قرینهٔ ${bd(n)} چیست؟`, `ما معكوس العدد ${bd(n)}؟`) };
+  }
+
+  /* a situation: one up or down at Basic; a difference, a depth or an even rate at Expected */
+  function genSentence(type){
+    const kind = type === "sent" ? "move" : choice(["gap","dive","rate"]);
+    for (let t = 0; t < 400; t++){
+      if (kind === "move"){
+        const up = rng() < 0.5, a = up ? -randInt(2, 12) : randInt(-6, 9), d = randInt(3, 14), v = up ? a + d : a - d;
+        if (!a || !v || (a > 0 && v > 0)) continue;
+        return { type, mode:"input", prompt:`move ${a} ${up} ${d}`, answer:fmtInt(v), ask:says(`It is ${showInt(a)}°C. The temperature ${up ? "rises" : "falls"} ${d} degrees. What is the temperature now, in °C?`, `دما ${bd(a)} درجه است. ${d} درجه ${up ? "بالا می‌رود" : "پایین می‌آید"}. حالا دما چند درجه است؟`, `درجة الحرارة ${bd(a)}. ${up ? "ترتفع" : "تنخفض"} ${d} درجات. كم درجة الحرارة الآن؟`) };
+      }
+      if (kind === "gap"){
+        const a = randInt(-9, 20), b = -randInt(2, 15);
+        if (a <= b + 1 || !a) continue;
+        return { type, mode:"input", prompt:`gap ${a} ${b}`, answer:fmtInt(a - b), ask:says(`It is ${showInt(a)}°C in one town and ${showInt(b)}°C in another. How many degrees warmer is the first town?`, `دما در یک شهر ${bd(a)} درجه و در شهر دیگر ${bd(b)} درجه است. شهر اول چند درجه گرم‌تر است؟`, `درجة الحرارة في مدينة ${bd(a)} وفي مدينة أخرى ${bd(b)}. بكم درجة المدينة الأولى أدفأ؟`) };
+      }
+      if (kind === "dive"){
+        const a = -randInt(3, 30), down = rng() < 0.6, d = randInt(4, 25), v = down ? a - d : a + d;
+        if (v >= 0) continue;
+        return { type, mode:"input", prompt:`dive ${a} ${down} ${d}`, answer:fmtInt(v), ask:says(`A diver is at ${showInt(a)} m, and goes ${down ? "down" : "up"} ${d} m. Where is the diver now, in metres?`, `غواصی در ${bd(a)} متر است و ${d} متر ${down ? "پایین‌تر" : "بالاتر"} می‌رود. حالا در چند متری است؟`, `غواص عند ${bd(a)} م، و${down ? "ينزل" : "يصعد"} ${d} م. أين هو الآن بالمتر؟`) };
+      }
+      const r = randInt(2, 8), h = randInt(3, 9);
+      return { type, mode:"input", prompt:`rate ${r} ${h}`, answer:fmtInt(-r * h), ask:says(`The temperature falls ${r} degrees every hour. It is 0°C now. What will it be ${h} hours from now, in °C?`, `دما هر ساعت ${r} درجه پایین می‌آید. حالا 0 درجه است. ${h} ساعت بعد چند درجه خواهد بود؟`, `تنخفض درجة الحرارة ${r} درجات كل ساعة. هي الآن 0. كم ستكون بعد ${h} ساعات؟`) };
+    }
+    return null;
+  }
+
+  function genMissing(){
+    const a = pickNonZeroInt(-12, 12), b = pickNonZeroInt(-12, 12);
+    if (Math.abs(a) < 2 || Math.abs(b) < 2 || (a > 0 && b > 0) || Math.abs(a) === Math.abs(b)) return genMissing();
+    const p = a * b, [text, ans] = choice([[`□ × ${tok(b)} = ${showInt(p)}`, a], [`${tok(a)} × □ = ${showInt(p)}`, b], [`${showInt(p)} ÷ □ = ${showInt(b)}`, a], [`□ ÷ ${tok(a)} = ${showInt(b)}`, p]]);
+    return { type:"miss_ce", mode:"input", prompt:text, answer:fmtInt(ans), ask:says(`Find the missing number: <bdi dir="ltr">${text}</bdi>`, "عدد گم‌شده را پیدا کنید.", "أوجد العدد الناقص.") };
+  }
+
+  /* where do the brackets go? the same three numbers: no brackets, round the first two, round the last two */
+  function genBrackets(){
+    const DO = (x, o, y) => o === "+" ? x + y : o === "−" ? x - y : x * y;
+    for (let t = 0; t < 4000; t++){
+      const [a, b, c] = [pickNonZeroInt(-9, 9), pickNonZeroInt(-9, 9), pickNonZeroInt(-9, 9)], o1 = choice(["+","−","×"]), o2 = choice(["+","−","×"]);
+      const S = [a, b, c].map(Math.abs); if (S.includes(1) || new Set(S).size < 3 || (o1 === o2 && o1 !== "−") || ![a, b, c].some(v => v < 0)) continue;
+      const left = DO(DO(a, o1, b), o2, c), right = DO(a, o1, DO(b, o2, c)), none = o2 === "×" && o1 !== "×" ? right : left;
+      if (left === right) continue;
+      const R = [[`${showInt(a)} ${o1} ${tok(b)} ${o2} ${tok(c)}`, none], [`(${showInt(a)} ${o1} ${tok(b)}) ${o2} ${tok(c)}`, left], [`${showInt(a)} ${o1} (${showInt(b)} ${o2} ${tok(c)})`, right]];
+      /* the pair that changes something is the one that is asked for */
+      const want = none === left ? 2 : 1, v = R[want][1];
+      if (Math.abs(v) > 120) continue;
+      return { type:"pick_ce", mode:"pick", prompt:`${R[0][0]}|${v}`, rows:shuffle(R.map(r => r[0])), sym:R[want][0], ask:says(`Which one makes ${showInt(v)}?`, `کدام عبارت برابر ${bd(v)} است؟`, `أيّ عبارة تساوي ${bd(v)}؟`) };
+    }
+    return null;
+  }
+
   function tooClose(a,b,step){ return Math.abs(a-b) < 2*step; }
   function genPlaceCE(){
     const step = choice(CE_STEPS);
@@ -2042,24 +2104,24 @@ function scaleHardExpressions(){
     en: {
       langName:"English", alt:null, languageLabel:"Language / زبان / اللغة", back:"← Back", reset:"Reset", level:"Level", question:"Question", questionLabel:"Question:", chooseLevel:"Choose your level", selectTypes:"Select question types", typesHelp:"All boxes are ticked by default. Untick any you don’t want.", totalQuestions10:"Total questions (min 10, max 60)", totalQuestionsAB:"Total questions (min 3, max 24)", begin:"Begin", start:"Start", skip:"Skip", retry:"Retry", next:"Next →", close:"Close", copy:"Copy to clipboard", menu:"Back to level menu", scoreBreakdown:"Score breakdown:", selectOne:"Please select at least one question type.", selectAll:"Select all", deselectAll:"Deselect all",
       tipDefault:"Tip: Press Enter to submit • After feedback, press Enter again (or Next) to move on.",
-      tipNumberLine:"Click a tick mark to place the dot • Press Enter to submit • Enter again to move on.", tipChoice:"Select a symbol • Press Enter to submit • Enter again to move on.", tipOrder:"Drag the numbers into the 5 boxes • Press Enter to submit • Enter again to move on.", tipInput:"Type your answer • Press Enter to submit • Enter again to move on.",
+      tipNumberLine:"Click a tick mark to place the dot • Press Enter to submit • Enter again to move on.", tipPick:"Choose one • Press Enter to submit • Enter again to move on.", tipChoice:"Select a symbol • Press Enter to submit • Enter again to move on.", tipOrder:"Drag the numbers into the 5 boxes • Press Enter to submit • Enter again to move on.", tipInput:"Type your answer • Press Enter to submit • Enter again to move on.",
       place:v=>`Place ${showInt(v)} on the number line.`, chooseCompare:(a,b)=>`Choose <, >, or = to make this true:  ${showInt(a)}  __  ${showInt(b)}`, chooseExpr:(l,r)=>`Choose <, >, or = :  ${l}  __  ${r}`, order:(dir, nums)=>`Order these integers (${dir}): ${nums.map(showInt).join(", ")}`, hardCalc:"Use order of operations to calculate.", calculate:p=>`Calculate: ${p}`, qCounter:(i,n)=>`Question ${i}/${n}`, levelText:name=>`Level: ${name}`, scoreLine:(level,correct,total)=>`You completed ${level} and achieved a score of ${correct}/${total}.`, skipped:n=>` (skipped: ${n})`, copyTitle:level=>`Integers Practice — ${level}`, score:(c,t)=>`Score: ${c}/${t}`, typeScore:(label,c,t,s)=>`${label}: ${c}/${t} (skipped: ${s})`, correct:"Correct ✓", incorrect:"Incorrect ✕", skippedWrong:"Skipped (counts as wrong)",
       levels:{basic:"Basic", expected:"Expected"}, dirs:{ascending:"ascending", descending:"descending"},
-      types:{place:"Place an integer on a number line", calc:"Use a number line to calculate", ineq:"Compare integers (< > =)", order:"Ordering integers", mult:"Multiplying integers", div:"Dividing integers", place_ce:"Place an integer on a number line", calc_ce:"Integer calculations", comp_ce:"Comparing integers (< > =)", signs_ce:"Combining signs", oop_ce:"Order of operations"}
+      types:{place:"Place an integer on a number line", calc:"Use a number line to calculate", ineq:"Compare integers (< > =)", order:"Ordering integers", mult:"Multiplying integers", div:"Dividing integers", place_ce:"Place an integer on a number line", calc_ce:"Integer calculations", comp_ce:"Comparing integers (< > =)", signs_ce:"Combining signs", oop_ce:"Order of operations", far:"Distance from zero, and opposites", sent:"Integers in a situation", sent_ce:"Integers in a situation", miss_ce:"Missing numbers in × and ÷", pick_ce:"Where do the brackets go?"}
     },
     fa: {
       langName:"فارسی", languageLabel:'Language / زبان / اللغة', back:'← Back<span class="altLine">بازگشت</span>', reset:'Reset<span class="altLine">شروع دوباره</span>', level:'Level<span class="altLine">سطح</span>', question:'Question<span class="altLine">سؤال</span>', questionLabel:'Question:<span class="altLine">سؤال:</span>', chooseLevel:'Choose your level<span class="altLine">سطح خود را انتخاب کنید</span>', selectTypes:'Select question types<span class="altLine">نوع سؤال‌ها را انتخاب کنید</span>', typesHelp:'All boxes are ticked by default. Untick any you don’t want.<span class="altLine">همه گزینه‌ها به طور پیش‌فرض انتخاب شده‌اند. هر کدام را نمی‌خواهید بردارید.</span>', totalQuestions10:'Total questions (min 10, max 60)<span class="altLine">تعداد کل سؤال‌ها (حداقل ۱۰، حداکثر ۶۰)</span>', totalQuestionsAB:'Total questions (min 3, max 24)<span class="altLine">تعداد کل سؤال‌ها (حداقل ۳، حداکثر ۲۴)</span>', begin:'Begin<span class="altLine">شروع</span>', start:'Start<span class="altLine">شروع</span>', skip:'Skip<span class="altLine">رد کردن</span>', retry:'Retry<span class="altLine">تلاش دوباره</span>', next:'Next →<span class="altLine">بعدی</span>', close:'Close<span class="altLine">بستن</span>', copy:'Copy to clipboard<span class="altLine">کپی کردن</span>', menu:'Back to level menu<span class="altLine">بازگشت به منوی سطح‌ها</span>', scoreBreakdown:'Score breakdown:<span class="altLine">جزئیات امتیاز:</span>', selectOne:'Please select at least one question type.<span class="altLine">لطفاً حداقل یک نوع سؤال را انتخاب کنید.</span>', selectAll:'Select all<span class="altLine">انتخاب همه</span>', deselectAll:'Deselect all<span class="altLine">برداشتن همه</span>',
-      tipDefault:'Tip: Press Enter to submit • After feedback, press Enter again (or Next) to move on.<span class="altLine">نکته: برای ثبت Enter را بزنید. بعد از بازخورد، دوباره Enter یا Next را بزنید.</span>', tipNumberLine:'Click a tick mark to place the dot • Press Enter to submit • Enter again to move on.<span class="altLine">روی یک نشانه کلیک کنید تا نقطه را قرار دهید. برای ثبت Enter را بزنید.</span>', tipChoice:'Select a symbol • Press Enter to submit • Enter again to move on.<span class="altLine">یک نماد انتخاب کنید. برای ثبت Enter را بزنید.</span>', tipOrder:'Drag the numbers into the 5 boxes • Press Enter to submit • Enter again to move on.<span class="altLine">عددها را به ۵ کادر بکشید. برای ثبت Enter را بزنید.</span>', tipInput:'Type your answer • Press Enter to submit • Enter again to move on.<span class="altLine">پاسخ را تایپ کنید. برای ثبت Enter را بزنید.</span>',
+      tipDefault:'Tip: Press Enter to submit • After feedback, press Enter again (or Next) to move on.<span class="altLine">نکته: برای ثبت Enter را بزنید. بعد از بازخورد، دوباره Enter یا Next را بزنید.</span>', tipNumberLine:'Click a tick mark to place the dot • Press Enter to submit • Enter again to move on.<span class="altLine">روی یک نشانه کلیک کنید تا نقطه را قرار دهید. برای ثبت Enter را بزنید.</span>', tipPick:'Choose one • Press Enter to submit • Enter again to move on.<span class="altLine">یکی را انتخاب کنید، سپس Enter را بزنید.</span>', tipChoice:'Select a symbol • Press Enter to submit • Enter again to move on.<span class="altLine">یک نماد انتخاب کنید. برای ثبت Enter را بزنید.</span>', tipOrder:'Drag the numbers into the 5 boxes • Press Enter to submit • Enter again to move on.<span class="altLine">عددها را به ۵ کادر بکشید. برای ثبت Enter را بزنید.</span>', tipInput:'Type your answer • Press Enter to submit • Enter again to move on.<span class="altLine">پاسخ را تایپ کنید. برای ثبت Enter را بزنید.</span>',
       place:v=>`Place ${showInt(v)} on the number line.<span class="altLine">عدد ${showInt(v)} را روی خط اعداد قرار دهید.</span>`, chooseCompare:(a,b)=>`Choose <, >, or = to make this true: ${showInt(a)} __ ${showInt(b)}<span class="altLine">برای درست شدن عبارت، یکی از <، > یا = را انتخاب کنید.</span>`, chooseExpr:(l,r)=>`Choose <, >, or = : ${l} __ ${r}<span class="altLine">یکی از <، > یا = را انتخاب کنید.</span>`, order:(dir, nums)=>`Order these integers (${dir}): ${nums.map(showInt).join(", ")}<span class="altLine">این اعداد صحیح را مرتب کنید (${dir === "ascending" ? "صعودی" : "نزولی"}).</span>`, hardCalc:'Use order of operations to calculate.<span class="altLine">با ترتیب انجام عملیات محاسبه کنید.</span>', calculate:p=>`Calculate: ${p}<span class="altLine">محاسبه کنید.</span>`, qCounter:(i,n)=>`Question ${i}/${n}<span class="altLine">سؤال ${i} از ${n}</span>`, levelText:name=>`Level: ${name}<span class="altLine">سطح: ${name}</span>`, scoreLine:(level,correct,total)=>`You completed ${level} and achieved a score of ${correct}/${total}.<span class="altLine">شما سطح ${level} را کامل کردید و امتیاز ${correct} از ${total} گرفتید.</span>`, skipped:n=>` <span class="muted">(رد شده: ${n})</span>`, copyTitle:level=>`Integers Practice — ${level}`, score:(c,t)=>`Score: ${c}/${t}`, typeScore:(label,c,t,s)=>`${label}: ${c}/${t} (skipped: ${s})`, correct:'Correct ✓<span class="altLine">درست</span>', incorrect:'Incorrect ✕<span class="altLine">نادرست</span>', skippedWrong:'Skipped (counts as wrong)<span class="altLine">رد شد (اشتباه حساب می‌شود)</span>',
       levels:{basic:'Basic<span class="altLine">پایه</span>', expected:'Expected<span class="altLine">مورد انتظار</span>'}, dirs:{ascending:'صعودی', descending:'نزولی'},
-      types:{place:'Place an integer on a number line<span class="altLine">قرار دادن عدد صحیح روی خط اعداد</span>', calc:'Use a number line to calculate<span class="altLine">محاسبه با خط اعداد</span>', ineq:'Compare integers (< > =)<span class="altLine">مقایسه اعداد صحیح</span>', order:'Ordering integers<span class="altLine">مرتب کردن اعداد صحیح</span>', mult:'Multiplying integers<span class="altLine">ضرب اعداد صحیح</span>', div:'Dividing integers<span class="altLine">تقسیم اعداد صحیح</span>', place_ce:'Place an integer on a number line<span class="altLine">قرار دادن عدد صحیح روی خط اعداد</span>', calc_ce:'Integer calculations<span class="altLine">محاسبات اعداد صحیح</span>', comp_ce:'Comparing integers (< > =)<span class="altLine">مقایسه اعداد صحیح</span>', signs_ce:'Combining signs<span class="altLine">ترکیب علامت‌ها</span>', oop_ce:'Order of operations<span class="altLine">ترتیب انجام عملیات</span>'}
+      types:{place:'Place an integer on a number line<span class="altLine">قرار دادن عدد صحیح روی خط اعداد</span>', calc:'Use a number line to calculate<span class="altLine">محاسبه با خط اعداد</span>', ineq:'Compare integers (< > =)<span class="altLine">مقایسه اعداد صحیح</span>', order:'Ordering integers<span class="altLine">مرتب کردن اعداد صحیح</span>', mult:'Multiplying integers<span class="altLine">ضرب اعداد صحیح</span>', div:'Dividing integers<span class="altLine">تقسیم اعداد صحیح</span>', place_ce:'Place an integer on a number line<span class="altLine">قرار دادن عدد صحیح روی خط اعداد</span>', calc_ce:'Integer calculations<span class="altLine">محاسبات اعداد صحیح</span>', comp_ce:'Comparing integers (< > =)<span class="altLine">مقایسه اعداد صحیح</span>', signs_ce:'Combining signs<span class="altLine">ترکیب علامت‌ها</span>', oop_ce:'Order of operations<span class="altLine">ترتیب انجام عملیات</span>', far:'Distance from zero, and opposites<span class="altLine">فاصله از صفر و قرینه‌ها</span>', sent:'Integers in a situation<span class="altLine">اعداد صحیح در یک موقعیت</span>', sent_ce:'Integers in a situation<span class="altLine">اعداد صحیح در یک موقعیت</span>', miss_ce:'Missing numbers in × and ÷<span class="altLine">عدد گم‌شده در ضرب و تقسیم</span>', pick_ce:'Where do the brackets go?<span class="altLine">پرانتز کجا قرار می‌گیرد؟</span>'}
     },
     ar: {
       langName:"العربية", languageLabel:'Language / زبان / اللغة', back:'← Back<span class="altLine">رجوع</span>', reset:'Reset<span class="altLine">إعادة البدء</span>', level:'Level<span class="altLine">المستوى</span>', question:'Question<span class="altLine">السؤال</span>', questionLabel:'Question:<span class="altLine">السؤال:</span>', chooseLevel:'Choose your level<span class="altLine">اختر مستواك</span>', selectTypes:'Select question types<span class="altLine">اختر أنواع الأسئلة</span>', typesHelp:'All boxes are ticked by default. Untick any you don’t want.<span class="altLine">كل الخيارات محددة افتراضياً. أزل التحديد عن أي نوع لا تريده.</span>', totalQuestions10:'Total questions (min 10, max 60)<span class="altLine">عدد الأسئلة الكلي (الحد الأدنى ١٠، الحد الأقصى ٦٠)</span>', totalQuestionsAB:'Total questions (min 3, max 24)<span class="altLine">عدد الأسئلة الكلي (الحد الأدنى ٣، الحد الأقصى ٢٤)</span>', begin:'Begin<span class="altLine">ابدأ</span>', start:'Start<span class="altLine">ابدأ</span>', skip:'Skip<span class="altLine">تخطَّ</span>', retry:'Retry<span class="altLine">حاول مرة أخرى</span>', next:'Next →<span class="altLine">التالي</span>', close:'Close<span class="altLine">إغلاق</span>', copy:'Copy to clipboard<span class="altLine">نسخ</span>', menu:'Back to level menu<span class="altLine">الرجوع إلى قائمة المستويات</span>', scoreBreakdown:'Score breakdown:<span class="altLine">تفصيل الدرجة:</span>', selectOne:'Please select at least one question type.<span class="altLine">يرجى اختيار نوع واحد على الأقل من الأسئلة.</span>', selectAll:'Select all<span class="altLine">تحديد الكل</span>', deselectAll:'Deselect all<span class="altLine">إلغاء تحديد الكل</span>',
-      tipDefault:'Tip: Press Enter to submit • After feedback, press Enter again (or Next) to move on.<span class="altLine">نصيحة: اضغط Enter للإرسال، ثم اضغط Enter مرة أخرى أو Next للانتقال.</span>', tipNumberLine:'Click a tick mark to place the dot • Press Enter to submit • Enter again to move on.<span class="altLine">انقر على علامة لوضع النقطة. اضغط Enter للإرسال.</span>', tipChoice:'Select a symbol • Press Enter to submit • Enter again to move on.<span class="altLine">اختر رمزاً، ثم اضغط Enter للإرسال.</span>', tipOrder:'Drag the numbers into the 5 boxes • Press Enter to submit • Enter again to move on.<span class="altLine">اسحب الأعداد إلى المربعات الخمسة، ثم اضغط Enter للإرسال.</span>', tipInput:'Type your answer • Press Enter to submit • Enter again to move on.<span class="altLine">اكتب إجابتك، ثم اضغط Enter للإرسال.</span>',
+      tipDefault:'Tip: Press Enter to submit • After feedback, press Enter again (or Next) to move on.<span class="altLine">نصيحة: اضغط Enter للإرسال، ثم اضغط Enter مرة أخرى أو Next للانتقال.</span>', tipNumberLine:'Click a tick mark to place the dot • Press Enter to submit • Enter again to move on.<span class="altLine">انقر على علامة لوضع النقطة. اضغط Enter للإرسال.</span>', tipPick:'Choose one • Press Enter to submit • Enter again to move on.<span class="altLine">اختر واحدة، ثم اضغط Enter للإرسال.</span>', tipChoice:'Select a symbol • Press Enter to submit • Enter again to move on.<span class="altLine">اختر رمزاً، ثم اضغط Enter للإرسال.</span>', tipOrder:'Drag the numbers into the 5 boxes • Press Enter to submit • Enter again to move on.<span class="altLine">اسحب الأعداد إلى المربعات الخمسة، ثم اضغط Enter للإرسال.</span>', tipInput:'Type your answer • Press Enter to submit • Enter again to move on.<span class="altLine">اكتب إجابتك، ثم اضغط Enter للإرسال.</span>',
       place:v=>`Place ${showInt(v)} on the number line.<span class="altLine">ضع العدد ${showInt(v)} على خط الأعداد.</span>`, chooseCompare:(a,b)=>`Choose <, >, or = to make this true: ${showInt(a)} __ ${showInt(b)}<span class="altLine">اختر < أو > أو = لتجعل العبارة صحيحة.</span>`, chooseExpr:(l,r)=>`Choose <, >, or = : ${l} __ ${r}<span class="altLine">اختر < أو > أو =.</span>`, order:(dir, nums)=>`Order these integers (${dir}): ${nums.map(showInt).join(", ")}<span class="altLine">رتّب هذه الأعداد الصحيحة (${dir === "ascending" ? "تصاعدياً" : "تنازلياً"}).</span>`, hardCalc:'Use order of operations to calculate.<span class="altLine">استخدم ترتيب العمليات للحساب.</span>', calculate:p=>`Calculate: ${p}<span class="altLine">احسب.</span>`, qCounter:(i,n)=>`Question ${i}/${n}<span class="altLine">السؤال ${i} من ${n}</span>`, levelText:name=>`Level: ${name}<span class="altLine">المستوى: ${name}</span>`, scoreLine:(level,correct,total)=>`You completed ${level} and achieved a score of ${correct}/${total}.<span class="altLine">أكملت مستوى ${level} وحصلت على ${correct} من ${total}.</span>`, skipped:n=>` <span class="muted">(تم التخطي: ${n})</span>`, copyTitle:level=>`Integers Practice — ${level}`, score:(c,t)=>`Score: ${c}/${t}`, typeScore:(label,c,t,s)=>`${label}: ${c}/${t} (skipped: ${s})`, correct:'Correct ✓<span class="altLine">صحيح</span>', incorrect:'Incorrect ✕<span class="altLine">غير صحيح</span>', skippedWrong:'Skipped (counts as wrong)<span class="altLine">تم التخطي (يُحسب خطأ)</span>',
       levels:{basic:'Basic<span class="altLine">أساسي</span>', expected:'Expected<span class="altLine">متوقع</span>'}, dirs:{ascending:'تصاعدياً', descending:'تنازلياً'},
-      types:{place:'Place an integer on a number line<span class="altLine">وضع عدد صحيح على خط الأعداد</span>', calc:'Use a number line to calculate<span class="altLine">استخدام خط الأعداد للحساب</span>', ineq:'Compare integers (< > =)<span class="altLine">مقارنة الأعداد الصحيحة</span>', order:'Ordering integers<span class="altLine">ترتيب الأعداد الصحيحة</span>', mult:'Multiplying integers<span class="altLine">ضرب الأعداد الصحيحة</span>', div:'Dividing integers<span class="altLine">قسمة الأعداد الصحيحة</span>', place_ce:'Place an integer on a number line<span class="altLine">وضع عدد صحيح على خط الأعداد</span>', calc_ce:'Integer calculations<span class="altLine">حسابات الأعداد الصحيحة</span>', comp_ce:'Comparing integers (< > =)<span class="altLine">مقارنة الأعداد الصحيحة</span>', signs_ce:'Combining signs<span class="altLine">دمج الإشارات</span>', oop_ce:'Order of operations<span class="altLine">ترتيب العمليات</span>'}
+      types:{place:'Place an integer on a number line<span class="altLine">وضع عدد صحيح على خط الأعداد</span>', calc:'Use a number line to calculate<span class="altLine">استخدام خط الأعداد للحساب</span>', ineq:'Compare integers (< > =)<span class="altLine">مقارنة الأعداد الصحيحة</span>', order:'Ordering integers<span class="altLine">ترتيب الأعداد الصحيحة</span>', mult:'Multiplying integers<span class="altLine">ضرب الأعداد الصحيحة</span>', div:'Dividing integers<span class="altLine">قسمة الأعداد الصحيحة</span>', place_ce:'Place an integer on a number line<span class="altLine">وضع عدد صحيح على خط الأعداد</span>', calc_ce:'Integer calculations<span class="altLine">حسابات الأعداد الصحيحة</span>', comp_ce:'Comparing integers (< > =)<span class="altLine">مقارنة الأعداد الصحيحة</span>', signs_ce:'Combining signs<span class="altLine">دمج الإشارات</span>', oop_ce:'Order of operations<span class="altLine">ترتيب العمليات</span>', far:'Distance from zero, and opposites<span class="altLine">البعد عن الصفر والأعداد المتعاكسة</span>', sent:'Integers in a situation<span class="altLine">الأعداد الصحيحة في موقف</span>', sent_ce:'Integers in a situation<span class="altLine">الأعداد الصحيحة في موقف</span>', miss_ce:'Missing numbers in × and ÷<span class="altLine">العدد الناقص في الضرب والقسمة</span>', pick_ce:'Where do the brackets go?<span class="altLine">أين توضع الأقواس؟</span>'}
     }
   };
 
@@ -2139,7 +2201,9 @@ function scaleHardExpressions(){
         { id:"place", label:"Place an integer on a number line" },
         { id:"calc",  label:"Use a number line to calculate" },
         { id:"ineq",  label:"Compare integers (< > =)" },
+        { id:"far",   label:"Distance from zero, and opposites" },
         { id:"order", label:"Ordering integers" },
+        { id:"sent",  label:"Integers in a situation" },
         { id:"mult",  label:"Multiplying integers" },
         { id:"div",   label:"Dividing integers" },
       ]
@@ -2155,7 +2219,10 @@ function scaleHardExpressions(){
         { id:"calc_ce",  label:"Integer calculations" },
         { id:"comp_ce",  label:"Comparing integers (< > =)" },
         { id:"signs_ce", label:"Combining signs" },
+        { id:"sent_ce",  label:"Integers in a situation" },
+        { id:"miss_ce",  label:"Missing numbers in × and ÷" },
         { id:"oop_ce",   label:"Order of operations" },
+        { id:"pick_ce",  label:"Where do the brackets go?" },
       ]
     }
   };
@@ -2468,6 +2535,10 @@ function scaleHardExpressions(){
       if (t==="comp_ce")  q = genCompareCE(formByIdx.get(qs.length) ?? "ab_c_add");
       if (t==="signs_ce") q = genCombiningSignsCE(signsByIdx.get(qs.length) ?? "pn_sub");
       if (t==="oop_ce")   q = genOrderOpsCE();
+      if (t==="far")      q = genFar();
+      if (t==="sent" || t==="sent_ce") q = genSentence(t);
+      if (t==="miss_ce")  q = genMissing();
+      if (t==="pick_ce")  q = genBrackets();
       if (!q) continue;
 
       const ok = uniqPush(qs, q, (x) => {
@@ -2482,6 +2553,7 @@ function scaleHardExpressions(){
         if (x.type==="comp_ce")  return `cmp:${x.leftText}?${x.rightText}`;
         if (x.type==="signs_ce") return `sig:${x.prompt}`;
         if (x.type==="oop_ce")   return `oop:${x.prompt}`;
+        if (x.ask)               return `${x.type}:${x.prompt}`;
         return JSON.stringify(x);
       });
       if (ok){ dry = 0; continue; }
@@ -2595,7 +2667,7 @@ function scaleHardExpressions(){
     return buildInputInteraction();
   }
 
-  function buildChoiceInteraction(symbols=["<",">","="]){
+  function buildChoiceInteraction(symbols=["<",">","="], cls=""){
     const row = document.createElement("div");
     row.className = "choiceRow";
 
@@ -2608,7 +2680,7 @@ function scaleHardExpressions(){
     const btns = [];
     for (const s of symbols){
       const b = document.createElement("button");
-      b.className = "choiceBtn";
+      b.className = "choiceBtn" + (cls ? " " + cls : "");
       b.type = "button";
       b.textContent = s;
       b.addEventListener("click", () => {
@@ -2920,8 +2992,16 @@ function scaleHardExpressions(){
   requestAnimationFrame(() => scaleHardExpressions());
   return;
 }
-    qBox.classList.remove("small");
-    qBox.innerHTML = L().calculate(q.prompt);
+    if (q.mode === "pick"){
+      qBox.classList.add("small");
+      qBox.innerHTML = q.ask();
+      interactionApi = buildChoiceInteraction(q.rows, "wide");
+      tipLine.innerHTML = L().tipPick;
+      lastBuiltMode = q.mode;
+      return;
+    }
+    qBox.classList.toggle("small", !!q.ask);
+    qBox.innerHTML = q.ask ? q.ask() : L().calculate(q.prompt);
     if (q.lineFrom !== undefined) buildLineHelper(q.lineFrom);
     interactionApi = buildInputInteraction();
     tipLine.innerHTML = L().tipInput;
@@ -2944,7 +3024,7 @@ function scaleHardExpressions(){
   const CORRECT_ANSWER = { en:"Correct answer:", fa:"پاسخ درست:", ar:"الإجابة الصحيحة:" };
   function shownAnswer(q){
     if (q.mode === "numberline" || q.mode === "numberline_ce") return "";
-    if (q.mode === "choice" || q.mode === "choice_expr") return esc(q.sym);
+    if (q.mode === "choice" || q.mode === "choice_expr" || q.mode === "pick") return esc(q.sym);
     if (q.mode === "order") return q.answer.map(showInt).join(", ");
     return showInt(Number(q.answer));
   }
@@ -2979,6 +3059,8 @@ function scaleHardExpressions(){
         correct = normalizeAns(currentAnswer) === q.sym;
       } else if (q.mode === "choice_expr"){
         correct = normalizeAns(currentAnswer) === q.sym;
+      } else if (q.mode === "pick"){
+        correct = currentAnswer === q.sym;
       } else if (q.mode === "order"){
         const arr = Array.isArray(currentAnswer) ? currentAnswer : [];
         const filled = arr.every(v => v !== null && v !== "");

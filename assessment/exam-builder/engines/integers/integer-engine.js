@@ -149,9 +149,11 @@ window.MMT_INTEGER_ENGINE = (() => {
     const left = 85, right = 915, y = 86, labelY = 168;
     const x = drawAxis(svg, { min, max, step, labels, left, right, y, labelY });
 
-    const labelSet = new Set(labels.map(Number));
+    // Only the labels that fit are written, and only those get a dot: a dot with
+    // no number under it would look like the answer.
+    const written = resolveAxisLabels(labels, x, min, max);
     labels.forEach(v => {
-      if (Number.isFinite(Number(v))) {
+      if (Number.isFinite(Number(v)) && written.has(Number(v))) {
         svg.appendChild(el("circle", { cx: x(Number(v)), cy: y, r: 8, class: "int-dot" }));
       }
     });
@@ -159,7 +161,7 @@ window.MMT_INTEGER_ENGINE = (() => {
     if (showAnswer && Number.isFinite(answer)) {
       const xi = x(answer);
       svg.appendChild(el("circle", { cx: xi, cy: y, r: 9, class: "int-answer-dot" }));
-      if (!labelSet.has(answer)) {
+      if (!written.has(answer)) {
         const t = el("text", { x: xi, y: labelY, class: "int-label int-answer-label" });
         t.textContent = fmt(answer);
         svg.appendChild(t);

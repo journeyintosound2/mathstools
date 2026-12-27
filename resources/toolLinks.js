@@ -3516,6 +3516,14 @@ window.MMT_TOOL_LINKS = {
       tags: ["integers", "directed numbers", "negative numbers", "multiplying integers", "dividing integers", "multiply and divide integers", "multiplication", "division", "negative times negative", "negative times a negative", "two negatives", "why is a negative times a negative positive", "sign rules", "rules of signs", "equal groups", "opposite of", "zero pairs", "zero pair", "counters", "integer tiles", "tiles", "arrows", "vectors", "number line", "array", "commutative", "pattern", "distributive", "fact family", "inverse operations", "share", "grouping", "chains", "sign first", "missing number", "word problems", "temperature", "lift", "money", "rates", "always sometimes never", "spot the mistake", "error analysis", "misconceptions", "predict first", "challenge", "type your own", "whole-class teaching", "stage 4"]
     },
     {
+      title: "Where Do the Brackets Go? Four Operations with Integers",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-4/number/where-do-the-brackets-go/",
+      ideas: ["four-operations"],
+      note: "Brackets say which part to do first. Four tabs. Move brackets: what (−3 + 5) × (−2) − 4 makes when the brackets move, make a number by dragging brackets from one number to another (every placement that works is right), then ask which brackets aren’t needed. Hidden brackets: a fraction bar holds the top together and the bottom together, so write it on one line and turn one line into a fraction. Stories: once or every time (it is 5°C and falls 3 degrees every hour; earns $10 and spends $16 every week), the mean of integers, and which story a row tells. Calculator: the sign and the rough size first, then which keys, then press them on the MMT-100AU; what did they press? No acronyms. Sweet to Spicy; tempting mistakes to switch on; challenges; your own numbers and stories.",
+      tags: ["integers", "directed numbers", "negative numbers", "four operations", "order of operations", "grouping symbols", "brackets", "parentheses", "square brackets", "nested brackets", "fraction bar", "vinculum", "hidden brackets", "bidmas", "bodmas", "pemdas", "left to right", "one amount", "equal value", "make a number", "target number", "puzzle", "which brackets are needed", "write an expression", "word problems", "stories", "temperature", "money", "game", "diver", "lift", "mean", "average", "calculator", "scientific calculator", "mmt-100au", "estimate", "estimation", "digital tools", "keys", "fraction key", "negative key", "number line", "always sometimes never", "spot the mistake", "error analysis", "misconceptions", "predict first", "challenge", "type your own", "whole-class teaching", "stage 4"]
+    },
+    {
       title: "Integer Add/Subtract — Explore",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-4/number/integer-addition/",
@@ -3562,6 +3570,62 @@ window.MMT_TOOL_LINKS = {
       ideas: ["add-subtract"],
       note: "5 − (−3) and friends: face, then walk. The sign in the middle sets which way you face; the number's sign sets forwards or backwards. Saves to the student dashboard.",
       tags: ["quiz", "integers", "combined signs", "vectors"]
+    },
+    {
+      title: "Integers: Size and Order — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-4/number/integers/size-and-order.html",
+      ideas: ["compare-order"],
+      note: "Ten questions, Sweet to Spicy, from the How Far, Which Way? teaching tool: integers for temperature, height, floors and money, opposites, drag integers onto a number line and read a scale, which is greater and which is further from zero, cards in order from least to greatest, halfway, every integer that fits the clues, always, sometimes or never, and put a mistake right. The teaching tool beside the question. The MMT scientific calculator from Medium. Saves to the student dashboard.",
+      tags: ["quiz", "integers", "directed numbers", "negative numbers", "compare integers", "order integers", "number line", "opposites", "distance from zero", "temperature", "sea level", "greater than", "less than", "always sometimes never", "find the mistake", "stage 4"]
+    },
+    {
+      title: "Integers: Signs and Stories — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-4/number/integers/signs-and-stories.html",
+      ideas: ["add-subtract"],
+      note: "Ten questions, Sweet to Spicy, from the What Is the Minus Doing? teaching tool: read each + and − sign (negative, subtract, the opposite of), add and subtract with arrows and with zero pairs, the same or different, missing numbers, brick walls and a bank balance, stories where the start, the change or the end is missing, write the number sentence for a story, always, sometimes or never, and put a mistake right. The teaching tool beside the question. The MMT scientific calculator from Medium. Saves to the student dashboard.",
+      tags: ["quiz", "integers", "directed numbers", "negative numbers", "adding integers", "subtracting integers", "subtracting a negative", "zero pairs", "arrows", "vectors", "number line", "missing number", "word problems", "temperature", "bank balance", "find the mistake", "stage 4"]
+    },
+    {
+      title: "Integers: Multiplying and Dividing — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-4/number/integers/multiplying-and-dividing.html",
+      ideas: ["multiply-divide"],
+      note: "Ten questions, Sweet to Spicy, from the Why Is It Positive? teaching tool: 4 groups of −3, the opposite of 3 groups of −4, a pattern past zero, divide by undoing a multiplication, the sign first and then the size with up to five factors, missing numbers and grids, an even rate from now and ago, what can happen when two minus signs meet, always, sometimes or never, and put a mistake right. The teaching tool beside the question. The MMT scientific calculator from Medium. Saves to the student dashboard.",
+      tags: ["quiz", "integers", "directed numbers", "negative numbers", "multiplying integers", "dividing integers", "negative times negative", "sign rules", "equal groups", "pattern", "factors", "missing number", "rates", "find the mistake", "stage 4"]
+    },
+    {
+      title: "Integers: Order of Operations — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-4/number/integers/order-of-operations.html",
+      ideas: ["four-operations"],
+      note: "Ten questions, Sweet to Spicy, from the Where Do the Brackets Go? teaching tool: what comes first and why, with and without brackets, which brackets are not needed, put brackets in to make a number (every placement that works is right), what a fraction bar holds together, write a fraction on one line, one row for a story with what happens once and what happens every time, estimate and then use the calculator, what somebody pressed, and put a mistake right. The teaching tool beside the question. The MMT scientific calculator from Medium. Saves to the student dashboard.",
+      tags: ["quiz", "integers", "order of operations", "brackets", "grouping symbols", "parentheses", "square brackets", "fraction bar", "vinculum", "bidmas", "bodmas", "pemdas", "four operations", "word problems", "estimate", "calculator", "find the mistake", "stage 4"]
+    },
+    {
+      title: "Integers: Mixed — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-4/number/integers/mixed.html",
+      ideas: ["compare-order", "add-subtract", "multiply-divide", "four-operations"],
+      note: "Ten questions, Sweet to Spicy, from every quiz of this outcome: size and order, signs and stories, multiplying and dividing, and order of operations, put to work with substitution, the number plane, rules, averages, and profit and loss. The teaching tool beside the question. The MMT scientific calculator from Medium. Saves to the student dashboard.",
+      tags: ["quiz", "mixed", "integers", "directed numbers", "negative numbers", "four operations", "order of operations", "substitution", "number plane", "coordinates", "mean", "profit and loss", "revision", "stage 4"]
+    },
+    {
+      title: "Integers: Size, Order and Stories — Worksheet Creator",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-4/number/integers-size-order-and-stories.html",
+      ideas: ["compare-order", "add-subtract"],
+      note: "Printable, Sweet to Spicy, from the How Far, Which Way? and What Is the Minus Doing? teaching tools, with an answer key that draws every line and says why: words, pictures and integers, on a number line, greater or further from zero, in order, every integer that fits, what each sign is doing, put a number in, take a number out, the same or different, missing numbers and brick walls, stories with the start, the change or the end missing, tables and balances, spot the mistake, always, sometimes or never, and make one to fit. Off until ticked: a strip to fold at zero, and quick questions.",
+      tags: ["worksheet generator", "printable", "integers", "directed numbers", "negative numbers", "compare integers", "order integers", "adding integers", "subtracting integers", "number line", "zero pairs", "counters", "word problems", "temperature", "bank balance", "hands-on", "fold", "find the mistake", "stage 4"]
+    },
+    {
+      title: "Multiplying and Dividing Integers — Worksheet Creator",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-4/number/multiplying-and-dividing-integers.html",
+      ideas: ["multiply-divide", "four-operations"],
+      note: "Printable, Sweet to Spicy, from the Why Is It Positive? and Where Do the Brackets Go? teaching tools, with an answer key that says why: groups of a negative number, the opposite of groups, multiplication grids, divide by undoing, the sign first, missing numbers, rates from now and ago, two minus signs, what comes first, where the brackets go, the fraction bar, one line for a story, estimate and then calculate, spot the mistake, always, sometimes or never, make one to fit, and other topics. Off until ticked: quick questions.",
+      tags: ["worksheet generator", "printable", "integers", "directed numbers", "negative numbers", "multiplying integers", "dividing integers", "negative times negative", "sign rules", "order of operations", "brackets", "fraction bar", "four operations", "rates", "word problems", "substitution", "estimate", "find the mistake", "stage 4"]
     },
     {
       title: "Integers — Practice Quiz",
@@ -8465,6 +8529,14 @@ window.MMT_TOOL_LINKS = {
       ideas: ["mutually-exclusive", "venn-two-way"],
       note: "'Come up if you have a hat or a balloon.' Does the person with both go up? Hear the words, then find the people. Team Venn and Team Table paint the same words on two pictures at once: and, or, or but not both, neither, not both, only, at least, at most. Then find when two chances can just be added (mutually exclusive), and when somebody has been counted twice. In Best Two Rules, teams choose two rule cards for one ticket in the barrel, and the better pair scores, not the luckier one. Use the counts from your own class. Three levels; type your own.",
       tags: ["probability", "and", "or", "not", "inclusive or", "exclusive or", "but not both", "neither", "only", "at least", "at most", "exactly", "mutually exclusive", "non-mutually exclusive", "not mutually exclusive", "compound events", "addition rule", "overlap", "counted twice", "complementary events", "Venn diagram", "two-way table", "2-way table", "union", "intersection", "language", "tickets", "game", "whole-class game", "team game", "class data"]
+    },
+    {
+      title: "Who Is It? The Chance, Given What You Know",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/statistics-probability/who-is-it/",
+      ideas: ["conditional-language", "venn-two-way"],
+      note: "One person at the fair is picked in secret. Each clue makes some people step back, so the chance changes: 'given' means only these count. Is a hat, given a balloon, the same as a balloon, given a hat? Hear of, given, if and then, and knowing that, and press the people who are still in. Find the clue that helps the most, and the one that doesn't help at all (independent). Then a spam filter: most spam says FREE, so why is an email that says FREE probably not spam? Every tab ends in a game. Use the counts from your own class. Three levels; type your own.",
+      tags: ["probability", "conditional probability", "conditional statements", "given", "given that", "of", "if then", "if … then", "knowing that", "language", "common mistakes", "confusion of the inverse", "converse", "restricted sample space", "independent", "dependent", "two-way table", "2-way table", "Venn diagram", "three-circle Venn", "tree diagram", "base rate", "false positive", "spam filter", "percentages", "clues", "game", "whole-class game", "team game", "class data"]
     }
   ]
 };

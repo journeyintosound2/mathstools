@@ -530,6 +530,46 @@ export const MMT_TOOLS = Object.freeze([
     notes: "Factors, factor pairs, primes and products of primes, Sweet to Spicy (factor circles, arrays and factor trees as models). Replaced the escape-room quiz. Rebuilt 2026-12-01 on the shared quiz frame (online-quizzes/shared/qframe.js): one question, one answer; a model beside the question that never shows the answer; only the first check scores; types[] = per-category right/total + level. masteryTopic 'factors-and-products'.",
   },
   {
+    toolId: "integers-size-and-order-quiz", title: "Integers: Size and Order — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "integers-size-and-order-student-quiz", topics: ["integers"], stage: "Stage 4",
+    launchUrl: "/online-quizzes/stage-4/number/integers/size-and-order.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA4-INT-C-01. masteryTopic integers-size-and-order. Ten questions, Sweet to Spicy, from the How Far, Which Way? teaching tool: integers for temperature, height, floors and money, opposites, drag integers onto a number line and read a scale, which is greater and which is further from zero, cards in order from least to greatest, halfway, every integer that fits the clues, always, sometimes or never, and put a mistake right. Ten questions, one mark each; first check scores. The board beside a question shows the teaching tool's own number line, arrows, tiles or brackets, and stops before the answer: free at Sweet and Mild, on request at Medium (recorded as model:n/total), only after checking at Spicy. A row that is written, brackets that are put in and integers that are made are worked out, so any right answer is right. The MMT scientific calculator is there from Medium, only on the questions that need it. Never saves what was typed or drawn."
+  },
+  {
+    toolId: "integers-signs-and-stories-quiz", title: "Integers: Signs and Stories — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "integers-signs-and-stories-student-quiz", topics: ["integers"], stage: "Stage 4",
+    launchUrl: "/online-quizzes/stage-4/number/integers/signs-and-stories.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA4-INT-C-01. masteryTopic integers-signs-and-stories. Ten questions, Sweet to Spicy, from the What Is the Minus Doing? teaching tool: read each + and − sign (negative, subtract, the opposite of), add and subtract with arrows and with zero pairs, the same or different, missing numbers, brick walls and a bank balance, stories where the start, the change or the end is missing, write the number sentence for a story, always, sometimes or never, and put a mistake right. Ten questions, one mark each; first check scores. The board beside a question shows the teaching tool's own number line, arrows, tiles or brackets, and stops before the answer: free at Sweet and Mild, on request at Medium (recorded as model:n/total), only after checking at Spicy. A row that is written, brackets that are put in and integers that are made are worked out, so any right answer is right. The MMT scientific calculator is there from Medium, only on the questions that need it. Never saves what was typed or drawn."
+  },
+  {
+    toolId: "integers-multiplying-and-dividing-quiz", title: "Integers: Multiplying and Dividing — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "integers-multiplying-and-dividing-student-quiz", topics: ["integers"], stage: "Stage 4",
+    launchUrl: "/online-quizzes/stage-4/number/integers/multiplying-and-dividing.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA4-INT-C-01. masteryTopic integers-multiplying-and-dividing. Ten questions, Sweet to Spicy, from the Why Is It Positive? teaching tool: 4 groups of −3, the opposite of 3 groups of −4, a pattern past zero, divide by undoing a multiplication, the sign first and then the size with up to five factors, missing numbers and grids, an even rate from now and ago, what can happen when two minus signs meet, always, sometimes or never, and put a mistake right. Ten questions, one mark each; first check scores. The board beside a question shows the teaching tool's own number line, arrows, tiles or brackets, and stops before the answer: free at Sweet and Mild, on request at Medium (recorded as model:n/total), only after checking at Spicy. A row that is written, brackets that are put in and integers that are made are worked out, so any right answer is right. The MMT scientific calculator is there from Medium, only on the questions that need it. Never saves what was typed or drawn."
+  },
+  {
+    toolId: "integers-order-of-operations-quiz", title: "Integers: Order of Operations — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "integers-order-of-operations-student-quiz", topics: ["integers"], stage: "Stage 4",
+    launchUrl: "/online-quizzes/stage-4/number/integers/order-of-operations.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA4-INT-C-01. masteryTopic integers-order-of-operations. Ten questions, Sweet to Spicy, from the Where Do the Brackets Go? teaching tool: what comes first and why, with and without brackets, which brackets are not needed, put brackets in to make a number (every placement that works is right), what a fraction bar holds together, write a fraction on one line, one row for a story with what happens once and what happens every time, estimate and then use the calculator, what somebody pressed, and put a mistake right. Ten questions, one mark each; first check scores. The board beside a question shows the teaching tool's own number line, arrows, tiles or brackets, and stops before the answer: free at Sweet and Mild, on request at Medium (recorded as model:n/total), only after checking at Spicy. A row that is written, brackets that are put in and integers that are made are worked out, so any right answer is right. The MMT scientific calculator is there from Medium, only on the questions that need it. Never saves what was typed or drawn."
+  },
+  {
+    toolId: "integers-mixed-quiz", title: "Integers: Mixed — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "integers-mixed-student-quiz", topics: ["integers"], stage: "Stage 4",
+    launchUrl: "/online-quizzes/stage-4/number/integers/mixed.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA4-INT-C-01. masteryTopic integers-mixed. Ten questions, Sweet to Spicy, from every quiz of this outcome: size and order, signs and stories, multiplying and dividing, and order of operations, put to work with substitution, the number plane, rules, averages, and profit and loss. Ten questions, one mark each; first check scores. The board beside a question shows the teaching tool's own number line, arrows, tiles or brackets, and stops before the answer: free at Sweet and Mild, on request at Medium (recorded as model:n/total), only after checking at Spicy. A row that is written, brackets that are put in and integers that are made are worked out, so any right answer is right. The MMT scientific calculator is there from Medium, only on the questions that need it. Never saves what was typed or drawn."
+  },
+  {
     toolId: "integer-addition-quiz", title: "Adding and Subtracting Integers — Student Quiz", category: "Quiz",
     enabled: true, resultCollection: "achievements", richCollection: null,
     achievementToolName: "integer-addition-student-quiz", topics: ["integers"], stage: "Stage 4",
