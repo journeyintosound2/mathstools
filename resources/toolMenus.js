@@ -63,6 +63,7 @@ window.MMT_SERIES = {
     "tools": [
       "/interactive-tools/stage-4/number/how-far-which-way/",
       "/interactive-tools/stage-4/number/what-is-the-minus-doing/",
+      "/interactive-tools/stage-4/number/why-is-it-positive/",
       "/interactive-tools/stage-4/number/negatives-on-the-number-line/",
       "/interactive-tools/stage-4/number/integer-addition/",
       "/interactive-tools/stage-4/number/integer-combined-signs/"
@@ -305,7 +306,8 @@ window.MMT_SERIES = {
     "name": "Venn diagrams and two-way tables",
     "tools": [
       "/interactive-tools/stage-5/statistics-probability/venn-diagrams/",
-      "/interactive-tools/stage-5/statistics-probability/same-people-two-pictures/"
+      "/interactive-tools/stage-5/statistics-probability/same-people-two-pictures/",
+      "/interactive-tools/stage-5/statistics-probability/this-that-or-both/"
     ]
   }
 };
@@ -1254,6 +1256,19 @@ window.MMT_TOOL_RELATED = {
       }
     ]
   },
+  "/interactive-tools/stage-4/number/why-is-it-positive/": {
+    "related": [
+      "/interactive-tools/stage-4/number/order-of-operations-in-words/",
+      "/interactive-tools/stage-4/algebra/double-numberline/"
+    ],
+    "also": [
+      {
+        "href": "/flip-cards/multiply-divide-integers.html",
+        "label": "Flip cards: Integer Multiplication",
+        "small": "Quick recall, once the class knows why"
+      }
+    ]
+  },
   "/interactive-tools/stage-4/number/integer-addition/": {
     "related": [
       "/interactive-tools/stage-4/number/order-of-operations-in-words/"
@@ -1649,6 +1664,13 @@ window.MMT_TOOL_RELATED = {
       "/interactive-tools/stage-5/statistics-probability/venn-diagrams/"
     ]
   },
+  "/interactive-tools/stage-5/statistics-probability/this-that-or-both/": {
+    "related": [
+      "/interactive-tools/stage-5/statistics-probability/at-least-one/",
+      "/interactive-tools/stage-5/statistics-probability/does-it-remember/",
+      "/interactive-tools/stage-4/statistics-probability/bin-toss/"
+    ]
+  },
   "/interactive-tools/stage-5/statistics-probability/same-people-two-pictures/": {
     "related": [
       "/interactive-tools/stage-5/statistics-probability/at-least-one/",
@@ -1667,6 +1689,10 @@ window.MMT_TOOL_RELATED = {
 };
 
 window.MMT_MENU_TEXT = {
+  "/interactive-tools/stage-5/statistics-probability/this-that-or-both/": {
+    "label": "This, That or Both?",
+    "small": "And, or, not: paint the words, then find who was counted twice"
+  },
   "/interactive-tools/stage-5/statistics-probability/same-people-two-pictures/": {
     "label": "Same People, Two Pictures",
     "small": "Turn a Venn diagram into a two-way table, then fill one in from the fewest clues"
@@ -3029,6 +3055,10 @@ window.MMT_MENU_TEXT = {
   "/interactive-tools/stage-4/number/what-is-the-minus-doing/": {
     "label": "What Is the Minus Doing? Adding and Subtracting",
     "small": "Read each sign, arrows and zero pairs side by side, stories, same or different"
+  },
+  "/interactive-tools/stage-4/number/why-is-it-positive/": {
+    "label": "Why Is It Positive? Multiplying and Dividing",
+    "small": "Groups in, groups out, undo it, and the sign of a chain"
   },
   "/interactive-tools/stage-4/number/integer-addition/": {
     "label": "Adding and Subtracting Integers"

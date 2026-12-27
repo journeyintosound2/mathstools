@@ -3508,6 +3508,14 @@ window.MMT_TOOL_LINKS = {
       tags: ["integers", "directed numbers", "negative numbers", "adding integers", "subtracting integers", "add and subtract integers", "subtracting a negative", "double negative", "two negatives", "minus sign", "negative sign", "opposite of", "zero pairs", "zero pair", "counters", "integer tiles", "tiles", "arrows", "vectors", "number line", "put in take out", "combined signs", "number sentences", "word problems", "temperature", "sea level", "lift", "money", "debt", "missing number", "pattern", "always sometimes never", "spot the mistake", "error analysis", "misconceptions", "predict first", "challenge", "type your own", "whole-class teaching", "stage 4"]
     },
     {
+      title: "Why Is It Positive? Multiplying and Dividing Integers",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-4/number/why-is-it-positive/",
+      ideas: ["multiply-divide"],
+      note: "A negative number of groups says the opposite of that many groups, so (−3) × (−4) is the opposite of 3 groups of −4. Four tabs. Put groups in: 4 × (−3) as arrows end to end and tiles in groups, an array of −1s turned round, and stories (it falls 4 degrees every hour). Take groups out: (−3) × (−4) two ways, by turning the arrows round and by taking groups out of zero pairs; 3 hours ago; the pattern 3, 2, 1, 0, −1; why it has to be positive. Undo it: share it out, count the groups, or ask what times −3 is 12, then check by multiplying. Sign first: count the negative numbers in a chain, then do the size; two minus signs in four sentences; always, sometimes or never. Show arrows, tiles or both; predict first; Sweet to Spicy; tempting mistakes to switch on; challenges; your own numbers.",
+      tags: ["integers", "directed numbers", "negative numbers", "multiplying integers", "dividing integers", "multiply and divide integers", "multiplication", "division", "negative times negative", "negative times a negative", "two negatives", "why is a negative times a negative positive", "sign rules", "rules of signs", "equal groups", "opposite of", "zero pairs", "zero pair", "counters", "integer tiles", "tiles", "arrows", "vectors", "number line", "array", "commutative", "pattern", "distributive", "fact family", "inverse operations", "share", "grouping", "chains", "sign first", "missing number", "word problems", "temperature", "lift", "money", "rates", "always sometimes never", "spot the mistake", "error analysis", "misconceptions", "predict first", "challenge", "type your own", "whole-class teaching", "stage 4"]
+    },
+    {
       title: "Integer Add/Subtract — Explore",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-4/number/integer-addition/",
@@ -8449,6 +8457,14 @@ window.MMT_TOOL_LINKS = {
       ideas: ["venn-two-way"],
       note: "Two hands-up questions, two pictures of the same people. 14 have a hat and 17 have a balloon, but only 24 people are here: slide the ribbons to find the fewest and the most in both. Watch the Venn diagram square up into a two-way table with the people still in it, and change each one into the other. Fewest Clues: every number you open costs $1, so work out the rest. Race to see which picture answers a question with fewer numbers, and find the report that can't be right. Use the counts from your own class. Three levels; type your own.",
       tags: ["probability", "Venn diagram", "Venn diagrams", "two-way table", "two-way tables", "2-way table", "construct", "convert", "compound events", "both", "either", "neither", "only", "or", "and", "survey", "class data", "hands up", "attributes", "totals", "game", "whole-class game", "fewest clues", "logic", "inclusion", "find the mistake", "percentages"]
+    },
+    {
+      title: "This, That or Both? And, Or, Not",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/statistics-probability/this-that-or-both/",
+      ideas: ["mutually-exclusive", "venn-two-way"],
+      note: "'Come up if you have a hat or a balloon.' Does the person with both go up? Hear the words, then find the people. Team Venn and Team Table paint the same words on two pictures at once: and, or, or but not both, neither, not both, only, at least, at most. Then find when two chances can just be added (mutually exclusive), and when somebody has been counted twice. In Best Two Rules, teams choose two rule cards for one ticket in the barrel, and the better pair scores, not the luckier one. Use the counts from your own class. Three levels; type your own.",
+      tags: ["probability", "and", "or", "not", "inclusive or", "exclusive or", "but not both", "neither", "only", "at least", "at most", "exactly", "mutually exclusive", "non-mutually exclusive", "not mutually exclusive", "compound events", "addition rule", "overlap", "counted twice", "complementary events", "Venn diagram", "two-way table", "2-way table", "union", "intersection", "language", "tickets", "game", "whole-class game", "team game", "class data"]
     }
   ]
 };

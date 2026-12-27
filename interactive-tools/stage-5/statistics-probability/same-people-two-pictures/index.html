@@ -609,7 +609,7 @@
         </div>
         <div class="menuWrap">
           <button class="btn mmtlBtn" id="toolsBtn" data-menu="toolsMenu" type="button" aria-label="Explore more" aria-haspopup="true" aria-expanded="false" title="Lesson plans, related tools and the whole topic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg><span>Explore<span class="mmtlLong"> more</span></span> &#9662;</button>
-          <nav class="dropMenu mmtlMenu" id="toolsMenu" aria-label="Explore more"><div class="mmtlHead">In this series <span>Venn diagrams and two-way tables: 2 of 2</span></div><a class="toolLink mmtlStep" href="/interactive-tools/stage-5/statistics-probability/venn-diagrams/" title="Venn Diagrams: Guess My Rules"><b>1</b><span>Venn Diagrams: Guess My Rules</span></a><div class="mmtlCur" aria-current="page"><b>2</b><span>Same People, Two Pictures<small>You are here</small></span></div><div class="menuRule" role="separator"></div><div class="mmtlHead">Related tools</div><a class="toolLink" href="/interactive-tools/stage-5/statistics-probability/at-least-one/"><span class="mmtlT">At Least One: Who Is Left?<small>Follow the people with no win yet, and take them from everyone</small></span></a><a class="toolLink" href="/interactive-tools/stage-5/statistics-probability/samples-and-surveys/"><span class="mmtlT">Who Did You Ask? Samples and Surveys<small>Census or sample; random or biased; the question; the report</small></span></a><a class="toolLink" href="/interactive-tools/stage-4/statistics-probability/what-kind-of-data/"><span class="mmtlT">What Kind of Data? Classify It, Then Choose a Graph<small>A path to sort along, one topic four ways, then which graph</small></span></a><div class="menuRule" role="separator"></div><a class="toolLink mmtlAll" href="/resources/#MA5-PRO-P-01">All resources for MA5-PRO-P-01</a></nav>
+          <nav class="dropMenu mmtlMenu" id="toolsMenu" aria-label="Explore more"><div class="mmtlHead">In this series <span>Venn diagrams and two-way tables: 2 of 3</span></div><a class="toolLink mmtlStep" href="/interactive-tools/stage-5/statistics-probability/venn-diagrams/" title="Venn Diagrams: Guess My Rules"><b>1</b><span>Venn Diagrams: Guess My Rules</span></a><div class="mmtlCur" aria-current="page"><b>2</b><span>Same People, Two Pictures<small>You are here</small></span></div><a class="toolLink mmtlStep" href="/interactive-tools/stage-5/statistics-probability/this-that-or-both/" title="This, That or Both? And, Or, Not"><b>3</b><span>This, That or Both?</span></a><div class="menuRule" role="separator"></div><div class="mmtlHead">Related tools</div><a class="toolLink" href="/interactive-tools/stage-5/statistics-probability/at-least-one/"><span class="mmtlT">At Least One: Who Is Left?<small>Follow the people with no win yet, and take them from everyone</small></span></a><a class="toolLink" href="/interactive-tools/stage-5/statistics-probability/samples-and-surveys/"><span class="mmtlT">Who Did You Ask? Samples and Surveys<small>Census or sample; random or biased; the question; the report</small></span></a><a class="toolLink" href="/interactive-tools/stage-4/statistics-probability/what-kind-of-data/"><span class="mmtlT">What Kind of Data? Classify It, Then Choose a Graph<small>A path to sort along, one topic four ways, then which graph</small></span></a><div class="menuRule" role="separator"></div><a class="toolLink mmtlAll" href="/resources/#MA5-PRO-P-01">All resources for MA5-PRO-P-01</a></nav>
         </div>
         <div class="mmtlWrap">
           <button class="btn mmtlBtn mmtlIco" id="besideBtn" type="button" aria-label="Calculator and grapher" aria-haspopup="true" aria-expanded="false" title="Calculator and grapher"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3v17h17"/><path d="M7.5 16.5c3.2 0 3.6-9.5 7-9.5 2.2 0 2.6 3 5 3"/></svg></button>
@@ -1467,6 +1467,8 @@ function MMTShell(o){
     S.settle = performance.now() + 650; wake();
   }
   $("qVeil").addEventListener("animationend", e => { if(e.target.classList.contains("qPop")) $("qVeil").classList.remove("pop"); });
+  /* a tab under the card's cover can still be chosen */
+  { const cv = $("qVeil"), under = e => e.target !== cv && !e.target.classList.contains("qPop") ? null : document.elementsFromPoint(e.clientX, e.clientY).map(n => n.closest(".modeBtn")).find(n => n && !n.disabled) || null; cv.addEventListener("click", e => { const b = under(e); if(b){ e.stopImmediatePropagation(); b.click(); } }, true); cv.addEventListener("pointermove", e => { cv.style.cursor = under(e) ? "pointer" : ""; }); }
   /* on a narrow board there is no room beside the picture: what an answer means is said here, in place of the tip */
   /* a step may carry back(long): what the class called at the start, said after a right answer; back(true) is its longest form, for the space it needs */
   const whyOf = (s, v, long) => { const a = s.ask, w = !G.wide && a && !a.hold && v != null && a.why && a.why[v], r = w && rightA(a, v); return w ? `<span class="hw${r ? " good" : ""}">${NB(w)}</span>${r && s.back ? NB(s.back(long)) : ""}` : ""; };
@@ -2331,6 +2333,13 @@ function MMTShell(o){
     M.sort((a, b) => a.y - b.y); sp.push(rawS(key, M.map(m => manH(m.x, m.y, m.h, m.c, m.o)).join(""), { z:1, o:o.o }));
   }
 
+  /* ================= chance/survey.js: two yes or no questions, a crowd, and how to say who is who (the Probability series) =================
+     After relate/util, bits, stage, steps, parts, and chance/chance.js, crowd.js, venn.js, twopics.js. The tool may set S.set.form (how a chance is written). Moved out of Same People, Two Pictures (27 December 2026).
+       PR the questions, with every word they need · FAIR and HANDS_UP the pairs that go together · isF(th) is this pair about the fair? · sayG(A, B, one) every group in words (1, 2, 3, 0, A, a, B, b, or, x) · ASK the groups that a question can be about, and who is in them
+       crowdR({ th, N, a, b, m, pct }) → R: a crowd. R.n people in each group, R.V how many for each name, R.say and R.say1 the words, R.f a number as it is written (28 or 28%), R.labs the words on the pictures · mkC(lo, hi, step, o) a crowd whose numbers can’t be mixed up with each other
+       askZ(q, [[value, reason], …], f) a question whose choices are numbers, smallest first; nought is allowed · uw a capital first, lcF a small letter first · bA, bB blue and orange words · mixR(random, list) · sumT, listOr
+       twoO(R, n) the options that twoP needs · numsOf(R, names) · halves(box, k) room for two pictures · under(box, k) · tit2 a heading above each of two pictures · tabPic(boxes, o) a small table for a choice · hitTab, idAtT which box a point is in · eqv4(chance, R) another way to write a chance
+     ================= */
   /* ================= the two questions, and how to say them =================
      lab and no: the words on the pictures · sh: one or two words, for a small place · v and o: “have” “a hat” · nv: “don’t have” · v1, nv1: for one person · x: “no hat”, when that is how we say it */
   const PR = {
@@ -2370,12 +2379,35 @@ function MMTShell(o){
   const uw = s => s.replace(/^((?:<[^>]+>)*)([a-z])/, (m, a, b) => a + b.toUpperCase()), bA = t => `<b class="c1">${t}</b>`, bB = t => `<b class="c2">${t}</b>`;
   const mixR = (r, a) => { const b = a.slice(); for(let i = b.length - 1; i > 0; i--){ const j = Math.floor(r() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 
-  /* ---------------- the questions: a few to start with, and as many more as we like ---------------- */
-  const PAIRS = () => S.set.cr === "fair" ? FAIR : S.set.cr === "class" ? HANDS_UP : FAIR.concat(HANDS_UP);
   /* numbers that can’t be mixed up with each other: every group has someone in it, and no two of the numbers in the table are the same */
   function mkC(lo, hi, st, o){
     o = o || {}; for(let i = 0; i < 4000; i++){ const N = rnd(lo / st, hi / st) * st, a = rnd(Math.ceil(N * .28 / st), Math.floor(N * .76 / st)) * st, b = rnd(Math.ceil(N * .28 / st), Math.floor(N * .76 / st)) * st, m = rnd(1, Math.floor(Math.min(a, b) / st)) * st, z = N - a - b + m, L = [z, a - m, b - m, m, a, b, N - a, N - b, N]; if(L.some(v => v < (o.min || 2) * st) || new Set(L).size < 9) continue; if(o.over === true && a + b <= N || o.over === false && a + b > N) continue; if(o.max && Math.max(z, a - m, b - m, m) > o.max) continue; if(o.ok && !o.ok({ N, a, b, m, z })) continue; return { N, a, b, m }; } return { N:24, a:14, b:17, m:9 };
   }
+  /* choices that are numbers, smallest first; the first is right, and nought is allowed */
+  function askZ(q, L, f, o){
+    const seen = [], keep = []; L.forEach(z => { if(!z || z[0] == null || z[0] < 0 || seen.includes(z[0]) || keep.length >= 3) return; seen.push(z[0]); keep.push(z); });
+    const s = keep.slice().sort((a, b) => a[0] - b[0]), why = {}, ids = s.map((z, i) => "abc"[i]); s.forEach((z, i) => { why[ids[i]] = z[1]; });
+    return Object.assign({ q, opts:s.map((z, i) => [ids[i], (f || kn)(z[0])]), ok:ids[s.indexOf(keep[0])], why, words:s.reduce((m, z, i) => { m[ids[i]] = (f || kn)(z[0]); return m; }, {}), keep:true, ms:1500 }, o || {});
+  }
+  const sumT = (L, f) => L.map(f).join(" + "), listOr = a => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " or " + a[a.length - 1];
+  /* room for two pictures: side by side, or one above the other */
+  function halves(b, k){ const g = G.u * 1.1, side = b.w > b.h * 1.12; if(side){ const w = (b.w - g) * (k || .5); return [{ x:b.x, y:b.y, w, h:b.h }, { x:b.x + w + g, y:b.y, w:b.w - w - g, h:b.h }]; } const h = (b.h - g) * (k || .5); return [{ x:b.x, y:b.y, w:b.w, h }, { x:b.x, y:b.y + h + g, w:b.w, h:b.h - h - g }]; }
+  /* a heading just above each of two pictures, at the same height */
+  function tit2(sp, F, T, t1, t2, c1, c2){ const u = G.u, y1 = F.V.box.y - u * .1 - (F.V.pills[0] ? Math.max(0, F.V.box.y - F.V.pills[0].y + F.V.pills[0].h / 2) : 0), same = T.x >= F.V.box.x + F.V.box.w - 1 || F.V.box.x >= T.x + T.w - 1, y = same ? Math.min(y1, T.y) : null; const put = (k, x, yy, t, c) => sp.push(txS(k, x, Math.max(ft(.95), yy - u * .55), t, { cls:"ui", fs:ft(1.02), c:c || COL.line, fix:true, own:true, halo:false })); put("h1", F.V.box.x + F.V.box.w / 2, y == null ? y1 : y, t1, c1); put("h2", T.x + T.w / 2, y == null ? T.y : y, t2, c2); }
+  const under = (b, k) => ({ x:b.x, y:b.y + G.u * (k || 1.7), w:b.w, h:b.h - G.u * (k || 1.7) });
+  const twoO = (R, n, o) => Object.assign({ A:R.labs.A, B:R.labs.B, a:R.labs.a, b:R.labs.b, nA:R.labs.nA, nB:R.labs.nB, n:n || null, N:R.who, wt:R.P ? "88%" : R.f(R.N), w0:R.f(R.n[0]) }, o || {});
+  const numsOf = (R, ids) => ids.reduce((m, id) => { m[id] = R.f(R.V[id]); return m; }, {});
+  /* a small table with some of its boxes filled in, for a choice */
+  function tabPic(on, o){ o = o || {}; const nr = o.nr || 2, nc = o.nc || 2, k = o.tot ? 1 : 0, W = 34 + (nc + k) * 34, H = 22 + (nr + k) * 26; let s = `<rect x="1" y="1" width="${W - 2}" height="${H - 2}" rx="5" fill="#fff"/><rect x="34" y="1" width="${nc * 34 + k * 34 - 1}" height="21" fill="#f1f5f9"/><rect x="1" y="22" width="33" height="${(nr + k) * 26 - 1}" fill="#f1f5f9"/>`;
+    if(!o.plain) s += `<rect x="34" y="1" width="34" height="21" fill="${TWC.a}"/><rect x="1" y="22" width="33" height="26" fill="${TWC.b}"/>`; on.forEach(([i, j]) => { s += `<rect x="${34 + j * 34}" y="${22 + i * 26}" width="34" height="26" fill="${o.f || "#fde047"}"/>${o.dot ? `<circle cx="${51 + j * 34}" cy="${35 + i * 26}" r="7" fill="${COL.step}"/>` : ""}`; });
+    let d = ""; for(let i = 0; i <= nr + k; i++) d += `M1 ${22 + i * 26 - (i === nr + k ? 1 : 0)}H${W - 1}`; for(let j = 0; j <= nc + k; j++) d += `M${34 + j * 34 - (j === nc + k ? 1 : 0)} 1V${H - 1}`; return `<svg viewBox="0 0 ${W} ${H}" class="vnp tbp" aria-hidden="true">${s}<path d="${d}M34 1H${W - 1}M1 22V${H - 1}" stroke="#94a3b8" stroke-width="1.6" fill="none"/></svg>`; }
+  const hitTab = (T, p) => { for(let i = 0; i < T.nr + T.k; i++) for(let j = 0; j < T.nc + T.k; j++) if(inR(T.at(i, j), p)) return [i, j]; return null; }, idAtT = (T, p) => { const z = hitTab(T, p); return z ? Object.keys(BXT).find(id => BXT[id][0] === z[0] && BXT[id][1] === z[1]) : null; };
+  const lcF = t => t.charAt(0).toLowerCase() + t.slice(1);
+  const neat4 = c => c.n * 1000 % c.d === 0;   /* a percentage with at most one decimal place */
+  const eqv4 = (c, R) => { const f = S.set.form; if(neat4(c) && f !== "f") return cH(c); if(c.d < R.N) return FR(c.n, c.d); return neat4(c) ? cH(c, "p") : ""; };
+
+  /* ---------------- the questions: a few to start with, and as many more as we like ---------------- */
+  const PAIRS = () => S.set.cr === "fair" ? FAIR : S.set.cr === "class" ? HANDS_UP : FAIR.concat(HANDS_UP);
   const L1 = {
     a:[{ th:["hat", "bal"], N:24, a:14, b:17, m:9 }, { th:["whi", "jug"], N:25, a:16, b:11, m:7 }, { th:["pop", "whl"], N:28, a:19, b:13, m:8 }, { th:["oli", "pin"], N:26, a:12, b:18, m:9 }],
     b:[{ th:["ins", "tea"], N:30, a:11, b:14, m:4 }, { th:["pop", "flo"], N:100, a:58, b:67, m:36 }, { th:["whi", "ton"], N:28, a:15, b:20, m:11 }, { th:["whl", "dod"], N:80, a:34, b:41, m:15 }],
@@ -2419,25 +2451,11 @@ function MMTShell(o){
   const listOf = (t, l) => { const L = LISTS[t][l], C = S.set.cr, ok = L.filter(w => C === "mix" || (C === "fair") === isF(w.th)); return (ok.length ? ok : L).map(w => () => Object.assign({ tab:t, l }, w)); };
 
   /* ================= small things every tab uses ================= */
-  /* choices that are numbers, smallest first; the first is right, and nought is allowed */
-  function askZ(q, L, f, o){
-    const seen = [], keep = []; L.forEach(z => { if(!z || z[0] == null || z[0] < 0 || seen.includes(z[0]) || keep.length >= 3) return; seen.push(z[0]); keep.push(z); });
-    const s = keep.slice().sort((a, b) => a[0] - b[0]), why = {}, ids = s.map((z, i) => "abc"[i]); s.forEach((z, i) => { why[ids[i]] = z[1]; });
-    return Object.assign({ q, opts:s.map((z, i) => [ids[i], (f || kn)(z[0])]), ok:ids[s.indexOf(keep[0])], why, words:s.reduce((m, z, i) => { m[ids[i]] = (f || kn)(z[0]); return m; }, {}), keep:true, ms:1500 }, o || {});
-  }
-  const sumT = (L, f) => L.map(f).join(" + "), listOr = a => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " or " + a[a.length - 1];
   /* maths that may go over two lines */
   const MQ = t => `<span class="mq">${t}</span>`;
   /* the number pad */
   const padH = (L, o) => `<div class="kpD" aria-live="polite">${L.v === "" ? "&nbsp;" : L.v}${o.P && L.v !== "" ? "%" : ""}</div><div class="kp">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(d => `<button type="button" data-act="kd" data-v="${d}">${d}</button>`).join("")}<button type="button" data-act="kd" data-v="x" aria-label="delete">⌫</button><button type="button" data-act="kd" data-v="0">0</button><button type="button" class="go" data-act="kd" data-v="ok"${L.v === "" ? " disabled" : ""} aria-label="check">✓</button></div>`;
   const typeN = (L, v) => { if(v === "x") L.v = L.v.slice(0, -1); else if(L.v.length < 4) L.v = L.v === "0" ? v : L.v + v; };
-  /* room for two pictures: side by side, or one above the other */
-  function halves(b, k){ const g = G.u * 1.1, side = b.w > b.h * 1.12; if(side){ const w = (b.w - g) * (k || .5); return [{ x:b.x, y:b.y, w, h:b.h }, { x:b.x + w + g, y:b.y, w:b.w - w - g, h:b.h }]; } const h = (b.h - g) * (k || .5); return [{ x:b.x, y:b.y, w:b.w, h }, { x:b.x, y:b.y + h + g, w:b.w, h:b.h - h - g }]; }
-  /* a heading just above each of two pictures, at the same height */
-  function tit2(sp, F, T, t1, t2, c1, c2){ const u = G.u, y1 = F.V.box.y - u * .1 - (F.V.pills[0] ? Math.max(0, F.V.box.y - F.V.pills[0].y + F.V.pills[0].h / 2) : 0), same = Math.abs(F.V.box.x - T.x) > u * 3, y = same ? Math.min(y1, T.y) : null; const put = (k, x, yy, t, c) => sp.push(txS(k, x, Math.max(ft(.95), yy - u * .55), t, { cls:"ui", fs:ft(1.02), c:c || COL.line, fix:true, own:true, halo:false })); put("h1", F.V.box.x + F.V.box.w / 2, y == null ? y1 : y, t1, c1); put("h2", T.x + T.w / 2, y == null ? T.y : y, t2, c2); }
-  const under = (b, k) => ({ x:b.x, y:b.y + G.u * (k || 1.7), w:b.w, h:b.h - G.u * (k || 1.7) });
-  const twoO = (R, n, o) => Object.assign({ A:R.labs.A, B:R.labs.B, a:R.labs.a, b:R.labs.b, nA:R.labs.nA, nB:R.labs.nB, n:n || null, N:R.who, wt:R.P ? "88%" : R.f(R.N), w0:R.f(R.n[0]) }, o || {});
-  const numsOf = (R, ids) => ids.reduce((m, id) => { m[id] = R.f(R.V[id]); return m; }, {});
   const kd2 = v => /^[0-9]$/.test(v) ? v : null;
 
   /* ================= tab 1: too many hands ================= */
@@ -2515,10 +2533,6 @@ function MMTShell(o){
   }
 
   /* ================= tab 2: two pictures ================= */
-  /* a small table with some of its boxes filled in, for a choice */
-  function tabPic(on, o){ o = o || {}; const nr = o.nr || 2, nc = o.nc || 2, k = o.tot ? 1 : 0, W = 34 + (nc + k) * 34, H = 22 + (nr + k) * 26; let s = `<rect x="1" y="1" width="${W - 2}" height="${H - 2}" rx="5" fill="#fff"/><rect x="34" y="1" width="${nc * 34 + k * 34 - 1}" height="21" fill="#f1f5f9"/><rect x="1" y="22" width="33" height="${(nr + k) * 26 - 1}" fill="#f1f5f9"/>`;
-    if(!o.plain) s += `<rect x="34" y="1" width="34" height="21" fill="${TWC.a}"/><rect x="1" y="22" width="33" height="26" fill="${TWC.b}"/>`; on.forEach(([i, j]) => { s += `<rect x="${34 + j * 34}" y="${22 + i * 26}" width="34" height="26" fill="${o.f || "#fde047"}"/>${o.dot ? `<circle cx="${51 + j * 34}" cy="${35 + i * 26}" r="7" fill="${COL.step}"/>` : ""}`; });
-    let d = ""; for(let i = 0; i <= nr + k; i++) d += `M1 ${22 + i * 26 - (i === nr + k ? 1 : 0)}H${W - 1}`; for(let j = 0; j <= nc + k; j++) d += `M${34 + j * 34 - (j === nc + k ? 1 : 0)} 1V${H - 1}`; return `<svg viewBox="0 0 ${W} ${H}" class="vnp tbp" aria-hidden="true">${s}<path d="${d}M34 1H${W - 1}M1 22V${H - 1}" stroke="#94a3b8" stroke-width="1.6" fill="none"/></svg>`; }
   const POSW = { 3:"Top left", 2:"Top right", 1:"Bottom left", 0:"Bottom right" };
   const derive2 = q => Object.assign(crowdR(q), { q, d:q.d || "tv", ppl:!q.pct && q.N <= 100 });
   /* the box that gets read: “yes to the second only”, or the empty group when a class has one */
@@ -2562,7 +2576,6 @@ function MMTShell(o){
   /* the slider under the picture */
   const sldF = b => { const u = G.u, w = Math.min(b.w * .7, u * 22), y = b.y + b.h - u * 1.1; return { x0:b.x + (b.w - w) / 2, x1:b.x + (b.w + w) / 2, y }; };
   function sldS(sp, F, t){ const u = G.u, x = lerp(F.x0, F.x1, t), f = ft(.9); sp.push(rawS("sl", `<line x1="${f1(F.x0)}" y1="${f1(F.y)}" x2="${f1(F.x1)}" y2="${f1(F.y)}" stroke="#cbd5e1" stroke-width="${f1(u * .42)}" stroke-linecap="round"/><line x1="${f1(F.x0)}" y1="${f1(F.y)}" x2="${f1(x)}" y2="${f1(F.y)}" stroke="#7c3aed" stroke-width="${f1(u * .42)}" stroke-linecap="round"/><circle cx="${f1(x)}" cy="${f1(F.y)}" r="${f1(u * .85)}" fill="#fff" stroke="#7c3aed" stroke-width="3.4"/>`, { z:3 })); sp.push(txS("sl0", F.x0 - u * 1.4, F.y + f * .35, "Venn", { a:"end", cls:"ui", fs:f, c:COL.muted, fix:true, own:true }), txS("sl1", F.x1 + u * 1.4, F.y + f * .35, "Table", { a:"start", cls:"ui", fs:f, c:COL.muted, fix:true, own:true })); }
-  const hitTab = (T, p) => { for(let i = 0; i < T.nr + T.k; i++) for(let j = 0; j < T.nc + T.k; j++) if(inR(T.at(i, j), p)) return [i, j]; return null; }, idAtT = (T, p) => { const z = hitTab(T, p); return z ? Object.keys(BXT).find(id => BXT[id][0] === z[0] && BXT[id][1] === z[1]) : null; };
   const HAND2 = { at:p => { const V = G.vw; if(!V) return null; const L = needLive(), id = curId(); if(id === "live"){ if(V.sl && Math.abs(p[1] - V.sl.y) < G.u * 1.5 && p[0] > V.sl.x0 - G.u * 1.5 && p[0] < V.sl.x1 + G.u * 1.5) return { k:"sl", drag:true }; if(V.T){ const z = idAtT(V.T, p); if(z) return { k:"g", g:GRP[z] }; } if(V.F){ if(L.t >= 1 && !L.side){ const z = idAtT(V.F.T, p); return z ? { k:"g", g:GRP[z] } : null; } const c = codeP(V.F, L.side ? 0 : L.t, p); return c == null ? null : { k:"g", g:[c] }; } return null; }
       if(isFull2(L)) return null; if(V.T){ const z = idAtT(V.T, p); if(z && (S.R.d === "tv" ? true : !L.F[z])) return { k:"t", id:z }; } if(S.R.d === "tv" && L.sel != null && V.F){ const c = codeP(V.F, 0, p); return c == null ? null : { k:"v", c }; } return null; },
     down:(z, L) => { if(z.k === "sl") return true; if(z.k === "g"){ const all = z.g.every(c => L.on.includes(c)); L.on = all ? L.on.filter(c => !z.g.includes(c)) : L.on.concat(z.g.filter(c => !L.on.includes(c))); } if(z.k === "t"){ L.msg = ""; if(S.R.d === "tv" && /[0-3]/.test(z.id) && L.F[z.id]){ L.msg = "That one is in the Venn already."; L.good = 1; L.sel = null; } else { L.sel = z.id; L.v = ""; } } if(z.k === "v") put2(L, z.c); return false; },
@@ -2607,7 +2620,6 @@ function MMTShell(o){
     const J = [...Array(nc).keys()], I = [...Array(nr).keys()], lines = []; for(let i = 0; i <= nr; i++) lines.push({ t:`${i}_${nc}`, p:J.map(j => `${i}_${j}`), w:i === nr ? "the bottom row" : `the ‘${Rw[i]}’ row` }); for(let j = 0; j <= nc; j++) lines.push({ t:`${nr}_${j}`, p:I.map(i => `${i}_${j}`), w:j === nc ? "the last column" : `the ‘${Cw[j]}’ column` });
     return { v:q.v, R, P, f, ids, vec, val, g:nr * nc, M, nr, nc, Rw, Cw, tint:q.v !== "r", who:"people", name:id => { const [i, j] = id.split("_").map(Number); return i === nr && j === nc ? "Everyone" : i === nr ? `${Cw[j]}: total` : j === nc ? `${Rw[i]}: total` : q.v === "r" ? `${Rw[i]}, ${lcF(Cw[j])}` : `${Cw[j]}, ${lcF(Rw[i])}`; }, lines };
   }
-  const lcF = t => t.charAt(0).toLowerCase() + t.slice(1);
   const redV = (B, v) => { v = v.slice(); B.forEach(([p, b]) => { const f = v[p]; if(Math.abs(f) > 1e-9) for(let i = 0; i < v.length; i++) v[i] -= f * b[i]; }); return v; }, basV = L => { const B = []; L.forEach(w => { const v = redV(B, w), p = v.findIndex(x => Math.abs(x) > 1e-9); if(p < 0) return; const d = v[p]; B.push([p, v.map(x => x / d)]); }); return B; };
   /* the boxes that can be worked out from the ones in K */
   const freeB = (D, K) => { const B = basV(K.map(id => D.vec[id])); return D.ids.filter(id => !K.includes(id) && redV(B, D.vec[id]).every(x => Math.abs(x) < 1e-9)); }, rankB = (D, K) => basV(K.map(id => D.vec[id])).length;
@@ -2706,8 +2718,6 @@ function MMTShell(o){
     add("why", "Which one for the job?", "", { dur:900, back:calledBack("call", W, "c"), tipNow:() => told("why") ? `A table can have as many columns as it needs.${verdict("call", W, "c")}` : "A circle only knows two answers: in or out.", tip:`A table can have as many columns as it needs. You said it depends. Look again.`, ask:askD("Which of these needs a table, not two circles?", [[`${R.labs.A} or not, by age: under 12, 12 to 17, 18 and over`, Yes("age has three answers here, and a circle can only say in or out.")], [`${R.labs.A} or not, ${lcF(R.labs.B)} or not`, "That is two yes or no questions: one circle for each."], [`${R.labs.A} or not, under 12 or not`, "‘Under 12’ is a yes or no question, so a circle can show it."]]) });
     add("live", "Explore", "Team Venn against Team Table. New crowd, new questions.", liveD());
   }
-  const neat4 = c => c.n * 1000 % c.d === 0;   /* a percentage with at most one decimal place */
-  const eqv4 = (c, R) => { const f = S.set.form; if(neat4(c) && f !== "f") return cH(c); if(c.d < R.N) return FR(c.n, c.d); return neat4(c) ? cH(c, "p") : ""; };
   const newR = (R, ids) => ({ R, ids, i:0, sel:{ v:[], t:[] }, sg:1, ok:{}, msg:"", good:0, pts:{ v:0, t:0 }, who:null });
   const live4 = () => ({ Q:newR(S.R, S.q.g), Q2:null }), qGen = () => { const l = S.set.lvl, w = l === "a" ? ["A", "B", "a", "b", 0, 1, 2, 3, "or"] : ["A", "B", "a", "b", "or", "x", 3, 1]; return shuffle(w).slice(0, 5); };
   const cur4 = L => curId() === "live" ? L.Q2 || (L.Q2 = newR(crowdR(gen(4, S.set.lvl)), qGen())) : L.Q, end4 = Q => Q.i >= Q.ids.length;

@@ -325,6 +325,7 @@ window.MMT_TOOL_FAMILIES = {
   ],
   "/interactive-tools/stage-4/number/how-far-which-way/": [],
   "/interactive-tools/stage-4/number/what-is-the-minus-doing/": [],
+  "/interactive-tools/stage-4/number/why-is-it-positive/": [],
   "/interactive-tools/stage-4/number/integer-addition/": [
     "/worksheet-creators/stage-4/number/integer-addition.html",
     "/online-quizzes/stage-4/number/integer-addition.html"
