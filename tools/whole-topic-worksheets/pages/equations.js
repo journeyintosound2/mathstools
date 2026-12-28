@@ -1,6 +1,6 @@
 /* Equations — MA4-EQU-C-01. Question types from the Revision Generator's
    equations bank (question-banks/equations/) under the three content
-   statements. Inequalities are left out: they are Stage 5, not this outcome. */
+   statements. Inequalities are Stage 5 (Equations B), so the bank has none. */
 const T = (lv, id, label, stmt) => RG.type(BANK_GEN, lv, id, label, stmt);
 WSF.page({
   topic: 'Equations', outcome: 'MA4-EQU-C-01', langKey: 'mmt-equ-ws-lang', bank: false,
@@ -25,11 +25,13 @@ WSF.page({
     T('expected', 'both-sides', 'Pronumerals on both sides', 'two-steps'),
     T('expected', 'equivalent-equations', 'Equivalent equations (reasoning)', 'two-steps'),
     T('expected', 'verify', 'Substitute to check: true or false', 'verify'),
-    T('expected', 'formulas', 'Substitute into a formula', 'verify'),
+    T('expected', 'formulas', 'Substitute into a formula, then solve', 'verify'),
     T('expected', 'multi-part-equation', 'Form, solve and check', 'verify'),
     T('expected', 'error-spot-equation', 'Spot the error (reasoning)', 'verify'),
     T('expected', 'multi-step-word', 'Multi-step word problems', 'two-steps'),
-    T('expected', 'quad-x2', 'Solve x² = c', 'quadratic'),
-    T('expected', 'quad-ax2', 'Solve ax² = c', 'quadratic')
+    T('expected', 'quad-x2', 'Solve x² = c: whole-number answers', 'quadratic'),
+    T('expected', 'quad-x2-root', 'Solve x² = c: exact and decimal answers', 'quadratic'),
+    T('expected', 'quad-ax2', 'Solve ax² = c: whole-number answers', 'quadratic'),
+    T('expected', 'quad-ax2-root', 'Solve ax² = c: exact and decimal answers', 'quadratic')
   ]
 });

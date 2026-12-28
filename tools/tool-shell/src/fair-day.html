@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Fair Day: Design a Stall and Predict the Winners | Mills Maths Tools</title>
+  <meta name="description" content="Run a school fair in maths. Groups design a stall (a wheel, a lucky dip, a cup drop or a bin toss), work out or test its chance of a win, and predict the winners. On the day, the fair board shows what every stall expected and what it got." />
+  <style>
+/*@SHELL_CSS@*/
+    /* ---------- Fair Day ---------- */
+    :root{ --f:16px; }
+    .app[data-fsz="m"]{ --f:18px; } .app[data-fsz="l"]{ --f:20px; }
+    .fd{ font-size:var(--f); }
+    .boardCard{ overflow:auto; } .boardTop{ gap:8px 12px; }
+    .kindRow{ display:flex; gap:6px; flex-wrap:wrap; margin:10px 0 2px; align-items:center; }
+    .chipBtn .ic{ width:1.25em; height:1.25em; vertical-align:-.26em; margin-right:.35em; }
+    .nameIn{ flex:1 1 9em; min-width:8em; max-width:17em; margin-left:auto; height:38px; border:1.5px solid var(--border); border-radius:12px; padding:0 12px; font-weight:850; font-size:.95rem; color:var(--ink); background:#fff; }
+    .nameIn:focus,.fd input:focus{ outline:none; border-color:var(--blue); box-shadow:0 0 0 4px rgba(37,99,235,.14); }
+    .stall{ flex:1 0 auto; min-height:0; display:grid; grid-template-columns:minmax(0,1.12fr) minmax(250px,.88fr); gap:14px; padding-top:6px; }
+    .pic{ position:relative; min-height:0; min-width:0; display:flex; flex-direction:column; }
+    .pal{ display:flex; gap:7px; align-items:center; flex-wrap:wrap; font-weight:850; font-size:.88em; color:var(--line); min-height:42px; }
+    .sw2{ appearance:none; width:38px; height:38px; border-radius:50%; border:3px solid #fff; background:var(--c); color:var(--k); font:900 1rem var(--uiFont); cursor:pointer; box-shadow:0 0 0 1.5px var(--k); padding:0; }
+    .sw2[aria-pressed="true"]{ box-shadow:0 0 0 4px var(--ink); } .sw2:focus-visible{ outline:3px solid #fbbf24; outline-offset:3px; }
+    .stp{ display:inline-flex; align-items:center; border:1.5px solid var(--border); border-radius:12px; overflow:hidden; background:#fff; } .stp button{ appearance:none; border:0; background:#f8fafc; width:34px; height:36px; font-weight:900; font-size:1.15rem; color:var(--line); cursor:pointer; } .stp button:hover:not(:disabled){ background:#eef2ff; } .stp button:disabled{ opacity:.35; cursor:not-allowed; } .stp b{ min-width:2.1em; text-align:center; font:700 1.2rem var(--mathFont); }
+    .picBox{ flex:1 1 auto; min-height:200px; position:relative; } .picBox svg{ position:absolute; inset:0; width:100%; height:100%; touch-action:none; user-select:none; -webkit-user-select:none; }
+    .picBox [data-sl]{ cursor:pointer; } .picBox [data-sl]:focus-visible{ outline:none; stroke:#fbbf24; stroke-width:4; }
+    .tiles3{ flex:1 1 auto; min-height:210px; display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:10px; padding:4px 0 6px; }
+    .tile{ appearance:none; border:2.5px solid var(--k); background:var(--l); border-radius:18px; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; padding:8px 6px; color:var(--k); font-weight:900; font-size:1.02em; line-height:1.15; min-width:0; transition:transform .12s ease; }
+    .tile:hover{ transform:translateY(-2px); } .tile:active{ transform:scale(.97); } .tile:focus-visible{ outline:4px solid #fbbf24; } .tile svg{ width:100%; max-width:170px; height:auto; flex:0 1 auto; min-height:0; } .tile .big{ font:700 2.5em/1 var(--mathFont); }
+    .res h3,.cardH{ margin:0 0 6px; font-size:.95em; font-weight:900; letter-spacing:-.01em; color:var(--line); }
+    .res{ min-width:0; } .rRow{ display:grid; grid-template-columns:26px minmax(0,1fr) auto auto; gap:8px; align-items:center; padding:5px 8px; border:1.5px solid var(--border); border-radius:13px; margin-bottom:6px; background:#fff; } .rRow.win{ border-color:#86efac; background:#f0fdf4; }
+    .rRow .dot{ width:26px; height:26px; border-radius:8px; background:var(--c); border:2px solid var(--k); color:var(--k); font-weight:900; font-size:.82rem; display:grid; place-items:center; } .rRow .nm{ font-weight:850; min-width:0; overflow-wrap:anywhere; } .rRow input.nm{ border:1.5px solid transparent; background:transparent; border-radius:9px; padding:4px 6px; width:100%; font-size:1em; color:var(--ink); } .rRow input.nm:hover{ border-color:var(--border); }
+    .rRow .ct{ font:700 1.1em var(--mathFont); white-space:nowrap; text-align:right; } .rRow .ct small{ font:750 .72em var(--uiFont); color:var(--muted); }
+    .rRow.tr .stp button{ width:27px; } .rRow.tr .stp b{ min-width:1.75em; font-size:1.1rem; } .rRow.tr{ gap:6px; }
+    .winB{ appearance:none; border:1.5px solid #cbd5e1; background:#fff; border-radius:999px; padding:5px 11px; font-weight:900; font-size:.82rem; color:var(--muted); cursor:pointer; white-space:nowrap; } .winB[aria-pressed="true"]{ background:#16a34a; border-color:#15803d; color:#fff; } .winB:focus-visible{ outline:3px solid #fbbf24; }
+    .note{ margin:4px 0 0; font-size:.86em; font-weight:700; color:var(--muted); line-height:1.4; }
+    .barBox{ flex:0 0 auto; padding:6px 4px 0; } .barBox svg{ display:block; width:100%; height:84px; overflow:visible; }
+    .hint{ font-size:1em; min-height:2.7em; } .hint b{ color:var(--line); }
+    /* side cards */
+    .side{ overflow:auto; padding:0 2px 4px 0; } .sc{ padding:12px 14px; } .sc.done{ border-color:#86efac; }
+    .seg{ display:grid; grid-template-columns:repeat(3,1fr); background:#f1f5f9; border-radius:11px; padding:3px; gap:3px; margin-bottom:8px; } .seg button{ appearance:none; border:0; background:transparent; border-radius:9px; padding:6px 2px; font-weight:850; font-size:.78rem; color:var(--muted); cursor:pointer; } .seg button[aria-pressed="true"]{ background:#fff; color:var(--blue-dark); box-shadow:0 2px 6px rgba(15,23,42,.12); } .seg button:focus-visible{ outline:3px solid #fbbf24; }
+    .chk{ list-style:none; margin:0; padding:0; display:grid; gap:4px; font-weight:750; font-size:.92em; line-height:1.3; } .chk li{ display:grid; grid-template-columns:1.35em 1fr; gap:.4em; } .chk li::before{ content:""; width:1.05em; height:1.05em; margin-top:.1em; border:2px solid #94a3b8; border-radius:50%; } .chk li.ok{ color:#166534; } .chk li.ok::before{ content:"✓"; border-color:#16a34a; background:#16a34a; color:#fff; font-size:.8em; width:1.35em; height:1.35em; display:grid; place-items:center; font-weight:900; }
+    .ask{ display:grid; grid-template-columns:minmax(0,1fr) 5.2em auto; gap:7px; align-items:center; margin-top:7px; font-weight:800; font-size:.95em; line-height:1.25; } .ask input{ width:100%; height:40px; border:1.5px solid var(--border); border-radius:11px; text-align:center; font:700 1.15rem var(--mathFont); } .ask .go{ appearance:none; border:0; border-radius:11px; background:var(--blue); color:#fff; font-weight:900; height:40px; padding:0 12px; cursor:pointer; } .ask .go:hover{ background:var(--blue-dark); } .ask .go:focus-visible{ outline:3px solid #fbbf24; } .ask .v{ grid-column:2 / -1; font:700 1.2em var(--mathFont); color:#15803d; white-space:nowrap; } .ask .v::after{ content:" ✓"; font-family:var(--uiFont); font-size:.8em; }
+    .say{ margin:7px 0 0; padding:7px 10px; border-radius:11px; background:#fff7ed; color:#9a3412; font-weight:750; font-size:.9em; line-height:1.35; } .say.good{ background:#f0fdf4; color:#166534; }
+    .btns{ display:flex; gap:7px; flex-wrap:wrap; margin-top:8px; } .chipBtn.main{ background:linear-gradient(135deg,var(--blue),var(--purple)); border-color:transparent; color:#fff; } .chipBtn.main:hover:not(:disabled){ background:linear-gradient(135deg,var(--blue-dark),var(--purple-dark)); color:#fff; } .chipBtn:focus-visible{ outline:3px solid #fbbf24; outline-offset:1px; }
+    .plotB svg{ display:block; width:100%; height:112px; } .brf{ display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 14px; } .brf .cardH{ margin:0; } .brf.done .chipBtn{ color:#166534; border-color:#86efac; }
+    .fr{ display:inline-grid; text-align:center; line-height:1.04; vertical-align:middle; font-size:.8em; font-family:var(--mathFont); } .fr i{ font-style:normal; padding:0 .15em; } .fr i:first-child{ border-bottom:.08em solid currentColor; }
+    .sr{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+    /* full screen keeps the side cards: that is where the answers go */
+    .app.fs:not(.t2) .side{ display:flex; } .app.fs .hint,.app.noPanel .hint{ padding:4px 8px; min-height:2.7em; }
+    @media (min-width:981px){ .app.fs:not(.t2) .layout{ grid-template-columns:minmax(0,1fr) 372px; } }
+    /* the fair board */
+    .app.t2 .layout{ grid-template-columns:minmax(0,1fr); } .app.t2 .side,.app.t2 .kindRow,.app.t2 .stall,.app.t2 .barBox{ display:none; } .app:not(.t2) .fair{ display:none; }
+    .fair{ flex:1 0 auto; min-height:0; display:flex; flex-direction:column; }
+    .fTop{ display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin:10px 0 8px; } .views{ display:inline-flex; background:#f1f5f9; border:1px solid var(--border); border-radius:13px; padding:3px; gap:3px; } .views button{ appearance:none; border:0; background:transparent; border-radius:10px; padding:8px 13px; font-weight:900; font-size:.92rem; color:var(--muted); cursor:pointer; } .views button[aria-pressed="true"]{ background:var(--blue); color:#fff; } .views button:focus-visible{ outline:3px solid #fbbf24; } .fTop .sp{ flex:1; }
+    .rows{ flex:1 1 auto; display:grid; align-content:start; gap:4px; --rh:46px; }
+    .row{ display:grid; grid-template-columns:34px minmax(110px,1fr) 172px minmax(220px,3.1fr) 66px 84px 66px 34px; gap:9px; align-items:center; min-height:var(--rh); padding:2px 6px; border-radius:13px; } .row:nth-child(even){ background:#f8fafc; } .row.t{ --tk:1; } .fair.tix .row{ grid-template-columns:34px minmax(100px,1fr) 172px minmax(190px,2.6fr) 66px 84px 66px 58px 66px 34px; }
+    .row.hd{ min-height:0; font-weight:850; font-size:.8em; color:var(--muted); background:none; padding-bottom:0; align-items:end; line-height:1.15; } .row.hd span{ text-align:center; } .row.hd span:nth-child(2){ text-align:left; padding-left:10px; }
+    .row.all{ border-top:2.5px solid var(--line-soft); border-radius:0; background:none; margin-top:4px; padding-top:6px; font-weight:900; }
+    .let{ width:32px; height:min(32px,calc(var(--rh) - 6px)); border-radius:10px; background:#1e3a8a; color:#fff; font-weight:900; display:grid; place-items:center; } .row.out .let{ background:#be185d; }
+    .row input{ width:100%; min-width:0; height:min(36px,calc(var(--rh) - 5px)); border:1.5px solid var(--border); border-radius:10px; font:700 1.06em var(--mathFont); text-align:center; color:var(--ink); background:#fff; padding:0 4px; } .row input.st{ font:850 .98em var(--uiFont); text-align:left; padding:0 10px; } .row input.bad{ border-color:#dc2626; background:#fef2f2; }
+    .pCell{ display:grid; grid-template-columns:minmax(0,1fr) 84px; gap:6px; } .srcB{ appearance:none; border:1.5px solid var(--border); border-radius:10px; font-weight:850; font-size:.8rem; cursor:pointer; padding:0 2px; background:#eff6ff; color:#1d4ed8; height:min(36px,calc(var(--rh) - 5px)); } .srcB.tried{ background:repeating-linear-gradient(135deg,#fff7ed 0 5px,#fed7aa 5px 8px); color:#9a3412; } .srcB:focus-visible,.xB:focus-visible{ outline:3px solid #fbbf24; }
+    .trk{ position:relative; height:calc(var(--rh) - 10px); min-height:24px; border:2px solid #475569; border-radius:4px; background:#fff; } .trk i{ position:absolute; display:block; left:0; } .trk .ex{ top:0; height:50%; background:#93c5fd; border-right:3px solid #1d4ed8; } .trk .ex.tr{ background:repeating-linear-gradient(135deg,#bfdbfe 0 5px,#fff 5px 9px); } .trk .go2{ bottom:0; height:50%; background:repeating-linear-gradient(135deg,#86efac 0 6px,#dcfce7 6px 11px); border-right:3px solid #15803d; transition:width .7s ease; } .trk .lu{ top:0; bottom:0; background:rgba(100,116,139,.26); border:0 dashed #475569; border-width:0 2px; z-index:1; } .trk .mid{ left:50%; top:0; bottom:0; border-left:1.5px dashed #94a3b8; } .row.out .go2{ background:repeating-linear-gradient(135deg,#f9a8d4 0 6px,#fdf2f8 6px 11px); border-right-color:#be185d; }
+    .num{ text-align:center; font:700 1.12em var(--mathFont); white-space:nowrap; } .num.dim{ color:var(--line-soft); }
+    .xB{ max-height:var(--rh); appearance:none; border:0; background:transparent; color:#94a3b8; font-size:1.2rem; font-weight:900; cursor:pointer; border-radius:8px; height:32px; } .xB:hover{ background:#fee2e2; color:#b91c1c; }
+    .axis{ position:relative; height:1.25em; font:700 1.3em var(--mathFont); color:var(--line); } .axis span{ position:absolute; transform:translateX(-50%); }
+    .keyR{ padding:6px 4px 2px; display:flex; gap:4px 16px; flex-wrap:wrap; font-weight:750; font-size:.86em; color:var(--muted); align-items:center; } .keyR i{ display:inline-block; width:26px; height:13px; border:1.5px solid #475569; margin-right:6px; vertical-align:-2px; }
+    #printBox{ display:none; }
+    @media (max-width:1180px){ .row{ grid-template-columns:32px minmax(130px,1fr) 146px minmax(120px,1.8fr) 54px 70px 54px 28px; gap:6px; } .row input.st{ padding:0 7px; } .fair.tix .row{ grid-template-columns:32px minmax(126px,1fr) 140px minmax(70px,1.8fr) 46px 62px 46px 42px 48px 26px; gap:5px; } .pCell{ grid-template-columns:minmax(0,1fr) 72px; } }
+    @media (min-width:761px) and (max-width:1260px){ .stall{ grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px; } .rRow{ gap:6px; padding:5px 6px; } .rRow .stp button{ width:28px; } .rRow .stp b{ min-width:1.7em; } .rRow .winB{ padding:5px 9px; } .rRow.tr{ grid-template-columns:26px minmax(0,1fr) auto; } .rRow.tr .nm{ grid-column:2 / -1; } .rRow.tr .ct{ grid-column:2; grid-row:2; text-align:left; } .rRow.tr .winB{ grid-column:3; grid-row:2; } .nameIn{ max-width:none; flex-basis:15em; } }
+    @media (max-width:980px){ .boardCard{ overflow:visible; } .side{ overflow:visible; } .picBox{ height:min(86vw,430px); flex:none; } .stall{ flex:none; } .tiles3{ height:250px; flex:none; } }
+    @media (max-width:760px){
+      .stall{ grid-template-columns:minmax(0,1fr); } .rRow.tr{ grid-template-columns:26px minmax(0,1fr) auto; } .rRow.tr .winB{ grid-column:3; grid-row:1; } .rRow.tr .ct{ grid-column:2 / -1; grid-row:2; text-align:left; } .modeSwitch{ grid-template-columns:repeat(2,minmax(0,1fr)); } .nameIn{ margin-left:0; max-width:none; flex-basis:100%; } .kindRow .chipBtn{ flex:1 1 auto; padding:8px 8px; }
+      .row.hd{ display:none; } .row,.fair.tix .row{ grid-template-columns:32px minmax(0,1fr) 34px; background:#f8fafc; border:1px solid var(--border); padding:8px; gap:7px; }
+      .row > .cP,.row > .cT,.row > .cN{ grid-column:1 / -1; } .row > .xB{ grid-column:3; grid-row:1; } .row > .cS{ grid-column:2; grid-row:1; } .cN{ display:grid!important; grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; } .cN label{ display:grid; gap:2px; font-weight:800; font-size:.78em; color:var(--muted); text-align:center; } .row.all .cN{ grid-template-columns:repeat(3,minmax(0,1fr)); } .views{ width:100%; } .views button{ flex:1; padding:8px 4px; font-size:.84rem; } .axRow{ display:none!important; }
+    }
+    @media (min-width:761px){ .cN{ display:contents; } .cN label{ display:contents; } .cN label > span{ display:none; } }
+    @media (prefers-reduced-motion:reduce){ .trk .go2{ transition:none; } }
+    @media print{
+      @page{ size:A4; margin:0; }
+      html,body{ height:auto; background:#fff!important; } .app{ display:none!important; } #printBox{ display:block; }
+      .pp{ width:210mm; height:296mm; padding:12mm 13mm; font:12pt/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; color:#0f172a; display:flex; flex-direction:column; -webkit-print-color-adjust:exact; print-color-adjust:exact; overflow:hidden; } .pp h1{ font-size:30pt; margin:0; letter-spacing:-.03em; line-height:1.1; overflow-wrap:anywhere; } .pp p{ margin:2mm 0 0; font-weight:650; } .pp .ft{ margin-top:auto; font-size:9pt; font-weight:700; color:#475569; display:flex; justify-content:space-between; } .pp svg{ display:block; }
+      .sg{ border:1.6mm solid #1e3a8a; border-radius:7mm; padding:12mm; flex:1; display:flex; flex-direction:column; text-align:center; align-items:center; } .sg h1{ font-size:54pt; } .sg .pc{ margin:7mm 0; } .sg .w{ font-size:27pt; font-weight:900; line-height:1.2; margin-top:4mm; } .sg .c{ font-size:21pt; font-weight:800; margin-top:7mm; } .sg .g{ display:inline-block; min-width:42mm; border-bottom:.5mm solid #0f172a; } .sg .h{ font-size:16pt; font-weight:700; margin-top:auto; }
+    }
+  </style>
+<!--@HEAD@-->
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="mmtTopbar">
+      <!--@BRAND@-->
+      <div class="mmtTopTitle">Fair Day</div>
+      <div class="topActions">
+        <div class="menuWrap">
+          <button class="btn" id="settingsBtn" type="button" aria-haspopup="true" aria-expanded="false">Settings &#9662;</button>
+          <nav class="dropMenu settingsMenu" id="settingsMenu" aria-label="Settings">
+            <div class="settingsHead">The stalls</div>
+            <label class="selRow"><span>The brief</span><select id="lvlSel" aria-label="The brief"><option value="a">Getting started</option><option value="b">Core</option><option value="c">Going further</option></select></label>
+            <label class="selRow"><span>Predict the winners in</span><select id="nSel" aria-label="Predict the winners in"><option value="20">20 goes</option><option value="30">30 goes</option><option value="40">40 goes</option><option value="50">50 goes</option></select></label>
+            <div class="settingsRule" role="separator"></div>
+            <div class="settingsHead">On screen</div>
+            <label class="selRow"><span>Chances as</span><select id="formSel" aria-label="Chances as"><option value="f">Fractions</option><option value="d">Decimals</option><option value="p">Percentages</option></select></label>
+            <label class="sw"><input type="checkbox" id="tixSw" /><span class="track"></span><span>Count the tickets on the fair board</span></label>
+            <!--@FSZ@-->
+            <p class="settingsNote">Stalls and results stay on this computer until you clear them, so you can plan one day and run the fair the next. Use stall names, not students’ names.</p>
+          </nav>
+        </div>
+        <!-- mmt-links -->
+        <!-- /mmt-links -->
+        <button class="btn btn-primary" id="newBtn" type="button">New stall</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="card boardCard fd" id="boardCard">
+        <div class="boardTop">
+          <div class="modeSwitch" id="modeSw" role="tablist" aria-label="Part">
+            <button class="modeBtn" id="mode1" role="tab" aria-selected="true" type="button" title="Design a stall (1)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.500"/><path d="M12 12V3.500M12 12l7.400 4.200M12 12l-7.400 4.200"/></svg></span>
+              <span class="txt">Our stall<small>design it, predict it</small></span>
+            </button>
+            <button class="modeBtn" id="mode2" role="tab" aria-selected="false" type="button" title="The fair board (2)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.500"/><path d="M6.500 9h9M6.500 12.500h5M6.500 16h7"/></svg></span>
+              <span class="txt">Fair board<small>expected, and what we got</small></span>
+            </button>
+          </div>
+          <div class="topRight">
+            <span class="typeTag green">MA4-PRO-C-01</span>
+            <div class="iconGroup">
+              <button class="iconBtn" id="fsBtn" type="button" title="Full screen (F)" aria-label="Full screen">
+                <svg class="fsIn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+                <svg class="fsOut" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" hidden><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="kindRow" id="kindRow"></div>
+        <div class="stall"><div class="pic" id="pic"></div><div class="res" id="res"></div></div>
+        <div class="barBox" id="barBox"></div>
+        <div class="fair" id="fair"></div>
+        <div class="hint" id="hintB" aria-live="polite"></div>
+      </section>
+      <aside class="side fd" id="side"></aside>
+    </main>
+  </div>
+  <div id="printBox" aria-hidden="true"></div>
+
+<script>
+/*@SHELL_JS@*/
+</script>
+<script>
+(function(){
+  "use strict";
+  const f1 = v => (+v).toFixed(1), $ = id => document.getElementById(id), esc = s => String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c])), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), gcd = (a, b) => b ? gcd(b, a % b) : a, cap1 = s => s.charAt(0).toUpperCase() + s.slice(1);
+/*@INC chance/tries.js@*/
+
+  /* ================= THE MATHS: no page in here ================= */
+  /* how likely each number of winners is in n goes. p a number: the chance is known. p = [k, m]: only a test is known (k wins in m), so the chance itself could be a bit more or less */
+  const LG = [0]; for(let i = 1; i < 4000; i++) LG[i] = LG[i - 1] + Math.log(i);
+  const lc = (n, k) => LG[n] - LG[k] - LG[n - k];
+  function pmf(n, p){
+    if(p <= 0) return [...Array(n + 1)].map((_, k) => k ? 0 : 1); if(p >= 1) return [...Array(n + 1)].map((_, k) => k === n ? 1 : 0);
+    return [...Array(n + 1)].map((_, k) => Math.exp(lc(n, k) + k * Math.log(p) + (n - k) * Math.log(1 - p)));
+  }
+  /* after a test of k in m, starting from "any chance is possible" */
+  const pmfT = (n, k, m) => [...Array(n + 1)].map((_, x) => Math.exp(lc(n, x) + LG[k + x] + LG[m - k + n - x] + LG[m + 1] - LG[k] - LG[m - k] - LG[m + n + 1]));
+  /* the middle: leave out at most 5 in 100 at each end */
+  function mid90(P){ let a = 0, lo = 0, hi = P.length - 1; while(a + P[lo] <= .05 + 1e-12) a += P[lo++]; a = 0; while(a + P[hi] <= .05 + 1e-12) a += P[hi--]; return [lo, hi]; }
+  function conv(A, B){ const C = new Array(A.length + B.length - 1).fill(0); for(let i = 0; i < A.length; i++) if(A[i] > 1e-13) for(let j = 0; j < B.length; j++) C[i + j] += A[i] * B[j]; return C; }
+  /* what somebody typed for a chance: { v, u: the size of its last place (0 for a fraction), k, m } or null */
+  function readP(t){
+    t = String(t).trim().toLowerCase().replace(/,/g, "").replace(/\s*(out of|of|in)\s*/, "/"); let m;
+    if((m = /^(\d+)\s*\/\s*(\d+)$/.exec(t))) return +m[2] ? { v:m[1] / m[2], u:0, k:+m[1], m:+m[2] } : null;
+    if((m = /^(\d*)(?:\.(\d*))?\s*(%?)$/.exec(t)) && (m[1] || m[2])){ const d = (m[2] || "").length, z = m[3] ? 100 : 1; return { v:parseFloat((m[1] || "0") + "." + (m[2] || "0")) / z, u:Math.pow(10, -d) / z, whole:!d && !m[3] }; }
+    return null;
+  }
+  /* is it this chance? 2 yes · 1 yes, but rounded too much · 0 no */
+  const isP = (r, p) => Math.abs(r.v - p) < 1e-9 ? 2 : r.u && !r.whole && Math.abs(r.v - p) <= r.u / 2 + 1e-9 ? r.u <= .0100001 ? 2 : 1 : 0;
+
+  /* ================= WHAT IS ON THE PAGE ================= */
+  const STORE = "mmt.fairDay.v1", COLS = { r:["#fca5a5", "#b91c1c", "red", "R"], b:["#93c5fd", "#1d4ed8", "blue", "B"], y:["#fde047", "#854d0e", "yellow", "Y"], g:["#86efac", "#15803d", "green", "G"], p:["#d8b4fe", "#7e22ce", "purple", "P"], w:["#e2e8f0", "#334155", "grey", "Gy"] }, CK = Object.keys(COLS);
+  const KIND = {
+    wheel:{ nm:"Wheel", tried:0, one:"spin", many:"spins", ic:'<circle cx="12" cy="12" r="8.500"/><path d="M12 12V3.500M12 12l7.400 4.200M12 12l-7.400 4.200"/>', how:"Spin once. If it stops on a line, spin again." },
+    dip:{ nm:"Lucky dip", tried:0, one:"dip", many:"dips", ic:'<path d="M8 8.500c-3 2.500-4 5-4 7.500 0 3 2 5 8 5s8-2 8-5c0-2.500-1-5-4-7.500zM8 8.500h8M9 5h6l1 3.500H8z"/>', how:"Take one without looking. Put it back, and shake the bag." },
+    cup:{ nm:"Cup drop", tried:1, one:"drop", many:"drops", R:["the right way up", "upside down", "on its side"], C:["b", "y", "r"], ic:'<path d="M7 6.500L9 18Q12 19.500 15 18L17 6.500Z"/><ellipse cx="12" cy="6.500" rx="5" ry="1.500"/><path d="M3.500 21h17"/>', how:"Drop the cup once, from the line on the wall." },
+    bin:{ nm:"Bin toss", tried:1, one:"throw", many:"throws", R:["in the bin", "hits the bin", "misses"], C:["g", "y", "r"], ic:'<path d="M6 9l1.500 11.500h9L18 9zM5 9h14"/><circle cx="15" cy="4" r="1.800"/>', how:"One throw, from behind the line." },
+    own:{ nm:"Our own idea", tried:1, one:"go", many:"goes", R:["result 1", "result 2"], C:["g", "r", "b", "y"], ic:'<path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.500 6.500l4 4"/>', how:"One go each time." }
+  };
+  const LVN = { a:"Getting started", b:"Core", c:"Going further" };
+  const fresh = kind => { const K = KIND[kind]; return kind === "wheel" ? { kind, nm:"", sl:Array(10).fill(""), win:{} } : kind === "dip" ? { kind, nm:"", ct:{ r:0, b:0, y:0, g:0, p:0 }, win:{} } : { kind, nm:"", R:K.R.map((t, i) => ({ t, c:K.C[i], n:0 })), win:{} }; };
+  const S = { tab:1, lvl:"b", form:"f", N:30, tix:false, pen:"r", kind:"wheel", st:{}, view:0, sort:0, rows:[], eg:0 };
+  Object.keys(KIND).forEach(k => { S.st[k] = fresh(k); });
+  const W = {};                       /* the work on each stall: what has been answered, and the pretend fairs. Not kept: changing the stall clears it */
+  const work = () => W[S.kind] || (W[S.kind] = { p:0, q:0, e:0, t:0, said:{}, bad:{}, msg:"", good:0, fairs:[], run:null, prize:0 });
+  const clearWork = () => { stopRun(); delete W[S.kind]; };
+  const LIM = { row:12, dip:40, slMin:4, slMax:24, test:600, goes:400 };
+  const int = (v, a, b, d) => Number.isInteger(v) && v >= a && v <= b ? v : d;
+  function load(){
+    let o; try { o = JSON.parse(localStorage.getItem(STORE) || "null"); } catch(e){} if(!o || typeof o !== "object") return;
+    S.tab = o.tab === 2 ? 2 : 1; if(LVN[o.lvl]) S.lvl = o.lvl; if("fdp".includes(o.form) && o.form) S.form = o.form; if([20, 30, 40, 50].includes(o.N)) S.N = o.N; S.tix = !!o.tix; if(KIND[o.kind]) S.kind = o.kind; S.view = int(o.view, 0, 2, 0); S.sort = o.sort ? 1 : 0; S.eg = o.eg ? 1 : 0;
+    const str = (v, n) => String(v == null ? "" : v).slice(0, n);
+    Object.keys(KIND).forEach(k => { const a = o.st && o.st[k], z = S.st[k]; if(!a || typeof a !== "object") return; z.nm = str(a.nm, 24); if(a.win && typeof a.win === "object") Object.keys(a.win).forEach(i => { if(a.win[i] && (CK.includes(i) || /^[0-3]$/.test(i))) z.win[i] = 1; });
+      if(z.sl && Array.isArray(a.sl) && a.sl.length >= LIM.slMin && a.sl.length <= LIM.slMax) z.sl = a.sl.map(c => CK.includes(c) ? c : ""); if(z.ct && a.ct) Object.keys(z.ct).forEach(c => { z.ct[c] = int(a.ct[c], 0, 20, 0); }); if(z.R && Array.isArray(a.R) && a.R.length >= 2 && a.R.length <= 4) z.R = a.R.map((r, i) => ({ t:str(r && r.t, 18), c:CK.includes(r && r.c) ? r.c : KIND.own.C[i], n:int(r && r.n, 0, LIM.test, 0) })); });
+    if(Array.isArray(o.rows)) S.rows = o.rows.slice(0, LIM.row).filter(r => r && typeof r === "object").map(r => ({ nm:str(r.nm, 24), p:str(r.p, 12), tr:r.tr ? 1 : 0, g:str(r.g, 4), w:str(r.w, 4), z:str(r.z, 3) }));
+  }
+  const save = () => { try { localStorage.setItem(STORE, JSON.stringify({ tab:S.tab, lvl:S.lvl, form:S.form, N:S.N, tix:S.tix, kind:S.kind, st:S.st, view:S.view, sort:S.sort, rows:S.rows, eg:S.eg })); } catch(e){} };
+
+  /* ---------------- the stall on the screen ---------------- */
+  const cur = () => S.st[S.kind], KI = () => KIND[S.kind];
+  /* every result: { id, t: its name, c: colour, n: how many, win } */
+  function results(){ const z = cur(); if(z.sl) return CK.map(c => ({ id:c, t:COLS[c][2], c, n:z.sl.filter(v => v === c).length, win:!!z.win[c] })).filter(r => r.n); if(z.ct) return Object.keys(z.ct).map(c => ({ id:c, t:COLS[c][2], c, n:z.ct[c], win:!!z.win[c] })); return z.R.map((r, i) => ({ id:String(i), t:r.t || `result ${i + 1}`, c:r.c, n:r.n, win:!!z.win[i] })); }
+  function facts(){ const z = cur(), R = results().filter(r => r.n), T = z.sl ? z.sl.length : R.reduce((a, r) => a + r.n, 0), blank = z.sl ? z.sl.filter(v => !v).length : 0, w = R.filter(r => r.win).reduce((a, r) => a + r.n, 0); return { R, T, w, blank, tried:!!KI().tried, ready:!blank && T > 0 && w > 0 && (!KI().tried || T >= 10), p:T ? w / T : 0 }; }
+  const thing = () => S.kind === "wheel" ? ["slice", "slices"] : S.kind === "dip" ? ["counter", "counters"] : [KI().one, KI().many];
+  const thingN = n => `${n} ${thing()[n === 1 ? 0 : 1]}`;
+  const FR = (a, b) => `<span class="fr"><i>${a}</i><i>${b}</i></span>`, num = (v, d) => String(+(+v).toFixed(d == null ? 2 : d)), pct = v => `${num(v * 100, 1)}%`;
+  const chH = (a, b) => S.form === "f" ? FR(a, b) : S.form === "d" ? num(a / b, 3) : pct(a / b), chT = (a, b) => S.form === "f" ? `${a}/${b}` : S.form === "d" ? num(a / b, 3) : pct(a / b);
+  const about = v => Math.abs(v - Math.round(v)) < 1e-9 ? String(Math.round(v)) : `about ${num(v, 1)}`;
+
+  /* the brief: [is it done?, words] */
+  function brief(){
+    const F = facts(), k = F.R.length, uneven = k > 1 && new Set(F.R.map(r => r.n)).size > 1, L = [], pr = work().prize || 2, keep = S.N - F.p * S.N * pr, test = S.lvl === "a" ? 20 : 50;
+    if(S.kind === "wheel") L.push([!F.blank, "Every slice has a colour"]); else if(S.kind === "dip") L.push([F.T >= 8, "At least 8 counters in the bag"]); else L.push([F.T >= test, `Tested at least ${test} times (${F.T} so far)`]);
+    L.push([k >= (S.lvl === "a" ? 2 : 3), `At least ${S.lvl === "a" ? 2 : 3} different results`]); if(S.lvl !== "a") L.push([uneven, "The chances aren’t all the same"]);
+    const r = S.lvl === "a" ? [.4, .6] : S.lvl === "b" ? [.2, .4] : [.15, .45], ok = !F.blank && F.w > 0 && F.p >= r[0] - 1e-9 && F.p <= r[1] + 1e-9; L.push([ok, S.lvl === "a" ? "About half of the goes win (40% to 60%)" : `From ${r[0] * 100}% to ${r[1] * 100}% of the goes win`]);
+    if(S.lvl === "c") L.push([ok && keep >= S.N / 6 - 1e-9 && keep <= S.N * .4 + 1e-9, `A go costs 1 ticket. Expect to keep ${Math.ceil(S.N / 6)} to ${Math.floor(S.N * .4)} of every ${S.N} for the school`]);
+    return L;
+  }
+
+  /* ---------------- pictures ---------------- */
+  const pol = (r, a) => [r * Math.sin(a), -r * Math.cos(a)], TAU = Math.PI * 2;
+  const wedge = (r, a, b) => { const p = pol(r, a), q = pol(r, b); return `M0 0L${p.map(f1).join(" ")}A${r} ${r} 0 ${b - a > Math.PI ? 1 : 0} 1 ${q.map(f1).join(" ")}Z`; };
+  function wheelH(sl, o){
+    o = o || {}; const n = sl.length, st = TAU / n; let s = "", l = "";
+    sl.forEach((c, i) => { const C = COLS[c], m = pol(74, (i + .5) * st); s += `<path d="${wedge(100, i * st, (i + 1) * st)}" fill="${C ? C[0] : "#fff"}" stroke="#334155" stroke-width="${C ? 1 : 1.2}"${C ? "" : ' stroke-dasharray="4 3"'}${o.edit ? ` data-sl="${i}" tabindex="0" role="button" aria-label="Slice ${i + 1}: ${C ? C[2] : "no colour yet"}"` : ""}/>`; if(C) l += `<text x="${f1(m[0])}" y="${f1(m[1] + 5)}" text-anchor="middle" font-size="${n > 16 ? 12 : 15}" font-weight="900" fill="${C[1]}" pointer-events="none">${C[3]}</text>`; });
+    return `${s}${l}<circle r="100" fill="none" stroke="#0f172a" stroke-width="2.6" pointer-events="none"/>`;
+  }
+  const spot = (n, i) => { /* places in the bag, from the bottom up */ const rows = []; let left = n, w = n > 24 ? 8 : n > 14 ? 7 : n > 7 ? 5 : 4; while(left > 0){ const k = Math.min(left, w - ((rows.length + 1) % 2)); rows.push(k); left -= k; } let r = 0, j = i; while(j >= rows[r]){ j -= rows[r]; r++; } const d = n > 24 ? 22 : n > 14 ? 26 : n > 7 ? 33 : 38; return { x:(j - (rows[r] - 1) / 2) * d, y:78 - r * d * .88, r:d * .46 }; };
+  function bagH(ct, on){ const L = []; Object.keys(ct).forEach(c => { for(let i = 0; i < ct[c]; i++) L.push(c); }); const n = L.length, mix = L.map((c, i) => [c, i]).sort((a, b) => (a[1] * 7919 + 13) % (n * 31 + 1) - (b[1] * 7919 + 13) % (n * 31 + 1)); return `<path d="M-58 -84Q-52 -66 -70 -44Q-104 0 -98 56Q-94 100 0 101Q94 100 98 56Q104 0 70 -44Q52 -66 58 -84Q0 -70 -58 -84Z" fill="#fef3c7" stroke="#92400e" stroke-width="4" stroke-linejoin="round"/><path d="M-60 -52Q0 -38 60 -52" fill="none" stroke="#b45309" stroke-width="5" stroke-linecap="round"/>${mix.map((m, i) => [m, i]).sort((a, b) => (a[1] === on) - (b[1] === on)).map(([m, i]) => { const P = spot(n, i), C = COLS[m[0]], u = on === i; if(u) P.x = 0; return `<circle cx="${f1(P.x)}" cy="${f1(u ? -62 : P.y)}" r="${f1(u ? P.r * 1.35 : P.r)}" fill="${C[0]}" stroke="${C[1]}" stroke-width="2.4"/><text x="${f1(P.x)}" y="${f1((u ? -62 : P.y) + P.r * .4)}" text-anchor="middle" font-size="${f1(P.r * 1.05)}" font-weight="900" fill="${C[1]}">${C[3]}</text>`; }).join("")}${n ? "" : '<text y="20" text-anchor="middle" font-size="15" font-weight="800" fill="#92400e">empty</text>'}`; }
+  const bagL = ct => { const L = []; Object.keys(ct).forEach(c => { for(let i = 0; i < ct[c]; i++) L.push(c); }); const n = L.length; return L.map((c, i) => [c, i]).sort((a, b) => (a[1] * 7919 + 13) % (n * 31 + 1) - (b[1] * 7919 + 13) % (n * 31 + 1)).map(m => m[0]); };
+  const BIN = '<path d="M-34 -18L-26 44H26L34 -18Z" fill="#e2e8f0" stroke="#334155" stroke-width="4" stroke-linejoin="round"/><path d="M-12 -14l3 54M12 -14l-3 54M0 -14v54" stroke="#94a3b8" stroke-width="3"/><ellipse cy="-18" rx="34" ry="8" fill="#cbd5e1" stroke="#334155" stroke-width="4"/>', BALL = (x, y) => `<circle cx="${x}" cy="${y}" r="10" fill="#fff" stroke="#475569" stroke-width="3"/><path d="M${x - 5} ${y - 3}l5 3 5-4M${x - 2} ${y + 6}l3-5" stroke="#94a3b8" stroke-width="2" fill="none"/>`;
+  const wayH = i => S.kind === "cup" ? landH("cup", 0, i === 2 ? 5 : 4, 96, i) : S.kind === "bin" ? (i === 0 ? `<path d="M-52 -28Q-30 -66 0 -26" fill="none" stroke="#94a3b8" stroke-width="3" stroke-dasharray="6 5"/>${BIN}${BALL(0, -22)}` : i === 1 ? `<path d="M-60 -10Q-52 -44 -36 -14" fill="none" stroke="#94a3b8" stroke-width="3" stroke-dasharray="6 5"/>${BIN}${BALL(-44, -10)}` : `<g transform="translate(-14 0)">${BIN}</g><path d="M-34 -40Q12 -66 46 28" fill="none" stroke="#94a3b8" stroke-width="3" stroke-dasharray="6 5"/>${BALL(48, 36)}`) : `<text y="18" text-anchor="middle" font-size="56" font-weight="900" fill="currentColor">${String.fromCharCode(65 + i)}</text>`;
+
+  const VBW = () => S.kind === "cup" ? "-48 -46 96 92" : "-64 -58 128 112";
+
+  /* the bar from 0 to 1: the winners first, then everyone else */
+  function barH(){
+    const F = facts(), w = Math.max(280, Math.round($("barBox").clientWidth - 8) || 900), x = 8, y = 26, h = 30, X = v => x + v * (w - 2 * x), L = F.R.filter(r => r.win).concat(F.R.filter(r => !r.win)), g = work(), Tt = F.T || 1; let s = "", at = 0;
+    const defs = `<defs>${CK.map(c => `<pattern id="hp${c}" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="10" height="10" fill="#fff"/><rect width="6" height="10" fill="${COLS[c][0]}"/></pattern>`).join("")}</defs>`;
+    L.forEach(r => { const a = X(at), b = X(at + r.n / Tt), C = COLS[r.c]; s += `<rect x="${f1(a)}" y="${y}" width="${f1(b - a)}" height="${h}" fill="${F.tried ? `url(#hp${r.c})` : C[0]}" stroke="${C[1]}" stroke-width="2"/>`; const sh = F.tried ? String.fromCharCode(65 + +r.id) : C[3], t = b - a > r.t.length * 9.6 + 8 ? r.t : sh; if(b - a > sh.length * 11 + 6) s += `<text x="${f1((a + b) / 2)}" y="${y + 21}" text-anchor="middle" class="bt" ${F.tried ? 'stroke="#fff" stroke-width="5" paint-order="stroke"' : ""} fill="${C[1]}">${esc(t)}</text>`; at += r.n / Tt; });
+    if(F.blank) s += `<rect x="${f1(X(at))}" y="${y}" width="${f1(X(1) - X(at))}" height="${h}" fill="#fff" stroke="#94a3b8" stroke-width="2" stroke-dasharray="7 5"/>${X(1) - X(at) > 170 ? `<text x="${f1((X(at) + X(1)) / 2)}" y="${y + 21}" text-anchor="middle" class="bt" fill="#be185d">not shared out yet</text>` : ""}`;
+    if(!F.T) s += `<rect x="${x}" y="${y}" width="${w - 2 * x}" height="${h}" fill="#fff" stroke="#94a3b8" stroke-width="2" stroke-dasharray="7 5"/>`;
+    const pw = F.T ? F.w / F.T : 0, br = (a, b, t, c, up, m) => {  return `<path d="M${f1(a)} ${up ? 21 : 60}v${up ? -6 : 6}H${f1(b)}v${up ? 6 : -6}" fill="none" stroke="${c}" stroke-width="2.6"/><text x="${f1(m)}" y="${up ? 10 : 82}" text-anchor="middle" class="bt" fill="${c}" stroke="#fff" stroke-width="5" paint-order="stroke">${t}</text>`; };
+    if(F.w && !F.blank){ const tw = g.p ? `P(win) = ${chT(F.w, F.T)}` : "a win", tn = g.q ? `P(no win) = ${chT(F.T - F.w, F.T)}` : "no win"; const ha = tw.length * 4.7 + 4, hb = tn.length * 4.7 + 4; let ma = clamp(X(pw / 2), ha, w - ha), mb = clamp(X((1 + pw) / 2), hb, w - hb); if(pw < 1 && mb - hb < ma + ha + 6){ mb = Math.min(w - hb, ma + ha + 6 + hb); ma = Math.min(ma, mb - hb - 6 - ha); } s += br(X(0), X(pw), tw, "#15803d", true, ma); if(pw < 1) s += br(X(pw), X(1), tn, "#475569", true, mb); }
+    s += `<g class="bn"><text x="${x}" y="78" text-anchor="middle">0</text><text x="${w / 2}" y="78" text-anchor="middle">½</text><text x="${w - x}" y="78" text-anchor="middle">1</text></g><path d="M${x} 57v6M${w / 2} 57v6M${w - x} 57v6" stroke="#334155" stroke-width="2"/>`;
+    return `<svg viewBox="0 0 ${w} 84" role="img" aria-label="A bar from 0 to 1, shared out between the results"><style>.bt{font:850 17px var(--uiFont)}.bn{font:700 18px var(--mathFont);fill:#334155}</style>${defs}${s}</svg>`;
+  }
+
+  /* ---------------- drawing the page ---------------- */
+  const ico = k => `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${KIND[k].ic}</svg>`;
+  const stp = (act, v, val, lo, hi, nm) => `<span class="stp"><button type="button" data-act="${act}" data-v="${v}:-1" aria-label="One fewer ${nm}"${val <= lo ? " disabled" : ""}>−</button><b>${val}</b><button type="button" data-act="${act}" data-v="${v}:1" aria-label="One more ${nm}"${val >= hi ? " disabled" : ""}>+</button></span>`;
+  function drawKinds(){ $("kindRow").innerHTML = Object.keys(KIND).map(k => `<button class="chipBtn" type="button" data-act="kind" data-v="${k}" aria-pressed="${k === S.kind}">${ico(k)}${KIND[k].nm}</button>`).join("") + `<input class="nameIn" id="stName" maxlength="24" placeholder="Name of the stall" aria-label="Name of the stall" autocomplete="off" value="${esc(cur().nm)}" />`; }
+  let spin = 0;
+  function drawPic(){
+    const z = cur(), g = work(), run = g.run;
+    if(S.kind === "wheel") $("pic").innerHTML = `<div class="pal">${CK.map(c => `<button class="sw2" type="button" data-act="pen" data-v="${c}" style="--c:${COLS[c][0]};--k:${COLS[c][1]}" aria-pressed="${S.pen === c}" aria-label="Paint with ${COLS[c][2]}" title="Paint with ${COLS[c][2]}">${COLS[c][3]}</button>`).join("")}<span style="margin-left:auto">Equal slices</span>${stp("sl", "n", z.sl.length, LIM.slMin, LIM.slMax, "slice")}</div><div class="picBox"><svg viewBox="-108 -108 216 216" id="whl">${wheelH(z.sl, { edit:true })}<g id="arr" transform="rotate(${f1(spin)})" pointer-events="none"><path d="M0 18V-52" stroke="#0f172a" stroke-width="7" stroke-linecap="round"/><path d="M0 -70L10 -46H-10Z" fill="#0f172a"/></g><circle r="9" fill="#fff" stroke="#0f172a" stroke-width="4" pointer-events="none"/></svg></div>`;
+    else if(S.kind === "dip") $("pic").innerHTML = `<div class="pal"><span>${facts().T} counters in the bag. Shake it, and take one without looking.</span></div><div class="picBox"><svg viewBox="-112 -92 224 200" id="bag">${bagH(z.ct, run && run.on != null ? run.on : -1)}</svg></div>`;
+    else $("pic").innerHTML = `<div class="pal"><span>Tap how it landed, every time you test it.</span></div><div class="tiles3">${z.R.map((r, i) => `<button class="tile" type="button" data-act="hit" data-v="${i}" style="--k:${COLS[r.c][1]};--l:${COLS[r.c][0]}44" aria-label="${esc(r.t)}: ${r.n} so far. Add one"><svg viewBox="${VBW()}" aria-hidden="true">${wayH(i)}</svg><span class="big">${r.n}</span><span>${esc(r.t || `result ${i + 1}`)}</span></button>`).join("")}</div>`;
+  }
+  function drawRes(){
+    const z = cur(), R = results(), F = facts(); let h = `<h3>${F.tried ? "What can happen" : S.kind === "dip" ? "Counters in the bag" : "The results on the wheel"}</h3>`;
+    if(!R.length) h += '<p class="note">Pick a colour above the wheel. Then tap the slices, or drag across them.</p>';
+    R.forEach((r, i) => { const C = COLS[r.c]; h += `<div class="rRow${r.win ? " win" : ""}${z.R ? " tr" : ""}"><span class="dot" style="--c:${C[0]};--k:${C[1]}">${z.R ? String.fromCharCode(65 + i) : C[3]}</span>${z.R ? `<input class="nm" data-nm="${i}" maxlength="18" value="${esc(z.R[i].t)}" aria-label="Name of result ${i + 1}" autocomplete="off" />` : `<span class="nm">${cap1(r.t)}</span>`}<span class="ct">${S.kind === "dip" ? stp("ct", r.id, r.n, 0, 20, r.t + " counter") : S.kind === "wheel" ? `${r.n} <small>${thing()[r.n === 1 ? 0 : 1]}</small>` : stp("rn", r.id, r.n, 0, LIM.test, r.t)}</span><button class="winB" type="button" data-act="win" data-v="${r.id}" aria-pressed="${r.win}" title="Does this one win?">${r.win ? "★ wins" : "wins?"}</button></div>`; });
+    if(S.kind === "own") h += `<div class="btns">${z.R.length < 4 ? '<button class="chipBtn" type="button" data-act="addR">+ A result</button>' : ""}${z.R.length > 2 ? '<button class="chipBtn" type="button" data-act="cutR">− The last one</button>' : ""}</div>`;
+    if(F.tried) h += `<p class="note">${F.T ? `${F.T} ${KI().many} so far. ` : ""}Nobody can work this one out, so test it. More goes make a better estimate.${S.kind === "bin" ? " Test it with throwers like the ones who will come to the fair." : ""}</p>`; else if(R.length) h += `<p class="note">${S.kind === "wheel" ? `${z.sl.length} equal slices, so every slice is equally likely.` : "Every counter is equally likely, if they feel the same."}</p>`;
+    $("res").innerHTML = h;
+  }
+  const luck = n => { const F = facts(); return F.tried && results().some(r => !r.win) ? pmfT(n, F.w, F.T) : pmf(n, F.p); };
+  function plotH(){
+    const g = work(), F = facts(), n = S.N, e = F.p * n, L = g.fairs, P = luck(n), M = mid90(P), a = Math.max(0, Math.min(Math.floor(e) - 9, M[0] - 2, ...L)), b = Math.min(n, Math.max(Math.ceil(e) + 9, M[1] + 2, ...L)), w = 340, X = v => 14 + (v - a) / Math.max(1, b - a) * (w - 28), ct = {}; L.forEach(v => { ct[v] = (ct[v] || 0) + 1; });
+    const top = Math.max(4, ...Object.values(ct)), d = Math.min(11, 74 / top, (w - 28) / Math.max(1, b - a) * .92); let s = "", seen = {};
+    L.forEach((v, i) => { const k = seen[v] = (seen[v] || 0) + 1; s += `<circle cx="${f1(X(v))}" cy="${f1(86 - (k - .5) * Math.min(d, 74 / top))}" r="${f1(d * .45)}" fill="${i === L.length - 1 && L.length < 60 ? "#be185d" : "#7c3aed"}"/>`; });
+    const stT = b - a > 16 ? 4 : 2; let tk = ""; for(let v = Math.ceil(a / stT) * stT; v <= b; v += stT) tk += `<path d="M${f1(X(v))} 87v4" stroke="#334155" stroke-width="1.6"/><text x="${f1(X(v))}" y="104" text-anchor="middle" font-size="12.500" font-weight="700" fill="#334155">${v}</text>`;
+    return `<svg viewBox="0 0 340 110" role="img" aria-label="One dot for every pretend fair">${L.length >= 20 ? `<rect x="${f1(X(M[0] - .5))}" y="6" width="${f1(X(M[1] + .5) - X(M[0] - .5))}" height="81" fill="#e2e8f0"/>` : ""}<path d="M8 87H332" stroke="#334155" stroke-width="2"/><path d="M${f1(X(e))} 4V87" stroke="#15803d" stroke-width="2.6" stroke-dasharray="6 4"/>${s}${tk}</svg>`;
+  }
+  const lineA = (k, q, done, v) => `<div class="ask"><label for="in_${k}">${q}</label>${done ? `<span class="v">${v}</span>` : `<input id="in_${k}" data-in="${k}" inputmode="${k === "e" || k === "t" ? "decimal" : "text"}" autocomplete="off" maxlength="12" value="${esc(work().said[k] || "")}" /><button class="go" type="button" data-act="chk" data-v="${k}">Check</button>`}</div>`;
+  function drawSide(){
+    const F = facts(), g = work(), B = brief(), n = S.N, e = F.p * n, pr = g.prize || 2; let h = "";
+    const met = B.filter(b => b[0]).length, fold = F.ready && g.e && (S.lvl !== "c" || g.t) && !g.open;
+    h += fold ? `<section class="card sc brf${met === B.length ? " done" : ""}"><h3 class="cardH">The brief: ${LVN[S.lvl]}</h3><button class="chipBtn" type="button" data-act="brf">${met === B.length ? "✓ All met" : `${met} of ${B.length} met`}</button></section>` : `<section class="card sc${met === B.length ? " done" : ""}"><h3 class="cardH">The brief</h3><div class="seg" role="group" aria-label="The brief">${Object.keys(LVN).map(l => `<button type="button" data-act="lvl" data-v="${l}" aria-pressed="${l === S.lvl}">${LVN[l]}</button>`).join("")}</div><ul class="chk">${B.map(b => `<li${b[0] ? ' class="ok"' : ""}>${b[1]}</li>`).join("")}</ul></section>`;
+    h += `<section class="card sc${g.e && (S.lvl !== "c" || g.t) ? " done" : ""}"><h3 class="cardH">${F.tried ? "Estimate it from your test" : "Work it out"}</h3>`;
+    if(!F.ready) h += `<p class="note">${F.blank ? `${F.blank === S.st.wheel.sl.length ? "Colour the wheel first." : `${F.blank} slice${F.blank === 1 ? " has" : "s have"} no colour yet.`}` : !F.T ? (F.tried ? "Test it first." : "Put some counters in the bag.") : !F.w ? "Which results win? Press <b>wins?</b> beside them." : `Test it at least 10 times. You have ${F.T}.`}</p>`;
+    else {
+      h += lineA("p", "The chance of a win", g.p, chH(F.w, F.T)); if(g.p) h += lineA("q", "The chance of no win", g.q, chH(F.T - F.w, F.T)); if(g.q) h += lineA("e", `Winners you expect in ${n} goes`, g.e, about(e));
+      if(g.e && S.lvl === "c"){ h += `<div class="ask"><span>The prize, in tickets</span><span style="grid-column:2 / -1">${stp("prize", "n", pr, 1, 9, "ticket")}</span></div>` + lineA("t", `Tickets you expect to keep from ${n} goes`, g.t, about(n - e * pr)); }
+      if(g.msg && !g.fairs.length) h += `<p class="say${g.good ? " good" : ""}" role="status">${g.msg}</p>`; const open = !g.p ? "p" : !g.q ? "q" : !g.e ? "e" : S.lvl === "c" && !g.t ? "t" : ""; if(open) h += `<div class="btns"><button class="chipBtn" type="button" data-act="show" data-v="${open}">Show me</button></div>`;
+    }
+    h += "</section>";
+    if(F.ready && g.e){ const L = g.fairs, P = luck(n), M = mid90(P), run = g.run; h += `<section class="card sc"><h3 class="cardH">Pretend fairs, ${n} goes each</h3><div class="plotB">${plotH()}</div><p class="note">${run ? `Go ${run.k} of ${n}: <b>${run.w}</b> winner${run.w === 1 ? "" : "s"}` : !L.length ? "Will you get exactly what you expect? Try one." : L.length < 20 ? `This time: <b>${L[L.length - 1]}</b> winner${L[L.length - 1] === 1 ? "" : "s"}. You expected ${about(e)}.` : `${L.length} fairs. Grey is <b>usual luck</b>: ${M[0]} to ${M[1]} winners.`}${F.tried ? `<br>Your test is an estimate, so each pretend fair uses a chance a bit more or a bit less than ${F.w} out of ${F.T}.` : ""}</p><div class="btns"><button class="chipBtn main" type="button" data-act="one"${run ? " disabled" : ""}>One fair</button><button class="chipBtn" type="button" data-act="many"${run ? " disabled" : ""}>50 more</button>${L.length ? `<button class="chipBtn" type="button" data-act="wipe"${run ? " disabled" : ""}>Clear</button>` : ""}</div></section>`; }
+    h += `<section class="card sc"><div class="btns" style="margin-top:0"><button class="chipBtn main" type="button" data-act="send"${F.ready && g.p ? "" : " disabled"}>Put it on the fair board</button>${S.kind === "wheel" ? `<button class="chipBtn" type="button" data-act="prW"${F.blank ? " disabled" : ""}>Print wheel</button>` : ""}<button class="chipBtn" type="button" data-act="prS"${F.w ? "" : " disabled"}>Print sign</button></div></section>`;
+    $("side").innerHTML = h;
+  }
+  function hint1(){ const F = facts(), g = work(); return F.blank ? (F.R.length ? "Share out the whole wheel." : "A blank wheel. <b>Who wins, and how often?</b>") : !F.T ? (F.tried ? "Test it, and count how it lands." : "An empty bag. <b>Who wins, and how often?</b>") : !F.w ? "Which results win?" : !F.ready ? "Keep testing." : !g.p ? `<b>What is the chance of a win?</b> ${F.tried ? "Use your test." : `Count the ${thing()[1]}.`}` : !g.q ? "A win and no win share 1. <b>What is the chance of no win?</b>" : !g.e ? `<b>How many winners do you expect in ${S.N} goes?</b>` : !g.fairs.length ? "Will the fair give you exactly that?" : "Would you be surprised by a number outside the grey part?"; }
+  function draw1(what){ if(!what){ drawKinds(); drawPic(); drawRes(); drawSide(); } else what.split(" ").forEach(w => ({ pic:drawPic, res:drawRes, side:drawSide })[w]()); $("barBox").innerHTML = barH(); $("hintB").innerHTML = `<div class="hIn">${hint1()}</div>`; }
+
+  /* ---------------- the fair board ---------------- */
+  /* one row, read: { p, k, m, g, w, P: how likely each number of winners is, e, lu, err } */
+  function readRow(r){
+    const o = { err:"" }, P = r.p.trim() ? readP(r.p) : null, g = r.g.trim(), w = r.w.trim(), z = r.z.trim();
+    if(r.p.trim()){ if(!P || P.whole && P.v > 1) o.err = "p:Write a chance as a fraction, a decimal or a percentage."; else if(P.v > 1) o.err = "p:A chance is never more than 1."; else if(r.tr && !P.m) o.err = "p:Write a test as wins out of goes, such as 12/50."; else if(r.tr && (P.m < 10 || P.m > LIM.test)) o.err = "p:A test has from 10 to 600 goes."; else { o.p = P.v; o.k = P.k; o.m = P.m; } }
+    const N = (t, a, b) => /^\d+$/.test(t) && +t >= a && +t <= b ? +t : null;
+    if(g){ o.g = N(g, 1, LIM.goes); if(o.g == null) o.err = o.err || `g:Goes: a whole number from 1 to ${LIM.goes}.`; }
+    if(w){ o.w = N(w, 0, LIM.goes); if(o.w == null) o.err = o.err || "w:Winners: a whole number."; else if(o.g != null && o.w > o.g){ o.err = o.err || "w:More winners than goes? Check the count."; o.w = null; } }
+    o.z = z ? N(z, 0, 99) : 2; if(o.z == null) o.err = o.err || "z:The prize: from 0 to 99 tickets.";
+    if(o.p != null){ o.n = o.g == null ? S.N : o.g; o.e = o.p * o.n; if(o.g != null){ o.P = r.tr ? pmfT(o.g, o.k, o.m) : pmf(o.g, o.p); o.lu = mid90(o.P); if(o.w != null) o.out = o.w < o.lu[0] || o.w > o.lu[1]; } }
+    return o;
+  }
+  const LET = i => String.fromCharCode(65 + i);
+  const trackH = (o, tr) => { const v = S.view, a = o.p != null ? `<i class="ex${tr ? " tr" : ""}" style="width:${f1(o.p * 100)}%"></i>` : "", b = v >= 1 && o.w != null && o.g ? `<i class="go2" style="width:${f1(o.w / o.g * 100)}%"></i>` : "", c = v >= 2 && o.lu && o.w != null ? `<i class="lu" style="left:${f1(clamp((o.lu[0] - .5) / o.g, 0, 1) * 100)}%;width:${f1((clamp((o.lu[1] + .5) / o.g, 0, 1) - clamp((o.lu[0] - .5) / o.g, 0, 1)) * 100)}%"></i>` : ""; return `<div class="trk" role="img" aria-label="${o.p != null ? `Expected ${num(o.p * 100, 0)}%` : "No chance yet"}${b ? `, got ${num(o.w / o.g * 100, 0)}%` : ""}"><i class="mid"></i>${a}${b}${c}</div>`; };
+  function order(){ const I = S.rows.map((_, i) => i); if(!S.sort || S.view < 1) return I; const D = S.rows.map(r => { const o = readRow(r); return o.p != null && o.w != null && o.g ? Math.abs(o.w / o.g - o.p) : 9; }); return I.sort((a, b) => D[a] - D[b] || a - b); }
+  function sums(){ const A = S.rows.map(readRow).filter(o => !o.err && o.P && o.w != null); if(!A.length) return null; let P = [1], g = 0, w = 0, e = 0, keep = 0; A.forEach(o => { P = conv(P, o.P); g += o.g; w += o.w; e += o.e; keep += o.g - o.w * (o.z == null ? 0 : o.z); }); return { n:A.length, g, w, e, keep, lu:mid90(P), out:A.filter(o => o.out).length }; }
+  const winN = o => o.e == null ? "" : `${Math.abs(o.e - Math.round(o.e)) < 1e-9 ? "" : "≈ "}${Math.round(o.e)}`;
+  function rowH(i){
+    const r = S.rows[i], o = readRow(r), bad = o.err ? o.err[0] : "", tix = S.tix, inp = (k, ph, lab, c) => `<input data-r="${i}" data-k="${k}" class="${c || ""}${bad === k ? " bad" : ""}" value="${esc(r[k])}" placeholder="${ph}" aria-label="${lab}, stall ${LET(i)}" autocomplete="off"${k === "nm" ? ' maxlength="24"' : ` maxlength="${k === "p" ? 12 : 4}" inputmode="${k === "p" ? "text" : "numeric"}"`} />`;
+    return `<div class="row${S.view >= 2 && o.out ? " out" : ""}" data-row="${i}"><span class="let">${LET(i)}</span><span class="cS">${inp("nm", "Name of the stall", "Name", "st")}</span><span class="cP pCell">${inp("p", r.tr ? "12/50" : "3/10", "Chance of a win")}<button class="srcB${r.tr ? " tried" : ""}" type="button" data-act="src" data-v="${i}" title="Counted: they could work it out. Tested: an estimate from trying it.">${r.tr ? "tested" : "counted"}</button></span><span class="cT">${trackH(o, r.tr)}</span><span class="cN"><label><span>Goes</span>${inp("g", "–", "Goes")}</label><label><span>${S.view < 1 && o.g == null ? `Expected in ${S.N}` : "Expected"}</span><b class="num${o.e == null ? " dim" : ""}" data-e>${winN(o) || "–"}</b></label><label><span>Winners</span>${inp("w", "–", "Winners")}</label>${tix ? `<label><span>Prize</span>${inp("z", "2", "Prize in tickets")}</label><label><span>Kept</span><b class="num" data-kp>${o.g != null && o.w != null && o.z != null ? o.g - o.w * o.z : "–"}</b></label>` : ""}</span><button class="xB" type="button" data-act="cut" data-v="${i}" title="Take this stall off" aria-label="Take stall ${LET(i)} off">×</button></div>`;
+  }
+  function allH(){ const T = sums(); if(!T || S.view < 1) return ""; const o = { p:T.e / T.g, g:T.g, w:T.w, lu:T.lu }; return `<div class="row all"><span></span><span class="cS">Everyone together</span><span class="cP" style="font-size:.86em">${T.n} stall${T.n === 1 ? "" : "s"}</span><span class="cT">${trackH(o, 0)}</span><span class="cN"><label><span>Goes</span><b class="num">${T.g}</b></label><label><span>Expected</span><b class="num">≈ ${Math.round(T.e)}</b></label><label><span>Winners</span><b class="num">${T.w}</b></label>${S.tix ? `<label><span></span><b></b></label><label><span>Kept</span><b class="num">${T.keep}</b></label>` : ""}</span><span></span></div>`; }
+  function hint2(){
+    const E = S.rows.map(readRow), i = E.findIndex(o => o.err), T = sums(), n = S.rows.length; if(!n) return "Every stall goes on the board before the fair. <b>Which one would you play?</b>"; if(i >= 0) return `<b>Stall ${LET(i)}:</b> ${E[i].err.slice(2)}`;
+    if(S.view === 0) return `Blue is the chance that each stall expects. <b>Which stall would you play? Why?</b>`; if(!T) return "Type in the goes and the winners for each stall."; if(S.view === 1) return "Green is what happened. <b>Which stall landed nearest to what it expected?</b>";
+    const h = T.n === 1 ? "" : T.out ? `${T.out} of ${T.n} ${T.out === 1 ? "is" : "are"} outside. ` : `All ${T.n} do. `; return `Grey is usual luck: at least 9 stalls in 10 should land there. ${h}<b>${T.out ? "Luck, or did something change?" : "Did anybody expect exactly the right number?"}</b>`;
+  }
+  function draw2(){
+    const n = S.rows.length, T = S.tix, head = `<div class="row hd"><span></span><span>Stall</span><span>Chance of a win</span><span><div class="axis"><span style="left:0">0</span><span style="left:50%">½</span><span style="left:100%">1</span></div></span><span>Goes</span><span>Winners expected${S.view < 1 ? `<br>(in ${S.N})` : ""}</span><span>Winners</span>${T ? "<span>Prize (tickets)</span><span>Tickets kept</span>" : ""}<span></span></div>`;
+    $("fair").classList.toggle("tix", T);
+    $("fair").innerHTML = `<div class="fTop"><div class="views" role="group" aria-label="Show">${["What we expect", "What we got", "Usual luck"].map((t, i) => `<button type="button" data-act="view" data-v="${i}" aria-pressed="${S.view === i}">${i + 1}. ${t}</button>`).join("")}</div>${S.view >= 1 && n > 2 ? `<button class="chipBtn" type="button" data-act="sort" aria-pressed="${!!S.sort}">Nearest first</button>` : ""}<span class="sp"></span><button class="chipBtn main" type="button" data-act="add"${n >= LIM.row ? " disabled" : ""}>+ A stall</button>${!n || S.eg ? `<button class="chipBtn" type="button" data-act="eg">${S.eg ? "Another example" : "Show an example"}</button>` : ""}${n ? `<button class="chipBtn" type="button" data-act="clr">${clrAsk ? "Clear everything?" : "Clear"}</button>` : ""}</div>${n ? `<div class="rows" style="--rh:50px">${head}${order().map(rowH).join("")}<div id="allRow">${allH()}</div></div>` : `<div class="rows"><p class="note" style="font-size:1.05em;max-width:38em;margin:22px auto;text-align:center">Before the fair, add every stall and its chance of a win. After the fair, type in its goes and its winners. The board keeps them on this computer.</p></div>`}<div class="keyR">${n ? `<span><i style="background:#93c5fd"></i>expected, counted</span><span><i style="background:repeating-linear-gradient(135deg,#bfdbfe 0 5px,#fff 5px 9px)"></i>expected, from a test</span>${S.view >= 1 ? '<span><i style="background:repeating-linear-gradient(135deg,#86efac 0 6px,#dcfce7 6px 11px)"></i>what we got</span>' : ""}${S.view >= 2 ? '<span><i style="background:#cbd5e1"></i>usual luck</span>' : ""}${S.eg ? "<span><b>This is an example.</b> The stalls and the results are made up.</span>" : ""}` : ""}</div>`;
+    $("hintB").innerHTML = `<div class="hIn">${hint2()}</div>`; fitRows();
+  }
+  /* rows as tall as the card allows, so that a class of 8 to 12 stalls needs no scrolling */
+  function fitRows(){ const b = $("boardCard"), r = document.querySelector(".fair .rows"); if(!r || !S.rows.length || window.innerWidth <= 980) return; let h = 62; do { r.style.setProperty("--rh", h + "px"); h -= 2; } while(h >= 32 && b.scrollHeight > b.clientHeight + 1); }
+  /* after typing in a row: everything but the boxes */
+  function fresh2(i){ const el = document.querySelector(`[data-row="${i}"]`), r = S.rows[i], o = readRow(r); if(!el) return; el.querySelector(".cT").innerHTML = trackH(o, r.tr); const e = el.querySelector("[data-e]"), kp = el.querySelector("[data-kp]"); e.textContent = winN(o) || "–"; e.classList.toggle("dim", o.e == null); if(kp) kp.textContent = o.g != null && o.w != null && o.z != null ? o.g - o.w * o.z : "–"; el.classList.toggle("out", S.view >= 2 && !!o.out); el.querySelectorAll("input").forEach(x => x.classList.toggle("bad", !!o.err && o.err[0] === x.dataset.k)); if($("allRow")) $("allRow").innerHTML = allH(); $("hintB").innerHTML = `<div class="hIn">${hint2()}</div>`; }
+  const EG = [["Spin to Win", "3/10", 0], ["Lucky Dip", "5/20", 0], ["Cup Drop", "14/50", 1], ["Rainbow Wheel", "4/12", 0], ["Bin Toss", "19/60", 1], ["Marble Bag", "2/8", 0], ["Bottle Cap", "21/50", 1], ["Big Wheel", "7/20", 0]];
+  function example(){ const rnd = Math.random; S.eg = 1; S.rows = EG.map(([nm, p, tr]) => { const q = readP(p), g = 28 + Math.floor(rnd() * 15); let c = q.v; if(tr){ /* the real chance is not quite the test's */ const a = [...Array(q.m + 1)].map(rnd).sort((x, y) => x - y); c = a[q.k]; } let w = 0; for(let i = 0; i < g; i++) if(rnd() < c) w++; return { nm, p, tr, g:String(g), w:String(w), z:"2" }; }); }
+
+  /* ---------------- pretend fairs ---------------- */
+  let raf = 0; const calm = () => window.matchMedia && matchMedia("(prefers-reduced-motion:reduce)").matches;
+  function stopRun(){ cancelAnimationFrame(raf); const g = W[S.kind]; if(g && g.run) g.run = null; }
+  /* a tested stall: a chance that would fit the test (a bit more or a bit less than it). Counted: nothing to guess */
+  function guessP(){ const F = facts(); if(!F.tried) return null; const a = [...Array(F.T + 1)].map(Math.random).sort((x, y) => x - y); return a[F.w]; }
+  /* one go: which slice, counter or result, each as likely as its size. c: the chance of a win for this fair, for a tested stall */
+  function goOne(c){
+    const z = cur(), F = facts();
+    if(z.R){ const A = z.R.map((r, i) => [i, r.n]), W2 = A.filter(v => z.win[v[0]]), L2 = A.filter(v => !z.win[v[0]]), win = !L2.length || Math.random() < (c == null ? F.p : c), G = win ? W2 : L2, t = G.reduce((a, v) => a + v[1], 0); let u = Math.random() * (t || G.length), j = 0; while(j < G.length - 1 && u >= (t ? G[j][1] : 1)) u -= t ? G[j++][1] : (j++, 1); return { i:G[j][0], win }; }
+    let i = Math.floor(Math.random() * F.T); if(z.sl) return { i, win:!!z.win[z.sl[i]] }; if(z.ct){ const L = bagL(z.ct); return { i, win:!!z.win[L[i]] }; } }
+  function oneFair(){
+    const g = work(), n = S.N, gp = guessP(), L = [...Array(n)].map(() => goOne(gp)), tot = L.filter(v => v.win).length, end = () => { g.run = null; g.fairs.push(tot); draw1("pic side"); };
+    if(calm()){ end(); return; } g.run = { k:0, w:0, on:null }; let t0 = 0, shown = -1; const dur = 110 * n, sp0 = spin, z = cur(), T = facts().T, kd = S.kind;
+    const step = ts => { if(!t0) t0 = ts; const q = (ts - t0) / dur; if(q >= 1){ end(); return; } const k = Math.floor(q * n), v = L[k]; if(z.sl){ const f = q * n - k, to = (v.i + .5) * 360 / T, fr = k ? (L[k - 1].i + .5) * 360 / T : sp0 % 360, turn = ((to - fr) % 360 + 360) % 360 + 360; spin = fr + turn * Math.min(1, f * 1.35); const a = $("arr"); if(a) a.setAttribute("transform", `rotate(${f1(spin)})`); } if(k !== shown){ shown = k; g.run.k = k + 1; g.run.w = L.slice(0, k + 1).filter(x => x.win).length; g.run.on = v.i; if(z.ct) $("bag").innerHTML = bagH(z.ct, v.i); else if(z.R) document.querySelectorAll(".tile").forEach((e, j) => { e.style.transform = j === v.i ? "translateY(-8px)" : ""; }); const nt = document.querySelector(".plotB + .note"); if(nt) nt.innerHTML = `Go ${k + 1} of ${n}: <b>${g.run.w}</b> winner${g.run.w === 1 ? "" : "s"}`; } if(kd === S.kind && g.run) raf = requestAnimationFrame(step); };
+    drawSide(); raf = requestAnimationFrame(step);
+  }
+
+  /* ---------------- answers ---------------- */
+  function check(k){
+    const F = facts(), g = work(), n = S.N, t = (g.said[k] || "").trim(), say = (m, ok) => { g.msg = m; g.good = ok ? 1 : 0; if(ok) g[k] = 1; }; if(!t){ say("Type your answer first."); return; }
+    const L = n => F.tried ? KI().many : thing()[n === 1 ? 0 : 1];
+    if(k === "p" || k === "q"){
+      const r = readP(t), want = k === "p" ? F.p : 1 - F.p, other = 1 - want, a = k === "p" ? F.w : F.T - F.w; if(!r) return say("Write a fraction, a decimal or a percentage, such as 3/8, 0.375 or 37.5%."); if(r.v > 1 + 1e-9) return say(r.whole ? `${t} is a number of ${L(2)}. A chance is from 0 to 1.` : "A chance is never more than 1.");
+      const c = isP(r, want); if(c === 2) return say(k === "p" ? (F.tried ? `Yes: ${F.w} of your ${F.T} ${L(2)} won. It’s an estimate.` : `Yes: ${F.w} of the ${F.T} ${L(2)}, and they’re all equally likely.`) : "Yes. The two chances make 1.", true); if(c === 1) return say("Close, but it’s rounded too much. Use two decimal places, or a fraction.");
+      if(isP(r, other) === 2) return say(k === "p" ? "That’s the chance of no win." : "That’s the chance of a win. What is left of 1?"); if(k === "p" && F.w !== F.T && Math.abs(r.v - F.w / (F.T - F.w)) < 1e-9) return say(`That compares the wins with the others. Compare them with all ${F.T}.`);
+      const nc = F.R.length, nw = F.R.filter(x => x.win).length; if(k === "p" && isP(r, nw / nc) === 2) return say(`${nw} of the ${nc} results win${nw === 1 ? "s" : ""}, but the results aren’t equally likely. Count the ${L(2)}.`);
+      return say(k === "p" ? `${F.tried ? "How many times did it win?" : `How many ${L(2)} win?`} How many ${L(2)} are there altogether?` : `P(win) and P(no win) share 1. ${F.T - F.w} of the ${F.T} ${L(2)} don’t win. So what is left?`);
+    }
+    const m = t.replace(/,/g, "").match(/^(?:about |≈ ?)?(-?\d+(?:\.\d+)?)(?:\s*(?:or|to|-)\s*(\d+(?:\.\d+)?))?$/i), V = m ? [+m[1]].concat(m[2] ? [+m[2]] : []) : null; if(!V) return say("Type a number."); const e = F.p * n;
+    if(k === "e"){ if(V.every(v => Math.abs(v - e) <= .5 + 1e-9)) return say(`Yes: ${chH(F.w, F.T)} of ${n} is ${num(e, 1)}${Math.abs(e - Math.round(e)) > 1e-9 ? `, so ${Math.abs(e % 1 - .5) < 1e-9 ? `${Math.floor(e)} or ${Math.ceil(e)}` : `about ${Math.round(e)}`}` : ""}.`, true); if(V.some(v => Math.abs(v - (n - e)) <= .5)) return say("That’s how many won’t win."); if(V.some(v => v > n)) return say(`There are only ${n} goes.`); if(V.some(v => v < 1) && e >= 1) return say(`That’s a chance. How many of the ${n} goes is it?`); return say(`Find ${chH(F.w, F.T)} of ${n}.`); }
+    const pr = g.prize || 2, want = n - e * pr; if(V.every(v => Math.abs(v - want) <= pr * .5 + 1e-9)) return say(`Yes: ${n} tickets come in, and about ${num(e * pr, 1)} go out as prizes.${want < 0 ? " This stall loses tickets." : ""}`, true); if(V.some(v => Math.abs(v - e * pr) <= pr * .5)) return say(`That’s how many you give away. ${n} tickets came in.`); if(V.some(v => Math.abs(v - (n - e)) <= .5)) return say(`Each winner gets ${pr} tickets, not 1.`); return say(`${n} tickets come in. Then give ${pr} tickets to each winner.`);
+  }
+  function showAns(k){ const F = facts(), g = work(), n = S.N, e = F.p * n; g[k] = 1; g.good = 1; g.msg = k === "p" ? (F.tried ? `${F.w} of the ${F.T} ${KI().many} won.` : `${F.w} of the ${F.T} ${thing()[1]} win, and they’re all equally likely.`) : k === "q" ? `${F.T} − ${F.w} = ${F.T - F.w}. The two chances make 1.` : k === "e" ? `${chH(F.w, F.T)} of ${n} is ${num(e, 1)}.` : `${n} tickets in, and about ${num(e * (g.prize || 2), 1)} out.`; }
+
+  /* ---------------- printing ---------------- */
+  function print(html){ $("printBox").innerHTML = html; const was = document.title; document.title = cap1(cur().nm.trim() || "Our stall"); setTimeout(() => { window.print(); document.title = was; }, 60); }
+  const winT = () => { const L = facts().R.filter(r => r.win).map(r => r.t); return L.length < 2 ? L[0] || "" : `${L.slice(0, -1).join(", ")} or ${L[L.length - 1]}`; };
+  const winS = () => S.kind === "wheel" ? `You win if it stops on ${winT()}` : S.kind === "dip" ? `You win if you take out ${winT()}` : S.kind === "bin" ? `You win if it ${winT().replace("in the bin", "goes in the bin").replace(/or in the bin/, "or goes in the bin")}` : S.kind === "cup" ? `You win if it lands ${winT()}` : `You win if you get ${winT()}`;
+  const chS = () => { const F = facts(); return `The chance of a win: ${work().p ? `<b>${chT(F.w, F.T)}</b>` : '<span class="g">&nbsp;</span>'}${F.tried ? " (from our test)" : ""}`; };
+  const nmS = () => esc(cur().nm.trim() || "Our stall");
+  function printW(){ print(`<section class="pp"><h1>${nmS()}</h1><p>${esc(winS())}. ${chS()}</p><svg viewBox="-104 -104 208 208" style="width:178mm;height:178mm;margin:7mm auto 0">${wheelH(cur().sl)}<circle r="1.6" fill="#0f172a"/></svg><p style="margin-top:7mm">Put a paper clip on the dot. Hold it there with the point of a pencil, and flick the clip. If it stops on a line, spin again.</p><div class="ft"><span>millsmathstools.au · Fair Day</span><span>MA4-PRO-C-01</span></div></section>`); }
+  function printS(){ const prz = work().prize || 2, z = cur(), F = facts(), wi = z.R ? z.R.findIndex((_, i) => z.win[i]) : 0, pc = z.sl && !F.blank ? `<svg viewBox="-104 -104 208 208" style="width:78mm;height:78mm">${wheelH(z.sl)}</svg>` : z.ct ? `<svg viewBox="-112 -92 224 200" style="width:84mm;height:75mm">${bagH(z.ct)}</svg>` : `<svg viewBox="${VBW()}" style="width:84mm;height:75mm;color:#15803d">${wayH(Math.max(0, wi))}</svg>`; print(`<section class="pp"><div class="sg"><h1>${nmS()}</h1><div class="pc">${pc}</div><div class="w">${esc(winS())}</div><div class="c">${chS()}</div><div class="w" style="color:#15803d">A win gets ${prz} ticket${prz === 1 ? "" : "s"}</div><div class="h">1 ticket for a go. ${KI().how}</div></div><div class="ft" style="margin-top:4mm"><span>millsmathstools.au · Fair Day</span><span></span></div></section>`); }
+
+  /* ---------------- what the buttons do ---------------- */
+  let clrAsk = 0, newAsk = 0;
+  const changed = () => { clearWork(); save(); };
+  function paint(i, c){ const z = cur(); if(z.sl && z.sl[i] !== c){ z.sl[i] = c; CK.forEach(k => { if(!z.sl.includes(k)) delete z.win[k]; }); changed(); return true; } return false; }
+  const ACT = {
+    kind:v => { stopRun(); S.kind = v; save(); draw1(); }, pen:v => { S.pen = v; drawPic(); }, lvl:v => setLvl(v),
+    sl:v => { const z = cur(), d = +v.split(":")[1], n = clamp(z.sl.length + d, LIM.slMin, LIM.slMax); if(n > z.sl.length) z.sl.push(""); else if(n < z.sl.length) z.sl.pop(); CK.forEach(k => { if(!z.sl.includes(k)) delete z.win[k]; }); changed(); draw1(); },
+    ct:v => { const z = cur(), [c, d] = v.split(":"), T = facts().T; if(+d > 0 && T >= LIM.dip) return; z.ct[c] = clamp(z.ct[c] + +d, 0, 20); changed(); draw1("pic res side"); },
+    rn:v => { const z = cur(), [i, d] = v.split(":"); z.R[i].n = clamp(z.R[i].n + +d, 0, LIM.test); changed(); draw1("pic res side"); }, hit:v => { if(facts().T >= LIM.test) return; stopRun(); cur().R[v].n++; changed(); draw1("pic res side"); },
+    win:v => { const z = cur(); if(z.win[v]) delete z.win[v]; else z.win[v] = 1; changed(); draw1("res side"); }, addR:() => { const z = cur(); z.R.push({ t:`result ${z.R.length + 1}`, c:KIND.own.C[z.R.length], n:0 }); changed(); draw1(); }, cutR:() => { const z = cur(); z.R.pop(); delete z.win[z.R.length]; changed(); draw1(); },
+    chk:v => { check(v); draw1("side"); const nx = { p:"q", q:"e", e:"t" }[v], el = $("in_" + (work()[v] ? nx : v)); if(el){ el.focus(); if(!work()[v]) el.select(); } }, show:v => { showAns(v); draw1("side"); }, prize:v => { const g = work(); g.prize = clamp((g.prize || 2) + +v.split(":")[1], 1, 9); g.t = 0; g.msg = ""; g.said.t = ""; drawSide(); },
+    one:() => { if(!work().run) oneFair(); }, many:() => { const g = work(); if(g.run) return; for(let i = 0; i < 50 && g.fairs.length < 1000; i++){ let w = 0; const gp = guessP(); for(let j = 0; j < S.N; j++) if(goOne(gp).win) w++; g.fairs.push(w); } draw1("side"); }, brf:() => { work().open = 1; drawSide(); }, wipe:() => { work().fairs = []; draw1("side"); },
+    send:() => { const F = facts(), z = cur(); if(S.eg){ S.rows = []; S.eg = 0; } if(S.rows.length >= LIM.row){ work().msg = "The board is full: 12 stalls."; work().good = 0; draw1("side"); return; } S.rows.push({ nm:z.nm.trim() || KI().nm, p:`${F.w}/${F.T}`, tr:F.tried ? 1 : 0, g:"", w:"", z:String(work().prize || 2) }); S.view = 0; setTab(2); }, prW:printW, prS:printS,
+    view:v => { S.view = +v; save(); draw2(); }, sort:() => { S.sort = S.sort ? 0 : 1; save(); draw2(); }, src:v => { S.rows[v].tr = S.rows[v].tr ? 0 : 1; save(); draw2(); }, add:() => { if(S.eg){ S.rows = []; S.eg = 0; } if(S.rows.length < LIM.row) S.rows.push({ nm:"", p:"", tr:0, g:"", w:"", z:"" }); save(); draw2(); const el = document.querySelector(`[data-r="${S.rows.length - 1}"][data-k="nm"]`); if(el) el.focus(); },
+    cut:v => { S.rows.splice(+v, 1); if(!S.rows.length) S.eg = 0; save(); draw2(); }, eg:() => { example(); if(S.view > 1) S.view = 1; save(); draw2(); }, clr:() => { if(!clrAsk && !S.eg){ clrAsk = 1; draw2(); setTimeout(() => { if(clrAsk){ clrAsk = 0; if(S.tab === 2) draw2(); } }, 4000); return; } clrAsk = 0; S.rows = []; S.eg = 0; S.view = 0; save(); draw2(); }
+  };
+  function setLvl(v){ S.lvl = v; $("lvlSel").value = v; const g = work(); g.msg = ""; if(!S.rows.length){ S.tix = v === "c"; $("tixSw").checked = S.tix; } save(); if(S.tab === 1) draw1("side"); else draw2(); }
+  function setTab(t){ stopRun(); S.tab = t; $("app").classList.toggle("t2", t === 2); [1, 2].forEach(i => $("mode" + i).setAttribute("aria-selected", String(i === t))); $("newBtn").textContent = "New stall"; save(); if(t === 1) draw1(); else draw2(); }
+  function newStall(){ if(S.tab === 2) setTab(1); const z = cur(), F = facts(), used = z.nm || F.R.length; if(used && !newAsk){ newAsk = 1; $("newBtn").textContent = "Start again?"; setTimeout(() => { newAsk = 0; $("newBtn").textContent = "New stall"; }, 3500); return; } newAsk = 0; $("newBtn").textContent = "New stall"; clearWork(); S.st[S.kind] = fresh(S.kind); save(); draw1(); }
+  document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-act]"); if(!b || b.disabled) return; const a = b.dataset.act; if(a !== "clr") clrAsk = 0; const id = `[data-act="${a}"][data-v="${b.dataset.v}"]`; ACT[a](b.dataset.v); if(!b.isConnected && !["chk", "add", "kind"].includes(a)){ const n = document.querySelector(b.dataset.v == null ? `[data-act="${a}"]` : id); if(n && !n.disabled && document.activeElement === document.body) n.focus({ preventScroll:true }); } });
+  document.addEventListener("input", e => { const t = e.target; if(t.id === "stName"){ cur().nm = t.value; save(); } else if(t.dataset.nm != null){ cur().R[t.dataset.nm].t = t.value; save(); drawPic(); $("barBox").innerHTML = barH(); } else if(t.dataset.in){ work().said[t.dataset.in] = t.value; } else if(t.dataset.r != null){ const i = +t.dataset.r; S.rows[i][t.dataset.k] = t.value; if(S.eg) S.eg = 0; save(); fresh2(i); } });
+  document.addEventListener("keydown", e => { const t = e.target; if(e.key === "Enter" && t.dataset && t.dataset.in){ e.preventDefault(); ACT.chk(t.dataset.in); } else if((e.key === "Enter" || e.key === " ") && t.dataset && t.dataset.sl != null){ e.preventDefault(); e.stopPropagation(); const i = t.dataset.sl; if(paint(+i, S.pen)){ draw1("pic res side"); const n = document.querySelector(`[data-sl="${i}"]`); if(n) n.focus(); } } else if(e.key === "Enter" && t.dataset && t.dataset.r != null){ const L = [...document.querySelectorAll(`[data-k="${t.dataset.k}"]`)], n = L[L.indexOf(t) + 1]; if(n){ n.focus(); n.select(); } else t.blur(); } }, true);
+  /* paint by tapping or dragging */
+  let brush = null;
+  document.addEventListener("pointerdown", e => { const p = e.target.closest && e.target.closest("[data-sl]"); if(!p || e.button) return; e.preventDefault(); const i = +p.dataset.sl; brush = { id:e.pointerId, c:cur().sl[i] === S.pen ? "" : S.pen }; if(p.hasPointerCapture && p.hasPointerCapture(e.pointerId)) p.releasePointerCapture(e.pointerId); if(paint(i, brush.c)) draw1("pic res side"); });
+  document.addEventListener("pointermove", e => { if(!brush || e.pointerId !== brush.id) return; const el = document.elementFromPoint(e.clientX, e.clientY), p = el && el.closest && el.closest("[data-sl]"); if(p && brush.c && paint(+p.dataset.sl, brush.c)) draw1("pic res side"); });
+  ["pointerup", "pointercancel"].forEach(t => document.addEventListener(t, () => { brush = null; }));
+
+  load();
+  const Q = new URLSearchParams(location.search); if(Q.get("tab") === "1" || Q.get("tab") === "2") S.tab = +Q.get("tab"); if(LVN[Q.get("level")]) S.lvl = Q.get("level"); if(KIND[Q.get("stall")]) S.kind = Q.get("stall");
+  const relay = () => { if(S.tab === 1) $("barBox").innerHTML = barH(); else fitRows(); };
+  const shell = MMTShell({ store:"mmt.fairDay.v1", layout:relay, modes:{ 1:() => setTab(1), 2:() => setTab(2) } });
+  $("mode1").addEventListener("click", () => setTab(1)); $("mode2").addEventListener("click", () => setTab(2)); $("newBtn").addEventListener("click", newStall);
+  $("lvlSel").value = S.lvl; $("lvlSel").addEventListener("change", e => setLvl(e.target.value)); $("nSel").value = String(S.N); $("nSel").addEventListener("change", e => { S.N = +e.target.value; Object.keys(W).forEach(k => { const g = W[k]; if(g.run) stopRun(); g.e = g.t = 0; g.fairs = []; g.msg = ""; g.said.e = g.said.t = ""; }); save(); setTab(S.tab); }); $("formSel").value = S.form; $("formSel").addEventListener("change", e => { S.form = e.target.value; save(); setTab(S.tab); }); $("tixSw").checked = S.tix; $("tixSw").addEventListener("change", e => { S.tix = e.target.checked; save(); if(S.tab === 2) draw2(); });
+  let rz = 0; window.addEventListener("resize", () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(relay); });
+  shell.setPanel(true); setTab(S.tab);
+  window.__FD__ = { S, W, facts, results, brief, readP, isP, pmf, pmfT, mid90, conv, readRow, sums, ACT, setTab, setLvl, draw1, draw2, KIND, COLS, fresh, check, work, shell, goOne, guessP, luck, bagL };
+})();
+</script>
+</body>
+</html>

@@ -26,7 +26,7 @@
     r:k => ({ vp:`leaves 1 over when you divide by ${k}`, lab:`Leaves 1 over after ÷ ${k}`, pl:`numbers that leave 1 over when you divide by ${k}`, t:v => v % k === 1, y:v => `${v} ÷ ${k} is ${Math.floor(v / k)}, and 1 over`, n:v => v % k ? `${v} ÷ ${k} leaves ${v % k} over` : `${v} ÷ ${k} leaves nothing over` }),
     d:k => ({ vp:`has exactly ${k} factors`, lab:`Exactly ${k} factors`, pl:`numbers with exactly ${k} factors`, t:v => facL(v).length === k, y:v => `the factors of ${v} are ${listAnd(facL(v))}`, n:v => { const F = facL(v); return F.length === 1 ? "1 has only one factor" : `${v} has ${F.length} factors: ${listAnd(F)}`; } })
   };
-  const CLC = new Map(), CL = id => { let c = CLC.get(id); if(!c){ const [a, k] = id.split(":"), z = k == null ? CLD[a] : CLD[a](+k); c = Object.assign({ id, a, k:+k }, z); CLC.set(id, c); } return c; };
+  const CLC = new Map(), CL = id => { let c = CLC.get(id); if(!c){ const [a, k] = id.split(":"), z = k == null ? CLD[a] : CLD[a](+k, id); c = Object.assign({ id, a, k:+k }, z); CLC.set(id, c); } return c; };
   const toN = N => [...Array(N).keys()].map(i => i + 1), inC = (id, N) => toN(N).filter(CL(id).t), cnC = (id, N) => inC(id, N).length;
   const lsT = (L, m) => L.length <= (m || 6) ? listAnd(L) : `${L.slice(0, 3).join(", ")}, …, ${L[L.length - 1]}`, lsC = L => L.length <= 6 ? L.join(", ") : `${L.slice(0, 3).join(", ")}, …, ${L[L.length - 1]}`;
   /* wrong counts, the likely ones first. Each has a reason that is true for this call and this class */

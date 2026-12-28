@@ -2834,6 +2834,38 @@ window.MMT_TOOL_LINKS = {
   ],
   "MA4-EQU-C-01": [
     {
+      title: "Is It True? Expressions, Equations and Checking",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-4/algebra/is-it-true/",
+      ideas: ["two-steps", "verify"],
+      note: "What an equation says, on a pair of scales. Four tabs. Say it with a letter: a story, a number sentence with a gap, then a letter (8 + n = 12, 3n + 2 = 14), words such as 'add 3 to a number, then double it', and 6 students for every teacher. Expression or equation: one tray says what 3x + 2 is worth, two pans say that two amounts are the same. Test it: put a number in the bags, say what the scales will do, then drag x until they are level; one answer, none, or every number. Build one: start with x = 4, do the same to both sides again and again, find the line that went wrong, and go back. Tile colours in Settings.",
+      tags: ["equations", "expressions", "expression or equation", "pronumeral", "variable", "unknown", "number sentence", "equal sign", "equals", "balance", "balance scales", "scales", "substitution", "check", "verify", "solution", "is it a solution", "equivalent equations", "same to both sides", "word sentences to algebra", "writing equations", "algebra", "solve", "guess and check"]
+    },
+    {
+      title: "Keep It Level: Solving on the Scales",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-4/algebra/keep-it-level/",
+      ideas: ["two-steps", "verify"],
+      note: "Solve equations by doing the same to both pans, with the written working growing beside the scales. Four tabs: One step, Two steps, x on both sides (up to two steps), and Scales or line? (the same moves on the scales and on a double number line). The class chooses each move and sees what it does: a move on one pan tips the scales, and a move that is allowed but doesn't help can be made and taken back. Take-aways are −1 tiles, removed with zero pairs that the class drags together. The scales fade by level: every block, then weights, then the next line written first, then working only with the scales as the check. Take things off by hand in Explore, or type your own equation. Tile colours in Settings.",
+      tags: ["equations", "solve", "solving equations", "one-step equations", "two-step equations", "x on both sides", "unknown on both sides", "pronumerals on both sides", "balance", "balance method", "balance scales", "scales", "same to both sides", "opposite operations", "inverse operations", "undo", "zero pairs", "negative tiles", "algebra tiles", "equivalent equations", "formal working", "written working", "check", "substitute", "bags and blocks", "double number line", "linear equations"]
+    },
+    {
+      title: "What’s the Equation? Stories and Formulas",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-4/algebra/whats-the-equation/",
+      ideas: ["two-steps", "verify"],
+      note: "Turn a story into an equation, solve it, and check it in the story. Four tabs: Which equation fits? (two stories with the same numbers, such as 3x + 6 = 48 and 3(x + 6) = 48), Write it and solve it (let x be …, a bar model, the equation, the working, the answer to the question asked), Into a formula (perimeter, area, speed, angle sums and made-up costs: is the letter you want by itself, or is there an equation to solve?), and Does it fit? (what 4.5 buses, 2.5 hours or −4 metres means). The class chooses the bar model at Sweet and Mild and builds it from Medium. A button opens the same equation in Keep It Level. Type your own story and equation, or your own formula numbers.",
+      tags: ["equations", "word problems", "worded problems", "stories", "writing equations", "forming equations", "bar model", "bar models", "tape diagram", "let x be", "define the pronumeral", "pronumeral", "solve", "solving equations", "two-step equations", "brackets", "formula", "formulas", "substitute into a formula", "perimeter", "area", "speed", "distance", "angle sum", "cost", "check", "does the answer make sense", "rounding in context", "linear equations"]
+    },
+    {
+      title: "Two Ways Back: Solving x² = c",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-4/algebra/two-ways-back/",
+      ideas: ["quadratic"],
+      note: "Why x² = 9 has two answers, and how to find them. A square stands on the number line between 0 and x, on either side of 0. Four tabs: Why two? (slide x and find every place where the area is 9; why x² = 0 has one answer and x² = −4 has none), Exact or about? (closing in on √10 on the number line, with the MMT scientific calculator from Medium; √10 is exact and 3.16 is about as big), Share first (3x² = 48 as three equal squares, and how (3x)² is different), and Into a formula (A = s², S = 6s², A = πr², c² = a² + b²: which of the two answers fit the story?). A setting stands the areas up as a graph. Type your own numbers on every tab.",
+      tags: ["quadratic equations", "quadratics", "solve quadratic equations", "x² = c", "ax² = c", "x squared", "square root", "square roots", "two solutions", "positive and negative", "plus or minus", "exact", "surd", "decimal places", "rounding", "no solution", "number line", "area of a square", "formula", "formulas", "area of a circle", "radius", "surface area", "cube", "Pythagoras", "calculator", "equations"]
+    },
+    {
       title: "Equations — Double Number Line",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-4/algebra/double-numberline/",
@@ -3924,6 +3956,14 @@ window.MMT_TOOL_LINKS = {
       tags: ["probability", "experiment", "relative frequency", "experimental probability", "complementary events", "prediction", "spreadsheet", "expected number", "whole class", "bin toss"]
     },
     {
+      title: "Bin Toss — Lesson Plan for Two Days",
+      kind: "Lesson plan",
+      url: "/interactive-tools/stage-4/statistics-probability/bin-toss/lesson-plan.html",
+      ideas: ["chance-experiments", "complementary"],
+      note: "Two 60-minute lessons, one page each, to go with Bin Toss and its worksheet. Day 1: predict, throw 30 times, estimate the chance, set a price. Day 2: say what you expect, play for the money, count it, and decide if the difference was luck or the price. With what to get ready, questions to ask, what to watch for, and how far luck can go.",
+      tags: ["lesson plan", "printable", "bin toss", "probability", "experimental probability", "observed probability", "relative frequency", "complementary events", "expected number", "break-even", "profit", "hands-on", "whole class", "stage 4"]
+    },
+    {
       title: "Bin Toss: Student Interactive",
       kind: "Game",
       url: "/interactive-tools/stage-4/statistics-probability/bin-toss/student-interactive/",
@@ -3946,6 +3986,70 @@ window.MMT_TOOL_LINKS = {
       ideas: ["chance-experiments"],
       note: "To print for your class size (15 to 32): a number card for each student, numbers to draw from a box, and 18 cards that fold over a string from 0 (impossible) to 1 (certain). The first page says how to play four games without a computer, what to ask when you hear a common mistake, and the answers for your class, with how far along 3 metres of string each card goes.",
       tags: ["printable", "cards", "number cards", "hands-on", "string", "clothesline", "number line", "probability", "chance", "sample space", "impossible", "certain", "whole class", "game", "movement", "no devices", "lesson plan", "stage 4"]
+    },
+    {
+      title: "Which Bag? Better Chances and Sharing Out 1",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-4/statistics-probability/which-bag/",
+      ideas: ["chance-experiments"],
+      note: "3 red of 8, or 4 red of 12? You win on red, so which bag? Four tabs, and each ends in a team game. Which bag? (more reds can still be a worse chance: choose, then 10, 100 and 1,000 draws from each; a team sets a trap with two bags of its own). Fix the bag (make the chance of red a half, or three quarters, in the fewest moves; teams bid: 'We can do it in 3'). Share out 1 (a wheel unrolls into a bar from 0 to 1: make one part bigger and the others must shrink; crack a secret wheel from its clues). Can it be right? (a table of chances that adds to more than 1 or less than 1, or has a chance below 0, can't be right: say why, then fix it). Three levels; fractions, decimals or percentages; type your own.",
+      tags: ["probability", "chance", "outcomes", "favourable outcomes", "equally likely", "better chance", "compare fractions", "counters", "bag", "spinner", "wheel", "sum of probabilities", "probabilities total 1", "add to 1", "missing probability", "0 to 1", "theoretical probability", "observed", "relative frequency", "simulation", "fractions", "decimals", "percentages", "game", "team game", "whole class", "whole-class game", "stage 4"]
+    },
+    {
+      title: "Which Bag? — Pages to Print, with Real Bags and Counters",
+      kind: "Lesson plan",
+      url: "/interactive-tools/stage-4/statistics-probability/which-bag/bags.html",
+      ideas: ["chance-experiments"],
+      note: "At three levels: a page on how to run five activities, what to ask when you hear a common mistake, and the answers (with how often 20 draws would really show the better bag); two sheets for each group (20 draws from each bag and the whole class's total, then set a trap and fix the bag); a wheel to colour, with a strip exactly as long as its edge that rolls out into the bar from 0 to 1; and ten tables of chances to cut out and sort into could be right and can't be right.",
+      tags: ["printable", "worksheet", "hands-on", "bags", "counters", "experiment", "tally", "wheel", "spinner", "card sort", "sorting", "probability", "chance", "probabilities total 1", "observed", "group work", "lesson plan", "stage 4"]
+    },
+    {
+      title: "Everyone Else: The Complement",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-4/statistics-probability/everyone-else/",
+      ideas: ["complementary"],
+      note: "'More than 10' and 'less than 10' sound like opposites, but one person is in neither. Four tabs, and each ends in a team game. Everyone else (is everybody in exactly one of the two calls? One person is enough to show it's not a complement, even when the chances add up to 1; then everyday events, such as win, draw and lose). Count the rest (count the quicker side and take it from 1, in fractions, decimals and percentages; find the pairs that make 1). I cut, you choose (one team cuts the class in two, the other team chooses a side, and each person is a point: the fairest cut is the best one). One event, five pictures (a list, a bar, a wheel, a circle in a box and a table; find the one that is lying). For a class of 15 to 32. Three levels; type your own.",
+      tags: ["probability", "chance", "complement", "complementary events", "not", "everyone else", "sum of probabilities", "probabilities total 1", "add to 1", "1 minus", "one take away", "event", "sample space", "at least", "at most", "more than", "less than", "even", "odd", "prime", "multiples", "Venn diagram", "circle in a box", "wheel", "table", "fractions", "decimals", "percentages", "game", "team game", "whole class", "whole-class game", "stage 4"]
+    },
+    {
+      title: "Everyone Else — Pages to Print: Pairs That Make 1 and Five Pictures",
+      kind: "Lesson plan",
+      url: "/interactive-tools/stage-4/statistics-probability/everyone-else/pairs.html",
+      ideas: ["complementary"],
+      note: "At three levels, for a class of 15 to 32: a page on how to run four activities (two of them with the whole class, using the number cards from Are You In?), what to ask when you hear a common mistake, and the answers; a sheet for each pair of students (is it everyone, once? count the rest, what is left of 1, and a score table for I cut, you choose); 24 cards to match into pairs that make 1; and four events drawn five ways, to cut out and match.",
+      tags: ["printable", "worksheet", "hands-on", "cards", "card match", "matching", "pairs", "memory", "probability", "chance", "complement", "complementary events", "probabilities total 1", "fractions", "decimals", "percentages", "group work", "lesson plan", "stage 4"]
+    },
+    {
+      title: "Count It or Try It? Expected and Observed Probability",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-4/statistics-probability/count-it-or-try-it/",
+      ideas: ["chance-experiments"],
+      note: "Expected probability: count the outcomes, if they are equally likely. Observed probability: try it, a lot of times. Four tabs, and each ends in something to do. Count it or try it? (sort the chances you can work out at your desk from the ones you can't, then drop a paper cup in groups and put everybody's drops together; nobody can look up the answer). Fair or loaded? (a secret die: how many rolls before you make the call? Then paper dice, some with a coin taped inside). 10 or 100? (is it easier to win with 10 flips or with 100? It depends on the rule). Our machine (random numbers on a calculator or a spreadsheet: 20 goes each, then the whole class together). Three levels; type in your own results.",
+      tags: ["probability", "chance", "expected probability", "theoretical probability", "observed probability", "experimental probability", "relative frequency", "estimate", "chance experiment", "trials", "equally likely", "fair", "biased", "loaded die", "cup drop", "paper cup", "bottle cap", "dice", "coin", "simulation", "random number generator", "random numbers", "spreadsheet", "calculator", "law of large numbers", "variation", "class results", "fractions", "decimals", "percentages", "hands-on", "game", "team game", "whole class", "stage 4"]
+    },
+    {
+      title: "Count It or Try It? — Pages to Print: Cup Drop, Loaded Die, 10 or 100 and Our Machine",
+      kind: "Lesson plan",
+      url: "/interactive-tools/stage-4/statistics-probability/count-it-or-try-it/sheets.html",
+      ideas: ["chance-experiments"],
+      note: "At three levels: a page on how to run the four activities, what to ask when you hear a common mistake, and the answers; a sheet for each group's cup drop; a sheet for each pair's secret die and for 10 or 100; a sheet for each student's 20 goes on a random number machine, with the keys to press and the spreadsheet formulas; and two paper dice to cut out and fold, one of them with a coin taped inside.",
+      tags: ["printable", "worksheet", "hands-on", "experiment", "cup drop", "paper dice", "net of a cube", "loaded die", "coin", "random numbers", "random number generator", "spreadsheet", "calculator", "probability", "chance", "expected probability", "observed probability", "relative frequency", "tally", "group work", "lesson plan", "stage 4"]
+    },
+    {
+      title: "Fair Day: Design a Stall and Predict the Winners",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-4/statistics-probability/fair-day/",
+      ideas: ["chance-experiments", "complementary"],
+      note: "Two lessons that end in a school fair. Groups design a stall (a wheel, a lucky dip, a cup drop, a bin toss, or their own idea) to a brief, work out or test the chance of a win, and predict the winners. On the day, the fair board shows what every stall in the class expected, what it got, and whether the difference is usual luck. Pretend fairs to try first; print the wheel and the sign. Keeps the stalls on your computer from one lesson to the next. Three levels.",
+      tags: ["probability", "chance", "expected probability", "theoretical probability", "observed probability", "experimental probability", "relative frequency", "complementary events", "expected number", "chance experiment", "design", "project", "investigation", "school fair", "fete", "stall", "spinner", "wheel", "lucky dip", "cup drop", "bin toss", "prediction", "variation", "class results", "simulation", "fractions", "decimals", "percentages", "hands-on", "group work", "game", "whole class", "stage 4"]
+    },
+    {
+      title: "Fair Day — Two Lessons and Pages to Print",
+      kind: "Lesson plan",
+      url: "/interactive-tools/stage-4/statistics-probability/fair-day/pages.html",
+      ideas: ["chance-experiments", "complementary"],
+      note: "At three levels: a plan for the two lessons (plan it, then run it), a page of things to know (how far luck can go, common mistakes, support and extension), the stall planner with the brief, the sheet for the day, a fair pass with a short report for each student, a sign, two blank wheels to colour and spin with a paper clip, and tickets.",
+      tags: ["printable", "worksheet", "lesson plan", "hands-on", "project", "investigation", "school fair", "stall", "planner", "blank spinner", "wheel template", "tickets", "tally", "expected probability", "observed probability", "probability", "chance", "group work", "stage 4"]
     },
     {
       title: "Probability — Whole Topic Worksheet",

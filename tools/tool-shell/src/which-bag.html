@@ -1,0 +1,551 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Which Bag? Better Chances and Sharing Out 1 | Mills Maths Tools</title>
+  <meta name="description" content="3 red of 8, or 4 red of 12? Choose the bag with the better chance, set a trap for the other team, fix a bag in the fewest moves, unroll a wheel into a bar from 0 to 1, and find the table of chances that can’t be right. All the outcomes share 1." />
+  <style>
+/*@SHELL_CSS@*/
+/*@INC relate/stage.css@*/
+/*@INC relate/bits.css@*/
+/*@INC relate/steps.css@*/
+/*@INC relate/parts.css@*/
+
+    /* ================= Which Bag? (2026-12-28) ================= */
+    .lvls{ display:inline-flex; gap:4px; padding:4px; border-radius:999px; background:#f1f5f9; vertical-align:middle; margin-left:8px; } .lvls button{ appearance:none; border:none; background:none; border-radius:999px; padding:7px 13px; font:900 .86rem/1.1 var(--uiFont); color:var(--muted); cursor:pointer; } .lvls button:hover{ color:var(--ink); } .lvls button[aria-pressed="true"]{ background:#fff; color:var(--accD); box-shadow:0 2px 6px rgba(15,23,42,.14); } .lvls button:focus-visible{ outline:none; box-shadow:0 0 0 3px rgba(37,99,235,.3); }
+    .lvlRow{ display:inline-block; margin:12px 14px 0 0; font-size:.86rem; }
+    .ovRow .ovChip:not(.gph){ white-space:normal; max-width:100%; text-align:left; line-height:1.22; }
+    .app[data-fsz] .ovCard .ovChip{ font-size:.95em; } .app[data-fsz] .ovCard .ovBtns .ovChip{ font-size:.88em; }
+    .ovCard .ovBtns .ovChip{ white-space:normal; line-height:1.2; }
+    .c1{ color:#1d4ed8; } .cRd{ color:#b91c1c; } .c3{ color:#6d28d9; } .tm0{ color:#6d28d9; } .tm1{ color:#0f766e; }
+    @media (max-height:745px) and (min-width:701px){ .qFig.sc{ width:min(470px,100%); } .qSlotWrap{ padding:12px 0 8px; } }
+    @media (max-width:700px){ .lvls{ margin-left:0; margin-top:6px; } .lvlRow{ display:block; } }
+    .wl:has(> .wx:empty){ display:none; }
+    .app[data-fsz="l"] .stepr{ gap:.2em; font-size:.88em; } .app[data-fsz="l"] .stepr button{ width:1.75em; height:1.75em; }
+    .ownGrid .two input{ min-width:0; } .ownGrid .rw{ grid-column:1/-1; display:grid; grid-template-columns:minmax(0,1fr) 6em; gap:8px; } .ownGrid .rw input:last-child{ text-align:center; }
+    @media (max-width:700px){ .boardMain .boardWrap{ height:clamp(630px,160vw,700px); } }
+    @media (max-width:760px){ .app .modeSwitch{ grid-template-columns:repeat(4,minmax(0,1fr)); } }
+    @media (max-width:360px){ #allBtn{ display:none; } }
+    @media (max-width:700px){ .app .ovCard .ovBtns .ovChip{ min-height:34px; } }
+    .said{ font-weight:850; font-size:1.02em; line-height:1.35; border-left:4px solid #7c3aed; padding:.05em 0 .05em .6em; margin:.35em 0 .3em; }
+    .thr3{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.35em; margin:.35em 0; } .app .ovCard .thr3 .ovChip{ min-width:0; white-space:normal; line-height:1.15; justify-content:center; padding:.5em .2em; }
+    .bgH{ font-weight:900; margin:.35em 0 0; display:flex; justify-content:space-between; align-items:baseline; gap:.5em; } .bgH small{ font-weight:750; color:var(--muted); font-size:.86em; } .ovCard .stepr.rdS span{ color:#991b1b; } .ovCard .stepr.blS span{ color:#1e40af; }
+    .rul{ display:grid; gap:.3em; margin:.3em 0; padding:0; list-style:none; } .rul li{ border:1.5px solid var(--border); border-radius:.6em; padding:.32em .6em; font-weight:800; line-height:1.3; background:#fff; } .rul li.y{ border-color:#86efac; background:#f0fdf4; } .rul li.y::after{ content:" ✓"; color:#15803d; } .rul li.n{ border-color:#fecaca; background:#fef2f2; } .rul li.n::after{ content:" ✗"; color:#b91c1c; }
+    .ovCard .stepr span{ min-width:0; overflow-wrap:anywhere; }
+    .two2{ display:grid; grid-template-columns:1fr 1fr; gap:.4em; margin:.35em 0; } .app .ovCard .two2 .ovChip{ min-width:0; white-space:normal; line-height:1.15; justify-content:center; padding:.5em .3em; }
+    .key2{ font-weight:850; margin:.35em 0 0; } .app .ovCard .ovChip.no{ background:#fef2f2; border-color:#fecaca; color:#991b1b; }
+  </style>
+<!--@HEAD@-->
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="mmtTopbar">
+      <!--@BRAND@-->
+      <div class="mmtTopTitle">Which Bag?</div>
+      <div class="topActions">
+        <div class="menuWrap">
+          <button class="btn" id="settingsBtn" type="button" aria-haspopup="true" aria-expanded="false">Settings &#9662;</button>
+          <nav class="dropMenu settingsMenu" id="settingsMenu" aria-label="Settings">
+            <div class="settingsHead">New questions</div>
+            <label class="selRow" id="lvlRow"><span>Level</span>
+              <select id="lvlSel" aria-label="Level"><option value="a">Getting started</option><option value="b">Core</option><option value="c">Going further</option></select></label>
+            <div class="settingsRule" role="separator"></div>
+            <div class="settingsHead">On screen</div>
+            <label class="selRow" id="formRow"><span>Chances as</span>
+              <select id="formSel" aria-label="Chances as"><option value="f">Fractions</option><option value="d">Decimals</option><option value="p">Percentages</option></select></label>
+            <!--@FSZ@-->
+          </nav>
+        </div>
+        <!-- mmt-links -->
+        <!-- /mmt-links -->
+        <button class="btn btn-primary" id="newBtn" type="button" title="New question (Enter)">New question</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="card boardCard" id="boardCard">
+        <div class="boardTop">
+          <div class="modeSwitch" id="modeSw" role="tablist" aria-label="Part">
+            <button class="modeBtn" id="mode1" role="tab" aria-selected="true" type="button" title="Which bag? The better chance, not the most reds (1)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7C5 10 3.500 14 4.500 18Q5 21 12 21Q19 21 19.500 18C20.500 14 19 10 15 7Z"/><path d="M8.500 3.500Q12 5 15.500 3.500L15 7H9Z"/><circle cx="10" cy="15.500" r="1.600"/><circle cx="14.500" cy="15.500" r="1.600"/></svg></span>
+              <span class="txt">Which bag?<small>the better chance</small></span>
+            </button>
+            <button class="modeBtn" id="mode2" role="tab" aria-selected="false" type="button" title="Fix the bag: make the chance you want, in the fewest moves (2)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h8M8 5v8"/><path d="M14 17h7"/><circle cx="17.500" cy="7" r="3"/><circle cx="7" cy="18.500" r="2.500"/></svg></span>
+              <span class="txt">Fix the bag<small>in the fewest moves</small></span>
+            </button>
+            <button class="modeBtn" id="mode3" role="tab" aria-selected="false" type="button" title="Share out 1: every wheel is one whole, shared out (3)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 12V3M12 12L19.800 16.500M12 12L5 17.700"/></svg></span>
+              <span class="txt">Share out 1<small>a wheel for the fair</small></span>
+            </button>
+            <button class="modeBtn" id="mode4" role="tab" aria-selected="false" type="button" title="Can it be right? Check a table of chances (4)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.500" y="4" width="17" height="16" rx="2"/><path d="M3.500 9.300h17M3.500 14.700h17M14 4v16"/></svg></span>
+              <span class="txt">Can it be right?<small>a table of chances</small></span>
+            </button>
+          </div>
+          <!--@INC relate/topright.html@-->
+        </div>
+        <!--@INC relate/boardmain.html@-->
+      </section>
+
+      <!--@INC relate/side.html@-->
+    </main>
+  </div>
+
+  <!--@INC relate/qcard.html@-->
+
+<script>
+/*@SHELL_JS@*/
+</script>
+<script>
+(function(){
+  "use strict";
+/*@INC relate/util.js@*/
+
+/*@INC relate/bits.js@*/
+
+  /* ---------------- this tool ---------------- */
+  const STORE = "mmt.whichbag.v1";
+  const TABS = [1, 2, 3, 4];
+  const TAG = { 1:"Comparing chances", 2:"Making a chance", 3:"The chances add up to 1", 4:"Checking chances" };
+  const SET0 = { tab:1, lvl:"a", form:"f" };
+  const IC = {
+    bag:`<path d="M9 7C5 10 3.500 14 4.500 18Q5 21 12 21Q19 21 19.500 18C20.500 14 19 10 15 7Z"/><path d="M8.500 3.500Q12 5 15.500 3.500L15 7H9Z"/><circle cx="10" cy="15.500" r="1.600"/><circle cx="14.500" cy="15.500" r="1.600"/>`,
+    fix:`<path d="M4 9h8M8 5v8"/><path d="M14 17h7"/><circle cx="17.500" cy="7" r="3"/><circle cx="7" cy="18.500" r="2.500"/>`,
+    whl:`<circle cx="12" cy="12" r="9"/><path d="M12 12V3M12 12L19.800 16.500M12 12L5 17.700"/>`,
+    tab:`<rect x="3.500" y="4" width="17" height="16" rx="2"/><path d="M3.500 9.300h17M3.500 14.700h17M14 4v16"/>`
+  };
+  const LVW = { a:"Getting started", b:"Core", c:"Going further" };
+  const outcomeOf = () => ["MA4-PRO-C-01", "Solves problems involving the probabilities of simple chance experiments"];
+
+/*@INC relate/stage.js@*/
+
+/*@INC relate/steps.js@*/
+
+/*@INC relate/parts.js@*/
+
+/*@INC chance/chance.js@*/
+
+/*@INC chance/crowd.js@*/
+
+/*@INC chance/play.js@*/
+
+/*@INC chance/share.js@*/
+
+/*@INC chance/say.js@*/
+
+/*@INC chance/onebar.js@*/
+
+/*@INC chance/bag.js@*/
+
+/*@INC chance/stage4.js@*/
+
+/*@INC chance/shares.js@*/
+
+  /* larger text: the bags, the bars and the words share one board, so the text grows only as far as the board has room for */
+  { const lb = layoutBoard; layoutBoard = () => { lb(); G.u = Math.max(G.u / G.fz, Math.min(G.u, G.H / 21)); }; }
+  /* ================= a bag is [red, blue] ================= */
+  const RB = { r:["#ef4444", "#991b1b"], b:["#bfdbfe", "#2563eb"] }, AB = ["A", "B"];
+  const tB = z => z[0] + z[1], pR = z => rat(z[0], z[0] + z[1]), nOf = (n, d) => `<span class="nw">${vs(n)} of ${vs(d)}</span>`, isA = n => n === 1 ? "is" : "are", rW = (n, c) => `${n} ${c}`, bagT = z => `${z[0]} red, ${z[1]} blue`;
+  /* 3 of 8, and what that is in decimals or percentages if that is how chances are written */
+  const cntT = (n, d) => { const q = rat(n, d), f = S.set.form; return `${n} of ${d}${f === "f" ? "" : ends10(q) ? ` = ${cT(q)}` : ` ≈ ${f === "p" ? p0n(q) : vs(q.v, 2)}`}`; };
+  /* the exact chance of 0, 1, … n reds in n draws (with logarithms, so that 1,000 draws don’t round to nothing), and the chance that one bag is ahead of another */
+  const LFA = [0], lnF = n => { for(let i = LFA.length; i <= n; i++) LFA[i] = LFA[i - 1] + Math.log(i); return LFA[n]; };
+  const pmf = (n, p) => { const o = [], a = Math.log(p), b = Math.log(1 - p); for(let k = 0; k <= n; k++) o.push(Math.exp(lnF(n) - lnF(k) - lnF(n - k) + k * a + (n - k) * b)); return o; };
+  const ahead = (n, p, q) => { const a = pmf(n, p), b = pmf(n, q); let c = 0, s = 0; for(let k = 0; k <= n; k++){ s += a[k] * c; c += b[k]; } return s; };
+  const hun = v => v >= .995 ? "almost every time" : v <= .005 ? "almost never" : `about ${Math.round(v * 100)} times in 100`;
+
+  /* ---------------- on the board: a bag, and its bar ---------------- */
+  /* the counters sit at the bottom of the bag, never bigger than mx */
+  function bgF(b, n, mx){ const I = HOLD_.bag.in(b), F = blockIn(I, Math.max(1, n), { max:mx || 1e9 }); F.y = I.y + I.h - F.h; return Object.assign(F, { at:i => { const s = seat(F, i); return { x:s.x, y:s.y, s:F.p * .92, h:F.p * .92 }; } }); }
+  function bgS(sp, key, b, F, L, o){
+    o = o || {}; const u = G.u; sp.push(rawS(key + "h", HOLD_.bag.h(b), { z:0, o:o.o }), rawS(key + "i", L.map((c, i) => { if(o.skip && o.skip(i)) return ""; const p = F.at(i); return counterH(p.x, p.y, p.s, c, null, o.oi ? o.oi(i) : null); }).join(""), { z:1, o:o.o }));
+    if(o.tag){ const w = u * 1.9, x = b.x + b.w * .06 + w / 2, y = b.y + u * 1.05; sp.push(rawS(key + "g", `<rect x="${f1(x - w / 2)}" y="${f1(y - u * .95)}" width="${f1(w)}" height="${f1(u * 1.9)}" rx="${f1(u * .45)}" fill="${o.win ? "#16a34a" : "#7c2d12"}"/>`, { z:2, o:o.o }), txS(key + "t", x, y + u * .5, o.tag, { cls:"ui", fs:u * 1.35, c:"#fff", fix:true, own:true, halo:false, z:3, o:o.o })); }
+  }
+  /* where the counters lie on the bar before the reds slide together: any order, but never with all the reds first */
+  function mixP(z, r){ const n = tB(z), a = shR(r, [...Array(n).keys()]); if(z[0] < n && a.slice(0, z[0]).every(v => v < z[0])) a.push(a.shift()); return a; }
+  const RH = 3.35, SH = 1.05;   /* the room for one bar and its words, and for what we got under it (in units of the text) */
+  /* one bar with its words above it. o = { in: how many counters have landed, e: how far the reds have slid together, M, mt: cut again into M parts, num: the words at the end, got:[k, n], win } → the bar */
+  function rowR(sp, key, b, nm, z, mp, o){
+    o = o || {}; const u = G.u, B = barF({ x:b.x, y:b.y, w:b.w, h:RH * u }, 1, { h:1.6, bot:0 }), T = tB(z), pw = B.w / T, inn = o.in == null ? 1 : o.in, e = o.e || 0, fs = ft(1.02), ty = B.y - u * .5, line = pw > 5.4; let s = `<rect x="${f1(B.x)}" y="${f1(B.y)}" width="${f1(B.w)}" height="${f1(B.h)}" rx="4" fill="#fff" stroke="${COL.line}" stroke-width="2"/>`;
+    const n = [...Array(T).keys()], A = i => inn >= 1 ? 1 : late(inn, mp[i], T, .55) >= 1 ? 1 : 0; if(e >= 1 && inn >= 1){ const x1 = B.X(z[0] / T), mt = o.mt || 0; let c1 = "", c2 = ""; s += `<rect x="${f1(B.x)}" y="${f1(B.y)}" width="${f1(B.w)}" height="${f1(B.h)}" rx="4" fill="${RB.b[0]}"/><path d="M${f1(x1)} ${f1(B.y)}H${f1(B.x + 4)}a4 4 0 0 0 -4 4V${f1(B.y + B.h - 4)}a4 4 0 0 0 4 4H${f1(x1)}Z" fill="${RB.r[0]}"/>`; for(let i = 1; i < T; i++) c1 += `M${f1(B.X(i / T))} ${f1(B.y)}v${f1(B.h)}`; if(o.M) for(let i = 1; i < o.M; i++) c2 += `M${f1(B.X(i / o.M))} ${f1(B.y)}v${f1(B.h)}`; s += `<path d="${c1}" stroke="#fff" stroke-width="${line ? 2 : 1}" opacity="${(1 - mt).toFixed(2)}"/>${o.M && mt > 0 ? `<path d="${c2}" stroke="#fff" stroke-width="${B.w / o.M > 9 ? 2 : 1.2}" opacity="${mt.toFixed(2)}"/>` : ""}<rect x="${f1(B.x)}" y="${f1(B.y)}" width="${f1(B.w)}" height="${f1(B.h)}" rx="4" fill="none" stroke="${COL.line}" stroke-width="2"/>`; }
+    else s += n.sort((i, j) => (i < z[0] ? 1 : 0) - (j < z[0] ? 1 : 0)).map(i => { if(!A(i)) return ""; const at = lerp(mp[i], i, e), c = i < z[0] ? RB.r : RB.b, up = i < z[0] && e > 0 && e < 1 ? Math.sin(e * Math.PI) * .42 * B.h : 0; return `<rect x="${f1(B.x + at * pw + .7)}" y="${f1(B.y - up + .7)}" width="${f1(Math.max(1, pw - 1.4))}" height="${f1(B.h - 1.4)}" rx="${f1(Math.min(3, pw * .2))}" fill="${c[0]}" stroke="${c[1]}" stroke-width="1.2"/>`; }).join("");
+    if(e >= 1) s += `<path d="M${f1(B.X(z[0] / T))} ${f1(B.y - u * .3)}V${f1(B.y + B.h + u * .16)}" stroke="#0f172a" stroke-width="3"/>`; sp.push(rawS(key, s, { z:1, o:o.o }));
+    const nw = o.num ? txW(o.num, fs, "ui") + u : 0, f2 = Math.min(fs, (B.w - nw) / txW(nm, 1, "ui")); sp.push(txS(`${key}n${nm}`, B.x, ty, nm, { a:"start", cls:"ui", fs:f2, c:o.win ? "#15803d" : COL.ink, fix:true, own:true, halo:false, o:o.o })); if(o.num) sp.push(txS(`${key}k${o.num}`, B.x + B.w, ty, o.num, { a:"end", cls:"ui", fs, c:o.win ? "#15803d" : COL.ink, fix:true, own:true, halo:false, o:(o.o == null ? 1 : o.o) * (o.no == null ? 1 : o.no) }));
+    if(o.got && o.got[1]) gotS(sp, key + "g", B, o.got[0], o.got[1], { t:o.gt, o:o.go }); return B;
+  }
+  /* the room on the board, but on a tall screen never taller than r times its width: the picture stays together, near the question */
+  const roomB = (k, r) => { const b = roomK(k); return b.h > b.w * r ? Object.assign({}, b, { h:b.w * r }) : b; };
+  const tmsW = m => m === 2 ? "twice" : `${vs(m, 2)} times`;
+
+  /* ================= tab 1: which bag? ================= */
+  const L1 = { a:[{ A:[3, 2], B:[4, 6] }, { A:[1, 2], B:[4, 4] }, { A:[1, 3], B:[2, 6] }], b:[{ A:[3, 5], B:[4, 8] }, { A:[2, 4], B:[6, 9] }, { A:[4, 6], B:[6, 9] }], c:[{ A:[12, 18], B:[9, 11] }, { A:[5, 7], B:[8, 12] }, { A:[8, 12], B:[12, 18] }] };
+  /* which wrong rule would choose the worse bag: more reds · fewer blues · a smaller gap · the same chance */
+  function trap1(A, B){ const c = cmpQ(pR(A), pR(B)); if(!c) return { k:"same", K:tB(A) <= tB(B) ? 0 : 1 }; const Z = [A, B], K = c > 0 ? 0 : 1, a = Z[K], w = Z[1 - K], g = z => z[1] - z[0]; return { k:w[0] > a[0] ? "more" : w[1] < a[1] ? g(w) > 0 && g(w) < g(a) ? "gap" : "blues" : "none", K }; }
+  const LIM = { a:{ T:[3, 10], d:[.09, .4], M:1e9, k:["more", "more", "blues", "same"] }, b:{ T:[5, 16], d:[.035, .15], M:60, k:["more", "more", "blues", "gap", "same"] }, c:{ T:[10, 30], d:[.015, .08], M:60, k:["more", "blues", "gap", "same"] } }, PRS = {};
+  function pairs1(l){
+    if(PRS[l]) return PRS[l]; const D = LIM[l], O2 = { more:[], blues:[], gap:[], same:[] }, Z = []; for(let t = D.T[0]; t <= D.T[1]; t++) for(let r = 1; r < t; r++) Z.push([r, t - r]);
+    Z.forEach(A => Z.forEach(B => { const ta = tB(A), tb = tB(B); if(ta === tb || lcm(ta, tb) > D.M) return; const d = Math.abs(A[0] / ta - B[0] / tb), t = trap1(A, B); if(t.k === "none" || t.k !== "same" && (d < D.d[0] || d > D.d[1])) return; if(l === "a" && t.k !== "same" && (A[0] / ta - .5) * (B[0] / tb - .5) > 0) return; if(l !== "a" && (A[0] === 1 || B[0] === 1)) return; O2[t.k].push([A, B]); })); return PRS[l] = O2;
+  }
+  const mk1 = (l, r) => { const P = pairs1(l), k = pkR(r, LIM[l].k), a = pkR(r, P[k]); return { A:a[0].slice(), B:a[1].slice() }; };
+  function derive1(q){
+    const Z = [q.A, q.B], T = Z.map(tB), p = Z.map(pR), t = trap1(q.A, q.B), K = t.K, W = 1 - K, best = t.k === "same" ? -1 : K, r = seedR("d1", q.A, q.B), M = lcm(T[0], T[1]), e = i => 10 * p[i].v, kw = clamp(Math.round(e(W)) + 1, 1, 10), kk = Math.max(0, Math.min(Math.round(e(K)) - 1, kw - 1)), X = []; X[W] = kw; X[K] = kk;
+    const one = i => Math.round(1000 * p[i].v + (r() + r() - 1) * 1.6 * Math.sqrt(1000 * p[i].v * (1 - p[i].v))); let Y = [one(0), one(1)]; for(let i = 0; i < 40 && (best >= 0 ? Y[K] <= Y[W] : Y[0] === Y[1]); i++) Y = [one(0), one(1)]; if(best >= 0 && Y[K] <= Y[W]) Y = [0, 1].map(i => Math.round(1000 * p[i].v));
+    const C = [12, 15, 16, 18, 20, 24, 25, 30].filter(n => n !== T[K] && (n * Z[K][0]) % T[K] && Math.floor(n * p[K].v) + 1 < n && Math.floor(n * p[K].v) >= 1), nC = C.length ? pkR(r, C) : 0;
+    return { q, Z, T, p, K, W, best, k:t.k, M, mp:Z.map(z => mixP(z, r)), X, Y, a10:best < 0 ? null : ahead(10, p[K].v, p[W].v), a1k:best < 0 ? null : ahead(1000, p[K].v, p[W].v), nC, fC:nC ? Math.floor(nC * p[K].v) + 1 : 0 };
+  }
+  const half1 = z => 2 * z[0] > tB(z) ? "more than half" : 2 * z[0] === tB(z) ? "exactly half" : "less than half";
+  const chQ = (z, o) => { const [r, b] = z, t = r + b; return askF(o, [[cU(r, t), Yes(`${r} of the ${t} counters ${isA(r)} red.`)], [cU(r, b), "That compares the reds with the blues. Compare the reds with all the counters."], r === b ? null : [cU(1, 2), "There are two colours, but not the same number of each."], [cU(1, t), `That is the chance of one counter. ${r} of them are red.`], [cU(b, t), "That is the chance of blue."]]); };
+  function steps1(add0, q, R){
+    const add = mixAdd(add0, q), { Z, T, K, W, best, M } = R, k = AB[K], w = AB[W], a = Z[K], z = Z[W], WD = { a:"bag A", b:"bag B", c:"they’re the same" }, ok = best < 0 ? "c" : "ab"[best], N = `Bag ${AB[0]}`;
+    add("look", "Choose a bag", "You win if you take out a red counter without looking. Point to your bag, or move to its side of the room.", { dur:700, ask:askK("Which bag gives you the better chance of red?", [[N, ""], ["Bag B", ""], ["They’re the same", ""]], "abc".indexOf(ok), { hold:true, why:null, words:WD }) });
+    [0, 1].forEach(i => add("ab"[i], `Bag ${AB[i]}`, "Every counter gets an equal part of the bar.", { dur:1900, ask:chQ(Z[i], `What is the chance of red in bag ${AB[i]}?`), w:[i ? null : SENT("Every counter is equally likely.", { gate:"a" }), LINE(`Bag ${AB[i]}: P(red) = ${cE(Z[i][0], T[i])}`, { gate:"ab"[i] })].filter(Boolean) }));
+    const hf = [0, 1].map(i => half1(Z[i])), far = best < 0 ? "The reds reach the same place on both bars." : q.l === "a" && hf[0] !== hf[1] ? `In bag A, ${nOf(Z[0][0], T[0])} is ${hf[0]}. In bag B, ${nOf(Z[1][0], T[1])} is ${hf[1]}.` : `Bag ${k}’s reds reach further along the bar.`;
+    add("cmp", "Which is better?", "Both bars are 1 long. How far do the reds reach?", { dur:600, back:calledBack("look", WD, ok), tipNow:() => told("cmp") ? `${best < 0 ? "They’re the same." : `Bag ${k} is better.`}${verdict("look", WD, ok)}` : "Both bars are 1 long. How far do the reds reach?", tip:"Bag B is better. You said they’re the same. Look again.", ask:askK("So which bag gives red the better chance?", [[N, best === 0 ? Yes(low(far)) : far], ["Bag B", best === 1 ? Yes(low(far)) : far], ["They’re the same", best < 0 ? Yes(low(far)) : far]], "abc".indexOf(ok)), w:[SENT(best < 0 ? "The two bags give red the same chance." : `Bag ${k} gives red the better chance.`, { gate:"cmp" })] });
+    const sz = `Size doesn’t matter. With ${2 * a[0]} red and ${2 * a[1]} blue, bag ${k} would be twice as big and just as good.`, f = rat(z[0], a[0]), tm = f.v === 2 ? "twice" : `${ratT(f)} times`, only = z[1] - z[0], gk = a[1] - a[0], share = [`Its reds are a ${R.k === "gap" ? "bigger" : "smaller"} share of the bag`, Yes(R.k === "gap" ? `${nOf(a[0], T[K])} is a bigger share than ${nOf(z[0], T[W])}.` : `${nOf(z[0], T[W])} is a smaller share than ${nOf(a[0], T[K])}.`)];
+    add("why", R.k === "same" ? "More reds, but no better" : "Why not the other one?", { more:`Bag ${w} has more reds: ${z[0]}, not ${a[0]}.`, blues:`Bag ${w} has fewer blues: ${z[1]}, not ${a[1]}.`, gap:`Bag ${w} has ${only} more blue than red. Bag ${k} has ${gk} more.`, same:`Bag ${w} has more reds: ${z[0]}, not ${a[0]}.` }[R.k] || "", { dur:500, ask:askD({ more:`Bag ${w} has more reds. Why isn’t it the better bag?`, blues:`Bag ${w} has fewer blues. Why isn’t it the better bag?`, gap:`In bag ${w} the reds are only ${only} behind. Why is bag ${k} better?`, same:`Bag ${w} has more reds. Why isn’t it a better bag?` }[R.k] || "Why?",
+      R.k === "same" ? [["It has more blues too: the reds are the same share", Yes(`${tm} as many reds, and ${tm} as many blues.`)], ["It is better: more reds is better", `Only if the blues stay the same. Here there are ${tm} as many blues as well.`], ["You can’t compare bags of different sizes", "You can: compare how much of each bag is red."]]
+      : [share, R.k === "more" ? ["It is: more reds is always better", `${z[0]} reds in a bag of 100 would be a very bad bag. It depends on the share.`] : R.k === "blues" ? ["It is: fewer blues is always better", "A bag with 1 blue and no reds has hardly any blues, and you could never win."] : ["It isn’t: the closer bag is better", `${only} behind in a bag of ${T[W]} is a bigger part of the bag than ${gk} behind in a bag of ${T[K]}.`], [R.k === "more" ? "It’s too big a bag" : R.k === "gap" ? "It has more counters" : "It’s too small a bag", sz]]), w:[SENT("What counts is the share of the bag that is red, not how many reds.", { gate:"why" })] });
+    if(q.l !== "a" && M <= 60){ const i = T[0] === M ? 1 : 0, y = Z[i], m = M / T[i]; add("num", "Bags of the same size", `${M} counters in each bag, and the same chances as before.`, { dur:500, ask:askZ(`Bag ${AB[i]} has the same chance, but ${M} counters. How many are red?`, [[y[0] * m, Yes(`${tmsW(m)} as many counters, so ${tmsW(m)} as many reds.`)], [y[0] + M - T[i], `That puts in ${M - T[i]} reds and no blues, so the chance goes up.`], [y[0], `There are ${tmsW(m)} as many counters now, so there must be more reds.`], [m, `That is how many times bigger the bag is.`]]), w:[0, 1].map(j => LINE(`${AB[j]}: ${M === T[j] ? "" : `${FR(Z[j][0], T[j])} = `}${FR(Z[j][0] * M / T[j], M)}`, { gate:"num" })) }); }
+    if(q.l === "c" && R.nC){ const n = R.nC, fc = R.fC, x = n * a[0] / T[K]; add("beat", "Beat it", `A new bag, bag C, will have ${n} counters.`, { dur:600, ask:askZ(`What is the fewest reds that gives bag C a better chance than bag ${k}?`, [[fc, Yes(`${nOf(a[0], T[K])} is the same share as ${decS(x)} of ${n}, so ${fc} is the first whole number past it.`)], [fc - 1, `Close, but ${nOf(fc - 1, n)} is a little less than ${nOf(a[0], T[K])}.`], [a[0] + 1 === fc ? fc + 1 : a[0] + 1, a[0] + 1 === fc ? "That beats it, but one fewer would beat it too." : a[0] + 1 > fc ? "That beats it, but it isn’t the fewest." : `One more red than bag ${k}, but bag C has ${n} counters. Compare the shares.`], [fc + 1, "That beats it, but one fewer would beat it too."]]), w:[LINE(`${FR(a[0], T[K])} × ${n} ${decE(x)}`, { gate:"beat" }), SENT(`${nOf(fc, n)} beats bag ${k}, and ${nOf(fc - 1, n)} doesn’t.`, { gate:"beat" })] }); }
+    const X = R.X, two = `10 draws each, putting the counter back every time. Bag A: ${X[0]} red. Bag B: ${X[1]} red.`;
+    add("ten", "Try it", two, { dur:1700, ask:best >= 0 ? askD(`After 10 draws each, bag ${w} is ahead. So was bag ${k} the wrong choice?`, [["No: 10 draws can’t tell us", Yes(`with 10 draws each, bag ${k} is ahead ${hun(R.a10)}. With 1,000 each, ${hun(R.a1k)}.`)], [`Yes: bag ${w} got more reds`, `This time it did. That was luck: bag ${k} still has the better chance on every draw.`], ["Yes: the chances must have changed", "Every counter goes back, so every draw is just like the first one."]], { ms:2600 }) : askD(`After 10 draws each, bag ${w} is ahead. So does it have the better chance?`, [["No: that was luck", Yes("the chances are the same. Next time, the other bag could be ahead.")], ["Yes: it got more reds", "This time it did. With equal chances, one bag is usually ahead of the other."], ["Yes: it has more counters", "It has more of both colours, so the share that is red is the same."]], { ms:2600 }), w:[SENT(best >= 0 ? `1,000 draws each: bag ${k} is ahead ${hun(R.a1k)}.` : "Equal chances: either bag can be ahead.", { gate:"ten" })] });
+    add("live", "Set a trap", "One team makes two bags. The other team chooses the better one.", liveD());
+  }
+  const live1 = () => ({ P:{}, ph:0, Z:[[2, 3], [2, 3]], s:0, call:null, obs:null, pt:[0, 0], rd:1 });
+  const stR = (act, i, c, v, lo, hi) => `<div class="stepr ${c ? "blS" : "rdS"}"><span>${c ? "blue" : "red"}</span><button type="button" data-act="${act}" data-v="${i}${c}-" aria-label="one ${c ? "blue" : "red"} fewer"${v <= lo ? " disabled" : ""}>−</button><b>${v}</b><button type="button" data-act="${act}" data-v="${i}${c}+" aria-label="one ${c ? "blue" : "red"} more"${v >= hi ? " disabled" : ""}>+</button></div>`;
+  function live1Card(){
+    const L = needLive(), T = tmT(L.pt), s = L.s, o = 1 - s, Z = L.Z; if(L.ph === 0) return `${T}<div class="vHead">Round ${L.rd}: ${tmN(s)} sets a trap</div>${vsay("Make the worse bag look better, or make them the same.")}${[0, 1].map(i => `<div class="bgH">Bag ${AB[i]}</div>${stR("tr", i, 0, Z[i][0], 1, 15)}${stR("tr", i, 1, Z[i][1], 1, 15)}`).join("")}<div class="ovBtns">${chip("set1", 1, "Set it", " go")}${chip("cpu1", 1, "Set one for us")}</div>`;
+    if(L.ph === 1) return `${T}<div class="vHead">${tmN(o)}, which bag gives the better chance of red?</div><div class="thr3">${chip("cal1", 0, "Bag A", " go")}${chip("cal1", 1, "Bag B", " go")}${chip("cal1", 2, "The same", " go")}</div>${vsay("Talk about it first. Everyone needs a reason.")}`;
+    const t = trap1(Z[0], Z[1]), b = t.k === "same" ? 2 : t.K, right = L.call === b, ks = AB[t.K], run = runOf("dr"), O2 = L.obs, tr = { more:"A real trap: the better bag has fewer reds.", blues:"A real trap: the better bag has more blues.", gap:"A real trap: the better bag has more blues, and is further behind.", same:tB(Z[0]) === tB(Z[1]) ? "They are the same bag!" : "A clever trap: different bags, the same chance.", none:`Not much of a trap: bag ${ks} has at least as many reds, and no more blues.` }[t.k];
+    return `${T}${vsay(`${b === 2 ? "They’re the same." : `Bag ${ks} is better.`} ${tmN(right ? o : s)} ${right ? "was right, and gets the point." : "gets the point: the trap worked."}`, right ? "good" : "bad")}${vsay(tr)}${O2 && !run ? vsay(`${kn(O2.n)} draws each: bag A got ${kn(O2.k[0])} red, and bag B got ${kn(O2.k[1])}.`) : O2 ? vsay(`${kn(O2.n)} draws each…`) : ""}<div class="ovBtns">${chip("dr", 10, "10 draws each")}${chip("dr", 1000, "1,000 draws each")}${chip("nx1", 1, "Next round", " go")}</div>`;
+  }
+  const ACT1 = {
+    tr:(L, v) => { if(L.ph) return; const i = +v[0], c = +v[1], z = L.Z[i]; z[c] = clamp(z[c] + (v[2] === "+" ? 1 : -1), 1, 15); }, set1:L => { if(!L.ph) L.ph = 1; }, cpu1:L => { if(L.ph) return; const p = mk1(S.set.lvl, Math.random); L.Z = [p.A, p.B]; L.ph = 1; },
+    cal1:(L, v) => { if(L.ph !== 1) return; L.call = +v; L.ph = 2; const t = trap1(L.Z[0], L.Z[1]), b = t.k === "same" ? 2 : t.K; L.pt[L.call === b ? 1 - L.s : L.s]++; goRun("sh", 0, 1, { one:1500 }); },
+    dr:(L, v) => { if(L.ph !== 2) return; const n = +v, m = Math.min(n, 50), C = L.Z.map(z => { const p = pR(z).v, a = [0]; for(let i = 0; i < m; i++) a.push(a[i] + tally(n / m, p)); return a; }); L.obs = { n, m, C, k:C.map(a => a[m]) }; goRun("dr", 0, 1, { one:n > 10 ? 2600 : 2000 }); }, nx1:L => { L.ph = 0; L.s = 1 - L.s; L.rd++; L.Z = [[2, 3], [2, 3]]; L.call = null; L.obs = null; }
+  };
+  const HAND1 = { at:() => null, down:() => false, move:() => {}, up:() => {} };
+  const bags2 = b => { const g = G.u * .9, w = (b.w - g) / 2, hw = Math.min(w, b.h * 1.25), h = Math.min(b.h, w * 1.3); return [0, 1].map(i => ({ x:b.x + i * (w + g) + (w - hw) / 2, y:b.y + (b.h - h) * .5, w:hw, h })); };
+  function scene1(k){
+    const sp = [], u = G.u, q = S.q, R = S.R; if(G.card){ const X = bags2({ x:G.W * .04, y:4, w:G.W * .92, h:G.H - 8 }), F = X.map((x, i) => bgF(x, tB(R.Z[i]))), m = Math.min(...F.map(f => f.p)); X.forEach((x, i) => bgS(sp, "g" + i, x, bgF(x, tB(R.Z[i]), m), [...Array(tB(R.Z[i])).keys()].map(j => j < R.Z[i][0] ? "R" : "B"), { tag:AB[i] })); return sp; }
+    const b = roomB(k, 1.25), id = idC(k), L = needLive(), H = bubH(b), live = id === "live", Z = live ? L.Z : R.Z, gap = u * .3, rh = (RH + SH) * u, foot = u * 1.9, bh = 2 * rh + gap + foot, X = bags2(aboveB(b, H + u * .15, bh + u * .35)), F0 = X.map((x, i) => bgF(x, tB(Z[i]))), m = Math.min(...F0.map(f => f.p)), F = X.map((x, i) => bgF(x, tB(Z[i]), m)), g = i => got(k, i);
+    const run = live && k === S.step ? runOf("sh") : null, rt = run ? clamp(run.t / run.len, 0, 1) : 1, dr = live && k === S.step ? runOf("dr") : null, dt = dr ? clamp(dr.t / dr.len, 0, 1) : 1, t = live ? trap1(Z[0], Z[1]) : null, best = live ? t.k === "same" ? -1 : t.K : R.best, shown = live ? L.ph === 2 && rt >= 1 : atS(k, "why") || id === "cmp" && g("cmp") > .5;
+    const say = live ? L.ph === 0 ? `${TEAM[L.s]}, set a trap for ${TEAM[1 - L.s]}!` : L.ph === 1 ? `${TEAM[1 - L.s]}, choose the better bag!` : best < 0 ? "The same chance" : `Bag ${AB[best]} is better` : id === "beat" ? `Bag C: ${R.nC} counters. How many reds?` : id === "num" ? `What if both bags had ${R.M} counters?` : id === "ten" ? "Take one out, look, put it back, shake" : "You win if you take out a red counter"; bubS(sp, "b", b, say);
+    X.forEach((x, i) => bgS(sp, "g" + i, x, F[i], [...Array(tB(Z[i])).keys()].map(j => j < Z[i][0] ? "R" : "B"), { tag:AB[i], win:shown && best === i }));
+    const y0 = b.y + b.h - bh, mpL = live ? Z.map((z, i) => mixP(z, seedR("lv", z, i))) : R.mp; let last = null; [0, 1].forEach(i => {
+      const z = Z[i], T = tB(z), y = y0 + i * (rh + gap), sid = "ab"[i], beat = !live && id === "beat" && i === R.W; let o; if(live) o = L.ph < 2 ? { o:L.ph ? 1 : 1, in:0 } : { in:1, e:ease(seg(rt, .1 + .1 * i, .8 + .2 * i)), num:rt > .85 ? cntT(z[0], T) : "", win:shown && best === i, got:L.obs ? [Math.round(L.obs.C[i][Math.floor(dt * L.obs.m)]), Math.max(1, Math.round(Math.floor(dt * L.obs.m) * L.obs.n / L.obs.m))] : null };
+      else { const inn = atS(k, sid) ? k === IDX[sid] ? seg(G.e, .1, 1) : 1 : 0, e = ease(g(sid)), mt = id === "num" ? ease(g("num")) : 0, t10 = id === "ten"; o = { in:inn, e, num:mt > .5 ? cntT(z[0] * R.M / T, R.M) : e > 0 ? cntT(z[0], T) : "", no:mt > 0 ? Math.abs(2 * mt - 1) : seg(e, .6, 1), M:R.M, mt, win:shown && best === i }; if(t10){ const v = g("ten"), s = seg(G.e, .25, 1), n10 = Math.max(1, Math.round(10 * s)), kk = Math.round(R.X[i] * n10 / 10); if(s > 0) o.got = [kk, n10]; if(v > 0){ const n = Math.round(lerp(10, 1000, v)); o.got = [Math.round(n * lerp(R.X[i] / 10, R.Y[i] / 1000, v)), n]; } } }
+      const bx = { x:b.x, y, w:b.w, h:RH * u }, nm = beat ? `Bag C: ${g("beat") > 0 ? `${R.fC} red, ${R.nC - R.fC} blue` : `${R.nC} counters`}` : `Bag ${AB[i]}: ${bagT(z)}`; let B; if(beat){ const v = g("beat"); B = rowR(sp, "rc", bx, nm, [R.fC, R.nC - R.fC], [...Array(R.nC).keys()], { in:1, e:1, num:v > 0 ? cntT(R.fC, R.nC) : "?" }); if(v <= 0) sp.push(rawS("rcv", `<rect x="${f1(B.x)}" y="${f1(B.y - u * .34)}" width="${f1(B.w)}" height="${f1(B.h + u * .54)}" fill="#fff"/><rect x="${f1(B.x)}" y="${f1(B.y)}" width="${f1(B.w)}" height="${f1(B.h)}" rx="4" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2" stroke-dasharray="6 4"/>${[...Array(R.nC - 1).keys()].map(j => `<path d="M${f1(B.X((j + 1) / R.nC))} ${f1(B.y)}v${f1(B.h)}" stroke="#cbd5e1" stroke-width="1.4"/>`).join("")}`, { z:2 })); }
+      else B = rowR(sp, "r" + i, bx, nm, z, mpL[i], o); last = B;
+      /* a copy of each counter goes from the bag to its own part of the bar */
+      if(!live && id === sid && G.e < 1){ const s = seg(G.e, .1, 1), pw = B.w / T; sp.push(rawS("fly" + i, [...Array(T).keys()].map(j => { const e = late(s, R.mp[i][j], T, .55); if(e <= 0 || e >= 1) return ""; const a = F[i].at(j), p = walk(a, { x:B.x + (R.mp[i][j] + .5) * pw, y:B.y + B.h / 2, h:Math.min(pw, B.h) }, e); return counterH(p.x, p.y, p.h, j < z[0] ? "R" : "B"); }).join(""), { z:3 })); }
+    });
+    const low1 = Object.assign({}, last, { h:last.h + u * .92 }); endsB(sp, "en", low1); if(!live && q.l === "a" || live && S.set.lvl === "a"){ const x = last.X(.5), ya = y0 + RH * u - 1.6 * u, H2 = S.set.form === "p" ? "50%" : S.set.form === "d" ? "0.5" : "half"; tgtB(sp, "hf", x, ya - u * .15, last.y + last.h + u * (SH + .1), { c:"#475569", o:.8 }); sp.push(txS("hft", x, low1.y + low1.h + u * 1.35, H2, { cls:"ui", fs:ft(.9), c:COL.line, fix:true, own:true, halo:false })); }
+    if(!live && best >= 0 && (id === "cmp" && g("cmp") > 0 || id === "why")){ const x = last.X(R.p[best].v), ya = y0 + RH * u - 1.6 * u; tgtB(sp, "rch", x, ya - u * .2, last.y + last.h + u * .2, { c:"#15803d", o:id === "cmp" ? g("cmp") : 1 }); }
+    return sp;
+  }
+
+  /* ================= tab 2: fix the bag ================= */
+  const L2 = { a:[{ z:[3, 5], t:[1, 2] }, { z:[1, 7], t:[1, 4] }, { z:[6, 2], t:[1, 2] }], b:[{ z:[3, 5], t:[3, 4] }, { z:[2, 10], t:[1, 3] }, { z:[4, 8], t:[1, 4] }], c:[{ z:[5, 7], t:[2, 3] }, { z:[4, 12], t:[3, 8] }, { z:[6, 9], t:[3, 5] }] };
+  const T2 = { a:[[1, 2], [1, 2], [1, 4], [3, 4]], b:[[1, 3], [2, 3], [1, 4], [3, 4], [1, 5], [2, 5]], c:[[2, 5], [3, 5], [2, 3], [3, 8], [5, 8], [3, 10], [1, 6]] }, S2 = { a:[6, 10, 2, 4], b:[8, 14, 2, 5], c:[10, 20, 3, 7] }, MAXC = 30;
+  /* every bag that makes the target, and how many moves it takes (one counter in or out is one move), fewest first */
+  function ways2(z, t){ const q = rat(t[0], t[1]), O2 = []; for(let m = 1; m * q.d <= MAXC; m++){ const r = m * q.n, b = m * (q.d - q.n); O2.push({ r, b, m:Math.abs(r - z[0]) + Math.abs(b - z[1]) }); } return O2.sort((a, c) => a.m - c.m || (a.r + a.b) - (c.r + c.b)); }
+  const one2 = (v, c) => v > 0 ? `put in ${v} ${c}` : `take out ${-v} ${c}`, chg = (dr, db) => dr && db ? dr > 0 === db > 0 ? `${dr > 0 ? "put in" : "take out"} ${Math.abs(dr)} red and ${Math.abs(db)} blue` : `${one2(dr, "red")} and ${one2(db, "blue")}` : dr ? one2(dr, "red") : db ? one2(db, "blue") : "change nothing", mvW = n => `${n} move${n === 1 ? "" : "s"}`;
+  const ok2 = (z, t, l) => { const T = tB(z), q = rat(t[0], t[1]), k = T * q.n / q.d; if(!isInt(k) || k === z[0] || k < 1 || k >= T) return false; const m = ways2(z, t)[0].m, D = S2[l]; return !D || m >= D[2] && m <= D[3] && T >= D[0] && T <= D[1]; };
+  function mk2(l, r){ for(let i = 0; i < 4000; i++){ const T = S2[l][0] + Math.floor(r() * (S2[l][1] - S2[l][0] + 1)), a = 1 + Math.floor(r() * (T - 1)), q = { z:[a, T - a], t:pkR(r, T2[l]).slice() }; if(ok2(q.z, q.t, l)) return q; } return { z:[3, 5], t:[1, 2] }; }
+  function derive2(q){
+    const z = q.z, T = tB(z), tq = rat(q.t[0], q.t[1]), k = T * tq.n / tq.d, W = ways2(z, q.t), best = W[0].m, r = seedR("d2", z, q.t), P = W.filter(w => w !== W[0] && w.m <= Math.max(best + 8, 14)), w2 = P.find(w => w.m === best) || P.find(w => (w.r === z[0]) !== (w.b === z[1])) || P[0] || W[0], V = w => w[0] / (w[0] + w[1]);
+    /* wrong changes that a student might try, each with what it really makes */
+    const D = [w2.r - z[0], w2.b - z[1]], C = shR(r, [[D[1], D[0]], [D[0] + Math.sign(D[0] || 1), D[1]], [D[0], D[1] + Math.sign(D[1] || 1)], [Math.sign(D[0] || 1) * best, 0], [1, 1], [2, 2], [k - z[0], 0]]).map(d => [d, [z[0] + d[0], z[1] + d[1]]]).filter(([d, n]) => (d[0] || d[1]) && n[0] >= 1 && n[1] >= 0 && tB(n) <= MAXC && Math.abs(V(n) - tq.v) > 1e-9), seen = [], X = C.filter(([d]) => { const s = d.join(); if(seen.includes(s)) return false; seen.push(s); return true; }).slice(0, 2);
+    return { q, z, T, tq, k, up:k > z[0], idea:[k, z[1]], W, best, w1:W[0], w2, X };
+  }
+  const bagL = z => "R".repeat(z[0]) + "B".repeat(z[1]), cntL = s => [[...s].filter(c => c === "R").length, [...s].filter(c => c === "B").length];
+  function steps2(add0, q, R){
+    const add = mixAdd(add0, q), { z, T, tq, k, W, best, w1, w2 } = R, t = hQ(tq), I = R.idea, TI = tB(I), say = `‘${t} of ${T} is ${k}, so ${R.up ? "put in" : "take out"} ${Math.abs(k - z[0])} red.’`;
+    add("now", "The bag now", `${uw(bagT(z))}. We want the chance of red to be ${t}.`, { dur:1700, ask:chQ(z, "What is the chance of red now?"), w:[LINE(`Now: P(red) = ${cE(z[0], T)}`, { gate:"now" })] });
+    add("idea", "An idea", say, { dur:600, ask:askD(`Does that make the chance ${t}?`, [[`No: it makes ${nOf(I[0], TI)}`, Yes(`there are ${TI} counters now, not ${T}. The total changed as well.`)], [`Yes: ${k} is ${t} of ${T}`, `It was ${T}. Count again: there are ${TI} counters in the bag now.`], [`No: it makes ${nOf(I[0], T)}`, `The reds are right, but count the whole bag again: there are ${TI} counters now.`]], { ms:1900 }), w:[SENT("Put one in or take one out, and the total changes too.", { gate:"idea" })] });
+    add("fix", "Your turn", `Make the chance of red ${t}, in as few moves as you can. One counter in or out is one move.`, { dur:700, side:fix2Card, sideKey:"fix", hands:true, w:[LINE(() => fix2Done() ? `P(red) = ${cE(w1.r, w1.r + w1.b)}` : "", { live:true, ans:true }), SENT(() => fix2Done() ? `${uw(chg(w1.r - z[0], w1.b - z[1]))}: ${mvW(best)}.` : "", { live:true })] });
+    if(R.X.length === 2) add("way", "Another way", `Start again with ${bagT(z)}.`, { dur:600, ask:askD(`Which of these also makes ${t}?`, [[uw(chg(w2.r - z[0], w2.b - z[1])), Yes(`that makes ${nOf(w2.r, w2.r + w2.b)}. It takes ${mvW(w2.m)}.`)], ...R.X.map(([d, n]) => [uw(chg(d[0], d[1])), `That makes ${nOf(n[0], tB(n))}.`])], { ms:1700 }), w:[SENT(`${uw(chg(w2.r - z[0], w2.b - z[1]))} works too: ${mvW(w2.m)}.`, { gate:"way" })] });
+    if(q.l !== "a") add("keep", "Change it, but keep the chance", `Back to ${bagT(z)}. This time the chance has to stay at ${cU(z[0], T)}.`, { dur:600, ask:askD(`Which change keeps the chance at ${cU(z[0], T)}?`, [[`Put in ${z[0]} red and ${z[1]} blue`, Yes(`everything doubles, and ${nOf(2 * z[0], 2 * T)} is the same as ${nOf(z[0], T)}.`)], z[0] === z[1] ? ["Put in 1 red", `That makes ${nOf(z[0] + 1, T + 1)}: a bigger share.`] : ["Put in 1 red and 1 blue", `That makes ${nOf(z[0] + 1, T + 2)}. One more of each isn’t the same share.`], ["Put in 1 blue", `That makes ${nOf(z[0], T + 1)}: the same reds, but a smaller share.`]], { ms:1700 }), w:[LINE(`${FR(2 * z[0], 2 * T)} = ${FR(z[0], T)}`, { gate:"keep" })] });
+    if(q.l === "c") add("sure", "Can it get to 1?", "Keep putting in reds, and never take anything out.", { dur:600, ask:askD("Can the chance of red ever get to 1?", [["No: blue can still come out", Yes(`even with 100 more reds it is ${nOf(z[0] + 100, T + 100)}. Close to 1, but not certain.`)], ["Yes, if you put in enough", `There will always be ${z[1]} blue in the bag, so blue can always come out.`], ["Yes, when there are 100 reds", `Then blue still comes out ${z[1]} times in every ${100 + z[1]}, on average.`]]), w:[SENT("Red is certain only when there are no blues.", { gate:"sure" })] });
+    add("live", "We can do it in…", "Teams bid for the fewest moves. The lowest bid has to prove it.", liveD());
+  }
+  const st2 = L => L.P.fix || (L.P.fix = { s:bagL(S.R.z), ok:0, msg:"", good:0, chk:0 }), fix2Done = () => { const L = S.live && S.live.key === qKey ? S.live : null; return S.step > IDX.fix || !!(L && L.P.fix && L.P.fix.ok === 2); };
+  const mov2 = (s, z) => { const c = cntL(s); return Math.abs(c[0] - z[0]) + Math.abs(c[1] - z[1]); }, st2R = (act, s, z) => { const c = cntL(s), T = tB(c); return [0, 1].map(i => `<div class="stepr ${i ? "blS" : "rdS"}"><span>${i ? "blue" : "red"}${c[i] !== z[i] ? `: ${c[i] > z[i] ? `${c[i] - z[i]} in` : `${z[i] - c[i]} out`}` : ""}</span><button type="button" data-act="${act}" data-v="${i}-" aria-label="take out one ${i ? "blue" : "red"}"${c[i] <= 0 || T <= 1 ? " disabled" : ""}>−</button><b>${c[i]}</b><button type="button" data-act="${act}" data-v="${i}+" aria-label="put in one ${i ? "blue" : "red"}"${T >= MAXC ? " disabled" : ""}>+</button></div>`).join(""); };
+  function fix2Card(){
+    const L = needLive(), P = st2(L), R = S.R, m = mov2(P.s, R.z), easy = S.q.l === "a"; const T = tiles([tile("Moves", m), tile("Target", hQ(R.tq))]);
+    if(P.ok === 2) return `${T}${vsay(P.msg, "good")}${vsay("Nobody can do it in fewer moves.")}<div class="ovBtns">${chip("re2", 1, "Start again")}</div>`;
+    return `${T}${st2R("mv2", P.s, R.z)}${vsay(P.msg || (easy ? "Press a counter in the bag to take it out. Press a pile to put one in." : "Work it out first. The bar stays covered until you check."), P.msg ? P.good ? "good" : "bad" : "")}<div class="ovBtns">${easy ? "" : chip("ck2", 1, "Check", m ? " go" : "", !m)}${chip("re2", 1, "Start again", "", !m)}${chip("sh2", 1, "Show me")}</div>`;
+  }
+  /* one counter in or out; it goes to the end of the bag, so the others stay where they are */
+  function put2(s, i, up, at){ const c = i ? "B" : "R"; if(up) return s.length >= MAXC ? s : s + c; const j = at == null ? s.lastIndexOf(c) : at; if(j < 0 || s.length <= 1) return s; const a = [...s], last = a.pop(); if(j < a.length) a[j] = last; return a.join(""); }
+  function judge2(L, chk){ const P = st2(L), R = S.R, c = cntL(P.s), T = tB(c), m = mov2(P.s, R.z), hit = Math.abs(c[0] / T - R.tq.v) < 1e-9; if(chk) P.chk = 1; if(!hit){ P.ok = 0; if(chk){ P.msg = `That’s ${nOf(c[0], T)}: ${c[0] / T > R.tq.v ? "too high" : "too low"}.`; P.good = 0; } else P.msg = ""; return; } P.good = 1; if(m <= R.best){ P.ok = 2; P.msg = `That’s ${hQ(R.tq)}, in ${mvW(m)}.`; } else { P.ok = 1; P.msg = `That’s ${hQ(R.tq)}, in ${mvW(m)}. Can you do it in fewer?`; } }
+  const live2 = () => { const D = L2[S.set.lvl], q = S.q.own ? S.q : D.find(x => x.z.join() !== S.q.z.join()) || D[0]; return { P:{}, z:q.z.slice(), t:q.t.slice(), ph:0, bid:8, nb:8, tn:0, who:0, s:bagL(q.z), pt:[0, 0], rd:1, f:0, msg:"" }; };
+  function live2Card(){
+    const L = needLive(), T = tmT(L.pt), t = hQ(rat(L.t[0], L.t[1])), i = L.tn; if(L.ph === 0) return `${T}<div class="vHead">Round ${L.rd}: make red ${t}</div><div class="said">${tmN(i)}: in how many moves?</div>${stepr("nb2", "We can do it in…", L.nb, L.nb <= 1, L.nb >= 20)}<div class="ovBtns">${chip("bid2", 1, `We can do it in ${L.nb}`, " go")}</div>`;
+    if(L.ph === 1) return `${T}<div class="vHead">Make red ${t}</div>${vsay(`${tmN(1 - i)} can do it in ${L.bid}.`)}<div class="said">${tmN(i)}: can you do it in fewer?</div>${L.bid > 1 ? stepr("nb2", "We can do it in…", L.nb, L.nb <= 1, L.nb >= L.bid - 1) : ""}<div class="ovBtns">${L.bid > 1 ? chip("bid2", 1, `We can do it in ${L.nb}`, " go") : ""}${chip("prv2", 1, "Prove it!")}</div>`;
+    const m = mov2(L.s, L.z), w = L.who; if(L.ph === 2) return `${T}<div class="vHead">${tmN(w)}, prove it: ${t} in ${mvW(L.bid)}</div>${tiles([tile("Moves", `${m} of ${L.bid}`), tile("Target", t)])}${st2R("mv2", L.s, L.z)}<div class="ovBtns">${chip("chk2", 1, "That’s it", m ? " go" : "", !m)}${chip("gup2", 1, "We can’t do it")}</div>`;
+    const b = L.W[0]; return `${T}${vsay(L.msg, L.good ? "good" : "bad")}${vsay(`The fewest is ${mvW(b.m)}: ${chg(b.r - L.z[0], b.b - L.z[1])}.`)}<div class="ovBtns">${L.shw || L.good && L.m === b.m ? "" : chip("few2", 1, "Show the fewest")}${chip("nx2", 1, "Next bag", " go")}</div>`;
+  }
+  function end2(L, gave){ const R2 = rat(L.t[0], L.t[1]), c = cntL(L.s), T = tB(c), m = mov2(L.s, L.z), hit = Math.abs(c[0] / T - R2.v) < 1e-9, w = L.who; L.W = ways2(L.z, L.t); L.m = m; L.good = !gave && hit && m <= L.bid; L.ph = 3; L.pt[L.good ? w : 1 - w]++; const p = `${tmN(L.good ? w : 1 - w)} gets the point.`; L.msg = L.good ? `Proved: ${nOf(c[0], T)}, in ${mvW(m)}. ${p}` : gave ? `${tmN(w)} can’t do it. ${p}` : hit ? `That is ${hQ(R2)}, but it took ${mvW(m)}, not ${L.bid}. ${p}` : `That is ${nOf(c[0], T)}, not ${hQ(R2)}. ${p}`; goRun("sh", 0, 1, { one:1200 }); }
+  const mvB = (L, i, up, at) => { const P = curId() === "fix" ? st2(L) : L; if(curId() === "fix" ? P.ok === 2 : L.ph !== 2) return; P.s = put2(P.s, i, up, at); if(curId() === "fix"){ P.chk = 0; P.msg = ""; if(S.q.l === "a") judge2(L); } };
+  const ACT2 = {
+    mv2:(L, v) => mvB(L, +v[0], v[1] === "+"), ck2:L => judge2(L, 1), re2:L => { L.P.fix = null; st2(L); }, sh2:L => { const P = st2(L), w = S.R.w1; P.s = bagL([w.r, w.b]); P.chk = 1; judge2(L); P.msg = `${uw(chg(w.r - S.R.z[0], w.b - S.R.z[1]))}: ${mvW(w.m)}.`; },
+    nb2:(L, d) => { L.nb = clamp(L.nb + (+d), 1, L.ph ? L.bid - 1 : 20); }, bid2:L => { if(L.ph > 1) return; L.bid = L.nb; L.who = L.tn; L.tn = 1 - L.tn; L.ph = 1; L.nb = Math.max(1, L.bid - 1); }, prv2:L => { if(L.ph === 1){ L.ph = 2; L.s = bagL(L.z); } }, chk2:L => { if(L.ph === 2) end2(L); }, gup2:L => { if(L.ph === 2) end2(L, 1); }, few2:L => { const w = L.W[0]; L.s = bagL([w.r, w.b]); L.shw = 1; },
+    nx2:L => { let q; for(let i = 0; i < 40; i++){ q = mk2(S.set.lvl, Math.random); if(q.z.join() !== L.z.join()) break; } Object.assign(L, { z:q.z, t:q.t, ph:0, bid:8, nb:8, f:1 - L.f, s:bagL(q.z), rd:L.rd + 1, msg:"", shw:0 }); L.tn = L.f; }
+  };
+  const HAND2 = {
+    at:p => { const V = G.vw, L = needLive(), id = curId(); if(!V || !V.F || id === "live" && L.ph !== 2 || id === "fix" && st2(L).ok === 2) return null; const j = V.tubs.findIndex(t => inR(t, p, 4)); if(j >= 0) return V.s.length >= MAXC ? null : { add:j }; for(let i = 0; i < V.s.length; i++){ const a = V.F.at(i); if(dist(p, [a.x, a.y]) <= a.s * .55) return V.s.length > 1 ? { rm:i, c:V.s[i] === "B" ? 1 : 0 } : null; } return null; },
+    down:(z, L) => { if(z.add != null) mvB(L, z.add, true); else mvB(L, z.c, false, z.rm); return false; }, move:() => {}, up:() => {}
+  };
+  /* two piles of counters to take from */
+  function tubS(sp, key, t, i, on){ const u = G.u, c = i ? "B" : "R", s = Math.min(t.w * .3, (t.h - u * 1.7) / 2.1, u * 1.7), cx = t.x + t.w / 2, cy = t.y + (t.h - u * 1.4) / 2 - s * .07; let h = `<rect x="${f1(t.x)}" y="${f1(t.y)}" width="${f1(t.w)}" height="${f1(t.h)}" rx="${f1(u * .5)}" fill="${on ? "#fff" : "#f8fafc"}" stroke="${on ? CL[c][0] : "#cbd5e1"}" stroke-width="${on ? 2.6 : 1.8}" stroke-dasharray="${on ? "" : "6 4"}"/>`; [[-1, .5], [0, .5], [1, .5], [-.5, -.36], [.5, -.36]].forEach(([a, b]) => { h += counterH(cx + a * s * .98, cy + b * s, s, c, null); }); sp.push(rawS(key, h, { z:1, o:on ? 1 : .55 })); const w = `+ ${i ? "blue" : "red"}`; sp.push(txS(key + "t", cx, t.y + t.h - u * .5, w, { cls:"ui", fs:Math.min(ft(1.05), t.w * .9 / txW(w, 1, "ui")), c:CL[c][1], fix:true, own:true, halo:false, o:on ? 1 : .6 })); }
+  function scene2(k){
+    const sp = [], u = G.u, q = S.q, R = S.R; if(G.card){ const x = { x:G.W * .3, y:4, w:G.W * .4, h:G.H - 8 }; bgS(sp, "g", x, bgF(x, R.T), [...bagL(R.z)], {}); return sp; }
+    const b = roomB(k, 1.3), id = idC(k), L = needLive(), H = bubH(b), live = id === "live", fix = id === "fix", g = i => got(k, i), rh = RH * u, foot = u * 2.9, z0 = live ? L.z : R.z, tq = live ? rat(L.t[0], L.t[1]) : R.tq, area = aboveB(b, H + u * .15, rh + foot + u * .4), hot = (fix && st2(L).ok !== 2 || live && L.ph === 2) && k === S.step;
+    let s = bagL(z0), cov = false, ghost = null, e = 1, inn = 1, num = true; const P = fix && k === S.step ? st2(L) : null;
+    if(P){ s = P.s; cov = q.l !== "a" && !P.chk && P.ok !== 2 && s !== bagL(R.z); } else if(live){ s = L.s; cov = L.ph === 2; } else if(id === "now"){ inn = seg(G.e, .1, 1); e = ease(g("now")); num = e > 0; } else if(id === "idea"){ const v = g("idea"); if(v > 0){ ghost = [R.z, R.idea, v]; } } else if(id === "way"){ const v = g("way"); if(v > 0) ghost = [R.z, [R.w2.r, R.w2.b], v]; } else if(id === "keep"){ const v = g("keep"); if(v > 0) ghost = [R.z, [2 * R.z[0], 2 * R.z[1]], v]; } else if(id === "sure"){ const v = g("sure"); if(v > 0) ghost = [R.z, [Math.min(MAXC - R.z[1], R.z[0] + 12), R.z[1]], v]; }
+    /* the counters that go in or come out, on their way */
+    const tall = area.w < u * 27 || area.h > area.w * .8, tw = tall ? Math.min(area.w * .4, u * 11) : Math.min(area.w * .24, u * 7.4), gp = u * .8, bw = tall ? Math.min(area.w * .8, area.h * .9) : Math.min(area.w - 2 * (tw + gp), area.h * 1.3), th = tall ? Math.min(Math.max(area.h * .26, u * 4.6), u * 7) : Math.min(area.h * .8, tw * 1.05), bhh = tall ? Math.min(area.h - th - u, bw * 1.05) : area.h, y00 = tall ? area.y + (area.h - bhh - th - u) / 2 : area.y, tubs = [0, 1].map(i => ({ x:tall ? area.x + area.w / 2 + (i ? u * .5 : -u * .5 - tw) : i ? area.x + area.w - tw : area.x, y:tall ? y00 + bhh + u : area.y + (area.h - th) / 2, w:tw, h:th })), bx = { x:area.x + (area.w - bw) / 2, y:y00, w:bw, h:bhh };
+    if(ghost){ const [a, c, v] = ghost, dr = c[0] - a[0], db = c[1] - a[1], S0 = [...bagL(a)], out = []; let nR = dr < 0 ? -dr : 0, nB = db < 0 ? -db : 0; /* the last ones go, so that the others stay close together */ const keep = S0.map(() => true); for(let i = S0.length - 1; i >= 0; i--){ if(S0[i] === "R" && nR > 0){ nR--; keep[i] = false; out.push(1); } else if(S0[i] === "B" && nB > 0){ nB--; keep[i] = false; out.push(1); } } const add = "R".repeat(Math.max(0, dr)) + "B".repeat(Math.max(0, db)), n = Math.max(S0.length + add.length, S0.length), F = bgF(bx, n), M = out.length + add.length; let j = 0; const fly = []; bgS(sp, "g", bx, F, S0.concat([...add]), { skip:i => { const mv = i >= S0.length || !keep[i]; if(!mv) return false; const t = late(v, j++, M, .5), p = F.at(i), c2 = i < S0.length ? S0[i] : add[i - S0.length], tb = tubs[c2 === "B" ? 1 : 0], T = { x:tb.x + tb.w / 2, y:tb.y + tb.h * .4, h:p.s }, w = i < S0.length ? walk(p, T, t) : walk(T, p, t); if(!(i < S0.length ? t >= 1 : t <= 0)) fly.push(counterH(w.x, w.y, w.h, c2, null)); return true; } }); if(fly.length) sp.push(rawS("fly", fly.join(""), { z:3 })); s = v > .6 ? bagL(c) : bagL(a); }
+    else bgS(sp, "g", bx, bgF(bx, s.length, Math.min(bx.w, bx.h) * .2), [...s], {});
+    tubs.forEach((t, i) => tubS(sp, "tb" + i, t, i, hot)); if(hot && liveOn()) G.vw = { F:bgF(bx, s.length, Math.min(bx.w, bx.h) * .2), s, tubs };
+    const tx = tQ(tq); bubS(sp, "b", b, live && L.ph < 2 ? `Who can make red ${tx} in the fewest moves?` : live && L.ph === 2 ? `${TEAM[L.who]}: ${tx}, in ${mvW(L.bid)}` : id === "keep" ? `Change it, but keep it at ${R.z[0]} of ${R.T}` : id === "sure" ? "More and more reds. Is red certain yet?" : id === "idea" ? `‘${R.up ? "Put in" : "Take out"} ${Math.abs(R.k - R.z[0])} red. That makes ${tx}!’` : `Make the chance of red ${tx}`);
+    const c = cntL(s), T = tB(c), y = b.y + b.h - foot - rh, B = rowR(sp, "r", { x:b.x, y, w:b.w, h:rh }, cov ? "What is the chance now?" : bagT(c).replace(/^./, x => x.toUpperCase()), c[0] ? c : [0, c[1]], mixP(z0, seedR("mx", z0)), { in:inn, e, num:num && !cov ? cntT(c[0], T) : "", no:id === "now" ? seg(e, .6, 1) : 1, win:!cov && Math.abs(c[0] / T - tq.v) < 1e-9 });
+    if(cov) sp.push(rawS("cv", `<rect x="${f1(B.x - 1)}" y="${f1(B.y - u * .34)}" width="${f1(B.w + 2)}" height="${f1(B.h + u * .54)}" fill="#fff"/><rect x="${f1(B.x)}" y="${f1(B.y)}" width="${f1(B.w)}" height="${f1(B.h)}" rx="4" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2" stroke-dasharray="6 4"/>`, { z:2 }));
+    const X = B.X(tq.v), yb = B.y + B.h; if(!(id === "keep" || id === "sure")){ tgtB(sp, "tg", X, B.y - u * .25, yb + u * .45); const fs = ft(1.05), l = "target ", wl = txW(l, fs, "ui"), W = wl + txW(tx, fs * 1.12), x0 = clamp(X - W / 2, B.x + u * 1.6, B.x + B.w - u * 1.6 - W); sp.push(txS("tl", x0, yb + u * 1.6, l, { a:"start", cls:"ui", fs, c:"#be185d", fix:true, own:true, halo:false }), txS("tv" + tx, x0 + wl + fs * .1, yb + u * 1.6, tx, { a:"start", fs:fs * 1.12, c:"#be185d", fix:true, own:true, halo:false })); }
+    endsB(sp, "en", Object.assign({}, B, { h:B.h + u * .1 }), { words:b.w > u * 30 && (id === "keep" || id === "sure") || id === "sure" }); return sp;
+  }
+
+  /* ================= tab 3: share out 1 ================= */
+  const CX = { fair:{ nm:"The prize wheel", w:["big prize", "small prize", "no prize"], c:["y", "b", "n"] }, warm:{ nm:"The warm-up wheel", w:["tag", "relay", "dance"], c:["r", "g", "p"] }, jobs:{ nm:"The jobs wheel", w:["sweep", "wipe tables", "bins", "free time"], c:["b", "g", "r", "y"] }, song:{ nm:"The music wheel", w:["pop", "rock", "country", "hip hop"], c:["r", "b", "y", "g"] }, col:{ nm:"The secret wheel", w:["red", "blue", "yellow", "green"], c:["r", "b", "y", "g"] } };
+  const L3 = { a:[{ x:"fair", D:10, P:[1, 3, 6], m:2 }, { x:"warm", D:8, P:[1, 2, 5], m:1 }, { x:"fair", D:10, P:[2, 3, 5], m:0 }], b:[{ x:"fair", D:20, P:[1, 5, 14], m:2 }, { x:"jobs", D:20, P:[4, 6, 8, 2], m:2 }, { x:"warm", D:12, P:[2, 3, 7], m:0 }], c:[{ x:"song", D:20, P:[5, 6, 7, 2], m:3 }, { x:"jobs", D:20, P:[3, 5, 8, 4], m:1 }, { x:"song", D:20, P:[9, 5, 2, 4], m:0 }] };
+  /* how a chance is written at each level: as it is counted · in its simplest form · in mixed forms */
+  const wr3 = (n, D, l, i) => { if(l === "a" || l === "own") return { n, d:D }; const q = rat(n, D); if(l === "b") return { n:q.n, d:q.d }; const j = (i || 0) % 3; return j === 0 ? { f:[q.n, q.d] } : j === 1 && ends10(q) ? { t:vs(q.v, 4) } : ends10(q) ? { t:vs(q.v * 100, 4) + "%" } : { f:[q.n, q.d] }; };
+  /* a chance on its own (a sum, or what is left): decimals when the forms are mixed */
+  const an3 = (n, D, l) => { const q = rat(n, D); return l === "c" ? ends10(q) ? { t:vs(q.v, 4) } : { f:[q.n, q.d] } : l === "b" ? { n:q.n, d:q.d } : { n, d:D }; };
+  const parts3 = (x, P, D, l) => P.map((n, i) => ({ v:n / D, c:CX[x].c[i], w:CX[x].w[i], h:wr3(n, D, l, i) }));
+  /* clues: [kind, …]: v one chance · e equally likely · t times as likely · s together · m more than. ru3 says it, ts3 tests it, rw3 is its row in the table of equations */
+  const nq = (x, j, up) => { const w = CX[x].w[j]; return x === "col" ? up ? uw(w) : w : `‘${up ? uw(w) : w}’`; };
+  const ru3 = (r, x, D, l, i) => { const w = j => nq(x, j), W = j => nq(x, j, 1), h = n => chH(wr3(n, D, l, i)); const P = j => `P(${CX[x].w[j]})`; return r[0] === "v" ? `The chance of ${w(r[1])} is ${h(r[2])}.` : r[0] === "e" ? `${W(r[1])} and ${w(r[2])} are equally likely.` : r[0] === "t" ? `${W(r[1])} is ${r[3] === 2 ? "twice" : `${wN(r[3])} times`} as likely as ${w(r[2])}.` : r[0] === "s" ? `${P(r[1])} + ${P(r[2])} = ${h(r[3])}` : `${P(r[1])} = ${P(r[2])} + ${h(r[3])}`; };
+  const ts3 = (r, S3) => { const a = S3[r[1]], b = S3[r[2]]; return r[0] === "v" ? a === r[2] : r[0] === "e" ? a === b : r[0] === "t" ? a === r[3] * b : r[0] === "s" ? a + b === r[3] : a - b === r[3]; };
+  const rw3 = (r, n) => { const v = Array(n + 1).fill(0); v[r[1]] = 1; if(r[0] === "v") v[n] = r[2]; else if(r[0] === "e") v[r[2]] = -1; else if(r[0] === "t") v[r[2]] = -r[3]; else if(r[0] === "s"){ v[r[2]] = 1; v[n] = r[3]; } else { v[r[2]] = -1; v[n] = r[3]; } return v; };
+  /* what the clues settle, with “they all add up to 1”: rank, and which chances are known */
+  function kn3(L, n, D){ const M = [Array(n).fill(1).concat([D]), ...L.map(r => rw3(r, n))]; let r = 0; const pv = []; for(let c = 0; c < n && r < M.length; c++){ let p = r; for(let i = r; i < M.length; i++) if(Math.abs(M[i][c]) > Math.abs(M[p][c])) p = i; if(Math.abs(M[p][c]) < 1e-9) continue; [M[p], M[r]] = [M[r], M[p]]; const d = M[r][c]; M[r] = M[r].map(v => v / d); M.forEach((R2, i) => { if(i !== r && Math.abs(R2[c]) > 1e-12){ const f = R2[c]; M[i] = R2.map((v, j) => v - f * M[r][j]); } }); pv.push(c); r++; } const K = Array(n).fill(false); pv.forEach((c, i) => { K[c] = M[i].slice(0, n).every((v, j) => j === c || Math.abs(v) < 1e-9); }); return { r, K }; }
+  const all3 = (S3, T) => { const n = S3.length, O2 = []; for(let i = 0; i < n; i++){ if(T.includes("v")) O2.push(["v", i, S3[i]]); for(let j = 0; j < n; j++){ if(i === j) continue; if(i < j && S3[i] === S3[j] && T.includes("e")) O2.push(["e", i, j]); const k = S3[i] / S3[j]; if(isInt(k) && k >= 2 && k <= 4 && T.includes("t")) O2.push(["t", i, j, k]); if(i < j && T.includes("s")) O2.push(["s", i, j, S3[i] + S3[j]]); if(S3[i] > S3[j] && T.includes("m")) O2.push(["m", i, j, S3[i] - S3[j]]); } } return O2; };
+  const comp3 = (r, n, D, lo) => { for(;;){ const c = shR(r, toN3(D - 1)).slice(0, n - 1).sort((a, b) => a - b), P = [...c, D].map((v, i) => v - (i ? c[i - 1] : 0)); if(P.every(v => v >= lo)) return P; } }, toN3 = n => [...Array(n).keys()].map(i => i + 1);
+  /* the wheel to build: two rules that leave only one answer */
+  const G3 = { a:[["v", "e"], ["v", "t"]], b:[["v", "t"], ["v", "m"]], c:[["t", "t"], ["t", "e"], ["s", "t"]] };
+  const GR3 = {}, grid3 = (n, D) => { const k = n + "," + D; if(GR3[k]) return GR3[k]; const O2 = [], go = (P, s) => { if(P.length === n - 1){ if(s < D) O2.push(P.concat([D - s])); return; } for(let v = 1; s + v < D; v++) go(P.concat([v]), s + v); }; go([], 0); return GR3[k] = O2; };
+  function goal3(r, l, D){ for(let i = 0; i < 6000; i++){ const S3 = comp3(r, 3, D, 1), T = pkR(r, G3[l] || G3.a), A = all3(S3, T.slice(0, 1)), B = all3(S3, T.slice(1)); if(!A.length || !B.length) continue; const L = [pkR(r, A), pkR(r, B)]; if(L[0].join() === L[1].join() || new Set(S3).size === 1) continue; if(kn3(L, 3, D).K.every(Boolean) && L.every(z => grid3(3, D).filter(P => ts3(z, P)).length > 1)) return { S:S3, L, D }; } return { S:[1, 3, 6].map(v => v * D / 10), L:[["v", 0, D / 10], ["t", 2, 1, 2]], D }; }
+  function mk3(l, r){ const x = l === "a" ? pkR(r, ["fair", "warm"]) : l === "b" ? pkR(r, ["fair", "warm", "jobs"]) : pkR(r, ["song", "jobs"]), n = CX[x].w.length, D = l === "a" ? pkR(r, [8, 10, 10]) : l === "b" ? pkR(r, [12, 20, 20]) : 20; for(;;){ const P = comp3(r, n, D, 1); if(new Set(P).size > 1 && Math.max(...P) >= 2 * Math.min(...P)) return { x, D, P, m:Math.floor(r() * n) }; } }
+  function derive3(q){
+    const { x, D, P, l } = q, n = P.length, r = seedR("d3", x, D, P, q.m), T = parts3(x, P, D, l), big = P.indexOf(Math.max(...P)), sml = P.indexOf(Math.min(...P)); let Q = q.own ? P : null; for(let i = 0; !Q || i < 60 && !q.own && (Q.join() === P.join() || rat(Q[q.m], D).v === 1 / n || D - Q[q.m] === Q[q.m]); i++) Q = comp3(r, n, D, 1);
+    /* the smallest part grows, and the biggest gives it away */
+    const up = sml, room = P[big] - 1, g = Math.max(1, Math.min(l === "a" ? 2 : 3, Math.floor(room / 2) || 1)), P2 = P.slice(); P2[up] += g; P2[big] -= g; const gl = goal3(r, l === "own" ? "a" : l, l === "a" || l === "own" ? 10 : 20);
+    return { q, n, D, T, big, sml, Q, TQ:parts3(x, Q, D, l), m:q.m, rest:D - Q[q.m], up, g, P2, T2:parts3(x, P2, D, l), gl, X:CX[x] };
+  }
+  const plus3 = L => L.map(chH).join(" + "), ONE = () => S.set.form === "p" ? "100%" : "1";
+  function steps3(add0, q, R){
+    const add = mixAdd(add0, q), { n, D, T, X, big, sml, Q, m, rest, up, g } = R, l = q.l, a3 = v => chH(an3(v, D, l)), one = l === "c" ? "1" : ONE(), P = q.P, U = v => `${v} of the ${D} small parts`, wo = wN(n);
+    add("eq", X.nm, `${uw(wo)} things can happen: ${listAnd(X.w.slice(0, n))}.`, { dur:900, ask:askD(`${uw(wo)} things can happen. Does each one have a chance of ${cU(1, n)}?`, [["No: the parts aren’t the same size", Yes(`${nq(q.x, big)} has ${U(P[big])}, and ${nq(q.x, sml)} has only ${P[sml]}.`)], [`Yes: there are ${wo} of them`, "Only if the parts were all the same size. How much of the wheel does each one have?"], ["You can’t tell until you spin it", "You can: look at how much of the wheel each one has."]]), w:[SENT("The chance is how much of the wheel it has.", { gate:"eq" }), ...T.map(p => LINE(`P(${p.w}) = ${chH(p.h)}`, { gate:"eq" }))] });
+    add("one", "Unroll the wheel", "The edge of the wheel rolls out into a bar.", { dur:3000, ask:askD("What do all the chances add up to?", [[one, Yes(`the wheel always stops on one of them, so together they are certain.`)], [String(n), `There are ${wo} things, but they share one wheel.`], ["It’s different for every wheel", "Every wheel is one whole wheel, however you share it out."]]), w:[LINE(`${plus3(T.map(p => p.h))} = ${one}`, { gate:"one" }), SENT("All the outcomes share 1.", { gate:"one" })] });
+    const ot = Q.map((v, i) => i).filter(i => i !== m), hv = R.TQ[m].w; add("mis", "One is missing", "A new wheel, with one part covered.", { dur:900, ask:askF(`What is the chance of ${hv}?`, [[a3(Q[m]), Yes(`the others make ${a3(rest)}, and ${a3(Q[m])} is left.`)], [a3(rest), `That is the ${n === 3 ? "other two" : "others"} together. How much of the wheel is left?`], [cU(1, n), "Only if all the parts were the same size."], [a3(Math.max(1, Q[m] - 1)), `Then they would add up to ${a3(D - 1)}.`], [a3(Q[m] + 1), `Then they would add up to ${a3(D + 1)}.`]]), w:[LINE(`${one} − (${plus3(ot.map(i => R.TQ[i].h))}) = ${a3(Q[m])}`, { gate:"mis", ans:true })] });
+    const wn = nq(q.x, up), ds = a3(g); add("big", "Make one bigger", `Back to the first wheel. ${nq(q.x, up, 1)} is going from ${chH(T[up].h)} to ${chH(R.T2[up].h)}.`, { dur:900, ask:askD(`${nq(q.x, up, 1)} gains ${ds}. What has to happen to the others?`, [[`Together, they lose ${ds}`, Yes(`it is still one wheel. What ${wn} gains, the others lose.`)], ["Nothing: they stay the same", `Then the chances would add up to ${a3(D + g)}. There is only one wheel to share.`], [`Each one loses ${ds}`, `Then they would add up to only ${a3(D - g * (n - 2))}.`]], { ms:1700 }), w:[LINE(`${plus3(R.T2.map(p => p.h))} = ${one}`, { gate:"big" })] });
+    add("bld", "Build a wheel", "Drag the edges on the bar until both rules are true.", { dur:900, side:bld3Card, sideKey:"bld", hands:true, w:[LINE(() => bld3Done() ? `${plus3(R.gl.S.map(v => an3(v, R.gl.D, l === "own" ? "a" : l)))} = ${one}` : "", { live:true, ans:true })] });
+    add("live", "The secret wheel", "One clue at a time. Take another clue, and the other team gets the next turn.", liveD());
+  }
+  const st3 = L => L.P.bld || (L.P.bld = { S:strt3(S.R.gl), ok:0, msg:"", good:0, chk:0 }), bld3Done = () => { const L = S.live && S.live.key === qKey ? S.live : null; return S.step > IDX.bld || !!(L && L.P.bld && L.P.bld.ok); };
+  /* where the building starts: about equal parts, but never already right */
+  const strt3 = g => { const D = g.D, a = Math.round(D / 3), P = [a, a, D - 2 * a]; return g.L.every(r => ts3(r, P)) ? [a + 1, a, D - 2 * a - 1] : P; };
+  const bx3 = q => q.l === "c" || q.x === "jobs" || q.x === "song" ? "fair" : q.x;   /* the wheel to build has three parts */
+  function bld3Card(){
+    const L = needLive(), P = st3(L), R = S.R, g = R.gl, q = S.q, l = q.l === "own" ? "a" : q.l, x = bx3(q), rl = g.L.map((r, i) => `<li class="${P.chk ? ts3(r, P.S) ? "y" : "n" : ""}">${NB(ru3(r, x, g.D, l, i))}</li>`).join(""); const st = [0, 1].map(i => stepr("sz" + i, CX[x].w[i], chH(an3(P.S[i], g.D, l)), P.S[i] <= 1, P.S[2] <= 1)).join("");
+    if(P.ok) return `<ul class="rul">${rl}</ul>${vsay(P.msg, "good")}<div class="ovBtns">${chip("re3", 1, "Start again")}</div>`; return `<div class="vHead">Make both of these true</div><ul class="rul">${rl}</ul>${st}<div class="vRow"><span>${nq(x, 2)} gets the rest</span><span>${chH(an3(P.S[2], g.D, l))}</span></div>${P.msg ? vsay(P.msg, "bad") : ""}<div class="ovBtns">${chip("ck3", 1, "Check", " go")}${chip("sh3", 1, "Show me")}</div>`;
+  }
+  /* ---------------- the game: a covered wheel and some clues ---------------- */
+  const K3 = { a:{ n:3, D:10, T:["v", "e", "t"], v:1, p:0 }, b:{ n:4, D:20, T:["v", "e", "t", "s"], v:1, p:1 }, c:{ n:4, D:20, T:["v", "e", "t", "s", "m"], v:1, p:2 } };
+  function clue3(l, r){
+    const C = K3[l]; for(let i = 0; i < 4000; i++){ const S3 = comp3(r, C.n, C.D, 1), t = Math.floor(r() * C.n), A = shR(r, all3(S3, C.T)).filter(z => !(z[0] === "v" && z[1] === t)); if(new Set(S3).size < 2) continue; const L = []; let nv = 0, rk = 1; for(const z of A){ if(z[0] === "v" && nv >= C.v) continue; if("sm".includes(z[0]) && L.filter(y => "sm".includes(y[0])).length >= C.p) continue; const k = kn3(L.concat([z]), C.n, C.D); if(k.r <= rk) continue; L.push(z); rk = k.r; if(z[0] === "v") nv++; if(k.K[t]) break; } if(!kn3(L, C.n, C.D).K[t] || L.length < 2 || L.length > C.n - 1 || !L.some(z => z[0] !== "v")) continue; let e = L.length; for(let j = 1; j <= L.length; j++) if(kn3(L.slice(0, j), C.n, C.D).K[t]){ e = j; break; } if(e < 2) continue; const F = grid3(C.n, C.D).filter(P => L.slice(0, e - 1).every(z => ts3(z, P))); if(new Set(F.map(P => P[t])).size < 2) continue;   /* even somebody who knows that every part is a whole number of small parts can’t tell before clue e */
+      const used = L.filter(z => z[0] === "v").map(z => z[1]), ex = shR(r, toN3(C.n).map(v => v - 1).filter(v => v !== t && !used.includes(v)))[0]; if(ex != null) L.push(["v", ex, S3[ex]]); return { S:S3, D:C.D, L, t, e }; }
+    return { S:[2, 3, 5], D:10, L:[["v", 0, 2], ["m", 2, 1, 2], ["v", 1, 3]], t:2, e:2 };
+  }
+  const live3 = () => Object.assign({ P:{}, pt:[0, 0], rd:1, f:0 }, new3(S.set.lvl, 0, seedR("c3", S.set.lvl))), new3 = (l, f, r) => Object.assign(clue3(l, r), { l, sh:1, tn:f, ph:0, a:null, good:0 });
+  function live3Card(){
+    const L = needLive(), T = tmT(L.pt), i = L.tn, w = CX.col.w[L.t], all = L.sh >= L.L.length; if(L.ph === 0) return `${T}<div class="vHead">Round ${L.rd}: what is the chance of ${w}?</div><div class="said">${tmN(i)}, your turn.</div>${vsay(all ? "That was the last clue, so work it out." : "Do you know enough? If you take a clue, the other team goes next.")}<div class="ovBtns">${chip("kno3", 1, "We know it!", " go")}${chip("clu3", 1, "Another clue", "", all)}</div>`;
+    if(L.ph === 1) return `${T}<div class="vHead">${tmN(i)}: the chance of ${w} is…</div>${stepr("an3", `P(${w})`, chH(an3(L.a, L.D, L.l)), L.a <= 1, L.a >= L.D - 1)}<div class="ovBtns">${chip("lk3", 1, "Lock it in", " go")}</div>`;
+    return `${T}${vsay(`${L.good ? "Yes" : "No"}: ${w} is ${chH(an3(L.S[L.t], L.D, L.l))}. ${tmN(L.good ? i : 1 - i)} gets the point.`, L.good ? "good" : "bad")}${vsay(L.sh < L.e ? L.good ? "A lucky guess: there weren’t enough clues yet." : "There weren’t enough clues yet to be sure." : L.sh > L.e ? `You had enough after clue ${L.e}.` : `Clue ${L.e} was the one you needed.`)}<div class="ovBtns">${chip("nx3", 1, "Next wheel", " go")}</div>`;
+  }
+  const siz3 = (P, i, d) => { const D = +d; if(P.ok || P.S[i] + D < 1 || P.S[2] - D < 1) return; P.S[i] += D; P.S[2] -= D; P.chk = 0; P.msg = ""; };
+  const ACT3 = {
+    sz0:(L, d) => siz3(st3(L), 0, d), sz1:(L, d) => siz3(st3(L), 1, d), ck3:L => { const P = st3(L), g = S.R.gl, B = g.L.filter(r => !ts3(r, P.S)); P.chk = 1; P.ok = B.length ? 0 : 1; P.msg = P.ok ? "Both rules are true, and the parts still share 1." : B.length === 2 ? "Neither rule is true yet." : "One rule is true. Keep it true while you fix the other."; }, sh3:L => { const P = st3(L); P.S = S.R.gl.S.slice(); P.chk = 1; P.ok = 1; P.msg = "This is the only way to make both rules true."; }, re3:L => { L.P.bld = null; st3(L); },
+    clu3:L => { if(L.ph || L.sh >= L.L.length) return; L.sh++; L.tn = 1 - L.tn; }, kno3:L => { if(L.ph) return; L.ph = 1; L.a = Math.round(L.D / 4); }, an3:(L, d) => { L.a = clamp(L.a + (+d), 1, L.D - 1); }, lk3:L => { if(L.ph !== 1) return; L.good = L.a === L.S[L.t] ? 1 : 0; L.pt[L.good ? L.tn : 1 - L.tn]++; L.ph = 2; goRun("rv", 0, 1, { one:2600 }); }, nx3:L => { const f = 1 - L.f; Object.assign(L, new3(S.set.lvl, f, Math.random), { f, rd:L.rd + 1 }); }
+  };
+  const HAND3 = {
+    at:p => { const V = G.vw, L = needLive(); if(!V || !V.E || curId() !== "bld" || st3(L).ok) return null; const j = V.E.map((x, i) => [Math.abs(p[0] - x), i]).sort((a, b) => a[0] - b[0])[0]; return j[0] < Math.max(22, G.u * 1.3) && p[1] > V.y - G.u * 1.4 && p[1] < V.y + V.h + G.u * 1.4 ? { e:j[1], drag:true, V } : null; },
+    down:() => true, move:(p, D, L) => { const P = st3(L), n = Math.round((p[0] - D.V.x) / D.V.w * S.R.gl.D), T = S.R.gl.D; if(D.e === 0){ const s = P.S[0] + P.S[1], a = clamp(n, 1, s - 1); P.S[0] = a; P.S[1] = s - a; } else { const e = clamp(n, P.S[0] + 1, T - 1); P.S[1] = e - P.S[0]; P.S[2] = T - e; } P.chk = 0; P.msg = ""; }, up:() => {}
+  };
+  function scene3(k){
+    const sp = [], u = G.u, q = S.q, R = S.R; if(G.card){ const F = wheelF({ x:G.W * .06, y:0, w:G.W * .4, h:G.H }, null, { pad:.2 }); wheelS(sp, "w", F, R.T, 0, { D:R.D, nums:false }); legS(sp, "l", { x:G.W * .54, y:4, w:G.W * .4, h:G.H - 8 }, R.T, { nums:false }); return sp; }
+    const b = roomB(k, idC(k) === "live" ? 1.05 : .95), id = idC(k), L = needLive(), H = bubH(b), live = id === "live", g = i => got(k, i), B = barF(b, 1, { h:2.6, bot:1.7 }), ar = aboveB(b, H + u * .2, barR({ top:live ? 2.3 : .7, h:2.6 }) * u), nar = ar.w < u * 27, wb = { x:ar.x, y:ar.y, w:ar.w * (nar ? .46 : .5), h:ar.h }, F = wheelF(wb, B), lg = { x:ar.x + ar.w * (nar ? .5 : .54), y:ar.y + u * .4, w:ar.w * (nar ? .49 : .44), h:ar.h - u * .8 };
+    if(live){
+      const run = k === S.step ? runOf("rv") : null, rt = run ? clamp(run.t / run.len, 0, 1) : 1, P = parts3("col", L.S, L.D, L.l), done = L.ph === 2, t = done ? ease(seg(rt, .25, 1)) : 0, C = L.L.slice(0, L.sh), W0 = CX.col.w.slice(0, L.S.length); bubS(sp, "b", b, `What is the chance of ${CX.col.w[L.t]}?`);
+      if(!done){ sp.push(rawS("w", `<circle cx="${f1(F.x)}" cy="${f1(F.y)}" r="${f1(F.r)}" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2.4" stroke-dasharray="7 5"/>`, { z:1 }), txS("wq", F.x, F.y + F.r * .36, "?", { fs:F.r * 1.05, c:"#94a3b8", fix:true, own:true, halo:false })); sp.push(rawS("br", `<rect x="${f1(B.x)}" y="${f1(B.y)}" width="${f1(B.w)}" height="${f1(B.h)}" rx="4" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2" stroke-dasharray="6 4"/>`, { z:1 })); } else { if(rt >= 1) partB(sp, "br", B, P, {}); wheelS(sp, "w", F, P, 0, { D:L.D, o:rt < 1 ? .35 : 1, nums:rt >= 1 }); if(rt < 1) wheelS(sp, "w2", F, P, t, { ptr:false }); }
+      /* the colours on the wheel, in small, under the clues; and the clues, one under another */
+      const ch = Math.min(u * 3.1, lg.h / Math.max(3, L.L.length)), x0 = nar ? lg.x - ar.w * .02 : lg.x - ar.w * .03, cw = ar.x + ar.w - x0; C.forEach((r, i) => { const y = lg.y + i * ch, t2 = ru3(r, "col", L.D, L.l, i), nw2 = i === L.sh - 1 && !done; cluS(sp, "c" + i, { x:x0, y, w:cw, h:ch - u * .35 }, i + 1, t2, nw2); });
+      const cs = u * 1.05, kg = u * .35, sg = u * 1.3, tw1 = W0.reduce((a, w) => a + txW(w, 1, "ui"), 0), k0 = W0.length * (cs + kg) + (W0.length - 1) * sg, fk = Math.min(ft(1.05), (B.w - k0) / tw1), yk = B.y - u * .75; let xk = B.x + (B.w - k0 - fk * tw1) / 2; W0.forEach((w, i) => { sp.push(rawS("k" + i, `<rect x="${f1(xk)}" y="${f1(yk - cs * .87)}" width="${f1(cs)}" height="${f1(cs)}" rx="3" fill="${SHC[CX.col.c[i]][0]}" stroke="${SHC[CX.col.c[i]][1]}" stroke-width="${i === L.t ? 3.4 : 2}"/>`, { z:1 }), txS("kw" + i, xk + cs + kg, yk, w, { a:"start", cls:"ui", fs:fk, c:i === L.t ? "#be185d" : COL.line, fix:true, own:true, halo:false })); xk += cs + kg + txW(w, fk, "ui") + sg; });
+      endsB(sp, "en", B, { words:!nar }); return sp;
+    }
+    const nm = R.X.nm; if(id === "bld"){ const x = bx3(q), l = q.l === "own" ? "a" : q.l, Pp = k === S.step ? st3(L) : { S:strt3(R.gl) }, P = parts3(x, Pp.S, R.gl.D, "a").map((p, i) => Object.assign(p, { h:an3(Pp.S[i], R.gl.D, l) })); bubS(sp, "b", b, "Share out the wheel so that both rules are true"); wheelS(sp, "w", F, P, 0, { D:R.gl.D }); legS(sp, "l", lg, P, {}); partB(sp, "br", B, P, {}); const E = [B.X(P[0].v), B.X(P[0].v + P[1].v)]; if(!Pp.ok) E.forEach((X, i) => sp.push(rawS("eg" + i, `<path d="M${f1(X)} ${f1(B.y - u * .5)}V${f1(B.y + B.h + u * .3)}" stroke="#0f172a" stroke-width="3"/>`, { z:2 }), hdlS("eh" + i, [X, B.y - u * .55], "#0f172a", u * .5))); if(k === S.step && liveOn()) G.vw = { E, y:B.y, h:B.h, x:B.x, w:B.w }; endsB(sp, "en", B, { words:!nar }); return sp; }
+    const mis = id === "mis", bg = id === "big", v = mis ? g("mis") : bg ? g("big") : 0, P = mis ? R.TQ.map((p, i) => i === R.m && v <= .5 ? Object.assign({}, p, { q:1 }) : p) : bg ? R.T.map((p, i) => Object.assign({}, p, { v:lerp(p.v, R.T2[i].v, v), h:v > .5 ? R.T2[i].h : p.h })) : R.T;
+    bubS(sp, "b", b, id === "eq" ? `${nm}: is each one equally likely?` : id === "one" ? "What do all the chances add up to?" : mis ? `${R.TQ[R.m].w}: how much of the wheel is left?`.replace(/^./, c => c.toUpperCase()) : `Make ${nq(q.x, R.up)} bigger`);
+    const un = id === "one", t = un ? G.e : 0; if(un){ sp.push(rawS("gh", `<circle cx="${f1(F.x)}" cy="${f1(F.y)}" r="${f1(F.r)}" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="6 5"/>`, { z:0, o:seg(t, .2, .5) })); if(t >= 1) partB(sp, "br", B, P, {}); else wheelS(sp, "w", F, P, t, { D:R.D, dt:1 - seg(t, .5, .9) }); if(t >= 1) wheelS(sp, "w", F, P, 0, { D:R.D, nums:false, o:.38, ptr:false }); }
+    else { wheelS(sp, "w", F, P, 0, { D:mis && v <= .5 && q.l !== "a" ? 0 : R.D, nums:id !== "eq" || g("eq") > .5 }); if(id !== "eq") partB(sp, "br", B, P, {}); }
+    legS(sp, "l", lg, P, { hide:mis && v <= .5 ? i => i === R.m : id === "eq" && g("eq") <= .5 ? () => true : null }); endsB(sp, "en", B, { words:!nar, o:id === "eq" ? .35 : 1 }); if(id === "eq") sp.push(rawS("eb", `<rect x="${f1(B.x)}" y="${f1(B.y)}" width="${f1(B.w)}" height="${f1(B.h)}" rx="4" fill="#fff" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="6 5"/>`, { z:0 })); return sp;
+  }
+  /* a clue on a card. The words can have a fraction in them, so they are drawn as HTML words would be: plain on the board */
+  function cluS(sp, key, b, n, h, on){ const u = G.u, t = plT(h), W = fitW(t, b.w - u * 2.5, ft(1.02), 8.4); if(W.L.length * W.fs * 1.18 > b.h - u * .25) W.fs = Math.max(8, (b.h - u * .25) / W.L.length / 1.18); sp.push(rawS(key, `<rect x="${f1(b.x)}" y="${f1(b.y)}" width="${f1(b.w)}" height="${f1(b.h)}" rx="${f1(u * .45)}" fill="${on ? "#fefce8" : "#fff"}" stroke="${on ? "#ca8a04" : "#cbd5e1"}" stroke-width="${on ? 2.6 : 1.8}"/><circle cx="${f1(b.x + u * 1.1)}" cy="${f1(b.y + b.h / 2)}" r="${f1(u * .72)}" fill="${on ? "#ca8a04" : "#64748b"}"/>${oneText(b.x + u * 1.1, b.y + b.h / 2 + u * .34, String(n), u * .95, "middle", "ui", "#fff", 1, false)}${linesS(W, b.x + u * 2 + (b.w - u * 2.3) / 2, b.y + b.h / 2, COL.ink)}`, { z:2 })); }
+  /* HTML words as plain ones for the board: a stacked fraction becomes ¼ or 3/20 */
+  const plT = h => String(h).replace(/<span class="fr"><span class="fn">(.*?)<\/span><span class="fd">(.*?)<\/span><\/span>/g, (z, a, c) => VF[`${a}/${c}`] || `${a}/${c}`).replace(/<[^>]+>/g, "").replace(/\u00a0/g, " ");
+
+  /* ================= tab 4: can it be right? ================= */
+  /* each one: nm what the table is about · R what could happen, and nothing else can, unless both: then two of them can happen together · how: how you would find out */
+  const TB = { bus:{ nm:"When does the bus come?", s:"The bus", R:["early", "on time", "late", "not at all"], how:"watch the bus on many days" }, kick:{ nm:"A penalty kick", s:"Penalty kick", R:["goal", "saved", "missed"], how:"take many kicks" }, game:{ nm:"Our next game", s:"Next game", R:["win", "draw", "lose"], how:"play many games" }, lights:{ nm:"The traffic lights when we get there", s:"Traffic lights", R:["green", "yellow", "red"], c:"gyr", how:"write down the colour many times" }, cup:{ nm:"How does a paper cup land?", s:"Paper cup", R:["on its base", "upside down", "on its side"], how:"drop the cup many times" }, dip:{ nm:"The lucky dip", s:"Lucky dip", R:["toy", "sticker", "pencil", "lolly"], how:"take out many prizes, putting each one back" }, rain:{ nm:"Tomorrow’s weather", s:"Tomorrow", R:["it rains", "it’s windy"], both:"it can rain and be windy on the same day" }, full:{ nm:"The next bus", s:"Next bus", R:["it’s late", "it’s full"], both:"a bus can be late and full" } }, TK = ["bus", "kick", "game", "lights", "cup", "dip"];
+  const L4 = { a:[{ x:"bus", D:10, V:[1, 7, 3] }, { x:"game", D:10, V:[5, 2, 2] }, { x:"lights", D:10, V:[5, -1, 6] }], b:[{ x:"cup", D:20, V:[3, 5, 14] }, { x:"dip", D:20, V:[5, 11, 2] }, { x:"kick", D:20, V:[15, 4, 1] }], c:[{ x:"dip", D:20, V:[5, 6, 8, 3] }, { x:"bus", D:20, V:[1, 14, 3, 2] }, { x:"dip", D:20, V:[10, 4, 3, 1] }] };
+  const wr4 = (n, D, l, i) => l === "own" ? { n, d:D } : wr3(n, D, l, i), sumA = a => a.reduce((x, y) => x + y, 0);
+  const ty4 = (V, D, x) => V.some(v => v < 0) ? "neg" : V.some(v => v > D) ? "big" : TB[x] && TB[x].both ? "both" : sumA(V) > D ? "over" : sumA(V) < D ? "under" : "ok";
+  /* the fewest chances to change so that it could be right */
+  const min4 = (V, D) => { const bad = V.filter(v => v < 0 || v > D).length, one = i => { const o = D - (sumA(V) - V[i]); return o >= 0 && o <= D && V.every((v, j) => j === i || v >= 0 && v <= D); }; return bad === 0 && sumA(V) === D ? 0 : V.some((v, i) => one(i)) ? 1 : 2; };
+  function mk4(l, r, ty, x){ const D = l === "a" ? 10 : 20; for(let i = 0; i < 4000; i++){ const X = x || pkR(r, TK), n = l === "c" && TB[X].R.length > 3 ? 4 : 3, T = ty || pkR(r, l === "a" ? ["over", "over", "under", "neg", "ok"] : ["over", "under", "under", "ok", "big"]), V = comp3(r, n, D, 1); const j = Math.floor(r() * n), d = 1 + Math.floor(r() * (l === "a" ? 2 : 3)); if(T === "over") V[j] += d; else if(T === "under"){ if(V[j] - d < 1) continue; V[j] -= d; } else if(T === "neg"){ const m = (j + 1) % n; V[m] += V[j] + d; V[j] = -d; } else if(T === "big"){ V[j] = D + 1 + Math.floor(r() * 4); } if(ty4(V, D, X) !== T || V.some((v, a) => T !== "big" && T !== "neg" && v >= D) || new Set(V).size < 2) continue; if(T === "neg" && V.some(v => v > D)) continue; return { x:X, D, V }; } return { x:"bus", D:10, V:[1, 7, 3] }; }
+  const both4 = r => { const x = pkR(r, ["rain", "full"]), D = 10, a = 5 + Math.floor(r() * 4), b = 11 - a + 1 + Math.floor(r() * 2); return { x, D, V:[a, clamp(b, 4, 9)] }; };
+  const rows4 = (z, l) => z.W ? z.W.map((w, i) => ({ w, h:z.H[i], u:z.V[i], v:z.V[i] / z.D, c:"rbyg"[i] })) : z.V.map((n, i) => ({ w:TB[z.x].R[i], h:wr4(n, z.D, l, i), u:n, v:n / z.D, c:(TB[z.x].c || "rbyg")[i] }));
+  function derive4(q){ const r = seedR("d4", q.x, q.V, q.D), l = q.l, T = rows4(q, l), ty = q.W ? ty4(q.V, q.D, "own") : ty4(q.V, q.D, q.x), t2 = l === "c" && ty !== "ok" ? both4(r) : mk4(l === "own" ? "a" : l, r, ty === "ok" ? pkR(r, ["over", "under"]) : "ok", pkR(r, TK.filter(x => x !== q.x && x !== "bus"))), l2 = t2.x === "rain" || t2.x === "full" ? "a" : l === "own" ? "a" : l; return { q, T, ty, sum:sumA(q.V), D:q.D, bad:q.V.findIndex(v => v < 0 || v > q.D), nf:min4(q.V, q.D), t2, l2, T2:rows4(t2, l2), y2:ty4(t2.V, t2.D, t2.x), nm:q.W ? "Your own table" : TB[q.x].nm, how:q.W ? "try it many times" : TB[q.x].how }; }
+  const say4 = (T, D, l) => a => chH(an3(a, D, l === "own" ? "a" : l));
+  /* the verdict on one table: right first */
+  function ver4(ty, s, D, l, x, T){ const h = say4(0, D, l), one = l === "c" ? "1" : ONE(), sh = "It could be right", no = "It can’t be right"; return ty === "ok" ? [[`${sh}: they share exactly ${one}`, Yes("every chance is from 0 to 1, and together they make one whole.")], [`${no}: the chances aren’t equal`, "They don’t have to be equal. They only have to share one whole."], [`${no}: ${one} means it always happens`, "Something from the list always happens. That’s why they add up to one whole."]] : ty === "over" ? [[`${no}: together they are more than ${one}`, Yes(`they add up to ${h(s)}. There is only one whole to share.`)], [`${sh}: each one is less than ${one}`, `Each one is fine on its own, but together they make ${h(s)}.`], [`${sh}: they are only estimates`, "Estimates have to share one whole too."]] : ty === "under" ? [[`${no}: together they are less than ${one}`, Yes(`they only add up to ${h(s)}. Either a chance is too small, or something isn’t on the list.`)], [`${sh}: they don’t go past ${one}`, `Something always happens, so they have to make exactly ${one}. These only make ${h(s)}.`], [`${sh}: ${h(s)} is close enough`, "Close isn’t enough. Something always happens, so the whole bar has to be filled."]] : ty === "neg" ? [[`${no}: a chance can’t be less than 0`, Yes("0 is impossible, and nothing is less likely than that.")], [`${sh}: it’s just very unlikely`, "Impossible is 0. Nothing can be less likely than that."], [`${sh}: ${s === D ? `they add up to ${one}` : "the others are fine"}`, "Each chance has to be from 0 to 1 as well."]] : ty === "big" ? [[`${no}: a chance can’t be more than ${one}`, Yes(`${one} is certain, and nothing is more likely than that.`)], [`${sh}: it’s just very likely`, `Certain is ${one}. Nothing can be more likely than that.`], [`${sh}: the others are fine`, "Each chance has to be from 0 to 1."]] : [[`${sh}: both can happen`, Yes(`${TB[x].both}, so they don’t have to share one whole.`)], [`${no}: they add up to ${h(s)}`, `That only matters when just one of them can happen. Here, ${TB[x].both}.`], [`${no}: ${h(D - T[0].u)} is left for the other one`, `Not here: ${TB[x].both}.`]]; }
+  function steps4(add0, q, R){
+    const add = mixAdd(add0, q), { T, ty, D, sum, bad } = R, l = q.l, h = say4(0, D, l), one = l === "c" ? "1" : ONE(), okc = ty === "ok" || ty === "both", W = { a:"it could be right", b:"it can’t be right" }, sm = T.reduce((a, t) => t.v < a.v ? t : a), bg = T.reduce((a, t) => t.v > a.v ? t : a), gd = bad < 0 ? null : T.find((t, i) => i !== bad);
+    add("call", "A table of chances", `Somebody made this table. It has everything that could happen.`, { dur:700, ask:askK("Could these chances be right?", [["It could be right", ""], ["It can’t be right", ""]], okc ? 0 : 1, { hold:true, why:null, words:W }) });
+    add("each", "One at a time", "First, look at each chance on its own.", { dur:500, ask:bad < 0 ? askD("Is there a chance here that can’t be right on its own?", [["No: each one is from 0 to 1", Yes("each one is possible on its own. Now look at them together.")], [`Yes: ${chH(sm.h)} is too small`, "Any chance from 0 to 1 is possible, even a very small one."], [`Yes: ${chH(bg.h)} is too big`, `It is less than ${one}, so it’s possible on its own.`]]) : askD("Is there a chance here that can’t be right on its own?", [[`Yes: ${chH(T[bad].h)}`, Yes(T[bad].u < 0 ? "no chance is less than 0." : `no chance is more than ${one}.`)], [sum === D ? `No: they add up to ${one}` : "No: they’re all possible", `${sum === D ? "They do, but e" : "E"}ach chance also has to be from 0 to ${one}.`], [`Yes: ${chH(gd.h)}`, `${chH(gd.h)} is from 0 to ${one}, so it’s possible.`]]), w:[SENT(`Every chance is from 0 to ${one}.`, { gate:"each" })] });
+    if(bad < 0) add("sum", "All together", "Now put them end to end on the bar.", { dur:600, ask:askF("What do they add up to?", [[h(sum), Yes(l === "c" ? `as decimals, ${T.map(t => decS(t.v)).join(" + ")}.` : D === 10 || D === 20 ? `${q.V.join(" + ")} = ${sum} ${D === 10 ? "tenths" : "twentieths"}.` : `${T.map(t => chH(t.h)).join(" + ")}.`)], sum !== D ? [one, "Add them again. Don’t just expect them to make 1."] : null, [h(sum + 1), "Add them again."], [h(sum - 1), "Add them again."]], { ms:2600 }), w:[LINE(`${T.map(t => chH(t.h)).join(" + ")} = ${sum === D ? one : h(sum)}`, { gate:"sum" })] });
+    add("so", "So, could it be right?", okc ? "Every chance is possible. Together?" : "Think about each one, and all of them together.", { dur:500, back:calledBack("call", W, okc ? "a" : "b"), tipNow:() => told("so") ? `${uw(W[okc ? "a" : "b"])}.${verdict("call", W, okc ? "a" : "b")}` : "Think about each one, and all of them together.", tip:"It can’t be right. You said it could be right. Look again.", ask:askD("What do you say?", ver4(ty, sum, D, l, q.x, T)), w:[SENT({ ok:`It could be right: they share exactly ${one}.`, over:`It can’t be right: together they are more than ${one}.`, under:`It can’t be right: together they are less than ${one}.`, neg:"It can’t be right: a chance is less than 0.", big:`It can’t be right: a chance is more than ${one}.`, both:"It could be right." }[ty], { gate:"so" })] });
+    if(ty === "ok") add("must", "Could be, or must be?", `They add up to ${one}.`, { dur:500, ask:askD("Does that prove the table is right?", [["No: it only shows that it could be", Yes(`other numbers add up to ${one} too. To find out, you’d have to ${R.how}.`)], [`Yes: the chances add up to ${one}`, `So would lots of other tables, and they can’t all be right.`], ["Yes: somebody worked it out", "They could still be wrong. Test it."]]), w:[SENT(`Adding up to ${one} doesn’t prove it. Test it.`, { gate:"must" })] });
+    else if(R.nf && D <= 100) add("fix", "Fix it", `Change ${R.nf === 1 ? "one chance" : "two chances"} so that it could be right.`, { dur:600, side:fix4Card, sideKey:"fix", hands:true, w:[LINE(() => fix4Done() ? `${fixV4().map(v => h(v)).join(" + ")} = ${one}` : "", { live:true, ans:true })] });
+    add("two", "One more table", R.y2 === "both" ? "A different table: two things that could happen." : "A different table. It has everything that could happen.", { dur:800, ask:askD("Could this one be right?", ver4(R.y2, sumA(R.t2.V), R.t2.D, R.l2, R.t2.x, R.T2), { ms:2400 }), w:[SENT(R.y2 === "both" ? "If both can happen, the chances don’t have to share 1." : R.y2 === "ok" ? "The second table could be right." : "The second table can’t be right.", { gate:"two" })] });
+    add("live", "Spot the fake", "Three tables. Two could be right, and one can’t. Find it.", liveD());
+  }
+  const st4 = L => L.P.fix || (L.P.fix = { V:S.q.V.slice(), ch:[], ok:0, msg:"" }), fix4Done = () => { const L = S.live && S.live.key === qKey ? S.live : null; return S.step > IDX.fix || !!(L && L.P.fix && L.P.fix.ok); };
+  const sol4 = () => { const R = S.R, D = R.D, V = S.q.V.slice(); if(R.nf === 1){ const i = V.map((v, j) => j).filter(j => { const o = D - (sumA(V) - V[j]); return o >= 0 && o <= D && V.every((v, a) => a === j || v >= 0 && v <= D); }).sort((a, b) => V[b] - V[a]).sort((a, b) => (V[a] >= 0 && V[a] <= D ? 1 : 0) - (V[b] >= 0 && V[b] <= D ? 1 : 0))[0]; V[i] = D - (sumA(V) - V[i]); return V; } const b = R.bad; V[b] = V[b] < 0 ? 1 : 1; const o = sumA(V) - D, j = V.indexOf(Math.max(...V)); V[j] -= o; return V; }, fixV4 = () => { const L = S.live && S.live.key === qKey ? S.live : null; return L && L.P.fix && L.P.fix.ok ? L.P.fix.V : sol4(); };
+  function fix4Card(){
+    const L = needLive(), P = st4(L), R = S.R, h = say4(0, R.D, S.q.l); if(P.ok) return `<div class="vHead">Now it could be right</div>${vsay(P.msg, "good")}<div class="ovBtns">${chip("re4", 1, "Start again")}</div>`;
+    return `<div class="vHead">Change ${R.nf === 1 ? "one of them" : "two of them"}</div>${R.T.map((t, i) => stepr("ch" + i, esc(t.w), P.ch.includes(i) ? h(P.V[i]) : chH(t.h), P.V[i] <= Math.min(0, S.q.V[i]), P.V[i] >= Math.max(R.D, S.q.V[i]))).join("")}${P.msg ? vsay(P.msg, "bad") : ""}<div class="ovBtns">${chip("ck4", 1, "Check", P.ch.length ? " go" : "", !P.ch.length)}${chip("re4", 1, "Start again", "", !P.ch.length)}${chip("sh4", 1, "Show me")}</div>`;
+  }
+  const chg4 = (L, i, d) => { const P = st4(L), R = S.R; if(P.ok || !P.V || i >= P.V.length) return; if(!P.ch.includes(i)){ if(P.ch.length >= R.nf){ P.msg = `Only ${R.nf === 1 ? "one" : "two"} may change. Press ‘Start again’ to change a different one.`; return; } P.ch.push(i); } P.V[i] += d; P.msg = ""; if(P.V[i] === S.q.V[i]) P.ch = P.ch.filter(j => j !== i); };
+  /* ---------------- the game: spot the fake ---------------- */
+  function new4(l, r){ const X = shR(r, TK).slice(0, 3), k = Math.floor(r() * 3), ty = pkR(r, l === "a" ? ["over", "over", "under", "neg"] : ["over", "under", "over", "under", "big"]); return { T:X.map((x, i) => { const z = mk4(l === "c" ? "c3" : l, r, i === k ? ty : "ok", x); return Object.assign(z, { R:rows4(z, l) }); }), k, ty, pick:null, ph:0 }; }
+  const live4 = () => Object.assign({ P:{}, pt:[0, 0], rd:1, tn:0 }, new4(S.set.lvl, seedR("f4", S.set.lvl)));
+  function live4Card(){
+    const L = needLive(), T = tmT(L.pt), i = L.tn, l = S.set.lvl; if(!L.ph) return `${T}<div class="vHead">Round ${L.rd}</div><div class="said">${tmN(i)}: which table can’t be right?</div><div class="thr3">${[0, 1, 2].map(j => chip("pk4", j, `Table ${j + 1}`, " go")).join("")}</div>${vsay("In each table, nothing else can happen.")}`;
+    const f = L.T[L.k], s = sumA(f.V), h = v => chH(an3(v, f.D, l)), good = L.pick === L.k; return `${T}${vsay(`${good ? "Yes" : "No"}: table ${L.k + 1} is the fake. ${tmN(good ? i : 1 - i)} gets the point.`, good ? "good" : "bad")}${vsay(L.ty === "over" ? `It adds up to ${h(s)}: too much.` : L.ty === "under" ? `It adds up to ${h(s)}: not enough.` : L.ty === "neg" ? "A chance can’t be less than 0." : `A chance can’t be more than ${l === "c" ? "1" : ONE()}.`)}<div class="ovBtns">${chip("nx4", 1, "Next three", " go")}</div>`;
+  }
+  const ACT4 = {
+    ch0:(L, d) => chg4(L, 0, +d), ch1:(L, d) => chg4(L, 1, +d), ch2:(L, d) => chg4(L, 2, +d), ch3:(L, d) => chg4(L, 3, +d), re4:L => { L.P.fix = null; st4(L); }, sh4:L => { const P = st4(L); P.V = sol4(); P.ch = P.V.map((v, i) => i).filter(i => P.V[i] !== S.q.V[i]); P.ok = 1; P.msg = "One way to do it. There are others."; },
+    ck4:L => { const P = st4(L), R = S.R, D = R.D, h = say4(0, D, S.q.l), s = sumA(P.V), b = P.V.find(v => v < 0 || v > D); if(b != null){ P.msg = `${h(b)} can’t be right on its own.`; return; } if(s !== D){ P.msg = `Now they add up to ${h(s)}.`; return; } P.ok = 1; P.msg = `Every chance is possible, and together they make ${S.q.l === "c" ? "1" : ONE()}.`; },
+    pk4:(L, v) => { if(L.ph) return; L.pick = +v; L.ph = 1; L.pt[L.pick === L.k ? L.tn : 1 - L.tn]++; goRun("fk", 0, 1, { one:2600 }); }, nx4:L => { Object.assign(L, new4(S.set.lvl, Math.random)); L.tn = 1 - L.tn; L.rd++; }
+  };
+  const HAND4 = { at:() => null, down:() => false, move:() => {}, up:() => {} };
+  /* 0 and 1 under a bar that has room past 1, and the post at 1 */
+  function post4(sp, key, F, o){ const u = G.u, fs = ft(1.02), y = F.y + F.h + u * 1.3, H2 = S.set.form === "p" ? ["0%", "100%"] : ["0", "1"], op = o && o.o != null ? o.o : 1; sp.push(rawS(key, `<path d="M${f1(F.x)} ${f1(F.y + F.h)}v${f1(u * .42)}" stroke="${COL.line}" stroke-width="2"/><path d="M${f1(F.X(1))} ${f1(F.y - u * .7)}V${f1(F.y + F.h + u * .42)}" stroke="#0f172a" stroke-width="3.6"/>`, { z:2, o:op }), txS(key + "0", F.x, y, H2[0], { fs, c:COL.line, fix:true, own:true, halo:false, o:op }), txS(key + "1", F.X(1), y, H2[1], { fs, c:COL.line, fix:true, own:true, halo:false, o:op })); }
+  function scene4(k){
+    const sp = [], u = G.u, q = S.q, R = S.R; if(G.card){ legS(sp, "l", { x:G.W * .2, y:4, w:G.W * .6, h:G.H - 8 }, R.T, {}); return sp; }
+    const b = roomB(k, idC(k) === "live" ? 1.05 : .95), id = idC(k), L = needLive(), H = bubH(b), live = id === "live", g = i => got(k, i);
+    if(live){
+      const run = k === S.step ? runOf("fk") : null, rt = run ? clamp(run.t / run.len, 0, 1) : L.ph ? 1 : 0, e = L.ph ? ease(seg(rt, .05, .55)) : 0, ar = aboveB(b, H + u * .1, 0), rh = ar.h / 3, top4 = Math.max(1.32, ...L.T.map(z => z.R.reduce((a, t) => a + Math.max(0, t.v), 0) + (z.R.some(t => t.u < 0) ? .26 : .04))); bubS(sp, "b", b, "Two could be right. Which one can’t?");
+      L.T.forEach((z, j) => { const y = ar.y + j * rh, T = z.R, n = T.length, fs = ft(1.05), bh = Math.min(rh - u * 2.6, u * 3.4), y1 = y + u * 1.45, x0 = b.x + u * .4, W = b.w - u * .8, unit = W / top4, fk = j === L.k, sh = L.ph && rt > .6, ttl = `Table ${j + 1}: ${TB[z.x].s}`, vd = sh ? fk ? "can’t be right" : "could be right" : ""; let at = 0, s = "", nm4 = ""; sp.push(txS("tt" + j + ttl, x0, y + u * 1.05, ttl, { a:"start", cls:"ui", fs, c:sh ? fk ? "#b91c1c" : "#15803d" : COL.ink, fix:true, own:true, halo:false })); if(vd) sp.push(txS("tv" + j, b.x + b.w - u * .4, y + u * 1.05, vd, { a:"end", cls:"ui", fs, c:fk ? "#b91c1c" : "#15803d", fix:true, own:true, halo:false }));
+        T.forEach((t, i) => { const v = Math.max(0, t.v), xa = lerp(x0 + i * W / n, x0 + at * unit, e), wa = lerp(W / n - u * .3, v * unit, e), c = SHC[t.c], bad = sh && (t.u < 0 || t.u > z.D); at += v; const cf = Math.min(ft(1.25), chF(t.h) ? bh * .42 : bh * .6), cw = chW(t.h, cf), cy = y1 + bh / 2, neg = t.u < 0, pc = clr1(v2 => x0 + v2 * unit, at - v, at), cx = lerp(xa + wa - cw / 2 - u * .45, neg ? x0 + W - u * 1.6 : pc[0], e), nw = W / n - u * 1.35 - cw, nf = fitW(t.w, nw, ft(1), 8.6); s += `<rect x="${f1(xa + .6)}" y="${f1(y1)}" width="${f1(Math.max(1.5, wa - 1.2))}" height="${f1(bh)}" rx="5" fill="${e > 0 ? mixC("#ffffff", c[0], e) : "#ffffff"}" stroke="${bad ? "#dc2626" : mixC("#94a3b8", c[1], e)}" stroke-width="${bad ? 3.4 : 2}"/>`; if(e < .5) nm4 += `<g opacity="${(1 - 2 * e).toFixed(2)}">${linesS(nf, xa + u * .4 + Math.max(...nf.L.map(w => txW(w, nf.fs, "ui"))) / 2, cy, COL.line)}</g>`; if(e < .5 || neg || cw < Math.min(wa, e >= 1 ? pc[1] : 1e9) - 3) chS(sp, `nc${j}_${i}`, cx, cy, t.h, { fs:cf, c:bad ? "#b91c1c" : COL.ink }); });
+        sp.push(rawS("bx" + j, s + nm4, { z:1 })); if(e > 0) sp.push(rawS("ps" + j, `<path d="M${f1(x0 + unit)} ${f1(y1 - u * .3)}v${f1(bh + u * .6)}" stroke="#0f172a" stroke-width="3.6"/>`, { z:3, o:e }), txS("p1" + j, x0 + unit, y1 + bh + u * 1.2, S.set.form === "p" && S.set.lvl !== "c" ? "100%" : "1", { fs:ft(.95), c:COL.line, fix:true, own:true, halo:false, o:e })); });
+      return sp;
+    }
+    const two = id === "two", fix = id === "fix", l = two ? R.l2 : q.l, Pf = fix && k === S.step ? st4(L) : null, D = two ? R.t2.D : R.D, T = two ? R.T2 : Pf ? R.T.map((t, i) => Pf.ch.includes(i) ? Object.assign({}, t, { u:Pf.V[i], v:Pf.V[i] / D, h:an3(Pf.V[i], D, l === "own" ? "a" : l) }) : t) : R.T, tot = T.reduce((a, t) => a + Math.max(0, t.v), 0), ty = two ? R.y2 : R.ty, B = longB(b, 0, Math.max(1.35, tot + .06, R.sum / R.D + .06)), nm = two ? TB[R.t2.x].nm : R.nm; bubS(sp, "b", b, nm);
+    const ar = aboveB(b, H + u * .3, b.y + b.h - B.y + u * 1.5 + (two && ty === "both" ? B.h : 0)), tw = Math.min(ar.w - u, u * 25), tb = { x:ar.x + (ar.w - tw) / 2, y:ar.y, w:tw, h:ar.h }, rn = T.length, bh2 = Math.min(tb.h, rn * u * 3.1 + u * .8), y0 = tb.y + (tb.h - bh2) / 2; sp.push(rawS("tbx", `<rect x="${f1(tb.x)}" y="${f1(y0)}" width="${f1(tb.w)}" height="${f1(bh2)}" rx="${f1(u * .6)}" fill="#fff" stroke="#94a3b8" stroke-width="2"/>`, { z:0 }));
+    const sB = id === "each" ? g("each") > .5 : atS(k, "each") && !two && !(Pf && Pf.ch.length), v = two ? g("two") : id === "sum" ? g("sum") : R.bad >= 0 ? id === "so" ? g("so") : atS(k, "so") ? 1 : 0 : atS(k, "sum") ? 1 : 0; legS(sp, "l", { x:tb.x + u * .8, y:y0 + u * .3, w:tb.w - u * 1.6, h:bh2 - u * .6 }, T, { rh:3.1, bad:sB ? i => T[i].u < 0 || T[i].u > D : null });
+    const n = T.length, P = T.map((t, i) => Object.assign({}, t, { v:Math.max(0, t.v), e:v >= 1 ? 1 : ease(clamp(v * (n + .6) - i, 0, 1)) })); if(two && ty === "both"){ /* two things that can both happen each have a bar of their own */ const h2 = B.h; if(v > 0) P.forEach((p, i) => { const F = Object.assign({}, B, { y:B.y - h2 - u * .35 + i * (h2 + u * .35) }); partB(sp, "br" + i, F, [p], {}); }); else partB(sp, "br", B, [], {}); post4(sp, "ps", v > 0 ? Object.assign({}, B, { y:B.y - h2 - u * .35, h:2 * h2 + u * .35 }) : B); }
+    else { partB(sp, "br", B, P, {}); post4(sp, "ps", B); if(v >= 1 && ty === "under" && !(Pf && Pf.ch.length) || v >= 1 && tot < 1 - 1e-9){ const X = (B.X(tot) + B.X(1)) / 2; if(B.X(1) - B.X(tot) > u * .9) sp.push(txS("gp", X, B.y + B.h / 2 + u * .5, "?", { fs:Math.min(u * 1.6, (B.X(1) - B.X(tot)) * .9), c:"#be185d", fix:true, own:true, halo:false })); } }
+    return sp;
+  }
+
+  /* ---------------- the four tabs, side by side ---------------- */
+  const REVEAL = ["a", "b", "cmp", "num", "beat", "ten", "now", "idea", "way", "keep", "sure", "eq", "mis", "big", "each", "sum", "so", "two"];
+  const DER = { 1:derive1, 2:derive2, 3:derive3, 4:derive4 }, STP = { 1:steps1, 2:steps2, 3:steps3, 4:steps4 }, SCN = { 1:scene1, 2:scene2, 3:scene3, 4:scene4 }, CARD = { 1:live1Card, 2:live2Card, 3:live3Card, 4:live4Card }, ACT = { 1:ACT1, 2:ACT2, 3:ACT3, 4:ACT4 }, HAND = { 1:HAND1, 2:HAND2, 3:HAND3, 4:HAND4 }, LIVE0 = { 1:live1, 2:live2, 3:live3, 4:live4 };
+  function derive(q){ return DER[q.tab](q); }
+  function stepsFor(add, q, R, set){ STP[q.tab](add, q, R, set); }
+  function sceneRaw(k){ if(k === S.step && !G.card) G.vw = null; return SCN[S.q.tab](k); }
+  function liveCard(){ return CARD[S.q.tab](); }
+  const okQ = q => ({ ok:q.tab === 1 ? q.own || trap1(q.A, q.B).k !== "none" : q.tab === 2 ? q.own || ok2(q.z, q.t, "") : q.tab === 3 ? sumA(q.P) === q.D : q.own || ty4(q.V, q.D, q.x) !== "both" });
+  const listOf = (t, l) => ({ 1:L1, 2:L2, 3:L3, 4:L4 }[t][l]).map(o => () => Object.assign({ tab:t, l }, JSON.parse(JSON.stringify(o))));
+  const gen0 = (t, l, r) => t === 1 ? mk1(l, r) : t === 2 ? mk2(l, r) : t === 3 ? mk3(l, r) : mk4(l, r);
+  function makeQ(t, set){ return Object.assign({ tab:t, l:set.lvl }, gen0(t, set.lvl, Math.random)); }
+  const DEFQ = {}; TABS.forEach(t => { DEFQ[t] = () => listOf(t, S.set.lvl)[0](); });
+  function qSig(q){ return JSON.stringify([q.tab, q.l, q.A, q.B, q.z, q.t, q.x, q.D, q.P, q.m, q.V, q.W]); }
+
+  /* ---------------- the question card ---------------- */
+  const CP = {
+    1:(q, R) => ({ t:"Which bag?", s:"A counter from a bag", ic:"bag", slot:`You win if you take out a <b class="cRd">red</b> counter without looking.<br>Which bag would you choose?`, note:"", H:190, R }),
+    2:(q, R) => ({ t:"Fix the bag", s:"Change the chance", ic:"fix", slot:`Make the chance of red ${hQ(R.tq)}.<br>Use as few moves as you can: one counter in or out is one move.`, note:"", H:170 }),
+    3:(q, R) => ({ t:"Share out 1", s:R.X.nm, ic:"whl", slot:`${uw(wN(R.n))} things can happen. How do they share the wheel?`, note:"", H:200 }),
+    4:(q, R) => ({ t:"Can it be right?", s:R.nm, ic:"tab", slot:"Somebody made this table.<br>It has everything that could happen.", note:"", H:R.T.length > 3 ? 190 : 160 })
+  };
+  const lvlH = () => `<span class="lvlRow">Level <span class="lvls" role="group" aria-label="Level">${Object.keys(LVW).map(l => `<button type="button" data-lvl="${l}" aria-pressed="${S.set.lvl === l}">${LVW[l]}</button>`).join("")}</span></span>`;
+  function cardParts(){ const o = CP[S.q.tab](S.q, S.R); return { t:o.t, s:o.s, slot:o.slot, fig:cardFig(o.W || 520, o.H || 160, 16), note:`${o.note ? o.note + "<br>" : ""}${lvlH()}`, ic:IC[o.ic] }; }
+  document.addEventListener("click", e => { const b = e.target.closest("[data-lvl]"); if(!b) return; const el = $("lvlSel"); el.value = b.dataset.lvl; el.dispatchEvent(new Event("change")); const n = document.querySelector(`[data-lvl="${b.dataset.lvl}"]`); if(n) n.focus({ preventScroll:true }); });
+
+  /* ---------------- buttons and hands ---------------- */
+  function onAct(act, v){ if(!atRest()) return; topSig = ""; const f = ACT[S.q.tab][act]; if(!f) return; if(!(S.run && S.run.rv)) stopRun(); f(needLive(), v); workFit = ""; REST.clear(); draw(); }
+  const HANDS = p => { const h = HAND[S.q.tab]; return h && liveOn() ? h.at(p) : null; };
+  function handDown(p){ const z = HANDS(p); if(z == null) return false; stopRun(); if(HAND[S.q.tab].down(z, needLive())){ S.drag = z; return true; } topSig = ""; workFit = ""; REST.clear(); draw(); return false; }
+  function handMove(p){ const D = S.drag; if(D){ HAND[S.q.tab].move(p, D, needLive()); REST.clear(); } }
+  function handUp(){ const D = S.drag; if(!D) return; HAND[S.q.tab].up(D); S.drag = null; workFit = ""; topSig = ""; REST.clear(); }
+  function handOver(p){ const z = HANDS(p); return z == null ? "" : z.drag ? "grab" : "pointer"; }
+  function dynText(){ return null; }
+
+  /* ---------------- your own: two bags, a bag and a target, a wheel, or a table ---------------- */
+  const canOwn = () => true, LW = t => `<span class="lab">${t}</span>`, LH = t => `<span class="lab" style="grid-column:1/-1;margin-top:.3em">${t}</span>`, rb2 = (id, z, nm) => `<div class="two">${inp(id + "R", z[0], `${nm}: red`)}${inp(id + "B", z[1], `${nm}: blue`)}</div>`;
+  /* a chance as somebody types it: 1/4, 0.25 or 25%; −0.1 and 1.2 are allowed in a table */
+  function rdC(s){ s = s.trim().replace(/[\u2212\u2013]/g, "-").replace(/\s+/g, ""); const f = /^(-?\d{1,3})\/(\d{1,3})$/.exec(s), p = /^(-?\d{1,3}(?:\.\d{1,2})?)%$/.exec(s), d = /^(-?)(\d?\.\d{1,3}|\d)$/.exec(s); if(f && +f[2]) return { q:rat(+f[1], +f[2]), h:{ f:[+f[1], +f[2]] } }; if(p) return { q:rat(Math.round(+p[1] * 100), 10000), h:{ t:vs(+p[1], 2) + "%" } }; if(d){ const v = +((d[1] || "") + (d[2][0] === "." ? "0" : "") + d[2]); return { q:rat(Math.round(v * 1000), 1000), h:{ t:vs(v, 3) } }; } return null; }
+  const shC = h => h.f ? `${h.f[0]}/${h.f[1]}` : h.t || `${h.n}/${h.d}`;
+  function ownForm(t){
+    const q = S.q.tab === t ? S.q : DEFQ[t](); if(t === 1) return { title:"Your own bags", html:`${LH("Bag A: how many red, how many blue?")}${LW("Red, blue")}${rb2("oA", q.A, "Bag A")}${LH("Bag B: how many red, how many blue?")}${LW("Red, blue")}${rb2("oB", q.B, "Bag B")}`, note:"From 1 to 15 of each colour." };
+    if(t === 2) return { title:"Your own bag and target", html:`${LW("Red, blue")}${rb2("oZ", q.z, "The bag")}${LW("The target")}<div class="two">${inp("oT", `${q.t[0]}/${q.t[1]}`, "The target, such as 1/4")}</div>`, note:"From 1 to 15 of each colour, and a target such as 1/4, 0.3 or 40%." };
+    if(t === 3) return { title:"Your own wheel", html:`${LW("Small parts in the whole wheel")}${inp("oD", q.D, "How many small parts")}${LH("How many parts does each one get? Leave one empty and it gets the rest.")}${CX.fair.w.map((w, i) => `${LW(uw(w))}${inp("oP" + i, q.x === "fair" ? q.P[i] : "", w)}`).join("")}`, note:"From 6 to 20 small parts." };
+    const T = q.tab === 4 ? rows4(q, q.l) : []; return { title:"Your own table", html:`${LH("What could happen, and its chance")}${[0, 1, 2, 3].map(i => `<div class="rw">${inp("oW" + i, T[i] ? T[i].w : "", `What could happen, ${i + 1}`)}${inp("oC" + i, T[i] ? shC(T[i].h) : "", `Its chance, ${i + 1}`)}</div>`).join("")}`, note:"Two, three or four rows. Write each chance like 1/4, 0.25 or 25%. Chances that can’t be right are welcome." };
+  }
+  function ownWire(){}
+  function rdB(id, nm){ const r = numV(id + "R"), b = numV(id + "B"); return [r, b].every(v => v != null && isInt(v) && v >= 1 && v <= 15) ? { z:[r, b] } : { err:`${nm}: from 1 to 15 of each colour, please.` }; }
+  function ownParse(t){
+    if(t === 1){ const a = rdB("oA", "Bag A"), b = rdB("oB", "Bag B"); if(a.err) return a; if(b.err) return b; if(a.z.join() === b.z.join()) return { err:"Those are the same bag. Change one of them." }; return { q:{ tab:1, l:"own", own:1, A:a.z, B:b.z } }; }
+    if(t === 2){ const a = rdB("oZ", "The bag"); if(a.err) return a; const c = rdC($("oT").value); if(!c) return { err:"Type a target such as 1/4, 0.3 or 40%." }; const T = c.q; if(T.v <= 0 || T.v >= 1) return { err:"A target between 0 and 1, please." }; if(T.d > 20) return { err:"An easier target, please, such as 1/4 or 3/10." }; if(Math.abs(pR(a.z).v - T.v) < 1e-9) return { err:"The bag already has that chance. Change the bag or the target." }; const z = a.z, W = ways2(z, [T.n, T.d]); if(!W.length) return { err:"No bag of 30 or fewer can make that. Try another target." }; return { q:{ tab:2, l:"own", own:1, z, t:[T.n, T.d] } }; }
+    if(t === 3){ const D = numV("oD"); if(D == null || !isInt(D) || D < 6 || D > 20) return { err:"From 6 to 20 small parts, please." }; const P = [0, 1, 2].map(i => $("oP" + i).value.trim() === "" ? null : numV("oP" + i)), e = P.filter(v => v == null).length; if(e > 1) return { err:"Leave only one of them empty." }; if(P.some(v => v != null && (!isInt(v) || v < 1))) return { err:"At least 1 small part each, please." }; const s = P.reduce((a, v) => a + (v || 0), 0); if(e){ if(s >= D) return { err:`The others already use ${s} of the ${D} small parts.` }; P[P.indexOf(null)] = D - s; } else if(s !== D) return { err:`Together they use ${s} small parts, but the wheel has ${D}.` }; if(new Set(P).size < 2) return { err:"Give one of them a bigger part than the others." }; if(Math.max(...P) < 2) return { err:"Give one of them a bigger part than the others." }; return { q:{ tab:3, l:"own", own:1, x:"fair", D, P, m:P.indexOf(Math.min(...P)) } }; }
+    const R2 = [0, 1, 2, 3].map(i => ({ w:$("oW" + i).value.trim().slice(0, 18), s:$("oC" + i).value.trim() })).filter(r => r.w || r.s); if(R2.length < 2) return { err:"At least two rows, please." }; if(R2.some(r => !r.w || !r.s)) return { err:"Each row needs what could happen and its chance." }; if(new Set(R2.map(r => r.w.toLowerCase())).size < R2.length) return { err:"Two rows have the same words. Change one." }; const C = R2.map(r => rdC(r.s)), j = C.findIndex(c => !c); if(j >= 0) return { err:`Write the chance of ‘${esc(R2[j].w)}’ like 1/4, 0.25 or 25%.` }; const D = C.reduce((a, c) => lcm(a, c.q.d), 1); if(D > 1000) return { err:"Those fractions are hard to add. Try easier ones." }; const V = C.map(c => c.q.n * D / c.q.d); if(sumA(V.map(v => Math.max(0, v))) > 2.4 * D) return { err:"Those chances are too big to draw. Keep them under 2 altogether." }; if(V.every(v => v <= 0)) return { err:"Give at least one of them a chance above 0." }; return { q:{ tab:4, l:"own", own:1, x:"own", D, V, W:R2.map(r => r.w), H:C.map(c => c.h) } };
+  }
+
+  /* for the checks: do a hands-on step the way a class would */
+  const HOOK = { L1, L2, L3, L4, trap1, pairs1, ways2, ok2, mk1, mk2, mk3, mk4, both4, comp3, goal3, clue3, grid3, ru3, plT, chH, kn3, ts3, all3, ty4, min4, sumA, pmf, ahead, CX, TB, new4, gen0, seedR, chg, chV, rows4 };
+  HOOK.PLAY = id => { const t = S.q.tab; if(id === "fix") onAct(t === 2 ? "sh2" : "sh4"); else if(id === "bld") onAct("sh3"); S.run = null; REST.clear(); draw(); };
+
+  /* ---------------- settings, and the start ---------------- */
+  function paintRows(){ $("workTitle").textContent = "The record"; }
+  { const U = new URLSearchParams(location.search), v = U.get("level"); if(v && [...$("lvlSel").options].some(o => o.value === v)) urlSet("lvl", v); }
+  const fresh = () => { closeOwn(); setQuestion(DEFQ[S.set.tab]()); }; wireSet("lvlSel", "lvl", fresh); wireSet("formSel", "form");
+  startStage({});
+
+  window.__WB__ = {
+    atRest, handAt:p => HAND[S.q.tab].at(p), S, get ST(){ return ST; }, get IDX(){ return IDX; }, get WL(){ return WL; }, G, REST, REVEAL, get RV(){ return RV; }, setRV(id, t){ RV = { id, key:qKey, t }; },
+    derive, makeQ, listOf, okQ, qSig, DEFQ, outcomeOf, sceneAt, sceneRaw, frame, ovFor, resFor, boxOf, hitB, txW, needLive, onAct, handDown, handMove, handUp, handOver, liveOn, boxAt, rowHTML, tipOf, ownParse, ...HOOK,
+    setQuestion, next, back, again, showAll, newQ, draw, setMode, rework, openOwn, closeOwn, useOwn, setCalc, setLens, vote, get shell(){ return shell; }
+  };
+})();
+</script>
+</body>
+</html>

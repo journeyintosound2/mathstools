@@ -1,0 +1,545 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Keep It Level: Solving on the Scales | Mills Maths Tools</title>
+  <meta name="description" content="Solve equations on a pair of scales, with the working beside them. Choose a move for both pans: take the same off, share into equal groups, or use −1 tiles and zero pairs. Then see the same move on a double number line." />
+  <style>
+/*@SHELL_CSS@*/
+/*@INC relate/stage.css@*/
+/*@INC relate/bits.css@*/
+/*@INC relate/steps.css@*/
+/*@INC relate/parts.css@*/
+
+    /* ================= Keep It Level (2026-12-28) ================= */
+    .xL{ color:#6d28d9; } .xV{ color:#6d28d9; font-weight:800; } .ovChip .xL, .ovChip .xV{ color:inherit; }
+    .gapB{ display:inline-block; width:.86em; height:.86em; border:.1em solid #6d28d9; border-radius:.16em; background:#faf5ff; vertical-align:-.1em; margin:0 .06em; }
+    .chal{ border:1.5px solid #f9a8d4; background:#fdf2f8; color:#831843; border-radius:.8em; padding:.4em .65em; font-weight:850; font-size:.94em; line-height:1.4; margin-top:.5em; } .chal.done{ border-color:#86efac; background:#dcfce7; color:#14532d; }
+    .ovRow .ovChip{ white-space:normal; max-width:100%; text-align:left; line-height:1.25; }
+    .qSlot .prb{ font-family:var(--uiFont); font-weight:800; font-size:.64em; line-height:1.45; color:var(--ink); } .qSlot .prb .eqn{ font-size:1.18em; } #qSlot .prb + .prb{ margin-top:.4em; }
+    .ovCard .stepr{ margin:.32em 0; }
+    /* on a tablet held upright, and on a phone, the settings open on the screen, not off the side of it */
+    @media (max-width:1000px){ .menuWrap:has(> #settingsMenu){ position:static; } .settingsMenu.open{ left:8px; right:auto; transform:none; min-width:0; max-width:calc(100vw - 16px); } .settingsMenu .selRow select{ min-width:0; max-width:64vw; } }
+    .fr, .nw{ font-family:var(--mathFont); font-weight:700; }
+    .askL.two .ovChip{ padding-left:.45em; padding-right:.45em; }
+    /* a move that is allowed but no closer is blue, not wrong; and after one of those, or a move that tips the scales, the best move isn’t shown */
+    .ovChip.no[data-v^="a"]{ border-color:#0284c7; background:#f0f9ff; color:#075985; }
+    :is(.askL, .ovRow):has(> .ovChip.no) > .ovChip.ok[data-v^="g"], :is(.askL, .ovRow):has(> .ovChip.no) > .ovChip.ok[data-v^="t"]{ border-color:var(--border); background:#fff; color:var(--line); }
+    /* a number put in: both sides worked out */
+    .chkB{ font-family:var(--mathFont); font-weight:700; line-height:1.4; } .chkB .hd{ font-size:1em; color:#6d28d9; } .chkB .rw{ display:flex; gap:.45em; align-items:baseline; } .chkB small{ font:900 .62em/1.2 var(--uiFont); color:var(--muted); min-width:2.9em; }
+    .chkB .vd{ font-size:1em; } .chkB .vd.y{ color:#15803d; } .chkB .vd.n{ color:#be185d; }
+    /* lines of an equation, the = signs under each other, each move a pill under both sides */
+    .lnG{ display:grid; grid-template-columns:auto auto auto; justify-content:start; align-items:center; font-family:var(--mathFont); font-weight:700; line-height:1.3; } .lnG > div{ padding:.1em .22em; white-space:nowrap; } .lnG .cL{ text-align:right; } .lnG .cE{ text-align:center; } .lnG .cR{ text-align:left; }
+    .lnG .pl{ display:inline-block; font-size:.66em; font-weight:800; color:#6d28d9; background:#f5f3ff; border:.1em solid #c4b5fd; border-radius:999px; padding:.04em .55em; line-height:1.3; } .lnG .on{ background:#eef2ff; align-self:stretch; display:flex; align-items:center; } .lnG .cL.on{ justify-content:flex-end; } .lnG .cE.on{ justify-content:center; } .lnG .cL.on{ border-radius:.4em 0 0 .4em; } .lnG .cR.on{ border-radius:0 .4em .4em 0; } .lnG .bd{ color:#be185d; } .lnG .cov{ color:var(--muted); }
+    .ovCard .lnG{ font-size:1.02em; }
+    .tagW{ font:850 .62em/1.2 var(--uiFont); color:var(--muted); margin-left:.4em; }
+    .mvG{ display:grid; grid-template-columns:repeat(3,1fr); gap:.34em; margin-top:.45em; } .mvG .ovChip{ justify-content:center; font-family:var(--mathFont); font-weight:700; font-size:1.02em; padding:.3em .2em; box-shadow:none; }
+    .lnG .hd2{ color:var(--muted); font:850 .62em/1.2 var(--uiFont); }
+    .ownGrid select{ width:100%; min-width:0; }
+    @media (max-height:480px) and (orientation:landscape){ #qFigBox{ display:none; } .ownPop{ gap:6px; padding:10px 14px; } .qSlotWrap{ padding-top:0; } }
+</style>
+<!--@HEAD@-->
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="mmtTopbar">
+      <!--@BRAND@-->
+      <div class="mmtTopTitle">Keep It Level</div>
+      <div class="topActions">
+        <div class="menuWrap">
+          <button class="btn" id="settingsBtn" type="button" aria-haspopup="true" aria-expanded="false">Settings &#9662;</button>
+          <nav class="dropMenu settingsMenu" id="settingsMenu" aria-label="Settings">
+            <div class="settingsHead">New questions</div>
+            <label class="selRow" id="levRow"><span>Level</span>
+              <select id="levSel" aria-label="Level"><option value="mix">Mixed</option><option value="sweet">Sweet: every block drawn</option><option value="mild">Mild: &#8722;1 tiles and weights</option><option value="med">Medium: write the next line first</option><option value="spicy">Spicy: working only, then check</option></select></label>
+            <div class="settingsRule" role="separator"></div>
+            <div class="settingsHead">Steps</div>
+            <label class="sw" id="whatRow"><input type="checkbox" id="whatToggle"><span class="track"></span><span>The extra questions</span></label>
+            <label class="sw" id="temRow"><input type="checkbox" id="temToggle"><span class="track"></span><span>Tempting mistakes</span></label>
+            <label class="selRow" id="zpRow"><span>Zero pairs</span>
+              <select id="zpSel" aria-label="Zero pairs"><option value="lev">Dragged at Sweet and Mild</option><option value="all">Always dragged by the class</option><option value="none">Always done for you</option></select></label>
+            <div class="settingsRule" role="separator"></div>
+            <div class="settingsHead">On screen</div>
+            <label class="selRow" id="posRow"><span>Colour of a 1</span>
+              <select id="posSel" aria-label="Colour of a tile that is worth 1"></select></label>
+            <label class="selRow" id="negRow"><span>Colour of a &#8722;1</span>
+              <select id="negSel" aria-label="Colour of a tile that is worth negative 1"></select></label>
+            <!--@FSZ@-->
+          </nav>
+        </div>
+        <!-- mmt-links -->
+        <!-- /mmt-links -->
+        <button class="btn btn-primary" id="newBtn" type="button" title="New question (Enter)">New question</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="card boardCard" id="boardCard">
+        <div class="boardTop">
+          <div class="modeSwitch" id="modeSw" role="tablist" aria-label="Part">
+            <button class="modeBtn" id="mode1" role="tab" aria-selected="true" type="button" title="One step (1)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v13M8 20h8M4 8h16M4 8v4M20 8v4M1.500 12h5M17.500 12h5"/><circle cx="12" cy="5" r="1.500"/></svg></span>
+              <span class="txt">One step<small>one move, both pans</small></span>
+            </button>
+            <button class="modeBtn" id="mode2" role="tab" aria-selected="false" type="button" title="Two steps (2)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19h6v-5h6V9h5"/><path d="M8 9L4 13M4 9l4 4" opacity="0"/><path d="M17 5l4 4-4 4"/></svg></span>
+              <span class="txt">Two steps<small>which move first?</small></span>
+            </button>
+            <button class="modeBtn" id="mode3" role="tab" aria-selected="false" type="button" title="x on both sides (3)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9c-2 3-2.500 8 0 8h3c2.500 0 2-5 0-8zM5 7h3M16 9c-2 3-2.500 8 0 8h3c2.500 0 2-5 0-8zM16 7h3M11 12.500h2M11 15h2"/></svg></span>
+              <span class="txt">x on both sides<small>the same bags off both</small></span>
+            </button>
+            <button class="modeBtn" id="mode4" role="tab" aria-selected="false" type="button" title="Scales or line? (4)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v6M9 9.500h6M5 4.500h14M3.500 7h3M17.500 7h3"/><path d="M2.500 17h19M6 14.500v5M12 14.500v5M18 14.500v5"/></svg></span>
+              <span class="txt">Scales or line?<small>two pictures, one method</small></span>
+            </button>
+          </div>
+          <!--@INC relate/topright.html@-->
+        </div>
+        <!--@INC relate/boardmain.html@-->
+      </section>
+
+      <!--@INC relate/side.html@-->
+    </main>
+  </div>
+
+  <!--@INC relate/qcard.html@-->
+
+<script>
+/*@SHELL_JS@*/
+</script>
+<script>
+(function(){
+  "use strict";
+/*@INC relate/util.js@*/
+
+/*@INC relate/bits.js@*/
+
+  /* =====================================================================
+     KEEP IT LEVEL: settings
+     ===================================================================== */
+  const STORE = "mmt.keepItLevel.v1";
+  const TABS = [1, 2, 3, 4];
+  const TAG = { 1:"One step", 2:"Two steps", 3:"x on both sides", 4:"Scales or line?" };
+  const SET0 = { tab:1, lev:"mix", what:true, tem:false, zp:"lev" };
+  const SC_NEG = true;   // −1 tiles, −x bags and parts of a bag can be drawn
+
+/*@INC relate/stage.js@*/
+
+/*@INC relate/steps.js@*/
+
+/*@INC relate/parts.js@*/
+
+/*@INC relate/equ.js@*/
+
+/*@INC relate/tilecol.js@*/
+
+/*@INC relate/scales.js@*/
+
+/*@INC relate/solve.js@*/
+
+/*@INC relate/eqline.js@*/
+
+  /* =====================================================================
+     THE QUESTIONS. sty: how it is drawn: "blocks" every 1, "weights" with numbers, "page" the working only
+     ===================================================================== */
+  const LMIX = ["sweet", "mild", "mild", "med", "med", "spicy"], near0 = (a, b) => Math.abs(a - b) < 1e-6 * Math.max(1, Math.abs(b));
+  const until = (f, ok, alt) => { for(let i = 0; i < 600; i++){ const q = f(); if(q && ok(q)) return q; } return alt; };
+  const nw = t => `<span class="nw">${t}</span>`, plain0 = h => String(h).replace(/<span class="fd">/g, "/").replace(/<[^>]+>/g, ""), low1 = z => z.charAt(0).toLowerCase() + z.slice(1);
+  const LX = c => `<span class="nw eqn"><i class="lv xL">${c || "x"}</i></span>`, X1 = LX("x");
+  const eqS = (l, r) => `${l} = ${r}`, flip = (l, r, p) => Math.random() < (p == null ? .22 : p) ? eqS(r, l) : eqS(l, r), Sd = (a, b, f) => sdT(nrm(a), nrm(b), f), Q1 = (s, sty) => ({ s, sty });
+  /* n: how many moves the shortest way takes. Up to two at Stage 4 */
+  const goodQ = (q, n, t) => { const L = mkL(q.s); if(L.err || nMv(L) !== n) return false; const v = solX(L); return v != null && v !== 1 && Math.abs(v) <= 60 && isInt(r6(v * 100)) && (t == null || t(v, L)); };
+  const mk = (n, f, alt, t) => until(f, q => goodQ(q, n, t), alt);
+  function mk1(l){
+    if(l === "sweet") return mk(1, () => { if(Math.random() < .55){ const b = rnd(2, 6), v = rnd(2, 8); return Q1(flip(Sd(1, b), nT(v + b)), "blocks"); } const a = rnd(2, 4), v = rnd(2, 5); return Q1(flip(Sd(a, 0), nT(a * v)), "blocks"); }, Q1("x + 3 = 8", "blocks"), (v, L) => Math.max(L.l.b, L.r.b) <= 15);
+    if(l === "mild") return mk(1, () => { if(Math.random() < .6){ const b = rnd(2, 5), r = rnd(1, 7); return Q1(flip(Sd(1, -b), nT(r)), "blocks"); } const k = rnd(2, 4), r = rnd(2, 5); return Q1(flip(Sd(1 / k, 0), nT(r)), "blocks"); }, Q1("x - 3 = 5", "blocks"), (v, L) => v <= 16);
+    if(l === "med") return pick([() => mk(1, () => { const b = rnd(11, 38), v = rnd(6, 45); return Q1(flip(Sd(1, Math.random() < .5 ? b : -b), nT(Math.random() < .5 ? v + b : v)), "weights"); }, Q1("x + 17 = 42", "weights"), v => v > 1),
+      () => mk(1, () => { const a = pick([2, 2, 4, 5]), v = a === 5 ? rnd(6, 22) / 5 : a === 4 ? rnd(5, 26) / 4 : rnd(3, 15) / 2; return Q1(flip(Sd(a, 0), nT(a * v)), "weights"); }, Q1("2x = 7", "weights"), v => !isInt(v)),
+      () => mk(1, () => { const b = rnd(4, 8), r = rnd(1, b - 2); return Q1(Sd(1, b) + " = " + r, "blocks"); }, Q1("x + 6 = 2", "blocks"), v => v < 0), () => mk(1, () => { const b = rnd(4, 8), r = rnd(1, b - 2); return Q1(Sd(1, b) + " = " + r, "blocks"); }, Q1("x + 6 = 2", "blocks"), v => v < 0),
+      () => mk(1, () => { const k = rnd(3, 6), r = rnd(4, 12); return Q1(flip(Sd(1 / k, 0), nT(r)), "weights"); }, Q1("x/4 = 6", "weights"), v => v <= 60)])();
+    return pick([() => mk(1, () => Q1(`x - ${rnd(2, 9)} = -${rnd(3, 12)}`, "page"), Q1("x - 3 = -7", "page"), v => v !== 0), () => mk(1, () => Q1(`x + ${rnd(4, 14)} = ${pick([-1, 1]) * rnd(1, 9)}`, "page"), Q1("x + 9 = 4", "page"), v => v < 0), () => mk(1, () => Q1(`${pick([2, 4, 5, 6])}x = -${rnd(4, 30)}`, "page"), Q1("4x = -10", "page"), v => isInt(r6(v * 10))), () => mk(1, () => Q1(`x/${rnd(2, 6)} = -${rnd(2, 9)}`, "page"), Q1("x/3 = -2", "page")), () => mk(1, () => Q1(`x ${pick(["+", "-"])} ${rnd(1, 6)}.5 = ${rnd(2, 12)}`, "page"), Q1("x - 2.5 = 4", "page"))])();
+  }
+  function mk2(l){
+    if(l === "sweet") return mk(2, () => { const a = rnd(2, 3), b = rnd(1, 5), v = rnd(2, 5); return Q1(flip(Sd(a, b), nT(a * v + b), .15), "blocks"); }, Q1("3x + 2 = 14", "blocks"), (v, L) => Math.max(L.l.b, L.r.b) <= 18);
+    if(l === "mild") return Math.random() < .55 ? mk(2, () => { const a = rnd(2, 6), b = rnd(2, 12), v = rnd(3, 9), f = Math.random() < .25; return Q1(flip(Sd(a, b, f), nT(a * v + b)), "weights"); }, Q1("4x + 9 = 33", "weights"), (v, L) => Math.max(L.l.b, L.r.b) > 18) : mk(2, () => { const a = rnd(2, 3), b = rnd(2, 4), v = rnd(2, 5); return Q1(Sd(a, -b) + " = " + (a * v - b), "blocks"); }, Q1("2x - 3 = 5", "blocks"), (v, L) => L.r.b >= 1 && L.r.b <= 11);
+    if(l === "med") return pick([() => mk(2, () => { const k = rnd(2, 5), r = rnd(2, 9), b = pick([-1, 1, 1]) * rnd(2, 9); return Q1(flip(Sd(1 / k, b), nT(r + b)), "weights"); }, Q1("x/3 + 4 = 9", "weights"), (v, L) => (L.l.a ? L.r.b : L.l.b) > 0),
+      () => mk(2, () => { const k = rnd(2, 4), b = rnd(2, 6), v = rnd(2, 7); return Q1(`${k}(x + ${b}) = ${k * (v + b)}`, k * (v + b) <= 24 ? "blocks" : "weights"); }, Q1("2(x + 3) = 14", "blocks")), () => mk(2, () => { const k = rnd(2, 4), b = rnd(2, 6), v = rnd(2, 7); return Q1(`${k}(x + ${b}) = ${k * (v + b)}`, k * (v + b) <= 24 ? "blocks" : "weights"); }, Q1("3(x + 2) = 18", "blocks")),
+      () => mk(2, () => { const a = pick([2, 2, 4]), v = rnd(1, 7) + .5, b = pick([-1, 1]) * rnd(1, 9); return Q1(flip(Sd(a, b), nT(a * v + b)), "weights"); }, Q1("2x + 3 = 10", "weights"), (v, L) => (L.l.a ? L.r.b : L.l.b) > 0),
+      () => mk(2, () => { const a = rnd(2, 5), v = -rnd(2, 5), b = rnd(8, 24); return Q1(Sd(a, b) + " = " + (a * v + b), "weights"); }, Q1("3x + 10 = 4", "weights"), (v, L) => L.r.b >= 0)])();
+    return pick([() => mk(2, () => { const q = rnd(2, 5), b = pick([-1, 1]) * rnd(1, 9), r = rnd(2, 9); return Q1(`(${Sd(1, b)})/${q} = ${r}`, "page"); }, Q1("(x + 3)/2 = 5", "page")), () => mk(2, () => { const b = rnd(8, 20), r = rnd(2, 15); return Q1(`${b} - x = ${r}`, "page"); }, Q1("10 - x = 4", "page"), v => v !== 0),
+      () => mk(2, () => { const a = rnd(2, 6), v = pick([-1, -1, 1]) * (rnd(1, 9) + pick([0, 0, .5])), b = pick([-1, 1]) * rnd(2, 12); return Q1(Sd(a, b) + " = " + nT(a * v + b), "page"); }, Q1("5x - 3 = -18", "page"), v => v < 0 || !isInt(v)), () => mk(2, () => { const k = pick([2, 4]), b = rnd(2, 7), t = k * rnd(1, 8) + k / 2; return Q1(`${k}(${Sd(1, pick([-1, 1]) * b)}) = ${t}`, "page"); }, Q1("4(x - 2) = 10", "page")),
+      () => mk(2, () => { const k = rnd(2, 5), r = -rnd(2, 6), b = rnd(2, 12); return Q1(`${Sd(1 / k, b)} = ${r + b}`, "page"); }, Q1("x/2 + 5 = 1", "page"))])();
+  }
+  function mk3(l){
+    if(l === "sweet") return mk(2, () => { const c = rnd(1, 2), a = c + rnd(2, 3), v = rnd(2, 5); return Q1(flip(Sd(a, 0), Sd(c, (a - c) * v)), "blocks"); }, Q1("3x = x + 8", "blocks"), (v, L) => Math.max(L.l.b, L.r.b) <= 12);
+    if(l === "mild") return Math.random() < .5 ? mk(2, () => { const c = rnd(2, 6), v = rnd(3, 9), b = rnd(1, 9), d = v + b; return Q1(flip(Sd(c + 1, b), Sd(c, d)), "weights"); }, Q1("5x + 2 = 4x + 9", "weights")) : mk(2, () => { const c = rnd(1, 3), a = c + rnd(2, 4), v = rnd(3, 9); return Q1(flip(Sd(a, 0), Sd(c, (a - c) * v), .4), "weights"); }, Q1("x + 27 = 4x", "weights"), (v, L) => Math.max(L.l.b, L.r.b) > 12);
+    if(l === "med") return pick([() => mk(2, () => { const c = rnd(1, 4), a = c + rnd(2, 4), v = -rnd(2, 6); return Q1(flip(Sd(a, 0), Sd(c, (a - c) * v)), "weights"); }, Q1("5x = 2x - 12", "weights")), () => mk(2, () => { const c = rnd(1, 4), a = c + pick([2, 2, 4]), v = rnd(1, 6) + .5; return Q1(flip(Sd(a, 0), Sd(c, (a - c) * v)), "weights"); }, Q1("6x = 2x + 10", "weights")),
+      () => mk(2, () => { const c = rnd(1, 5), b = -rnd(1, 9), v = rnd(2, 12); return Q1(flip(Sd(c + 1, b), Sd(c, v + b)), "weights"); }, Q1("3x - 4 = 2x + 1", "weights"), (v, L) => L.l.b && L.r.b)])();
+    return pick([() => mk(2, () => { const a = rnd(2, 5), v = rnd(2, 6); return Q1(`${(a + 1) * v} - x = ${a}x`, "page"); }, Q1("8 - x = 3x", "page")), () => mk(2, () => { const c = rnd(1, 5), b = pick([-1, 1]) * rnd(1, 9), v = -rnd(2, 9); return Q1(eqS(Sd(c, b), Sd(c + 1, b - v)), "page"); }, Q1("2x - 5 = 3x + 1", "page"), (v, L) => L.l.b && L.r.b), () => mk(2, () => { const c = rnd(1, 4), a = c + pick([2, 4, 5]), t = -rnd(3, 24); return Q1(flip(Sd(a, 0), Sd(c, t)), "page"); }, Q1("6x = 2x - 10", "page"), v => isInt(r6(v * 10)))])();
+  }
+  function mk4(l){
+    if(l === "sweet") return Math.random() < .5 ? mk(1, () => { const b = rnd(2, 6), v = rnd(3, 8); return Q1(Sd(1, b) + " = " + (v + b), "blocks"); }, Q1("x + 3 = 8", "blocks")) : mk(1, () => { const a = rnd(2, 4), v = rnd(2, 5); return Q1(Sd(a, 0) + " = " + a * v, "blocks"); }, Q1("3x = 12", "blocks"));
+    if(l === "mild") return mk(2, () => { const a = rnd(2, 4), b = rnd(2, 5), v = rnd(2, 5); return Q1(Sd(a, b) + " = " + (a * v + b), "blocks"); }, Q1("2x + 3 = 11", "blocks"), (v, L) => L.r.b <= 20);
+    if(l === "med") return pick([() => mk(1, () => { const b = rnd(4, 8), r = rnd(1, b - 2); return Q1(Sd(1, b) + " = " + r, "blocks"); }, Q1("x + 6 = 2", "blocks")), () => mk(1, () => { const k = rnd(2, 4), r = rnd(2, 5); return Q1(Sd(1 / k, 0) + " = " + r, "blocks"); }, Q1("x/3 = 4", "blocks")), () => mk(2, () => { const a = rnd(2, 3), b = rnd(2, 4), v = rnd(2, 5); return Q1(Sd(a, -b) + " = " + (a * v - b), "blocks"); }, Q1("2x - 3 = 5", "blocks"), (v, L) => L.r.b > 0)])();
+    return pick([() => mk(2, () => { const c = rnd(1, 2), a = c + rnd(2, 3), v = rnd(2, 5); return Q1(Sd(a, 0) + " = " + Sd(c, (a - c) * v), "blocks"); }, Q1("3x = x + 8", "blocks")), () => mk(1, () => { const a = pick([2, 4]), v = rnd(1, 6) + .5; return Q1(Sd(a, 0) + " = " + nT(a * v), "weights"); }, Q1("2x = 7", "weights")), () => mk(2, () => { const a = rnd(2, 4), v = -rnd(2, 4), b = rnd(6, 16); return Q1(Sd(a, b) + " = " + (a * v + b), "weights"); }, Q1("3x + 10 = 4", "weights"), (v, L) => L.r.b >= 0)])();
+  }
+
+  let lastL = "", lastK = "";
+  const FIRST = {
+    1:{ sweet:Q1("x + 3 = 8", "blocks"), mild:Q1("x - 3 = 5", "blocks"), med:Q1("x + 6 = 2", "blocks"), spicy:Q1("4x = -10", "page") },
+    2:{ sweet:Q1("3x + 2 = 14", "blocks"), mild:Q1("4x + 9 = 33", "weights"), med:Q1("2(x + 3) = 14", "blocks"), spicy:Q1("10 - x = 4", "page") },
+    3:{ sweet:Q1("3x = x + 8", "blocks"), mild:Q1("5x + 2 = 4x + 9", "weights"), med:Q1("5x = 2x - 12", "weights"), spicy:Q1("8 - x = 3x", "page") },
+    4:{ sweet:Q1("x + 3 = 8", "blocks"), mild:Q1("2x + 3 = 11", "blocks"), med:Q1("x + 6 = 2", "blocks"), spicy:Q1("3x = x + 8", "blocks") }
+  };
+  function atLev(t, l, i){ if(!["sweet", "mild", "med", "spicy"].includes(l)) l = "sweet"; const q = i === 0 ? Object.assign({}, FIRST[t][l]) : [mk1, mk2, mk3, mk4][t - 1](l); return Object.assign({ tab:t, l }, q); }
+  /* the shape of an equation, so that two in a row are different kinds */
+  const kSig = q => q.s.replace(/\d+(\.\d+)?/g, m => /\./.test(m) ? "d" : "n");
+  function makeQ(t, set){ let l = set.lev; if(l === "mix"){ do l = pick(LMIX); while(l === lastL && Math.random() < .8); } lastL = l; let q; for(let i = 0; i < 6; i++){ q = atLev(t, l); if(kSig(q) !== lastK) break; } lastK = kSig(q); return q; }
+  const DEFQ = {}; TABS.forEach(t => { DEFQ[t] = () => atLev(t, S.set.lev === "mix" ? t === 1 || t === 4 ? "mild" : "sweet" : S.set.lev, 0); });
+  const qSig = q => [q.tab, q.s, q.sty, q.own || 0].join("|"), okQ = q => ({ ok:true, msg:"" });
+  const outcomeOf = () => ["MA4-EQU-C-01", "Solves linear equations of up to 2 steps and quadratic equations of the form ax² = c", false];
+  /* ---------------- what follows from the question ---------------- */
+  const optN = q => q.tab === 4 || q.l === "sweet" || q.l === "mild" ? 3 : 4, picW = q => q.sty !== "page" && (q.l === "sweet" || q.l === "mild" || q.own && q.sty === "blocks");
+  const optO = q => ({ pic:picW(q), page:q.sty === "page", n:optN(q) });
+  /* the moves that have been chosen so far, and the best ones after that. A move that isn’t the same on both sides is never kept */
+  function pathOf(q, R){
+    const P = []; let L = R.L0; for(let i = 1; i <= 9 && !solved(L); i++){ let O = optM(L, optO(q)); if(i > 5) O = O.filter(z => z.k !== "a" || z.id === O[0].id); const v = S.votes["m" + i], z = O.find(o => o.id === v), g = O[0], c = z && z.k !== "x" ? z : g; P.push({ i, L, O, g, c, m:c.m, L2:c.L2 }); L = c.L2; } return P;
+  }
+  function derive(q){ const R = { L0:mkL(q.s) }; R.v = solX(R.L0); R.n = nMv(R.L0); R.P = pathOf(q, R); return R; }
+  const pathSig = P => P.map(p => p.c.id + lE(p.L2)).join("|"), endL = R => R.P.length ? R.P[R.P.length - 1].L2 : R.L0;
+
+  /* ---------------- the scales for a line ---------------- */
+  const BL = (l, r, o) => Object.assign({ m:"bal", l, r, x:null, lock:false, sty:S.q.sty === "page" ? "card" : S.q.sty, let:"x" }, o || {});
+  const stL = (L, o) => { const d = nrm(vS(L.l, S.R.v) - vS(L.r, S.R.v)); return BL(sT(L.l), sT(L.r), Object.assign({ dif:eq0(d, 0) ? 0 : d, even:eq0(d, 0) }, o || {})); };
+  const isBl = L => S.q.sty === "blocks" && styS(stL(L)) === "blocks", ones = S1 => bare(S1) ? S1.b : 0, two = S1 => S1.a !== 0 && S1.b !== 0;
+  /* the same things put into n equal groups, with what is left over beside them */
+  function shareP(S1, n, hid){
+    const F = flat(S1), g = []; if(F.a === 0 && F.b === 0) return []; const xa = F.a / n, q = frV(xa); if(!isInt(xa) && !(q.n === 1 && q.d <= 6)) return null; let each = F.b / n, left = 0; if(!isInt(each) && !hid){ each = Math.trunc(each); left = F.b - each * n; }
+    for(let i = 0; i < n; i++) g.push(Object.assign({ x:isInt(xa) ? xa : 1, n:each, grp:true }, isInt(xa) ? {} : { p:q.d }, hid && each && !xa ? { hid:true } : {})); if(left) g.push({ x:0, n:left }); return g;
+  }
+  const timesP = (S1, n) => { const F = S1, q = frV(F.a), g = []; if(!bare(S1)) return null; if(F.a && !isInt(F.a) && q.n !== 1) return null; for(let i = 0; i < n; i++) g.push(Object.assign({ x:F.a ? isInt(F.a) ? F.a : 1 : 0, n:F.b, grp:true }, F.a && q.d > 1 ? { p:q.d } : {})); return g; };
+  /* a move that has been made but not tidied up: 3 more on each pan, with the −1 tiles still there. null when there is nothing to tidy */
+  function rawOf(L, m, L2){
+    const [o, n] = m, bl = isBl(L), T = {}, P = {}, end = (S1, s) => S1.a === 0 && S1.b === 0 ? "0" + s : sT(S1) + s; let kind = "num";
+    if(o === "w") return null;
+    if(o === "+" || o === "-"){
+      const g = ["l", "r"].map(s => L[s]); if(bl && isInt(n)){ if(o === "-" ? g.every(z => ones(z) >= n) : g.every(z => bare(z) && z.b >= 0)) return null; kind = "pair"; } ["l", "r"].forEach(s => { const S1 = L[s]; T[s] = end(S1, ` ${o} ${nT(n)}`); if(kind === "num"){ const Z = L2[s], F = flat(S1); P[s] = (Z.a ? objE(cT(Z.a)) || [] : []).concat(Z.b ? [{ x:0, n:Z.b, lt:F.b ? `${nB(F.b)} ${o === "-" ? MINUS : "+"} ${nB(n)}` : `${o === "-" ? MINUS : ""}${nB(n)}` }] : []); if(Z.a && !objE(cT(Z.a))) P[s] = null; } });
+    } else if(o === "x"){
+      const A = [flat(L.l).a, flat(L.r).a], neg = n > 0 ? A.some(a => a < 0) : A.some(a => a < -n), t = `${n < 0 ? "-" : "+"} ${cT(Math.abs(n))}`; if(!neg && bl) return null; ["l", "r"].forEach(s => { T[s] = end(L[s], " " + t); }); if(neg) kind = "pair"; else ["l", "r"].forEach(s => { const Z = objE(sT(L2[s])); P[s] = Z && (n < 0 ? Z.concat([{ x:-n, n:0, grp:true }]) : Z); });   // the bags that come off are in a ring
+    } else {
+      kind = o === "/" ? "share" : "join"; ["l", "r"].forEach(s => { const S1 = L[s], t = two(S1) && !(S1.k > 1) && !(S1.q > 1) ? `(${sT(S1)})` : sT(S1); T[s] = o === "/" ? (S1.k > 1 || /\//.test(t) || S1.a === 0 || !two(S1) || true ? `${t}/${n}` : t) : `${t} * ${n}`; P[s] = o === "/" ? shareP(S1, n, !bl) : bl ? timesP(S1, n) : S1.a === 0 ? [{ x:0, n:L2[s].b, lt:`${nB(S1.b)} × ${n}` }] : timesP(Object.assign({}, S1, { b:0 }), n); if(o === "*" && !bl && S1.a && S1.b && bare(S1) && P[s]) P[s] = P[s].concat([{ x:0, n:L2[s].b, lt:`${nB(S1.b)} × ${n}` }]); if(o === "*" && !bl && P[s]) P[s].forEach(z => { delete z.grp; }); });
+      if(o === "*" && ["l", "r"].every(s => isInt(flat(L[s]).a))) kind = "num"; if(!bl && o === "/" && kind === "share") kind = "share";
+    }
+    const drop = ["l", "r"].some(s => P[s] === null), z = stL(L2, { l:T.l, r:T.r, how:kind === "share" || kind === "join" ? "copy" : "", tot:kind === "pair" || kind === "num" ? undefined : false }); if(!drop){ if(P.l) z.pl = P.l; if(P.r) z.pr = P.r; } else if(kind !== "pair") z.sty = "card"; if(z.pl && z.pl.some(p => Math.abs(p.x) > 12)) z.sty = "card"; return { st:z, kind };
+  }
+  const tidyHow = k => k === "pair" ? "pair" : k === "join" ? "join" : "";
+
+  /* ---------------- the working on the board, for the levels without scales ---------------- */
+  /* rows of [line, move under it, which sides, bad]. N: how many rows there will be */
+  const pgOf = (R, i, o) => { const rows = [[R.L0]]; for(let j = 1; j < i; j++){ rows[j - 1][1] = R.P[j - 1].m; rows.push([R.P[j - 1].L2]); } if(o && o.m){ const L = rows[rows.length - 1]; L[1] = o.m; if(o.bad) L[3] = true; } if(o && o.nx) rows.push([o.nx, null, null, null, o.nb]); return { m:"pg", rows, N:R.P.length + 1 }; };
+
+  /* =====================================================================
+     THE STEPS. st0: the picture when a step arrives (else as it was) · stV(v): the picture after that choice
+     ===================================================================== */
+  const askT = (q1, L, o) => { const seen = new Set(), P = []; L.forEach(z => { if(!z) return; const k = plain0(z[0]).replace(/\s/g, ""); if(seen.has(k) || P.length >= 3) return; seen.add(k); P.push(z); }); const val = {}, why = {}; P.forEach((z, i) => { val["t" + i] = z[2]; why["t" + i] = z[1]; }); return Object.assign({ q:q1, ms:1300, opts:P.map((z, i) => ["t" + i, z[0]]), ok:"t0", why, val }, o || {}); };
+  const valOf = (id, v) => { const a = ST[IDX[id]].ask; return a.val ? a.val[v] : null; }, okd = id => { const s = ST[IDX[id]]; return S.votes[id] != null && s && s.ask && rightA(s.ask, S.votes[id]); };
+  const vH = v => nH(v), wkH = (e, x) => { const s = exH0(e, { x }), v = nrm(valE(e, x)); return anyL(e) || !/^\s*-?[\d.]+(\/\d+)?\s*$/.test(e) ? (plain0(s) === plain0(exH0(nT(v))) ? vH(v) : `<span class="nw eqn">${s} = ${exH0(nT(v))}</span>`) : vH(v); };
+  const chkH = (L, x) => { const [l, r] = lT(L), a = vS(L.l, x), b = vS(L.r, x), y = eq0(a, b); return `<div class="chkB"><div class="hd">Put in ${eqH("x", nT(x))}</div><div class="rw"><small>Left</small><span>${wkH(l, x)}</span></div><div class="rw"><small>Right</small><span>${wkH(r, x)}</span></div><div class="vd ${y ? "y" : "n"}">${nw(`${exH0(nT(a))} ${y ? "=" : "≠"} ${exH0(nT(b))}`)} ${y ? "✓ true" : "✗ not true"}</div></div>`; };
+  /* the lines of the working so far, the = signs under each other */
+  function lnRows(L){ return `<div class="lnG">${L.map((z, i) => { const [a, b] = lT(z[0]), n = i === L.length - 1 && !z[1] ? " on" : "", h = z[1] ? mvH(z[1]) : ""; return `<div class="cL${n}"><span>${exH0(a)}</span></div><div class="cE${n}"><span>=</span></div><div class="cR${n}"><span>${exH0(b)}</span></div>${z[1] ? `<div class="cL"><span class="pl">${h}</span></div><div></div><div class="cR"><span class="pl">${h}</span></div>` : ""}`; }).join("")}</div>`; }
+  const lineOn = p => { const i = p.i, f = ["n", "z", "l"].map(c => c + i).find(c => IDX[c] != null), k = f || "m" + i; return S.step > IDX[k] || S.step === IDX[k] && (ST[IDX[k]].ask ? okd(k) || !f && S.votes[k] != null && p.O.find(o => o.id === S.votes[k]).k !== "x" : S.pr > .6); }, mvOnR = p => { const v = S.votes["m" + p.i]; return S.step > IDX["m" + p.i] || S.step === IDX["m" + p.i] && v != null && p.O.find(o => o.id === v).k !== "x"; };
+  const lnW = R => ({ tab:true, live:true, h:() => { const L = [[R.L0]]; for(const p of R.P){ if(!mvOnR(p)) break; L[L.length - 1][1] = p.m; if(!lineOn(p)) break; L.push([p.L2]); } return lnRows(L); } });
+
+  function stepsFor(add0, q, R, set){
+    R.P = pathOf(q, R); const add = mixAdd(add0, q), pg = q.sty === "page", L0 = R.L0, v = R.v, duo = q.tab === 4, [l0, r0] = lT(L0), any = f => [L0.l, L0.r].some(f), xL = L0.l.a !== 0;
+    const D = (A, N) => duo ? { m:"duo", A, N } : A, ln = (L, m, L2) => ({ L, v, m, L2, ph:m ? 1 : 0 }), base = (L, i, o) => pg ? pgOf(R, i) : stL(L, o);
+    const W0 = lnW(R), start = D(base(L0, 1), ln(L0)), hasM = any(S1 => S1.b < 0) && !pg, hasN = any(S1 => S1.a < 0) && !pg, prt = any(S1 => bare(S1) && !isInt(S1.a)) && !pg, grp = any(S1 => S1.k > 1) && !pg, bw = xL ? "left" : "right", kb = grp ? (L0.l.k || L0.r.k) : 0;
+    const what = pg ? "The equation says that both sides are the same number." : duo ? "On the scales, both sides are the same amount. On the line, both sides are the same place." : "The scales are level, because the equation says that both sides are the same.";
+    const more = hasN ? `<br>${exH("-x")} takes one x away from its side.` : hasM ? isBl(L0) ? "<br>A −1 tile makes its side 1 less." : `<br>${exH(nT(L0.l.b < 0 ? L0.l.b : L0.r.b))} makes its side ${nB(Math.abs(L0.l.b < 0 ? L0.l.b : L0.r.b))} less.` : prt ? `<br>The bag is only part full: ${exH(cT(xL ? L0.l.a : L0.r.a))}.` : grp ? `<br>There are ${wN(kb)} groups, and each one is ${exH(sdT(L0[xL ? "l" : "r"].a, L0[xL ? "l" : "r"].b, L0[xL ? "l" : "r"].f))}.` : "";
+    add("pans", duo ? "Two pictures" : pg ? "The equation" : "On the scales", `Get x by itself, and keep both sides the same.`, { dur:900, say:what + (duo ? "" : more), st0:start, w:[W0] });
+    R.P.forEach(p => moveSteps(add, q, R, set, p, D, ln, pg, duo));
+    const E1 = endL(R), xLast = p => p.L2, lastSt = D(pg ? pgOf(R, R.P.length + 1) : stL(E1), ln(E1)), sides = L0.l.a && L0.r.a, ans = vS(L0.l, v), Sx = L0[xL ? "l" : "r"], lt = xL ? l0 : r0, sd = xL ? "left" : "right";
+    const cw = wrongV(Sx, v, ans);
+    add("chk", "Check it", `Put the number back into the first equation.`, { st0:lastSt, ask:askD(`${isXs(E1.l) ? "" : `${lH(E1)} says the same as ${eqH("x", nT(v))}. `}Put ${vH(v)} in place of x. What ${sides ? "are both sides" : `is ${exH(lt)}`} worth?`, [[vH(ans), Yes(`both sides are ${vH(ans)}, so ${eqH("x", nT(v))} is right.`)]].concat(cw)), stV:() => { const B = BL(l0, r0, { x:v, sty:pg ? "weights" : q.sty }); return duo ? { m:"duo", A:B, N:ln(L0) } : B; }, w:[LINE(chkH(L0, v), { gate:"chk", tab:true }), LINE(`Solution: ${eqH("x", nT(v))}`, { gate:"chk", ans:true })] });
+    if(duo) whichStep(add, q, R); else extra(add, q, R, set);
+    if(set.tem) temptS(add, q, R);
+    add("live", "Explore", "Your own moves, on both pans or on one.", liveD());
+  }
+  /* what an expression is sometimes worth by mistake */
+  function wrongV(S1, v, ans){
+    const F = S1, a = F.a, b = F.b, k = F.k || 1, q = F.q || 1, L = [], put = (x, w) => { if(!eq0(x, ans) && isFinite(x) && !L.some(z => eq0(z[2], x))) L.push([vH(x), w, x]); }, ax = exH(cT(a));
+    if(k > 1) put(k * a * v + b, `That multiplies only x by ${k}. The ${vH(Math.abs(b))} is in the brackets too.`); if(q > 1) put(a * v + b, `That is only ${exH(sdT(a, b))}. It still has to be divided by ${q}.`);
+    if(isInt(a) && a > 1){ if(isInt(v) && v >= 0 && v < 10) put(k * (+`${a}${v}` + b) / q, `${ax} means ${a} × x, not the digits ${a} and ${v}.`); put(k * (a + v + b) / q, `That adds ${a}, but ${ax} means ${a} × x.`); } if(!isInt(a)){ const d = frV(a).d; put(v * d + b, `That multiplies by ${d}, but ${ax} means x ÷ ${d}.`); put(v + b, `That leaves out ÷ ${d}.`); }
+    if(a < 0) put(b + v, `That adds x. It should be taken away.`); if(b && a > 0) put(k * (a * v - b) / q, `That ${b > 0 ? "takes" : "adds"} ${vH(Math.abs(b))}. It should be ${b > 0 ? "added" : "taken away"}.`); if(b) put(a * v / q, `That leaves out the ${vH(Math.abs(b))}.`); put(ans + 1, `Work out ${exH(sT(S1))} again.`); put(ans - 1, `Work out ${exH(sT(S1))} again.`); return L.slice(0, 2).map(z => [z[0], z[1]]);
+  }
+
+  /* one move: choose it, then tidy up, or write the next line, or find it on the line */
+  function moveSteps(add, q, R, set, p, D, ln, pg, duo){
+    const { i, L, O, c, g, m, L2 } = p, o1 = O.filter(z => z.k !== "x" && z.id !== g.id && z.k === "g"), raw = pg ? null : rawOf(L, m, L2), d0 = nMv(L), first = i === 1, last = solved(L2), bl = !pg && isBl(L);
+    const rawFor = z => pg ? pgOf(R, i, { m:z.m, bad:z.k === "x" }) : z.k === "x" ? stL(z.L2) : (r => r ? r.st : stL(z.L2))(rawOf(L, z.m, z.L2)), NL = ln(L);
+    const why = {}; O.forEach(z => { why[z.id] = z.w; });
+    add("m" + i, first ? "Choose a move" : "And now?", first ? "What gets x by itself, and is fair to both sides?" : solved(L) ? "" : `Now it is ${lH(L)}.`, { ask:{ q:first ? R.n === 1 ? `What could you do to get ${X1} by itself?` : `What could you do first to get ${X1} by itself?` : `Now it is ${lH(L)}. What next?`, ms:raw && raw.kind !== "num" ? 1300 : 1000, opts:O.map(z => [z.id, z.t]), ok:g.id, also:o1.map(z => z.id), why }, mv:true, st0:D(pg ? pgOf(R, i) : stL(L), NL), fin:() => D(rawFor(c), NL), stV:v => { const z = O.find(o => o.id === v) || g; return D(rawFor(z), NL); } });
+    const num = L2.r.a === 0 && bare(L2.r) ? "r" : L2.l.a === 0 && bare(L2.l) ? "l" : "", nm = num === "l" ? "left" : "right", tidy = o => D(pg ? pgOf(R, i + 1) : stL(L2, o), ln(L2));
+    if(duo){ lineStep(add, q, R, p, raw, ln); return; }
+    if(pg || raw && !bl || raw && raw.kind === "pair" && q.l === "med"){ nextLine(add, q, R, p, raw, pg); return; }
+    if(!raw) return;
+    if(raw.kind === "pair"){
+      const n = pairsN(raw.st), drag = set.zp === "all" || set.zp !== "none" && q.l !== "med", bg = m[0] === "x", tx = bg ? `Each ${exH("x")} and ${exH("-x")} make 0.` : "1 and −1 make 0.";
+      if(drag) add("z" + i, "Zero pairs", bg ? "x and −x make 0." : "1 and −1 make 0.", { hands:true, zp:raw.st, dur:500, st0:raw.st, ask:{ q:`Drag each ${bg ? `${exH("x")} onto a ${exH("-x")}` : "1 onto a −1"}. Every pair makes 0.`, ms:1300, keep:true, ok:"done", opts:[["done", "Do it for me"]], why:{ done:Yes(`the zero ${n === 1 ? "pair is" : "pairs are"} gone, and the scales are still level. Now it is ${lH(L2)}.`) } }, stV:() => tidy({ how:"pair" }) });
+      else add("z" + i, "Zero pairs", tx.replace(/<[^>]+>/g, ""), { dur:1500, st0:tidy({ how:"pair" }), say:`${tx} A zero pair can go, and nothing changes.<br>Now it is ${lH(L2)}.` }); return;
+    }
+    if(raw.kind === "share"){
+      const n = m[1], t = L2[num || "r"].b, T0 = flat(L[num || "r"]).b; if(!num || !isInt(t)){ add("z" + i, "One group", `Each group is the same.`, { dur:1200, st0:tidy(), say:`Keep one group from each pan. Now it is ${lH(L2)}.` }); return; }
+      add("z" + i, `${cap(wN(n))} equal groups`, "The same number of groups on both pans.", { ask:askT(`How much is in <b>each</b> group on the ${nm}?`, [[vH(t), Yes(`${exH(`${nT(T0)}/${n}`)} is ${vH(t)}. Keep one group from each pan: ${lH(L2)}.`)], [vH(T0 - n), `That takes ${n} away. Share ${vH(T0)} into ${n} groups.`], [vH(T0), `That is all of them. How much is in one group?`]]), stV:() => tidy() }); return;
+    }
+    const n = m[1], T0 = flat(L[num || "r"]).b, t = L2[num || "r"].b; if(!num){ add("z" + i, "Put them together", "The same number of times on both pans.", { dur:1200, st0:tidy({ how:"join" }), say:`Now it is ${lH(L2)}.` }); return; }
+    add("z" + i, "Put them together", `${n} times as much on both pans.`, { ask:askT(`${raw.kind === "join" ? `${cap(wN(n))} parts make a whole bag. ` : ""}How much is on the ${nm} now?`, [[vH(t), Yes(`${nw(`${n} × ${plain0(vH(T0))} = ${plain0(vH(t))}`)}. Now it is ${lH(L2)}.`)], [vH(T0 + n), `That adds ${n}. There are ${n} lots of ${vH(T0)}.`], [vH(T0), `That is one lot. There are ${n} now.`]]), stV:() => tidy({ how:"join" }) });
+  }
+  const pairsN = M => { let n = 0; ["l", "r"].forEach(s => { const I = itS(M, s) || [], u = I.reduce((a, z) => a + (z.n > 0 ? z.n : 0), 0), d = I.reduce((a, z) => a + (z.n < 0 ? -z.n : 0), 0), b = I.reduce((a, z) => a + (z.x > 0 && !(z.p > 1) ? z.x : 0), 0), c = I.reduce((a, z) => a + (z.x < 0 ? -z.x : 0), 0); n += Math.min(u, d) + Math.min(b, c); }); return n; };
+  function nextLine(add, q, R, p, raw, pg){
+    const { i, L, m, L2 } = p, W = wrongL(L, m, L2).slice(0, 2), how = raw ? tidyHow(raw.kind) : "", num = L2.r.a === 0 && bare(L2.r) ? "r" : L2.l.a === 0 && bare(L2.l) ? "l" : "", T0 = num ? L[num] : null, calc = () => { if(m[0] === "x" && bare(L.l) && bare(L.r)){ const one = s => `${exH(`${L[s].a ? cT(L[s].a) : "0"} ${m[1] < 0 ? "-" : "+"} ${cT(Math.abs(m[1]))}`)} is ${exH(L2[s].a ? cT(L2[s].a) : "0")}`; return `${one("l")}, and ${one("r")}.`; } const a = num && T0.a === 0 ? T0.b : null; if(a == null) return "the same has been done to both sides."; const op = m[0] === "x" ? "" : m[0] === "*" ? "×" : m[0] === "/" ? "÷" : m[0] === "-" ? MINUS : "+"; return op ? `${nw(`${plain0(vH(a))} ${op} ${plain0(vH(m[1])).replace(/^−(.*)$/, "(−$1)")} = ${plain0(vH(L2[num].b))}`)}.` : "the same has been done to both sides."; };
+    const st0 = pg ? pgOf(R, i, { m }) : raw.st, okS = pg ? pgOf(R, i + 1) : stL(L2, { how });
+    if(!W.length){ add("n" + i, "The next line", "The same on both sides.", { dur:1100, st0:okS, say:`Now it is ${lH(L2)}.` }); return; }
+    add("n" + i, "The next line", pg ? "Work out both sides." : "Write it before the scales do.", { ask:askT(`${mvH(m)} on both sides. What is the next line?`, [[lH(L2), Yes(calc()), L2]].concat(W.map(z => [lH(z.L), z.w, z.L]))), st0, fin:() => okS, stV:v => { if(v === "t0") return okS; const Z = W[+v.slice(1) - 1] || W[0]; return pg ? pgOf(R, i, { m, nx:Z.L, nb:true }) : stL(Z.L, { cut:true }); } });
+  }
+  /* tab 4: the same move on the line */
+  function lineStep(add, q, R, p, raw, ln){
+    const { i, L, m, L2 } = p, [o, n] = m, up = o === "+" || o === "x" && n > 0, a = o === "x" ? exH(cT(Math.abs(n))) : vH(Math.abs(n)), dir = up ? "forward" : "back", opp = up ? "back" : "forward", N1 = ln(L, m, L2), v = R.v, k = o === "/" || o === "*" ? n : 0;
+    if(o === "w"){ add("l" + i, "And on the line?", "The same place, written another way.", { dur:900, st0:{ m:"duo", A:stL(L2), N:ln(L2) }, say:`Nothing moves. It is the same place, written another way: ${lH(L2)}.` }); return; }
+    if(k && eq0(vS(L.l, v), 0)){ add("l" + i, "And on the line?", "Look where the place is.", { dur:900, st0:{ m:"duo", A:stL(L2, { how:raw ? tidyHow(raw.kind) : "" }), N:ln(L2) }, say:`Both sides are 0 here, and ${mvH(m)} on 0 is still 0. Nothing moves: ${lH(L2)}.` }); return; }
+    const O = o === "/" ? [[`Cut it from 0 into ${n} equal parts`, Yes(`one part is ${lH(L2)}.`)], [`Step back ${n}, above and below`, `That takes ${n} away. ${mvH(m)} makes equal parts, measured from 0.`], [`Cut it below the line only`, "The line has to stay true above and below. Do the same to both."]] : o === "*" ? [[`Put ${n} equal lengths end to end, from 0`, Yes(`that reaches ${lH(L2)}.`)], [`Step forward ${n}, above and below`, `That adds ${n}. ${mvH(m)} makes equal lengths, measured from 0.`], [`Put ${n} lengths below the line only`, "The line has to stay true above and below. Do the same to both."]] : [[`Step ${dir} ${a}, above and below`, Yes(`that gets to ${lH(L2)}.`)], [`Step ${opp} ${a}, above and below`, `Both sides got ${up ? "more" : "less"}, so go the other way.`], [`Step ${dir} ${a} below the line only`, "The line has to stay true above and below. Do the same to both."]];
+    add("l" + i, "And on the line?", "The same move, in the other picture.", { ask:askD(`${mvH(m)} on both sides. What does that look like on the line?`, O), stV:() => ({ m:"duo", A:stL(L2, { how:raw ? tidyHow(raw.kind) : "" }), N:N1 }), fin:() => ({ m:"duo", A:stL(L2), N:N1 }) });
+  }
+
+  /* ---------------- after the check ---------------- */
+  const hsh = s => { let h = 7; for(const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
+  function extra(add, q, R, set){
+    if(!set.what) return; const L0 = R.L0, v = R.v, pg = q.sty === "page", h = hsh(q.s), X = L0.l.a ? L0.l : L0.r, m1 = bestMv(L0), sc = pg ? "both sides would still be the same" : "the scales would still be level";
+    const both = L0.l.a && L0.r.a, two_ = !both && bare(X) && X.b && Math.abs(X.a) !== 1;
+    if(both && m1[0] === "x"){ add("bagq", "You can’t see inside", "Think about what every x has in common.", { ask:askD(`You didn’t know what x was. How could you ${m1[1] < 0 ? "take" : "put"} ${exH(cT(Math.abs(m1[1])))} ${m1[1] < 0 ? "off" : "on"} both sides and keep them the same?`, [["Every x is the same number", Yes(`so the same amount ${m1[1] < 0 ? "comes off" : "goes on"} each side, whatever it is.`)], ["You have to find x first", `You found it afterwards. Nobody knew that x was ${plain0(vH(v))} when that move was made.`], ["x is worth nothing until you find it", `x is ${plain0(vH(v))} all the time. You just didn’t know it yet.`]]) }); return; }
+    if(!bare(X) && !both){
+      const b = X.b, S1 = z => L0.l.a ? { l:z, r:L0.r } : { l:L0.l, r:z }, t = (L0.l.a ? L0.r : L0.l).b;
+      if(X.k > 1 && X.a === 1){ const k = X.k; add("brk", "Without the brackets", `Think about ${k} lots of everything in them.`, { st0:pg ? undefined : stL(L0), stV:pg ? undefined : v => stL(S1({ a:k, b:k * b })), ask:askD(`Which one says the same as ${lH(L0)}?`, [[lH(S1({ a:k, b:k * b })), Yes(`${wN(k)} lots of ${exH(sdT(1, b))} are ${exH(cT(k))} and ${wN(k)} lots of ${vH(b)}.`)], [lH(S1({ a:k, b })), `That has only one lot of ${vH(b)}. There are ${k}.`], [lH(S1({ a:1, b:k * b })), `That has only one x. There are ${k}.`]]) }); }
+      else if(X.q > 1 && X.a === 1){ const Lw = S1({ a:1 / X.q, b:0 }), z = L0.l.a ? "r" : "l"; Lw[z] = { a:0, b:nrm(t - b) }; if(!eq0(vS(Lw.l, v), vS(Lw.r, v))) add("qbr", "What went wrong?", `Everything on top is divided by ${X.q}.`, { ask:askD(`Someone starts with ${mvH(b > 0 ? ["-", b] : ["+", -b])} on both sides, and writes ${lH(Lw)}. What went wrong?`, [[`The ${vH(Math.abs(b))} is divided by ${X.q} as well`, Yes(`so on the left there is only ${vH(Math.abs(b) / X.q)} to ${b > 0 ? "take away" : "put back"}. Undo ÷ ${X.q} first.`.replace("on the left", L0.l.a ? "on the left" : "on the right"))], [`${plain0(exH(`${nT(t)} ${b > 0 ? "-" : "+"} ${nT(Math.abs(b))}`))} isn’t ${plain0(vH(t - b))}`, "That part is right."], ["You can’t do that to both sides", `You can. But it doesn’t leave ${exH(cT(1 / X.q))}.`]]) }); } return;
+    }
+    if(two_ && X.a > 1 && isInt(X.a) && X.b && isInt(X.b) && !(R.P[0] && R.P[0].m[0] === "/")){
+      const a = X.a, Lr = mvL(L0, ["/", a]), whole = isInt(X.b / a) && isInt((L0.l.a ? L0.r : L0.l).b / a), pl = !pg && isInt(X.b) && isInt((L0.l.a ? L0.r : L0.l).b) && X.b > 0 && isBl(L0), t = (L0.l.a ? L0.r : L0.l).b;
+      add("ord", "What if you share first?", "Try the moves in the other order.", { st0:pg ? undefined : stL(L0), stV:pg ? undefined : () => { const r = rawOf(L0, ["/", a], Lr); return r ? r.st : stL(Lr); }, ask:askD(`What if you start with ${mvH(["/", a])} on both sides of ${lH(L0)}?`, whole ? [[`It works: ${lH(Lr)}`, Yes(`${vH(Math.abs(X.b))} and ${vH(t)} both share into ${a} equal groups, so either order is easy here.`)], ["It isn’t allowed", `It is the same on both sides, so ${sc}.`], [`You get ${lH({ l:L0.l.a ? { a:1, b:X.b } : { a:0, b:t / a }, r:L0.l.a ? { a:0, b:t / a } : { a:1, b:X.b } })}`, `The ${vH(Math.abs(X.b))} has to be shared as well.`]] : [["It is allowed, but it gives fractions", Yes(`${lH(Lr)}. ${pl ? X.b % a === t % a ? `${X.b % a === 1 ? "One block is" : `${cap(wN(X.b % a))} blocks are`} left over on each pan and would have to be cut. ` : `Some blocks are left over and would have to be cut. ` : ""}Taking the ${vH(Math.abs(X.b))} away first is easier.`)], ["It isn’t allowed", `It is the same on both sides, so ${sc}.`], [`You get ${lH({ l:L0.l.a ? { a:1, b:X.b } : { a:0, b:t / a }, r:L0.l.a ? { a:0, b:t / a } : { a:1, b:X.b } })}`, `The ${vH(Math.abs(X.b))} has to be shared as well.`]]) }); return;
+    }
+    if(two_){ sameA(add, q, R); return; }
+    if(h % 2 && !X.b && (m1[0] === "/" || m1[0] === "*")) { const mul = m1[0] === "/", n = m1[1], ax = exH(cT(X.a)); add("whyop", `Why ${plain0(mvH(m1))}?`, "What was done to x?", { st0:undefined, ask:askD(`Why ${mvH(m1)}, and not ${mvH([mul ? "-" : "+", n])}?`, [[`${ax} is x ${mul ? "×" : "÷"} ${n}, and ${mul ? "÷" : "×"} ${n} undoes that`, Yes(`${mul ? "dividing undoes multiplying" : "multiplying undoes dividing"}.`)], [`${mvH([mul ? "-" : "+", n])} isn’t allowed`, `It is allowed on both sides. It just doesn’t get x by itself.`], [mul ? "Dividing always makes a number smaller" : "Multiplying always makes a number bigger", `That isn’t the reason. What matters is what was done to x.`]]) }); return; }
+    if((m1[0] === "-" || m1[0] === "+") && h % 2 && isInt(m1[1])){ const n = m1[1], neg = m1[0] === "-"; add("same", "Is that the same?", "Two ways to say one move.", { ask:askD(neg ? `Is ${nw(`${MINUS} ${n}`)} on both sides the same as adding ${nw(`${MINUS}${n}`)} to both sides?` : `Is ${nw(`+ ${n}`)} on both sides the same as taking ${nw(`${MINUS}${n}`)} from both sides?`, [["Yes. Both do the same to a number", Yes(neg ? `taking ${n} away and putting ${wN(n)} −1 tiles on both leave the total ${n} less.` : `taking a −1 away and adding a 1 both leave the total 1 more.`)], [neg ? "No. One makes it more" : "No. One makes it less", neg ? `Adding a negative number makes the total less.` : `Taking a negative number away makes the total more.`], ["Only if x is positive", "It doesn’t matter what x is. It is the change that is the same."]]) }); return; }
+    sameA(add, q, R);
+  }
+  /* the same on both sides, before you start: the answer doesn’t change */
+  function sameA(add, q, R){
+    const L0 = R.L0, v = R.v, n = 2 + hsh(q.s) % 4, L = mvL(L0, ["+", n]), pg = q.sty === "page"; if(!bare(L0.l) || !bare(L0.r)) return; const w1 = v + n;
+    add("eqv", "The same answer?", "Think about what the move does to both sides.", { st0:pg ? undefined : stL(L0), stV:pg ? undefined : () => stL(L, { x:v, dif:undefined }), ask:askD(`Someone puts ${n} more on both sides of ${lH(L0)}. Now it is ${lH(L)}. Which number makes that true?`, [[`Still ${vH(v)}`, Yes("the same was done to both sides, so what was true is still true.")], [vH(w1), `x hasn’t changed. Both sides have ${n} more, not x.`], ["A different number, but you can’t tell which", `Put ${vH(v)} in: both sides are ${vH(vS(L.l, v))}.`]]) });
+  }
+  /* tab 4: any answer is a good one, if there is a reason for it */
+  function whichStep(add, q, R){
+    const L0 = R.L0, v = R.v, neg = v < 0, half = !isInt(v), both = L0.l.a && L0.r.a, big = [L0.l, L0.r].some(z => Math.abs(z.b) > 12), prt = [L0.l, L0.r].some(z => z.a && !isInt(z.a));
+    const why = { p0:neg ? "The scales can do it, with zero pairs. You see why the same thing goes on both sides." : half ? "The scales show the sharing, but the last block has to be cut." : both ? "The scales are good here: you can see the same bags on both sides." : prt ? "You see the parts of the bag fill it up." : "You see what is there, and why the same thing comes off both pans.", p1:neg ? "The line is good here: you can see the step go past 0 to a negative number." : half ? "The line is good here: there are places between the whole numbers." : both ? `The line can do it: the step back is x long, even before you know how long that is.` : "You see how far each move goes, above and below at once.", p2:"The working says the same thing with the least to draw. The pictures are there when you want to see why." };
+    add("which", "Which would you use?", "There is no wrong choice. Say why.", { ask:{ q:"Which one would you use to explain this equation to a friend?", ms:300, keep:true, opts:[["p0", "The scales"], ["p1", "The number line"], ["p2", "Just the working"]], get ok(){ return S.votes.which || "p0"; }, why } });
+  }
+  function temptS(add, q, R){
+    const L0 = R.L0, v = R.v, X = L0.l.a ? "l" : "r", O1 = X === "l" ? "r" : "l", Sx = L0[X], So = L0[O1], pg = q.sty === "page", both = L0.l.a && L0.r.a, who = ["Ben", "Priya", "Noah", "Zara"][hsh(q.s) % 4], nm = O1 === "l" ? "left" : "right", nx = X === "l" ? "left" : "right";
+    const st = L => pg || q.tab === 4 ? undefined : () => stL(L), st0 = pg || q.tab === 4 ? undefined : stL(L0);
+    if(both){ const lo = L0.l.a <= L0.r.a ? "l" : "r", hi = lo === "l" ? "r" : "l", c = L0[lo].a; if(!bare(L0.l) || !bare(L0.r) || c <= 0) return; const L = { [lo]:{ a:0, b:L0[lo].b }, [hi]:{ a:nrm(L0[hi].a + c), b:L0[hi].b } }; if(eq0(vS(L.l, v), vS(L.r, v))) return; add("bad", "Across the beam", "What changed on each side?", { st0, stV:st(L), ask:askD(`${who} moves ${exH(cT(c))} across to the other side and writes ${lH(L)}. What does that do?`, [[`One side lost ${exH(cT(c))}, and the other got ${exH(cT(c))} more`, Yes("so they aren’t the same any more. Take it off both sides.")], ["Nothing. It is only in a different place", "Where it is matters. Each side has its own total."], ["It is right, because no x was lost", "It doesn’t have to be kept. It has to be the same change on both sides."]]) }); return; }
+    if(bare(Sx) && Sx.b && isInt(Sx.b) && Sx.a > 0 && bare(So)){ const b = Sx.b, L = { [X]:{ a:Sx.a, b:0 }, [O1]:{ a:0, b:nrm(So.b + b) } }; if(eq0(vS(L.l, v), vS(L.r, v))) return; const w = b > 0 ? `${b} less on the ${nx}, and ${b} more on the ${nm}` : `${-b} more on the ${nx}, and ${-b} less on the ${nm}`;
+      add("bad", "Across the beam", "What changed on each side?", { st0, stV:st(L), ask:askD(b > 0 ? `${who} slides the ${b} across to the other side and writes ${lH(L)}. What does that do?` : `${who} takes the −${-b} across to the other side and writes ${lH(L)}. What does that do?`, [[w, Yes(`so the two sides are ${2 * Math.abs(b)} apart. ${b > 0 ? "Take it off" : "Add " + -b + " to"} both sides instead.`)], ["Nothing. It is only in a different place", "Where it is matters. Each side has its own total."], [`It is right, because ${b > 0 ? "nothing was lost" : "the total is the same"}`, "It isn’t the two sides together that matter. They have to be the same as each other."]]) }); return; }
+    if(bare(Sx) && Sx.a > 1 && isInt(Sx.a) && !Sx.b && bare(So)){ const a = Sx.a, L = { [X]:{ a:1, b:0 }, [O1]:{ a:0, b:nrm(So.b - a) } }; if(eq0(vS(L.l, v), vS(L.r, v))) return; add("bad", "What went wrong?", `What does ${a}x mean?`, { st0, stV:st(L), ask:askD(`${who} solves ${lH(L0)} by taking ${a} away, and writes ${lH(L)}. What went wrong?`, [[`${exH(cT(a))} − ${a} isn’t x`, Yes(`${exH(cT(a))} is ${a} lots of x. One lot is ${exH(cT(a))} ÷ ${a}.`)], [`${plain0(vH(So.b))} − ${a} isn’t ${plain0(vH(So.b - a))}`, "That part is right."], ["You can’t take away from both sides", `You can. But then the ${nx} is ${exH(sdT(a, -a))}, not x.`]]) }); }
+  }
+  /* =====================================================================
+     THE PICTURE. Every step says what it looks like when it arrives, and after each choice
+     ===================================================================== */
+  const askOf = (s, v) => s.ask && s.stV && v != null ? s.stV(v) : null, f0 = z => typeof z === "function" ? z() : z, noHow = z => z.m === "duo" ? Object.assign({}, z, { A:noHow(z.A) }) : z.cut || z.how || z.om ? Object.assign({}, z, { cut:false, how:"", om:null, ren:false }) : z;
+  const preS = k => k <= 0 ? cardSt() : ST[k].st0 ? f0(ST[k].st0) : finS(k - 1), finS = k => noHow(k <= 0 ? cardSt() : ST[k].fin ? ST[k].fin() : askOf(ST[k], ST[k].ask && ST[k].ask.ok) || preS(k));
+  const disS = k => k <= 0 ? cardSt() : ST[k].zp && S.votes[ST[k].id] == null ? zpSt(k) : askOf(ST[k], S.votes[ST[k].id]) || preS(k);
+  const M1 = { bal:balS, pg:pageS, duo:duoS };
+  function drawS(sp, b, A, B, t, o){
+    if(A.m !== B.m){ if(t < 1) M1[A.m](sp, b, A, A, 1, { o:1 - seg(t, 0, .4) }); M1[B.m](sp, b, B, B, 1, Object.assign({}, o, { o:t < 1 ? seg(t, .35, .9) : 1 })); return; }
+    M1[B.m](sp, b, A, B, t, o);
+  }
+  /* the scales over the line. vw: "both", "sc" the scales only, "ln" the line only */
+  function duoS(sp, b, A, B, t, o){
+    const u = G.u, op = o && o.o != null ? o.o : 1, sh = v => v === "sc" ? 1 : v === "ln" ? 0 : clamp((b.h - u * 10.6) / b.h, .5, .64), f = lerp(sh(A.vw), sh(B.vw), ease(t)), q = v => [v === "ln" ? 0 : 1, v === "sc" ? 0 : 1], qa = q(A.vw), qb = q(B.vw), o1 = lerp(qa[0], qb[0], seg(t, .1, .9)) * op, o2 = lerp(qa[1], qb[1], seg(t, .1, .9)) * op, h = b.h * clamp(f, .5, 1), y2 = b.h * Math.min(f, .64);
+    const lo = z => z.vw !== "sc" && b.h < u * 23.5 && !G.card ? Object.assign({}, z.A, { eq:false }) : z.A;   // on a phone the line says the equation already
+    if(o1 > .01) balS(sp, { x:b.x, y:b.y, w:b.w, h }, lo(A), lo(B), t, Object.assign({}, o, { o:o1 })); if(o2 > .01) lnX(sp, { x:b.x, y:b.y + y2, w:b.w, h:b.h - y2 }, A.N, B.N, t, { o:o2 });
+  }
+  /* the working on the board: every line, with each move in a pill under both sides */
+  function pageS(sp, b, A, B, t, o){
+    const op = o && o.o != null ? o.o : 1, u = G.u, one = (M, q, key, from) => {
+      if(q * op < .01) return; const all = M.rows, P = all.map(z => lT(z[0]).map(e => exK(e))), fr = P.map(p => p.some(k => k.some(z => z[0] === "f"))), hc = i => fr[i] ? 2.75 : 1.5, more = Math.max(0, M.N - all.length), F0 = u * 2.1, PB = 1.42, size = i0 => { let s = more * (1.5 + PB); for(let i = i0; i < all.length; i++) s += hc(i) + (i < all.length - 1 || more ? PB : all[i][1] ? PB : 0); return s; }; let i0 = 0; while(i0 < all.length - 2 && b.h * .95 / size(i0) < Math.min(F0, u * 1.5)) i0++;
+      const R = all.slice(i0), U = size(i0), wl = Math.max(...P.map(p => rowW(p[0], F0))), wr = Math.max(...P.map(p => rowW(p[1], F0))), fs = F0 * Math.min(1, b.h * .95 / U / F0, (b.w - u * 2.4) / (wl + wr + F0 * 2.8)), z = fs / F0, x = b.x + b.w / 2 + (wl - wr) * z / 2, hh = U * fs + u * .5, y0 = b.y + Math.max(0, b.h - hh) * .4 + u * .25, W0 = Math.min(b.w - u, Math.max((wl + wr) * z + fs * 5.4, u * 17)), cx = x + (wr - wl) * z / 2, X0 = clamp(cx - W0 / 2, b.x + u * .4, b.x + b.w - W0 - u * .4), tops = []; let yy = y0; R.forEach((r, j) => { tops.push(yy); yy += (hc(i0 + j) + PB) * fs; });
+      sp.push(rawS(key + "bg", `<rect x="${f1(X0)}" y="${f1(y0 - u * .25)}" width="${f1(W0)}" height="${f1(hh)}" rx="${f1(u * .9)}" fill="#fff" stroke="${COL.faint}" stroke-width="2"/>`, { z:0, o:op * q }));
+      R.forEach((r, j) => {
+        const i = i0 + j, y = tops[j] + fs * (fr[i] ? 1.72 : 1.08), nw_ = from && !from[i], oo = op * q * (nw_ ? seg(t, .25, .9) : 1), c = r[4] ? COL.unk : COL.ink, [l, rr] = P[i], v = S.R.v, bad = r[4] || !eq0(vS(r[0].l, v), vS(r[0].r, v)); if(i === all.length - 1) sp.push(rawS(key + "hl" + i, `<rect x="${f1(X0 + u * .5)}" y="${f1(tops[j])}" width="${f1(W0 - u)}" height="${f1(fs * hc(i))}" rx="${f1(fs * .4)}" fill="${r[4] ? "#fdf2f8" : solved(r[0]) ? "#dcfce7" : "#f5f3ff"}"/>`, { z:0, o:oo }));
+        rowE(sp, key + "l" + i, x - fs * .75, y, l, fs, { a:"end", o:oo, c }); sp.push(txS(key + "e" + i, x, y, bad ? "≠" : "=", { fs, c:bad ? COL.unk : COL.ink, fix:true, own:true, o:oo })); rowE(sp, key + "r" + i, x + fs * .75, y, rr, fs, { a:"start", o:oo, c });
+        if(r[1]){ const m = r[1], was = from && from[i] && from[i][1] && mvT(from[i][1]) === mvT(m) && !!from[i][3] === !!r[3], pq = from && !was ? seg(t, .1, .6) : 1, sd = m[2], lab = mvB(m), f2 = fs * .72, w = txW(lab, f2) + f2 * .95, yp = tops[j] + fs * (hc(i) + PB / 2), cc = r[3] ? COL.unk : COL.times; [["l", x - fs * .75 - Math.max(w / 2, rowW(l, fs) * .5)], ["r", x + fs * .75 + Math.max(w / 2, rowW(rr, fs) * .5)]].forEach(([s, xx]) => { if(sd && sd !== s) return; sp.push(rawS(`${key}p${i}${s}${hashK(mvT(m))}`, `<rect x="${f1(xx - w / 2)}" y="${f1(yp - f2 * .8)}" width="${f1(w)}" height="${f1(f2 * 1.55)}" rx="${f1(f2 * .78)}" fill="${r[3] ? "#fdf2f8" : "#f5f3ff"}" stroke="${cc}" stroke-width="2"/>`, { z:2, o:op * q * pq })); sp.push(txS(`${key}q${i}${s}${hashK(mvT(m))}`, xx, yp + f2 * .32, lab, { fs:f2, c:cc, fix:true, own:true, halo:false, z:3, o:op * q * pq })); }); }
+      });
+    };
+    const sg = M => M.rows.map(r => lE(r[0]) + (r[1] ? mvT(r[1]) + (r[1][2] || "") : "") + (r[4] ? "!" : "")).join("|"); if(t >= 1 || A === B || sg(A) === sg(B) && A.N === B.N){ one(B, 1, "pg"); return; }
+    const grows = B.N === A.N && B.rows.length >= A.rows.length && A.rows.every((r, i) => lE(r[0]) === lE(B.rows[i][0])); if(grows) one(B, 1, "pg", A.rows); else { one(A, 1 - seg(t, 0, .45), "pg"); one(B, seg(t, .4, 1), "ph"); }
+  }
+  const isB = M => M.m === "bal" ? M : M.m === "duo" ? M.A : null;
+  function sceneRaw(k){
+    const sp = [], b = G.card ? { x:G.u * .5, y:G.u * .3, w:G.W - G.u, h:G.H - G.u * .6 } : roomK(k); G.hd = null; if(!G.card && k === S.step) G.pcs = null; if(innerHeight < 500 && !G.card) b.h = Math.min(b.h, Math.max(230, innerHeight - 40));   // a phone held sideways: the picture fits on the screen
+    if(G.card || k === 0){ G.rc = { x0:b.x, x1:b.x + b.w, y0:b.y, y1:b.y + b.h }; const c = cardSt(); drawS(sp, b, c, c, 1); return sp; }
+    const L = liveAt(k), s = ST[k]; if(L){ liveS(sp, b, L); return sp; }
+    const A = disS(k - 1), B = preS(k); if(G.e < 1){ drawS(sp, b, A, isS(k, "live") ? liveSt(firstLive()) : B, G.e); return sp; }
+    const at = k === S.step, v = S.votes[s.id]; if(s.zp && v == null){ zpS(sp, b, k, at); return sp; }
+    const C = askOf(s, v); if(!C){ drawS(sp, b, B, B, 1); return sp; }
+    const t = RV.id === s.id && RV.key === qKey ? RV.t : 1; if(t < 1) drawS(sp, b, RV.st || (RV.from != null ? askOf(s, RV.from) || B : B), C, t); else drawS(sp, b, C, C, 1); return sp;
+  }
+
+  /* ---------------- zero pairs, dragged together: S.zd = { key, [step]: how many are gone on each pan } ---------------- */
+  const zdOf = id => { if(!S.zd || S.zd.key !== qKey) S.zd = { key:qKey }; return S.zd[id] || (S.zd[id] = { l:0, r:0 }); };
+  /* the tiles that are left, after n pairs have gone from a pan */
+  function lessP(I, n){
+    const bg = I.some(z => z.x < 0), L = I.map(z => Object.assign({}, z)); let p = n, m = n; for(const z of L){ if(bg){ if(z.x > 0 && p > 0 && !(z.p > 1)){ const d = Math.min(p, z.x); z.x -= d; p -= d; } else if(z.x < 0 && m > 0){ const d = Math.min(m, -z.x); z.x += d; m -= d; } } else if(z.n > 0 && p > 0){ const d = Math.min(p, z.n); z.n -= d; p -= d; } else if(z.n < 0 && m > 0){ const d = Math.min(m, -z.n); z.n += d; m -= d; } } return L.filter(z => z.x || z.n);
+  }
+  const pairSt = M => (s, n) => { const I = itS(M, s) || []; return n ? lessP(I, n) : I; }, pairsOn = (M, s) => pairsN({ l:M[s], r:null, pl:M["p" + s] });
+  function zpSt(k){ const s = ST[k], n = zdOf(s.id), f = pairSt(s.zp); return Object.assign({}, s.zp, { pl:f("l", n.l), pr:f("r", n.r), mn:true }); }
+  function zpS(sp, b, k, at){
+    const B = zpSt(k), D = at && S.drag && S.drag.tile ? S.drag : null, F = at && S.mv && S.run && S.run.mv && S.mv.tile ? S.mv : null;
+    if(F){ const f = pairSt(ST[k].zp), n = zdOf(ST[k].id), A = Object.assign({}, B, { ["p" + F.s]:f(F.s, n[F.s] - 1) }), o0 = { [F.s]:[F.a, F.b] }; if(F.t < .42){ drawS(sp, b, Object.assign({}, A, { om:{ [F.s]:[F.a] } }), Object.assign({}, A, { om:{ [F.s]:[F.a] } }), 1, { live:true }); const q = ease(F.t / .42); tileS(sp, F.kind, lerp(F.from[0], F.to[0], q), lerp(F.from[1], F.to[1], q), F.w, 1); } else { const q = (F.t - .42) / .58; drawS(sp, b, Object.assign({}, A, { om:o0, ren:true }), B, ease(q)); const X = F.to[0], Y = F.to[1]; tileS(sp, F.kind, X, Y, F.w, 1 - seg(q, 0, .3)); sp.push(rawS("puff", `<circle cx="${f1(X)}" cy="${f1(Y - F.w * .5)}" r="${f1(F.w * (.6 + .8 * q))}" fill="none" stroke="${COL.tealD}" stroke-width="${f1(3.4 * (1 - q) + .3)}" opacity="${(1 - q).toFixed(2)}"/>`, { z:4 })); if(F.w > 13) sp.push(txS("puff0", X, Y - F.w * .5 + G.u * .5, "0", { fs:G.u * 1.5, c:COL.tealD, fix:true, own:true, z:4, o:q < .5 ? seg(q, 0, .2) : 1 - seg(q, .5, .95) })); } return; }
+    if(D){ const C = Object.assign({}, B, { om:{ [D.s]:[D.k] } }); drawS(sp, b, C, C, 1, { live:true }); if(D.over){ const g = D.over; sp.push(rawS("ztg", `<rect x="${f1(g.X - g.w / 2 - 3)}" y="${f1(g.Y - g.h - 3)}" width="${f1(g.w + 6)}" height="${f1(g.h + 6)}" rx="8" fill="none" stroke="${COL.tealD}" stroke-width="3.4"/>`, { z:4 })); } tileS(sp, D.kind, D.at[0], D.at[1], D.w, 1, true); return; }
+    drawS(sp, b, B, B, 1, { live:true });
+  }
+  /* one tile, bag or weight on its own: x its middle, y its foot */
+  function tileS(sp, p, x, y, w, op, lift){
+    if(op < .01) return; const bag = p.t === "b" || p.t === "c" || p.t === "q", wt = p.t === "w", C = p.t === "c" ? NBAG() : p.t === "b" || p.t === "q" ? BAGC() : p.t === "m" || wt && p.n < 0 ? TC.n : TC.p, h = bag ? w * 3.2 / 2.75 : wt ? p.h : w, lab = p.t === "u" ? "1" : p.t === "m" ? MINUS + "1" : p.t === "c" ? MINUS + "~x~" : wt ? p.tw : "~x~", fs = bag ? h * .36 : wt ? Math.min(h * .5, w * .8 / Math.max(1, txW(p.tw, 1))) : w * (p.t === "m" ? .58 : .64);
+    sp.push(rawS("tl", `${lift ? `<ellipse cx="${f1(x + 2)}" cy="${f1(y + 5)}" rx="${f1(w * .5)}" ry="${f1(w * .14)}" fill="#0f172a" opacity=".2"/>` : ""}${bag ? bagSvg(x, y, w, h, 0, 0, C, p.p) : wt ? wtSvg(x, y, w, h, p.n) : unitSvg(x, y, w, C)}`, { z:4, o:op })); if(w >= 13 && p.t !== "q") sp.push(txS("tlt", x, y - (bag ? h * .22 : wt ? h * .2 : w * .27), lab, { fs, c:C.t, fix:true, own:true, halo:false, z:4, o:op }));
+  }
+
+  /* ---------------- the question card ---------------- */
+  function cardSt(){ const q = S.q, R = S.R; return q.sty === "page" ? { m:"pg", rows:[[R.L0]], N:1 } : q.tab === 4 ? { m:"duo", A:stL(R.L0), N:{ L:R.L0, v:R.v, ph:0 } } : stL(R.L0); }
+  function cardParts(){
+    const q = S.q, R = S.R, big = h => `<div class="prb" style="font-size:1em;text-align:center">${h}</div>`, pg = q.sty === "page", neg = q.tab === 4;
+    return { t:neg ? "Scales or line?" : pg ? "Working only" : q.own ? "Your own equation" : "Solve it", s:TAG[q.tab], slot:big(lH(R.L0)), fig:pg ? "" : cardFig(440, neg ? 250 : 190, neg ? 10.5 : 11), note:neg ? "How would each picture show the first move?" : pg ? `Which moves on both sides get ${X1} by itself?` : `What can you do to both pans to get ${X1} by itself?` };
+  }
+
+  /* =====================================================================
+     EXPLORE: any move on both pans with a button, or one thing at a time by hand
+     ===================================================================== */
+  const firstLive = () => ({ L:S.R.L0, v:S.R.v, H:[], n:2, view:"both", N:{ L:S.R.L0, v:S.R.v, ph:0 }, ch:null, s0:lE(S.R.L0) });
+  function needLive(){ if(S.live && S.live.key === qKey) return S.live; S.live = Object.assign({ key:qKey }, firstLive()); return S.live; }
+  const levL = L => eq0(vS(L.L.l, L.v), vS(L.L.r, L.v)), lvSty = () => S.q.sty === "page" ? "weights" : S.q.sty;
+  const stV_ = (L, v, o) => { const d = nrm(vS(L.l, v) - vS(L.r, v)); return BL(sT(L.l), sT(L.r), Object.assign({ sty:lvSty(), dif:eq0(d, 0) ? 0 : d, even:eq0(d, 0) }, o || {})); };
+  const liveSt = L => { const A = stV_(L.L, L.v); return S.set.tab === 4 ? { m:"duo", vw:L.view, A, N:levL(L) ? L.N : { L:L.L, v:L.v, ph:2 } } : A; };
+  function liveS(sp, b, L){
+    const B = liveSt(L), lm = S.lm && S.run && S.run.lm ? S.lm : null, D = S.drag && S.drag.tile ? S.drag : null;
+    if(lm){ const q = lm.t * lm.seq.length, i = Math.min(lm.seq.length - 1, Math.floor(q)), A = i ? noHow(lm.seq[i - 1]) : lm.A; drawS(sp, b, A, lm.seq[i], ease(q - i)); return; }
+    if(D){ const om = { [D.s]:[D.k] }, C = B.m === "duo" ? Object.assign({}, B, { A:Object.assign({}, B.A, { om }) }) : Object.assign({}, B, { om }); if(D.zone) sp.push(rawS("ztr", `<rect x="${f1(D.zone.x0)}" y="${f1(D.zone.y0)}" width="${f1(D.zone.x1 - D.zone.x0)}" height="${f1(D.zone.y1 - D.zone.y0)}" rx="10" fill="${COL.times}" fill-opacity=".07" stroke="${COL.times}" stroke-width="2.4" stroke-dasharray="7 5"/>`, { z:0 })); drawS(sp, b, C, C, 1, { live:true }); tileS(sp, D.kind, D.at[0], D.at[1], D.w, 1, true); return; }
+    drawS(sp, b, B, B, 1, { live:true });
+  }
+  const okS = S1 => { const F = flat(S1); return simV(F.a) && simV(F.b) && Math.abs(F.a) <= 12 && Math.abs(F.b) <= 200; }, okL = L => okS(L.l) && okS(L.r) && (L.l.a !== 0 || L.r.a !== 0) && sT(L.l).length < 15 && sT(L.r).length < 15;
+  const mvOf = (L, k) => k === "+" || k === "-" || k === "*" || k === "/" ? [k, L.n] : ["x", k === "x+" ? 1 : -1], okM = (L, k) => !((k === "*" || k === "/") && L.n === 1) && L.H.length < 40 && okL(mvL(L.L, mvOf(L, k)));
+  const hands = L => L.H.filter(h => !h.m).map(h => h.by), isX1 = L => solved(L.L) && levL(L), moves = L => L.H.filter(h => h.m).length;
+  /* things to do. Every one can be done with the buttons that are there, or by hand */
+  const setQ = s => ({ s }), solveCh = (f, n, alt) => () => { const q = until(f, q => q.sty !== "page" && q.s !== needLive().s0, alt); return { h:`Solve ${lH(mkL(q.s))} in <b>${wN(n)}</b> ${n === 1 ? "move" : "moves"}.`, set:q.s, chk:L => L.s0 === q.s && isX1(L) && L.H.length === n && !hands(L).length }; };
+  const handCh = () => ({ h:"By hand: take something off <b>one</b> pan. Then make the scales level again without putting it back.", chk:L => hands(L).length >= 2 && levL(L) && lE(L.L) !== L.s0 && (L.H.length ? new Set(hands(L)).size > 1 || hands(L).includes("lr") : false) });
+  const CH = {
+    1:[solveCh(() => mk1(pick(["sweet", "mild", "med"])), 1, Q1("x + 4 = 11", "blocks")), handCh, () => ({ h:`Make <b>two</b> moves that are allowed, and finish where you started.`, chk:L => L.H.length >= 2 && !hands(L).length && lE(L.L) === L.s0 })],
+    2:[solveCh(() => mk2(pick(["sweet", "mild", "med"])), 2, Q1("3x + 4 = 19", "blocks")), () => { const a = rnd(2, 4), b = a * rnd(1, 3), v = rnd(2, 6), s = `${a}x + ${b} = ${a * v + b}`; return { h:`Solve ${lH(mkL(s))} in two moves, but <b>share first</b>.`, set:s, chk:L => L.s0 === s && isX1(L) && L.H.length === 2 && L.H[0].m && L.H[0].m[0] === "/" }; }, handCh],
+    3:[solveCh(() => mk3(pick(["sweet", "mild", "med"])), 2, Q1("4x = x + 9", "blocks")), () => ({ h:`Get ${X1} on the <b>right</b> side only, and keep the scales level.`, chk:L => flat(L.L.l).a === 0 && flat(L.L.r).a !== 0 && levL(L) }), handCh],
+    4:[solveCh(() => mk4(pick(["sweet", "mild", "med", "spicy"])), 2, Q1("2x + 3 = 11", "blocks")), () => ({ h:"Look at the <b>line</b> only, and make a move that takes a big step back.", chk:L => L.view === "ln" && L.H.length > 0 && L.H[L.H.length - 1].m && (h => h[0] === "-" && h[1] >= 4 || h[0] === "/")(L.H[L.H.length - 1].m) }), () => ({ h:"By hand: change <b>one</b> pan only, and see what happens to the line.", chk:L => !levL(L) && L.view !== "sc" })]
+  };
+  CH[4][0] = () => { const c = solveCh(() => mk4(pick(["sweet", "mild", "med"])), 2, Q1("2x + 3 = 11", "blocks"))(), n = nMv(mkL(c.set)); return { h:`Solve ${lH(mkL(c.set))} in <b>${wN(n)}</b> ${n === 1 ? "move" : "moves"}.`, set:c.set, chk:L => L.s0 === c.set && isX1(L) && L.H.length === n && !hands(L).length }; };
+  function newChal(L, t){ for(let i = 0; i < 60; i++){ const c = pick(CH[t])(); if(c.h && !(L.ch && L.ch.h === c.h) && !(!c.set && c.chk(L))) return c; } return null; }
+  function liveCard(){
+    const L = needLive(), t = S.set.tab, c = L.ch, done = !!(c && c.chk(L)), lev = levL(L), x1 = isX1(L), d = nrm(vS(L.L.l, L.v) - vS(L.L.r, L.v)), H = L.H.slice(G.wide ? -2 : L.H.length), hidden = L.H.length - H.length;
+    const rows = H.map(h => [h.L, h.m, h.by]).concat([[L.L]]), un = chip("undo", 1, "Undo", "", !L.H.length) + chip("start", 1, G.wide ? "Start again" : "Start", "", !L.H.length), bt = (k, h) => chip("mv", k, h, "", !okM(L, k)), N = L.n;
+    const no = L.no === L.H.length + lE(L.L); const lines = `<div class="lnG">${hidden && G.wide ? `<div></div><div class="cE hd2">⋮</div><div></div>` : ""}${rows.map((z, i) => { const [a, b] = lT(z[0]), on = i === rows.length - 1 ? " on" : "", y = eq0(vS(z[0].l, L.v), vS(z[0].r, L.v)), bd = y ? "" : " bd", p = z[1] ? mvH(z[1]) : "by hand"; return `<div class="cL${on}${bd}">${exH0(a)}</div><div class="cE${on}${bd}">${y ? "=" : "≠"}</div><div class="cR${on}${bd}">${exH0(b)}</div>${i < rows.length - 1 ? `<div class="cL"><span class="pl">${z[1] || /l/.test(z[2]) ? p : ""}</span></div><div></div><div class="cR"><span class="pl">${z[1] || /r/.test(z[2]) ? p : ""}</span></div>`.replace(/<span class="pl"><\/span>/g, "") : ""}`; }).join("")}</div>`;
+    return `${t === 4 ? `<div class="ovBtns" style="margin:0 0 .45em">${[["both", "Both"], ["sc", "Scales"], ["ln", "Line"]].map(([k, w]) => `<button type="button" class="ovChip${L.view === k ? " on" : ""}" data-act="view" data-v="${k}" aria-pressed="${L.view === k}">${w}</button>`).join("")}</div>` : ""}${lines}${vsay(x1 ? `${lH(L.L)}. Solved in ${L.H.length ? `${wN(L.H.length)} ${L.H.length === 1 ? "move" : "moves"}` : "no moves"}.` : no ? L.noX ? `It went back: with no ${X1} on the scales, there is nothing to solve.` : "It went back: that would be too much for these scales." : lev ? "Level. Move things by hand, or use a button." : `Not the same: the left side is ${vH(Math.abs(d))} ${d > 0 ? "more" : "less"}.`, x1 ? "good" : no || lev ? "ask" : "bad")}${stepr("n", "Number", N, N <= 1, N >= 12)}<div class="mvG">${bt("+", nw(`+ ${N}`))}${bt("*", nw(`× ${N}`))}${bt("x+", nw(`+ <i class="lv xL">x</i>`))}${bt("-", nw(`${MINUS} ${N}`))}${bt("/", nw(`÷ ${N}`))}${bt("x-", nw(`${MINUS} <i class="lv xL">x</i>`))}</div>${G.wide ? `<div class="ovBtns">${un}</div>` : ""}${chalB(L, c && c.h, done, G.wide ? "" : un)}`;
+  }
+
+  /* ---------------- hands on the board ---------------- */
+  const isZp = () => !!(ST[S.step] && ST[S.step].zp) && S.votes[curId()] == null, isLv = () => isS(S.step, "live"), mvOn = () => !!(S.mv && S.run && S.run.mv);
+  const pcAt = (p, ok) => { let best = null, bd = 1e9; ["l", "r"].forEach(s => { const Z = G.pcs && G.pcs[s]; if(!Z) return; Z.P.forEach(q => { if(ok && !ok(q, s)) return; const cx = q.X, cy = q.Y - q.h / 2, dx = Math.max(0, Math.abs(p[0] - cx) - q.w / 2), dy = Math.max(0, Math.abs(p[1] - cy) - q.h / 2), d = Math.hypot(dx, dy) + Math.hypot(p[0] - cx, p[1] - cy) * .02; if(d < bd){ bd = d; best = Object.assign({ s }, q); } }); }); return bd < 15 ? best : null; };
+  const mate = { u:"m", m:"u", b:"c", c:"b" }, zpOk = q => { const Z = G.pcs && G.pcs[q.s]; return !!(Z && mate[q.t] && Z.P.some(z => z.t === mate[q.t])); };
+  function handDown(p){
+    if(!liveOn() || mvOn() || S.run && S.run.lm) return false; const zp = isZp(); if(!zp && !isLv()) return false;
+    const q = pcAt(p, zp ? (z, s) => zpOk(Object.assign({ s }, z)) : z => z.t !== "q" || true); if(!q) return false; const Z = G.pcs[q.s]; if(!zp && q.t === "q") return false;
+    S.drag = { tile:true, s:q.s, k:q.k, kind:q, w:q.w, at:[q.X, q.Y], off:[q.X - p[0], q.Y - p[1]], p0:p, mv:0, home:[q.X, q.Y], zp, mates:zp ? Z.P.filter(z => z.t === mate[q.t]) : null, Z:{ l:Object.assign({}, G.pcs.l), r:Object.assign({}, G.pcs.r) } }; REST.clear(); return true;
+  }
+  function handMove(p){
+    const D = S.drag; if(!D || !D.tile) return; D.mv = Math.max(D.mv, dist(p, D.p0)); D.at = [clamp(p[0] + D.off[0], D.w / 2, G.W - D.w / 2), clamp(p[1] + D.off[1], D.w * .8, G.H - 4)];
+    if(D.zp){ let b = null, bd = 1e9; D.mates.forEach(z => { const d = Math.hypot(z.X - D.at[0], z.Y - D.at[1]); if(d < bd){ bd = d; b = z; } }); D.over = bd < Math.max(24, D.w * .95) ? b : null; } else D.zone = zoneOf(D);
+    REST.clear();
+  }
+  /* over which pan? Anywhere above a tray counts as on it; in the middle, below or at the edge is off */
+  function zoneOf(D){ for(const s of ["l", "r"]){ const Z = D.Z[s]; if(!Z || Z.cx == null) continue; const B = { s, x0:Z.cx - Z.w / 2, x1:Z.cx + Z.w / 2, y0:Z.y - Z.h, y1:Z.y + G.u * .8 }; if(D.at[0] > B.x0 && D.at[0] < B.x1 && D.at[1] > B.y0 && D.at[1] < B.y1 + G.u) return B; } return null; }
+  function fuse(D, z){ const n = zdOf(curId()); n[D.s]++; const a = D.k, b = z.k, id = curId(), end = () => { const f = pairSt(ST[S.step].zp), M = ST[S.step].zp; if(n.l >= pairsOn(M, "l") && n.r >= pairsOn(M, "r")){ S.votes[id] = "done"; hintKey = ""; topSig = ""; workFit = ""; REST.clear(); RV = { id, key:qKey, t:0, from:null, st:Object.assign({}, ST[S.step].zp, { pl:f("l", n.l), pr:f("r", n.r) }) }; if(reduceMotion) RV.t = 1; else S.run = { rv:true }; } }; if(reduceMotion){ end(); return; } S.mv = { tile:true, t:0, s:D.s, a, b, kind:D.kind, w:D.w, from:D.at.slice(), to:[z.X, z.Y], end }; S.run = { mv:true }; wake(); }
+  function handUp(){
+    const D = S.drag; if(!D || !D.tile) return; S.drag = null; REST.clear();
+    if(D.zp){ let z = D.over; if(!z && D.mv < 6) z = D.mates.map(m => [Math.hypot(m.X - D.home[0], m.Y - D.home[1]), m]).sort((a, b) => a[0] - b[0])[0][1]; if(z) fuse(D, z); return; }
+    const L = needLive(), Z = D.zone, to = D.mv < 6 ? D.s : Z ? Z.s : ""; if(to === D.s) return; const q = D.kind, d = q.t === "u" ? [0, 1] : q.t === "m" ? [0, -1] : q.t === "b" ? [1, 0] : q.t === "c" ? [-1, 0] : [0, q.n], F = { l:flat(L.L.l), r:flat(L.L.r) }, was = L.L, A = liveSt(L);
+    F[D.s] = { a:nrm(F[D.s].a - d[0]), b:nrm(F[D.s].b - d[1]) }; if(to) F[to] = { a:nrm(F[to].a + d[0]), b:nrm(F[to].b + d[1]) }; if(!okL(F)){ L.no = L.H.length + lE(L.L); L.noX = F.l.a === 0 && F.r.a === 0; return; } L.H = L.H.concat([{ L:was, m:null, by:to ? "lr" : D.s }]); L.L = F; L.N = { L:F, v:L.v, ph:0 };
+    const om = { [D.s]:[D.k] }, A2 = A.m === "duo" ? Object.assign({}, A, { A:Object.assign({}, A.A, { om, ren:true }) }) : Object.assign({}, A, { om, ren:true }); goSeq(A2, [liveSt(L)], 420);
+  }
+  function handOver(p){ if(!liveOn() || S.run && (S.run.lm || S.run.mv)) return ""; if(isZp()) return pcAt(p, (z, s) => zpOk(Object.assign({ s }, z))) ? "grab" : ""; if(isLv()){ const q = pcAt(p); return q && q.t !== "q" ? "grab" : ""; } return ""; }
+  const goSeq = (A, seq, ms) => { REST.clear(); if(reduceMotion) return; S.lm = { A, seq, t:0, ms:ms * seq.length }; S.run = { lm:true }; wake(); };
+
+  /* ---------------- a choice on a card ---------------- */
+  /* the moves that were chosen decide what the later steps are, so those are made again when a choice changes them */
+  function repath(id){
+    const q = S.q, R = S.R, was = pathSig(R.P), P = pathOf(q, R); if(pathSig(P) === was) return false; const n = +id.slice(1); Object.keys(S.votes).forEach(k => { const m = /^([mznl])(\d+)$/.exec(k); if(m ? +m[2] > n || +m[2] === n && m[1] !== "m" : k !== id) delete S.votes[k]; }); if(S.zd && S.zd.key === qKey) Object.keys(S.zd).forEach(k => { if(/^z\d/.test(k) && +k.slice(1) >= n) delete S.zd[k]; });
+    R.P = pathOf(q, R); buildSteps(); buildWork(); storySig = ""; hintKey = ""; topSig = ""; workFit = ""; S.live = null; return true;
+  }
+  const runStep0 = runStep; let voteWas = {};
+  onVote = function(id, v, first){
+    const w = voteWas[id + qKey]; workFit = ""; voteWas = { [id + qKey]:v }; if(!ST[IDX[id]]) return; if(ST[IDX[id]].mv) repath(id); const s = ST[IDX[id]];
+    const st = s.zp && first ? zpSt(IDX[id]) : null; if(!reduceMotion && s.stV){ RV = { id, key:qKey, t:0, from:first ? null : w, st }; S.run = { rv:true }; wake(); } else RV = { id, key:qKey, t:1 };
+  };
+  runStep = function(dt){
+    if(S.run && S.run.mv){ if(!S.mv) return false; S.mv.t = Math.min(1, S.mv.t + dt / 640); REST.clear(); if(S.mv.t >= 1){ const e = S.mv.end; S.mv = null; S.run = null; e(); return S.run ? true : false; } return true; }
+    if(S.run && S.run.lm){ if(!S.lm) return false; S.lm.t = Math.min(1, S.lm.t + dt / S.lm.ms); REST.clear(); if(S.lm.t >= 1){ S.lm = null; return false; } return true; }
+    if(S.run && S.run.tl) return tlRun(dt); return runStep0(dt);
+  };
+  function onDraw(){ if(tlOff() && !S.run && liveOn()){ S.run = { tl:true }; wake(); } }
+  function onAct(act, v){
+    if(!liveOn() || !isLv()) return; const t = S.set.tab, L = needLive(), A = liveSt(L); REST.clear(); S.mv = null; S.lm = null; let seq = null, ms = 760;
+    if(act === "chal"){ L.ch = newChal(L, t); if(L.ch && L.ch.set) loadLv(L, L.ch.set); }
+    else if(act === "view") L.view = v; else if(act === "n") L.n = clamp(L.n + +v, 1, 12);
+    else if(act === "mv" && okM(L, v)){ const m = mvOf(L, v), was = L.L, L2 = mvL(was, m), lev = levL(L), sv = S.R.v, sq = S.q.sty; S.R.v = L.v; let raw = null; if(styS(stV_(was, L.v)) !== "card"){ S.q.sty = lvSty(); raw = rawOf(was, m, L2); S.q.sty = sq; } S.R.v = sv; L.H = L.H.concat([{ L:was, m, by:"lr" }]); L.L = L2; L.N = lev ? { L:was, v:L.v, m, L2, ph:1 } : { L:L2, v:L.v, ph:0 }; const E = liveSt(L); if(raw && raw.st.sty !== "card"){ const B = Object.assign(raw.st, stDif(L2, L.v), { sty:lvSty() }), e2 = Object.assign({}, E.m === "duo" ? E.A : E, { how:tidyHow(raw.kind) }); seq = E.m === "duo" ? [{ m:"duo", vw:L.view, A:B, N:A.N }, Object.assign({}, E, { A:e2 })] : [B, e2]; } else seq = [E]; }
+    else if(act === "undo" && L.H.length){ const h = L.H[L.H.length - 1]; L.L = h.L; L.H = L.H.slice(0, -1); L.N = { L:L.L, v:L.v, ph:0 }; } else if(act === "start" && L.H.length){ L.L = L.H[0].L; L.H = []; L.N = { L:L.L, v:L.v, ph:0 }; }
+    const B = liveSt(L); if(!seq && JSON.stringify(A) !== JSON.stringify(B)) seq = [act === "chal" || act === "start" ? cutB(B) : B]; if(seq) goSeq(A, seq, ms); draw();
+  }
+  const cutB = B => B.m === "duo" ? Object.assign({}, B, { A:Object.assign({}, B.A, { cut:true }) }) : Object.assign({}, B, { cut:true }), stDif = (L, v) => { const d = nrm(vS(L.l, v) - vS(L.r, v)); return { dif:eq0(d, 0) ? 0 : d, even:eq0(d, 0) }; };
+  function loadLv(L, s){ const Z = mkL(s); Object.assign(L, { L:Z, v:solX(Z), H:[], N:{ L:Z, v:solX(Z), ph:0 }, s0:lE(Z) }); }
+  function dynText(){ return null; }
+
+  /* ---------------- your own ---------------- */
+  const OWN = { 1:"x + 7 = 3", 2:"5x + 4 = 19", 3:"4x = x + 12", 4:"2x + 5 = 13" }, canOwn = () => true;
+  function ownForm(t){ return { title:"Your own equation", html:`<span class="lab">Equation</span><input id="oA" value="${esc(OWN[t])}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="The equation">`, note:t === 4 ? "One letter, on one side or both, such as 2x + 5 = 13 or x/3 = 4. You see it on the scales and on the line." : "One letter, on one side or both. Use brackets and / if you like, such as 3(x + 2) = 18, x/4 + 1 = 6 or 7x = 2x + 15." }; }
+  function ownWire(){}
+  function ownParse(t, s0){
+    const s = (s0 != null ? s0 : $("oA") ? $("oA").value : "").trim(), bad = m => ({ err:m }); OWN[t] = s; if(!s) return bad("Type an equation first."); if(s.length > 30) return bad("That is too long to show. Try a shorter one.");
+    const p = Q_E(s); if(p.err) return bad(p.err); const Ls = new Set([...letE(p[0]), ...letE(p[1])]); if(Ls.has("?")) return bad("Use a letter, not a gap."); if(!Ls.size) return bad("Use a letter for the number you don’t know."); if(Ls.size > 1) return bad("Use one letter only."); const c = [...Ls][0], L = mkL(p.map(z => z.replace(new RegExp(c, "g"), "x")).join(" = ")); if(L.err) return bad(L.err);
+    const v = solX(L); if(v == null) return bad(eq0(vS(L.l, 1), vS(L.r, 1)) ? "Every number makes that true, so there is nothing to find. Is It True? is the tool for that one." : "No number makes that true. Is It True? is the tool for that one.");
+    const F = [flat(L.l), flat(L.r)]; if(F.some(z => Math.abs(z.a) > 12 || Math.abs(z.b) > 500)) return bad("Use smaller numbers: up to 12 lots of the letter, and up to 500."); if(F.some(z => !simV(z.a) || !simV(z.b))) return bad("Use simpler fractions or decimals."); if(!simV(v) || Math.abs(v) > 500) return bad("The answer isn’t a simple number. Try other numbers."); const n = nMv(L); if(n === 0) return bad("That is solved already."); if(n > 4) return bad("That takes more than four moves. Try a shorter one."); if([L.l, L.r].some(z => plain0(exH(sT(z))).length > 14)) return bad("One side is too long to show. Try a shorter one.");
+    const I = [objE(sT(L.l)), objE(sT(L.r))], small = I.every(z => z && z.reduce((a, q) => a + Math.abs(q.n), 0) <= 20 && z.every(q => isInt(q.n))); return { q:{ tab:t, l:"own", s:lE(L), sty:small ? "blocks" : "weights" } };
+  }
+
+  /* ---------------- settings, and the start ---------------- */
+  function paintRows(t){ $("workTitle").textContent = "The working"; }
+  { const P = new URLSearchParams(location.search), l = P.get("level"), el = $("levSel"); if(l && [...el.options].some(o => o.value === l)) urlSet("lev", l); }
+  wireSet("levSel", "lev", "new"); wireSet("whatToggle", "what"); wireSet("temToggle", "tem"); wireSet("zpSel", "zp"); wireTile("posSel", "p", "negSel"); wireTile("negSel", "n", "posSel");
+  startStage({});
+  /* ?eq=3x + 6 = 24 opens that equation (What’s the Equation? sends its equations here) */
+  { const e = new URLSearchParams(location.search).get("eq"); if(e && e.length <= 30){ const o = OWN[S.set.tab], r = ownParse(S.set.tab, e); if(r.q) setQuestion(r.q); else OWN[S.set.tab] = o; } }
+
+  window.__KIL__ = {
+    S, get ST(){ return ST; }, get IDX(){ return IDX; }, get WL(){ return WL; }, G, REST, CH, FIRST, TC, TNAME, get RV(){ return RV; },
+    derive, makeQ, okQ, qSig, DEFQ, outcomeOf, sceneAt, sceneRaw, frame, ovFor, resFor, boxOf, hitB, txW, needLive, onAct, handDown, handMove, handUp, handOver, liveOn, boxAt, rowHTML, tipOf, atLev, ownParse, mvOn, newChal, okM, liveSt, levL,
+    mkL, lE, lT, lH, mvL, bestMv, nMv, solX, vS, optM, wrongL, solved, nT, plain0, rawOf, pathOf, disS, preS, finS, zpSt, zdOf, pairsN, tlOff, exH, eqH, valE, objE,
+    setQuestion, next, back, again, showAll, newQ, draw, setMode, rework, openOwn, closeOwn, useOwn, setCalc, setLens, vote, get shell(){ return shell; }
+  };
+})();
+</script>
+</body>
+</html>

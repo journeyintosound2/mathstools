@@ -18,6 +18,7 @@ LE.TOOLS.update({
 })
 ST3 = '  const ST3 = new URLSearchParams(location.search).get("stage") === "3";\n'      # the page's own link setting
 KEYZ = re.compile(r'  document\.addEventListener\("keydown", e => \{ if\(\(e\.key === "z".*\n')      # Z changes the pictures on the board: not in a quiz
+TILE = re.compile(r'/\*@INC relate/tilecol\.js@\*/\n\n'); WIRE = re.compile(r'  /\* the words on the cards take the colours.*?onTiles\(\);\n', re.S)
 PUT = ' $("boardWrap").appendChild(sw);'      # nor is there a switch for them
 BOX = re.compile(r'^  \$\("bOv"\)\.addEventListener\(.*\n', re.M)      # a box on the board to type a row in: the quizzes have their own
 def one(key):
@@ -30,6 +31,9 @@ def one(key):
         if n != 1: sys.exit(f"engines.py: {f}: the Z key has moved")
         if t.count(PUT) != 1: sys.exit(f"engines.py: {f}: the switch for the pictures has moved")
         t = t.replace(PUT, "")
+        for z in (TILE, WIRE):      # the quizzes keep blue and orange: the choice of colours is the teacher's, on the teacher's computer
+            t, n = z.subn("", t)
+            if n != 1: sys.exit(f"engines.py: {f}: the colours of the tiles have moved")
     else:
         t, n = BOX.subn("", t)
         if n != 3: sys.exit(f"engines.py: {f}: the box for a row on the board has moved")

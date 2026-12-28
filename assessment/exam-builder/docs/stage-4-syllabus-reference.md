@@ -18,7 +18,7 @@ codes for build planning; every prompt in the banks is original.
 | MA4-RAT-C-01 | Ratios and Rates | `question-banks/ratios-rates/` | 21 | same types; faults fixed and more stories, 27 December 2026 (`tools/stage4-ratios.mjs`) |
 | MA4-IND-C-01 | Indices | `question-banks/indices/` | 25 | **+1** |
 | MA4-ALG-C-01 | Algebraic Techniques | `question-banks/algebraic-techniques/` | 21 | unchanged |
-| MA4-EQU-C-01 | Equations | `question-banks/equations/` | 23 | unchanged |
+| MA4-EQU-C-01 | Equations | `question-banks/equations/` | 23 | 28 December 2026 (`tools/stage4-equations.mjs`): two inequality types moved out (they are Stage 5, Equations B); **+2** for exact and decimal answers to x² = c and ax² = c; pronumerals on both sides take 2 steps; formulas mostly leave an equation to solve |
 | MA4-LIN-C-01 | Cartesian Plane and Linear Relationships | `question-banks/linear-relationships/` | 23 | unchanged |
 | MA4-LEN-C-01 | Length | `question-banks/length/` | 21 | unchanged |
 | MA4-ARE-C-01 | Area | `question-banks/area/` | 23 | unchanged |

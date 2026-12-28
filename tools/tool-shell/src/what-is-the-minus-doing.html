@@ -21,7 +21,7 @@
     .ovRow .ovChip{ white-space:normal; max-width:100%; text-align:left; line-height:1.25; }
     .qSlot .vs{ font-family:var(--uiFont); font-weight:850; font-size:.5em; color:var(--muted); margin:0 .8em; vertical-align:middle; }
     .qSlot .cds{ display:flex; flex-wrap:wrap; gap:.35em; justify-content:center; } .qSlot .cds > span{ border:2px solid var(--border); border-radius:.5em; background:#fff; padding:.1em .45em; font-size:.8em; display:inline-flex; align-items:center; min-height:1.9em; }
-    .four .stepr{ margin:.3em 0; font-size:.92em; } .stepr .cStart{ color:var(--blue-dark); } .stepr .cStep{ color:var(--step); }
+    .four .stepr{ margin:.3em 0; font-size:.92em; } .cStart{ color:var(--posC, var(--start)); } .stepr .cStart{ color:var(--posC, var(--blue-dark)); } .cStep, .stepr .cStep{ color:var(--negC, var(--step)); }
     /* on a tablet held upright, and on a phone, the settings open on the screen, not off the side of it */
     @media (max-width:1000px){ .menuWrap:has(> #settingsMenu){ position:static; } .settingsMenu.open{ left:8px; right:auto; transform:none; min-width:0; max-width:calc(100vw - 16px); } .settingsMenu .selRow select{ min-width:0; max-width:64vw; } }
     .fr, .nw{ font-family:var(--mathFont); font-weight:700; } .wl .numL{ font-size:1.3em; }
@@ -64,6 +64,10 @@
             <label class="sw" id="temRow"><input type="checkbox" id="temToggle"><span class="track"></span><span>Tempting mistakes</span></label>
             <div class="settingsRule" role="separator"></div>
             <div class="settingsHead">On screen</div>
+            <label class="selRow"><span>Colour of a 1</span>
+              <select id="posSel" aria-label="Colour of positive numbers and of a tile that is worth 1"></select></label>
+            <label class="selRow"><span>Colour of a &#8722;1</span>
+              <select id="negSel" aria-label="Colour of negative numbers and of a tile that is worth negative 1"></select></label>
             <!--@FSZ@-->
           </nav>
         </div>
@@ -133,6 +137,8 @@
 
 /*@INC relate/parts.js@*/
 
+/*@INC relate/tilecol.js@*/
+
 /*@INC relate/ints.js@*/
 
 /*@INC relate/places.js@*/
@@ -151,7 +157,7 @@
   const eqH = (a, op, b, r) => `<span class="nw">${vs(a)} ${OPS(op)} ${numB(b)}${r == null ? "" : ` = ${vs(r)}`}</span>`;
   const readW = q => `${q.o ? "the opposite of " : ""}${sayN(q.a)}${q.op ? ` ${q.op === "+" ? "add" : "subtract"} ${sayN(q.b)}` : ""}`;
   /* what each sign in it is doing: N negative, S subtract, A add, O the opposite of */
-  const JOB = { N:{ t:"negative", c:COL.step, f:"#ffedd5" }, S:{ t:"subtract", c:COL.live, f:"#ede9fe" }, A:{ t:"add", c:COL.tealD, f:"#ccfbf1" }, O:{ t:"the opposite of", c:COL.unk, f:"#fce7f3" } };
+  const JOB = { N:{ t:"negative", get c(){ return colS(-1); }, get f(){ return filS(-1); } }, S:{ t:"subtract", c:COL.live, f:"#ede9fe" }, A:{ t:"add", c:COL.tealD, f:"#ccfbf1" }, O:{ t:"the opposite of", c:COL.unk, f:"#fce7f3" } };
   function tokZ(q){ const L = [], num = (v, w) => { if(v < 0) L.push({ t:MINUS, j:"N", w }); L.push({ t:vs(absI(v)), w, v }); }; if(q.o) L.push({ t:MINUS, j:"O", w:"o" }, { t:"(" }); num(q.a, "a"); if(q.o) L.push({ t:")" }); if(q.op){ L.push({ t:OPS(q.op), j:q.op === "+" ? "A" : "S", w:"op", sp:1 }); if(q.b < 0) L.push({ t:"(" }); num(q.b, "b"); if(q.b < 0) L.push({ t:")" }); } return L; }
   const signsZ = q => tokZ(q).filter(z => z.j);
 
@@ -515,7 +521,7 @@
   function pPatt(sp, k, b){
     const q = S.q, R = S.R, u = G.u, L = liveAt(k); if(L){ pDuo(sp, k, b); return; } if(G.card) return;
     const a = q.a, tw = Math.max(...R.B.map(x => txW(`${vs(a)} ${MINUS} ${numB(x)} = ${vs(a - x)}`, u * 1.24))) + u * 1.2, b2 = { x:b.x + tw, y:b.y, w:b.w - tw, h:b.h }, rh = Math.min(u * 2.7, (b.h - u * 4.4) / 6), yT = b.y + (b.h - rh * 6 - u * 3) / 2 + rh * .5, yA = yT + rh * 5.5 + u * .9, F = lineI(b2, R.r, 1, { fy:(yA - b2.y) / b2.h });
-    nlI(sp, "ln", F, { st:tickI(F), nb:stepI(F), av:[[a, vs(a)]] }); sp.push(lnS("al", [F.P(a)[0], yT - rh * .5], [F.P(a)[0], yA], COL.start, { sw:2, dash:"4 5", z:0, o:.6 })); numChip(sp, "na", F, a, vs(a), COL.start, "#dbeafe");
+    nlI(sp, "ln", F, { st:tickI(F), nb:stepI(F), av:[[a, vs(a)]] }); sp.push(lnS("al", [F.P(a)[0], yT - rh * .5], [F.P(a)[0], yA], colS(1), { sw:2, dash:"4 5", z:0, o:.6 })); numChip(sp, "na", F, a, vs(a), colS(a), filS(a));
     R.B.forEach((x, i) => {
       const o = i < 3 ? pg(k, "up", i * .22, i * .22 + .45) : i === 3 ? k >= IDX.x1 ? 1 : 0 : k >= IDX.x3 ? 1 : 0; if(o <= .01) return; const an = i < 3 ? o : i === 3 ? rv(k, "x1") : seg(rv(k, "x3"), i === 4 ? 0 : .5, i === 4 ? .5 : 1), y = yT + i * rh, off = y - F.Z[1], v = a - x, hi = isS(k, "sm") && i >= 3;
       const L2 = [[vs(a), colS(a)], [MINUS, COL.ink], [numB(x), x ? colS(x) : COL.ink], ["=", COL.ink], [an > .4 ? vs(v) : "?", an > .4 ? COL.ans : COL.unk]], fs = u * 1.24, w = L2.reduce((s, z) => s + txW(z[0], fs) + fs * .26, 0); rowT(sp, "r" + i, b.x + tw - u * .9 - w / 2, y + fs * .34, L2, fs, { o });
@@ -683,6 +689,9 @@
   /* ---------------- settings, and the start ---------------- */
   function paintRows(t){ $("workTitle").textContent = "The record"; $("picRow").hidden = t !== 2 && t !== 3; $("lineRow").hidden = t !== 4; }
   { const P = new URLSearchParams(location.search), l = P.get("level"), p = P.get("pictures"), el = $("levSel"); if(l && [...el.options].some(o => o.value === l)) urlSet("lev", l); if(p && PICS.some(x => x[0] === p)) urlSet("pics", p); }
+  /* the words on the cards take the colours of the signs too */
+  function onTiles(){ const a = $("app").style; a.setProperty("--posC", colS(1)); a.setProperty("--negC", colS(-1)); }
+  wireTile("posSel", "p", "negSel"); wireTile("negSel", "n", "posSel"); onTiles();
   wireSet("levSel", "lev", "new"); wireSet("picSel", "pics", () => { const v = S.set.pics, old = sw.dataset.on || "both"; S.set.pics = old; setPics(v); }); wireSet("lineSel", "line", () => rework()); wireSet("whatToggle", "what"); wireSet("temToggle", "tem");
   startStage({});
 

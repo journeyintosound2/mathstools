@@ -5,6 +5,12 @@
   Uses the EXPECTED question types from the existing Equations worksheet generator:
   two-step equations, fractional equations, brackets, both-sides, collecting like terms,
   representing equations, verifying solutions, word problems, and simple quadratics.
+
+  MA4-EQU-C-01 is linear equations of up to 2 steps, and ax² = c. Checked against the
+  dot points on 28 December 2026 (tools/stage4-equations.mjs works every answer out again):
+  pronumerals on both sides take 2 steps (3 steps are Stage 5), x² = c and ax² = c have
+  types of their own for exact and decimal answers, a formula often leaves an equation to solve, and
+  inequalities moved out (they are MA5-EQU-P-01, in stage-5/equations-b).
 */
 
 import {
@@ -31,14 +37,14 @@ const TYPE_LIST = [
   { id: "represent", label: "Representing equations" },
   { id: "verify", label: "Substitute into equations: True/False" },
   { id: "word-problems", label: "Word problems: form and solve" },
-  { id: "quad-x2", label: "Solve x² = c" },
-  { id: "quad-ax2", label: "Solve ax² = c" },
-  { id: "simple-inequalities", label: "Solve and represent simple inequalities" },
+  { id: "quad-x2", label: "Solve x² = c: whole-number answers" },
+  { id: "quad-x2-root", label: "Solve x² = c: exact and decimal answers" },
+  { id: "quad-ax2", label: "Solve ax² = c: whole-number answers" },
+  { id: "quad-ax2-root", label: "Solve ax² = c: exact and decimal answers" },
   { id: "multi-step-word", label: "Multi-step word problems" },
   { id: "balance-model", label: "Form and solve from a balance" },
   { id: "bar-model-equation", label: "Form an equation from a bar model" },
-  { id: "graph-inequality", label: "Read an inequality from a number line" },
-  { id: "formulas", label: "Substitute into a formula" },
+  { id: "formulas", label: "Substitute into a formula, then solve" },
   { id: "inspection", label: "Solve by inspection (guess and check)" },
   { id: "equivalent-equations", label: "Equivalent equations (reasoning)" },
   { id: "error-spot-equation", label: "Spot the error (reasoning)" },
@@ -84,6 +90,15 @@ function solutionValue() {
 
 function fmt(n) {
   return n < 0 ? `−${Math.abs(n)}` : String(n);
+}
+
+/* " + 5" or " − 5" after a term, and "x" rather than "1x" */
+function signed(n) {
+  return n < 0 ? ` − ${Math.abs(n)}` : ` + ${n}`;
+}
+
+function term(a, v) {
+  return a === 1 ? v : `${fmt(a)}${v}`;
 }
 
 function paren(n) {
@@ -274,23 +289,48 @@ function twoBracketsQuestion() {
   });
 }
 
+/* Two steps. Either the letters come together and leave ax = c, or they leave x + b = c. */
 function bothSidesQuestion() {
   const v = pickVar();
   const x = solutionValue();
-  const a = randInt(3, 9);
-  const r = randInt(1, a - 1);
-  const b = randInt(2, 12);
-  const c = (a - r) * x + b;
+  let left, right, middle, steps;
+
+  if (Math.random() < 0.6) {
+    // 5x = 3x + 8, or 8 − 3x on the other side
+    const diff = randInt(2, 7);
+    const r = randInt(1, 9 - diff > 1 ? 9 - diff : 1);
+    const c = diff * x;
+    if (Math.random() < 0.25 && x > 0) {
+      const a = randInt(1, diff - 1);
+      const d = diff - a;
+      left = term(a, v); right = `${fmt(c)} − ${term(d, v)}`;
+      steps = `Add ${term(d, v)} to both sides.`;
+    } else {
+      left = term(diff + r, v); right = `${term(r, v)}${signed(c)}`;
+      steps = `Subtract ${term(r, v)} from both sides.`;
+    }
+    middle = `${term(diff, v)} = ${fmt(c)}`;
+  } else {
+    // 4x + 2 = 3x + 9
+    const r = randInt(1, 8);
+    let b;
+    do { b = choice([-1, 1]) * randInt(2, 12); } while (x + b === 0);
+    left = `${term(r + 1, v)}${signed(b)}`; right = `${term(r, v)}${signed(x + b)}`;
+    middle = `${v}${signed(b)} = ${fmt(x + b)}`;
+    steps = `Subtract ${term(r, v)} from both sides.`;
+  }
+
+  if (Math.random() < 0.3) [left, right] = [right, left];
 
   return solveQuestion({
     type: "both-sides",
     marks: 2,
-    equation: `${a}${v} + ${b} = ${r}${v} + ${fmt(c)}`,
+    equation: `${left} = ${right}`,
     answer: `${v} = ${fmt(x)}`,
     working: [
-      `${a}${v} + ${b} = ${r}${v} + ${fmt(c)}`,
-      `${a - r}${v} + ${b} = ${fmt(c)}`,
-      `${a - r}${v} = ${fmt(c - b)}`,
+      `${left} = ${right}`,
+      steps,
+      middle,
       `${v} = ${fmt(x)}`
     ]
   });
@@ -319,55 +359,98 @@ function collectLikeQuestion() {
   });
 }
 
-function quadX2Question() {
-  const root = choice([2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
-  const c = root * root;
+/* A number that isn't a square, and its root to 1 or 2 decimal places. A root that rounds to a whole number is left out. */
+function notSquare(min, max, dp) {
+  let c;
+  do { c = randInt(min, max); } while (Number.isInteger(Math.sqrt(c)) || Number(Math.sqrt(c).toFixed(dp)) % 1 === 0);
+  return c;
+}
 
-  return solveQuestion({
-    type: "quad-x2",
+const PLACES = { 1: "1 decimal place", 2: "2 decimal places" };
+
+/* How a root is asked for: a whole number, exact, or a decimal. c is what x² is worth. */
+function rootAnswer(kind, c, dp) {
+  const root = Math.sqrt(c);
+  if (kind === "whole") return { ask: "", answer: `x = ±${root}`, lines: [`x = ±√${c}`, `x = ±${root}`], wrong: [`x = ${root}`, `x = ±${c / 2}`, `x = ±${c * c}`] };
+  const d = root.toFixed(dp);
+  const half = fmt(c / 2);
+  if (kind === "exact") return { ask: " Give exact answers.", answer: `x = ±√${c}`, lines: [`x = ±√${c}`], wrong: [`x = √${c}`, `x = ±${half}`, `x = ±${c * c}`] };
+  return { ask: ` Give your answers correct to ${PLACES[dp]}.`, answer: `x ≈ ±${d}`, lines: [`x = ±√${c}`, `x ≈ ±${d}`], wrong: [`x ≈ ${d}`, `x = ±${half}`, `x = ±${c * c}`] };
+}
+
+function quadX2Question(root = false) {
+  const kind = root ? choice(["exact", "decimal"]) : "whole";
+  const dp = choice([1, 2]);
+  const c = kind === "whole" ? choice([2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]) ** 2 : notSquare(3, 150, dp);
+  const A = rootAnswer(kind, c, dp);
+
+  const q = createQuestion({
+    id: randomId(),
+    topic: TOPIC,
+    level: "mixed",
+    type: root ? "quad-x2-root" : "quad-x2",
     marks: 1,
-    equation: `x² = ${c}`,
-    answer: `x = ±${root}`,
-    working: [
-      `x² = ${c}`,
-      `x = ±√${c}`,
-      `x = ±${root}`
-    ],
-    space: SPACE_SIZES.SMALL
+    prompt: `Solve: x² = ${c}${A.ask ? `.${A.ask}` : ""}`,
+    answer: A.answer,
+    working: [`x² = ${c}`, ...A.lines],
+    space: SPACE_SIZES.SMALL,
+    tags: ["equations", "quad-x2"]
   });
+  q.mcDistractors = distinctWrong(A.answer, A.wrong.concat([`x = ±${c + 1}`, `x = ±${2 * c}`]));
+  return q;
 }
 
-function quadAx2Question() {
+/* three wrong answers with three different values, none of them worth the same as the right one (±√16 is ±4) */
+function rootValue(text) {
+  const m = text.match(/(±?)(√?)([\d.]+)$/);
+  return `${m[1]}${(m[2] ? Math.sqrt(Number(m[3])) : Number(m[3])).toFixed(3)}`;
+}
+
+function distinctWrong(right, list) {
+  const keep = [];
+  list.forEach(w => { if (![right, ...keep].some(k => rootValue(k) === rootValue(w))) keep.push(w); });
+  return keep.slice(0, 3);
+}
+
+function quadAx2Question(root = false) {
+  const kind = root ? choice(["exact", "decimal"]) : "whole";
+  const dp = choice([1, 2]);
   const a = coeff();
-  const root = choice([2, 3, 4, 5, 6, 7, 8, 9, 10]);
-  const rhs = a * root * root;
+  const c = kind === "whole" ? choice([2, 3, 4, 5, 6, 7, 8, 9, 10]) ** 2 : notSquare(3, 60, dp);
+  const A = rootAnswer(kind, c, dp);
+  const rhs = a * c;
 
-  return solveQuestion({
-    type: "quad-ax2",
+  const q = createQuestion({
+    id: randomId(),
+    topic: TOPIC,
+    level: "mixed",
+    type: root ? "quad-ax2-root" : "quad-ax2",
     marks: 2,
-    equation: `${a}x² = ${rhs}`,
-    answer: `x = ±${root}`,
-    working: [
-      `${a}x² = ${rhs}`,
-      `x² = ${rhs / a}`,
-      `x = ±${root}`
-    ]
+    prompt: `Solve: ${a}x² = ${rhs}${A.ask ? `.${A.ask}` : ""}`,
+    answer: A.answer,
+    working: [`${a}x² = ${rhs}`, `x² = ${c}`, ...A.lines],
+    space: SPACE_SIZES.MEDIUM,
+    tags: ["equations", "quad-ax2"]
   });
+  q.mcDistractors = distinctWrong(A.answer, [A.wrong[0], `x = ±${c}`, `x = ±√${rhs}`, A.wrong[1], `x = ±${rhs}`]);
+  return q;
 }
+
+/* Words to match with an equation. Each wrong equation is a usual slip, and has a different solution. */
+const DESCRIPTIONS = [
+  () => { const b = randInt(2, 9), x = solutionValue(), t = 2 * (x + b); return { x, words: `Twice the sum of a number and ${b} is ${fmt(t)}.`, eq: v => [`2(${v} + ${b}) = ${fmt(t)}`, `2${v} + ${b} = ${fmt(t)}`, `${v} + ${2 * b} = ${fmt(t)}`, `2(${v} − ${b}) = ${fmt(t)}`], why: [`“The sum of a number and ${b}” is the number plus ${b}.`, `“Twice” multiplies all of that by 2.`] }; },
+  () => { const b = randInt(2, 12), x = randInt(3, 20), t = x - b; return { x, words: `${b} less than a number is ${fmt(t)}.`, eq: v => [`${v} − ${b} = ${fmt(t)}`, `${b} − ${v} = ${fmt(t)}`, `${v} + ${b} = ${fmt(t)}`, `${b}${v} = ${fmt(t)}`], why: [`“${b} less than a number” starts with the number, and takes ${b} away.`] }; },
+  () => { const a = randInt(2, 6), b = randInt(2, 9), x = solutionValue(), t = a * x + b; return { x, words: `${b} more than ${a} times a number is ${fmt(t)}.`, eq: v => [`${a}${v} + ${b} = ${fmt(t)}`, `${a}(${v} + ${b}) = ${fmt(t)}`, `${b}${v} + ${a} = ${fmt(t)}`, `${a}${v} − ${b} = ${fmt(t)}`], why: [`“${a} times a number” is ${a} multiplied by the number.`, `“${b} more” adds ${b} to that.`] }; },
+  () => { const a = randInt(2, 6), b = randInt(2, 9), x = randInt(2, 12), t = a * x - b; return { x, words: `A number is multiplied by ${a}, and then ${b} is subtracted. The result is ${fmt(t)}.`, eq: v => [`${a}${v} − ${b} = ${fmt(t)}`, `${a}(${v} − ${b}) = ${fmt(t)}`, `${b} − ${a}${v} = ${fmt(t)}`, `${a}${v} + ${b} = ${fmt(t)}`], why: [`Multiply first, then subtract ${b}.`] }; },
+  () => { const a = randInt(2, 6), b = randInt(2, 9), t = randInt(2, 9), x = a * t - b; return { x, words: `${b} is added to a number, and the result is divided by ${a}. The answer is ${t}.`, eq: v => [`[[algfrac:${v} + ${b}:${a}]] = ${t}`, `[[algfrac:${v}:${a}]] + ${b} = ${t}`, `${a}(${v} + ${b}) = ${t}`, `[[algfrac:${v} − ${b}:${a}]] = ${t}`], why: [`Add ${b} first, then divide all of it by ${a}.`] }; },
+  () => { const a = randInt(2, 6), b = randInt(2, 9), k = randInt(2, 9), x = a * k, t = k + b; return { x, words: `A number is divided by ${a}, and then ${b} is added. The answer is ${t}.`, eq: v => [`[[algfrac:${v}:${a}]] + ${b} = ${t}`, `[[algfrac:${v} + ${b}:${a}]] = ${t}`, `${a}${v} + ${b} = ${t}`, `[[algfrac:${v}:${a}]] − ${b} = ${t}`], why: [`Divide first, then add ${b}.`] }; }
+];
 
 function representQuestion() {
   const v = pickVar();
-  const b = randInt(2, 9);
-  const x = solutionValue();
-  const total = 2 * (x + b);
-
-  const correct = `2(${v} + ${b}) = ${fmt(total)}`;
-  const choices = shuffle([
-    correct,
-    `2${v} + ${b} = ${fmt(total)}`,
-    `${v} + 2(${b}) = ${fmt(total)}`,
-    `2(${v} − ${b}) = ${fmt(total)}`
-  ]);
+  let d, E;
+  do { d = choice(DESCRIPTIONS)(); E = d.eq(v); } while (E.slice(1).some(e => solves(e, v, d.x)) || new Set(E).size < 4);
+  const correct = E[0];
 
   return createQuestion({
     id: randomId(),
@@ -376,17 +459,28 @@ function representQuestion() {
     type: "represent",
     kind: QUESTION_KINDS.MULTIPLE_CHOICE,
     marks: 1,
-    prompt: `Which equation matches this description? Twice the sum of a number and ${b} is ${fmt(total)}.`,
-    choices,
+    prompt: `Which equation matches this description? ${d.words}`,
+    choices: shuffle(E),
     answer: correct,
-    working: [
-      `"Twice" means multiply by 2.`,
-      `"The sum of a number and ${b}" means (${v} + ${b}).`,
-      `The equation is ${correct}.`
-    ],
+    working: [...d.why, `The equation is ${correct}.`],
     space: SPACE_SIZES.NONE,
     tags: ["equations", "representing"]
   });
+}
+
+/* Is the equation true when the letter is x? Reads the text of a question: 3n + 2, 2(n + 4), [[algfrac:n + 1:3]]. */
+function sideValue(text, v, x) {
+  const js = String(text)
+    .replace(/\[\[algfrac:([^:\]]+):([^:\]]+)\]\]/g, "(($1)/($2))")
+    .replace(/[−–]/g, "-").replace(/×/g, "*")
+    .replace(new RegExp(`(\\d)\\s*(?=${v}|\\()`, "g"), "$1*")
+    .replace(new RegExp(v, "g"), `(${x})`);
+  return Function(`"use strict";return (${js});`)();
+}
+
+function solves(equation, v, x) {
+  const [l, r] = equation.split("=");
+  return Math.abs(sideValue(l, v, x) - sideValue(r, v, x)) < 1e-9;
 }
 
 function verifyQuestion() {
@@ -394,13 +488,17 @@ function verifyQuestion() {
     twoStandardQuestion,
     twoBracketsQuestion,
     bothSidesQuestion,
+    twoFracVarQuestion,
     collectLikeQuestion
   ])();
 
+  const equation = base.prompt.replace("Solve: ", "");
   const variable = (base.answer.match(/^([a-z])\s*=/i) || [null, "x"])[1];
   const trueValue = Number(base.answer.replace("−", "-").split("=")[1].trim());
   const isTrue = Math.random() < 0.55;
-  const proposed = isTrue ? trueValue : trueValue + choice([-3, -2, -1, 1, 2, 3]);
+  let proposed = trueValue;
+  while (!isTrue && proposed === trueValue) proposed = trueValue + choice([-3, -2, -1, 1, 2, 3]) * (base.type === "two-frac-var" ? Number(equation.match(/:(\d+)\]\]/)[1]) : 1);
+  const [l, r] = equation.split(" = ").map(e => String(Number(sideValue(e, variable, proposed).toFixed(3))).replace("-", "−"));
 
   return createQuestion({
     id: randomId(),
@@ -408,23 +506,31 @@ function verifyQuestion() {
     level: "mixed",
     type: "verify",
     marks: 1,
-    prompt: `Is ${variable} = ${fmt(proposed)} a solution to ${base.prompt.replace("Solve: ", "")}?`,
+    prompt: `Is ${variable} = ${fmt(proposed)} a solution to ${equation}?`,
     answer: isTrue ? "True" : "False",
-    working: isTrue
-      ? [`Substituting ${variable} = ${fmt(proposed)} makes the equation true.`]
-      : [`Substituting ${variable} = ${fmt(proposed)} does not make the equation true.`],
+    working: [
+      `Substitute ${variable} = ${fmt(proposed)}.`,
+      `Left side: ${l}. Right side: ${r}.`,
+      isTrue ? "Both sides are the same, so it is a solution." : "The two sides are different, so it isn't a solution."
+    ],
     space: SPACE_SIZES.SMALL,
     tags: ["equations", "substitution", "verify"]
   });
 }
 
+/* One letter, one sum, two steps. Every story ends with the same instruction. */
+const STORIES = [
+  name => { const a = coeff(), b = randInt(2, 9), x = solutionValue(), t = a * x + b; return { x, let: "Let the number be x.", s: `${name} thinks of a number. They multiply it by ${a} and then add ${b}. The result is ${fmt(t)}.`, eq: [`${a}x + ${b} = ${fmt(t)}`, `${a}x = ${fmt(t - b)}`], ans: `x = ${fmt(x)}` }; },
+  name => { const a = randInt(6, 15), b = randInt(5, 20), x = randInt(2, 8), t = a * x + b; return { x, let: "Let x be the number of hours.", s: `${name} hires a kayak. It costs $${b}, plus $${a} for each hour. The total cost is $${t}. How many hours is the hire?`, eq: [`${a}x + ${b} = ${t}`, `${a}x = ${t - b}`], ans: `${x} hours` }; },
+  name => { const a = randInt(3, 8), b = randInt(2, 9), x = randInt(6, 24), t = a * x + b; return { x, let: "Let x be the number of cards in each pack.", s: `${name} has ${a} full packs of cards and ${b} loose cards. That makes ${t} cards. How many cards are in each pack?`, eq: [`${a}x + ${b} = ${t}`, `${a}x = ${t - b}`], ans: `${x} cards` }; },
+  name => { const b = randInt(20, 80), a = randInt(5, 15), x = randInt(4, 12), t = a * x + b; return { x, let: "Let x be the number of weeks.", s: `${name} has $${b} and saves $${a} every week. After how many weeks will there be $${t}?`, eq: [`${a}x + ${b} = ${t}`, `${a}x = ${t - b}`], ans: `${x} weeks` }; },
+  name => { const a = randInt(3, 8), b = randInt(2, 15), x = randInt(5, 15), t = a * x - b; return { x, let: "Let x be the price of one ticket, in dollars.", s: `${name} buys ${a} tickets at the same price and uses a $${b} voucher. The amount to pay is $${t}. What is the price of one ticket?`, eq: [`${a}x − ${b} = ${t}`, `${a}x = ${t + b}`], ans: `$${x}` }; },
+  name => { const a = randInt(3, 6), b = randInt(2, 6), k = randInt(4, 12), x = a * k, t = k + b; return { x, let: "Let x be the number of grapes in the bowl.", s: `A bowl of grapes is shared equally by ${a} friends. ${name} is one of them, and gets ${b} more grapes from another bowl. That makes ${t} grapes for ${name}. How many grapes were in the first bowl?`, eq: [`[[algfrac:x:${a}]] + ${b} = ${t}`, `[[algfrac:x:${a}]] = ${k}`], ans: `${x} grapes` }; }
+];
+
 function wordProblemQuestion() {
   const name = choice(["Mia", "Sam", "Ali", "Nora", "Leo", "Ava"]);
-  const v = "x";
-  const a = coeff();
-  const b = randInt(2, 9);
-  const x = solutionValue();
-  const total = a * x + b;
+  const m = choice(STORIES)(name);
 
   return createQuestion({
     id: randomId(),
@@ -432,123 +538,15 @@ function wordProblemQuestion() {
     level: "mixed",
     type: "word-problems",
     marks: 3,
-    prompt: `${name} thinks of a number. They multiply it by ${a} and then add ${b}. The result is ${fmt(total)}. Write and solve an equation.`,
-    answer: `${v} = ${fmt(x)}`,
+    prompt: `${m.s} Write and solve an equation.`,
+    answer: m.ans,
     working: [
-      `Let the number be ${v}.`,
-      `${a}${v} + ${b} = ${fmt(total)}`,
-      `${a}${v} = ${fmt(total - b)}`,
-      `${v} = ${fmt(x)}`
+      m.let,
+      ...m.eq,
+      `x = ${fmt(m.x)}`
     ],
     space: SPACE_SIZES.LARGE,
     tags: ["equations", "word problems"]
-  });
-}
-
-// ── Solve and represent simple inequalities ───────────────
-
-/*
-  A blank number line for the student to mark their solution on.
-
-  "Solve and show the solution on a number line" used to rely on a ruled answer
-  space, so in templates that hide answer spaces (textbook, exercise sets) the
-  question printed with nothing to draw on and could not be answered. Shipping
-  the axis as a DIAGRAM makes the question self-contained in every template.
-
-  The range is chosen to contain the solution with room either side, snapped to
-  a round span so the ticks land on sensible values.
-*/
-function blankSolutionNumberLine(solution) {
-  const span = Math.max(10, Math.ceil((Math.abs(solution) + 4) / 5) * 5);
-  const step = span > 20 ? 5 : span > 10 ? 2 : 1;
-
-  return {
-    engine: "equation-engine",
-    caption: "Mark your solution on the number line.",
-    config: {
-      diagramType: "inequality-number-line",
-      blank: true,
-      min: -span,
-      max: span,
-      step
-    }
-  };
-}
-
-function simpleInequalitiesQuestion() {
-  const v = pickVar();
-  const form = choice(["one-step-add", "one-step-mult", "two-step"]);
-
-  if (form === "one-step-add") {
-    const b = randInt(2, 15);
-    const rhs = solutionValue();
-    const rhsWithB = rhs + b;
-    const op = choice(["<", ">", "≤", "≥"]);
-
-    return createQuestion({
-      id: randomId(),
-      topic: TOPIC,
-      level: "mixed",
-      type: "simple-inequalities",
-      marks: 2,
-      prompt: `Solve and show the solution on a number line: ${v} + ${b} ${op} ${fmt(rhsWithB)}`,
-      diagram: blankSolutionNumberLine(rhs),
-      answer: `${v} ${op} ${fmt(rhs)}`,
-      working: [
-        `${v} + ${b} ${op} ${fmt(rhsWithB)}`,
-        `${v} ${op} ${fmt(rhs)}`
-      ],
-      space: SPACE_SIZES.MEDIUM,
-      tags: ["equations", "inequalities", "number line"]
-    });
-  }
-
-  if (form === "one-step-mult") {
-    const a = coeff();
-    const x = solutionValue();
-    const rhs = a * x;
-    const op = choice(["<", ">", "≤", "≥"]);
-
-    return createQuestion({
-      id: randomId(),
-      topic: TOPIC,
-      level: "mixed",
-      type: "simple-inequalities",
-      marks: 2,
-      prompt: `Solve and show the solution on a number line: ${a}${v} ${op} ${fmt(rhs)}`,
-      diagram: blankSolutionNumberLine(x),
-      answer: `${v} ${op} ${fmt(x)}`,
-      working: [
-        `${a}${v} ${op} ${fmt(rhs)}`,
-        `${v} ${op} ${fmt(x)}`
-      ],
-      space: SPACE_SIZES.MEDIUM,
-      tags: ["equations", "inequalities"]
-    });
-  }
-
-  // two-step: ax + b < c
-  const a = coeff();
-  const x = solutionValue();
-  const b = randInt(2, 12);
-  const rhs = a * x + b;
-  const op = choice(["<", ">", "≤", "≥"]);
-
-  return createQuestion({
-    id: randomId(),
-    topic: TOPIC,
-    level: "mixed",
-    type: "simple-inequalities",
-    marks: 2,
-    prompt: `Solve: ${a}${v} + ${b} ${op} ${fmt(rhs)}`,
-    answer: `${v} ${op} ${fmt(x)}`,
-    working: [
-      `${a}${v} + ${b} ${op} ${fmt(rhs)}`,
-      `${a}${v} ${op} ${fmt(rhs - b)}`,
-      `${v} ${op} ${fmt(x)}`
-    ],
-    space: SPACE_SIZES.MEDIUM,
-    tags: ["equations", "inequalities", "two-step"]
   });
 }
 
@@ -560,24 +558,22 @@ function multiStepWordQuestion() {
   const v = "x";
 
   const scenarios = [
-    // Two items, total cost
+    // Two kinds of ticket: one price is known
     () => {
-      const unitA = randInt(3, 15);
-      const unitB = randInt(2, 12);
-      const totalQty = randInt(5, 12);
-      const qtyA = randInt(2, totalQty - 2);
-      const qtyB = totalQty - qtyA;
-      const total = qtyA * unitA + qtyB * unitB;
+      const child = randInt(6, 14);
+      const adult = child + randInt(3, 12);
+      const nA = randInt(2, 4);
+      const nC = randInt(2, 5);
+      const total = nA * adult + nC * child;
       return {
-        prompt: `${name} buys ${qtyA} items at $${unitA} each and ${qtyB} items at $${unitB} each. The total cost is $${total}. Write an equation and verify this is correct.`,
-        answer: `$${total} verified`,
+        prompt: `${name} buys ${nA} adult tickets and ${nC} child tickets for $${total}. An adult ticket is $${adult}. Write an equation to find the price of a child ticket and solve it.`,
+        answer: `$${child}`,
         working: [
-          `${qtyA} × $${unitA} = $${qtyA * unitA}`,
-          `${qtyB} × $${unitB} = $${qtyB * unitB}`,
-          `Total = $${qtyA * unitA} + $${qtyB * unitB} = $${total} ✓`
-        ],
-        marks: 3,
-        space: SPACE_SIZES.LARGE
+          `Let a child ticket be $${v}.`,
+          `${nC}${v} + ${nA * adult} = ${total}`,
+          `${nC}${v} = ${nC * child}`,
+          `${v} = ${child}`
+        ]
       };
     },
     // Perimeter problem
@@ -589,32 +585,45 @@ function multiStepWordQuestion() {
         prompt: `A rectangle has a perimeter of ${perimeter} cm. Its width is ${w} cm. Write an equation to find the length and solve it.`,
         answer: `Length = ${l} cm`,
         working: [
-          `Let length = ${v} cm`,
+          `Let the length be ${v} cm.`,
           `2(${v} + ${w}) = ${perimeter}`,
           `${v} + ${w} = ${perimeter / 2}`,
-          `${v} = ${l} cm`
-        ],
-        marks: 3,
-        space: SPACE_SIZES.LARGE
+          `${v} = ${l}`
+        ]
       };
     },
-    // Shared cost
+    // One fee for the whole order
     () => {
-      const people = randInt(2, 5);
+      const n = randInt(3, 8);
       const each = randInt(8, 25);
-      const fixed = randInt(5, 20);
-      const total = people * each + fixed;
+      const fee = randInt(3, 12);
+      const total = n * each + fee;
       return {
-        prompt: `${people} friends share the cost of a meal equally. There is also a $${fixed} booking fee. The total bill is $${total}. How much does each person pay?`,
-        answer: `$${each} each`,
+        prompt: `${name} orders ${n} T-shirts, all at the same price. Delivery is $${fee} for the whole order. The total is $${total}. Write an equation to find the price of one T-shirt and solve it.`,
+        answer: `$${each}`,
         working: [
-          `Let each person pay $${v}`,
-          `${people}${v} + ${fixed} = ${total}`,
-          `${people}${v} = ${total - fixed}`,
-          `${v} = $${each}`
-        ],
-        marks: 3,
-        space: SPACE_SIZES.LARGE
+          `Let one T-shirt be $${v}.`,
+          `${n}${v} + ${fee} = ${total}`,
+          `${n}${v} = ${n * each}`,
+          `${v} = ${each}`
+        ]
+      };
+    },
+    // Two plans that cost the same: the letter is on both sides
+    () => {
+      const a = randInt(3, 9);
+      const b = a + randInt(2, 6);
+      const n = randInt(3, 9);
+      const fee = (b - a) * n;
+      return {
+        prompt: `One pool costs $${b} for each visit. Another costs $${a} for each visit, plus $${fee} to join. Write an equation to find the number of visits for which they cost the same and solve it.`,
+        answer: `${n} visits`,
+        working: [
+          `Let the number of visits be ${v}.`,
+          `${b}${v} = ${a}${v} + ${fee}`,
+          `${b - a}${v} = ${fee}`,
+          `${v} = ${n}`
+        ]
       };
     }
   ];
@@ -638,10 +647,19 @@ function multiStepWordQuestion() {
 // ── Form & solve from a balance scale (diagram) ──────────
 
 function balanceModelQuestion() {
-  const a = randInt(2, 3);
-  const x = randInt(2, 4);
-  const b = randInt(1, 5);
-  const c = a * x + b;
+  const both = Math.random() < 0.4;
+  const x = randInt(2, 5);
+  let a, b, r, c;
+  do {
+    a = randInt(2, 4); b = both && Math.random() < 0.5 ? 0 : randInt(1, 6);
+    r = both ? (b ? a - 1 : randInt(1, a - 1)) : 0;
+    c = (a - r) * x + b;
+  } while (r + c > 16 || a + b > 10);
+  const [L, R] = Math.random() < 0.3 ? [[r, c], [a, b]] : [[a, b], [r, c]];
+  const side = ([k, n]) => k && n ? `${term(k, "x")} + ${n}` : k ? term(k, "x") : String(n);
+  const lines = [`${side(L)} = ${side(R)}`];
+  if (r) lines.push(`Take ${r === 1 ? "one box" : `${r} boxes`} from both sides.`, `${side([a - r, b])} = ${c}`);
+  if (b && a - r > 1) lines.push(`${term(a - r, "x")} = ${c - b}`);
 
   return createQuestion({
     id: randomId(),
@@ -649,18 +667,14 @@ function balanceModelQuestion() {
     level: "mixed",
     type: "balance-model",
     marks: 2,
-    prompt: `The scales balance. Each box holds the same number, x. Write an equation and solve it to find x.`,
+    prompt: `The scales balance. ${a + r > 1 ? "Each box holds the same number, x." : "The box holds a number, x."} Write an equation and solve it to find x.`,
     diagram: {
       engine: "equation-engine",
       caption: "Boxes hold x; circles are single units.",
-      config: { diagramType: "balance-scale", leftX: a, leftConst: b, rightConst: c }
+      config: { diagramType: "balance-scale", leftX: L[0], leftConst: L[1], rightX: R[0], rightConst: R[1] }
     },
     answer: `x = ${x}`,
-    working: [
-      `${a}x + ${b} = ${c}`,
-      `${a}x = ${c - b}`,
-      `x = ${x}`
-    ],
+    working: [...new Set([...lines, `x = ${x}`])],
     space: SPACE_SIZES.MEDIUM,
     mcEligible: false,
     tags: ["equations", "balance", "diagram"]
@@ -670,14 +684,14 @@ function balanceModelQuestion() {
 // ── Form an equation from a bar/tape model (diagram) ─────
 
 function barModelEquationQuestion() {
-  const n = randInt(2, 3);
-  const x = randInt(3, 8);
+  const n = randInt(2, 5);
+  const x = randInt(3, 12);
   const k = randInt(2, 9);
   const total = n * x + k;
 
   const parts = [];
   for (let i = 0; i < n; i++) parts.push({ label: "x" });
-  parts.push({ label: String(k), weight: Math.max(1, Math.round(k / x)) });
+  parts.push({ label: String(k), weight: Math.max(0.4, k / x) });   // drawn to scale
 
   return createQuestion({
     id: randomId(),
@@ -702,50 +716,21 @@ function barModelEquationQuestion() {
   });
 }
 
-// ── Read an inequality from a number line (diagram) ──────
-
-function graphInequalityQuestion() {
-  const value = randInt(-5, 6);
-  const dir = choice([">", "<", "≥", "≤"]);
-  const engDir = { ">": ">", "<": "<", "≥": ">=", "≤": "<=" }[dir];
-
-  return createQuestion({
-    id: randomId(),
-    topic: TOPIC,
-    level: "mixed",
-    type: "graph-inequality",
-    marks: 1,
-    prompt: `Write the inequality shown on the number line below.`,
-    diagram: {
-      engine: "equation-engine",
-      caption: "An open circle means the value is not included; a filled circle means it is.",
-      config: { diagramType: "inequality-number-line", value, direction: engDir, min: -10, max: 10, step: 1 }
-    },
-    answer: `x ${dir} ${fmt(value)}`,
-    working: [
-      `${(dir === "≥" || dir === "≤") ? "Filled circle: the value is included." : "Open circle: the value is not included."}`,
-      `The ray points ${(dir === ">" || dir === "≥") ? "right (larger values)" : "left (smaller values)"}.`,
-      `Inequality: x ${dir} ${fmt(value)}.`
-    ],
-    space: SPACE_SIZES.SMALL,
-    mcEligible: false,
-    tags: ["equations", "inequalities", "number line", "diagram"]
-  });
-}
-
 // ── Substitute into a formula (9G) ───────────────────────
 
+/* Numbers go into a formula. Sometimes the subject is wanted, and it is only worked out.
+   More often the letter that is wanted is on the other side, and an equation is left to solve. */
 function formulasQuestion() {
   const forms = [
-    () => { const l = randInt(4, 15), w = randInt(2, 12); return { formula: "P = 2(l + w)", q: `the perimeter of a rectangle with l = ${l} and w = ${w}`, sub: `P = 2(${l} + ${w})`, val: 2 * (l + w), unit: "" }; },
-    () => { const l = randInt(3, 14), w = randInt(2, 12); return { formula: "A = lw", q: `the area of a rectangle with l = ${l} and w = ${w}`, sub: `A = ${l} × ${w}`, val: l * w, unit: "" }; },
-    () => { const b = randInt(4, 16), h = randInt(2, 12); return { formula: "A = ½bh", q: `the area of a triangle with b = ${b} and h = ${h}`, sub: `A = ½ × ${b} × ${h}`, val: b * h / 2, unit: "" }; },
-    () => { const u = randInt(0, 10), a = randInt(1, 6), t = randInt(2, 8); return { formula: "v = u + at", q: `v when u = ${u}, a = ${a} and t = ${t}`, sub: `v = ${u} + ${a} × ${t}`, val: u + a * t, unit: "" }; },
-    () => { const m = randInt(2, 12), a = randInt(2, 9); return { formula: "F = ma", q: `F when m = ${m} and a = ${a}`, sub: `F = ${m} × ${a}`, val: m * a, unit: "" }; },
-    () => { const s = randInt(40, 100), t = randInt(2, 6); return { formula: "d = st", q: `the distance d when s = ${s} and t = ${t}`, sub: `d = ${s} × ${t}`, val: s * t, unit: "" }; }
+    () => { const l = randInt(4, 15), w = randInt(2, 12), P = 2 * (l + w); return Math.random() < 0.3 ? { f: "P = 2(l + w)", give: `l = ${l} and w = ${w}`, find: "P", lines: [`P = 2(${l} + ${w})`], val: P } : { f: "P = 2(l + w)", give: `P = ${P} and w = ${w}`, find: "l", lines: [`${P} = 2(l + ${w})`, `l + ${w} = ${P / 2}`], val: l }; },
+    () => { const l = randInt(3, 14), w = randInt(2, 12); return Math.random() < 0.3 ? { f: "A = lw", give: `l = ${l} and w = ${w}`, find: "A", lines: [`A = ${l} × ${w}`], val: l * w } : { f: "A = lw", give: `A = ${l * w} and l = ${l}`, find: "w", lines: [`${l * w} = ${l}w`], val: w }; },
+    () => { const b = 2 * randInt(2, 8), h = randInt(2, 12), A = b * h / 2; return Math.random() < 0.3 ? { f: "A = ½bh", give: `b = ${b} and h = ${h}`, find: "A", lines: [`A = ½ × ${b} × ${h}`], val: A } : { f: "A = ½bh", give: `A = ${A} and b = ${b}`, find: "h", lines: [`${A} = ½ × ${b} × h`, `${A} = ${b / 2}h`], val: h }; },
+    () => { const u = randInt(2, 15), a = randInt(2, 6), t = randInt(2, 8), V = u + a * t, k = choice(["v", "t", "a", "u"]); return k === "v" ? { f: "v = u + at", give: `u = ${u}, a = ${a} and t = ${t}`, find: "v", lines: [`v = ${u} + ${a} × ${t}`], val: V } : k === "u" ? { f: "v = u + at", give: `v = ${V}, a = ${a} and t = ${t}`, find: "u", lines: [`${V} = u + ${a} × ${t}`, `${V} = u + ${a * t}`], val: u } : k === "t" ? { f: "v = u + at", give: `v = ${V}, u = ${u} and a = ${a}`, find: "t", lines: [`${V} = ${u} + ${a}t`, `${a * t} = ${a}t`], val: t } : { f: "v = u + at", give: `v = ${V}, u = ${u} and t = ${t}`, find: "a", lines: [`${V} = ${u} + ${t}a`, `${a * t} = ${t}a`], val: a }; },
+    () => { const m = randInt(2, 12), a = randInt(2, 9); return Math.random() < 0.3 ? { f: "F = ma", give: `m = ${m} and a = ${a}`, find: "F", lines: [`F = ${m} × ${a}`], val: m * a } : { f: "F = ma", give: `F = ${m * a} and m = ${m}`, find: "a", lines: [`${m * a} = ${m}a`], val: a }; },
+    () => { const s = 10 * randInt(4, 10), t = randInt(2, 6); return Math.random() < 0.3 ? { f: "d = st", give: `s = ${s} and t = ${t}`, find: "d", lines: [`d = ${s} × ${t}`], val: s * t } : { f: "d = st", give: `d = ${s * t} and s = ${s}`, find: "t", lines: [`${s * t} = ${s}t`], val: t }; },
+    () => { const a = randInt(3, 9), b = randInt(5, 20), n = randInt(3, 12), C = a * n + b; return Math.random() < 0.25 ? { f: `C = ${a}n + ${b}`, give: `n = ${n}`, find: "C", lines: [`C = ${a} × ${n} + ${b}`], val: C } : { f: `C = ${a}n + ${b}`, give: `C = ${C}`, find: "n", lines: [`${C} = ${a}n + ${b}`, `${C - b} = ${a}n`], val: n }; }
   ];
-  const f = choice(forms)();
-  const valStr = Number.isInteger(f.val) ? String(f.val) : String(Number(f.val.toFixed(2)));
+  const m = choice(forms)();
 
   return createQuestion({
     id: randomId(),
@@ -753,9 +738,9 @@ function formulasQuestion() {
     level: "mixed",
     type: "formulas",
     marks: 2,
-    prompt: `Use the formula ${f.formula} to find ${f.q}.`,
-    answer: valStr,
-    working: [`${f.sub}`, `= ${valStr}`],
+    prompt: `Use the formula ${m.f} to find ${m.find} when ${m.give}.`,
+    answer: `${m.find} = ${m.val}`,
+    working: [...m.lines, `${m.find} = ${m.val}`],
     space: SPACE_SIZES.SMALL,
     tags: ["equations", "formulas", "substitution"]
   });
@@ -768,7 +753,8 @@ function inspectionQuestion() {
   const a = randInt(2, 5);
   const b = randInt(1, 9);
   const c = a * x + b;
-  const guesses = [x - 1, x, x + 1].filter(g => g > 0);
+  const first = Math.max(1, x - randInt(0, 3));          // the answer isn't always in the middle
+  const guesses = [first, first + 1, first + 2, first + 3];
 
   return createQuestion({
     id: randomId(),
@@ -801,14 +787,20 @@ function inspectionQuestion() {
 
 function equivalentEquationsQuestion() {
   const variants = [
-    () => { const b = randInt(2, 9), x = solutionValue(); const c = x + b; return { prompt: `Which step solves x + ${b} = ${fmt(c)}?`, correct: `Subtract ${b} from both sides`, distractors: [`Add ${b} to both sides`, `Multiply both sides by ${b}`, `Divide both sides by ${b}`] }; },
-    () => { const a = coeff(); const x = solutionValue(); const c = a * x; return { prompt: `Which step solves ${a}x = ${fmt(c)}?`, correct: `Divide both sides by ${a}`, distractors: [`Multiply both sides by ${a}`, `Subtract ${a} from both sides`, `Add ${a} to both sides`] }; },
-    () => { const a = coeff(); return { prompt: `Which equation is equivalent to ${a}x = ${a * 5}?`, correct: `x = 5`, distractors: [`x = ${a * 5}`, `x = ${a + 5}`, `x = ${a}`] }; }
+    () => { const b = randInt(2, 9), x = solutionValue(); const c = x + b; return { prompt: `Which step solves x + ${b} = ${fmt(c)}?`, correct: `Subtract ${b} from both sides`, distractors: [`Add ${b} to both sides`, `Multiply both sides by ${b}`, `Divide both sides by ${b}`], why: `x + ${b} − ${b} leaves x.` }; },
+    () => { const a = coeff(); const x = solutionValue(); const c = a * x; return { prompt: `Which step solves ${a}x = ${fmt(c)}?`, correct: `Divide both sides by ${a}`, distractors: [`Multiply both sides by ${a}`, `Subtract ${a} from both sides`, `Add ${a} to both sides`], why: `${a}x ÷ ${a} leaves x.` }; },
+    () => { const a = coeff(); const c = randInt(2, 12); return { prompt: `Which step solves [[algfrac:x:${a}]] = ${c}?`, correct: `Multiply both sides by ${a}`, distractors: [`Divide both sides by ${a}`, `Subtract ${a} from both sides`, `Add ${a} to both sides`], why: `[[algfrac:x:${a}]] × ${a} leaves x.` }; },
+    // the same number makes both equations true
+    () => {
+      const a = randInt(2, 6), b = randInt(2, 9), x = randInt(2, 9), k = randInt(2, 3), c = a * x + b, v = "x";
+      const right = choice([`${a}x = ${c - b}`, `${a}x + ${b + k} = ${c + k}`, `${k * a}x + ${k * b} = ${k * c}`]);
+      const wrong = [`${a}x = ${c + b}`, `${k * a}x + ${b} = ${k * c}`, `${a}x + ${b + k} = ${c}`, `x + ${b} = ${c - a}`, `${a}x + ${b} = ${c + k}`].filter(e => !solves(e, v, x));
+      return { prompt: `Which equation has the same solution as ${a}x + ${b} = ${c}?`, correct: right, distractors: shuffle([...new Set(wrong)]).slice(0, 3), why: `x = ${x} makes both equations true.` };
+    }
   ];
   const v = choice(variants)();
   // distinct options only: a distractor can equal the answer or another distractor
-  const choices = shuffle([...new Set([v.correct, ...v.distractors])]).slice(0, 4);
-  if (!choices.includes(v.correct)) choices[0] = v.correct;
+  const choices = [...new Set([v.correct, ...v.distractors])].slice(0, 4);
 
   return createQuestion({
     id: randomId(),
@@ -820,7 +812,7 @@ function equivalentEquationsQuestion() {
     prompt: v.prompt,
     choices: shuffle(choices),
     answer: v.correct,
-    working: [`Apply the inverse operation to both sides: ${v.correct.toLowerCase()}.`],
+    working: [v.why, `Answer: ${v.correct}.`],
     space: SPACE_SIZES.NONE,
     tags: ["equations", "reasoning", "equivalent equations"]
   });
@@ -828,17 +820,23 @@ function equivalentEquationsQuestion() {
 
 // ── Spot the error (reasoning, MC) ───────────────────────
 
+/* A student's working with one slip in it. What should they have done? */
 function errorSpotEquationQuestion() {
-  const a = randInt(2, 5);
+  const a = randInt(2, 6);
   const b = randInt(2, 9);
-  const x = randInt(2, 8);
-  const c = a * x + b;
-  // Common error: subtracting wrongly or dividing the constant too.
-  const wrongX = Math.round((c + b) / a);
-
-  const distractors = shuffle([x, wrongX, x + 1, Math.round(c / a)])
-    .filter((d, i, arr) => arr.indexOf(d) === i).slice(0, 4);
-  if (!distractors.includes(x)) distractors[0] = x;
+  const x = randInt(2, 9);
+  const v = pickVar();
+  const kinds = [
+    // the wrong inverse: + instead of −
+    () => { const c = a * x + b; return { first: `${a}${v} + ${b} = ${c}`, next: `${a}${v} = ${c + b}`, right: `They should have subtracted ${b} from both sides`, wrong: [`They should have added ${a} to both sides`, `They should have multiplied both sides by ${b}`, `There is no mistake`], fix: [`${a}${v} = ${c - b}`, `${v} = ${x}`] }; },
+    // only one term divided
+    () => { const k = a * randInt(2, 6), c = a * x + k; return { first: `${a}${v} + ${k} = ${c}`, next: `${v} + ${k} = ${c / a}`, right: `They didn't divide the ${k} by ${a}`, wrong: [`They didn't divide the ${c} by ${a}`, `They should have multiplied both sides by ${a}`, `There is no mistake`], fix: [`${v} + ${k / a} = ${c / a}`, `${v} = ${x}`] }; },
+    // one side only
+    () => { const c = a * x + b; return { first: `${a}${v} + ${b} = ${c}`, next: `${a}${v} = ${c}`, right: `They subtracted ${b} from the left side only`, wrong: [`They subtracted ${b} from the right side only`, `They should have added ${b} to both sides`, `There is no mistake`], fix: [`${a}${v} = ${c - b}`, `${v} = ${x}`] }; },
+    // divided when they should have multiplied
+    () => { const k = a * x; return { first: `[[algfrac:${v}:${a}]] = ${k}`, next: `${v} = ${x}`, right: `They should have multiplied both sides by ${a}`, wrong: [`They should have subtracted ${a} from both sides`, `They should have added ${a} to both sides`, `There is no mistake`], fix: [`${v} = ${k} × ${a}`, `${v} = ${k * a}`] }; }
+  ];
+  const m = choice(kinds)();
 
   return createQuestion({
     id: randomId(),
@@ -847,13 +845,12 @@ function errorSpotEquationQuestion() {
     type: "error-spot-equation",
     kind: QUESTION_KINDS.MULTIPLE_CHOICE,
     marks: 1,
-    prompt: `A student solved ${a}x + ${b} = ${c} and wrote x = ${wrongX}. This is incorrect. What is the correct solution?`,
-    choices: shuffle(distractors).map(d => `x = ${d}`),
-    answer: `x = ${x}`,
+    prompt: `A student starts with ${m.first}. Their next line is ${m.next}. What went wrong?`,
+    choices: shuffle([m.right, ...m.wrong]),
+    answer: m.right,
     working: [
-      `${a}x + ${b} = ${c}`,
-      `${a}x = ${c - b}  (subtract ${b} from both sides)`,
-      `x = ${x}`
+      `${m.right}.`,
+      ...m.fix
     ],
     space: SPACE_SIZES.NONE,
     tags: ["equations", "reasoning", "error analysis"]
@@ -919,13 +916,13 @@ const GENERATORS = {
   "represent": representQuestion,
   "verify": verifyQuestion,
   "word-problems": wordProblemQuestion,
-  "quad-x2": quadX2Question,
-  "quad-ax2": quadAx2Question,
-  "simple-inequalities": simpleInequalitiesQuestion,
+  "quad-x2": () => quadX2Question(),
+  "quad-x2-root": () => quadX2Question(true),
+  "quad-ax2": () => quadAx2Question(),
+  "quad-ax2-root": () => quadAx2Question(true),
   "multi-step-word": multiStepWordQuestion,
   "balance-model": balanceModelQuestion,
   "bar-model-equation": barModelEquationQuestion,
-  "graph-inequality": graphInequalityQuestion,
   "formulas": formulasQuestion,
   "inspection": inspectionQuestion,
   "equivalent-equations": equivalentEquationsQuestion,

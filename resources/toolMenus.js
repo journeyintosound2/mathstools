@@ -93,8 +93,12 @@ window.MMT_SERIES = {
   "equations": {
     "name": "Solving equations",
     "tools": [
+      "/interactive-tools/stage-4/algebra/is-it-true/",
+      "/interactive-tools/stage-4/algebra/keep-it-level/",
+      "/interactive-tools/stage-4/algebra/whats-the-equation/",
       "/interactive-tools/stage-4/algebra/double-numberline/",
       "/interactive-tools/stage-4/algebra/multi-step-double-numberline/",
+      "/interactive-tools/stage-4/algebra/two-ways-back/",
       "/interactive-tools/stage-5/algebra/keep-it-true/",
       "/interactive-tools/stage-5/algebra/where-the-two-sides-meet/",
       "/interactive-tools/stage-5/algebra/zero-product/",
@@ -298,7 +302,11 @@ window.MMT_SERIES = {
     "name": "Probability",
     "tools": [
       "/interactive-tools/stage-4/statistics-probability/bin-toss/",
-      "/interactive-tools/stage-4/statistics-probability/are-you-in/"
+      "/interactive-tools/stage-4/statistics-probability/are-you-in/",
+      "/interactive-tools/stage-4/statistics-probability/which-bag/",
+      "/interactive-tools/stage-4/statistics-probability/everyone-else/",
+      "/interactive-tools/stage-4/statistics-probability/count-it-or-try-it/",
+      "/interactive-tools/stage-4/statistics-probability/fair-day/"
     ]
   },
   "multistage": {
@@ -1017,6 +1025,35 @@ window.MMT_TOOL_RELATED = {
       "/interactive-tools/stage-5/statistics-probability/two-variables/"
     ]
   },
+  "/interactive-tools/stage-4/algebra/two-ways-back/": {
+    "related": [
+      "/interactive-tools/stage-4/number/why-is-it-positive/",
+      "/interactive-tools/stage-4/measurement-space/squares-on-the-sides/",
+      "/interactive-tools/stage-4/measurement-space/area-of-a-circle/",
+      "/interactive-tools/stage-5/number/real-numbers/"
+    ]
+  },
+  "/interactive-tools/stage-4/algebra/whats-the-equation/": {
+    "related": [
+      "/interactive-tools/stage-4/algebra/substitution/",
+      "/interactive-tools/stage-4/ratios-rates/stacked-bar-ratio/",
+      "/interactive-tools/stage-4/number/where-do-the-brackets-go/"
+    ]
+  },
+  "/interactive-tools/stage-4/algebra/keep-it-level/": {
+    "related": [
+      "/interactive-tools/stage-4/number/what-is-the-minus-doing/",
+      "/interactive-tools/stage-4/algebra/collecting-like-terms/",
+      "/interactive-tools/stage-4/algebra/substitution/"
+    ]
+  },
+  "/interactive-tools/stage-4/algebra/is-it-true/": {
+    "related": [
+      "/interactive-tools/stage-4/algebra/substitution/",
+      "/interactive-tools/stage-4/algebra/collecting-like-terms/",
+      "/interactive-tools/stage-4/number/where-do-the-brackets-go/"
+    ]
+  },
   "/interactive-tools/stage-4/algebra/double-numberline/": {
     "related": [
       "/interactive-tools/stage-4/algebra/substitution/",
@@ -1364,6 +1401,34 @@ window.MMT_TOOL_RELATED = {
     "related": [
       "/interactive-tools/stage-4/measurement-space/unit-conversion-number-line/",
       "/interactive-tools/stage-3/number/ratio-table-division/"
+    ]
+  },
+  "/interactive-tools/stage-4/statistics-probability/fair-day/": {
+    "related": [
+      "/interactive-tools/stage-4/statistics-probability/what-can-we-conclude/",
+      "/interactive-tools/stage-4/statistics-probability/build-the-graph/",
+      "/interactive-tools/stage-4/number/percent-of-what/"
+    ]
+  },
+  "/interactive-tools/stage-4/statistics-probability/count-it-or-try-it/": {
+    "related": [
+      "/interactive-tools/stage-5/statistics-probability/stand-in/",
+      "/interactive-tools/stage-4/statistics-probability/what-can-we-conclude/",
+      "/interactive-tools/stage-4/number/percent-of-what/"
+    ]
+  },
+  "/interactive-tools/stage-4/statistics-probability/everyone-else/": {
+    "related": [
+      "/interactive-tools/stage-4/number/percent-of-what/",
+      "/interactive-tools/stage-4/number/which-is-bigger/",
+      "/interactive-tools/stage-5/statistics-probability/at-least-one/"
+    ]
+  },
+  "/interactive-tools/stage-4/statistics-probability/which-bag/": {
+    "related": [
+      "/interactive-tools/stage-4/number/which-is-bigger/",
+      "/interactive-tools/stage-4/number/percent-of-what/",
+      "/interactive-tools/stage-5/statistics-probability/does-it-remember/"
     ]
   },
   "/interactive-tools/stage-4/statistics-probability/are-you-in/": {
@@ -1791,6 +1856,42 @@ window.MMT_TOOL_RELATED = {
 };
 
 window.MMT_MENU_TEXT = {
+  "/interactive-tools/stage-4/statistics-probability/fair-day/": {
+    "label": "Fair Day",
+    "small": "Design a stall, predict the winners, then run it for the class"
+  },
+  "/interactive-tools/stage-4/statistics-probability/fair-day/pages.html": {
+    "label": "Two lessons, and pages to print",
+    "small": "Planner, results sheet, fair pass, sign, wheels, tickets"
+  },
+  "/interactive-tools/stage-4/statistics-probability/bin-toss/lesson-plan.html": {
+    "label": "Lesson plan: two days",
+    "small": "Day 1: find the chance, set the price. Day 2: play for the money"
+  },
+  "/interactive-tools/stage-4/statistics-probability/count-it-or-try-it/": {
+    "label": "Count It or Try It?",
+    "small": "Expected: count the outcomes. Observed: try it, a lot of times"
+  },
+  "/interactive-tools/stage-4/statistics-probability/count-it-or-try-it/sheets.html": {
+    "label": "Pages to print: cup drop, loaded die, our machine",
+    "small": "Three sheets, two paper dice to fold, how to run it, and the answers"
+  },
+  "/interactive-tools/stage-4/statistics-probability/everyone-else/": {
+    "label": "Everyone Else",
+    "small": "An event and its complement share 1, and nobody is left out"
+  },
+  "/interactive-tools/stage-4/statistics-probability/everyone-else/pairs.html": {
+    "label": "Pages to print: pairs that make 1",
+    "small": "24 cards to match, four events drawn five ways, a sheet, and the answers"
+  },
+  "/interactive-tools/stage-4/statistics-probability/which-bag/": {
+    "label": "Which Bag?",
+    "small": "More reds isn’t always a better chance, and all the chances share 1"
+  },
+  "/interactive-tools/stage-4/statistics-probability/which-bag/bags.html": {
+    "label": "Pages to print: bags, wheels and tables",
+    "small": "20 draws from real bags, a wheel that rolls out, ten tables to sort, and the answers"
+  },
   "/interactive-tools/stage-4/statistics-probability/are-you-in/": {
     "label": "Are You In?",
     "small": "The class is the sample space: who is in, out of everyone"
@@ -3172,6 +3273,22 @@ window.MMT_MENU_TEXT = {
   "/interactive-tools/stage-4/algebra/collecting-like-terms/lesson-plan.html": {
     "label": "Lesson plan",
     "small": "ELPSA sequence for this tool"
+  },
+  "/interactive-tools/stage-4/algebra/two-ways-back/": {
+    "label": "Two Ways Back: Solving x² = c",
+    "small": "A square on the number line: two answers, exact roots, ax² = c and formulas"
+  },
+  "/interactive-tools/stage-4/algebra/whats-the-equation/": {
+    "label": "What’s the Equation? Stories and Formulas",
+    "small": "Bar models, writing the equation, formulas, and answers that fit the story"
+  },
+  "/interactive-tools/stage-4/algebra/keep-it-level/": {
+    "label": "Keep It Level: Solving on the Scales",
+    "small": "The same to both pans, zero pairs, and the working beside the scales"
+  },
+  "/interactive-tools/stage-4/algebra/is-it-true/": {
+    "label": "Is It True? Expressions, Equations and Checking",
+    "small": "Say it with a letter, test a number on the scales, build an equation"
   },
   "/interactive-tools/stage-4/algebra/double-numberline/": {
     "label": "One-Step Equations"

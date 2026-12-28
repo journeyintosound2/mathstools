@@ -253,12 +253,12 @@ function translateCommonSuffixPrompt(text, lang, question = {}) {
       fa: "پاسخ خود را بر حسب π بدهید."
     },
     {
-      pattern: /^(.+?)\s+Give your answer correct to 1 decimal place\.$/,
+      pattern: /^(.+?)\s+Give your answers? correct to 1 decimal place\.$/,
       ar: "اعط إجابتك صحيحة لأقرب منزلة عشرية واحدة.",
       fa: "پاسخ خود را تا یک رقم اعشار بنویسید."
     },
     {
-      pattern: /^(.+?)\s+Give your answer correct to (\d+) decimal places\.$/,
+      pattern: /^(.+?)\s+Give your answers? correct to (\d+) decimal places\.$/,
       ar: match => `اعط إجابتك صحيحة لأقرب ${ltr(match[2])} منازل عشرية.`,
       fa: match => `پاسخ خود را تا ${ltr(match[2])} رقم اعشار بنویسید.`
     },
@@ -1023,7 +1023,7 @@ function translateVolumePrompt(text, lang) {
       : `حجم ${translateObject(match[1], lang)} را پیدا کنید. پاسخ خود را بر حسب π بدهید.`;
   }
 
-  match = text.match(/^Find the volume of (.+?)\. Give your answer correct to 1 decimal place\.$/i);
+  match = text.match(/^Find the volume of (.+?)\. Give your answers? correct to 1 decimal place\.$/i);
   if (match) {
     return lang === "ar"
       ? `أوجد حجم ${translateObject(match[1], lang)}. اعط إجابتك صحيحة لأقرب منزلة عشرية واحدة.`

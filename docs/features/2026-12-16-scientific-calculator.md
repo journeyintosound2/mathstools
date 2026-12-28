@@ -60,3 +60,11 @@ icon-only on desktop (`.nc-label` visually hidden, aria-label + title set) and a
 "Calculator" row inside the mobile Menu sheet. A 1081-1130px media rule tightens spacing so the nav
 stays ONE row with no sideways scroll (checked at 1081/1090/1100/1130/1180/1280/1920 and 390).
 The popup handler (opens `/calculator/` as a 430x820 window) is now in both pages.
+
+## Random numbers (2026-12-28)
+- **SHIFT 0 is RanInt#**: two boxes, from and to, both ends in. ▶ moves to the second box. SHIFT 0, 1, ▶, 10, = gives a whole number from 1 to 10.
+- **SHIFT · is Ran#**: one of 0.000 to 0.999.
+- Press = again for a new number. Both work inside a sum, such as RanInt#(1, 6) + RanInt#(1, 6) for two dice.
+- On a keyboard: r for RanInt#, R for Ran#.
+- The numbers are the browser's own (`Math.random`), and every one is equally likely.
+- Used by Count It or Try It? (`docs/features/2026-12-28-count-it-or-try-it.md`), which can press the keys for the class.

@@ -404,6 +404,10 @@ window.MMT_TOOL_FAMILIES = {
     "/online-quizzes/stage-4/algebra/counting-strategies-first-quadrant.html",
     "/online-quizzes/stage-4/algebra/counting-strategies-all-quadrants.html"
   ],
+  "/interactive-tools/stage-4/algebra/is-it-true/": [],
+  "/interactive-tools/stage-4/algebra/keep-it-level/": [],
+  "/interactive-tools/stage-4/algebra/whats-the-equation/": [],
+  "/interactive-tools/stage-4/algebra/two-ways-back/": [],
   "/interactive-tools/stage-4/algebra/multi-step-double-numberline/": [
     "/worksheet-creators/stage-4/algebra/multi-step-double-numberline.html",
     "/online-quizzes/stage-4/algebra/multi-step-equations/two-step.html",
@@ -963,7 +967,20 @@ window.MMT_TOOL_FAMILIES = {
   "/interactive-tools/stage-4/statistics-probability/are-you-in/": [
     "/interactive-tools/stage-4/statistics-probability/are-you-in/cards.html"
   ],
+  "/interactive-tools/stage-4/statistics-probability/which-bag/": [
+    "/interactive-tools/stage-4/statistics-probability/which-bag/bags.html"
+  ],
+  "/interactive-tools/stage-4/statistics-probability/everyone-else/": [
+    "/interactive-tools/stage-4/statistics-probability/everyone-else/pairs.html"
+  ],
+  "/interactive-tools/stage-4/statistics-probability/count-it-or-try-it/": [
+    "/interactive-tools/stage-4/statistics-probability/count-it-or-try-it/sheets.html"
+  ],
+  "/interactive-tools/stage-4/statistics-probability/fair-day/": [
+    "/interactive-tools/stage-4/statistics-probability/fair-day/pages.html"
+  ],
   "/interactive-tools/stage-4/statistics-probability/bin-toss/": [
+    "/interactive-tools/stage-4/statistics-probability/bin-toss/lesson-plan.html",
     "/interactive-tools/stage-4/statistics-probability/bin-toss/student-interactive/"
   ]
 };

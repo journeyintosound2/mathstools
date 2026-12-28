@@ -119,6 +119,8 @@ button{ font:inherit; color:inherit; }
 .t.op{ padding:0 .14em; }
 .t.fname{ padding-right:.03em; }
 .lgb{ white-space:nowrap; } .lgb>.lb{ display:inline-block; font-size:.66em; vertical-align:-.36em; margin:0 .06em 0 .04em; }
+.rin{ white-space:nowrap; } .rin>.rs.on{ outline:1.5px solid #2563eb; outline-offset:.06em; border-radius:.12em; margin:0 .1em; }
+.m.rolled{ animation:rolled .34s ease-out; } @keyframes rolled{ from{ opacity:0; transform:translateY(-.32em); } }
 .lgb>.lb.on{ outline:1.5px solid #2563eb; outline-offset:.06em; border-radius:.12em; min-width:.62em; margin:0 .16em 0 .12em; line-height:1.15; }
 sub.lbx{ display:inline-block; width:.42em; height:.42em; border:.09em solid currentColor; border-radius:.08em; vertical-align:-.14em; margin-left:.08em; }
 .caret{ display:inline-block; width:.09em; min-width:1.5px; height:1.05em; background:#1d4ed8;
@@ -183,6 +185,7 @@ html.embed .calc{ height:min(100%,190vw); box-shadow:0 6px 18px rgba(2,6,23,.35)
   box-shadow:0 .55cqh 0 #aab8cd, 0 .8cqh 1.4cqh rgba(2,6,23,.5), inset 0 1px 0 #fff; }
 .kd:active,.kd.pressed{ box-shadow:0 .15cqh 0 #aab8cd, inset 0 1px 0 #fff; }
 .kd .kl{ font-size:3.6cqw; }
+.kd .sh{ color:#b45309; } .calc.shift .kd .sh{ color:#9a3412; text-shadow:0 0 5px rgba(251,146,60,.75); }
 .ka{ background:linear-gradient(#fb923c,#ea580c 60%,#c2410c); color:#fff;
   box-shadow:0 .55cqh 0 #7c2d12, 0 .8cqh 1.4cqh rgba(2,6,23,.5), inset 0 1px 0 rgba(255,220,180,.6); }
 .ka:active,.ka.pressed{ box-shadow:0 .15cqh 0 #7c2d12; }
@@ -291,7 +294,7 @@ html.embed #statOvl .resTable td:first-child{ width:auto; white-space:nowrap; }
 .foot a{ color:#bcd3f7; text-decoration:none; border-bottom:1px solid rgba(188,211,247,.4); }
 .foot a:hover{ color:#fff; }
 @media (min-width:640px) and (min-height:720px){ .foot{ display:flex; } }
-@media (prefers-reduced-motion:reduce){ .caret{ animation:none; } .k{ transition:none; } }
+@media (prefers-reduced-motion:reduce){ .caret{ animation:none; } .m.rolled{ animation:none; } .k{ transition:none; } }
 </style>
 <!-- mmt-pwa -->
 <link rel="manifest" href="../manifest.webmanifest">
@@ -404,8 +407,8 @@ html.embed #statOvl .resTable td:first-child{ width:auto; white-space:nowrap; }
         <button class="k kf" data-k="add" title="Add"><span class="kl mth">+</span></button>
         <button class="k kf" data-k="sub" title="Subtract"><span class="kl mth">−</span></button>
 
-        <button class="k kd" data-k="0"><span class="kl">0</span></button>
-        <button class="k kd" data-k="dot"><span class="kl">·</span></button>
+        <button class="k kd" data-k="0" data-s="rint" title="0 (SHIFT: RanInt#, a random whole number from one number to another)"><span class="sh">RanInt#</span><span class="kl">0</span></button>
+        <button class="k kd" data-k="dot" data-s="ran" title="Decimal point (SHIFT: Ran#, a random decimal from 0.000 to 0.999)"><span class="sh">Ran#</span><span class="kl">·</span></button>
         <button class="k kf" data-k="e10" title="Times ten to the power"><span class="kl mth">×10ˣ</span></button>
         <button class="k kf" data-k="ansk" title="The last answer"><span class="kl">Ans</span></button>
         <button class="k ke" data-k="eq" title="Equals"><span class="kl mth">=</span></button>
@@ -552,16 +555,24 @@ const FNS = {
 };
 
 /* ------------------------------ tokens ------------------------------ */
-const SLOTS = { frac:['num','den'], mix:['whole','num','den'], sqrt:['arg'], root:['idx','arg'], sup:['exp'], lgb:['base'] };
+const SLOTS = { frac:['num','den'], mix:['whole','num','den'], sqrt:['arg'], root:['idx','arg'], sup:['exp'], lgb:['base'], rint:['lo','hi'] };
 const ch  = (c)=>({t:'ch', c});
 const mk = {
   frac:()=>({t:'frac',num:[],den:[]}), mix:()=>({t:'mix',whole:[],num:[],den:[]}),
   sqrt:()=>({t:'sqrt',arg:[]}), root:()=>({t:'root',idx:[],arg:[]}), sup:()=>({t:'sup',exp:[]}), lgb:()=>({t:'lgb',base:[]}),
+  ran:()=>({t:'ran'}), rint:()=>({t:'rint',lo:[],hi:[]}),
   fn:(c)=>({t:'fn',c}), ans:()=>({t:'ans'}), mem:()=>({t:'mem'}), x:()=>({t:'x'}),
 };
 const isDigit = (c)=> c>='0'&&c<='9';
 const DMS_MARKS='°′″', DMS_DIV=[1n,60n,3600n];
 const clone = (list)=> JSON.parse(JSON.stringify(list));
+
+/* ------------------------------ random numbers ------------------------------
+   Ran# is one of 0.000 to 0.999, and RanInt#(a, b) a whole number from a to b, both ends in: every one equally likely.
+   Each time = is pressed there is a new one. */
+const ranV = ()=> Rat(BigInt(Math.floor(Math.random()*1000)),1000n);
+function rintV(a,b){ if(!isInt(a)||!isInt(b)||b.n<a.n||b.n-a.n>=10n**10n) throw ERR.math; return Rat(a.n+BigInt(Math.floor(Math.random()*(Number(b.n-a.n)+1)))); }
+const isRan = (t)=> t.t==='ran'||t.t==='rint';
 
 /* ------------------------------ evaluation ------------------------------ */
 function evalList(list, env){
@@ -583,6 +594,8 @@ function evalList(list, env){
     else if(t.t==='ch') items.push({op:t.c});
     else if(t.t==='fn') items.push({fn:t.c});
     else if(t.t==='lgb') items.push({fn:'logb', base:evalList(t.base,env)});
+    else if(t.t==='ran') items.push({v:ranV()});
+    else if(t.t==='rint') items.push({v:rintV(evalList(t.lo,env), evalList(t.hi,env))});
     else if(t.t==='ans') items.push({v:S.ans});
     else if(t.t==='mem') items.push({v:S.mem});
     else if(t.t==='x'){ if(!env || env.x===undefined) throw ERR.syn; items.push({v:env.x}); }
@@ -722,7 +735,7 @@ const S = {
   ans:ZERO, mem:ZERO,
   root:[], cur:null,              /* cur:{list,i} */
   result:null, resultForm:'auto', err:null,
-  hist:[], histAt:-1,
+  hist:[], histAt:-1, rolls:0, rolled:false,
   asleep:false,
   stat:{ rows:[], freqOn:false, sel:0, editing:[], ecur:null },
   table:{ fx:[], start:[ch('1')], end:[ch('1'),ch('0')], step:[ch('1')], focus:'fx', rows:null, sel:-1, fcur:null },
@@ -874,6 +887,8 @@ function renderList(list, curRef, frag){
     }
     else if(t.t==='fn'){ e=document.createElement('span'); e.className='t fname'; e.textContent=t.c; }
     else if(t.t==='lgb'){ e=document.createElement('span'); e.className='t fname lgb'; const b=document.createElement('span'); b.className='lb'+(curRef&&curRef.list===t.base?' on':''); renderList(t.base,curRef,b); e.append('log',b,'('); }
+    else if(t.t==='ran'){ e=document.createElement('span'); e.className='t fname'; e.textContent='Ran#'; }
+    else if(t.t==='rint'){ e=document.createElement('span'); e.className='t fname rin'; const bx=(k)=>{ const b=document.createElement('span'); b.className='rs'+(curRef&&curRef.list===t[k]?' on':''); renderList(t[k],curRef,b); return b; }; e.append('RanInt#(',bx('lo'),', ',bx('hi'),')'); }
     else if(t.t==='ans'){ e=document.createElement('span'); e.className='ans'; e.textContent='Ans'; }
     else if(t.t==='mem'){ e=document.createElement('span'); e.className='memv'; e.textContent='M'; }
     else if(t.t==='x'){ e=document.createElement('span'); e.className='xvar'; e.textContent='x'; }
@@ -944,14 +959,15 @@ function render(){
       d.innerHTML = S.err + '<small>[AC] to clear</small>';
       el.res.append(d);
     } else if(S.result){
-      const w=document.createElement('span'); w.className='m';
+      const w=document.createElement('span'); w.className='m'+(S.rolled?' rolled':''); S.rolled=false;
       renderList(resultTokens(S.result, S.resultForm), null, w);
       el.res.append(w);
       let hint='';
       if(S.resultForm==='dms') hint='°′″ for a decimal';
       else if(hasTok(S.root,t=>t.t==='fn'&&/⁻¹/.test(t.c)) && S.deg) hint='°′″ for degrees, minutes';
+      else if(hasTok(S.root,isRan)) hint='= for another · '+S.rolls+' so far';
       else if(S.result.q && S.result.d!==1n) hint='S⇔D for a decimal';
-      el.stHint.textContent=hint;
+      clearTimeout(hintTimer); el.stHint.textContent=hint;
     }
     if(!S.err && !S.result){
       el.stHint.textContent = '';
@@ -968,13 +984,15 @@ function render(){
 function doEquals(){
   if(S.mode==='stat'){ statCommit(); return; }
   if(S.mode==='table'){ tableEquals(); return; }
-  if(S.result){ /* = again just re-shows */ render(); return; }
+  const again=!!S.result, rnd=hasTok(S.root,isRan);
+  if(again && !rnd){ /* = again just re-shows, unless there is a random number in it: then it is a new one */ render(); return; }
   if(!S.root.length){ render(); return; }
   try{
     const v=evalList(S.root);
-    S.result=v; S.resultForm = (hasTok(S.root,t=>t.t==='ch'&&DMS_MARKS.includes(t.c)) && !hasTok(S.root,t=>t.t==='fn') && Math.abs(toF(v))<1e7)? 'dms' : 'auto'; S.err=null;
+    S.result=v; S.resultForm = (hasTok(S.root,t=>t.t==='ch'&&DMS_MARKS.includes(t.c)) && !hasTok(S.root,t=>t.t==='fn') && Math.abs(toF(v))<1e7)? 'dms' : hasTok(S.root,t=>t.t==='ran')? 'dec' : 'auto'; S.err=null;
     S.ans=v;
-    S.hist.push(clone(S.root));
+    if(rnd){ S.rolls=again? S.rolls+1 : 1; S.rolled=true; }
+    if(!again) S.hist.push(clone(S.root));
     if(S.hist.length>40) S.hist.shift();
     S.histAt=-1;
     saveLS();
@@ -1004,6 +1022,7 @@ function statCommit(){
   const st=S.stat;
   if(!st.editing.length){ render(); return; }
   let v; try{ v=evalList(st.editing); }catch(ex){ flashHint(ex.err||'Syntax ERROR'); return; }
+  if(hasTok(st.editing,isRan)){ st.editing.length=0; st.editing.push(...resultTokens(v,'dec')); }   /* the number that came up, not a new one every time the list is drawn */
   const row={tok:clone(st.editing), f:1};
   if(st.freqOn && st.sel<st.rows.length && st.editCol==='f'){
     if(!isInt(v)||v.n<0n||v.n>9999n){ flashHint('FREQ must be a whole number'); return; }
@@ -1249,6 +1268,9 @@ const ACTIONS={
   fact(){ resultGuard('post'); insChars('!'); },
   pct(){ resultGuard('post'); insChars('%'); },
   logb(){ resultGuard('func'); freshEdit(); const t=mk.lgb(); insertTok(t); setCur({list:t.base,i:0}); reindex(edState().root); render(); flashHint('Type the base, then ▶'); },
+  ran(){ resultGuard('digit'); insTok1(mk.ran()); },
+  rint(){ resultGuard('digit'); freshEdit(); const t=mk.rint(); insertTok(t); setCur({list:t.lo,i:0}); reindex(edState().root); render(); flashHint('From, then ▶, then to'); },
+  comma(){ const c=edState().cur, p=c&&PAR.get(c.list); if(p && p.node.t==='rint' && p.slot==='lo' && c.i===c.list.length) moveRight(); },
   log(){ resultGuard('func'); insTok1(mk.fn('log(')); },
   ln(){ resultGuard('func'); insTok1(mk.fn('ln(')); },
   tenx(){ resultGuard('digit'); insChars('10',{thenSup:true}); },
@@ -1259,7 +1281,10 @@ const ACTIONS={
   po(){ resultGuard('digit');
     /* log₂( has its bracket already: pressing ( after the base just steps out of the box */
     const c=edState().cur, par=c&&PAR.get(c.list); if(par && par.node.t==='lgb' && c.i && c.i===c.list.length){ moveRight(); return; }
-    insChars('('); }, pc(){ resultGuard('post'); insChars(')'); },
+    insChars('('); }, pc(){
+    /* RanInt#(1, 10) has its bracket already: pressing ) after the last number just steps out */
+    const c=edState().cur, par=c&&!S.result&&PAR.get(c.list); if(par && par.node.t==='rint' && par.slot==='hi' && c.i && c.i===c.list.length && !c.list.some(t=>t.t==='fn'||t.t==='ch'&&t.c==='(')){ moveRight(); return; }
+    resultGuard('post'); insChars(')'); },
   add(){ resultGuard('op'); insChars('+'); }, sub(){ resultGuard('op'); insChars('−'); },
   mul(){ resultGuard('op'); insChars('×'); }, div(){ resultGuard('op'); insChars('÷'); },
   neg(){ resultGuard('digit'); insChars('−'); },
@@ -1303,7 +1328,7 @@ el.lcd.addEventListener('click',()=>{ if(S.asleep) wake(); });
 /* keyboard */
 const KMAP={ '+':'add','-':'sub','*':'mul','/':'frac','^':'pow','(':'po',')':'pc','%':'pct','!':'fact','.':'dot',
   'Enter':'eq','=':'eq','Backspace':'del','Delete':'del','Escape':'ac',
-  'ArrowLeft':'left','ArrowRight':'right','ArrowUp':'up','ArrowDown':'down', 'p':'pi', "'":'dms', 'd':'dms', 'l':'logb', 'e':'e10', 'E':'e10' };
+  'ArrowLeft':'left','ArrowRight':'right','ArrowUp':'up','ArrowDown':'down', 'p':'pi', "'":'dms', 'd':'dms', 'l':'logb', 'e':'e10', 'E':'e10', 'r':'rint', 'R':'ran', ',':'comma' };
 document.addEventListener('keydown',(e)=>{
   if(e.metaKey||e.ctrlKey||e.altKey) return;
   let a=null;
