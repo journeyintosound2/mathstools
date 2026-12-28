@@ -5,7 +5,7 @@
     python3 tools/worksheet-frame/rebuild.py . equations-scales-to-working     (FROM THE REPO ROOT)
     node tools/build-links.mjs --page <each page>
 
-The teaching tools Is It True? and Keep It Level give the model beside the question: engines.py cuts them from their sources. A fix in a
+The teaching tools Is It True?, Keep It Level, What's the Equation? and Two Ways Back give the model beside the question: engines.py cuts them from their sources. A fix in a
 tool reaches the quizzes and the worksheet the next time this runs.
 
 THE CARD, THE MARKING AND THE PAGE ARE THE LINEAR FAMILY'S (tools/linear-quiz/parts), and the form (several answers to one question) is the
@@ -13,9 +13,9 @@ non-linear family's: this file reads them and changes the few lines in PATCH, ea
 they are written and read (p1), scales to work with, cards, and the maths box, for one equation or for lines of working (p2), the
 questions (q_*), the papers and the words (z_*).
 
-THE MATHS BOX is shared: tools/quiz-frame/mathbox (README there). There is no calculator in these two quizzes.
+THE MATHS BOX is shared: tools/quiz-frame/mathbox (README there). The calculator is the site's MMT-100AU (calculator/index.html?embed=1), docked, from Medium, on the few questions that need it (formulas, and rounded answers of x² = c).
 
-Each page loads eqq/quiz-<scope>.js (ec, sc) and the shared eqq/quiz.css. The worksheet bank is tools/worksheet-frame/src/_esw_core.js.
+Each page loads eqq/quiz-<scope>.js (ec, sc, sf, sq, mix) and the shared eqq/quiz.css. The worksheet bank is tools/worksheet-frame/src/_esw_core.js.
 """
 import hashlib, os, re, sys
 
@@ -32,7 +32,7 @@ rd = lambda *p: open(os.path.join(HERE, *p), encoding="utf-8").read()
 PATCH = {
   "c1_hook.js": [("const REAL = { board:1,", "/* the colours of the tiles, if a teacher has chosen them on this computer */\nconst tilesOf = () => { try { return JSON.parse(localStorage.getItem(\"mmt.tileColours.v1\") || \"null\"); } catch(e){ return null; } };\nconst REAL = { board:1,"), ("on:() => {},", "on:() => {}, tiles:tilesOf,")],
   "c2_engine.js": [
-    ("const SS = ENG.ss, OT = ENG.ot, WT = ENG.wt;", "const IT = ENG.it, KL = ENG.kl;"),
+    ("const SS = ENG.ss, OT = ENG.ot, WT = ENG.wt;", "const IT = ENG.it, KL = ENG.kl, WE = ENG.we, TWB = ENG.tw;"),
     ("const { miniGraph, cardGraph } = SS || OT || WT;\n", ""),
     ('const inX = L => SS ? SS.eqH(L) : "";\n', ""),
     ("S.set.tab = mq.tab; Object.assign(S.set, o.set || {});", "S.set.tab = mq.tab; Object.assign(S.set, SETQ, o.set || {});"),
@@ -88,7 +88,7 @@ PATCH = {
   ],
   "c10_end.js": [
     ("mmt.linearQuiz.calc", "mmt.equationsQuiz.calc"), ("window.__LRQ__ = {", "window.__EQQ__ = {"), ('eqSay:typeof eqSay === "function" ? eqSay : null, ', "tidyS, readX, readQ, wkRead, solveFor:e => typeof bestW === \"undefined\" ? null : ({ v:vOf(e), best:bestW(e), min:pathK(e).length, q:\"Solve \" + EQ(e) + \".\", why:() => chkS(e, vOf(e)), whyW:() => SOLVE(e) + chkS(e, vOf(e)), slip:(b, z) => slipOf(b.l + \" = \" + b.r, z) }), MMT_MATHBOX, scPcs:() => typeof scPcs === \"undefined\" ? null : scPcs, dimS:() => [SCW, SCH], "),
-    ("const CALC_KEY =", 'const KEY_ = { "*":"mul", "/":"div", "+":"add", "-":"sub", "(":"po", ")":"pc", ".":"dot", "=":"eq", "~":"neg" };\nconst keyList = k => [...k].map(c => KEY_[c] || c).join(","), keyShow = k => k.replace(/~/g, "(−)").replace(/\\*/g, " × ").replace(/\\//g, " ÷ ").replace(/([\\d)])-/g, "$1 − ").replace(/\\+/g, " + ").replace(/=/g, " =");\nconst CALC_KEY ='),
+    ("const CALC_KEY =", 'const KEY_ = { "*":"mul", "/":"div", "+":"add", "-":"sub", "(":"po", ")":"pc", ".":"dot", "=":"eq", "~":"neg", "√":"sqrt", "π":"pi", "²":"sq" };\nconst keyList = k => [...k].map(c => KEY_[c] || c).join(","), keyShow = k => k.replace(/~/g, "(−)").replace(/\\*/g, " × ").replace(/\\//g, " ÷ ").replace(/([\\d)])-/g, "$1 − ").replace(/\\+/g, " + ").replace(/=/g, " =");\nconst CALC_KEY ='),
     ("  function putInAnswer(){\n", "  /* a question's keys, pressed on this calculator */\n  function play(keys){ if(!allowed || !may) return; if(!open) toggle(true); let n = 0; const go = () => { const c = api(); if(c){ c.play(keys, { clear:true, gap:380, deg:false }); return; } if(++n < 60) setTimeout(go, 100); }; go(); }\n  function putInAnswer(){\n"),
     # the calculator: from Medium, and only on the questions that allow it
     ("  let open = false, pos = null;\n", "  let open = false, pos = null, may = false;\n"),
@@ -121,7 +121,8 @@ def part(name):
 
 COMMON = ["p0_head.js", "x_mathbox.js", "c1_hook.js", "c2_engine.js", "c3_inputs.js", "c4_items.js", "p1_base.js", "p2_answers.js"]
 TAIL = ["z_plans.js", "c6_paper.js", "c7_model.js", "c8_marking.js", "c9_card.js", "z_names.js", "c10_end.js"]
-SCOPES = {"ec": (["it"], ["q_ec.js"]), "sc": (["kl"], ["p3_scales.js", "q_sc.js"])}
+SCOPES = {"ec": (["it"], ["q_ec.js"]), "sc": (["kl"], ["p3_scales.js", "q_sc.js"]), "sf": (["we"], ["p4_bars.js", "q_sf.js"]), "sq": (["eq", "tw"], ["p5_roots.js", "q_sq.js"]),
+          "mix": (["it", "kl", "we", "tw"], ["p3_scales.js", "p4_bars.js", "p5_roots.js", "q_ec.js", "q_sc.js", "q_sf.js", "q_sq.js"])}
 
 def bundle(scope):
     eng, mk = SCOPES[scope]
@@ -146,6 +147,12 @@ PAGES = [
    "Ten questions, Sweet to Spicy: what a letter stands for, writing a story or words as an equation, expression or equation, what = means, checking a number by putting it in, equations that are true for one number, every number or none, and making your own."),
   ("solving-on-the-scales", "sc", "solving-on-the-scales", "Solving on the Scales", "Solving on the Scales",
    "Ten questions, Sweet to Spicy: solve equations by making the moves on a pair of scales, with zero pairs, then write each line of working in the maths box. One move, two moves, x on both sides, choosing a move, checking, and finding a mistake."),
+  ("stories-and-formulas", "sf", "stories-and-formulas", "Stories and Formulas", "Stories and Formulas",
+   "Ten questions, Sweet to Spicy: what x stands for in a story, bar models chosen and then built by hand, writing and solving an equation, answering what was asked, putting numbers into a formula, and whether the answer fits the story."),
+  ("solving-x-squared-equals-c", "sq", "solving-x-squared-equals-c", "Solving x² = c", "Solving x² = c",
+   "Ten questions, Sweet to Spicy: x² as the area of a square on the number line, why there are two answers, one or none, exact answers with √ and rounded ones with a calculator, ax² = c, and squares in formulas."),
+  ("equations-mixed", "mix", "equations-mixed", "Equations: Mixed", "Equations: Mixed",
+   "Ten questions, Sweet to Spicy, from all four equations quizzes: three on what an equation says, three on solving, two on stories and formulas, and two on x² = c."),
 ]
 only = [s for s in os.environ.get("EQQ_ONLY", "").split(",") if s]
 shell = open(os.path.join(LQ, "shell.html"), encoding="utf-8").read(); JS = {}

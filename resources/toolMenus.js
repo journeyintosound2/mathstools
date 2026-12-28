@@ -105,6 +105,16 @@ window.MMT_SERIES = {
       "/interactive-tools/stage-5/algebra/two-lines-one-point/"
     ]
   },
+  "squares": {
+    "name": "Squares and right-angled triangles",
+    "tools": [
+      "/interactive-tools/stage-4/measurement-space/how-big-is-the-square/",
+      "/interactive-tools/stage-4/measurement-space/squares-on-the-sides/",
+      "/interactive-tools/stage-4/measurement-space/the-missing-square/",
+      "/interactive-tools/stage-4/measurement-space/is-the-corner-right/",
+      "/interactive-tools/stage-4/measurement-space/the-short-cut/"
+    ]
+  },
   "functions": {
     "name": "Functions and other graphs",
     "tools": [
@@ -198,6 +208,11 @@ window.MMT_SERIES = {
   "indices": {
     "name": "Indices",
     "tools": [
+      "/interactive-tools/stage-4/number/what-is-the-little-number-doing/",
+      "/interactive-tools/stage-4/number/what-is-it-made-of/",
+      "/interactive-tools/stage-4/number/how-long-is-the-edge/",
+      "/interactive-tools/stage-5/number/index-laws/numbers.html",
+      "/interactive-tools/stage-5/number/powers-ladder/numbers.html",
       "/interactive-tools/stage-5/number/index-laws/",
       "/interactive-tools/stage-5/number/powers-ladder/",
       "/interactive-tools/stage-5/number/real-numbers/",
@@ -767,11 +782,64 @@ window.MMT_TOOL_RELATED = {
       }
     ]
   },
+  "/interactive-tools/stage-4/measurement-space/how-big-is-the-square/": {
+    "related": [
+      "/interactive-tools/stage-4/algebra/two-ways-back/",
+      "/interactive-tools/stage-4/number/how-long-is-the-edge/",
+      "/interactive-tools/stage-4/measurement-space/area-of-a-triangle/",
+      "/interactive-tools/stage-5/number/real-numbers/"
+    ],
+    "teach": [
+      {
+        "href": "/calculator/",
+        "label": "Scientific Calculator (MMT-100AU)",
+        "small": "The calculator the board uses: x² from a side to its area, √ from an area to its side"
+      }
+    ]
+  },
   "/interactive-tools/stage-4/measurement-space/squares-on-the-sides/": {
     "related": [
       "/interactive-tools/stage-4/measurement-space/area-of-a-triangle/",
-      "/interactive-tools/stage-5/number/real-numbers/",
-      "/interactive-tools/stage-5/number/surds/",
+      "/interactive-tools/stage-4/measurement-space/where-can-c-go/",
+      "/interactive-tools/stage-5/number/real-numbers/"
+    ],
+    "teach": [
+      {
+        "href": "/calculator/",
+        "label": "Scientific Calculator (MMT-100AU)",
+        "small": "x² for the areas of squares whose sides aren't whole numbers"
+      }
+    ]
+  },
+  "/interactive-tools/stage-4/measurement-space/the-missing-square/": {
+    "related": [
+      "/interactive-tools/stage-4/algebra/two-ways-back/",
+      "/interactive-tools/stage-5/number/surds/"
+    ],
+    "teach": [
+      {
+        "href": "/calculator/",
+        "label": "Scientific Calculator (MMT-100AU)",
+        "small": "The calculator the board uses: √ of the missing area, and S⇔D for its decimal"
+      }
+    ]
+  },
+  "/interactive-tools/stage-4/measurement-space/is-the-corner-right/": {
+    "related": [
+      "/interactive-tools/stage-4/measurement-space/where-can-c-go/",
+      "/interactive-tools/stage-4/measurement-space/is-a-square-a-rectangle/",
+      "/interactive-tools/stage-5/measurement-space/same-shape-any-size/"
+    ],
+    "teach": [
+      {
+        "href": "/calculator/",
+        "label": "Scientific Calculator (MMT-100AU)",
+        "small": "The calculator the board uses: x² for each side, then compare"
+      }
+    ]
+  },
+  "/interactive-tools/stage-4/measurement-space/the-short-cut/": {
+    "related": [
       "/interactive-tools/stage-5/measurement-space/same-angle-same-shape/",
       "/interactive-tools/stage-5/measurement-space/inside-the-box/"
     ],
@@ -779,7 +847,7 @@ window.MMT_TOOL_RELATED = {
       {
         "href": "/calculator/",
         "label": "Scientific Calculator (MMT-100AU)",
-        "small": "The calculator the board uses: √ with both squares inside the root, x² for each side"
+        "small": "The calculator the board uses: join the squares, or take one away, and then √"
       }
     ]
   },
@@ -1031,6 +1099,13 @@ window.MMT_TOOL_RELATED = {
       "/interactive-tools/stage-4/measurement-space/squares-on-the-sides/",
       "/interactive-tools/stage-4/measurement-space/area-of-a-circle/",
       "/interactive-tools/stage-5/number/real-numbers/"
+    ],
+    "teach": [
+      {
+        "href": "/interactive-tools/stage-4/algebra/is-it-true/teaching-order.html",
+        "label": "Stage 4 equations: what to open, and when",
+        "small": "One page to print: 10 steps, the tabs not to skip, and what to listen for"
+      }
     ]
   },
   "/interactive-tools/stage-4/algebra/whats-the-equation/": {
@@ -1038,6 +1113,13 @@ window.MMT_TOOL_RELATED = {
       "/interactive-tools/stage-4/algebra/substitution/",
       "/interactive-tools/stage-4/ratios-rates/stacked-bar-ratio/",
       "/interactive-tools/stage-4/number/where-do-the-brackets-go/"
+    ],
+    "teach": [
+      {
+        "href": "/interactive-tools/stage-4/algebra/is-it-true/teaching-order.html",
+        "label": "Stage 4 equations: what to open, and when",
+        "small": "One page to print: 10 steps, the tabs not to skip, and what to listen for"
+      }
     ]
   },
   "/interactive-tools/stage-4/algebra/keep-it-level/": {
@@ -1045,6 +1127,13 @@ window.MMT_TOOL_RELATED = {
       "/interactive-tools/stage-4/number/what-is-the-minus-doing/",
       "/interactive-tools/stage-4/algebra/collecting-like-terms/",
       "/interactive-tools/stage-4/algebra/substitution/"
+    ],
+    "teach": [
+      {
+        "href": "/interactive-tools/stage-4/algebra/is-it-true/teaching-order.html",
+        "label": "Stage 4 equations: what to open, and when",
+        "small": "One page to print: 10 steps, the tabs not to skip, and what to listen for"
+      }
     ]
   },
   "/interactive-tools/stage-4/algebra/is-it-true/": {
@@ -1052,12 +1141,26 @@ window.MMT_TOOL_RELATED = {
       "/interactive-tools/stage-4/algebra/substitution/",
       "/interactive-tools/stage-4/algebra/collecting-like-terms/",
       "/interactive-tools/stage-4/number/where-do-the-brackets-go/"
+    ],
+    "teach": [
+      {
+        "href": "/interactive-tools/stage-4/algebra/is-it-true/teaching-order.html",
+        "label": "Stage 4 equations: what to open, and when",
+        "small": "One page to print: 10 steps, the tabs not to skip, and what to listen for"
+      }
     ]
   },
   "/interactive-tools/stage-4/algebra/double-numberline/": {
     "related": [
       "/interactive-tools/stage-4/algebra/substitution/",
       "/interactive-tools/stage-4/number/negatives-on-the-number-line/"
+    ],
+    "teach": [
+      {
+        "href": "/interactive-tools/stage-4/algebra/is-it-true/teaching-order.html",
+        "label": "Stage 4 equations: what to open, and when",
+        "small": "One page to print: 10 steps, the tabs not to skip, and what to listen for"
+      }
     ]
   },
   "/interactive-tools/stage-4/algebra/multi-step-double-numberline/": {
@@ -1066,6 +1169,13 @@ window.MMT_TOOL_RELATED = {
       "/interactive-tools/stage-4/algebra/substitution/",
       "/interactive-tools/stage-5/algebra/complete-the-square/",
       "/interactive-tools/stage-5/algebra/expanding-brackets/"
+    ],
+    "teach": [
+      {
+        "href": "/interactive-tools/stage-4/algebra/is-it-true/teaching-order.html",
+        "label": "Stage 4 equations: what to open, and when",
+        "small": "One page to print: 10 steps, the tabs not to skip, and what to listen for"
+      }
     ]
   },
   "/interactive-tools/stage-5/algebra/keep-it-true/": {
@@ -1207,12 +1317,44 @@ window.MMT_TOOL_RELATED = {
       "/interactive-tools/stage-4/number/rounding-decimals/"
     ]
   },
+  "/interactive-tools/stage-4/number/what-is-the-little-number-doing/": {
+    "related": [
+      "/interactive-tools/stage-4/number/factor-circles/",
+      "/interactive-tools/stage-4/measurement-space/how-big-is-the-square/",
+      "/interactive-tools/stage-4/number/where-do-the-brackets-go/",
+      "/interactive-tools/stage-4/algebra/substitution/"
+    ]
+  },
+  "/interactive-tools/stage-4/number/what-is-it-made-of/": {
+    "related": [
+      "/interactive-tools/stage-4/number/factor-circles/",
+      "/interactive-tools/stage-4/measurement-space/how-big-is-the-square/",
+      "/interactive-tools/stage-3/number/timestable-chart/",
+      "/interactive-tools/stage-5/algebra/factorising/"
+    ]
+  },
+  "/interactive-tools/stage-4/number/how-long-is-the-edge/": {
+    "related": [
+      "/interactive-tools/stage-4/measurement-space/how-big-is-the-square/",
+      "/interactive-tools/stage-4/algebra/two-ways-back/",
+      "/interactive-tools/stage-4/measurement-space/the-missing-square/",
+      "/interactive-tools/stage-4/number/where-do-the-brackets-go/",
+      "/interactive-tools/stage-3/number/timestable-chart/"
+    ],
+    "teach": [
+      {
+        "href": "/calculator/",
+        "label": "Scientific Calculator (MMT-100AU)",
+        "small": "The calculator the board uses: √ for a square root, SHIFT √ for a cube root"
+      }
+    ]
+  },
   "/interactive-tools/stage-4/number/factor-circles/": {
     "related": [
+      "/interactive-tools/stage-4/number/what-is-it-made-of/",
       "/interactive-tools/stage-3/number/timestable-chart/",
       "/interactive-tools/stage-5/number/index-laws/",
       "/interactive-tools/stage-5/algebra/factorising/",
-      "/interactive-tools/stage-5/algebra/simplifying-algebraic-fractions/",
       "/interactive-tools/stage-5/statistics-probability/venn-diagrams/"
     ]
   },
@@ -1601,6 +1743,21 @@ window.MMT_TOOL_RELATED = {
       }
     ]
   },
+  "/interactive-tools/stage-5/number/index-laws/numbers.html": {
+    "related": [
+      "/interactive-tools/stage-4/number/factor-circles/",
+      "/interactive-tools/stage-4/number/where-do-the-brackets-go/",
+      "/interactive-tools/stage-4/algebra/substitution/",
+      "/interactive-tools/stage-5/algebra/simplifying-algebraic-fractions/"
+    ]
+  },
+  "/interactive-tools/stage-5/number/powers-ladder/numbers.html": {
+    "related": [
+      "/interactive-tools/stage-3/number/multiply-divide-by-ten/",
+      "/interactive-tools/stage-4/number/where-do-the-brackets-go/",
+      "/interactive-tools/stage-3/number/halve-and-halve-again/"
+    ]
+  },
   "/interactive-tools/stage-5/number/index-laws/": {
     "related": [
       "/interactive-tools/stage-5/algebra/simplifying-algebraic-fractions/",
@@ -1898,6 +2055,14 @@ window.MMT_TOOL_RELATED = {
 };
 
 window.MMT_MENU_TEXT = {
+  "/interactive-tools/stage-4/measurement-space/how-big-is-the-square/": {
+    "label": "How Big Is the Square?",
+    "small": "Square numbers are areas, square roots are sides, and squares that lean"
+  },
+  "/interactive-tools/stage-4/measurement-space/how-big-is-the-square/pages.html": {
+    "label": "Pages to print: which squares can you make?",
+    "small": "1 cm dot paper, a hunt, squares that lean, two into one, and the answers"
+  },
   "/online-quizzes/stage-4/statistics-probability/chance-experiments/sample-space-and-chance.html": {
     "label": "Sample Space and Chance",
     "small": "Who is in, out of everyone, and from impossible to certain"
@@ -3004,11 +3169,39 @@ window.MMT_MENU_TEXT = {
   },
   "/interactive-tools/stage-4/measurement-space/squares-on-the-sides/": {
     "label": "Squares on the Sides: Pythagoras' Theorem",
-    "small": "The hypotenuse, the squares on the sides, the cut-and-move proof, find a side, the converse and triads"
+    "small": "Cut up two squares to fill the third, see why the right angle matters, then say the theorem"
   },
-  "/interactive-tools/stage-4/measurement-space/squares-on-the-sides/?p=box": {
+  "/interactive-tools/stage-4/measurement-space/squares-on-the-sides/pages.html": {
+    "label": "Pages to print: cut it, fill it",
+    "small": "Eight squares to join in threes, two to cut up and fill a third, and the answers"
+  },
+  "/interactive-tools/stage-4/measurement-space/the-missing-square/": {
+    "label": "The Missing Square: Finding a Side",
+    "small": "Two squares are known: find the third, then its side, exactly and as a decimal"
+  },
+  "/interactive-tools/stage-4/measurement-space/the-missing-square/pages.html": {
+    "label": "Pages to print: draw it, measure it",
+    "small": "Cards to match, triangles to draw and measure, an exit slip, and the answers"
+  },
+  "/interactive-tools/stage-4/measurement-space/is-the-corner-right/": {
+    "label": "Is the Corner Right? The Converse and Triads",
+    "small": "Three lengths: compare the squares, and you know the corner. Triads, and which way the theorem goes"
+  },
+  "/interactive-tools/stage-4/measurement-space/is-the-corner-right/pages.html": {
+    "label": "Pages to print: Square Up, outside",
+    "small": "Six triangles to test, a tape and chalk outside, cards that make triads, an exit slip, and the answers"
+  },
+  "/interactive-tools/stage-4/measurement-space/the-short-cut/": {
+    "label": "The Short Cut: Problems",
+    "small": "Around or across? Find the right-angled triangle in a story, or make one, and then its missing square"
+  },
+  "/interactive-tools/stage-4/measurement-space/the-short-cut/pages.html": {
+    "label": "Pages to print: Corner to Corner",
+    "small": "Predict from corner to corner, then measure it. Step it out, story and sketch cards, an exit slip, and the answers"
+  },
+  "/interactive-tools/stage-4/measurement-space/the-short-cut/?p=box": {
     "label": "Pythagoras twice in a box",
-    "small": "Opens Squares on the Sides on the longest rod in a box: the floor's diagonal, then the triangle standing up"
+    "small": "Opens the Stage 4 problems on the longest rod in a box: across the bottom, then the triangle standing up"
   },
   "/interactive-tools/stage-5/measurement-space/one-ratio-two-angles/": {
     "label": "One Ratio, Two Angles: Exact Values and Trigonometric Equations",
@@ -3421,6 +3614,42 @@ window.MMT_MENU_TEXT = {
     "label": "Why Is It Positive? Multiplying and Dividing",
     "small": "Groups in, groups out, undo it, and the sign of a chain"
   },
+  "/worksheet-creators/stage-4/number/powers-and-prime-factors.html": {
+    "label": "Powers and Prime Factors",
+    "small": "Powers, divisibility tests and factor trees to finish or draw; matching cards"
+  },
+  "/online-quizzes/stage-4/number/powers-and-roots/powers-and-index-notation.html": {
+    "label": "Powers and Index Notation",
+    "small": "Base and index, squares and cubes, powers of 10, what comes first"
+  },
+  "/online-quizzes/stage-4/number/powers-and-roots/divisibility-and-prime-factors.html": {
+    "label": "Divisibility and Prime Factors",
+    "small": "Tests for 2, 3, 4, 5, 6 and 10, factor trees to build, index form"
+  },
+  "/interactive-tools/stage-4/number/how-long-is-the-edge/": {
+    "label": "How Long Is the Edge?",
+    "small": "Square roots and cube roots, estimated on the times table chart"
+  },
+  "/interactive-tools/stage-4/number/how-long-is-the-edge/chart.html": {
+    "label": "Pages to print: Lay It on the Chart",
+    "small": "A chart, squares to cut out, a student page and a teacher note"
+  },
+  "/interactive-tools/stage-4/number/what-is-it-made-of/": {
+    "label": "What Is It Made Of?",
+    "small": "Divisibility tests and why they work, prime factors, squares and cubes"
+  },
+  "/interactive-tools/stage-4/number/what-is-it-made-of/prime-tiles.html": {
+    "label": "Pages to print: Prime Tiles",
+    "small": "Tiles to cut out, a student page with a game, and a teacher note"
+  },
+  "/interactive-tools/stage-4/number/what-is-the-little-number-doing/": {
+    "label": "What Is the Little Number Doing?",
+    "small": "Index notation, squares and cubes, powers of 10, and what an index belongs to"
+  },
+  "/interactive-tools/stage-4/number/what-is-the-little-number-doing/fold-it.html": {
+    "label": "Page to print: Fold It",
+    "small": "Fold paper in half again and again and count the layers, with a teacher note"
+  },
   "/interactive-tools/stage-4/number/where-do-the-brackets-go/": {
     "label": "Where Do the Brackets Go? Four Operations",
     "small": "Move brackets, hidden brackets, stories, and the calculator"
@@ -3486,17 +3715,17 @@ window.MMT_MENU_TEXT = {
     "label": "Lesson plan: introducing the unit circle",
     "small": "ELPSA sequence with notice and wonder"
   },
-  "/interactive-tools/stage-5/number/index-laws/?stage=4": {
-    "label": "Stage 4 version",
-    "small": "Numbers only: MA4-IND-C-01"
+  "/interactive-tools/stage-5/number/index-laws/numbers.html": {
+    "label": "Index Laws with Numbers",
+    "small": "Stage 4, no letters: join the rows, pair them up, copies of copies, can you join them?"
   },
   "/interactive-tools/stage-5/number/index-laws/?tab=4": {
     "label": "Below the line",
     "small": "Negative indices, Path: MA5-IND-P-01"
   },
-  "/interactive-tools/stage-5/number/powers-ladder/?stage=4": {
-    "label": "Stage 4 version",
-    "small": "Down the ladder to the zero index: MA4-IND-C-01"
+  "/interactive-tools/stage-5/number/powers-ladder/numbers.html": {
+    "label": "The Powers Ladder with Numbers",
+    "small": "Stage 4, no letters: down to the index 0, climb and step down, many ladders"
   },
   "/interactive-tools/stage-4/number/how-many-fit/": {
     "label": "How Many Fit? Multiplying and Dividing",
@@ -3597,6 +3826,18 @@ window.MMT_MENU_TEXT = {
   "/online-quizzes/stage-4/algebra/solving-equations/solving-on-the-scales.html": {
     "label": "Solving on the Scales",
     "small": "Make the moves on the scales, then write each line of working"
+  },
+  "/online-quizzes/stage-4/algebra/solving-equations/stories-and-formulas.html": {
+    "label": "Stories and Formulas",
+    "small": "A story, its bar model and its equation; numbers into a formula"
+  },
+  "/online-quizzes/stage-4/algebra/solving-equations/solving-x-squared-equals-c.html": {
+    "label": "Solving x² = c",
+    "small": "Two answers, one or none; exact with √, or rounded"
+  },
+  "/online-quizzes/stage-4/algebra/solving-equations/equations-mixed.html": {
+    "label": "Equations: Mixed",
+    "small": "Three on what = says, three on solving, two stories, two on x² = c"
   },
   "/online-quizzes/stage-4/algebra/substitution.html": {
     "label": "Student quiz",
@@ -4005,6 +4246,10 @@ window.MMT_MENU_TEXT = {
   "/worksheet-creators/stage-4/algebra/equations-scales-to-working.html": {
     "label": "Equations: Scales to Working",
     "small": "What = says, scales and working side by side, then the working only"
+  },
+  "/worksheet-creators/stage-4/algebra/stories-formulas-and-squares.html": {
+    "label": "Equations: Stories, Formulas and Squares",
+    "small": "Bar models, formulas, and x² = c exactly or rounded; matching cards"
   },
   "/worksheet-creators/stage-4/algebra/multi-step-double-numberline.html": {
     "label": "Worksheet creator",

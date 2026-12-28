@@ -6,7 +6,8 @@
     python3 tools/worksheet-frame/rebuild.py . squares-on-the-sides
     node tools/build-pwa.mjs
 
-The teaching tool Squares on the Sides is cut from its tool-shell source, from the first helper after `"use strict";`
+The teaching tool Squares on the Sides, as it was before 28 December 2026, is cut from its frozen source
+(tools/tool-shell/src/squares-on-the-sides-find-a-side.html, which also makes the page find-a-side.html beside the tool), from the first helper after `"use strict";`
 to the section "THE WORKING, THE QUESTION CARD, THE STEP TEXT" (the maths, the questions and their contexts, the state,
 the steps, the board and the cards on top of the board), and wrapped in a factory of its own, as the Trigonometry builds do:
     ENG.sq = (function(HOOK){ …the tool's engine…; return { get makeQ(){…}, … }; })(HOOK);
@@ -29,7 +30,7 @@ DQA = os.path.join(ROOT, "tools", "data-quiz")
 SRC = os.path.join(ROOT, "tools", "tool-shell", "src")
 OUT = os.environ.get("PYQ_OUT") or os.path.join(ROOT, "online-quizzes", "stage-4", "measurement-space", "squares-on-the-sides")
 ENGD = os.path.join(OUT, "pyq")
-TOOL = "squares-on-the-sides.html"
+TOOL = "squares-on-the-sides-find-a-side.html"   # frozen on 28 December 2026: the tool itself was rebuilt, and the quizzes stay as they are until they are reworked
 BAR = "  /* =====================================================================\n"
 NEED = ["makeQ", "derive", "okQ", "CTX4", "CTXI", "CTX5", "triads", "PRIM", "hypOf", "triPts", "orient", "perigal", "sqOn", "rootOf", "between",
         "calcShow", "numKeys", "vs", "fx", "sqv", "rx", "r1", "r2", "isInt", "gcd", "dec1", "inR", "prob6Text", "keysHTML", "keysText", "ORIG", "DEFQ", "qSig"]

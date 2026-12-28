@@ -16,6 +16,10 @@
   - square roots and cube roots
   - estimating roots
   - index laws with positive-integer indices and zero index
+
+  28 Dec 2026: every base is a number (the outcome says numerical bases; letters are MA5-IND-C-01, in
+  question-banks/stage-5/indices-a). A power is described as "three 2s multiplied", never "2 multiplied by
+  itself 3 times". Test: assessment/exam-builder/tools/stage4-indices.mjs
 */
 
 import {
@@ -54,19 +58,15 @@ const TYPE_LIST = [
   { id: "zero-index", label: "Zero index" },
   { id: "mixed-index-laws", label: "Mixed index laws" },
   { id: "index-law-expansion", label: "Index laws from repeated multiplication" },
-  { id: "algebraic-multiply", label: "Index law: multiplying algebraic terms" },
-  { id: "algebraic-divide", label: "Index law: dividing algebraic terms" },
-  { id: "algebraic-power", label: "Index law: power of an algebraic term" },
-  { id: "algebraic-mixed", label: "Mixed algebraic index laws" },
   { id: "error-spot-indices", label: "Spot the error (reasoning)" },
   { id: "true-false-indices", label: "Index laws: true or false (reasoning)" },
   // Added 2026-09 to complete the Stage 4 outcome.
   ...EXTRA_INDICES_TYPES
 ];
 
-const PRIME_NUMBERS = [2, 3, 5, 7, 11, 13];
-const SQUARES = [4, 9, 16, 25, 36, 49, 64, 81, 100, 121, 144, 169, 196, 225];
-const CUBES = [8, 27, 64, 125, 216, 343, 512, 729, 1000];
+const ROOTS = [...Array.from({ length: 19 }, (_, i) => i + 2), 25, 30, 40, 50, 60, 70, 80, 90, 100];
+const CUBE_EDGES = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 20, 30];
+const NUMBER_WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
 
 function randInt(min, max) {
   return Math.floor(Math.random() * (max - min + 1)) + min;
@@ -133,6 +133,11 @@ function expandedPower(base, exponent) {
   return Array.from({ length: exponent }, () => String(base)).join(" × ");
 }
 
+/* "three 2s, multiplied" */
+function countText(base, exponent) {
+  return `${NUMBER_WORDS[exponent] || exponent} ${base}s`;
+}
+
 function productText(values) {
   return values.join(" × ");
 }
@@ -168,6 +173,18 @@ function factorisationIndexText(n) {
 
 function factorisationExpandedText(n) {
   return productText(primeFactors(n));
+}
+
+/* a number to factorise: between low and high, at least three prime factors, none of them more than 13.
+   repeats: a prime factor is used more than once, so index notation has something to do */
+function numberToFactorise(low, high, { most = 6, repeats = false } = {}) {
+  for (let tries = 0; tries < 2000; tries++) {
+    const n = randInt(low, high), f = primeFactors(n), different = new Set(f).size;
+    if (f.length < 3 || f.length > most || different < 2 || Math.max(...f) > 13) continue;
+    if (repeats && different === f.length) continue;
+    return n;
+  }
+  return 72;
 }
 
 function makeBalancedPlan(typeIds, count) {
@@ -212,8 +229,8 @@ function indicesQuestion({
 ----------------------------- */
 
 function indexNotationQuestion() {
-  const base = choice([2, 3, 4, 5, 6, 7, 8, 9]);
-  const exponent = randInt(2, 5);
+  const base = choice([2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 15, 20]);
+  const exponent = randInt(2, 6);
   const expanded = expandedPower(base, exponent);
 
   return indicesQuestion({
@@ -221,14 +238,17 @@ function indexNotationQuestion() {
     marks: 1,
     prompt: `Write ${expanded} in index notation.`,
     answer: powText(base, exponent),
-    working: [`The base is ${base} and it is repeated ${exponent} times.`, `${expanded} = ${powText(base, exponent)}`],
+    working: [`There are ${countText(base, exponent)} multiplied. The base is ${base} and the index is ${exponent}.`, `${expanded} = ${powText(base, exponent)}`],
     space: SPACE_SIZES.SMALL
   });
 }
 
 function expandedIndexFormQuestion() {
-  const base = choice([2, 3, 4, 5, 6, 7, 8, 9]);
-  const exponent = randInt(2, 4);
+  let base, exponent;
+  do {
+    base = choice([2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
+    exponent = randInt(2, 6);
+  } while (base ** exponent > 1300);
   const value = base ** exponent;
 
   return indicesQuestion({
@@ -236,7 +256,7 @@ function expandedIndexFormQuestion() {
     marks: 1,
     prompt: `Write ${powText(base, exponent)} in expanded form and evaluate it.`,
     answer: `${expandedPower(base, exponent)} = ${value}`,
-    working: [`${powText(base, exponent)} means ${base} multiplied by itself ${exponent} times.`, `${expandedPower(base, exponent)} = ${value}`],
+    working: [`${powText(base, exponent)} means ${countText(base, exponent)} multiplied together.`, `${expandedPower(base, exponent)} = ${value}`],
     space: SPACE_SIZES.SMALL
   });
 }
@@ -280,22 +300,27 @@ function powersOfTenQuestion() {
 }
 
 function orderOfOperationsIndicesQuestion() {
-  const a = choice([2, 3, 4, 5]);
-  const exp = choice([2, 3]);
-  const multiplier = randInt(2, 6);
-  const add = randInt(2, 12);
-  const value = a ** exp;
-  const answer = value * multiplier + add;
+  const base = choice([2, 3, 4, 5]);
+  const exp = base > 3 ? 2 : choice([2, 3]);
+  const value = base ** exp;
+  const pow = powText(base, exp);
+  const m = choice([2, 3, 4, 5, 6].filter(x => x !== base));
+  const first = `Work out the index first: ${pow} = ${value}.`;
+  const forms = [
+    () => { const add = randInt(2, 12); return { prompt: `${pow} × ${m} + ${add}`, answer: value * m + add, working: [first, `${value} × ${m} + ${add} = ${value * m} + ${add} = ${value * m + add}.`] }; },
+    () => { const add = randInt(2, 12); return { prompt: `${add} + ${m} × ${pow}`, answer: add + m * value, working: [first, `${add} + ${m} × ${value} = ${add} + ${m * value} = ${add + m * value}.`] }; },
+    () => { const c = m * value + randInt(1, 20); return { prompt: `${c} − ${m} × ${pow}`, answer: c - m * value, working: [first, `${c} − ${m} × ${value} = ${c} − ${m * value} = ${c - m * value}.`] }; },
+    () => ({ prompt: `(${m} × ${base})²`, answer: (m * base) ** 2, working: [`The index belongs to everything in the brackets: ${m} × ${base} = ${m * base}.`, `${m * base}² = ${(m * base) ** 2}.`] }),
+    () => { const c = randInt(2, 7); return { prompt: `(${c} + ${base})²`, answer: (c + base) ** 2, working: [`The index belongs to everything in the brackets: ${c} + ${base} = ${c + base}.`, `${c + base}² = ${(c + base) ** 2}.`] }; }
+  ];
+  const f = choice(forms)();
 
   return indicesQuestion({
     type: "order-of-operations-indices",
     marks: 2,
-    prompt: `Evaluate ${powText(a, exp)} × ${multiplier} + ${add}.`,
-    answer: String(answer),
-    working: [
-      `Evaluate the index first: ${powText(a, exp)} = ${value}.`,
-      `${value} × ${multiplier} + ${add} = ${answer}.`
-    ],
+    prompt: `Evaluate ${f.prompt}.`,
+    answer: String(f.answer),
+    working: f.working,
     space: SPACE_SIZES.MEDIUM
   });
 }
@@ -351,7 +376,7 @@ function divisibilityReason(number, divisor, divisible) {
 }
 
 function primeFactorisationQuestion() {
-  const number = choice([36, 42, 48, 54, 60, 72, 84, 90, 96, 108, 126, 132]);
+  const number = numberToFactorise(18, 220);
 
   return indicesQuestion({
     type: "prime-factorisation",
@@ -364,7 +389,7 @@ function primeFactorisationQuestion() {
 }
 
 function primeFactorisationIndexQuestion() {
-  const number = choice([72, 84, 90, 96, 108, 120, 126, 144, 180, 216, 240, 360]);
+  const number = numberToFactorise(40, 600, { most: 7, repeats: true });
 
   return indicesQuestion({
     type: "prime-factorisation-index",
@@ -377,7 +402,7 @@ function primeFactorisationIndexQuestion() {
 }
 
 function factorTreesQuestion() {
-  const number = choice([36, 48, 60, 72, 84, 90, 96, 108, 120, 144]);
+  const number = numberToFactorise(24, 200, { most: 5, repeats: true });
 
   return indicesQuestion({
     type: "factor-trees",
@@ -406,8 +431,8 @@ function factorTreesQuestion() {
 ----------------------------- */
 
 function squareRootsQuestion() {
-  const square = choice(SQUARES);
-  const root = Math.sqrt(square);
+  const root = choice(ROOTS);
+  const square = root * root;
 
   return indicesQuestion({
     type: "square-roots",
@@ -420,8 +445,8 @@ function squareRootsQuestion() {
 }
 
 function cubeRootsQuestion() {
-  const cube = choice(CUBES);
-  const root = Math.round(Math.cbrt(cube));
+  const root = choice(CUBE_EDGES);
+  const cube = root ** 3;
 
   return indicesQuestion({
     type: "cube-roots",
@@ -540,14 +565,24 @@ function powerOfPowerQuestion() {
 }
 
 function zeroIndexQuestion() {
-  const base = choice([2, 3, 4, 5, 6, 7, 8, 9, 10]);
+  const base = randInt(2, 30);
+  const zero = powText(base, 0);
+  const one = `Any number except 0, to the power of 0, is 1. So ${zero} = 1.`;
+  const forms = [
+    () => ({ prompt: zero, answer: 1, working: [one] }),
+    () => { const c = randInt(2, 15); return { prompt: `${zero} + ${c}`, answer: 1 + c, working: [one, `1 + ${c} = ${1 + c}.`] }; },
+    () => { const c = randInt(2, 15); return { prompt: `${c} × ${zero}`, answer: c, working: [one, `${c} × 1 = ${c}.`] }; },
+    () => { const c = choice([2, 3, 4, 5, 6, 7, 8, 9].filter(x => x !== base)); return { prompt: `(${c} × ${base})${sup(0)}`, answer: 1, working: [`The index belongs to everything in the brackets, so this is ${c * base}${sup(0)}.`, `${c * base}${sup(0)} = 1.`] }; },
+    () => { const b = randInt(2, 9), n = randInt(2, 6); return { prompt: `${powText(b, n)} ÷ ${powText(b, n)}`, answer: 1, working: [`${n} − ${n} = 0, so this is ${powText(b, 0)}.`, `A number divided by itself is 1, so ${powText(b, 0)} = 1.`] }; }
+  ];
+  const f = choice([forms[0], ...forms])();
 
   return indicesQuestion({
     type: "zero-index",
     marks: 1,
-    prompt: `Evaluate ${powText(base, 0)}.`,
-    answer: "1",
-    working: [`Any non-zero number to the power of zero equals 1.`, `${powText(base, 0)} = 1`],
+    prompt: `Evaluate ${f.prompt}.`,
+    answer: String(f.answer),
+    working: f.working,
     space: SPACE_SIZES.SMALL
   });
 }
@@ -570,19 +605,11 @@ function mixedIndexLawsQuestion() {
 }
 
 /* -----------------------------
-   Algebraic index laws (5J)
+   Why the laws work, and mistakes with them
 ----------------------------- */
 
-const ALG_VARS = ["x", "a", "m", "y", "p", "n"];
-
-function algTerm(coeff, varName, exp) {
-  const c = coeff === 1 && exp !== 0 ? "" : String(coeff);
-  if (exp === 0) return String(coeff);
-  return `${c}${powText(varName, exp)}`;
-}
-
 function indexLawExpansionQuestion() {
-  const v = choice(ALG_VARS);
+  const v = choice([2, 3, 4, 5, 6, 7, 8, 9, 10]);
   const a = randInt(2, 4);
   const b = randInt(2, 4);
 
@@ -595,151 +622,24 @@ function indexLawExpansionQuestion() {
       config: { diagramType: "index-expansion", base: v, groups: [a, b], op: "×", resultExp: a + b }
     },
     answer: powText(v, a + b),
-    working: [`Count the factors of ${v}: ${a} + ${b} = ${a + b}.`, `${powText(v, a)} × ${powText(v, b)} = ${powText(v, a + b)}.`],
+    working: [`Count the ${v}s: ${a} + ${b} = ${a + b}.`, `${powText(v, a)} × ${powText(v, b)} = ${powText(v, a + b)}.`],
     space: SPACE_SIZES.SMALL
   });
 }
 
-function algebraicMultiplyQuestion() {
-  const v = choice(ALG_VARS);
-  const a = randInt(2, 6);
-  const b = randInt(2, 6);
-  const withCoeff = Math.random() < 0.6;
-
-  if (withCoeff) {
-    const c1 = randInt(2, 6);
-    const c2 = randInt(2, 5);
-    return indicesQuestion({
-      type: "algebraic-multiply",
-      marks: 2,
-      prompt: `Simplify ${algTerm(c1, v, a)} × ${algTerm(c2, v, b)}.`,
-      answer: algTerm(c1 * c2, v, a + b),
-      working: [
-        `Multiply the coefficients: ${c1} × ${c2} = ${c1 * c2}.`,
-        `Add the indices: ${a} + ${b} = ${a + b}.`,
-        `${algTerm(c1, v, a)} × ${algTerm(c2, v, b)} = ${algTerm(c1 * c2, v, a + b)}.`
-      ],
-      space: SPACE_SIZES.SMALL
-    });
-  }
-
-  return indicesQuestion({
-    type: "algebraic-multiply",
-    marks: 1,
-    prompt: `Simplify ${powText(v, a)} × ${powText(v, b)}.`,
-    answer: powText(v, a + b),
-    working: [`Same base, so add the indices: ${a} + ${b} = ${a + b}.`, `= ${powText(v, a + b)}.`],
-    space: SPACE_SIZES.SMALL
-  });
-}
-
-function algebraicDivideQuestion() {
-  const v = choice(ALG_VARS);
-  const b = randInt(2, 4);
-  const a = b + randInt(2, 5);
-  const withCoeff = Math.random() < 0.6;
-
-  if (withCoeff) {
-    const c2 = randInt(2, 5);
-    const q = randInt(2, 6);
-    const c1 = c2 * q;
-    return indicesQuestion({
-      type: "algebraic-divide",
-      marks: 2,
-      prompt: `Simplify ${algTerm(c1, v, a)} ÷ ${algTerm(c2, v, b)}.`,
-      answer: algTerm(q, v, a - b),
-      working: [
-        `Divide the coefficients: ${c1} ÷ ${c2} = ${q}.`,
-        `Subtract the indices: ${a} − ${b} = ${a - b}.`,
-        `= ${algTerm(q, v, a - b)}.`
-      ],
-      space: SPACE_SIZES.SMALL
-    });
-  }
-
-  return indicesQuestion({
-    type: "algebraic-divide",
-    marks: 1,
-    prompt: `Simplify ${powText(v, a)} ÷ ${powText(v, b)}.`,
-    answer: powText(v, a - b),
-    working: [`Same base, so subtract the indices: ${a} − ${b} = ${a - b}.`, `= ${powText(v, a - b)}.`],
-    space: SPACE_SIZES.SMALL
-  });
-}
-
-function algebraicPowerQuestion() {
-  const v = choice(ALG_VARS);
-  const a = randInt(2, 4);
-  const b = randInt(2, 3);
-  const withCoeff = Math.random() < 0.5;
-
-  if (withCoeff) {
-    const c = randInt(2, 4);
-    return indicesQuestion({
-      type: "algebraic-power",
-      marks: 2,
-      prompt: `Simplify (${algTerm(c, v, a)})${sup(b)}.`,
-      answer: algTerm(Math.pow(c, b), v, a * b),
-      working: [
-        `Raise the coefficient to the power: ${c}${sup(b)} = ${Math.pow(c, b)}.`,
-        `Multiply the indices: ${a} × ${b} = ${a * b}.`,
-        `= ${algTerm(Math.pow(c, b), v, a * b)}.`
-      ],
-      space: SPACE_SIZES.SMALL
-    });
-  }
-
-  return indicesQuestion({
-    type: "algebraic-power",
-    marks: 1,
-    prompt: `Simplify (${powText(v, a)})${sup(b)}.`,
-    answer: powText(v, a * b),
-    working: [`Power of a power: multiply the indices ${a} × ${b} = ${a * b}.`, `= ${powText(v, a * b)}.`],
-    space: SPACE_SIZES.SMALL
-  });
-}
-
-function algebraicMixedQuestion() {
-  const v = choice(ALG_VARS);
-  const a = randInt(3, 6);
-  const b = randInt(2, 4);
-  const c = randInt(1, 3);
-  const form = choice(["mul-div", "mul-mul"]);
-
-  if (form === "mul-div") {
-    const res = a + b - c;
-    return indicesQuestion({
-      type: "algebraic-mixed",
-      marks: 2,
-      prompt: `Simplify ${powText(v, a)} × ${powText(v, b)} ÷ ${powText(v, c)}.`,
-      answer: powText(v, res),
-      working: [`Add then subtract indices: ${a} + ${b} − ${c} = ${res}.`, `= ${powText(v, res)}.`],
-      space: SPACE_SIZES.SMALL
-    });
-  }
-
-  const res = a + b + c;
-  return indicesQuestion({
-    type: "algebraic-mixed",
-    marks: 2,
-    prompt: `Simplify ${powText(v, a)} × ${powText(v, b)} × ${powText(v, c)}.`,
-    answer: powText(v, res),
-    working: [`Add the indices: ${a} + ${b} + ${c} = ${res}.`, `= ${powText(v, res)}.`],
-    space: SPACE_SIZES.SMALL
-  });
-}
-
+/* A wrong line of working, and what it should have been. The wrong line is always wrong, and no two choices are
+   worth the same (2⁴ and 4² are the same number). */
 function errorSpotIndicesQuestion() {
-  const v = choice(ALG_VARS);
+  const v = choice([2, 3, 5, 6, 7, 10]);
+  const P = n => powText(v, n);
   const scenarios = [
-    () => { const a = randInt(2, 5), b = randInt(2, 5); return { wrong: `${powText(v, a)} × ${powText(v, b)} = ${powText(v, a * b)}`, issue: "add the indices when multiplying (not multiply them)", correct: powText(v, a + b) }; },
-    () => { const b = randInt(2, 3), a = b + randInt(2, 4); return { wrong: `${powText(v, a)} ÷ ${powText(v, b)} = ${powText(v, Math.round(a / b))}`, issue: "subtract the indices when dividing (not divide them)", correct: powText(v, a - b) }; },
-    () => { const a = randInt(2, 3), b = randInt(2, 3); return { wrong: `(${powText(v, a)})${sup(b)} = ${powText(v, a + b)}`, issue: "multiply the indices for a power of a power", correct: powText(v, a * b) }; }
+    () => { const a = randInt(2, 6), b = randInt(2, 6); return { q: `${P(a)} × ${P(b)}`, right: a + b, wrong: a * b, other: [Math.abs(a - b) || a + b + 1, a + b - 1, a + b + 1], issue: `the indices were multiplied. There are ${a} + ${b} = ${a + b} factors of ${v}, so add them.` }; },
+    () => { const b = randInt(2, 4), k = randInt(2, 4), a = b * k; return { q: `${P(a)} ÷ ${P(b)}`, right: a - b, wrong: k, other: [a + b, a - b + 1, a - b - 1], issue: `the indices were divided. ${b} of the ${a} factors of ${v} are divided out, so subtract: ${a} − ${b} = ${a - b}.` }; },
+    () => { const a = randInt(2, 5), b = randInt(2, 4); return { q: `(${P(a)})${sup(b)}`, right: a * b, wrong: a + b, other: [a * b + 1, a * b - 1, a * b + b], issue: `the indices were added. There are ${b} groups of ${a} factors of ${v}, so multiply: ${a} × ${b} = ${a * b}.` }; }
   ];
-  const s = choice(scenarios)();
-  const distractors = shuffle([s.correct, s.wrong.split("= ")[1], powText(v, 1), powText(v, 12)])
-    .filter((d, i, arr) => arr.indexOf(d) === i).slice(0, 4);
-  if (!distractors.includes(s.correct)) distractors[0] = s.correct;
+  let s;
+  do { s = choice(scenarios)(); } while (s.right === s.wrong || s.wrong < 2);
+  const exps = [s.right, s.wrong, ...shuffle(s.other)].filter((e, i, arr) => e > 1 && arr.indexOf(e) === i).slice(0, 4);
 
   return createQuestion({
     id: randomId(),
@@ -748,22 +648,26 @@ function errorSpotIndicesQuestion() {
     type: "error-spot-indices",
     kind: QUESTION_KINDS.MULTIPLE_CHOICE,
     marks: 1,
-    prompt: `A student wrote:  ${s.wrong}\nThis is incorrect. What is the correct answer?`,
-    choices: shuffle(distractors),
-    answer: s.correct,
-    working: [`The error: ${s.issue}.`, `Correct answer: ${s.correct}.`],
+    prompt: `A student wrote:  ${s.q} = ${P(s.wrong)}\nThis is incorrect. What is the correct answer?`,
+    choices: shuffle(exps.map(P)),
+    answer: P(s.right),
+    working: [`The error: ${s.issue}`, `Correct answer: ${P(s.right)}.`],
     space: SPACE_SIZES.NONE,
     tags: ["indices", "reasoning", "error analysis"]
   });
 }
 
 function trueFalseIndicesQuestion() {
-  const v = choice(ALG_VARS);
+  const v = choice([2, 3, 4, 5, 6, 7, 10]);
+  const P = n => powText(v, n);
   const items = [
-    () => { const a = randInt(2, 4), b = randInt(2, 4); return { stmt: `${powText(v, a)} × ${powText(v, b)} = ${powText(v, a + b)}`, val: true, reason: `Add the indices: ${a} + ${b} = ${a + b}.` }; },
-    () => { const a = randInt(2, 3), b = randInt(2, 3); return { stmt: `(${powText(v, a)})${sup(b)} = ${powText(v, a + b)}`, val: false, reason: `Power of a power multiplies indices: ${powText(v, a * b)}.` }; },
-    () => ({ stmt: `${powText(v, 0)} = 0`, val: false, reason: `Any non-zero base to the power 0 equals 1.` }),
-    () => { const a = randInt(4, 7), b = randInt(2, 3); return { stmt: `${powText(v, a)} ÷ ${powText(v, b)} = ${powText(v, a - b)}`, val: true, reason: `Subtract the indices: ${a} − ${b} = ${a - b}.` }; }
+    () => { const a = randInt(2, 6), b = randInt(2, 6); return { stmt: `${P(a)} × ${P(b)} = ${P(a + b)}`, val: true, reason: `Add the indices: ${a} + ${b} = ${a + b}.` }; },
+    () => { const a = randInt(2, 6), b = randInt(3, 6); return { stmt: `${P(a)} × ${P(b)} = ${P(a * b)}`, val: false, reason: `Add the indices: ${a} + ${b} = ${a + b}, so it is ${P(a + b)}.` }; },
+    () => { const a = randInt(2, 5), b = randInt(3, 4); return { stmt: `(${P(a)})${sup(b)} = ${P(a + b)}`, val: false, reason: `Multiply the indices: ${a} × ${b} = ${a * b}, so it is ${P(a * b)}.` }; },
+    () => { const a = randInt(2, 5), b = randInt(2, 4); return { stmt: `(${P(a)})${sup(b)} = ${P(a * b)}`, val: true, reason: `Multiply the indices: ${a} × ${b} = ${a * b}.` }; },
+    () => ({ stmt: `${P(0)} = 0`, val: false, reason: `Any number except 0, to the power of 0, is 1.` }),
+    () => { const b = randInt(2, 4), a = b + randInt(2, 4); return { stmt: `${P(a)} ÷ ${P(b)} = ${P(a - b)}`, val: true, reason: `Subtract the indices: ${a} − ${b} = ${a - b}.` }; },
+    () => { const n = choice([3, 4]); return { stmt: `${P(n)} = ${v * n}`, val: false, reason: `${P(n)} = ${expandedPower(v, n)} = ${v ** n}. The index isn’t multiplied by the base.` }; }
   ];
   const it = choice(items)();
 
@@ -801,10 +705,6 @@ const GENERATORS = {
   "zero-index": zeroIndexQuestion,
   "mixed-index-laws": mixedIndexLawsQuestion,
   "index-law-expansion": indexLawExpansionQuestion,
-  "algebraic-multiply": algebraicMultiplyQuestion,
-  "algebraic-divide": algebraicDivideQuestion,
-  "algebraic-power": algebraicPowerQuestion,
-  "algebraic-mixed": algebraicMixedQuestion,
   "error-spot-indices": errorSpotIndicesQuestion,
   "true-false-indices": trueFalseIndicesQuestion,
   ...EXTRA_INDICES_GENERATORS

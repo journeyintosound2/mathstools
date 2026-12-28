@@ -463,6 +463,29 @@ function translateEquationPrompt(text, lang) {
       : `آیا ${ltr(match[1])} یک جواب برای ${ltr(match[2])} است؟`;
   }
 
+  match = text.match(/^How many solutions does (.+) have\? Give a reason\.$/);
+  if (match) {
+    return lang === "ar"
+      ? `كم حلًا للمعادلة ${ltr(match[1])}؟ اذكر السبب.`
+      : `معادلهٔ ${ltr(match[1])} چند جواب دارد؟ دلیل خود را بنویسید.`;
+  }
+
+  match = text.match(/^Which equation has (two solutions|only one solution|no solutions)\?$/);
+  if (match) {
+    return {
+      ar: { t: "أي معادلة لها حلان؟", o: "أي معادلة لها حل واحد فقط؟", n: "أي معادلة ليس لها حل؟" },
+      fa: { t: "کدام معادله دو جواب دارد؟", o: "کدام معادله فقط یک جواب دارد؟", n: "کدام معادله جواب ندارد؟" }
+    }[lang === "ar" ? "ar" : "fa"][match[1][0]];
+  }
+
+  match = text.match(/^Use the formula (.+?) to find (\w) when (.+)\.$/);
+  if (match) {
+    const given = ltr(match[3].replace(" and ", ", "));
+    return lang === "ar"
+      ? `استخدم الصيغة ${ltr(match[1])} لإيجاد ${ltr(match[2])} عندما ${given}.`
+      : `با استفاده از فرمول ${ltr(match[1])}، مقدار ${ltr(match[2])} را وقتی ${given} است پیدا کنید.`;
+  }
+
   match = text.match(/^(.+) Write and solve an equation\.$/);
   if (match) {
     return lang === "ar"

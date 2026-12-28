@@ -2834,6 +2834,13 @@ window.MMT_TOOL_LINKS = {
   ],
   "MA4-EQU-C-01": [
     {
+      title: "Stage 4 Equations: What to Open, and When",
+      kind: "Lesson plan",
+      url: "/interactive-tools/stage-4/algebra/is-it-true/teaching-order.html",
+      note: "One page to print: a teaching order for the whole of Stage 4 equations in ten steps. Each step has a question for the class, the tool to open and the tabs not to skip, the quiz and worksheet that go with it, and what to listen for before you move on. Also: what to leave out if you are short of time, what to print for hands-on work, which level to choose, and the words to say every time.",
+      tags: ["teaching order", "teaching sequence", "unit plan", "scope and sequence", "lesson plan", "printable", "one page", "equations", "balance method", "word problems", "formulas", "quadratic", "hands-on", "stage 4"]
+    },
+    {
       title: "Is It True? Expressions, Equations and Checking",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-4/algebra/is-it-true/",
@@ -2890,6 +2897,14 @@ window.MMT_TOOL_LINKS = {
       tags: ["worksheet generator", "printable", "equations", "solve", "solving equations", "balance", "balance method", "balance scales", "scales", "algebra tiles", "zero pairs", "one-step equations", "two-step equations", "x on both sides", "brackets", "expression or equation", "substitution", "check", "verify", "lines of working", "cut out", "hands-on", "fluency", "find the mistake", "answer key", "stage 4"]
     },
     {
+      title: "Equations: Stories, Formulas and Squares — Worksheet Creator",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-4/algebra/stories-formulas-and-squares.html",
+      ideas: ["two-steps", "verify", "quadratic"],
+      note: "Printable, Sweet to Spicy, from the What's the Equation? and Two Ways Back teaching tools, with an answer key that shows the working: what x stands for, story to bar to equation, which equation fits, write, solve and answer, is x the answer, which formula, work it out or solve, numbers into a formula, does it fit the story, squares on the number line, two answers, one or none, close in on a root, exact and rounded, ax² = c, squares in formulas, mistakes to put right, and make one. Two optional pages: quick ones, and cards to cut out that match a story, its bar, its equation and its answer.",
+      tags: ["worksheet generator", "printable", "equations", "word problems", "worded problems", "bar model", "write an equation", "formulas", "substitute into a formula", "quadratic", "square root", "square roots", "x squared", "plus or minus", "exact answer", "decimal places", "area of a circle", "pythagoras", "does the answer fit", "matching cards", "cut out", "hands-on", "fluency", "find the mistake", "answer key", "stage 4"]
+    },
+    {
       title: "Expressions, Equations and Checking — Student Quiz",
       kind: "Student quiz",
       url: "/online-quizzes/stage-4/algebra/solving-equations/expressions-equations-and-checking.html",
@@ -2904,6 +2919,30 @@ window.MMT_TOOL_LINKS = {
       ideas: ["two-steps", "verify"],
       note: "Ten questions, Sweet to Spicy, from the Keep It Level teaching tool: read the scales, make the moves (the same to both pans, with zero pairs for negatives), fill the gaps in the working, choose the move that helps, one move, two moves and x on both sides, brackets and fractions from Medium, write a line of working for each move, name the next line, check somebody's answer, equations with the same answer, make your own, and put a mistake right. The teaching tool beside the question at Sweet and Mild, on request at Medium. Saves to the student dashboard.",
       tags: ["student quiz", "equations", "solve", "solving equations", "balance", "balance method", "balance scales", "scales", "same to both sides", "inverse operations", "one-step equations", "two-step equations", "x on both sides", "pronumerals on both sides", "brackets", "negative numbers", "zero pairs", "algebra tiles", "lines of working", "show your working", "check", "find the mistake", "saves to dashboard", "stage 4"]
+    },
+    {
+      title: "Stories and Formulas — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-4/algebra/solving-equations/stories-and-formulas.html",
+      ideas: ["two-steps", "verify"],
+      note: "Ten questions, Sweet to Spicy, from the What's the Equation? teaching tool: what x stands for, bar models (chosen at Sweet and Mild, built by dragging from Medium), which equation fits the story, once or every time, write the equation and solve it, answer the question that was asked, which formula, put the numbers in, work it out or solve, whether the answer fits the story, finish a story, and put a mistake right. The teaching tool beside the question at Sweet and Mild, on request at Medium. Saves to the student dashboard.",
+      tags: ["student quiz", "equations", "word problems", "worded problems", "write an equation", "form an equation", "let x be", "bar model", "tape diagram", "formulas", "substitute into a formula", "perimeter", "area", "speed", "two-step equations", "brackets", "check", "does the answer fit", "rounding in context", "find the mistake", "saves to dashboard", "stage 4"]
+    },
+    {
+      title: "Solving x² = c — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-4/algebra/solving-equations/solving-x-squared-equals-c.html",
+      ideas: ["quadratic"],
+      note: "Ten questions, Sweet to Spicy, from the Two Ways Back teaching tool: a square on the number line, why there are two answers, one answer or none, closing in on a root, exact answers with √ and rounded ones with ≈, ax² = c, squares in formulas (A = s², A = πr², S = 6s², c² = a² + b²), which answer makes sense, write an equation from its answers, and put a mistake right. The answer box takes √, ± and or. The teaching tool beside the question at Sweet and Mild, on request at Medium. Saves to the student dashboard.",
+      tags: ["student quiz", "equations", "quadratic", "quadratics", "x squared", "square root", "square roots", "plus or minus", "two solutions", "no solutions", "exact answer", "surd", "decimal places", "approximately equal", "formulas", "area of a circle", "pythagoras", "cube surface area", "find the mistake", "calculator", "saves to dashboard", "stage 4"]
+    },
+    {
+      title: "Equations: Mixed — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-4/algebra/solving-equations/equations-mixed.html",
+      ideas: ["two-steps", "verify", "quadratic"],
+      note: "Ten questions, Sweet to Spicy: always three on what an equation says, three on solving on the scales or in lines of working, two on stories and formulas, and two on x² = c. No kind of question comes up twice. The teaching tool beside the question at Sweet and Mild, on request at Medium. Saves to the student dashboard.",
+      tags: ["student quiz", "mixed", "revision", "equations", "solving equations", "balance", "word problems", "formulas", "quadratic", "square roots", "check", "bar model", "saves to dashboard", "stage 4"]
     },
     {
       title: "Multi-Step Equations \u2014 Double Number Line",
@@ -3442,20 +3481,108 @@ window.MMT_TOOL_LINKS = {
 
   "MA4-IND-C-01": [
     {
-      title: "Index Laws: Count the Factors (Stage 4)",
+      title: "What Is the Little Number Doing? Index Notation and Powers",
       kind: "Teacher tool",
-      url: "/interactive-tools/stage-5/number/index-laws/?stage=4",
-      ideas: ["prime-factors", "index-laws"],
-      note: "The Stage 4 version (numbers only): 2 cubed times 2 to the 4 as a row of 2s joined, 3 to the 5 divided by 3 squared as pairs that are each 1, (2 cubed) squared as an array, and any number written as a product of primes in index form. Each law goes in the Law Book.",
-      tags: ["index laws", "indices", "index notation", "powers", "exponents", "multiplying powers", "dividing powers", "power of a power", "zero index", "negative indices", "factor tiles", "prime factors", "law book", "stage 5", "stage 4", "numbers"]
+      url: "/interactive-tools/stage-4/number/what-is-the-little-number-doing/",
+      ideas: ["prime-factors"],
+      note: "Index notation from the meaning up: the little number counts how many are multiplied. Four tabs. Grow it: rings of dots show 2 cubed as 2 of 2 of 2, beside 2 × 3, which is added; which is bigger, 2 to the 5 or 5 squared?; 64 as a power of 2, of 4 and of 8; find a missing base or index. Row, square, cube: stack small cubes until they make a square, then a cube, and see why we say squared and cubed; use the power key on the MMT scientific calculator; 3 to the 4, 5 and 6 as a row, a square and a cube of cubes. Powers of 10: why there is one more zero each time, one million as 10 to the 6, 3 × 10 to the 4, a number written with powers of 10, and 20 cubed. What does it belong to?: 2 × 3 squared is two squares and (2 × 3) squared is one large one, 5 + 3 squared, order of operations, and putting brackets in. Explore with challenges and Your own on every tab.",
+      tags: ["index notation", "indices", "index", "powers", "power", "exponent", "exponents", "base", "base and index", "squared", "cubed", "square numbers", "cube numbers", "repeated multiplication", "expanded form", "powers of 10", "powers of ten", "expanded notation", "order of operations", "brackets", "compare powers", "dots", "cubes", "calculator", "explore", "challenge", "stage 4"]
     },
     {
-      title: "The Powers Ladder (Stage 4)",
+      title: "What Is the Little Number Doing? — Page to Print: Fold It",
+      kind: "Lesson plan",
+      url: "/interactive-tools/stage-4/number/what-is-the-little-number-doing/fold-it.html",
+      ideas: ["prime-factors"],
+      note: "Fold a sheet of paper in half again and again, and count the layers at the edge: 1, 2, 4, 8, 16. One page for students (a guess, a table of folds, layers and powers, why 3 folds don't make 2 × 3 layers, 2 to the 0, how thick 10 folds would be, and folding in three) and one page for the teacher, with the timing, what to ask, what to watch for and the answers.",
+      tags: ["printable", "worksheet", "hands-on", "paper folding", "fold", "powers of 2", "doubling", "index notation", "powers", "exponential growth", "pairs", "lesson plan", "stage 4"]
+    },
+    {
+      title: "What Is It Made Of? Divisibility and Prime Factors",
       kind: "Teacher tool",
-      url: "/interactive-tools/stage-5/number/powers-ladder/?stage=4",
+      url: "/interactive-tools/stage-4/number/what-is-it-made-of/",
+      ideas: ["prime-factors", "roots"],
+      note: "What goes into a number, and why. Four tabs. Does it go in?: cut hundreds and tens into groups to see why the quick tests for 2, 3, 4, 5, 6 and 10 work (each ten leaves 1 when the 3s come out, so the digits count what is left over), then all six tests on one number, or a missing digit. Break it down: Team A breaks a number into primes, the class is Team B and chooses its own start, and the two trees end in the same primes; trees that stopped too soon at 51 or 91; trees with numbers missing. Read it: take the tiles for 12 out of the tiles for 180, with no dividing; every factor in a table; is 13 × 17 prime?; which tiles are missing? Square or cube?: share the prime tiles equally between two bags or three, and find what would make 72 a square number. Explore with challenges and Your own on every tab.",
+      tags: ["divisibility", "divisibility tests", "divisible by", "prime factors", "prime factorisation", "factor tree", "factor trees", "product of primes", "index form", "index notation", "prime numbers", "prime or composite", "factors", "square numbers", "cube numbers", "square root", "cube root", "place value blocks", "sum of the digits", "prime tiles", "missing digit", "two teams", "explore", "challenge", "stage 4"]
+    },
+    {
+      title: "What Is It Made Of? — Pages to Print: Prime Tiles",
+      kind: "Lesson plan",
+      url: "/interactive-tools/stage-4/number/what-is-it-made-of/prime-tiles.html",
+      ideas: ["prime-factors"],
+      note: "Prime tiles to cut out (two sets on a page, one set for each pair), a page for students, and a page for the teacher with the timing, what to ask, what to watch for and the answers. Break up 84 in two ways, take tiles out of 180 to see what goes in, share the tiles into two equal piles to find square numbers, and play Cross It Out, a game for two.",
+      tags: ["printable", "worksheet", "hands-on", "cut out", "tiles", "prime factors", "factor tree", "factors", "square numbers", "game", "pairs", "lesson plan", "stage 4"]
+    },
+    {
+      title: "How Long Is the Edge? Square Roots and Cube Roots",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-4/number/how-long-is-the-edge/",
+      ideas: ["roots"],
+      note: "A square root is the edge of a square, and a cube root is the edge of a cube. Four tabs. Find the edge: tiles make a square, small cubes make a cube, and what happens when some are left over. How far along?: a square with an area of 20 slides onto the times table chart, so its side is between 4 and 5; mark where its corner will land first, then test 4.4 and 4.5, and check with the calculator. Cut the square: why the root of 4 × 25 is 2 × 5, how to find the root of 324 without a calculator, and why it doesn’t work for adding. Where does it stop?: how far the bar goes changes the answer; work out rows with roots, powers and brackets a step at a time. Explore with challenges and Your own on every tab.",
+      tags: ["square root", "square roots", "cube root", "cube roots", "roots", "radical sign", "estimate square roots", "estimating roots", "between two whole numbers", "times table chart", "multiplication chart", "square numbers", "cube numbers", "perfect squares", "root of a product", "order of operations", "vinculum", "bar", "decimal places", "calculator", "exact", "tiles", "small cubes", "area", "explore", "challenge", "stage 4"]
+    },
+    {
+      title: "How Long Is the Edge? — Pages to Print: Lay It on the Chart",
+      kind: "Lesson plan",
+      url: "/interactive-tools/stage-4/number/how-long-is-the-edge/chart.html",
+      ideas: ["roots"],
+      note: "A times table chart, and squares of area 20, 30 and 50 to cut out and lay on it, drawn at the same size. Mark where the corner will land, lay the square down, and see which two whole numbers its side is between. A strip marked in tenths measures the side, and a mystery square has no area on it. With a page for students and a page for the teacher (timing, what to ask, what to watch for, answers).",
+      tags: ["printable", "worksheet", "hands-on", "cut out", "times table chart", "multiplication chart", "square root", "square roots", "estimate square roots", "between two whole numbers", "square numbers", "pairs", "lesson plan", "stage 4"]
+    },
+    {
+      title: "How Big Is the Square? Squares, Areas and Sides",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-4/measurement-space/how-big-is-the-square/",
+      ideas: ["roots"],
+      note: "A square number is the area of a square, and a square root is its side. Four tabs. Side to area: count the squares in a square, 5 squared beside the strip 5 × 2, a side of 2.5 cm in four parts (what does 4 + 0.25 leave out?), sides twice as long, and from 30 squared to 31 squared. Area to side: pull the corner until the area is 49; you can't make 20 with whole centimetres, but it is there between 4 and 5, so its side is √20; exactly, and as a decimal; two squares cut up to make one. Tilted squares: a square that leans on 1 cm dots, found with a square around it less four corners, and checked by swinging the corners in. Which can you make? A hunt for the areas from 1 to 20, then what across and up have to do with the area. The class pulls, drags and predicts. The ground for Squares on the Sides. Four levels; type your own; Explore with challenges.",
+      tags: ["square numbers", "squares", "perfect squares", "square root", "square roots", "roots", "area", "area of a square", "side length", "tilted square", "square on dots", "dot paper", "geoboard", "surd", "exact", "between two whole numbers", "estimate", "sum of two squares", "ground for Pythagoras", "Pythagoras", "explore", "challenge", "stage 4"]
+    },
+    {
+      title: "How Big Is the Square? — Pages to Print: Which Squares Can You Make?",
+      kind: "Lesson plan",
+      url: "/interactive-tools/stage-4/measurement-space/how-big-is-the-square/pages.html",
+      ideas: ["roots"],
+      note: "A lesson on 1 cm dot paper, Sweet to Spicy: a page on how to run it, what to ask when you hear a common mistake, and the answers; dot paper; a hunt sheet (which areas can a square have if its corners are on dots?, then the pattern in across, up and area); squares that lean, drawn true to size, with less drawn for you at each level; and two squares to cut out and make into one. Print at 100%, so that 1 cm is 1 cm.",
+      tags: ["printable", "worksheet", "hands-on", "dot paper", "1 cm dots", "cut and make", "dissection", "square numbers", "square roots", "area", "tilted square", "hunt", "game", "pairs", "group work", "lesson plan", "ground for Pythagoras", "stage 4"]
+    },
+    {
+      title: "Index Laws with Numbers",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/number/index-laws/numbers.html",
+      ideas: ["index-laws", "prime-factors"],
+      note: "The number-only version of Index Laws, for Stage 4. Four tabs. Join the rows: 2³ × 2⁴ as tiles in one row, after the class has worked out both sides. Pair them up: 3⁵ ÷ 3² with a pair on top and underneath worth 1. Copies of copies: (2³)² as two rows of three 2s, and 8² as a power of 2. Can you join them?: 2³ × 3², 2³ × 5³ and 2³ + 2⁴, where some make one power and some can’t. Each law is said in words with numbers, never letters, and goes in the Law Book. Four levels; type your own; Explore with challenges.",
+      tags: ["index laws", "indices", "index notation", "powers", "exponents", "multiplying powers", "dividing powers", "power of a power", "same base", "different bases", "same index", "adding powers", "tiles", "law book", "numbers only", "predict first", "explore", "challenge", "stage 4"]
+    },
+    {
+      title: "The Powers Ladder with Numbers",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/number/powers-ladder/numbers.html",
       ideas: ["index-laws"],
-      note: "The Stage 4 version: climb down the ladder of 2 from 2 cubed = 8, dividing by 2 at each rung, to the ground rung 2 to the 0 = 1 (the zero index), and see one number on several ladders (64 = 2 to the 6 = 4 cubed = 8 squared). No negative indices. The zero index goes in the Law Book.",
-      tags: ["powers ladder", "negative indices", "negative index", "zero index", "index notation", "index form", "powers", "exponents", "indices", "index laws", "ladder", "powers of 10", "decimals", "fractions", "power of a power", "change the base", "compare powers", "law book", "stage 4", "numbers"]
+      note: "The number-only version of The Powers Ladder, for Stage 4. Three tabs. Down to 0: step down from 2⁴ = 16, dividing by 2 each time, to 2⁰; and 2³ ÷ 2³ the other way, so 5⁰ and 7⁰ are 1 as well. Climb and step down: × 2³ is three rungs up, ÷ 2² is two rungs down, the index laws on one ladder. Many ladders: 64 is a rung on the ladders of 2, 4 and 8, which powers match, and which is larger. The class predicts before the number shows. No negative indices and no letters. Four levels; type your own; Explore with challenges.",
+      tags: ["powers ladder", "zero index", "power of zero", "index 0", "indices", "index notation", "index laws", "powers", "exponents", "multiplying powers", "dividing powers", "ladder", "powers of 2", "compare powers", "same number different base", "law book", "numbers only", "predict first", "explore", "challenge", "stage 4"]
+    },
+    {
+      title: "Powers and Prime Factors — Worksheet Creator",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-4/number/powers-and-prime-factors.html",
+      ideas: ["prime-factors"],
+      note: "Printable, Sweet to Spicy, from the What Is the Little Number Doing? and What Is It Made Of? teaching tools, with an answer key: base, index, in full and in words, write a power, work it out one step at a time, square and cube numbers to count, powers of 10, what comes first, compare powers, missing numbers, a table of divisibility tests to tick, how do you know, prime or not, factor trees to finish and to draw, read the prime factors, is it a square number, mistakes to put right, and make one to fit. Two optional pages: quick ones, and cards to cut out that match a power, the product in full, its worth and its dots.",
+      tags: ["worksheet generator", "printable", "index notation", "indices", "powers", "exponents", "base and index", "square numbers", "cube numbers", "powers of 10", "order of operations", "divisibility tests", "prime", "composite", "factor tree", "prime factors", "prime factorisation", "index form", "matching cards", "cut out", "hands-on", "fluency", "find the mistake", "answer key", "stage 4"]
+    },
+    {
+      title: "Powers and Index Notation — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-4/number/powers-and-roots/powers-and-index-notation.html",
+      ideas: ["prime-factors"],
+      note: "Ten questions, Sweet to Spicy, from the What Is the Little Number Doing? teaching tool: what a power means, base, index and exponent, write a product as a power, work it out, squares and cubes, one more or one less on the index, powers of 10 and numbers such as 7 × 10⁴, what comes first when there is more than one operation, larger, smaller or the same, missing numbers, cards that are worth the same, and put a mistake right. The answer box takes powers. The teaching tool beside the question at Sweet and Mild, on request at Medium. Saves to the student dashboard.",
+      tags: ["student quiz", "index notation", "indices", "powers", "exponents", "exponent", "base and index", "squared", "cubed", "square numbers", "cube numbers", "powers of 10", "order of operations", "expand", "evaluate powers", "compare powers", "find the mistake", "calculator", "saves to dashboard", "stage 4"]
+    },
+    {
+      title: "Divisibility and Prime Factors — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-4/number/powers-and-roots/divisibility-and-prime-factors.html",
+      ideas: ["prime-factors"],
+      note: "Ten questions, Sweet to Spicy, from the What Is It Made Of? teaching tool: which numbers go in and how you know without dividing, the missing digit, prime, composite or neither, factor trees built on the screen (from a list of pairs at Sweet, typed at Mild), missing numbers in a tree, prime factors typed in index form from Medium, which number is it, what else goes in, square and cube numbers from their prime factors, make a number to fit, and put a mistake right. The teaching tool beside the question at Sweet and Mild, on request at Medium. Saves to the student dashboard.",
+      tags: ["student quiz", "divisibility", "divisibility tests", "prime", "composite", "prime factors", "prime factorisation", "factor tree", "index form", "index notation", "product of primes", "square numbers", "cube numbers", "factors", "find the mistake", "saves to dashboard", "stage 4"]
     },
     {
       title: "Index Laws — Worksheet Creator (Stage 4)",
@@ -3477,7 +3604,7 @@ window.MMT_TOOL_LINKS = {
       title: "Indices — Whole Topic Worksheet",
       kind: "Worksheet maker",
       url: "/worksheet-creators/stage-4/number/indices/",
-      note: "Basic covers index notation, powers, squares and square and cube roots, prime factors and factor trees, and the first index laws with the zero index. Expected adds prime factorisation in index form, HCF and LCM, estimating roots, order of operations, showing why the index laws work, and the index laws with pronumerals. Answer key with reasons; Arabic/Farsi lines where a translation exists.",
+      note: "Basic covers index notation, powers, squares and square and cube roots, prime factors and factor trees, and the first index laws with the zero index. Expected adds prime factorisation in index form, estimating roots, order of operations, showing why the index laws work, and using several index laws together. HCF and LCM can be ticked. Answer key with reasons; Arabic/Farsi lines where a translation exists.",
       tags: ["worksheet generator", "printable", "whole topic", "indices", "index laws", "prime factors", "square roots", "cube roots", "factor trees", "HCF", "LCM"]
     },
     {
@@ -3485,7 +3612,7 @@ window.MMT_TOOL_LINKS = {
       kind: "Student quiz",
       url: "/online-quizzes/stage-4/number/indices.html",
       ideas: ["prime-factors", "roots", "index-laws"],
-      note: "Whole-topic quiz: index notation, prime factors, HCF and LCM, square and cube roots and the index laws. Basic and Expected levels; question types can be chosen.",
+      note: "Whole-topic quiz: index notation, prime factors, square and cube roots and the index laws, all with numbers. Basic and Expected levels; question types can be chosen.",
       tags: ["quiz", "whole topic", "subset builder", "indices", "index laws", "prime factors", "square roots", "cube roots", "zero index"]
     },
     {
@@ -4181,12 +4308,84 @@ window.MMT_TOOL_LINKS = {
 
   "MA4-PYT-C-01": [
     {
+      title: "How Big Is the Square? Squares, Areas and Sides",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-4/measurement-space/how-big-is-the-square/",
+      ideas: ["define"],
+      note: "A square number is the area of a square, and a square root is its side. Four tabs. Side to area: count the squares in a square, 5 squared beside the strip 5 × 2, a side of 2.5 cm in four parts (what does 4 + 0.25 leave out?), sides twice as long, and from 30 squared to 31 squared. Area to side: pull the corner until the area is 49; you can't make 20 with whole centimetres, but it is there between 4 and 5, so its side is √20; exactly, and as a decimal; two squares cut up to make one. Tilted squares: a square that leans on 1 cm dots, found with a square around it less four corners, and checked by swinging the corners in. Which can you make? A hunt for the areas from 1 to 20, then what across and up have to do with the area. The class pulls, drags and predicts. The ground for Squares on the Sides. Four levels; type your own; Explore with challenges.",
+      tags: ["square numbers", "squares", "perfect squares", "square root", "square roots", "roots", "area", "area of a square", "side length", "tilted square", "square on dots", "dot paper", "geoboard", "surd", "exact", "between two whole numbers", "estimate", "sum of two squares", "ground for Pythagoras", "Pythagoras", "explore", "challenge", "stage 4"]
+    },
+    {
+      title: "How Big Is the Square? — Pages to Print: Which Squares Can You Make?",
+      kind: "Lesson plan",
+      url: "/interactive-tools/stage-4/measurement-space/how-big-is-the-square/pages.html",
+      ideas: ["define"],
+      note: "A lesson on 1 cm dot paper, Sweet to Spicy: a page on how to run it, what to ask when you hear a common mistake, and the answers; dot paper; a hunt sheet (which areas can a square have if its corners are on dots?, then the pattern in across, up and area); squares that lean, drawn true to size, with less drawn for you at each level; and two squares to cut out and make into one. Print at 100%, so that 1 cm is 1 cm.",
+      tags: ["printable", "worksheet", "hands-on", "dot paper", "1 cm dots", "cut and make", "dissection", "square numbers", "square roots", "area", "tilted square", "hunt", "game", "pairs", "group work", "lesson plan", "ground for Pythagoras", "stage 4"]
+    },
+    {
       title: "Squares on the Sides: Pythagoras' Theorem",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-4/measurement-space/squares-on-the-sides/",
-      ideas: ["define", "problems"],
-      note: "Six tabs. The hypotenuse: opposite the right angle and always the longest side (drag the corners; the right angle is always the biggest angle), then a Your turn round of triangles turned and flipped, some with no right angle. Squares on the sides: a right triangle on a grid, a square built on each side, the tilted square counted as the square around it less four triangles, predict, then drag the corners and open or close the angle (more than 90°: the square on the longest side is more; less: it is less). Cut and move: the bigger small square is cut through its centre, parallel and at right angles to the hypotenuse, and the four pieces slide (no turning) into the square on the hypotenuse; the other square fills the gap (Perigal's dissection, 1873); a slider plays it back and forth and works for any right triangle; a second proof with four triangles in a square is a setting. Find a side: hypotenuse or shorter side, estimate first on a drawing to scale, squares, add or take away, undo the square, exact (√41) and to 1 or 2 decimal places, every keystroke on the MMT-100AU calculator; contexts (a ladder, a ramp, a kite, a TV screen, a gate brace). Right-angled?: build the triangle from three lengths with a compass, square each side and compare (the converse), measure the angle, then is it a Pythagorean triad (the family of 3, 4, 5). Problems: draw a diagram first (a park, a tent, a map grid, will it fit, fencing, and Pythagoras twice in a box).",
-      tags: ["Pythagoras", "Pythagoras' theorem", "hypotenuse", "right-angled triangle", "squares on the sides", "proof", "dissection", "Perigal", "converse", "Pythagorean triads", "triples", "exact", "surds", "decimal places", "estimate", "calculator", "problems", "stage 4"]
+      ideas: ["define"],
+      note: "Four tabs, and pages to cut and fill by hand first. Three squares: join three squares at their corners and a triangle is left between them; the two smaller ones match the biggest only when the corner is a right angle (open and close it like a door, or try three that don't reach); the hypotenuse is the side with the biggest square, facing the right angle, however the triangle is turned or named. Fill it: cut the two smaller squares along a diagonal, or through the centre (Perigal's cut), and drag the pieces to fill the biggest one, then stretch the triangle and the pieces still fit; or slide four triangles in a frame; then a square that is missing, and three squares into one. Always?: a corner that isn't a right angle leaves a gap or some left over; every right-angled triangle works, and a reason with no numbers; always, sometimes or never. Say it: build the sentence from pieces, shorten it to c² = a² + b², other letters, letters at the corners, what went wrong. The class drags, cuts, fills and predicts. Four levels; type your own; Explore with challenges.",
+      tags: ["Pythagoras", "Pythagoras' theorem", "hypotenuse", "right-angled triangle", "squares on the sides", "area", "areas of squares", "cut and fill", "scissors", "proof", "dissection", "Perigal", "four triangles", "acute", "obtuse", "converse", "words and symbols", "a squared plus b squared", "always sometimes never", "explore", "challenge", "stage 4"]
+    },
+    {
+      title: "Squares on the Sides — Pages to Print: Cut It, Fill It",
+      kind: "Lesson plan",
+      url: "/interactive-tools/stage-4/measurement-space/squares-on-the-sides/pages.html",
+      ideas: ["define"],
+      note: "A scissors lesson, Sweet to Spicy, for before the screen: a page on how to run it, what to ask when you hear a common mistake, and the answers; eight squares from 3 cm to 13 cm to cut out and join in threes (which sets leave a right angle?); a record sheet; two squares to cut up and fill a third with, true to size, with the cuts drawn for you or not; four triangles in a frame, or a triangle of your own; and the theorem in strips to put in order, with letters from Medium. Print at 100%, so that 1 cm is 1 cm.",
+      tags: ["printable", "worksheet", "hands-on", "scissors", "cut and paste", "cut and fill", "dissection", "Pythagoras", "Pythagoras' theorem", "right angle", "area", "squares on the sides", "sentence strips", "EAL/D", "pairs", "group work", "lesson plan", "stage 4"]
+    },
+    {
+      title: "The Missing Square: Finding a Side with Pythagoras' Theorem",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-4/measurement-space/the-missing-square/",
+      ideas: ["problems"],
+      note: "Four tabs, and a lesson to print. Areas only: two squares are known and one is missing, so is it the biggest (join two areas) or one of the smaller two (take one away)? Drag strips of area to see it. Side to side: make the squares, find the missing one, then go back to its side, written out in full at Sweet and Mild (16 cm² + 25 cm² = 41 cm², so the side is √41 cm) and with x² = 4² + 5² from Medium; then two equal sides, sides that are roots, and a hypotenuse twice as long. Exact or about?: swing the hypotenuse down onto a ruler and measure it, squeeze a root between two tenths, exact and rounded answers with every key on the MMT-100AU, why rounding too early goes wrong, and drawing a line exactly √13 cm long. What went wrong?: could it be that long at all, someone's working to check line by line, a question with two answers, and a triangle with no right angle. The squares are drawn for you at first, then on request. Your own triangle too.",
+      tags: ["Pythagoras", "Pythagoras' theorem", "find a side", "hypotenuse", "shorter side", "missing side", "right-angled triangle", "area", "areas of squares", "square root", "exact", "surds", "decimal places", "rounding", "estimate", "ruler", "measure", "calculator", "error analysis", "spot the mistake", "explore", "challenge", "stage 4"]
+    },
+    {
+      title: "The Missing Square — Pages to Print: Draw It, Measure It, Work It Out",
+      kind: "Lesson plan",
+      url: "/interactive-tools/stage-4/measurement-space/the-missing-square/pages.html",
+      ideas: ["problems"],
+      note: "A drawing and measuring lesson, Sweet to Spicy: a page on how to run it, what to say when you hear a common mistake, and the answers; 24 cards to match in chains of four (the triangle, the squares you know, the missing square, the missing side); a page to draw right-angled triangles on, full size; a record sheet to say what the side is between, measure it to the nearest millimetre, and work it out; and an exit slip. At Spicy, students draw lines a ruler can't mark, such as √7 cm, and find which roots need two steps. Print at 100%, so that 1 cm is 1 cm.",
+      tags: ["printable", "worksheet", "hands-on", "cards", "matching", "ruler", "measure", "draw", "Pythagoras", "Pythagoras' theorem", "find a side", "hypotenuse", "exact", "square root", "exit slip", "pairs", "group work", "lesson plan", "stage 4"]
+    },
+    {
+      title: "Is the Corner Right? The Converse of Pythagoras' Theorem, and Triads",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-4/measurement-space/is-the-corner-right/",
+      ideas: ["problems"],
+      note: "Four tabs, and an outdoor lesson to print. Too big, too small?: say what the corner looks like, then compare the areas before the angle is shown. Do the two smaller squares, together, make too much, too little, or just the biggest one? Near misses such as 4, 7, 8 (89.0°) fool the eye and not the areas; measured lengths from Medium. Triads: three whole numbers that pass the test, square number cards to pair, right-angled triangles that aren't triads, and a border of squares that makes one. Make it bigger: every side 2, 3 or 10 times as long, a near miss that gets no better, and adding 1 to every side. Theorem or converse?: is the right angle known, or wanted? Problems from life, area that needs a right angle first, four-sided figures that need both, and why the converse is true. An Explore on every tab, and your own triangle.",
+      tags: ["Pythagoras", "Pythagoras' theorem", "converse", "right angle", "right-angled triangle", "test a corner", "Pythagorean triads", "triples", "3 4 5", "multiples", "enlarge", "areas of squares", "near miss", "acute", "obtuse", "calculator", "measure", "explore", "challenge", "stage 4"]
+    },
+    {
+      title: "Is the Corner Right? — Pages to Print: Square Up (Outdoor Lesson)",
+      kind: "Lesson plan",
+      url: "/interactive-tools/stage-4/measurement-space/is-the-corner-right/pages.html",
+      ideas: ["problems"],
+      note: "An outdoor lesson with a tape of 5 m or longer and chalk, Sweet to Spicy: a page on how to run it, what to say when you hear a common mistake, and the answers; six triangles at actual size to judge by eye and then test with a ruler; an outdoor sheet (mark a 3 m and 4 m corner by eye, measure from end to end, read from the chart how many degrees out it is, and move it until it is right; a rectangle from a triad at Medium; a corner that is bigger than the tape at Spicy); 24 square number cards that make eight triads; and an exit slip. There is a wet-day version with masking tape. Print at 100%, so that 1 cm is 1 cm.",
+      tags: ["printable", "worksheet", "hands-on", "outdoor", "outside", "tape measure", "chalk", "cards", "Pythagoras", "Pythagoras' theorem", "converse", "right angle", "Pythagorean triads", "3 4 5", "rectangle", "diagonals", "exit slip", "group work", "lesson plan", "stage 4"]
+    },
+    {
+      title: "The Short Cut: Problems with Pythagoras' Theorem",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-4/measurement-space/the-short-cut/",
+      ideas: ["problems"],
+      note: "Four tabs, and a measuring lesson to print. Around or across?: how much shorter is it to cut across a park or a court? Guess first, find the way across from its square, then watch two people walk. Find the triangle: a slide, a flagpole wire, a kite, a boat, a ladder, a gate and a TV; where is the right angle, which side faces it, and which square is missing? Draw it first from Medium; a ladder that slips, a snapped tree and two riders at Spicy. Make a triangle: no triangle yet, so make one, on a map grid, down the middle of a roof, between two posts or in a rhombus; then two triangles that share a side, a rod in a box and an ant on a box. Not only squares: half-squares, semicircles, strips that don't fit, one big pizza or two smaller ones, and two crescents with no π. Every answer is checked for sense. An Explore on every tab, and your own problems.",
+      tags: ["Pythagoras", "Pythagoras' theorem", "problems", "word problems", "diagram", "short cut", "right-angled triangle", "ladder", "kite", "boat", "flagpole", "TV size", "map grid", "distance between two points", "isosceles", "roof", "rhombus", "two triangles", "box", "3D", "semicircles", "lunes", "calculator", "decimal places", "explore", "challenge", "stage 4"]
+    },
+    {
+      title: "The Short Cut — Pages to Print: Corner to Corner (Measuring Lesson)",
+      kind: "Lesson plan",
+      url: "/interactive-tools/stage-4/measurement-space/the-short-cut/pages.html",
+      ideas: ["problems"],
+      note: "A measuring lesson with a 5 m tape, Sweet to Spicy: measure two sides of a door, a desk or a whiteboard, predict how far it is from corner to corner, and only then measure it. If the tape doesn't agree, is it the measuring or the corner? Then step it out (12 steps, turn, 16 steps: how many steps back?), and work out the basketball court that is too long for the tape. 24 cards match a story, its sketch and its missing square, in pairs with the same two numbers. With an exit slip, a page on how to run it, what to say when you hear a common mistake, a quick-check table and the answers.",
+      tags: ["printable", "worksheet", "hands-on", "measuring", "tape measure", "predict", "rectangle", "diagonal", "door", "steps", "outside", "basketball court", "cards", "matching", "Pythagoras", "Pythagoras' theorem", "exit slip", "group work", "lesson plan", "stage 4"]
     },
     {
       title: "Pythagoras: Worksheet Creator",
@@ -6515,12 +6714,12 @@ window.MMT_TOOL_LINKS = {
       tags: ["trigonometry", "3D", "three dimensions", "three-dimensional", "right-angled triangles", "Pythagoras", "space diagonal", "rectangular prism", "box", "square pyramid", "slant height", "slant edge", "triangular prism", "angle between a line and a plane", "angle between two planes", "angle of elevation", "bearings", "north line", "plan view", "Ans", "calculator", "stage 5"]
     },
     {
-      title: "Squares on the Sides: Pythagoras Twice in a Box",
+      title: "Pythagoras Twice in a Box",
       kind: "Teacher tool",
-      url: "/interactive-tools/stage-4/measurement-space/squares-on-the-sides/?p=box",
+      url: "/interactive-tools/stage-4/measurement-space/the-short-cut/?p=box",
       ideas: ["three-dimensional"],
-      note: "Opens the Problems tab of the Stage 4 Pythagoras tool on the longest rod that fits in a box: the floor's diagonal first (kept exact as a square root), then the triangle standing up inside the box. A first look at three dimensions before Inside the Box.",
-      tags: ["Pythagoras", "3D", "space diagonal", "box", "rectangular prism", "exact", "stage 5"]
+      note: "Opens The Short Cut on the longest rod that fits in a box: the square on the line across the bottom first, kept as an area, then the triangle standing up inside the box. Turn the box by hand. New questions add an ant that walks over two faces. A first look at three dimensions before Inside the Box.",
+      tags: ["Pythagoras", "3D", "space diagonal", "box", "rectangular prism", "net", "stage 5"]
     },
     {
       title: "Trigonometry in 3D — Student Quiz",

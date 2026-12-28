@@ -16,9 +16,9 @@ codes for build planning; every prompt in the banks is original.
 | MA4-INT-C-01 | Integers | `question-banks/integers/` | 24 | **+7** (see below) |
 | MA4-FRC-C-01 | Fractions, Decimals and Percentages | `question-banks/fdp/` | 31 | **+5** (see below) |
 | MA4-RAT-C-01 | Ratios and Rates | `question-banks/ratios-rates/` | 21 | same types; faults fixed and more stories, 27 December 2026 (`tools/stage4-ratios.mjs`) |
-| MA4-IND-C-01 | Indices | `question-banks/indices/` | 25 | **+1** |
+| MA4-IND-C-01 | Indices | `question-banks/indices/` | 21 | **+1, then −4 on 28 Dec** (letters are Stage 5) |
 | MA4-ALG-C-01 | Algebraic Techniques | `question-banks/algebraic-techniques/` | 21 | unchanged |
-| MA4-EQU-C-01 | Equations | `question-banks/equations/` | 23 | 28 December 2026 (`tools/stage4-equations.mjs`): two inequality types moved out (they are Stage 5, Equations B); **+2** for exact and decimal answers to x² = c and ax² = c; pronumerals on both sides take 2 steps; formulas mostly leave an equation to solve |
+| MA4-EQU-C-01 | Equations | `question-banks/equations/` | 28 | 28 December 2026, evening: **+5** (what x stands for, which equation fits a story, what the answer means, how many solutions x² = c has, formulas that lead to x² = c), and bar models with the number beside every x. 28 December 2026 (`tools/stage4-equations.mjs`): two inequality types moved out (they are Stage 5, Equations B); **+2** for exact and decimal answers to x² = c and ax² = c; pronumerals on both sides take 2 steps; formulas mostly leave an equation to solve |
 | MA4-LIN-C-01 | Cartesian Plane and Linear Relationships | `question-banks/linear-relationships/` | 23 | unchanged |
 | MA4-LEN-C-01 | Length | `question-banks/length/` | 21 | unchanged |
 | MA4-ARE-C-01 | Area | `question-banks/area/` | 23 | unchanged |
@@ -128,7 +128,7 @@ experiments are Stage 5.
   and loss out of the selling price (and the cost from a selling price), two
   percentage changes in a row, and the total price from the GST (in `gst-tax`,
   where the GST in a total is now found with ÷ 11).
-- **Indices** (`indices/extra-types.js`): HCF and LCM by prime factorisation.
+- **Indices** (`indices/extra-types.js`): HCF and LCM by prime factorisation (not in the dot points, so it starts unticked). Every base is a number: the four types with letters were taken out on 28 December 2026.
 - **Pythagoras** (`pythagoras/extra-types.js`): identify the hypotenuse and
   state the theorem for a labelled triangle.
 
@@ -191,6 +191,7 @@ short-answer version.
 | `stage4-probability.mjs` | recounts spinners, bags, cards; tables sum to 1 |
 | `stage4-angles.mjs` | the 7 new angle types; parallel test and pair names from geometry |
 | `stage4-gapfill.mjs` | FDP/Indices/Pythagoras additions (recurring decimals by BigInt division) |
+| `stage4-indices.mjs` | every Indices answer worked out again from the words, the working line by line, Spot the error (always really wrong, one right choice), no letters |
 
 Then `node tools/verify.mjs` for schema, diagram rendering and token leaks
 across every bank, and `node tools/picker.mjs` (needs jsdom) for the UI.

@@ -10,7 +10,9 @@
   dot points on 28 December 2026 (tools/stage4-equations.mjs works every answer out again):
   pronumerals on both sides take 2 steps (3 steps are Stage 5), x² = c and ax² = c have
   types of their own for exact and decimal answers, a formula often leaves an equation to solve, and
-  inequalities moved out (they are MA5-EQU-P-01, in stage-5/equations-b).
+  inequalities moved out (they are MA5-EQU-P-01, in stage-5/equations-b). The same evening five types
+  were added: what x stands for, which equation fits a story, what the answer means in the story,
+  how many solutions x² = c has, and formulas that lead to x² = c.
 */
 
 import {
@@ -36,11 +38,16 @@ const TYPE_LIST = [
   { id: "collect-like", label: "Collect like terms first" },
   { id: "represent", label: "Representing equations" },
   { id: "verify", label: "Substitute into equations: True/False" },
+  { id: "let-x", label: "What does x stand for?" },
+  { id: "story-equation", label: "Which equation fits the story?" },
   { id: "word-problems", label: "Word problems: form and solve" },
+  { id: "answer-fits", label: "Solve, then say what the answer means" },
   { id: "quad-x2", label: "Solve x² = c: whole-number answers" },
   { id: "quad-x2-root", label: "Solve x² = c: exact and decimal answers" },
   { id: "quad-ax2", label: "Solve ax² = c: whole-number answers" },
   { id: "quad-ax2-root", label: "Solve ax² = c: exact and decimal answers" },
+  { id: "quad-how-many", label: "x² = c: two solutions, one or none" },
+  { id: "quad-formula", label: "Formulas that lead to x² = c" },
   { id: "multi-step-word", label: "Multi-step word problems" },
   { id: "balance-model", label: "Form and solve from a balance" },
   { id: "bar-model-equation", label: "Form an equation from a bar model" },
@@ -436,6 +443,77 @@ function quadAx2Question(root = false) {
   return q;
 }
 
+/* x² = c has two solutions when c is more than 0, one when c is 0, and none when c is less than 0. */
+function quadHowManyQuestion() {
+  const sq = () => randInt(1, 12) ** 2, a = () => choice(["", "", randInt(2, 6)]), eq = (k, c) => `${k}x² = ${fmt(c * (k || 1))}`;
+  const kind = choice(["two", "two", "one", "none", "none"]);
+  const made = { two: () => eq(a(), choice([sq(), notSquare(2, 60, 2)])), one: () => eq(a(), 0), none: () => eq(a(), -choice([sq(), randInt(2, 40)])) };
+  const base = { id: randomId(), topic: TOPIC, level: "mixed", type: "quad-how-many", tags: ["equations", "quadratic", "number of solutions"] };
+  const why = {
+    two: "The square of a number and the square of its opposite are the same, so there are two solutions.",
+    one: "Only 0 has a square of 0.",
+    none: "A square is never less than 0."
+  };
+
+  if (Math.random() < 0.5) {
+    const right = made[kind](), others = Object.keys(made).filter(k => k !== kind), E = new Set([right]);
+    while (E.size < 4) { const e = made[others[E.size % 2]](); if (!(e.endsWith("= 0") && [...E].some(z => z.endsWith("= 0")))) E.add(e); else E.add(made[others.find(k => k !== "one")]()); }
+    return createQuestion({
+      ...base, kind: QUESTION_KINDS.MULTIPLE_CHOICE, marks: 1,
+      prompt: `Which equation has ${{ two: "two solutions", one: "only one solution", none: "no solutions" }[kind]}?`,
+      choices: shuffle([...E]), answer: right, working: [why[kind]], space: SPACE_SIZES.NONE
+    });
+  }
+
+  const e = made[kind](), [k, c] = e.replace("−", "-").match(/^(\d*)x² = (-?\d+)$/).slice(1).map(z => z === "" ? 1 : Number(z)), v = c / k, root = Math.sqrt(Math.abs(v)), s = Number.isInteger(root) ? String(root) : `√${Math.abs(v)}`;
+  const q = createQuestion({
+    ...base, marks: 2,
+    prompt: `How many solutions does ${e} have? Give a reason.`,
+    answer: { two: `Two: x = ${s} and x = −${s}`, one: "One: x = 0", none: "None" }[kind],
+    working: [...(k > 1 ? [`x² = ${fmt(v)}`] : []), why[kind]],
+    space: SPACE_SIZES.MEDIUM
+  });
+  const n = Math.abs(v);
+  q.mcDistractors = { two: [`One: x = ${s}`, "None", `One: x = ${s === String(n / 2) ? n * n : fmt(n / 2)}`], one: ["None", "Two: x = 1 and x = −1", "One: x = 1"], none: [`Two: x = ${s} and x = −${s}`, `One: x = −${s}`, `One: x = ${s}`] }[kind];
+  return q;
+}
+
+/* A formula with a square in it. A length is never less than 0, so only one of the two solutions is used. */
+function quadFormulaQuestion() {
+  const kind = choice(["whole", "exact", "decimal", "decimal"]), dp = choice([1, 2]);
+  const c = kind === "whole" ? randInt(3, 12) ** 2 : notSquare(5, 90, dp);
+  const shape = choice(["square", "cube", "circle", "triangle"]);
+  const base = { id: randomId(), topic: TOPIC, level: "mixed", type: "quad-formula", space: SPACE_SIZES.MEDIUM, tags: ["equations", "quadratic", "formulas"] };
+  const ask = { whole: "", exact: " Give the exact length.", decimal: ` Give your answer correct to ${PLACES[dp]}.` };
+  const only = l => `${l} is a length, so it is more than 0.`;
+  const say = (v, u, k = kind) => k === "decimal" ? `${v.toFixed(dp)} ${u}` : k === "exact" ? `√${Math.round(v * v)} ${u}` : `${v} ${u}`;
+  /* wrong lengths: three different ones, and none of them rounds to the right one */
+  const wrong = (right, L, u) => { const out = []; L.concat(right + 1, right + 2).forEach(v => { if (v > 0 && ![right, ...out].some(z => Math.abs(z - v) < 0.06)) out.push(v); }); return out.slice(0, 3).map(v => Number.isInteger(v) || kind === "whole" ? `${Number(v.toFixed(2))} ${u}` : kind === "exact" && Math.abs(v * v - Math.round(v * v)) < 1e-9 && !Number.isInteger(2 * v) ? `√${Math.round(v * v)} ${u}` : `${v.toFixed(kind === "decimal" ? dp : 1)} ${u}`); };
+  let made;
+
+  if (shape === "square") {
+    const r = Math.sqrt(c), u = choice(["cm", "m"]);
+    made = { prompt: `A square has an area of ${c} ${u}². Use the formula A = s² to find the length of one side.${ask[kind]}`, answer: say(r, u), working: [`${c} = s²`, `s = √${c}`, only("s")], w: wrong(r, [c / 4, c / 2, c * c, 2 * r], u) };
+  } else if (shape === "cube") {
+    const r = Math.sqrt(c), u = "cm";
+    made = { prompt: `A cube has a surface area of ${6 * c} ${u}². Use the formula S = 6s² to find the length of one edge.${ask[kind]}`, answer: say(r, u), working: [`${6 * c} = 6s²`, `${c} = s²`, `s = √${c}`, only("s")], w: wrong(r, [Math.sqrt(6 * c), c, c / 2, 6 * r], u) };
+  } else if (shape === "triangle") {
+    const T = choice([[3, 4, 5], [6, 8, 10], [5, 12, 13], [8, 15, 17], [9, 12, 15], [7, 24, 25]]), a = randInt(3, 11), h = randInt(a + 2, 16), k2 = kind === "whole" ? T[1] ** 2 : h * h - a * a;
+    const [b, hy] = kind === "whole" ? [T[0], T[2]] : [a, h], r = Math.sqrt(k2);
+    if (kind !== "whole" && (Number.isInteger(r) || Number(r.toFixed(dp)) % 1 === 0)) return quadFormulaQuestion();
+    made = { prompt: `The longest side of a right-angled triangle is ${hy} cm. Another side is ${b} cm. Use the formula c² = a² + b² to find the length of the third side.${ask[kind]}`, answer: say(r, "cm"), working: [`${hy}² = a² + ${b}²`, `${hy * hy} = a² + ${b * b}`, `${k2} = a²`, `a = √${k2}`, only("a")], w: wrong(r, [hy - b, Math.sqrt(hy * hy + b * b), hy + b, k2], "cm") };
+  } else {
+    const A = 10 * randInt(2, 30), r = Math.sqrt(A / Math.PI), u = choice(["cm", "m"]);
+    if (Number(r.toFixed(dp)) % 1 === 0) return quadFormulaQuestion();
+    const f = v => `${v.toFixed(dp)} ${u}`, W = [Math.sqrt(A), A / (2 * Math.PI), 2 * r, A / Math.PI].filter((v, i, L) => Math.abs(v - r) > 0.06 && L.findIndex(z => Math.abs(z - v) < 0.06) === i).slice(0, 3);
+    made = { prompt: `A circle has an area of ${A} ${u}². Use the formula A = πr² to find its radius. Give your answer correct to ${PLACES[dp]}.`, answer: f(r), working: [`${A} = πr²`, `${A} ÷ π = r²`, `r = √(${A} ÷ π)`, only("r")], w: W.map(f) };
+  }
+
+  const q = createQuestion({ ...base, marks: made.working.length > 3 ? 3 : 2, prompt: made.prompt, answer: made.answer, working: [...made.working, made.answer] });
+  q.mcDistractors = made.w;
+  return q;
+}
+
 /* Words to match with an equation. Each wrong equation is a usual slip, and has a different solution. */
 const DESCRIPTIONS = [
   () => { const b = randInt(2, 9), x = solutionValue(), t = 2 * (x + b); return { x, words: `Twice the sum of a number and ${b} is ${fmt(t)}.`, eq: v => [`2(${v} + ${b}) = ${fmt(t)}`, `2${v} + ${b} = ${fmt(t)}`, `${v} + ${2 * b} = ${fmt(t)}`, `2(${v} − ${b}) = ${fmt(t)}`], why: [`“The sum of a number and ${b}” is the number plus ${b}.`, `“Twice” multiplies all of that by 2.`] }; },
@@ -516,6 +594,69 @@ function verifyQuestion() {
     space: SPACE_SIZES.SMALL,
     tags: ["equations", "substitution", "verify"]
   });
+}
+
+/* The same numbers in two stories: something is there once, or it goes with every one. */
+const ONCE_OR_EACH = [
+  { n: [2, 6], b: [3, 12], x: [6, 20], x0: "the price of one ticket, in dollars", no: ["the tickets", "the number of tickets", "the total cost, in dollars"], s: a => `${a} friends each buy a ticket.`, m: "$", once: b => `They share one $${b} box of popcorn.`, each: b => `Each friend also buys a $${b} box of popcorn.`, off: b => `A voucher takes $${b} off the total.`, eoff: b => `A voucher takes $${b} off every ticket.`, t: c => `They pay $${c} altogether.` },
+  { n: [2, 6], b: [2, 9], x: [5, 15], x0: "the number of lollies in one bag at the start", no: ["the bags", "the number of bags", "the number of lollies at the end"], s: a => `There are ${a} bags with the same number of lollies in each.`, once: b => `There are ${b} more lollies in a bowl.`, each: b => `Then ${b} more lollies are put in every bag.`, off: b => `Then ${b} lollies are eaten.`, eoff: b => `Then ${b} lollies are taken out of every bag.`, t: c => `Now there are ${c} lollies altogether.` },
+  { n: [2, 6], b: [2, 9], x: [5, 15], x0: "the mass of one box at the start, in kilograms", no: ["the boxes", "the number of boxes", "what the scales read, in kilograms"], s: a => `${a} boxes with the same mass are on some scales.`, once: b => `A bag of rice with a mass of ${b} kg is beside them.`, each: b => `A bag of rice with a mass of ${b} kg is put in every box.`, off: b => `Then ${b} kg is taken out of one box.`, eoff: b => `Then ${b} kg is taken out of every box.`, t: c => `The scales read ${c} kg.` }
+];
+
+const NUM_WORDS = ["", "One", "Two", "Three", "Four", "Five", "Six"];
+
+function onceOrEach() {
+  const C = choice(ONCE_OR_EACH), kind = choice(["once", "each", "off", "eoff"]), a = randInt(...C.n), b = randInt(...C.b), x = randInt(Math.max(C.x[0], b + 2), C.x[1] + b), sg = /off/.test(kind) ? -1 : 1, every = /^e/.test(kind);
+  const c = every ? a * (x + sg * b) : a * x + sg * b, first = C.s(a), S = /^\d/.test(first) ? first.replace(/^\d/, d => NUM_WORDS[d]) : first.replace(/are \d/, d => `are ${NUM_WORDS[d.slice(-1)].toLowerCase()}`);
+  const op = z => z > 0 ? "+" : "−", both = [`${a}x ${op(sg)} ${b} = ${c}`, `${a}(x ${op(sg)} ${b}) = ${c}`];
+  return { C, a, b, c, x, sg, every, story: `${S} ${C[kind](b)} ${C.t(c)}`, right: both[every ? 1 : 0], swap: both[every ? 0 : 1] };
+}
+
+function letXQuestion() {
+  const z = onceOrEach();
+  return createQuestion({
+    id: randomId(), topic: TOPIC, level: "mixed", type: "let-x", kind: QUESTION_KINDS.MULTIPLE_CHOICE, marks: 1,
+    prompt: `${z.story} This equation fits the story: ${z.right}. What does x stand for?`,
+    choices: shuffle([z.C.x0, ...z.C.no]), answer: z.C.x0,
+    working: [`x stands for a number that isn’t known yet. Here it is ${z.C.x0}.`, `There are ${z.a} lots of it in the story.`],
+    space: SPACE_SIZES.NONE, tags: ["equations", "pronumerals", "word problems"]
+  });
+}
+
+function storyEquationQuestion() {
+  let z, E;
+  do {
+    z = onceOrEach();
+    E = [z.right, z.swap, `${z.a + z.b}x = ${z.c}`, z.every ? `${z.a}(x ${z.sg > 0 ? "−" : "+"} ${z.b}) = ${z.c}` : `${z.a}x ${z.sg > 0 ? "−" : "+"} ${z.b} = ${z.c}`];
+  } while (E.slice(1).some(e => solves(e, "x", z.x)));
+  return createQuestion({
+    id: randomId(), topic: TOPIC, level: "mixed", type: "story-equation", kind: QUESTION_KINDS.MULTIPLE_CHOICE, marks: 1,
+    prompt: `${z.story} Let x be ${z.C.x0}. Which equation fits the story?`,
+    choices: shuffle(E), answer: z.right,
+    working: [z.every ? `The ${z.b} goes with every x, ${z.a} times.` : `There are ${z.a} lots of x, and the ${z.b} is there only once.`, `The equation is ${z.right}.`],
+    space: SPACE_SIZES.NONE, tags: ["equations", "word problems", "representing"]
+  });
+}
+
+/* The equation is right, but the answer to the question may not be x. */
+function answerFitsQuestion() {
+  const quarter = () => choice([0.25, 0.5, 0.75]);
+  const made = choice([
+    () => { const k = choice([20, 40, 60]), m = randInt(2, 6), n = k * (m + quarter()), v = n / k; return { prompt: `${n} students are going on a trip. Each bus has ${k} seats. How many buses do they need? Use the equation ${k}x = ${n}, where x is the number of buses.`, ans: `${m + 1} buses`, w: [`${m} buses`, `${v} buses`, `${m + 2} buses`], why: [`x = ${v}`, `${m} buses have only ${m * k} seats, so they need ${m + 1}.`] }; },
+    () => { const k = choice([4, 8, 12]), m = randInt(3, 9), n = k * (m + quarter()), v = n / k; return { prompt: `A baker has ${n} muffins. Each box holds ${k} muffins. How many boxes are needed for all of them? Use the equation ${k}x = ${n}, where x is the number of boxes.`, ans: `${m + 1} boxes`, w: [`${m} boxes`, `${v} boxes`, `${m + 2} boxes`], why: [`x = ${v}`, `${m} boxes hold only ${m * k} muffins, so ${m + 1} are needed.`] }; },
+    () => { const k = choice([4, 8]), f = randInt(3, 12), m = randInt(3, 9), n = k * (m + quarter()) + f, v = (n - f) / k; return { prompt: `It costs $${f} to go into a fair, and $${k} for every ride. Ali has $${n}. How many rides can he have? Use the equation ${k}x + ${f} = ${n}, where x is the number of rides.`, ans: `${m} rides`, w: [`${m + 1} rides`, `${v} rides`, `${m - 1} rides`], why: [`${k}x = ${n - f}`, `x = ${v}`, `${m + 1} rides cost $${k * (m + 1) + f}, and he has only $${n}. So he can have ${m}.`] }; },
+    () => { const k = choice([4, 8, 5]), m = randInt(2, 9), n = k * m + (k === 5 ? randInt(1, 4) : k * quarter()), v = n / k; return { prompt: `A ${n} m rope is cut into ${k} equal pieces. How long is each piece? Use the equation ${k}x = ${n}, where x is the length of one piece in metres.`, ans: `${v} m`, w: [`${m} m`, `${m + 1} m`, `${n - k} m`], why: [`x = ${v}`, "A length can be a part of a metre, so it isn’t rounded."] }; },
+    () => { const d = randInt(3, 15), x = randInt(8, 30), n = 2 * x + d; return { prompt: `A hat and a shirt cost $${n} together. The shirt costs $${d} more than the hat. How much is the shirt? Use the equation 2x + ${d} = ${n}, where x is the price of the hat in dollars.`, ans: `$${x + d}`, w: [`$${x}`, `$${2 * x}`, `$${x + 2 * d}`], why: [`2x = ${2 * x}`, `x = ${x}`, `x is the price of the hat. The shirt costs $${x} + $${d} = $${x + d}.`] }; }
+  ])();
+  if (new Set([made.ans, ...made.w]).size < 4) return answerFitsQuestion();
+
+  const q = createQuestion({
+    id: randomId(), topic: TOPIC, level: "mixed", type: "answer-fits", marks: 2,
+    prompt: made.prompt, answer: made.ans, working: made.why,
+    space: SPACE_SIZES.MEDIUM, tags: ["equations", "word problems", "reasonable answers"]
+  });
+  q.mcDistractors = made.w;
+  return q;
 }
 
 /* One letter, one sum, two steps. Every story ends with the same instruction. */
@@ -609,6 +750,22 @@ function multiStepWordQuestion() {
         ]
       };
     },
+    // x is not what the question asks for
+    () => {
+      const x = randInt(6, 25), d = randInt(2, 14);
+      const [a, b] = choice([["Ava", "Ben"], ["Sam", "Mia"], ["Ali", "Zoe"]]);
+      return {
+        prompt: `${a} and ${b} have ${2 * x + d} stickers altogether. ${b} has ${d} more than ${a}. Write an equation, solve it and find how many stickers ${b} has.`,
+        answer: `${x + d} stickers`,
+        working: [
+          `Let ${v} be the number of stickers ${a} has. Then ${b} has ${v} + ${d}.`,
+          `2${v} + ${d} = ${2 * x + d}`,
+          `2${v} = ${2 * x}`,
+          `${v} = ${x}`,
+          `${b} has ${x} + ${d} = ${x + d}.`
+        ]
+      };
+    },
     // Two plans that cost the same: the letter is on both sides
     () => {
       const a = randInt(3, 9);
@@ -684,14 +841,16 @@ function balanceModelQuestion() {
 // ── Form an equation from a bar/tape model (diagram) ─────
 
 function barModelEquationQuestion() {
-  const n = randInt(2, 5);
+  const every = Math.random() < 0.4;   // the number goes with every x, or is there once
+  const n = every ? randInt(2, 3) : randInt(2, 5);
   const x = randInt(3, 12);
-  const k = randInt(2, 9);
-  const total = n * x + k;
+  const k = every ? randInt(Math.ceil(0.4 * x), 9) : randInt(2, 9);
+  const total = every ? n * (x + k) : n * x + k;
+  if (every && k === x) return barModelEquationQuestion();
 
-  const parts = [];
-  for (let i = 0; i < n; i++) parts.push({ label: "x" });
-  parts.push({ label: String(k), weight: Math.max(0.4, k / x) });   // drawn to scale
+  const parts = [], num = () => ({ label: String(k), weight: Math.max(0.4, k / x) });   // drawn to scale
+  for (let i = 0; i < n; i++) { parts.push({ label: "x" }); if (every) parts.push(num()); }
+  if (!every) parts.push(num());
 
   return createQuestion({
     id: randomId(),
@@ -705,11 +864,9 @@ function barModelEquationQuestion() {
       config: { diagramType: "bar-model", total, totalLabel: String(total), parts }
     },
     answer: `x = ${x}`,
-    working: [
-      `${n}x + ${k} = ${total}`,
-      `${n}x = ${total - k}`,
-      `x = ${x}`
-    ],
+    working: every
+      ? [`${n}(x + ${k}) = ${total}`, `x + ${k} = ${total / n}`, `x = ${x}`]
+      : [`${n}x + ${k} = ${total}`, `${n}x = ${total - k}`, `x = ${x}`],
     space: SPACE_SIZES.MEDIUM,
     mcEligible: false,
     tags: ["equations", "bar model", "diagram"]
@@ -915,11 +1072,16 @@ const GENERATORS = {
   "collect-like": collectLikeQuestion,
   "represent": representQuestion,
   "verify": verifyQuestion,
+  "let-x": letXQuestion,
+  "story-equation": storyEquationQuestion,
   "word-problems": wordProblemQuestion,
+  "answer-fits": answerFitsQuestion,
   "quad-x2": () => quadX2Question(),
   "quad-x2-root": () => quadX2Question(true),
   "quad-ax2": () => quadAx2Question(),
   "quad-ax2-root": () => quadAx2Question(true),
+  "quad-how-many": quadHowManyQuestion,
+  "quad-formula": quadFormulaQuestion,
   "multi-step-word": multiStepWordQuestion,
   "balance-model": balanceModelQuestion,
   "bar-model-equation": barModelEquationQuestion,

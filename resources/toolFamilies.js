@@ -317,6 +317,19 @@ window.MMT_TOOL_FAMILIES = {
     "/online-quizzes/stage-4/number/adding-subtracting-fractions.html",
     "/online-quizzes/stage-4/number/fractions-and-decimals/mixed-numbers-and-from-a-whole.html"
   ],
+  "/interactive-tools/stage-4/number/what-is-the-little-number-doing/": [
+    "/worksheet-creators/stage-4/number/powers-and-prime-factors.html",
+    "/online-quizzes/stage-4/number/powers-and-roots/powers-and-index-notation.html",
+    "/interactive-tools/stage-4/number/what-is-the-little-number-doing/fold-it.html"
+  ],
+  "/interactive-tools/stage-4/number/what-is-it-made-of/": [
+    "/worksheet-creators/stage-4/number/powers-and-prime-factors.html",
+    "/online-quizzes/stage-4/number/powers-and-roots/divisibility-and-prime-factors.html",
+    "/interactive-tools/stage-4/number/what-is-it-made-of/prime-tiles.html"
+  ],
+  "/interactive-tools/stage-4/number/how-long-is-the-edge/": [
+    "/interactive-tools/stage-4/number/how-long-is-the-edge/chart.html"
+  ],
   "/interactive-tools/stage-4/number/factor-circles/": [
     "/worksheet-creators/stage-4/number/factor-circles.html",
     "/online-quizzes/stage-4/number/factor-circles.html",
@@ -406,14 +419,24 @@ window.MMT_TOOL_FAMILIES = {
   ],
   "/interactive-tools/stage-4/algebra/is-it-true/": [
     "/worksheet-creators/stage-4/algebra/equations-scales-to-working.html",
-    "/online-quizzes/stage-4/algebra/solving-equations/expressions-equations-and-checking.html"
+    "/online-quizzes/stage-4/algebra/solving-equations/expressions-equations-and-checking.html",
+    "/online-quizzes/stage-4/algebra/solving-equations/equations-mixed.html"
   ],
   "/interactive-tools/stage-4/algebra/keep-it-level/": [
     "/worksheet-creators/stage-4/algebra/equations-scales-to-working.html",
-    "/online-quizzes/stage-4/algebra/solving-equations/solving-on-the-scales.html"
+    "/online-quizzes/stage-4/algebra/solving-equations/solving-on-the-scales.html",
+    "/online-quizzes/stage-4/algebra/solving-equations/equations-mixed.html"
   ],
-  "/interactive-tools/stage-4/algebra/whats-the-equation/": [],
-  "/interactive-tools/stage-4/algebra/two-ways-back/": [],
+  "/interactive-tools/stage-4/algebra/whats-the-equation/": [
+    "/worksheet-creators/stage-4/algebra/stories-formulas-and-squares.html",
+    "/online-quizzes/stage-4/algebra/solving-equations/stories-and-formulas.html",
+    "/online-quizzes/stage-4/algebra/solving-equations/equations-mixed.html"
+  ],
+  "/interactive-tools/stage-4/algebra/two-ways-back/": [
+    "/worksheet-creators/stage-4/algebra/stories-formulas-and-squares.html",
+    "/online-quizzes/stage-4/algebra/solving-equations/solving-x-squared-equals-c.html",
+    "/online-quizzes/stage-4/algebra/solving-equations/equations-mixed.html"
+  ],
   "/interactive-tools/stage-4/algebra/multi-step-double-numberline/": [
     "/worksheet-creators/stage-4/algebra/multi-step-double-numberline.html",
     "/online-quizzes/stage-4/algebra/multi-step-equations/two-step.html",
@@ -486,7 +509,8 @@ window.MMT_TOOL_FAMILIES = {
     "/online-quizzes/stage-5/number/index-laws/negative-indices.html",
     "/worksheet-creators/stage-5/number/index-laws.html?laws=neg"
   ],
-  "/interactive-tools/stage-5/number/index-laws/?stage=4": [
+  "/interactive-tools/stage-5/number/powers-ladder/numbers.html": [],
+  "/interactive-tools/stage-5/number/index-laws/numbers.html": [
     "/worksheet-creators/stage-5/number/index-laws.html?levels=sweet",
     "/online-quizzes/stage-5/number/index-laws/mixed.html"
   ],
@@ -741,11 +765,30 @@ window.MMT_TOOL_FAMILIES = {
     "/online-quizzes/stage-4/measurement-space/stack-and-fill/missing-lengths-and-problems.html",
     "/online-quizzes/stage-4/measurement-space/stack-and-fill/mixed.html"
   ],
+  "/interactive-tools/stage-4/measurement-space/how-big-is-the-square/": [
+    "/interactive-tools/stage-4/measurement-space/how-big-is-the-square/pages.html"
+  ],
   "/interactive-tools/stage-4/measurement-space/squares-on-the-sides/": [
+    "/interactive-tools/stage-4/measurement-space/squares-on-the-sides/pages.html",
     "/worksheet-creators/stage-4/measurement-space/squares-on-the-sides.html",
     "/online-quizzes/stage-4/measurement-space/squares-on-the-sides/the-theorem.html",
+    "/online-quizzes/stage-4/measurement-space/squares-on-the-sides/mixed.html"
+  ],
+  "/interactive-tools/stage-4/measurement-space/the-missing-square/": [
+    "/interactive-tools/stage-4/measurement-space/the-missing-square/pages.html",
+    "/worksheet-creators/stage-4/measurement-space/squares-on-the-sides.html",
     "/online-quizzes/stage-4/measurement-space/squares-on-the-sides/find-a-side.html",
+    "/online-quizzes/stage-4/measurement-space/squares-on-the-sides/mixed.html"
+  ],
+  "/interactive-tools/stage-4/measurement-space/is-the-corner-right/": [
+    "/interactive-tools/stage-4/measurement-space/is-the-corner-right/pages.html",
+    "/worksheet-creators/stage-4/measurement-space/squares-on-the-sides.html",
     "/online-quizzes/stage-4/measurement-space/squares-on-the-sides/right-angled.html",
+    "/online-quizzes/stage-4/measurement-space/squares-on-the-sides/mixed.html"
+  ],
+  "/interactive-tools/stage-4/measurement-space/the-short-cut/": [
+    "/interactive-tools/stage-4/measurement-space/the-short-cut/pages.html",
+    "/worksheet-creators/stage-4/measurement-space/squares-on-the-sides.html",
     "/online-quizzes/stage-4/measurement-space/squares-on-the-sides/mixed.html"
   ],
   "/interactive-tools/stage-5/measurement-space/same-shape-any-size/": [
@@ -1282,6 +1325,7 @@ window.MMT_WHOLE_TOPIC_WORKSHEETS = {
 };
 
 window.MMT_WHOLE_TOPIC_ORDERS = {
+  "/interactive-tools/stage-4/algebra/is-it-true/teaching-order.html": "Stage 4 Equations",
   "/interactive-tools/stage-4/statistics-probability/bin-toss/teaching-order.html": "Stage 4 Probability",
   "/interactive-tools/stage-5/statistics-probability/two-shots/teaching-order.html": "Stage 5 Probability",
 };

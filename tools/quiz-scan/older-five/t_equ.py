@@ -5,8 +5,8 @@ def body(q,ok):
     v=int(q['answerText']); return (f'x = {v}' if v%2 else str(v)) if ok else str(v+1)
 with sync_playwright() as pw:
     b,c=ctx(pw,W,H)
-    for lev,types in [('basic','one_add_sub,one_mul_div,one_mixed,representing,verify_simple'),('expected','two_standard,two_frac_whole,two_frac_var,two_brackets,both_sides,collect_terms,representing,verify_expected,word_problems,quad_x2,quad_ax2')]:
-        n=15 if lev=='basic' else 22
+    for lev,types in [('basic','one_add_sub,one_mul_div,one_mixed,representing,verify_simple'),('expected','two_standard,two_frac_whole,two_frac_var,two_brackets,both_sides,collect_terms,representing,verify_expected,word_problems,formula,quad_x2,quad_ax2,quad_count,quad_exact,quad_dec')]:
+        n=15 if lev=='basic' else 30
         pg=open_(c,'equ',f'?assignment=1&level={lev}&types={types}&count={n}'); pg.get_by_role('button',name='Skip student code').click(); pg.wait_for_timeout(150)
         if L!='en': pg.select_option('#languageSelect',L); pg.wait_for_timeout(100)
         exp=0; seen=set()
@@ -20,7 +20,7 @@ with sync_playwright() as pw:
                 if m in('input','quad'):
                     pg.locator('#ansInput').fill(body(q,ok)); (pg.keyboard.press('Enter') if i%2 else pg.locator('#enterBtn').click())
                 elif m=='mc':
-                    k=q['choices'].index(q['correctChoice']); done=[x for x in range(4) if x!=k and not pg.locator('.choiceGrid .choiceBtn').nth(x).is_disabled()]
+                    k=q['choices'].index(q['correctChoice']); done=[x for x in range(len(q['choices'])) if x!=k and not pg.locator('.choiceGrid .choiceBtn').nth(x).is_disabled()]
                     pg.locator('.choiceGrid .choiceBtn').nth(k if ok else done[0]).click()
                 else: pg.locator(f".tfGrid .choiceBtn[data-val={str(q['tf'] if ok else not q['tf']).lower()}]").click()
             def shot(k):

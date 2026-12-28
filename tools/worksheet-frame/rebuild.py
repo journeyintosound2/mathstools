@@ -15,6 +15,8 @@ MAP = {
   'stacked-bar-ratio': ('worksheet-creators/stage-4/ratios-rates/stacked-bar-ratio.html', 'sbr'),
   'rates-and-distance-time-graphs': ('worksheet-creators/stage-4/ratios-rates/rates-and-distance-time-graphs.html', 'rdt'),
   'equations-scales-to-working': ('worksheet-creators/stage-4/algebra/equations-scales-to-working.html', 'esw'),
+  'stories-formulas-and-squares': ('worksheet-creators/stage-4/algebra/stories-formulas-and-squares.html', 'sfs'),
+  'powers-and-prime-factors': ('worksheet-creators/stage-4/number/powers-and-prime-factors.html', 'ppf'),
   'fraction-grid-number-line': ('worksheet-creators/stage-4/number/fraction-grid-number-line.html', 'fgnl'),
   'visual-patterns': ('worksheet-creators/stage-4/algebra/visual-patterns.html', 'vp'),
   'counting-strategies-linear': ('worksheet-creators/stage-4/algebra/counting-strategies-linear.html', 'csl'),

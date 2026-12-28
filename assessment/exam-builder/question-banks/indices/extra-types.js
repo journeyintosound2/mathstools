@@ -3,10 +3,10 @@
   ----------------------------------------------------------------
   question-banks/indices/extra-types.js
 
-  MA4-IND-C-01 asks students to use prime factorisation — written in index
-  notation — to find the highest common factor and lowest common multiple of
-  two numbers. The original bank factorises single numbers only; this type
-  closes the gap. Appended to the bank's registry by index.js.
+  Highest common factor and lowest common multiple are NOT in the dot points of
+  MA4-IND-C-01 (NESA, checked 28 Dec 2026). The type stays because it is a good use
+  of prime factors, as an extension: it starts unticked. Appended to the bank's
+  registry by index.js.
 */
 
 import { SPACE_SIZES, choice, makeQuestion } from "../_shared/bank-helpers.js";
@@ -16,7 +16,7 @@ const q = spec => makeQuestion(TOPIC, spec);
 const SUP = { 0: "⁰", 1: "¹", 2: "²", 3: "³", 4: "⁴", 5: "⁵", 6: "⁶", 7: "⁷", 8: "⁸", 9: "⁹" };
 
 export const EXTRA_INDICES_TYPES = [
-  { id: "hcf-lcm-prime-factors", label: "HCF and LCM using prime factorisation" }
+  { id: "hcf-lcm-prime-factors", label: "HCF and LCM using prime factorisation", extension: true }
 ];
 
 function factorMap(n) {

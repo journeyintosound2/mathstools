@@ -12,7 +12,7 @@ _a = '    if(s.t === "bd" && s.mode === "many") return'
 if RCOM.count(_a) != 1: sys.exit("ws/page.py: rcom.js has changed")
 RCOM = RCOM.replace(_a, '    /* something to write: a line for it, or the answer */\n    if(s.t === "mb") s.rows = null; if(s.t === "mb" && !f.steps) f.steps = (L, key) => (key || !f.n ? "" : wls(f.n)) + s.tpl.split("|").map(t => `<div class="stp ind"><span class="nwf mbL">${t.replace(/@(\\d)@/g, (m, i) => key ? gK(EQ([].concat(s.sol)[+i])) : LNF("wm"))}</span></div>`).join("");\n' + _a)
 T = "/interactive-tools/stage-4/algebra/"; QU = "/online-quizzes/stage-4/algebra/solving-equations/"
-IT_, KL_ = [f'<a href="{T}{p}/">{t}</a>' for p, t in [("is-it-true", "Is It True?"), ("keep-it-level", "Keep It Level")]]
+IT_, KL_, WE_, TW_ = [f'<a href="{T}{p}/">{t}</a>' for p, t in [("is-it-true", "Is It True?"), ("keep-it-level", "Keep It Level"), ("whats-the-equation", "What’s the Equation?"), ("two-ways-back", "Two Ways Back")]]
 QL_ = lambda *L: ", ".join(f'<a href="{QU}{p}.html">{t}</a>' for p, t in L)
 WS = {
  "equations-scales-to-working": dict(core="esw", eng=["it", "kl"], makers=["p3_scales.js", "q_ec.js", "q_sc.js"], own="ews.js", title="Equations: Scales to Working",
@@ -24,6 +24,15 @@ WS = {
    ex="The worked example solves 3x + 2 = 14 on the scales and in writing. With only A to F ticked, it tests a number instead.",
    fad=("scales and gaps, then lines", "Always the scales"),
    sets=[("A,B", "What = says"), ("C", "Words into algebra"), ("D,E", "Check it, find it"), ("G,H", "Scales: one move"), ("I", "Two moves"), ("J", "x on both sides"), ("K,F", "Brackets, how many"), ("L,M", "The moves"), ("O", "Working only"), ("P,Q", "Explain it, make your own"), ("S", "Cut out and do"), ("", "A bit of everything")]),
+ "stories-formulas-and-squares": dict(core="sfs", eng=["we", "tw"], makers=["p4_bars.js", "p5_roots.js", "q_sf.js", "q_sq.js"], own="sws.js", title="Equations: Stories, Formulas and Squares",
+   desc="Differentiated A4 worksheets on equations in use (Stage 4, MA4-EQU-C-01): what x stands for in a story, bar models to label, cut up and draw, writing, solving and answering a story, choosing a formula and putting numbers in, whether an answer fits, squares drawn on a number line, why x² = c has two answers, one or none, closing in on a square root, exact and rounded answers, ax² = c, squares in formulas, mistakes to put right, and cards to cut out and match. With an answer key that fills in the same frames.",
+   sub=f'Printable A4 worksheets from the teaching tools {WE_} and {TW_}, and their Student Quizzes ({QL_(("stories-and-formulas", "Stories and Formulas"), ("solving-x-squared-equals-c", "Solving x² = c"))}). Stage 4, <b>MA4-EQU-C-01</b>. A story is one amount said in two ways: a bar, then an equation. And x² is the area of a square that stands on a number line.',
+   lv="<b>Sweet</b>: bars to label, working with gaps, whole-number answers. <b>Mild</b>: bars to cut up, and the student writes the moves. <b>Medium</b>: draw the bar, blank lines under =, and exact answers with √. <b>Spicy</b>: no frames, the same amount on both sides, and a minus in front.",
+   space="<b>Faded by level</b>: bars and working with gaps at Sweet and Mild; lines with an = sign at Medium; blank lines at Spicy.",
+   types="Stories come first (A to E), then <b>formulas</b> (F to I), then <b>x² = c</b> (J to O). <b>B</b> and <b>J</b> are the ones to start with: a bar for the story, a square for x². M needs Medium or Spicy, and a calculator. S (story, bar, equation and answer cards to cut out) is off until ticked.",
+   ex="The worked example is a story, a formula or 3x² = 48, to go with the sections that are ticked.",
+   fad=("bars and gaps, then lines", "Always the bars and gaps"),
+   sets=[("A,B", "Story and bar"), ("C", "Once or every time"), ("D,E", "The whole story"), ("F,G,H", "Into a formula"), ("I", "Does it fit?"), ("J,K", "Why two answers?"), ("L,M", "Closing in, exact"), ("N", "ax² = c"), ("O", "Squares in formulas"), ("P,Q", "Explain it, make your own"), ("S", "Cut out and match"), ("", "A bit of everything")]),
 }
 for name, w in WS.items():
     if not os.path.exists(os.path.join(HERE, "ws", w["own"])): continue

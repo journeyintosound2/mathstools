@@ -12,7 +12,7 @@ MMT_MATHBOX.wire(card)                                                // the key
 MMT_MATHBOX(input, { row, letters:"x", root, pow, or, also, frac, noEq, change, enter, eq, gone, leave, bad })
 ```
 - `letters`: the letters that can be typed. Any other letter goes to `bad(c)`, which says why.
-- `root:true` allows `√` (the `r` key too, if `r` isn't one of the letters); `pow:true` allows `^`; `or:true` allows "or"; `noEq:true` stops `=`.
+- `root:true` allows `√` (the `r` key too, if `r` isn't one of the letters); `pow:true` allows `^`; `or:true` allows "or" (its key, typing "or" or "and", or a comma); `noEq:true` stops `=`.
 - `change(row, text)`: after every change. `row` is the tree (keep it to draw the box again: `row:`). `text` is plain, for a reader: `3x+2=14`, `(x+3)/2`, `√(10)`.
 - `enter()`, `eq()` (= was typed), `gone()` (Backspace in an empty box) and `leave("ArrowRight")` let a page move between boxes.
 - `MMT_MATHBOX.row(text)`, `.text(row)`, `.view(row)`: from text to a tree, back again, and to HTML with no box.

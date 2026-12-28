@@ -25,7 +25,7 @@ const hl = ind.generateIndicesQuestions({ count: 400, allowedTypes: ["hcf-lcm-pr
 const hy = pyt.generatePythagorasQuestions({ count: 400, allowedTypes: ["identify-hypotenuse"] });
 
 t("FDP now lists 31 types, the originals still generate", fdp.getFdpQuestionTypes().length === 31 && fdp.generateFdpQuestions({ count: 100 }).length === 100);
-t("Indices lists 25, Pythagoras 12", ind.getIndicesQuestionTypes().length === 25 && pyt.getPythagorasQuestionTypes().length === 12);
+t("Indices lists 21, Pythagoras 12", ind.getIndicesQuestionTypes().length === 21 && pyt.getPythagorasQuestionTypes().length === 12);
 
 /* Expand a dotted decimal back to many digits and compare with n/d computed
    by BigInt division — a different method from the bank's remainder loop. */

@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>The Powers Ladder with Numbers | Mills Maths Tools</title>
+  <meta name="description" content="Ladders of powers, with numbers only. Go down a ladder one rung at a time to see why any number to the power of 0 is 1, climb and step down to multiply and divide powers, and put ladders side by side to compare powers and find every way to write a number as a power." />
+  <style>
+/*@SHELL_CSS@*/
+/*@INC relate/stage.css@*/
+/*@INC relate/bits.css@*/
+/*@INC relate/steps.css@*/
+/*@INC relate/parts.css@*/
+
+    /* ================= The Powers Ladder with Numbers (2026-12-29) ================= */
+    .xL{ color:#6d28d9; } .xV{ color:#6d28d9; font-weight:800; } .ovChip .xL, .ovChip .xV{ color:inherit; }
+    .fr, .nw{ font-family:var(--mathFont); font-weight:700; } .ovCard .lv, .sayT .lv{ font-family:var(--mathFont); font-weight:700; }
+    /* the story, across the top of the board */
+    .storyBar{ flex:none; display:grid; margin:.35em 0 .1em; padding:.42em .85em; border:1.5px solid var(--border); border-left:6px solid #7c3aed; border-radius:.75em; background:#fff; font:750 clamp(15.5px, 1.32vw, 25px)/1.5 var(--uiFont); color:var(--ink); } .app[data-fsz="m"] .storyBar{ font-size:clamp(17px, 1.46vw, 28px); } .app[data-fsz="l"] .storyBar{ font-size:clamp(18.5px, 1.62vw, 31px); }
+    .storyBar .stV, .qSlot .prb, #askCard{ overflow-wrap:anywhere; min-width:0; }
+    .storyBar .stV{ grid-area:1/1; visibility:hidden; opacity:0; transition:opacity .35s; align-self:center; } .storyBar .stV.on{ visibility:visible; opacity:1; }
+    .ph{ border-radius:.3em; padding:.06em .22em; margin:0 -.1em; box-decoration-break:clone; -webkit-box-decoration-break:clone; } .ph.lit{ transition:background .4s; } .ph.px.lit{ background:#ede9fe; } .ph.pb.lit{ background:#dbeafe; } .ph.pc.lit{ background:#e2e8f0; }
+    .stQ{ color:#6d28d9; font-weight:850; } .stN{ display:inline-block; font:900 .74em/1.35 var(--uiFont); border-radius:999px; padding:.12em .62em; margin-right:.5em; color:#fff; vertical-align:.08em; } .stN.a{ background:#b45309; } .stN.b{ background:#0f766e; } .storyBar .two{ display:flex; flex-wrap:wrap; gap:.1em 1.4em; }
+    .gapS{ display:inline-block; min-width:5em; text-align:center; border-bottom:.14em solid #db2777; color:#db2777; font-weight:900; line-height:1.2; }
+    .qSlot .prb{ font-family:var(--uiFont); font-weight:800; font-size:.62em; line-height:1.5; color:var(--ink); text-align:center; text-wrap:balance; } .qSlot .prb .eqn{ font-size:1.18em; } #qSlot .prb + .prb{ margin-top:.55em; } .qSlot .stQ{ display:block; margin-top:.25em; }
+    .rz{ display:none; }
+    .qSlot .prb.bigE{ font-size:1.25em; line-height:1.3; }
+    .chal{ border:1.5px solid #f9a8d4; background:#fdf2f8; color:#831843; border-radius:.8em; padding:.4em .65em; font-weight:850; font-size:.94em; line-height:1.4; margin-top:.5em; } .chal.done{ border-color:#86efac; background:#dcfce7; color:#14532d; }
+    .ovRow .ovChip{ white-space:normal; max-width:100%; text-align:left; line-height:1.25; }
+    .ovCard .stepr{ margin:.3em 0; } .eqBig{ font-family:var(--mathFont); font-weight:700; font-size:1.36em; text-align:center; padding:.1em 0 .25em; }
+    .sgB{ display:flex; gap:.35em; margin:.35em 0; } .sgB .ovChip{ flex:1 1 0; justify-content:center; text-align:center; padding:.34em .3em; white-space:normal; line-height:1.15; box-shadow:none; } .sgB .ovChip{ min-width:0; } .sgB:has(> :nth-child(4)){ gap:.22em; } .sgB:has(> :nth-child(4)) .ovChip{ font-size:.86em; padding-left:.15em; padding-right:.15em; } .kn{ display:flex; align-items:center; gap:.5em; font-weight:800; } .kn .sgB{ flex:1; } .kn .ovChip{ font-size:1.08em; }
+    .askL .ovChip.gph{ width:100%; } .askL .gphs, .ovCard .gphs{ grid-template-columns:1fr; } .ovRow .gphs{ grid-template-columns:1fr; gap:5px; } .ovRow .ovChip.gph{ padding:.1em .3em; } .ovRow .ovChip.gph svg{ height:58px; } .ovChip.gph svg{ padding:0 0 0 1.1em; box-sizing:border-box; }
+    .bTip, .bMsg{ font-weight:700; font-size:.92em; line-height:1.4; color:var(--muted); margin-top:.35em; min-height:1.4em; } .bMsg{ color:#9d174d; background:#fdf2f8; border:1.5px solid #f9a8d4; border-radius:.7em; padding:.35em .6em; } .bBtn{ margin-top:.5em; }
+    .ovChip.ok[data-v="done"]{ display:none; }
+    /* the calculator's keys */
+    .keys{ display:inline-flex; flex-wrap:wrap; gap:.18em; vertical-align:middle; } .kc{ font:800 .74em/1 var(--uiFont); background:#1e293b; color:#fff; border-radius:.4em; padding:.36em .5em; min-width:1.2em; text-align:center; } .kc.d{ background:#e2e8f0; color:#0f172a; } .kc.eq{ background:#2563eb; }
+    .lcdR{ display:inline-block; font-family:var(--mathFont); font-weight:700; background:linear-gradient(173deg,#f2f7ff,#dde9fb); color:#0b1b33; border:1px solid #c7d6ee; border-radius:.4em; padding:.12em .5em; margin-left:.35em; white-space:nowrap; }
+    .kplay{ appearance:none; border:1.5px solid #c7d2fe; background:#eef2ff; color:#3730a3; border-radius:999px; font:900 .78em/1 var(--uiFont); padding:.42em .8em; margin-left:.4em; cursor:pointer; white-space:nowrap; } .kplay:hover{ background:#e0e7ff; }
+    .ovCard .kRow{ margin:.4em 0; display:flex; flex-wrap:wrap; gap:.35em; align-items:center; } .kRow .lcdR, .kRow .kplay{ margin-left:0; }
+    @media (max-width:1000px){ .menuWrap:has(> #settingsMenu){ position:static; } .settingsMenu.open{ left:8px; right:auto; transform:none; min-width:0; max-width:calc(100vw - 16px); } .settingsMenu .selRow select{ min-width:0; max-width:64vw; } }
+    /* a base is purple and an index is orange, everywhere */
+    .pB{ color:#6d28d9; } .pI{ color:#c2410c; font-weight:800; } .ovChip .pB, .ovChip .pI, .kplay .pB, .kplay .pI{ color:inherit; } .eqn sup.pI{ font-size:.72em; }
+    .gapB{ display:inline-block; width:1.15em; height:1.05em; border:.11em dashed #db2777; border-radius:.24em; vertical-align:-.16em; margin:0 .08em; } .gapB.sm{ width:1em; height:1em; vertical-align:baseline; }
+    .eqn.lg{ white-space:normal; } .wl .eqn.lg{ white-space:nowrap; } .gphs .ovChip.gph svg, .ovRow .ovChip.gph svg{ height:4.7em; width:100%; padding:0 0 0 1em; box-sizing:border-box; } .ovRow .gphs{ grid-template-columns:repeat(3,1fr); } .ovRow .ovChip.gph svg{ height:52px; }
+    .sgF{ display:grid; grid-template-columns:1fr 1fr; gap:.32em; margin:.1em 0 .3em; } .sgF .ovChip{ min-width:0; justify-content:center; padding:.34em .3em; box-shadow:none; white-space:nowrap; } .stepr .lv{ font-size:1.15em; }
+    .nw0{ white-space:nowrap; }
+    .tk{ color:#15803d; } .bigP{ text-align:center; font-size:2.3em; line-height:1.15; padding:.05em 0 .12em; } .bigP .eqn{ font-size:1em; }
+    @media (max-width:700px){ .ovCard .rack{ display:grid; grid-template-columns:1fr 1fr; gap:0 .9em; } .ovCard .bigP{ display:none; } } .prG{ display:grid; grid-template-columns:repeat(2, 1fr); gap:.32em; margin:.35em 0; } .prG .ovChip{ justify-content:center; padding:.34em .3em; box-shadow:none; white-space:nowrap; min-width:0; } .prG.k{ grid-template-columns:repeat(auto-fit, minmax(2.7em, 1fr)); }
+    .tst{ width:100%; border-collapse:collapse; font-weight:750; margin:.1em 0; } .tst td{ padding:.16em .3em; border-bottom:1px solid var(--border); vertical-align:top; } .tst td:first-child{ font-family:var(--mathFont); font-size:1.1em; } .tst .y{ color:#15803d; font-weight:900; } .tst .n{ color:#b91c1c; font-weight:900; }
+    /* a power with its two parts named */
+    .nmP{ display:inline-grid; grid-template-columns:auto auto auto; align-items:center; gap:0 .5em; font:800 .74em/1.25 var(--uiFont); } .nmP .p{ font-family:var(--mathFont); font-size:2.5em; grid-row:1 / 3; grid-column:2; } .nmP .b{ grid-row:2; grid-column:1; color:#6d28d9; text-align:right; } .nmP .i{ grid-row:1; grid-column:3; color:#c2410c; } .nmP small{ display:block; font-weight:700; color:var(--muted); font-size:.86em; }
+    .ownGrid select, .ownGrid textarea{ width:100%; min-width:0; box-sizing:border-box; } .ownGrid textarea{ font:600 15px/1.4 var(--uiFont); padding:.5em .65em; border:1.5px solid var(--border); border-radius:10px; resize:vertical; } .oVs{ grid-column:1/-1; display:grid; grid-template-columns:1fr 1fr; gap:.5em .9em; } .oV{ display:flex; flex-direction:column; gap:.2em; font-weight:800; font-size:14px; } .oV small{ font-weight:650; color:var(--muted); } .oV input{ width:100%; box-sizing:border-box; }
+    /* a cube root: the little 3 sits in the crook of the sign */
+    .r3{ position:relative; padding-left:.24em; white-space:nowrap; } .r3 > i{ position:absolute; left:0; top:-.3em; font:700 .56em/1 var(--mathFont); font-style:normal; } .rad + sup.pI{ margin-left:.08em; }
+    .exA{ font-size:1.05em; } .bigP .rad{ font-size:.94em; } .bigE .rad{ font-size:.96em; }
+    .rnd{ display:grid; gap:0; margin:.2em 0; } .rnd .stepr{ margin:.12em 0; } .opR{ display:flex; align-items:center; gap:.5em; font-weight:800; margin:.25em 0; } .opR span{ flex:1; } .opR .opB{ min-width:3em; justify-content:center; padding:.2em .5em; box-shadow:none; font:800 1.25em/1 var(--mathFont); } .kc.sf{ background:#b45309; }
+    @media (max-width:700px){ .rnd{ grid-template-columns:1fr 1fr; gap:0 1em; } .rnd .stepr{ gap:.3em; } .opR .opB{ min-width:2.3em; } } @media (max-width:385px){ .rnd{ grid-template-columns:1fr; } }
+    .ownK{ display:flex; flex-wrap:wrap; gap:6px; } .ownKb{ appearance:none; border:1.5px solid #c7d2fe; background:#eef2ff; color:#3730a3; border-radius:9px; font:800 17px/1 var(--mathFont); min-width:38px; min-height:38px; padding:0 8px; cursor:pointer; } .ownKb:hover{ background:#e0e7ff; }
+    @media (max-height:480px) and (orientation:landscape){ #qFigBox{ display:none; } #qSlot .prb{ font-size:.5em; line-height:1.36; } #qSlot .prb + .prb{ margin-top:.3em; } .ownPop{ gap:6px; padding:10px 14px; } .qSlotWrap{ padding-top:0; } }
+    /* in larger text the choices in a card grow with the card, not on their own, or they run past its edge on an iPad */
+    .app[data-fsz="m"] .ovCard .ovChip, .app[data-fsz="l"] .ovCard .ovChip{ font-size:.95em; } .app[data-fsz="m"] .ovCard .ovBtns .ovChip, .app[data-fsz="l"] .ovCard .ovBtns .ovChip{ font-size:.86em; }
+</style>
+<!--@HEAD@-->
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="mmtTopbar">
+      <!--@BRAND@-->
+      <div class="mmtTopTitle">The Powers Ladder with Numbers</div>
+      <div class="topActions">
+        <div class="menuWrap">
+          <button class="btn" id="settingsBtn" type="button" aria-haspopup="true" aria-expanded="false">Settings &#9662;</button>
+          <nav class="dropMenu settingsMenu" id="settingsMenu" aria-label="Settings">
+            <div class="settingsHead">New questions</div>
+            <label class="selRow" id="levRow"><span>Level</span>
+              <select id="levSel" aria-label="Level"><option value="mix">Mixed</option><option value="sweet">Sweet: small ladders, one rung at a time</option><option value="mild">Mild: more rungs missing, dividing, which power is larger?</option><option value="med">Medium: use the ladder to work something out</option><option value="spicy">Spicy: choose the ladder, or change the base</option></select></label>
+            <div class="settingsRule" role="separator"></div>
+            <div class="settingsHead">Steps</div>
+            <label class="sw" id="whatRow"><input type="checkbox" id="whatToggle"><span class="track"></span><span>The extra questions</span></label>
+            <label class="sw" id="temRow"><input type="checkbox" id="temToggle"><span class="track"></span><span>Tempting mistakes</span></label>
+            <div class="settingsRule" role="separator"></div>
+            <div class="settingsHead">On screen</div>
+            <!--@FSZ@-->
+          </nav>
+        </div>
+        <!-- mmt-links -->
+        <!-- /mmt-links -->
+        <button class="btn btn-primary" id="newBtn" type="button" title="New question (Enter)">New question</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="card boardCard" id="boardCard">
+        <div class="boardTop">
+          <div class="modeSwitch" id="modeSw" role="tablist" aria-label="Part">
+            <button class="modeBtn" id="mode1" role="tab" aria-selected="true" type="button" title="Down to 0 (1)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v18M15 3v18M7 7h8M7 12h8M7 17h8M20 8v8M18 14l2 2 2-2"/></svg></span>
+              <span class="txt">Down to 0<small>the zero index</small></span>
+            </button>
+            <button class="modeBtn" id="mode2" role="tab" aria-selected="false" type="button" title="Climb and step down (2)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3v18M12 3v18M5 7h7M5 12h7M5 17h7M18 20V5M15.500 8L18 5l2.500 3"/></svg></span>
+              <span class="txt">Climb and step down<small>× and ÷ on a ladder</small></span>
+            </button>
+            <button class="modeBtn" id="mode3" role="tab" aria-selected="false" type="button" title="Many ladders (3)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3v18M9 3v18M4 8h5M4 14h5M15 8v13M20 8v13M15 12h5M15 17h5"/></svg></span>
+              <span class="txt">Many ladders<small>compare powers</small></span>
+            </button>
+          </div>
+          <!--@INC relate/topright.html@-->
+        </div>
+        <div class="storyBar" id="storyBar" aria-live="polite"></div>
+        <!--@INC relate/boardmain.html@-->
+      </section>
+
+      <!--@INC relate/side.html@-->
+    </main>
+  </div>
+
+  <!--@INC relate/qcard.html@-->
+
+<script>
+/*@SHELL_JS@*/
+</script>
+<script>
+(function(){
+  "use strict";
+/*@INC relate/util.js@*/
+
+/*@INC relate/bits.js@*/
+
+  /* =====================================================================
+     THE POWERS LADDER WITH NUMBERS: settings
+     ===================================================================== */
+  const STORE = "mmt.powersLadderNumbers.v1";
+  const TABS = [1, 2, 3];
+  const vdt = (id, words, ok) => { const v = S.votes[id]; return v == null || !words[v] ? "" : ` You said ${words[v]}${v === ok ? ", and that is right." : ". Look again."}`; };
+  const TAG = { 1:"Down to 0", 2:"Climb and step down", 3:"Many ladders" };
+  const SET0 = { tab:1, lev:"mix", what:true, tem:false };
+
+/*@INC relate/stage.js@*/
+
+/*@INC relate/steps.js@*/
+
+/*@INC relate/parts.js@*/
+
+/*@INC relate/sqline.js@*/
+
+/*@INC relate/powers.js@*/
+
+/*@INC relate/primes.js@*/
+
+/*@INC relate/roots.js@*/
+
+/*@INC relate/laws.js@*/
+
+  /* =====================================================================
+     WORDS AND SMALL PARTS
+     ===================================================================== */
+  const until = (f, ok, alt) => { for(let i = 0; i < 600; i++){ const q = f(); if(q && ok(q)) return q; } return alt; };
+  const hsh = s => { let h = 7; for(const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; }, WHO = ["Ben", "Priya", "Noah", "Zara", "Leo", "Isla"], up1 = z => z.charAt(0).toUpperCase() + z.slice(1);
+  /* a question with numbers for answers: the right one, then wrong ones ([number, why]); any that come to the same number are left out */
+  function askV(q, v, yes, L){ const seen = new Set([v]), out = [[nS(v), Yes(yes)]]; L.forEach(z => { if(!z || !isInt(z[0]) || z[0] < 0 || seen.has(z[0]) || out.length > 2) return; seen.add(z[0]); out.push([nS(z[0]), z[1]]); }); return askD(q, out); }
+  /* a question with powers for answers: [base, index, why]. Powers that are worth the same are left out (4^2 is 2^4) */
+  const pwH = (b, n) => HX(`${b}^${n}`), big = (b, n) => n * Math.log(b);
+  function pwL(v, L){ const seen = [big(v[0], v[1])], out = []; L.forEach(z => { if(!z || !isInt(z[0]) || !isInt(z[1]) || z[1] < 0 || z[0] < 1 || out.length > 1) return; const x = big(z[0], z[1]); if(seen.some(s => Math.abs(s - x) < 1e-9)) return; seen.push(x); out.push(z); }); return out; }
+  const askP = (q, b, n, yes, L) => askD(q, [[pwH(b, n), Yes(yes)], ...pwL([b, n], L).map(z => [pwH(z[0], z[1]), z[2]])]);
+  /* a prediction that is only judged later: the first choice is the right one */
+  const callQ = (q, L) => { const Z = "abc", seen = new Set(), K = L.filter(z => { const k = String(z).replace(/<[^>]+>/g, "|"); if(seen.has(k)) return false; seen.add(k); return true; }).slice(0, 3); return { q, opts:K.map((z, i) => [Z[i], z]), ok:"a", hold:true, why:{} }; };
+  const callP = (q, b, n, L) => [pwH(b, n), ...pwL([b, n], L).map(z => pwH(z[0], z[1]))];
+  /* a short sum stays on one line */
+  const nwS = h => String(h).split(/(<[^>]*>)/).map(z => z[0] === "<" ? z : z.replace(/\d[\d\u202F.]*(?: [+\u2212×÷=] \d[\d\u202F.]*)+/g, m => m.length < 21 ? `<span class="nw0">${m}</span>` : m.replace(/ = (?=[^=]*$)/, " =\u00a0"))).join("");
+  const isAre = n => n === 1 ? "is" : "are", W3 = (a, b, c) => ({ a, b, c }), BA = (id, W) => calledBack(id, W, "a");
+  /* 2s, 3s, 10s: and one 2, three 2s */
+  const wX = n => n < 13 ? wN(n) : ["thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty"][n - 13] || String(n), tmW = n => n === 2 ? "twice" : `${wN(n)} times`, tS = (n, b) => n === 1 ? `one ${b}` : `${wX(n)} ${b}s`,
+    frT = b => ({ 2:"half of it", 3:"a third of it", 4:"a quarter of it", 5:"a fifth of it", 7:"a seventh of it", 10:"a tenth of it" })[b] || `the answer divided by ${b}`, mlT = b => b === 2 ? "double the answer" : `${wN(b)} times the answer`, sum = L => L.reduce((a, v) => a + v, 0), prd = L => L.reduce((a, v) => a * v, 1);
+
+  /* =====================================================================
+     THE QUESTIONS
+     1  { k:"dn", b, hi, x } the ladder of b, with rungs x, …, 1, 0 empty · { k:"cf", c, b } 4 × 3^0 · { k:"sm", a, b, n, o } 5^0 + 2^3 (o "−": 2^3 − 5^0) · { k:"br", b, n, c } (2^3 × 5)^0 and 2^3 × 5^0
+     2  { k:"cl", b, n, m } 2^3 × 2^2: from rung 3, climb 2 · { k:"st", b, n, m } 2^5 ÷ 2^2 · { k:"lk", b, n, m, o } 16 × 64, read from the ladder · { k:"wh", b, n, m, o, W } 81 × 27: which ladder has both? W the ladders to choose from
+     3  { k:"ml", v, B } 64 on the ladders of 2, 4 and 8 · { k:"cp", A:[2, 5], C:[5, 2] } which is larger? · { k:"or", P } three powers in order · { k:"sb", A:[4, 5], C:[2, 9], b, e } compare after changing the base of A (= b^e)
+     ===================================================================== */
+  const DN1_ = [[3, 3, 0], [2, 4, 0], [2, 5, 1], [3, 4, 1], [10, 3, 0], [5, 3, 0], [4, 3, 0]], DN2_ = [[10, 4, 1], [5, 4, 1], [7, 3, 1], [6, 3, 1], [4, 4, 2], [2, 6, 2], [3, 5, 2], [8, 3, 1], [10, 5, 2], [9, 3, 1]];
+  const CF_ = [[4, 3], [5, 2], [7, 10], [6, 5], [9, 4], [8, 3], [2, 7], [3, 8], [10, 6]], SM_ = [[5, 2, 3, "+"], [3, 4, 2, "+"], [7, 3, 2, "+"], [10, 2, 4, "+"], [6, 5, 2, "−"], [4, 2, 5, "−"], [8, 3, 3, "−"], [2, 10, 2, "−"], [9, 6, 2, "+"]], BR_ = [[2, 3, 5], [3, 2, 4], [2, 4, 3], [5, 2, 2], [2, 2, 7], [10, 2, 3], [3, 3, 2]];
+  const CL_ = [[2, 3, 2], [2, 2, 3], [2, 4, 1], [3, 1, 3], [3, 2, 2], [10, 1, 2], [5, 1, 2], [2, 3, 3], [2, 1, 4], [10, 2, 2], [3, 2, 1]], ST_ = [[2, 5, 2], [2, 6, 4], [3, 4, 3], [3, 4, 2], [10, 5, 3], [2, 4, 4], [5, 3, 2], [3, 3, 3], [2, 6, 3], [10, 4, 1], [5, 3, 3]];
+  const LK_ = [[2, 4, 6, "×"], [2, 5, 3, "×"], [2, 3, 7, "×"], [2, 9, 5, "÷"], [2, 10, 6, "÷"], [2, 8, 4, "÷"], [2, 5, 5, "×"], [3, 3, 3, "×"], [3, 2, 4, "×"], [3, 6, 4, "÷"], [2, 10, 3, "÷"], [2, 4, 5, "×"]], WH_ = [[3, 4, 3, "×", [2, 9]], [5, 3, 2, "×", [10, 25]], [2, 5, 7, "×", [4, 8]], [3, 7, 4, "÷", [2, 9]], [7, 2, 3, "×", [2, 49]], [2, 11, 7, "÷", [4, 10]], [5, 5, 3, "÷", [10, 25]], [3, 3, 5, "×", [9, 27]]];
+  const ML_ = [[64, [2, 4, 8]], [16, [2, 4]], [81, [3, 9]], [256, [2, 4, 16]], [729, [3, 9, 27]], [625, [5, 25]], [10000, [10, 100]]], CP_ = [[2, 5], [2, 3], [3, 4], [2, 6], [2, 4], [3, 5], [2, 7], [2, 10], [4, 5]], OR_ = [[[2, 6], [3, 4], [5, 2]], [[2, 5], [3, 3], [5, 2]], [[2, 7], [5, 3], [10, 2]], [[2, 4], [3, 2], [5, 2]], [[2, 8], [3, 5], [6, 3]], [[4, 3], [3, 4], [7, 2]], [[2, 10], [10, 3], [3, 6]], [[2, 3], [3, 2], [4, 2]]];
+  const SB_ = [[4, 5, 2, 9, 2, 2], [8, 3, 2, 10, 2, 3], [9, 4, 3, 7, 3, 2], [4, 4, 2, 7, 2, 2], [27, 2, 3, 7, 3, 3], [16, 2, 2, 9, 2, 4], [25, 3, 5, 5, 5, 2], [9, 3, 3, 6, 3, 2], [100, 3, 10, 7, 10, 2]];
+  const Q3 = (k, L, N) => { const z = pick(L), q = { k }; N.forEach((n, i) => { q[n] = Array.isArray(z[i]) ? JSON.parse(JSON.stringify(z[i])) : z[i]; }); return q; };
+  function mk1(l){ if(l === "sweet") return Q3("dn", DN1_, ["b", "hi", "x"]); if(l === "mild") return Q3("dn", DN2_, ["b", "hi", "x"]); if(l === "med") return Math.random() < .5 ? Q3("cf", CF_, ["c", "b"]) : Q3("sm", SM_, ["a", "b", "n", "o"]); return Q3("br", BR_, ["b", "n", "c"]); }
+  function mk2(l){ if(l === "sweet") return Q3("cl", CL_, ["b", "n", "m"]); if(l === "mild") return Q3("st", ST_, ["b", "n", "m"]); if(l === "med") return Q3("lk", LK_, ["b", "n", "m", "o"]); return Q3("wh", WH_, ["b", "n", "m", "o", "W"]); }
+  function mk3(l){ if(l === "sweet") return Q3("ml", ML_, ["v", "B"]); if(l === "mild"){ const [a, b] = pick(CP_), f = Math.random() < .5; return { k:"cp", A:f ? [a, b] : [b, a], C:f ? [b, a] : [a, b] }; } if(l === "med") return { k:"or", P:shuf(pick(OR_).map(z => z.slice())) }; const z = pick(SB_); return { k:"sb", A:[z[0], z[1]], C:[z[2], z[3]], b:z[4], e:z[5] }; }
+  const shuf = L => { L = L.slice(); for(let i = L.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [L[i], L[j]] = [L[j], L[i]]; } return L; };
+  /* which rung of the ladder of b is v on? */
+  const rungOf = (b, v) => { let n = 0; while(pwV(b, n) < v) n++; return pwV(b, n) === v ? n : null; };
+  function derive(q){
+    const { b, n, m, c } = q; switch(q.k){
+      case "dn": return { v:1 }; case "cf": return { v:c }; case "sm": return { p:pwV(b, n), v:q.o === "+" ? 1 + pwV(b, n) : pwV(b, n) - 1 }; case "br": return { p:pwV(b, n), i:pwV(b, n) * c, v:1, w:pwV(b, n) };
+      case "cl": return { T:n + m, x:pwV(b, n), y:pwV(b, m), v:pwV(b, n + m) }; case "st": return { T:n - m, x:pwV(b, n), y:pwV(b, m), v:pwV(b, n - m) }; case "lk": case "wh": { const T = q.o === "×" ? n + m : n - m; return { T, x:pwV(b, n), y:pwV(b, m), v:pwV(b, T) }; }
+      case "ml": return { N:q.B.map(z => rungOf(z, q.v)) }; case "cp": case "sb": { const x = pwV(q.A[0], q.A[1]), y = pwV(q.C[0], q.C[1]); return { x, y, g:x > y ? 0 : x < y ? 1 : 2, T:q.k === "sb" ? q.e * q.A[1] : 0 }; } default: { const V = q.P.map(z => pwV(z[0], z[1])); return { V, O:V.map((v, i) => i).sort((i, j) => V[i] - V[j]) }; }
+    }
+  }
+  const pT = z => z[1] === 1 ? String(z[0]) : `${z[0]}^${z[1]}`;
+  /* the question as a row of maths */
+  const rowOf = q => { const { b, n, m, c } = q; switch(q.k){ case "dn": return `${b}^0`; case "cf": return `${c} × ${b}^0`; case "sm": return q.o === "+" ? `${q.a}^0 + ${b}^${n}` : `${b}^${n} − ${q.a}^0`; case "br": return `(${b}^${n} × ${c})^0`; case "cl": return `${pT([b, n])} × ${pT([b, m])}`; case "st": return `${pT([b, n])} ÷ ${pT([b, m])}`; case "lk": case "wh": return `${nS(pwV(b, n))} ${q.o} ${nS(pwV(b, m))}`; case "ml": return String(q.v); case "cp": case "sb": return `${pT(q.A)} or ${pT(q.C)}`; default: return q.P.map(pT).join(", "); } };
+  const qSig = q => JSON.stringify([q.tab, q.k, q.b, q.n, q.m, q.hi, q.x, q.c, q.a, q.o, q.v, q.B, q.A, q.C, q.P]);
+  const okQ = () => ({ ok:true });
+  const LMIX = ["sweet", "mild", "mild", "med", "med", "spicy"];
+  const FIRST = {
+    1:{ sweet:{ k:"dn", b:3, hi:3, x:0 }, mild:{ k:"dn", b:10, hi:4, x:1 }, med:{ k:"cf", c:4, b:3 }, spicy:{ k:"br", b:2, n:3, c:5 } },
+    2:{ sweet:{ k:"cl", b:2, n:3, m:2 }, mild:{ k:"st", b:2, n:5, m:2 }, med:{ k:"lk", b:2, n:4, m:6, o:"×" }, spicy:{ k:"wh", b:3, n:4, m:3, o:"×", W:[2, 9] } },
+    3:{ sweet:{ k:"ml", v:64, B:[2, 4, 8] }, mild:{ k:"cp", A:[2, 5], C:[5, 2] }, med:{ k:"or", P:[[2, 6], [3, 4], [5, 2]] }, spicy:{ k:"sb", A:[4, 5], C:[2, 9], b:2, e:2 } }
+  };
+  function atLev(t, l, i){ if(!FIRST[1][l]) l = "sweet"; const q = i === 0 ? JSON.parse(JSON.stringify(FIRST[t][l])) : [mk1, mk2, mk3][t - 1](l); return Object.assign({ tab:t, l }, q); }
+  const makeQ = (t, set) => atLev(t, set.lev === "mix" ? pick(LMIX) : set.lev);
+  const DEFQ = {}; TABS.forEach(t => { DEFQ[t] = () => atLev(t, S.set.lev === "mix" ? "sweet" : S.set.lev, 0); });
+  const outcomeOf = () => ["MA4-IND-C-01", "The zero index, and multiplying, dividing and comparing powers with numbers"];
+
+  /* =====================================================================
+     THE STEPS. st0 the picture before the answer, stV(v) after it, fin() at the end of the step
+     ===================================================================== */
+  function stepsFor(add0, q, R, set){ const add1 = mixAdd(add0, q), add = (id, t, tip, o) => { const a = o && o.ask; if(a && typeof (Object.getOwnPropertyDescriptor(a, "q") || {}).value === "string") a.q = nwS(a.q); if(a && a.why) Object.keys(a.why).forEach(k => { a.why[k] = nwS(a.why[k]); }); if(o && typeof o.say === "string") o.say = nwS(o.say); add1(id, t, tip, o); }; ({ dn:dnStep, cf:cfStep, sm:smStep, br:brStep, cl:clStep, st:stStep, lk:lkStep, wh:whStep, ml:mlStep, cp:cpStep, or:orStep, sb:sbStep })[q.k](add, q, R, set); add("live", "Explore", ["Move down the ladder, one rung at a time.", "Choose a rung, then climb or step down.", "Two ladders, side by side."][q.tab - 1], liveD()); }
+  const LR = (L, o) => Object.assign({ m:"lr", L:Array.isArray(L) ? L : [L] }, o || {}), wp = (b, n) => n === 1 ? nS(b) : `${b}^${n}`, eqv = (b, n) => n === 1 ? nS(b) : `${b}^${n} = ${nS(pwV(b, n))}`, who = q => WHO[hsh(qSig(q)) % 6], ln = (s, g, o) => LINE(HX(s), Object.assign({ gate:g }, o || {})), rng = (a, b) => { const L = []; for(let i = a; i <= b; i++) L.push(i); return L; };
+  const rgW = n => `rung ${n}`, rgs = n => n === 1 ? "1 rung" : `${n} rungs`, times = n => n === 2 ? "twice" : `${wN(n)} times`, valW = (b, n) => `${HX(`${b}^${n}`)} = ${nS(pwV(b, n))}`, ZERO = "Any number except 0, to the power of 0, is <b>1</b>.";
+  const dnA = (b, a, z) => rng(z, a - 1).reverse().map(i => [0, i + 1, i, `÷ ${b}`]), upA = (b, a, z) => rng(a, z - 1).map(i => [0, i, i + 1, `× ${b}`]), wLess = b => ({ 2:"half", 3:"a third", 4:"a quarter", 5:"a fifth", 10:"a tenth" })[b];
+
+  /* ---------------- 1: down to 0 ---------------- */
+  function dnStep(add, q, R, set){
+    const { b, hi, x } = q, all = rng(0, hi), given = all.filter(n => n > x), st = (k, o) => LR({ b, hi, v:all.filter(n => n > x || n >= k), q:all.filter(n => n <= x && n < k) }, o), Y = W3("1", "0", nS(b)), top = [...given].reverse().map(n => nS(pwV(b, n)));
+    add("call", "Say what you think", "The bottom rung.", { st0:st(x + 1), dur:500, ask:callQ(`This is the ladder of ${b}. What is on the bottom rung, ${HX(`${b}^0`)}?`, ["1", "0", nS(b)]) });
+    const a = pwV(b, hi), c = pwV(b, hi - 1); add("dwn", "Go down one rung", "What happens to the number?", { st0:st(x + 1), dur:200, ask:Object.assign(askD(`The numbers go ${top.join(", ")}. What happens each time you go down one rung?`, [[`Divide by ${b}`, Yes(`${nS(a)} ÷ ${b} = ${nS(c)}. One ${b} fewer is multiplied.`)], [`Subtract ${b}`, `${nS(a)} − ${b} = ${nS(a - b)}, not ${nS(c)}.`], ["Subtract 1", `That is what happens to the index. The number goes from ${nS(a)} to ${nS(c)}.`]]), { ms:1000 }), stV:() => st(x + 1, { mv:dnA(b, hi, x + 1) }), fin:() => st(x + 1, { mv:dnA(b, hi, x + 1) }), w:[SENT(`Go down one rung: <b>divide by ${b}</b>.`, { gate:"dwn" })] });
+    for(let n = x; n >= 1; n--){ const v = pwV(b, n), u = pwV(b, n + 1); add("r" + n, "Keep going down", `Divide by ${b} again.`, { st0:st(n + 1, { mv:dnA(b, hi, n + 1), at:[0, n + 1] }), dur:200, ask:Object.assign(askV(`You are at ${nS(u)}. Go down one rung. What is ${HX(`${b}^${n}`)}?`, v, `${nS(u)} ÷ ${b} = ${nS(v)}.`, [[u - b, `That is ${nS(u)} − ${b}. Going down divides by ${b}.`], [b * n, `${b} × ${n} = ${nS(b * n)}. Divide ${nS(u)} by ${b}.`], [n, "That is the index."], [0, `${nS(u)} ÷ ${b} isn’t 0.`], [u, "That is the rung above."]]), { ms:900 }), stV:() => st(n, { mv:dnA(b, hi, n), at:[0, n] }), fin:() => st(n, { mv:dnA(b, hi, n), at:[0, n] }), w:[ln(`${b}^${n} = ${nS(u)} ÷ ${b} = ${nS(v)}`, "r" + n)] }); }
+    add("r0", "One more rung", `Divide by ${b} again.`, { st0:st(1, { mv:dnA(b, hi, 1), at:[0, 1] }), dur:300, back:BA("call", Y), ask:Object.assign(askV(`You are at ${b}. Go down one more rung. What is ${HX(`${b}^0`)}?`, 1, `${b} ÷ ${b} = 1.`, [[0, `${b} − ${b} is 0. Going down divides, and ${b} ÷ ${b} is 1.`], [b, `That is the rung above. Divide it by ${b}.`]]), { ms:900 }), stV:() => st(0, { mv:dnA(b, hi, 0), at:[0, 0] }), fin:() => st(0, { mv:dnA(b, hi, 0), at:[0, 0] }), w:[ln(`${b}^0 = ${b} ÷ ${b}`, "r0"), ln("= 1", "r0", { ans:true })] });
+    add("ck", "Check it another way", "Step down as far as you climbed.", { st0:LR({ b, hi, on:[2, 0] }, { mv:[[0, 2, 0, `÷ ${b}^2`]], at:[0, 0] }), dur:700, ask:askD(`From rung 2, ${HX(`÷ ${b}^2`)} goes down 2 rungs, to ${rgW(0)}. What is ${b * b} ÷ ${b * b}?`, [["1", Yes("any number divided by itself is 1, except 0. The two ways agree.")], ["0", `${b * b} − ${b * b} is 0. How many ${b * b}s are in ${b * b}?`]]), w:[ln(`${b}^2 ÷ ${b}^2 = ${b * b} ÷ ${b * b} = 1`, "ck")] });
+    { const B = [12, 7, 100, 8][hsh(qSig(q)) % 4], c = B === b ? 15 : B; add("use", "Another ladder", "Does it matter which number it is?", { dur:200, ask:askV(`What is ${HX(`${c}^0`)}?`, 1, `the rung above is ${c}, and ${c} ÷ ${c} = 1.`, [[0, `The rung above is ${c}. What is ${c} ÷ ${c}?`], [c, `That is ${HX(`${c}^1`)}, one rung up.`]]), w:[SENT(ZERO, { gate:"use" })] }); }
+    if(set.what){ const L = [2, 3, 5, 10].filter(z => z !== b).slice(0, 2); add("wh", "Where do the ladders start?", "Look at the bottom rungs.", { st0:LR([L[0], b, L[1]].sort((i, j) => i - j).map(z => ({ b:z, hi:2, on:[0] }))), dur:600, ask:askD("What is the same on every ladder?", [["The bottom rung is 1", Yes("one rung below the base is the base divided by itself.")], ["The first rung is 1", "The first rung is the base. The bottom rung, with an index of 0, is 1."], ["The rungs go up by the same amount", `On the ladder of ${b} they go ${nS(1)}, ${nS(b)}, ${nS(b * b)}: each one is ${times(b)} the one below.`]]) }); }
+    if(set.tem) add("bad", "A tempting answer", "What does the index count?", { st0:st(0, { mv:dnA(b, hi, 0), at:[0, 0] }), dur:600, ask:askD(`${who(q)} says: “${HX(`${b}^0`)} is 0, because ${b} × 0 = 0.” What went wrong?`, [["The index isn’t a number to multiply by", `That’s right: ${valW(b, 2)}, not ${b} × 2. And one rung below ${b} is ${b} ÷ ${b} = 1.`], [`${b} × 0 isn’t 0`, "It is. But an index isn’t a number to multiply by."], ["Nothing", `One rung below ${b} is ${b} ÷ ${b}, and that is 1.`]]) });
+  }
+  function cfStep(add, q, R, set){
+    const { c, b } = q, Q = `${c} × ${b}^0`, L = { b, hi:2, v:[1, 2], q:[0] }, L1 = { b, hi:2, on:[0] }, cw = [nS(c), "1", "0"], CW = W3(...cw);
+    add("call", "Say what you think", "Read it slowly.", { st0:LR(L, { cap:Q }), dur:500, ask:callQ(`What is ${HX(Q)}?`, cw) });
+    add("bl", "What does the index belong to?", "The number it is written on.", { dur:200, ask:askD(`In ${HX(Q)}, what does the 0 belong to?`, [[`Only the ${b}`, Yes(`it is written on the ${b}. There are no brackets.`)], [`Both the ${c} and the ${b}`, `That would be written ${HX(`(${c} × ${b})^0`)}, with brackets.`], [`Only the ${c}`, `The 0 is written on the ${b}.`]]) });
+    add("z", `Work out ${HX(`${b}^0`)}`, "The bottom rung.", { st0:LR(L, { cap:Q, at:[0, 1] }), dur:300, ask:Object.assign(askV(`What is ${HX(`${b}^0`)}?`, 1, `one rung below ${b} is ${b} ÷ ${b} = 1.`, [[0, `One rung below ${b} is ${b} ÷ ${b}. What is that?`], [b, `That is ${HX(`${b}^1`)}.`]]), { ms:900 }), stV:() => LR(L1, { cap:`${c} × 1`, at:[0, 0], mv:[[0, 1, 0, `÷ ${b}`]] }), fin:() => LR(L1, { cap:`${c} × 1`, at:[0, 0], mv:[[0, 1, 0, `÷ ${b}`]] }), w:[LINE(HX(`${b}^0 = 1`), { gate:"z" }), ln(`${Q} = ${c} × 1`, "z")] });
+    add("ml", "Now multiply", `${c} × 1.`, { dur:200, back:BA("call", CW), ask:askV(`So what is ${HX(Q)}?`, c, `${c} × 1 = ${c}.`, [[1, `${HX(`${b}^0`)} is 1, and then it is multiplied by ${c}.`], [0, `${HX(`${b}^0`)} is 1, not 0.`], [c + 1, `That is ${c} + 1.`]]), stV:() => LR(L1, { cap:`${Q} = ${c}`, at:[0, 0] }), fin:() => LR(L1, { cap:`${Q} = ${c}`, at:[0, 0] }), w:[ln(`= ${c}`, "ml", { ans:true })] });
+    { const L = [[9, 2], [3, 7], [12, 5], [8, 10]], [i, j] = L[hsh(qSig(q)) % 4]; add("use", "Another one", "Which number has the 0?", { dur:200, ask:askV(`What is ${HX(`${j}^0 × ${i}`)}?`, i, `1 × ${i} = ${i}.`, [[0, `${HX(`${j}^0`)} is 1, not 0.`], [1, `${HX(`${j}^0`)} is 1, and then it is multiplied by ${i}.`], [i * j, `${HX(`${j}^0`)} is 1, not ${j}.`]]) }); }
+    if(set.what) add("wh", "What if there are brackets?", HX(`(${c} × ${b})^0`), { st0:LR({ b:c * b, hi:1, on:[0] }, { cap:`(${c} × ${b})^0 = ${nS(c * b)}^0` }), dur:500, ask:askV(`What is ${HX(`(${c} × ${b})^0`)}?`, 1, `the brackets come first: ${c} × ${b} = ${nS(c * b)}, and ${HX(`${nS(c * b)}^0`)} is 1.`, [[c, `Now the 0 belongs to everything in the brackets: ${HX(`${nS(c * b)}^0`)}.`], [0, `${HX(`${nS(c * b)}^0`)} is the bottom rung of a ladder. That is 1.`]]) });
+    if(set.tem) add("bad", "A tempting answer", "Where are the brackets?", { st0:LR(L1, { cap:`${Q} = ${c}`, at:[0, 0] }), dur:400, ask:askD(`${who(q)} says: “${HX(Q)} is ${HX(`${nS(c * b)}^0`)}, and that is 1.” What went wrong?`, [[`The ${c} and the ${b} were multiplied first`, `That’s right: the 0 belongs only to the ${b}, so work out ${HX(`${b}^0`)} first.`], [`${HX(`${nS(c * b)}^0`)} isn’t 1`, `It is. But there are no brackets, so the 0 belongs only to the ${b}.`], ["Nothing", `There are no brackets, so the 0 belongs only to the ${b}: ${c} × 1 = ${c}.`]]) });
+  }
+  function smStep(add, q, R, set){
+    const { a, b, n, o } = q, { p, v } = R, Q = rowOf(q), pl = o === "+", ord = pl ? [{ b:a, hi:1 }, { b, hi:n }] : [{ b, hi:n }, { b:a, hi:1 }], ia = pl ? 0 : 1, st = (za, zp, cap) => LR(ord.map((l, i) => i === ia ? Object.assign({}, l, za ? { on:[0] } : { v:[1], q:[0] }) : Object.assign({}, l, zp ? { on:[n] } : { v:rng(0, n - 1), q:[n] })), { cap:cap || Q }), cw = [nS(v), nS(pl ? p : p), nS(pl ? p + a : p - a)], CW = W3(...cw);
+    add("call", "Say what you think", pl ? "Two powers, added." : "One power is taken from the other.", { st0:st(0, 0), dur:500, ask:callQ(`What is ${HX(Q)}?`, cw) });
+    add("z", `Work out ${HX(`${a}^0`)}`, "The bottom rung.", { st0:st(0, 0), dur:200, ask:askV(`What is ${HX(`${a}^0`)}?`, 1, `one rung below ${a} is ${a} ÷ ${a} = 1.`, [[0, `One rung below ${a} is ${a} ÷ ${a}. What is that?`], [a, `That is ${HX(`${a}^1`)}.`]]), stV:() => st(1, 0), fin:() => st(1, 0), w:[ln(`${a}^0 = 1`, "z")] });
+    add("p", `Work out ${HX(`${b}^${n}`)}`, `Climb the ladder of ${b}.`, { st0:st(1, 0), dur:200, ask:askV(`What is ${HX(`${b}^${n}`)}?`, p, `${timesS(b, n)} = ${nS(p)}.`, [[b * n, `That is ${b} × ${n}. The index counts how many ${b}s are multiplied.`], [p / b, `That is one rung lower.`], [p * b, "That is one rung higher."]]), stV:() => st(1, 1), fin:() => st(1, 1), w:[ln(`${b}^${n} = ${nS(p)}`, "p")] });
+    add("ad", pl ? "Now add" : "Now subtract", "The powers come first.", { dur:200, back:BA("call", CW), ask:askV(`So what is ${HX(Q)}?`, v, pl ? `1 + ${nS(p)} = ${nS(v)}.` : `${nS(p)} − 1 = ${nS(v)}.`, [[p, `That uses 0 for ${HX(`${a}^0`)}. It is 1.`], [pl ? p + a : p - a, `That uses ${a} for ${HX(`${a}^0`)}. It is 1.`], [pl ? p - 1 : p + 1, pl ? "The powers are added." : "One is taken from the other."]]), stV:() => st(1, 1, `${Q} = ${nS(v)}`), fin:() => st(1, 1, `${Q} = ${nS(v)}`), w:[LINE(HX(`${Q} = ${pl ? `1 + ${nS(p)}` : `${nS(p)} − 1`}`), { gate:"ad" }), ln(`= ${nS(v)}`, "ad", { ans:true })] });
+    { const L = [["6^0 + 7^0", 2, "1 + 1 = 2.", [[0, "Each one is 1, not 0."], [1, "There are two of them."], [13, "Each one is 1."]]], ["3^2 + 9^0", 10, "9 + 1 = 10.", [[9, `${HX("9^0")} is 1, not 0.`], [18, `${HX("9^0")} is 1, not 9.`]]], ["10^2 − 8^0", 99, "100 − 1 = 99.", [[100, `${HX("8^0")} is 1, not 0.`], [92, `${HX("8^0")} is 1, not 8.`]]], ["2^4 − 3^0", 15, "16 − 1 = 15.", [[16, `${HX("3^0")} is 1, not 0.`], [13, `${HX("3^0")} is 1, not 3.`]]]], z = L[hsh(qSig(q)) % 4]; add("use", "Another one", "The powers come first.", { dur:200, ask:askV(`What is ${HX(z[0])}?`, z[1], z[2], z[3]) }); }
+    if(set.what) add("wh", "What if the two bases are swapped?", `${HX(`${b}^0`)} ${o} ${HX(`${a}^${n}`)}`.replace(/^(.*) − (.*)$/, "$2 − $1"), { dur:200, ask:askV(`What is ${HX(pl ? `${b}^0 + ${a}^${n}` : `${a}^${n} − ${b}^0`)}?`, pl ? 1 + pwV(a, n) : pwV(a, n) - 1, pl ? `1 + ${nS(pwV(a, n))} = ${nS(1 + pwV(a, n))}.` : `${nS(pwV(a, n))} − 1 = ${nS(pwV(a, n) - 1)}.`, [[v, `That is ${HX(Q)}. Now the ${a} has the index ${n}.`], [pwV(a, n), `${HX(`${b}^0`)} is 1, not 0.`], [pl ? 1 + a * n : a * n - 1, `${HX(`${a}^${n}`)} is ${timesS(a, n)}.`]]) });
+    if(set.tem) add("bad", "A tempting answer", "Check the bottom rung.", { dur:200, ask:askD(`${who(q)} says: “${HX(Q)} is ${nS(p)}, because ${HX(`${a}^0`)} is nothing.” What went wrong?`, [[`${HX(`${a}^0`)} is 1`, `That’s right: ${a} ÷ ${a} = 1, so the answer is ${nS(v)}.`], [`${HX(`${b}^${n}`)} isn’t ${nS(p)}`, `It is: ${timesS(b, n)} = ${nS(p)}.`], ["Nothing", `One rung below ${a} is ${a} ÷ ${a} = 1.`]]) });
+  }
+  function brStep(add, q, R, set){
+    const { b, n, c } = q, { p, i } = R, Q1 = `(${b}^${n} × ${c})^0`, Q2 = `${b}^${n} × ${c}^0`, A = o => LR(Object.assign({ b:i, hi:1 }, o ? { on:[0] } : { v:[1], q:[0] }), { cap:o ? `${Q1} = 1` : `${Q1} = ${nS(i)}^0` }), B = o => LR([Object.assign({ b, hi:n }, { on:[n] }), Object.assign({ b:c, hi:1 }, o ? { on:[0] } : { v:[1], q:[0] })], { cap:o ? `${Q2} = ${nS(p)}` : Q2 }), S0 = LR([{ b, hi:n, on:[n] }, { b:c, hi:1, v:[1], q:[0] }], { cap:Q1 }), Y = W3("no", "yes");
+    add("call", "Say what you think", "Look at the brackets.", { st0:S0, dur:500, ask:{ q:`Are ${HX(Q1)} and ${HX(Q2)} worth the same?`, opts:[["b", "Yes"], ["a", "No"]], ok:"a", hold:true, keep:true, why:{} } });
+    add("in", "Inside the brackets first", HX(Q1), { st0:S0, dur:200, ask:Object.assign(askV(`What is inside the brackets: ${HX(`${b}^${n} × ${c}`)}?`, i, `${nS(p)} × ${c} = ${nS(i)}.`, [[b * n * c, `${HX(`${b}^${n}`)} is ${timesS(b, n)} = ${nS(p)}, not ${b} × ${n}.`], [p + c, `That is ${nS(p)} + ${c}.`], [p, `Then multiply by ${c}.`]]), { ms:900 }), stV:() => A(0), fin:() => A(0), w:[LINE(HX(`${Q1} = (${nS(p)} × ${c})^0`)), ln(`= ${nS(i)}^0`, "in")] });
+    add("z", `Work out ${HX(`${nS(i)}^0`)}`, `The bottom rung of the ladder of ${nS(i)}.`, { st0:A(0), dur:200, ask:askV(`What is ${HX(`${nS(i)}^0`)}?`, 1, `${nS(i)} ÷ ${nS(i)} = 1. The size of the number doesn’t matter.`, [[0, `One rung below ${nS(i)} is ${nS(i)} ÷ ${nS(i)}.`], [i, `That is ${HX(`${nS(i)}^1`)}.`]]), stV:() => A(1), fin:() => A(1), w:[ln("= 1", "z", { ans:true })] });
+    add("ot", "Now without the brackets", HX(Q2), { st0:B(0), dur:600, back:BA("call", Y), ask:askV(`What is ${HX(Q2)}?`, p, `${nS(p)} × 1 = ${nS(p)}. So the two aren’t the same.`, [[1, `Now the 0 belongs only to the ${c}.`], [0, `${HX(`${c}^0`)} is 1, not 0.`], [i, `${HX(`${c}^0`)} is 1, not ${c}.`]]), stV:() => B(1), fin:() => B(1), w:[ln(`${Q2} = ${nS(p)} × 1`, "ot"), ln(`= ${nS(p)}`, "ot", { ans:true })] });
+    add("ru", "What is the difference?", "What does the 0 belong to?", { dur:200, ask:askD(`In ${HX(Q1)}, what does the index 0 belong to?`, [["Everything in the brackets", Yes("the brackets make one number, and that number has the index 0.")], [`Only the ${c}`, `That is ${HX(Q2)}, without brackets.`], [`Only the ${HX(`${b}^${n}`)}`, "The 0 is outside the brackets, so it belongs to all of it."]]), w:[SENT(ZERO, { gate:"ru" })] });
+    { const L = [["(3^2 + 4)^0", 1, "9 + 4 = 13, and one rung below 13 is 13 ÷ 13.", [[13, "That is the number inside. It has an index of 0."], [0, "It is 13 ÷ 13, not 13 − 13."], [10, "The 0 belongs to everything in the brackets."]]], ["5 × (2^3)^0", 5, `${HX("8^0")} is 1, and 5 × 1 = 5.`, [[1, "The 5 is outside the brackets."], [0, `${HX("8^0")} is 1, not 0.`], [40, `${HX("8^0")} is 1, not 8.`]]], ["(10 − 7)^0 + 2", 3, `${HX("3^0")} is 1, and 1 + 2 = 3.`, [[2, `${HX("3^0")} is 1, not 0.`], [5, `${HX("3^0")} is 1, not 3.`], [1, "The 2 is outside the brackets."]]]], z = L[hsh(qSig(q)) % 3]; add("use", "Another one", "The brackets first.", { dur:200, ask:askV(`What is ${HX(z[0])}?`, z[1], z[2], z[3]) }); }
+    if(set.what) add("wh", "Which is larger?", "Work out each one.", { dur:200, ask:askD(`Which is larger, ${HX("100^0")} or ${HX("1^{100}")}?`, [["They are the same", Yes("both are 1. A row of a hundred 1s, all multiplied, is still 1.")], [HX("100^0"), `It is 1. What do you get when you multiply a hundred 1s?`], [HX("1^{100}"), "Multiplying by 1 changes nothing, however many times you do it."]]) });
+    if(set.tem) add("bad", "A tempting answer", "Test it.", { st0:A(1), dur:500, ask:askD(`${who(q)} says: “${HX(Q1)} must be large, because ${nS(i)} is large.” What went wrong?`, [["The bottom rung is 1 on every ladder", `That’s right: ${nS(i)} ÷ ${nS(i)} = 1.`], [`${nS(i)} isn’t inside the brackets`, `It is: ${nS(p)} × ${c} = ${nS(i)}. But the index is 0.`], ["Nothing", `${nS(i)} ÷ ${nS(i)} = 1.`]]) });
+  }
+
+  /* ---------------- 2: climb and step down ---------------- */
+  const EX = (q, r, L) => { const z = L[hsh(qSig(q)) % L.length]; return z; };
+  function clStep(add, q, R, set){
+    const { b, n, m } = q, { T, x, y, v } = R, Q = rowOf(q), hi = T + (T < 6 ? 1 : 0), S = o => LR({ b, hi, on:[n] }, Object.assign({ at:[0, n] }, o)), E_ = o => LR({ b, hi, on:[n, T] }, Object.assign({ at:[0, T], mv:upA(b, n, T) }, o)), wr = [[b, n * m, `${n} × ${m} = ${n * m}. Climb ${rgs(m)} from ${rgW(n)}.`], [b * b, T, `You stay on the ladder of ${b}.`], [b, T + 1, `Count the rungs again: ${n} + ${m}.`]], cw = callP("", b, T, wr), CW = W3(...cw);
+    add("call", "Say what you think", "Which rung will you land on?", { st0:S(), dur:500, ask:callQ(`Start on ${rgW(n)} and multiply by ${HX(pT([b, m]))}. Where do you land?`, cw) });
+    add("cl", "How far do you climb?", `Each rung up is × ${b}.`, { st0:S(), dur:200, ask:Object.assign(askD(`${m === 1 ? `× ${b}` : `${HX(`× ${b}^${m}`)} is ${Array(m).fill(`× ${b}`).join(" ")}`}. How many rungs is that?`, [[String(m), Yes(m === 1 ? "one step up." : `${wN(m)} steps up, one for each ${b}.`)], m === y || y > 40 ? [String(m + 1), `Count the ${b}s.`] : [nS(y), `${HX(`${b}^${m}`)} is ${nS(y)}, but one rung up is × ${b}. Count the ${b}s.`], [String(n + m), `That is where you land. How many rungs do you climb?`]].filter((z, i, L) => L.findIndex(w => w[0] === z[0]) === i)), { ms:1100 }), stV:() => E_({ at:[0, T] }), fin:() => E_() });
+    add("ld", "Where do you land?", "Read the rung.", { dur:200, back:BA("call", CW), ask:askP(`So what is ${HX(Q)} as a single power?`, b, T, `${rgW(n)}, up ${m}, is ${rgW(T)}.`, wr), w:[ln(`${Q} = ${b}^${T}`, "ld", { ans:true })] });
+    add("ck", "Check the numbers", "Work out both sides.", { dur:200, ask:askV(`What is ${nS(x)} × ${nS(y)}?`, v, `${rgW(T)} is ${nS(v)} as well.`, [[x + y, `That is ${nS(x)} + ${nS(y)}.`], [v / b, `That is one rung too low.`], [v * b, `That is one rung too high.`]]), w:[ln(`${nS(x)} × ${nS(y)} = ${nS(v)}`, "ck")] });
+    add("ru", "Say it in words", "What happens to the index?", { dur:200, ask:askD("Multiplying by a power climbs the ladder. So what happens to the indices?", [["Add them", Yes(`${n} + ${m} = ${T}.`)], n * m === T ? ["Subtract them", "That goes down the ladder."] : ["Multiply them", `${n} × ${m} = ${n * m}, but you land on ${rgW(T)}.`]]), w:[SENT("Multiply by a power: climb, and <b>add</b> the indices.", { gate:"ru" })] });
+    { const z = EX(q, R, [[7, 6, 5], [5, 9, 4], [3, 12, 8], [6, 20, 3]]); add("use", "A taller ladder", "You don’t have to draw it.", { dur:200, ask:askP(`From ${rgW(z[1])} of the ladder of ${z[0]}, climb ${rgs(z[2])}: ${HX(`${z[0]}^${z[1]} × ${z[0]}^${z[2]}`)}. Where do you land?`, z[0], z[1] + z[2], `${z[1]} + ${z[2]} = ${z[1] + z[2]}.`, [[z[0], z[1] * z[2], "Climb the rungs one at a time. That adds."], [z[0], z[1] - z[2], "That goes down the ladder."]]) }); }
+    if(set.what) add("wh", "What if you start on the bottom rung?", HX(`${b}^0 × ${pT([b, m])}`), { st0:LR({ b, hi, on:[0, m] }, { at:[0, m], mv:upA(b, 0, m) }), dur:500, ask:askP(`What is ${HX(`${b}^0 × ${pT([b, m])}`)}?`, b, m, `1 × ${nS(y)} = ${nS(y)}. The bottom rung is 1, and multiplying by 1 changes nothing.`, [[b, 0, `You climb ${rgs(m)} from the bottom.`], [b, m + 1, `Start on rung 0, not rung 1.`]]) });
+    if(set.tem && n * m !== T) add("bad", "A tempting answer", "Count the rungs.", { st0:E_(), dur:500, ask:askD(`${who(q)} says: “${HX(Q)} is ${HX(wp(b, n * m))}, because ${n} × ${m} = ${n * m}.” What went wrong?`, [["Climbing adds rungs", `That’s right: ${rgW(n)}, up ${m}, is ${rgW(T)}.`], [`${n} × ${m} isn’t ${n * m}`, `It is. But you climb ${rgs(m)} from ${rgW(n)}.`], ["Nothing", `${up1(eqW(b, n * m))}, but ${nS(x)} × ${nS(y)} = ${nS(v)}.`]]) });
+  }
+  const eqW = (b, n) => n === 1 ? `${rgW(1)} is ${nS(b)}` : valW(b, n);
+  function stStep(add, q, R, set){
+    const { b, n, m } = q, { T, x, y, v } = R, Q = rowOf(q), S = o => LR({ b, hi:n, on:[n] }, Object.assign({ at:[0, n] }, o)), E_ = o => LR({ b, hi:n, on:[n, T] }, Object.assign({ at:[0, T], mv:dnA(b, n, T) }, o)), wr = [[b, n / m, `${n} ÷ ${m} = ${n / m}. Step down ${rgs(m)} from ${rgW(n)}.`], [1, T, `You stay on the ladder of ${b}.`], [b, n + m, "That climbs. Dividing goes down."], [b, T + 1, `Count the rungs again: ${n} − ${m}.`]], ps = (B, k) => HX(k === 0 ? `${B}^0` : wp(B, k)), cw = [ps(b, T), ...pwL([b, T], wr.filter(z => !(z[0] === 1))).map(z => ps(z[0], z[1]))], CW = W3(...cw);
+    add("call", "Say what you think", "Which rung will you land on?", { st0:S(), dur:500, ask:callQ(`Start on ${rgW(n)} and divide by ${HX(pT([b, m]))}. Where do you land?`, cw) });
+    add("cl", "How far do you go down?", `Each rung down is ÷ ${b}.`, { st0:S(), dur:200, ask:Object.assign(askD(`${m === 1 ? `÷ ${b}` : `${HX(`÷ ${b}^${m}`)} is ${Array(m).fill(`÷ ${b}`).join(" ")}`}. How many rungs down is that?`, [[String(m), Yes(m === 1 ? "one step down." : `${wN(m)} steps down, one for each ${b}.`)], m === y || y > 40 ? [String(m + 1), `Count the ${b}s.`] : [nS(y), `${HX(`${b}^${m}`)} is ${nS(y)}, but one rung down is ÷ ${b}. Count the ${b}s.`], [String(T), "That is where you land. How many rungs do you go down?"]].filter((z, i, L) => L.findIndex(w => w[0] === z[0]) === i)), { ms:1100 }), stV:() => E_(), fin:() => E_() });
+    add("ld", "Where do you land?", "Read the rung.", { dur:200, back:BA("call", CW), ask:askD(`So what is ${HX(Q)} as a power of ${b}?`, [[ps(b, T), Yes(`${rgW(n)}, down ${m}, is ${rgW(T)}.`)], ...pwL([b, T], wr.filter(z => !(z[0] === 1))).map(z => [ps(z[0], z[1]), z[2]])]), w:[ln(T === 0 ? `${Q} = ${b}^0` : `${Q} = ${wp(b, T)}`, "ld", { ans:true })] });
+    add("ck", "Check the numbers", "Work out both sides.", { dur:200, ask:askV(`What is ${nS(x)} ÷ ${nS(y)}?`, v, `${rgW(T)} is ${nS(v)} as well.`, [[x - y, `That is ${nS(x)} − ${nS(y)}.`], [v * b, "That is one rung too high."], [v / b, "That is one rung too low."]]), w:[ln(`${nS(x)} ÷ ${nS(y)} = ${nS(v)}`, "ck")] });
+    add("ru", "Say it in words", "What happens to the index?", { dur:200, ask:askD("Dividing by a power steps down the ladder. So what happens to the indices?", [["Subtract them", Yes(`${n} − ${m} = ${T}.`)], n / m === T ? ["Add them", "That climbs the ladder."] : ["Divide them", `${n} ÷ ${m} = ${cutD(n / m)}, but you land on ${rgW(T)}.`]]), w:[SENT("Divide by a power: step down, and <b>subtract</b> the indices.", { gate:"ru" })] });
+    { const z = EX(q, R, [[7, 9, 4], [5, 12, 5], [3, 20, 8], [6, 10, 3]]); add("use", "A taller ladder", "You don’t have to draw it.", { dur:200, ask:askP(`From ${rgW(z[1])} of the ladder of ${z[0]}, step down ${rgs(z[2])}: ${HX(`${z[0]}^${z[1]} ÷ ${z[0]}^${z[2]}`)}. Where do you land?`, z[0], z[1] - z[2], `${z[1]} − ${z[2]} = ${z[1] - z[2]}.`, [[z[0], z[1] + z[2], "That climbs the ladder."], [z[0], z[1] / z[2], "Step down the rungs one at a time. That subtracts."], [z[0], z[1] - z[2] + 1, "Count the rungs again."]]) }); }
+    if(set.what) add("wh", T === 0 ? "What if you step down one rung less?" : "What if you step down all the way?", T === 0 ? HX(`${b}^${n} ÷ ${wp(b, n - 1)}`) : HX(`${b}^${n} ÷ ${b}^${n}`), T === 0 ? { dur:200, ask:askV(`What is ${HX(`${b}^${n} ÷ ${wp(b, n - 1)}`)}?`, b, `you land on ${rgW(1)}, and that is ${b}.`, [[1, `That is ${rgW(0)}. Now you stop one rung sooner.`], [0, "There is no 0 anywhere on a ladder."]]) } : { st0:LR({ b, hi:n, on:[n, 0] }, { at:[0, 0], mv:dnA(b, n, 0) }), dur:500, ask:askV(`What is ${HX(`${b}^${n} ÷ ${b}^${n}`)}?`, 1, `you land on ${rgW(0)}, and ${HX(`${b}^0 = 1`)}.`, [[0, `The bottom rung is ${HX(`${b}^0`)}, and that is 1.`], [b, `That is ${rgW(1)}. There is one more rung to go down.`]]) });
+    if(set.tem && n / m !== T) add("bad", "A tempting answer", "Work it out and see.", { st0:E_(), dur:500, ask:askD(`${who(q)} says: “${HX(Q)} is ${ps(1, Math.max(1, T)).replace(/<[^>]+>/g, "") === "1" ? "1" : HX(`1^${T}`)}, because ${b} ÷ ${b} = 1.” What went wrong?`, T === 0 ? [["Nothing", `That’s right: ${nS(x)} ÷ ${nS(y)} = 1. Every ${b} is divided by a ${b}.`], ["You can’t land on the bottom rung", "You can. The bottom rung is 1."]] : [[`You are still on the ladder of ${b}`, `That’s right: ${rgW(T)} of the ladder of ${b} is ${nS(v)}.`], [`${b} ÷ ${b} isn’t 1`, `It is. But you land on ${rgW(T)} of the ladder of ${b}.`], ["Nothing", `${nS(x)} ÷ ${nS(y)} = ${nS(v)}, not 1.`]]) });
+  }
+  const cutD = x => { const k = Math.floor(x * 100 + 1e-7) / 100; return `${vs(k)}${Math.abs(k - x) < 1e-9 ? "" : "…"}`; };
+  function lkStep(add, q, R, set){
+    const { b, n, m, o } = q, { T, x, y, v } = R, Q = rowOf(q), up = o === "×", hi = Math.max(n, m, T), S = z => LR({ b, hi }, z), f = up ? upA : dnA, wT = up ? n * m : n + m, cw = [nS(v), nS(v * b), nS(v / b)].filter(z => !/\./.test(z)), CW = W3(...cw), w = up ? "climb" : "step down";
+    add("call", "Say what you think", up ? "Is there a quick way?" : "Is there a quick way?", { st0:S(), dur:500, ask:callQ(`The ladder of ${b} is on the board. What do you think ${Q} is?`, cw) });
+    add("fx", `Find ${nS(x)}`, "Which rung is it on?", { st0:S(), dur:200, ask:Object.assign(askV(`Which rung is ${nS(x)} on?`, n, `${valW(b, n)}.`, [[x / b, `${nS(x)} ÷ ${b} = ${nS(x / b)}. Read the index beside ${nS(x)}.`], [n + 1, `${valW(b, n + 1)}.`], [n - 1, `${up1(eqW(b, n - 1))}.`]]), { ms:500 }), stV:() => LR({ b, hi, on:[n] }, { at:[0, n] }), fin:() => LR({ b, hi, on:[n] }, { at:[0, n] }), w:[ln(`${nS(x)} = ${b}^${n}`, "fx")] });
+    add("fy", `Now ${nS(y)}`, `How far does ${o} ${nS(y)} go?`, { dur:200, ask:Object.assign(askV(`${nS(y)} is on the ladder too. So ${o} ${nS(y)} ${up ? "climbs" : "steps down"} how many rungs?`, m, `${valW(b, m)}, so ${w} ${rgs(m)}.`, [[y / b, `Read the index beside ${nS(y)}.`], [m + 1, `${valW(b, m + 1)}.`], [m - 1, `${up1(eqW(b, m - 1))}.`]]), { ms:1300 }), stV:() => LR({ b, hi, on:[n, T] }, { at:[0, T], mv:f(b, n, T) }), fin:() => LR({ b, hi, on:[n, T] }, { at:[0, T], mv:f(b, n, T) }), w:[ln(`${nS(y)} = ${b}^${m}`, "fy")] });
+    add("ld", "Read the answer", "Look at the rung you land on.", { dur:200, back:BA("call", CW), ask:askV(`You land on ${rgW(T)}. So what is ${Q}?`, v, `${n} ${up ? "+" : "−"} ${m} = ${T}, and ${rgW(T)} is ${nS(v)}.`, [[v * b, `That is ${rgW(T + 1)}.`], [v / b, `That is ${rgW(T - 1)}.`], [T, "That is the rung. Read the number on it."]]), w:[ln(`${Q} = ${T === 0 ? `${b}^0` : wp(b, T)}`, "ld"), ln(`= ${nS(v)}`, "ld", { ans:true })] });
+    { const L = [["32 × 8", 2, 5, 3, 1], ["256 ÷ 32", 2, 8, 5, -1], ["9 × 27", 3, 2, 3, 1], ["1024 ÷ 64", 2, 10, 6, -1]].filter(z => !(z[1] === b && z[2] === n && z[3] === m)), z = EX(q, R, L), t = z[2] + z[4] * z[3]; add("use", "Another one", `The ladder of ${z[1]} is on the board.`, { st0:LR({ b:z[1], hi:Math.max(z[2], t) }), dur:500, ask:askV(`Use the ladder. What is ${z[0].replace("1024", nS(1024))}?`, pwV(z[1], t), `${z[2]} ${z[4] > 0 ? "+" : "−"} ${z[3]} = ${t}, and ${rgW(t)} is ${nS(pwV(z[1], t))}.`, [[pwV(z[1], t + 1), `That is ${rgW(t + 1)}, but ${z[2]} ${z[4] > 0 ? "+" : "−"} ${z[3]} = ${t}.`], [pwV(z[1], t - 1), `That is ${rgW(t - 1)}, but ${z[2]} ${z[4] > 0 ? "+" : "−"} ${z[3]} = ${t}.`]]) }); }
+    if(set.what) add("wh", "Why does it work?", "Multiplying became adding.", { st0:LR({ b, hi, on:[n, T] }, { at:[0, T], mv:f(b, n, T) }), dur:500, ask:askD(`Why can you ${up ? "add" : "subtract"} the rungs instead of ${up ? "multiplying" : "dividing"} the numbers?`, [[`Each rung ${up ? "up" : "down"} is ${o} ${b}`, Yes(`${o} ${nS(y)} is the same as ${o} ${b}, ${wN(m)} time${m === 1 ? "" : "s"}.`)], [`${nS(x)} ${up ? "+" : "−"} ${nS(y)} is the answer`, `${nS(x)} ${up ? "+" : "−"} ${nS(y)} = ${nS(up ? x + y : x - y)}. It is the rungs that you ${up ? "add" : "subtract"}.`], [`The rungs go up by ${b}`, `The numbers aren’t ${b} apart. Each one is ${times(b)} the one below.`]]) });
+    if(set.tem && wT !== T) add("bad", "A tempting answer", "Which rung?", { dur:200, ask:askD(`${who(q)} says: “${nS(x)} is on ${rgW(n)} and ${nS(y)} is on ${rgW(m)}, so ${Q} is on ${rgW(wT)}.” What went wrong?`, [[up ? "The rungs were multiplied" : "The rungs were added", `That’s right: ${up ? `climb ${m} from ${rgW(n)}` : `step down ${m} from ${rgW(n)}`}, and you land on ${rgW(T)}.`], [`${nS(x)} isn’t on ${rgW(n)}`, `It is: ${valW(b, n)}.`], ["Nothing", `${up ? "Climb" : "Step down"} ${m} from ${rgW(n)}: that is ${rgW(T)}.`]]) });
+  }
+  function whStep(add, q, R, set){
+    const { b, n, m, o, W } = q, { T, x, y, v } = R, Q = rowOf(q), up = o === "×", hi = Math.max(n, m, T), bs = [b, ...W].sort((i, j) => i - j), M = Math.max(x, y), top = z => { let k = 0; while(pwV(z, k + 1) <= M) k++; return Math.max(1, k); }, S0 = LR(bs.map((z, i) => ({ b:z, hi:top(z), c:i }))), ci = bs.indexOf(b), kn = Math.max(n, m), vis = z => rng(0, hi).filter(k => k <= Math.min(kn, hi) || z), H = z => LR({ b, hi, c:ci, v:vis(z), q:z ? [] : rng(kn + 1, hi), on:[n] }, { at:[0, n] }), E_ = z => LR({ b, hi, c:ci, v:vis(z), q:z ? [] : rng(kn + 1, hi), on:[n, T] }, { at:[0, T], mv:(up ? upA : dnA)(b, n, T) }), pw = z => { const a = rungOf(z, x), c = rungOf(z, y); return a != null && c != null ? 3 : a != null ? 1 : c != null ? 2 : 0; }, Lw = bs.filter(z => z !== b).map(z => [`The ladder of ${z}`, { 0:`Neither ${nS(x)} nor ${nS(y)} is a rung of it.`, 1:`${nS(x)} is on it, but ${nS(y)} isn’t.`, 2:`${nS(y)} is on it, but ${nS(x)} isn’t.`, 3:"Both are on it, but the rungs are further apart." }[pw(z)]]);
+    add("call", "Choose a ladder", "It needs both numbers.", { st0:S0, dur:500, ask:askD(`${Q}: which ladder has both ${nS(x)} and ${nS(y)} on it?`, [[`The ladder of ${b}`, Yes(`${valW(b, n)}, and ${eqW(b, m)}.`)], ...Lw]) });
+    add("fx", `Write both as powers of ${b}`, "Read the rungs.", { st0:H(0), dur:700, ask:askD(`So how can you write ${Q}?`, [[HX(`${b}^${n} ${o} ${pT([b, m])}`), Yes(`${nS(x)} is on ${rgW(n)}, and ${nS(y)} is on ${rgW(m)}.`)], [HX(`${pT([b, n + 1])} ${o} ${pT([b, m])}`), `${valW(b, n + 1)}, not ${nS(x)}.`], [HX(`${b}^${n} ${o} ${pT([b, up && m > 1 ? m - 1 : up ? m + 2 : m + 1])}`), `${!up ? valW(b, m + 1) : m > 2 ? valW(b, m - 1) : m === 2 ? `${HX(`${b}^1`)} is ${b}` : valW(b, m + 2)}, not ${nS(y)}.`]]), w:[ln(`${Q} = ${b}^${n} ${o} ${pT([b, m])}`, "fx")] });
+    add("ld", up ? "Climb" : "Step down", `From ${rgW(n)}.`, { st0:H(0), dur:200, ask:Object.assign(askD(`Which rung do you land on?`, [[HX(wp(b, T)), Yes(`${n} ${up ? "+" : "−"} ${m} = ${T}.`)], ...pwL([b, T], up ? [[b, n * m, `${n} × ${m} = ${n * m}. Climb ${rgs(m)} from ${rgW(n)}.`], [b, T + 1, `${n} + ${m} = ${T}.`], [b, T - 1, `${n} + ${m} = ${T}.`]] : [[b, n + m, "That climbs. Dividing goes down."], [b, T + 1, `${n} − ${m} = ${T}.`], [b, T - 1, `${n} − ${m} = ${T}.`]]).map(z => [HX(wp(z[0], z[1])), z[2]])]), { ms:1300 }), stV:() => E_(0), fin:() => E_(0), w:[ln(`= ${wp(b, T)}`, "ld", { ans:true })] });
+    { const L = rng(kn + 1, T).map(k => nS(pwV(b, k))); add("rd", "Read the number", up ? "Keep multiplying up the ladder." : "Read the rung.", { dur:200, ask:askV(up ? `From ${nS(pwV(b, kn))}, keep multiplying by ${b}${L.length > 1 ? `: ${L.slice(0, -1).join(", ")}, …` : ""}. What is on ${rgW(T)}?` : `What is on ${rgW(T)}?`, v, `${Q} = ${nS(v)}.`, [[v * b, `That is ${rgW(T + 1)}.`], [v / b, `That is ${rgW(T - 1)}.`], [b * T, `${b} × ${T} = ${nS(b * T)}. Keep multiplying by ${b}.`]]), stV:() => E_(1), fin:() => E_(1), w:[ln(`= ${nS(v)}`, "rd")] }); }
+    { const z = EX(q, R, [["125 × 25", 5, 5, [2, 10], "5", "125 = 5^3 and 25 = 5^2"], ["64 × 32", 2, 11, [4, 8], "2", "64 = 2^6 and 32 = 2^5"], ["1000 × 10 000", 10, 7, [2, 5], "10", "1000 = 10^3 and 10 000 = 10^4"], ["49 × 343", 7, 5, [3, 21], "7", "49 = 7^2 and 343 = 7^3"]].filter(z => z[1] !== b)); add("use", "Which ladder now?", z[0].replace(/ 000/g, "\u202F000"), { dur:200, ask:askD(`Which ladder would you use for ${z[0].replace(/ 000/g, "\u202F000")}?`, [[`The ladder of ${z[1]}`, Yes(`${z[5].replace(/10 000/, "10\u202F000").split(" and ").map(HX).join(" and ")}.`)], ...z[3].map(k => [`The ladder of ${k}`, "It doesn’t have both numbers on it."])]) }); }
+    if(set.what) add("wh", "What if there is no ladder?", "Not every pair of numbers shares one.", { dur:200, ask:askD("Is there a ladder with both 8 and 9 on it?", [["No", `That’s right: 8 is made of 2s, and 9 is made of 3s.`], ["Yes", "8 is made of 2s, and 9 is made of 3s. No ladder has both."]]) });
+    if(set.tem) add("bad", "A tempting answer", "Which rung?", { dur:200, ask:askD(`${who(q)} says: “${nS(x)} is ${HX(wp(b, n))} and ${nS(y)} is ${HX(wp(b, m))}, so ${Q} is ${HX(up ? `${b * b}^${T}` : T === 1 ? "1" : `1^${T}`)}.” What went wrong?`, [[`You stay on the ladder of ${b}`, `That’s right: you land on ${rgW(T)} of the ladder of ${b}, ${HX(wp(b, T))}.`], [`${nS(x)} isn’t ${HX(wp(b, n))}`, `It is: ${valW(b, n)}.`], ["Nothing", `Each move is ${o} ${b}, so you stay on the ladder of ${b}.`]]) });
+  }
+
+  /* ---------------- 3: many ladders ---------------- */
+  function mlStep(add, q, R, set){
+    const { v, B } = q, { N } = R, k = B.length, S = (z, o) => LR(B.map((b, i) => Object.assign({ b, hi:N[i] }, i < z ? { on:[N[i]] } : {})), o), ways = B.map((b, i) => `${b}^${N[i]}`), Y = W3("yes", "no"), L0 = LR([{ b:B[k - 1], hi:N[k - 1], on:[N[k - 1]] }]);
+    add("call", "Say what you think", "Yes or no.", { st0:L0, dur:500, ask:{ q:`${HX(`${nS(v)} = ${ways[k - 1]}`)}. Can ${nS(v)} be written as a power of a <b>smaller</b> number too?`, opts:[["a", "Yes"], ["b", "No"]], ok:"a", hold:true, keep:true, why:{} } });
+    B.forEach((b, i) => { const n = N[i]; add("r" + i, `The ladder of ${b}`, `Which rung is ${nS(v)} on?`, Object.assign({ st0:S(i), dur:i ? 200 : 700, ask:Object.assign(askP(`Climb the ladder of ${b}. What is ${nS(v)} as a power of ${b}?`, b, n, `${n <= 6 ? `${timesS(b, n)} = ${nS(v)}` : `${rgW(n)} is ${nS(v)}`}.`, [[b, v / b, v / b > 40 ? `${b} × ${nS(v / b)} = ${nS(v)}, but the ${b}s are multiplied.` : `${b} × ${nS(v / b)} = ${nS(v)}. The index counts how many ${b}s are multiplied.`], [b, n - 1, `${up1(eqW(b, n - 1))}.`], [b, n + 1, `${valW(b, n + 1)}.`]]), { ms:500 }), stV:() => S(i + 1), fin:() => S(i + 1), w:[ln(`${nS(v)} = ${ways[i]}`, "r" + i, { ans:true })] }, i === 0 ? { back:BA("call", Y) } : {})); });
+    add("lv", "Look across", "The same number, the same height.", { st0:S(k, { eq:v }), dur:700, say:`${ways.map(HX).join(k === 2 ? " and " : ", ").replace(/, ([^,]*)$/, " and $1")} are level. They are ${k === 2 ? "two" : "three"} names for ${nS(v)}.` });
+    { const b = B[0], c = B[1], e = rungOf(b, c); add("wy", "Why are the rungs further apart?", `Compare the ladders of ${b} and ${c}.`, { st0:S(k, { eq:v }), dur:200, ask:askV(`One rung of the ladder of ${c} is as high as how many rungs of the ladder of ${b}?`, e, `${HX(`${c} = ${b}^${e}`)}, so × ${c} is ${Array(e).fill(`× ${b}`).join(" ")}. That is why ${N[1]} rungs reach as high as ${N[0]}.`, [[c - b, `${c} − ${b} = ${c - b}, but going up is multiplying.`], [c / b, `${c} ÷ ${b} = ${c / b}. How many ${b}s are multiplied to make ${c}?`], [1, `${rgW(1)} of the ladder of ${c} is ${c}. Look across at the ladder of ${b}.`], [e + 1, `${valW(b, e + 1)}.`], [N[1], `That is how many rungs of ${c} you need to reach ${nS(v)}.`]]), w:[ln(`${c} = ${b}^${e}`, "wy")] }); }
+    { const L = [[81, 9, 2, "3^4"], [625, 25, 2, "5^4"], [16, 4, 2, "2^4"], [1000000, 100, 3, "10^6"]].filter(z => z[0] !== v), z = EX(q, R, L); add("use", "Another name", "Use the ladder of a larger number.", { dur:200, ask:askP(`${HX(`${nS(z[0])} = ${z[3]}`)}. What is it as a power of ${z[1]}?`, z[1], z[2], `${timesS(z[1], z[2])} = ${nS(z[0])}.`, [[z[1], +z[3].split("^")[1], `${HX(`${z[1]}^${z[3].split("^")[1]}`)} is much larger. Each rung of ${z[1]} is two rungs of ${z[3].split("^")[0]}.`], [z[1], z[2] + 1, `${valW(z[1], z[2] + 1)}.`]]) }); }
+    if(set.what) add("wh", "How many names are there?", "The index must be 2 or more.", { dur:200, ask:askD(`Which of these numbers has only <b>one</b> name as a power, with an index of 2 or more?`, [["32", Yes(`${HX("32 = 2^5")}. The five 2s can’t be shared into equal groups.`)], ["16", `${HX("16 = 2^4")} and ${HX("16 = 4^2")}.`], ["81", `${HX("81 = 3^4")} and ${HX("81 = 9^2")}.`]]) });
+    if(set.tem){ const b = B[0], c = B[1], x = N[0] - (c - b), y = x > 0 && x !== N[1] ? x : N[0] + 1; add("bad", "A tempting answer", "Try it on the ladder.", { st0:S(k, { eq:v }), dur:500, ask:askD(`${who(q)} says: “${nS(v)} is ${HX(ways[0])}, so it is ${HX(`${c}^${N[0]}`)} as well, because the index stays the same.” What went wrong?`, [["Each ladder has its own rungs", `That’s right: × ${c} climbs further than × ${b}, so fewer rungs are needed.`], [`${nS(v)} isn’t ${HX(ways[0])}`, `It is on ${rgW(N[0])} of the ladder of ${b}.`], ["Nothing", `${HX(`${c}^${N[0]}`)} is ${nS(pwV(c, N[0])).length > 14 ? "a very large number" : nS(pwV(c, N[0]))}, not ${nS(v)}.`]]) }); }
+  }
+  const cmpA = (q, R, A, C) => R.g === 0 ? HX(pT(A)) : R.g === 1 ? HX(pT(C)) : "They are the same";
+  function cpStep(add, q, R, set){
+    const { A, C } = q, { x, y, g } = R, S = z => LR([A, C].map((p, i) => z < 0 || z < 1 && i ? { b:p[0], hi:1 } : Object.assign({ b:p[0], hi:p[1] }, z > i ? { on:[p[1]] } : { v:rng(0, p[1] - 1), q:[p[1]] })), z > 2 ? { eq:Math.max(x, y) } : {}), nm = [HX(pT(A)), HX(pT(C)), "They are the same"], ok = "abc"[g], o3 = nm.map((z, i) => ["abc"[i], z]), W = W3(nm[0], nm[1], "they are the same"), lo = A[0] < C[0] ? A : C, bi = A[0] < C[0] ? C : A, vw = p => [`What is ${HX(`${p[0]}^${p[1]}`)}?`, pwV(p[0], p[1]), `${timesS(p[0], p[1])} = ${nS(pwV(p[0], p[1]))}.`, [[p[0] * p[1], `That is ${p[0]} × ${p[1]}. The index counts how many ${p[0]}s are multiplied.`], [pwV(p[0], p[1] - 1), `That is ${rgW(p[1] - 1)}. Climb one more.`], [pwV(p[0], p[1]) + p[0], `Climb the ladder: each rung is × ${p[0]}.`]]];
+    add("call", "Say what you think", "The same two numbers, swapped.", { st0:S(-1), dur:500, ask:{ q:`Which is larger, ${nm[0]} or ${nm[1]}?`, opts:o3, ok, hold:true, keep:true, why:{} } });
+    add("v1", `Work out ${nm[0]}`, `The ladder of ${A[0]}.`, { st0:S(0), dur:700, ask:askV(...vw(A)), stV:() => S(1), fin:() => S(1), w:[ln(eqv(...A), "v1")] });
+    add("v2", `Work out ${nm[1]}`, `The ladder of ${C[0]}.`, { st0:S(1), dur:700, back:calledBack("call", W, ok), ask:askV(...vw(C)), stV:() => S(3), fin:() => S(3), w:[ln(eqv(...C), "v2")] });
+    add("cmp", "Compare the heights", "Higher is larger.", { st0:S(3), dur:300, say:g === 2 ? `They are level. ${HX(`${pT(A)} = ${pT(C)}`)}: this pair is special.` : `${nS(Math.max(x, y))} is larger than ${nS(Math.min(x, y))}, so ${g === 0 ? nm[0] : nm[1]} is larger.`, w:[LINE(HX(`${pT(A)} ${g === 0 ? ">" : g === 1 ? "<" : "="} ${pT(C)}`), { ans:true })] });
+    add("ru", "What decides it?", "The base, the index, or both?", { dur:200, ask:askD("Is the power with the larger <b>base</b> always larger?", [["No", `That’s right: ${lo[0] === 2 && bi[0] === 3 ? `${HX("3^2")} is larger than ${HX("2^3")}, but ${HX("5^2")} is smaller than ${HX("2^5")}` : g === 2 ? `${HX("5^2")} is smaller than ${HX("2^5")}` : `${HX(pT(lo))} is larger than ${HX(pT(bi))}`}. Work out both.`], ["Yes", `${HX("5^2")} has the larger base, but ${HX("5^2")} is 25 and ${HX("2^5")} is 32.`]]) });
+    { const L = [[[3, 4], [4, 3]], [[2, 7], [7, 2]], [[5, 2], [2, 5]], [[2, 3], [3, 2]], [[10, 2], [2, 10]]].filter(z => ![z[0][0], z[1][0]].includes(A[0]) || ![z[0][0], z[1][0]].includes(C[0])), z = EX(q, R, L), a = pwV(...z[0]), c = pwV(...z[1]); add("use", "Another pair", "Work out both.", { dur:200, ask:askD(`Which is larger, ${HX(pT(z[0]))} or ${HX(pT(z[1]))}?`, [[HX(pT(a > c ? z[0] : z[1])), Yes(`${nS(Math.max(a, c))} is larger than ${nS(Math.min(a, c))}.`)], [HX(pT(a > c ? z[1] : z[0])), `${HX(eqv(...z[0]))}, and ${HX(eqv(...z[1]))}.`], ["They are the same", `${HX(eqv(...z[0]))}, and ${HX(eqv(...z[1]))}.`]]) }); }
+    if(set.what) add("wh", g === 2 ? "Are there others like this?" : "Can they ever be the same?", "Two different numbers, swapped.", { st0:LR([{ b:2, hi:4, on:[4] }, { b:4, hi:2, on:[2] }], { eq:16 }), dur:600, ask:askD(`Which pair is worth the same?`, [[`${HX("2^4")} and ${HX("4^2")}`, Yes("both are 16. It is the only pair of different whole numbers, from 2 up, that does this.")], [`${HX("2^3")} and ${HX("3^2")}`, "8 and 9: close, but not the same."], [`${HX("3^4")} and ${HX("4^3")}`, "81 and 64."]]) });
+    if(set.tem){ const [a, b2] = lo[0] * lo[1] === bi[0] * bi[1] ? [lo, bi] : [lo, bi]; if(g !== 2) add("bad", "A tempting answer", "What does an index do?", { st0:S(3), dur:500, ask:askD(`${who(q)} says: “They are the same, because ${A[0]} × ${A[1]} and ${C[0]} × ${C[1]} are both ${A[0] * A[1]}.” What went wrong?`, [["An index isn’t a number to multiply by", `That’s right: ${HX(eqv(...A))}, and ${HX(eqv(...C))}.`], [`${A[0]} × ${A[1]} isn’t ${A[0] * A[1]}`, "It is. But an index counts how many are multiplied."], ["Nothing", `${HX(eqv(...A))}, and ${HX(eqv(...C))}.`]]) }); }
+  }
+  function orStep(add, q, R, set){
+    const { P } = q, { V, O } = R, nm = P.map(p => HX(pT(p))), S = z => LR(P.map((p, i) => z < i ? { b:p[0], hi:1 } : Object.assign({ b:p[0], hi:Math.max(1, p[1]) }, z > i ? { on:[p[1]] } : { v:rng(0, p[1] - 1), q:[p[1]] })), z > 3 ? { eq:Math.max(...V) } : {}), top = O[2], seq = L => L.map(i => nm[i]).join(", "), good = seq(O), alt = [[O[2], O[1], O[0]], ...(() => { const byB = [0, 1, 2].sort((i, j) => P[i][0] - P[j][0]), byI = [0, 1, 2].sort((i, j) => P[i][1] - P[j][1]); return [byB, byI]; })(), [O[1], O[0], O[2]], [O[0], O[2], O[1]]], words = ["That goes from largest to smallest.", "That orders the bases. Order the numbers they are worth.", "That orders the indices. Order the numbers they are worth.", "Check the first two again.", "Check the last two again."], seen = [String(O)], wrong = []; alt.forEach((L, i) => { if(!seen.includes(String(L)) && wrong.length < 2){ seen.push(String(L)); wrong.push([seq(L), words[i]]); } });
+    add("call", "Say what you think", "Don’t work them out yet.", { st0:S(-1), dur:500, ask:{ q:`Which is the largest: ${nm[0]}, ${nm[1]} or ${nm[2]}?`, opts:nm.map((z, i) => ["abc"[i], z]), ok:"abc"[top], hold:true, keep:true, why:{} } });
+    P.forEach((p, i) => add("v" + i, `Work out ${nm[i]}`, `The ladder of ${p[0]}.`, Object.assign({ st0:S(i), dur:700, ask:p[1] === 1 ? askV(`What is ${HX(`${p[0]}^1`)}?`, p[0], `one ${p[0]}.`, [[1, `That is ${HX(`${p[0]}^0`)}.`], [p[0] * p[0], `That is ${HX(`${p[0]}^2`)}.`]]) : askV(`What is ${nm[i]}?`, V[i], `${p[1] <= 6 ? timesS(p[0], p[1]) : `climb ${rgs(p[1])}`}${p[1] <= 6 ? ` = ${nS(V[i])}` : `, and you reach ${nS(V[i])}`}.`, [[p[0] * p[1], `That is ${p[0]} × ${p[1]}. The index counts how many ${p[0]}s are multiplied.`], [V[i] / p[0], `That is ${rgW(p[1] - 1)}. Climb one more.`], [V[i] * p[0], `That is ${rgW(p[1] + 1)}. Step down one.`]]), stV:() => S(i + .5), fin:() => S(i + .5), w:[ln(p[1] === 1 ? nS(p[0]) : eqv(...p), "v" + i)] }, i === 2 ? { back:calledBack("call", W3(...nm), "abc"[top]) } : {})));
+    add("or", "Put them in order", "Smallest first.", { st0:S(4), dur:400, ask:askD("Which order is smallest to largest?", [[good, Yes(`${O.map(i => nS(V[i])).join(" < ")}.`)], ...wrong]), w:[LINE(O.map(i => HX(pT(P[i]))).join(" < "), { gate:"or", ans:true })] });
+    { const z = EX(q, R, [["2^6", "5^2", "6^2", "64, 25 and 36"], ["3^3", "2^4", "5^2", "27, 16 and 25"], ["10^2", "2^6", "3^4", "100, 64 and 81"], ["2^7", "11^2", "5^3", "128, 121 and 125"]]); add("use", "Another three", "Which is the largest?", { dur:200, ask:askD(`Which is the largest?`, [[HX(z[0]), Yes(`they are ${z[3]}.`)], [HX(z[1]), `They are worth ${z[3]}, in order: ${z.slice(0, 3).map(HX).join(", ")}.`], [HX(z[2]), `They are worth ${z[3]}, in order: ${z.slice(0, 3).map(HX).join(", ")}.`]]) }); }
+    if(set.what) add("wh", "Can you tell without working them out?", "Sometimes you can.", { dur:200, ask:askD(`${HX("7^5")} and ${HX("6^4")}. How do you know which is larger without working them out?`, [[`${HX("7^5")} has the larger base and the larger index`, Yes("more tiles, and each one is larger.")], ["You can’t know", `${HX("7^5")} has more tiles, and each one is larger.`], [`${HX("6^4")} is larger, because it is even`, "Being even doesn’t make it larger. Compare the bases and the indices."]]) });
+    if(set.tem){ const big = [0, 1, 2].sort((i, j) => P[j][0] - P[i][0])[0]; add("bad", "A tempting answer", "What makes a power large?", { st0:S(4), dur:400, ask:big === top ? askD(`${who(q)} says: “${nm[big]} is the largest, because ${P[big][0]} is the largest base.” Is that a good reason?`, [["No, even though the answer is right", `That’s right: ${HX("9^2")} has a larger base than ${HX("2^7")}, but 81 is less than 128.`], ["Yes", `It doesn’t always work: ${HX("9^2")} is 81 and ${HX("2^7")} is 128.`]]) : askD(`${who(q)} says: “${nm[big]} is the largest, because ${P[big][0]} is the largest base.” What went wrong?`, [["The index matters too", `That’s right: ${HX(eqv(...P[big]))}, and ${HX(eqv(...P[top]))}.`], [`${P[big][0]} isn’t the largest base`, `It is. But ${nm[top]} is ${nS(V[top])}.`], ["Nothing", `${HX(eqv(...P[big]))}, and ${HX(eqv(...P[top]))}.`]]) }); }
+  }
+  function sbStep(add, q, R, set){
+    const { A, C, b, e } = q, { x, y, g, T } = R, nm = [HX(pT(A)), HX(pT(C)), "They are the same"], ok = "abc"[g], hi2 = Math.max(T, C[1]), S0 = LR([{ b:A[0], hi:1, on:[1], c:0 }, { b, hi:e, on:[e], c:1 }]), S1 = LR([{ b:A[0], hi:A[1], v:[], on:[A[1]], c:0 }, { b, hi:hi2, v:[], c:1 }]), S2 = z => LR([{ b:A[0], hi:A[1], v:z ? null : [], on:[A[1]], c:0 }, { b, hi:hi2, v:z ? null : [], on:g === 2 ? [T] : [T, C[1]], c:1 }], { eq:x }), d = Math.abs(T - C[1]), wr = [[b, A[1] + e, `${A[1]} + ${e} = ${A[1] + e}. Each rung of ${A[0]} is ${rgs(e)} of ${b}, so multiply.`], [b, A[1], `Each rung of ${A[0]} is ${rgs(e)} of ${b}.`], [b, T + 1, "Count again."]];
+    add("call", "Say what you think", "Don’t work them out.", { st0:LR([{ b:A[0], hi:1 }, { b, hi:1 }]), dur:500, ask:{ q:`Which is larger, ${nm[0]} or ${nm[1]}?`, opts:nm.map((z, i) => ["abc"[i], z]), ok, hold:true, keep:true, why:{} } });
+    add("rb", "Link the two ladders", `${A[0]} is on the ladder of ${b}.`, { st0:S0, dur:700, ask:askP(`What is ${A[0]} as a power of ${b}?`, b, e, `${valW(b, e)}. One rung of ${A[0]} is as high as ${rgs(e)} of ${b}.`, [[b, A[0] / b, `${valW(b, A[0] / b > 12 ? 3 : A[0] / b)}, not ${A[0]}.`], [b, e + 1, `${valW(b, e + 1)}.`], [b, e - 1, `${up1(eqW(b, e - 1))}.`]]), w:[ln(`${A[0]} = ${b}^${e}`, "rb")] });
+    add("sm", "Give them the same base", `Move ${nm[0]} to the ladder of ${b}.`, { st0:S1, dur:700, ask:Object.assign(askP(`${nm[0]} is ${A[1]} rungs of ${A[0]}. Which rung of the ladder of ${b} is that?`, b, T, `${A[1]} × ${e} = ${T}.`, wr), { ms:700 }), stV:() => S2(0), fin:() => S2(0), w:[ln(`${pT(A)} = (${b}^${e})^${A[1]}`, "sm"), ln(`= ${b}^${T}`, "sm")] });
+    add("cmp", "Now compare", "The same base: look at the indices.", { dur:200, back:calledBack("call", W3(nm[0], nm[1], "they are the same"), ok), ask:askD(`So which is larger, ${nm[0]} or ${nm[1]}?`, [[nm[g], Yes(g === 2 ? `both are ${HX(`${b}^${T}`)}.` : `${HX(`${b}^${Math.max(T, C[1])}`)} is ${rgs(d)} higher than ${HX(`${b}^${Math.min(T, C[1])}`)}.`)], ...[0, 1, 2].filter(i => i !== g).map(i => [nm[i], `${HX(`${pT(A)} = ${b}^${T}`)}. Compare that with ${nm[1]}.`])]), w:[LINE(HX(`${pT(A)} ${g === 0 ? ">" : g === 1 ? "<" : "="} ${pT(C)}`), { gate:"cmp", ans:true })] });
+    if(g !== 2) add("hm", "How much larger?", "Count the rungs between them.", { dur:200, ask:askV(`The larger one is ${rgs(d)} higher on the ladder of ${b}. How many times as large is it?`, pwV(b, d), `${d === 1 ? `one rung is × ${b}` : `${rgs(d)} is ${HX(`× ${b}^${d}`)}`}.`, [[d, `It is ${rgs(d)} higher, but each rung is × ${b}.`], [1, "Then they would be the same."], [b * b, `That is ${rgs(2)}.`], [2 * b, `Each rung is × ${b}.`]]) });
+    add("ck", "Check with the numbers", "Work out both.", { st0:S2(1), dur:500, say:`${HX(eqv(...A))}, and ${HX(eqv(...C))}.`, w:[LINE(HX(eqv(...A))), LINE(HX(eqv(...C)))] });
+    { const z = EX(q, R, [["8^3", "4^4", "2^9", "2^8"], ["9^5", "27^3", "3^10", "3^9"], ["25^4", "5^7", "5^8", "5^7"], ["1000^3", "100^4", "10^9", "10^8"]]); add("use", "Another pair", "Give them the same base.", { dur:200, ask:askD(`Which is larger, ${HX(z[0])} or ${HX(z[1])}?`, [[HX(z[0]), Yes(`they are ${HX(z[2].replace(/\^(\d\d)/, "^{$1}"))} and ${HX(z[3])}.`)], [HX(z[1]), `${HX(`${z[0]} = ${z[2].replace(/\^(\d\d)/, "^{$1}")}`)}, and ${z[1] === z[3] ? "that is one rung higher" : HX(`${z[1]} = ${z[3]}`)}.`], ["They are the same", `${HX(`${z[0]} = ${z[2].replace(/\^(\d\d)/, "^{$1}")}`)}, and ${z[1] === z[3] ? "that is one rung higher" : HX(`${z[1]} = ${z[3]}`)}.`]]) }); }
+    if(set.what) add("wh", "What if the bases don’t share a ladder?", `${HX("2^{10}")} and ${HX("10^3")}`, { st0:LR([{ b:2, hi:10, on:[10] }, { b:10, hi:3, on:[3] }]), dur:600, ask:askD(`${HX("2^{10}")} and ${HX("10^3")} can’t have the same base. Which is larger?`, [[HX("2^{10}"), Yes(`${nS(1024)} is just above ${nS(1000)}. They are nearly level.`)], [HX("10^3"), `${HX(`2^{10} = ${nS(1024)}`)}, and ${HX(`10^3 = ${nS(1000)}`)}.`]]) });
+    if(set.tem) add("bad", "A tempting answer", "Compare fairly.", { st0:S2(0), dur:500, ask:askD(`${who(q)} says: “${nm[A[1] > C[1] ? 0 : 1]} is larger, because ${Math.max(A[1], C[1])} is more than ${Math.min(A[1], C[1])}.” ${(A[1] > C[1] ? 0 : 1) === g ? "Is that a good reason?" : "What went wrong?"}`, (A[1] > C[1] ? 0 : 1) === g ? [["No, even though the answer is right", `That’s right: the bases are different, so the indices can’t be compared yet. Change ${nm[0]} to ${HX(`${b}^${T}`)} first.`], ["Yes", `The bases are different. Change ${nm[0]} to ${HX(`${b}^${T}`)} first.`]] : [["The bases are different, so the indices can’t be compared yet", `That’s right: change ${nm[0]} to ${HX(`${b}^${T}`)} first.`], [`${Math.max(A[1], C[1])} isn’t more than ${Math.min(A[1], C[1])}`, "It is. But the bases are different."], ["Nothing", `${HX(`${pT(A)} = ${b}^${T}`)}. Now compare it with ${nm[1]}.`]]) });
+  }
+  /* =====================================================================
+     THE PICTURES
+     ===================================================================== */
+  const askOf = (s, v) => s.ask && s.stV && v != null ? s.stV(v) : null, f0 = z => typeof z === "function" ? z() : z;
+  const cardSt = () => f0(ST[1].st0);
+  const preS = k => k <= 0 ? cardSt() : ST[k].st0 ? f0(ST[k].st0) : finS(k - 1), finS = k => k <= 0 ? cardSt() : ST[k].fin ? ST[k].fin() : askOf(ST[k], ST[k].ask && ST[k].ask.ok) || preS(k), disS = k => k <= 0 ? cardSt() : askOf(ST[k], S.votes[ST[k].id]) || preS(k);
+  const M1 = { lr:lrS }, same = (A, B) => A.L.length === B.L.length && A.L.every((z, i) => z.b === B.L[i].b);
+  function drawS(sp, b, A, B, t, o){
+    if(!same(A, B)){ if(t < 1) M1[A.m](sp, b, A, A, 1, { o:1 - seg(t, 0, .4) }); M1[B.m](sp, b, B, B, 1, { o:t < 1 ? seg(t, .35, .9) : 1 }); return; }
+    M1[B.m](sp, b, A, B, t, o);
+  }
+  function sceneRaw(k){
+    const sp = [], b = G.card ? { x:G.u * .5, y:G.u * .3, w:G.W - G.u, h:G.H - G.u * .6 } : roomK(k); if(innerHeight < 500 && !G.card) b.h = Math.min(b.h, Math.max(230, innerHeight - 40));
+    if(G.card || k === 0){ G.rc = { x0:b.x, x1:b.x + b.w, y0:b.y, y1:b.y + b.h }; const c = cardSt(); drawS(sp, b, c, c, 1); return sp; }
+    const L = liveAt(k), s = ST[k]; if(L){ const B = liveSt(L), lm = S.lm && S.run && S.run.lm ? S.lm : null; drawS(sp, b, lm ? lm.A : B, B, lm ? ease(lm.t) : 1); return sp; }
+    const A = disS(k - 1), B = preS(k); if(G.e < 1){ drawS(sp, b, A, isS(k, "live") ? liveSt(needLive()) : B, G.e); return sp; }
+    const v = S.votes[s.id], C = askOf(s, v); if(!C){ drawS(sp, b, B, B, 1); return sp; }
+    const t = RV.id === s.id && RV.key === qKey ? RV.t : 1; if(t < 1) drawS(sp, b, RV.st || (RV.from != null ? askOf(s, RV.from) || B : B), C, ease(t)); else drawS(sp, b, C, C, 1); return sp;
+  }
+
+  /* nothing is dragged in this tool */
+  const hnd = () => null, handDown = () => false, handMove = () => {}, handUp = () => {}, handOver = () => "", moved = () => { REST.clear(); topSig = ""; };
+  const glide = (A, B, ms) => { moved(); if(!reduceMotion && JSON.stringify(A) !== JSON.stringify(B)){ S.lm = { A, t:0, ms }; S.run = { lm:true }; wake(); } };
+
+  /* ---------------- the question card, and the line across the top ---------------- */
+  const sQ = h => `<b class="stQ">${h}</b>`;
+  function qLine(q, R){
+    const Q = HX(rowOf(q)), k = q.k; if(k === "ml") return `${nS(q.v)}. ${sQ("How many ways can it be written as a power?")}`; if(k === "br") return `${Q} and ${HX(`${q.b}^${q.n} × ${q.c}^0`)}. ${sQ("Are they the same?")}`; if(k === "cp" || k === "sb") return `${HX(pT(q.A))} or ${HX(pT(q.C))}? ${sQ("Which is larger?")}`; if(k === "or") return `${Q}. ${sQ("Which is the largest?")}`;
+    return `${Q}. ${sQ({ dn:"What is on the bottom rung?", cl:"Where do you land?", st:"Where do you land?", wh:"Which ladder will help?" }[k] || "What is it worth?")}`;
+  }
+  function cardParts(){
+    const q = S.q, R = S.R, k = q.k, T = { dn:["Go down the ladder", "One rung at a time."], cf:["Which number has the 0?", "Read it slowly."], sm:["Two powers", "Work out each one first."], br:["Inside, or outside?", "The brackets matter."], cl:["Multiplying on a ladder", "Each rung up is one more in the row."], st:["Dividing on a ladder", "Which way do you go?"], lk:["The ladder can do the work", "Find both numbers on it."], wh:["Choose a ladder", "It needs both numbers."], ml:["One number, many names", "Look on more than one ladder."], cp:["Swapped", "Say what you think, then test it."], or:["Three powers", "Say what you think, then test it."], sb:["Different bases", "Can they stand on the same ladder?"] }[k];
+    const h = qLine(q, R), m = h.match(/^(.*?)([.?]?) (<b class="stQ">.*<\/b>)$/), big = m[1].replace(/<[^>]+>/g, "").length < 26 && !/ and /.test(m[1]) && /eqn|^\d/.test(m[1]); return { t:T[0], s:TAG[q.tab], slot:big ? `<div class="prb bigE">${m[1]}${m[2] === "?" ? "?" : ""}</div><div class="prb">${m[3]}</div>` : `<div class="prb">${h}</div>`, fig:cardFig(440, 190, 9.5), note:T[1] };
+  }
+  let stSig = "";
+  function showStory(){ const live = isS(S.step, "live"), h = live ? liveStory() : qLine(S.q, S.R); if(h === stSig) return; stSig = h; $("storyBar").innerHTML = `<div class="stV on">${NB(h)}</div>`; }
+
+  /* =====================================================================
+     EXPLORE
+     ===================================================================== */
+  const hiL = b => b < 4 ? 10 : b < 6 ? 8 : 6, OPJ = ["×", "÷"];
+  function firstLive(){
+    const q = S.q, t = q.tab; if(t === 1) return { b:q.k === "br" ? q.c : q.b, r:q.k === "dn" ? 0 : 1, ch:null }; if(t === 2) return { b:q.b, n:Math.min(q.n, hiL(q.b) - 1), m:q.o === "×" || q.k === "cl" ? Math.min(q.m, hiL(q.b) - Math.min(q.n, hiL(q.b) - 1)) : q.m, o:q.k === "st" || q.o === "÷" ? "÷" : "×", ch:null };
+    const [A, C] = q.k === "ml" ? [[q.B[0], S.R.N[0]], [q.B[1], S.R.N[1]]] : q.k === "or" ? q.P : [q.A, q.C]; return { b:Math.min(A[0], 10), n:Math.min(A[1], hiX(Math.min(A[0], 10))), B:Math.min(C[0], 10), N:Math.min(C[1], hiX(Math.min(C[0], 10))), ch:null };
+  }
+  const hiX = b => b < 3 ? 12 : b < 4 ? 9 : b < 6 ? 7 : 5;
+  function needLive(){ if(S.live && S.live.key === qKey) return S.live; S.live = Object.assign({ key:qKey }, firstLive()); return S.live; }
+  const endL = L => L.o === "×" ? L.n + L.m : L.n - L.m;
+  function liveSt(L){
+    const t = S.set.tab; if(t === 1){ const hi = L.b < 4 ? 6 : L.b < 8 ? 5 : 4; return LR({ b:L.b, hi, on:[L.r] }, { at:[0, L.r], mv:L.r < hi ? [[0, L.r + 1, L.r, `÷ ${L.b}`]] : [] }); } if(t === 2){ const T = endL(L); return LR({ b:L.b, hi:Math.max(L.n, T, 4), on:[L.n, T] }, { at:[0, T], mv:(L.o === "×" ? upA : dnA)(L.b, L.n, T) }); }
+    return LR([{ b:L.b, hi:L.n, on:[L.n] }, { b:L.B, hi:L.N, on:[L.N] }], pwV(L.b, L.n) === pwV(L.B, L.N) ? { eq:pwV(L.b, L.n) } : {});
+  }
+  const rowL = L => { const t = S.set.tab; return t === 1 ? `${L.b}^${L.r}` : t === 2 ? `${wp(L.b, L.n)} ${L.o} ${wp(L.b, L.m)}` : `${wp(L.b, L.n)} and ${wp(L.B, L.N)}`; };
+  function liveStory(){ const L = needLive(), t = S.set.tab; return `${t === 3 ? `${HX(wp(L.b, L.n))} and ${HX(wp(L.B, L.N))}` : HX(rowL(L))}. ${sQ(["What is on this rung?", "Where do you land?", "Which is larger?"][t - 1])}`; }
+  const seg2 = (act, opts, cur, cls) => `<div class="${cls || "sgB"}">${opts.map(([v, w]) => `<button type="button" class="ovChip${v === cur ? " on" : ""}" data-act="${act}" data-v="${v}" aria-pressed="${v === cur}">${w}</button>`).join("")}</div>`;
+  function liveCard(){
+    const L = needLive(), t = S.set.tab, c = L.ch, done = !!(c && c.chk(L)), { b, n } = L; let h = "";
+    if(t === 1){ const hi = L.b < 4 ? 6 : L.b < 8 ? 5 : 4; h = `${stepr("b", "Base", nS(b), b <= 2, b >= 12)}${stepr("r", "Index", String(L.r), L.r <= 0, L.r >= hi)}${vsay(HX(`${b}^${L.r} = ${nS(pwV(b, L.r))}`), "good")}${L.r > 0 ? vsay(`One rung down: ${HX(`${nS(pwV(b, L.r))} ÷ ${b} = ${nS(pwV(b, L.r - 1))}`)}`, "ask") : vsay(`This is the bottom rung. ${HX(`${b} ÷ ${b} = 1`)}.`, "ask")}`; }
+    else if(t === 2){ const T = endL(L); h = `${seg2("o", [["×", "Climb"], ["÷", "Step down"]], L.o)}${stepr("b", "Base", nS(b), b <= 2, b >= 10)}${stepr("n", "Start on", String(n), n <= (L.o === "÷" ? L.m : 0), n >= hiL(b) || L.o === "×" && T >= hiL(b))}${stepr("m", "Rungs", String(L.m), L.m <= 1, L.o === "×" ? T >= hiL(b) : L.m >= n)}${vsay(HX(`${b}^${n} ${L.o} ${wp(b, L.m)} = ${b}^${T}`), "good")}${vsay(HX(`${nS(pwV(b, n))} ${L.o} ${nS(pwV(b, L.m))} = ${nS(pwV(b, T))}`), "ask")}`; }
+    else { const x = pwV(b, n), y = pwV(L.B, L.N); h = `<div class="rnd">${stepr("b", "Base", nS(b), b <= 2, b >= 10)}${stepr("n", "Index", String(n), n <= 1, n >= hiX(b))}</div><div class="rnd">${stepr("B", "Base", nS(L.B), L.B <= 2, L.B >= 10)}${stepr("N", "Index", String(L.N), L.N <= 1, L.N >= hiX(L.B))}</div>${vsay(HX(`${b}^${n} = ${nS(x)}`), "ask")}${vsay(HX(`${L.B}^${L.N} = ${nS(y)}`), "ask")}${x === y ? vsay("They are level: the same number.", "good") : vsay(`${HX(x > y ? `${b}^${n}` : `${L.B}^${L.N}`)} is larger.`, "good")}`; }
+    return `${h}${chalB(L, c && c.h, done, "")}`;
+  }
+  /* things to do */
+  const CH = {
+    1:[() => { const b = pick([7, 11, 6, 9]); return { h:`Find <b>1</b> on the ladder of <b>${b}</b>.`, chk:L => L.b === b && L.r === 0 }; }, () => { const v = pick([243, 125, 216, 1000, 343, 512]); return { h:`Find <b>${nS(v)}</b> on a ladder.`, chk:L => pwV(L.b, L.r) === v }; }, () => ({ h:"Find <b>64</b> on a ladder that isn’t the ladder of 2.", chk:L => L.b !== 2 && pwV(L.b, L.r) === 64 }), () => { const b = pick([5, 3, 10, 4]); return { h:`Find a ladder where <b>two</b> rungs up is × ${b * b}.`, chk:L => L.b === b }; }, () => { const b = pick([8, 12, 3]); return { h:`Find a rung that is worth exactly <b>${b}</b>, and has an index of <b>1</b>.`, chk:L => L.b === b && L.r === 1 }; }],
+    2:[() => { const [x, y, a, c] = pick([[16, 32, 4, 5], [8, 64, 3, 6], [4, 128, 2, 7], [32, 32, 5, 5]]); return { h:`Use the ladder of 2 to work out <b>${x} × ${y}</b>.`, chk:L => L.b === 2 && L.o === "×" && (L.n === a && L.m === c || L.n === c && L.m === a) }; }, () => { const [x, y, b, a, c] = pick([[27, 81, 3, 3, 4], [25, 125, 5, 2, 3], [100, 1000, 10, 2, 3], [9, 243, 3, 2, 5]]); return { h:`Choose a ladder, and use it to work out <b>${nS(x)} × ${nS(y)}</b>.`, chk:L => L.b === b && L.o === "×" && (L.n === a && L.m === c || L.n === c && L.m === a) }; }, () => { const [x, y, b, a, c] = pick([[512, 32, 2, 9, 5], [1024, 128, 2, 10, 7], [729, 27, 3, 6, 3], [625, 25, 5, 4, 2]]); return { h:`Use a ladder to work out <b>${nS(x)} ÷ ${y}</b>.`, chk:L => L.b === b && L.o === "÷" && L.n === a && L.m === c }; }, () => ({ h:"Step down and land on <b>1</b>.", chk:L => L.o === "÷" && L.n === L.m }), () => { const v = pick([64, 256, 1024]); return { h:`Land on <b>${nS(v)}</b> by climbing exactly <b>4</b> rungs.`, chk:L => L.o === "×" && L.m === 4 && pwV(L.b, endL(L)) === v }; }, () => ({ h:"Climb from the <b>bottom rung</b> to <b>81</b>.", chk:L => L.o === "×" && L.n === 0 && pwV(L.b, L.m) === 81 })],
+    3:[() => ({ h:"Make the two ladders <b>level</b>, with different bases.", chk:L => L.b !== L.B && pwV(L.b, L.n) === pwV(L.B, L.N) }), () => ({ h:"Make <b>64</b> on both ladders, with different bases.", chk:L => L.b !== L.B && pwV(L.b, L.n) === 64 && pwV(L.B, L.N) === 64 }), () => { const [a, z] = pick([[100, 200], [50, 100], [200, 300]]); return { h:`Make both numbers between <b>${a}</b> and <b>${z}</b>, with different bases.`, chk:L => L.b !== L.B && [pwV(L.b, L.n), pwV(L.B, L.N)].every(v => v > a && v < z) }; }, () => ({ h:"Make the power with the <b>smaller base</b> the larger number.", chk:L => L.b !== L.B && (L.b < L.B) === (pwV(L.b, L.n) > pwV(L.B, L.N)) && pwV(L.b, L.n) !== pwV(L.B, L.N) }), () => ({ h:"Make two numbers that are exactly <b>1</b> apart.", chk:L => Math.abs(pwV(L.b, L.n) - pwV(L.B, L.N)) === 1 }), () => ({ h:"Use the same index on both. Make one number <b>8</b> times the other.", chk:L => { const x = pwV(L.b, L.n), y = pwV(L.B, L.N); return L.n === L.N && Math.max(x, y) === 8 * Math.min(x, y); } })]
+  };
+  function newChal(L){ const P = CH[S.set.tab]; for(let i = 0; i < 60; i++){ const c = pick(P)(L); if(c && c.h && !(L.ch && L.ch.h === c.h) && !c.chk(L)) return c; } return null; }
+
+  function onAct(act, v){
+    if(!liveOn() || !isS(S.step, "live")) return; const t = S.set.tab, L = needLive(), A = liveSt(L); REST.clear(); S.lm = null; let ms = 500;
+    if(act === "chal") L.ch = newChal(L); else if(act === "o"){ L.o = v; ms = 800; if(v === "÷"){ L.n = Math.max(L.n, 1); L.m = Math.min(L.m, L.n); } else { if(L.n >= hiL(L.b)) L.n = hiL(L.b) - 1; L.m = Math.min(L.m, hiL(L.b) - L.n); } }
+    else if(act === "b" || act === "B"){ L[act] = clamp(L[act] + +v, 2, t === 1 ? 12 : 10); if(t === 1) L.r = Math.min(L.r, L.b < 4 ? 6 : L.b < 8 ? 5 : 4); if(t === 2){ const h = hiL(L.b); L.n = Math.min(L.n, L.o === "×" ? h - 1 : h); L.m = Math.min(L.m, L.o === "×" ? h - L.n : L.n); } if(t === 3){ L.n = Math.min(L.n, hiX(L.b)); L.N = Math.min(L.N, hiX(L.B)); } }
+    else if(act === "r") L.r = clamp(L.r + +v, 0, L.b < 4 ? 6 : L.b < 8 ? 5 : 4);
+    else if(act === "n" || act === "m" || act === "N"){ const w = Object.assign({}, L, { [act]:L[act] + +v }), ok = t === 2 ? w.m >= 1 && w.n >= 0 && w.n <= hiL(w.b) && endL(w) >= 0 && endL(w) <= hiL(w.b) : w.n >= 1 && w.N >= 1 && w.n <= hiX(w.b) && w.N <= hiX(w.B); if(ok) L[act] = w[act]; }
+    glide(A, liveSt(L), ms); draw();
+  }
+  let voteWas = {}; const runStep0 = runStep;
+  onVote = function(id, v, first){
+    const w = voteWas[id + qKey]; workFit = ""; voteWas = { [id + qKey]:v }; const s = ST[IDX[id]]; if(!s) return; topSig = ""; let st = null; if(first && s.st0){ st = Object.assign({}, f0(s.st0)); }
+    if(!reduceMotion && s.stV){ RV = { id, key:qKey, t:0, from:first ? null : w, st }; S.run = { rv:true }; wake(); } else RV = { id, key:qKey, t:1 };
+  };
+  runStep = function(dt){ if(S.run && S.run.lm){ if(!S.lm) return false; S.lm.t = Math.min(1, S.lm.t + dt / S.lm.ms); REST.clear(); if(S.lm.t >= 1){ S.lm = null; return false; } return true; } return runStep0(dt); };
+  /* with the calculator open on an iPad or a small laptop there isn't room for the board, the calculator and the working: the working steps aside, and comes back when the calculator is closed (the teacher's own choice of panel is kept) */
+  const setCalc0 = setCalc; let aside = false;
+  setCalc = function(on){
+    const was = S.calc; setCalc0(on); if(was === S.calc || !shell) return; const K = STORE + ":shell", put = v => { let k = null; try { k = localStorage.getItem(K); } catch(e){} shell.setPanel(v); try { if(k) localStorage.setItem(K, k); } catch(e){} };
+    if(S.calc && shell.panel && $("boardWrap").clientWidth < (shell.S.fsz === "s" ? 560 : 760)){ aside = true; put(false); } else if(!S.calc && aside){ aside = false; if(!shell.panel) put(true); }
+  };
+  function onDraw(){ showStory(); }
+  function dynText(){ return null; }
+
+  /* =====================================================================
+     YOUR OWN
+     ===================================================================== */
+  const OWN = { 1:"6 × 5^0", 2:"32 × 128", 3:"81" }, canOwn = () => true;
+  function ownForm(t){ return { title:"Your own question", html:`<span class="lab">${["Row", "Row", "Number or powers"][t - 1]}</span>${inp("oS", OWN[t], "Your own numbers")}<span class="lab">Put in</span><div class="ownK">${(t === 3 ? ["²", "³", "⁴", "⁵", "^", ","] : ["⁰", "²", "³", "^", "×", t === 1 ? "+" : "÷", t === 1 ? "−" : "⁴", "(", ")"].filter(k => t === 1 || !"()".includes(k))).map(k => `<button type="button" class="ownKb" data-k="${k}">${k}</button>`).join("")}</div>`, note:["Such as 7^0, 6 × 5^0, 5^0 + 2^3 or (2^3 × 5)^0. Type ^ before an index.", "Two numbers on the same ladder, such as 32 × 128 or 729 ÷ 27, or two powers, such as 5^2 × 5^3.", "A number such as 81, two powers to compare such as 2^5, 5^2 or 4^5, 2^9, or three powers."][t - 1] }; }
+  function ownWire(){ $("ownGrid").querySelectorAll(".ownKb").forEach(b => b.addEventListener("click", () => { const i = $("oS"), s = i.selectionStart == null ? i.value.length : i.selectionStart, e = i.selectionEnd == null ? s : i.selectionEnd; i.value = i.value.slice(0, s) + b.dataset.k + i.value.slice(e); i.focus(); const p = s + b.dataset.k.length; i.setSelectionRange(p, p); $("ownMsg").textContent = ""; })); }
+  /* the smallest base: 8 is 2^3 */
+  const root1 = b => { for(let r = 2; r <= b; r++){ let e = 0, x = b; while(x % r === 0){ x /= r; e++; } if(x === 1) return [r, e]; if(r * r > b) break; } for(let e = 12; e > 1; e--){ const r = Math.round(Math.pow(b, 1 / e)); if(r > 1 && pwV(r, e) === b) return [r, e]; } return [b, 1]; };
+  function tidyRow(t){ let s = String(t).trim(); if(!s) return { err:"Type something first." }; if(s.length > 50) return { err:"That is too long for the board." }; s = s.replace(/[⁰¹²³⁴-⁹]+/g, m => "^" + [...m].map(c => "⁰¹²³⁴⁵⁶⁷⁸⁹".indexOf(c)).join("")).replace(/(\d)[\s\u202F](?=\d{3}(?!\d))/g, "$1").replace(/(\d),(?=\d{3}(?!\d))/g, "$1"); if(/\d\s+\d/.test(s)) return { err:"Put a sign between the numbers, or ^ before an index." }; if(/[a-np-qs-wyz]/i.test(s.replace(/\bor\b|\band\b/gi, ","))) return { err:"Use numbers here, not letters." }; s = s.replace(/\bor\b|\band\b/gi, ",").replace(/[*xX·]/g, "×").replace(/\//g, "÷").replace(/[-–—−]/g, "−").replace(/\s+/g, ""); const bad = /[^\d×÷+−()^,]/.exec(s); if(bad) return { err:`I can’t use “${esc(bad[0])}” here. Use whole numbers.` }; if(/\^−/.test(s)) return { err:"Negative indices are in Stage 5. Use a whole number from 0 up." }; return { s }; }
+  const pwP = s => { const m = /^(\d+)(?:\^(\d+))?$/.exec(s); return m ? [+m[1], m[2] == null ? 1 : +m[2], m[2] != null] : null; };
+  function ownParse(t){
+    OWN[t] = $("oS").value; const z = tidyRow(OWN[t]); if(z.err) return z; const s = z.s, bad = err => ({ err }), own = q => ({ q:Object.assign({ tab:t, l:"own" }, q) }), at = n => `Try it on “${TAG[n]}”.`; let m;
+    if(t === 1){ const okB = (...L) => L.every(v => v >= 2 && v <= 100), B1 = "Use bases from 2 to 100."; if(/^\(?0\)?\^0/.test(s)) return bad(`${"0⁰"} is a special case that mathematicians don’t all agree on. Use a base from 2 to 100.`);
+      if((m = /^(\d+)\^0$/.exec(s))) return okB(+m[1]) ? own({ k:"dn", b:+m[1], hi:+m[1] > 20 ? 2 : 3, x:0 }) : bad(B1); if((m = /^(\d+)×(\d+)\^0$/.exec(s) || (m = /^(\d+)\^0×(\d+)$/.exec(s)) && [0, m[2], m[1]])) return okB(+m[2]) && +m[1] >= 2 && +m[1] <= 100 ? own({ k:"cf", c:+m[1], b:+m[2] }) : bad("Use numbers from 2 to 100.");
+      if((m = /^(\d+)\^0\+(\d+)\^([1-9]\d*)$/.exec(s) || (m = /^(\d+)\^([1-9]\d*)\+(\d+)\^0$/.exec(s)) && [0, m[3], m[1], m[2]])) return sm1(+m[1], +m[2], +m[3], "+"); if((m = /^(\d+)\^([1-9]\d*)−(\d+)\^0$/.exec(s))) return sm1(+m[3], +m[1], +m[2], "−");
+      if((m = /^\((\d+)\^([1-9]\d*)×(\d+)\)\^0$/.exec(s))) { const b = +m[1], n = +m[2], c = +m[3]; return b >= 2 && b <= 10 && n >= 2 && n <= 5 && c >= 2 && c <= 10 && pwV(b, n) * c <= 10000 ? own({ k:"br", b, n, c }) : bad("Use smaller numbers, such as (2^3 × 5)^0."); } return bad(/\^0/.test(s) ? "I can’t read that one. Try 7^0, 6 × 5^0, 5^0 + 2^3 or (2^3 × 5)^0." : "There is no index of 0 in it. Try 7^0, 6 × 5^0, 5^0 + 2^3 or (2^3 × 5)^0.");
+      function sm1(a, b, n, o){ return okB(a) && b >= 2 && b <= 10 && n >= 2 && pwV(b, n) <= 10000 && n <= 8 && a !== b ? own({ k:"sm", a, b, n, o }) : bad(a === b ? "Use two different bases." : "Use smaller numbers, such as 5^0 + 2^3."); } }
+    if(t === 2){ m = /^([\d^]+)([×÷])([\d^]+)$/.exec(s); if(!m) return bad("Use two numbers with × or ÷ between them, such as 32 × 128."); const A = pwP(m[1]), C = pwP(m[3]), o = m[2]; if(!A || !C) return bad("Check the indices, such as 5^2 × 5^3."); if(A[0] < 2 || C[0] < 2) return bad("Use numbers from 2 up."); if(A[1] < 1 || C[1] < 1) return bad(`For an index of 0, use “${TAG[1]}”.`);
+      const x = pwV(A[0], A[1]), y = pwV(C[0], C[1]); if(x > 1e7 || y > 1e7) return bad("Use smaller numbers, so that the ladder fits."); const p = A[2] || C[2], r = p && A[0] === C[0] ? [A[0], A[1]] : root1(x), u = p && A[0] === C[0] ? [C[0], C[1]] : root1(y); if(r[0] !== u[0]) return bad("Those two aren’t on the same ladder. Try 32 × 128, or 729 ÷ 27."); const b = r[0], n = r[1], k = u[1], T = o === "×" ? n + k : n - k; if(T < 0) return bad("That steps below the bottom rung. That is in Stage 5."); if(b > 12) return bad("Use a ladder from 2 to 12."); if(Math.max(n, T) > 12 || pwV(b, Math.max(n, T)) > 1e8) return bad("That ladder is too tall for the board. Use smaller numbers.");
+      if(p) return own({ k:o === "×" ? "cl" : "st", b, n, m:k }); if(n === 1 && k === 1) return bad(T ? `${nS(x)} ${o} ${nS(y)} doesn’t need a ladder. Try 32 × 128.` : "That is 1. Try 32 ÷ 8."); return own(n < 2 ? { k:o === "×" ? "cl" : "st", b, n, m:k } : b < 4 ? { k:"lk", b, n, m:k, o } : { k:"wh", b, n, m:k, o, W:[2, 3, 6, 10].filter(w => w !== b && root1(w)[0] !== b).slice(0, 2) }); }
+    const L = s.split(",").filter(Boolean).map(pwP); if(!L.length || L.some(p => !p)) return bad("Type a number, or powers with commas between them, such as 2^5, 5^2."); if(L.some(p => p[0] < 2 || p[1] < 1)) return bad("Use bases from 2 up, and indices from 1 up."); const val = p => pwV(p[0], p[1]);
+    if(L.length === 1){ const v = val(L[0]); if(v > 1e5) return bad(`Use a number up to ${nS(100000)}.`); const [r, e] = root1(v), D = rng(2, e).filter(d => e % d === 0); if(e < 2) return bad(`${nS(v)} isn’t a power with an index of 2 or more. Try 64, 81 or 256.`); if(D.length < 2) return bad(`${nS(v)} has only one name, ${plW(`${r}^${e}`)}, because ${e} is prime. Try 64, 81 or 256.`); if(e > 12) return bad("That ladder is too tall for the board."); return own({ k:"ml", v, B:D.slice().reverse().map(d => pwV(r, e / d)).slice(0, 3) }); }
+    if(L.some(p => p[1] > 12 || val(p) > 1e5)) return bad("Those ladders are too tall for the board. Use smaller numbers."); const P = L.map(p => [p[0], p[1]]); if(P.length === 2){ const [A, C] = P; if(String(A) === String(C)) return bad("Use two different powers."); if(A[0] === C[1] && A[1] === C[0] && A[1] > 1) return own({ k:"cp", A, C }); const r = root1(A[0]), u = root1(C[0]); if(A[0] !== C[0] && r[0] === u[0]){ const [a, c, e] = r[1] > 1 && u[1] === 1 ? [A, C, r[1]] : u[1] > 1 && r[1] === 1 ? [C, A, u[1]] : []; if(a && a[1] * e <= 12 && c[1] <= 12 && a[1] > 1 && c[1] > 1) return own({ k:"sb", A:a, C:c, b:c[0], e }); } return bad("For two powers, swap the numbers (2^5, 5^2) or use bases on the same ladder (4^5, 2^9). Or add a third power."); }
+    if(P.length > 3) return bad("Use up to three powers."); if(new Set(P.map(val)).size < 3) return bad("Two of them are worth the same. Use three different numbers."); return own({ k:"or", P });
+  }
+  const plW = h => String(h).replace(/\^(\d+)/g, (m, d) => [...d].map(c => "⁰¹²³⁴⁵⁶⁷⁸⁹"[+c]).join(""));
+
+  /* ---------------- settings, and the start ---------------- */
+  function paintRows(){ $("workTitle").textContent = "The working"; }
+  { const P = new URLSearchParams(location.search), l = P.get("level"), el = $("levSel"); if(l && [...el.options].some(o => o.value === l)) urlSet("lev", l); }
+  wireSet("levSel", "lev", "new"); wireSet("whatToggle", "what"); wireSet("temToggle", "tem");
+  startStage({});
+
+  window.__PLN__ = {
+    S, get ST(){ return ST; }, get IDX(){ return IDX; }, get WL(){ return WL; }, G, REST, get RV(){ return RV; }, FIRST, CH, BANK:{ DN1:DN1_, DN2:DN2_, CF:CF_, SM:SM_, BR:BR_, CL:CL_, ST:ST_, LK:LK_, WH:WH_, ML:ML_, CP:CP_, OR:OR_, SB:SB_ },
+    derive, makeQ, okQ, qSig, DEFQ, sceneAt, sceneRaw, frame, ovFor, resFor, boxOf, hitB, txW, needLive, onAct, liveOn, boxAt, rowHTML, tipOf, atLev, ownParse, newChal, liveSt, liveCard, liveStory, HX, plain, preS, finS, disS, qLine, rowOf, layLr,
+    setQuestion, next, back, again, showAll, newQ, draw, setMode, rework, openOwn, closeOwn, useOwn, setCalc, setLens, vote, get shell(){ return shell; }
+  };
+})();
+</script>
+</body>
+</html>

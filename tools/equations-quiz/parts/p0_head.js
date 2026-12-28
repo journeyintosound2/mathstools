@@ -5,16 +5,18 @@
    Source: tools/equations-quiz/parts/*.js, the card, the marking and the
    page of the linear family (tools/linear-quiz/parts), the maths box
    (tools/quiz-frame/mathbox) and the engines of the teaching tools Is It
-   True? (ENG.it) and Keep It Level (ENG.kl), cut and wrapped by
-   engines.py. Fix an engine in its tool (or in tools/relate), then re-run
+   True? (ENG.it), Keep It Level (ENG.kl), What's the Equation? (ENG.we)
+   and Two Ways Back (ENG.tw), cut and wrapped by engines.py. Fix an engine in its tool (or in tools/relate), then re-run
    tools/equations-quiz/build.py.
 
-   Two pages so far, one engine (window.EQQ.scope): Expressions, Equations
-   and Checking (ec) and Solving on the Scales (sc). Each runs Sweet to
-   Spicy, ten questions. Stage 4: MA4-EQU-C-01.
+   Five pages, one engine (window.EQQ.scope): Expressions, Equations and
+   Checking (ec), Solving on the Scales (sc), Stories and Formulas (sf),
+   Solving x² = c (sq) and Mixed (mix: always three from ec, three from
+   sc, two from sf and two from sq). Each runs Sweet to Spicy, ten
+   questions. Stage 4: MA4-EQU-C-01.
 
-   Some answers are MADE: the moves are made on a pair of scales, a line
-   of working or an equation is typed. Any right answer is right: it is
+   Some answers are MADE: the moves are made on a pair of scales, a bar
+   model is built, a line of working, an equation or √10 is typed. Any right answer is right: it is
    worked out, never compared with ours.
 
    The card on the left is ONE question. The panel on the right is THE
@@ -65,4 +67,4 @@ function sceneFor(sp){
 /* the tools' page has buttons, menus and boxes that aren't here: they get a stand-in that does nothing */
 const STUB = (() => { const f = function(){ return P; }; const P = new Proxy(f, { get:(t, k) => k === Symbol.toPrimitive ? () => "" : k === "value" || k === "textContent" ? "" : k === "querySelectorAll" ? () => [] : P, set:() => true, apply:() => P }); return P; })();
 /* what every teaching tool is told before one of its questions is loaded */
-const SETQ = { what:false, tem:false, lev:"mix", zp:"none" };
+const SETQ = { what:false, tem:false, lev:"mix", zp:"none", bar:"choose", cv:false };
