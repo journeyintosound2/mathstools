@@ -14,15 +14,15 @@
     topic: 'Indices', outcome: 'MA4-IND-C-01', langKey: 'mmt-ind-ws-lang', bank: true, skip: ['e-hcf-lcm'],
     translateTopic: 'Indices', defaultCount: 12, statements: STATEMENTS,
     stmtOf: {
-      'b-notation': 'index-laws', 'b-evaluate': 'index-laws', 'b-roots': 'roots',
+      'b-notation': 'index-laws', 'b-words': 'index-laws', 'b-evaluate': 'index-laws', 'b-roots': 'roots',
       'b-prime-factors': 'prime-factors', 'b-multiply': 'index-laws', 'b-divide': 'index-laws', 'b-zero': 'index-laws',
-      'e-prime-index': 'prime-factors', 'e-estimate-root': 'roots', 'e-order-ops': 'roots',
+      'e-prime-index': 'prime-factors', 'e-estimate-root': 'roots', 'e-root-decimal': 'roots', 'e-exact': 'roots', 'e-product': 'roots', 'e-order-ops': 'roots',
       'e-power-power': 'index-laws', 'e-alg-multiply': 'index-laws', 'e-alg-divide': 'index-laws',
-      'e-mixed-laws': 'index-laws', 'e-zero-alg': 'index-laws', 'e-true-false': 'index-laws'
+      'e-mixed-laws': 'index-laws', 'e-zero-alg': 'index-laws', 'e-join': 'index-laws', 'e-true-false': 'index-laws'
     },
-    order: ['b-notation', 'b-evaluate', 'b-roots', 'b-prime-factors', 'p-factor-tree', 'b-multiply', 'b-divide', 'b-zero',
-      'e-prime-index', 'e-estimate-root', 'e-order-ops', 'p-establish', 'e-power-power',
-      'e-alg-multiply', 'e-alg-divide', 'e-mixed-laws', 'e-zero-alg', 'e-true-false', 'p-hcf-lcm'],
+    order: ['b-notation', 'b-words', 'b-evaluate', 'b-roots', 'b-prime-factors', 'p-factor-tree', 'b-multiply', 'b-divide', 'b-zero',
+      'e-prime-index', 'e-estimate-root', 'e-root-decimal', 'e-exact', 'e-product', 'e-order-ops', 'p-establish', 'e-power-power',
+      'e-alg-multiply', 'e-alg-divide', 'e-mixed-laws', 'e-zero-alg', 'e-join', 'e-true-false', 'p-hcf-lcm'],
     paperTypes: [
       { id: 'p-factor-tree', level: 'basic', stmt: 'prime-factors', label: 'Draw a factor tree',
         gen() {

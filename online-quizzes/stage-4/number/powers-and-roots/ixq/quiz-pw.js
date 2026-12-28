@@ -99,8 +99,8 @@ const MMT_MATHBOX = (() => {
       if(n.r){ s += `√(${text(n.r) || "☐"})`; return; } s += `^(${text(n.p) || "☐"})`;
     }); return s;
   }
-  /* a row from text such as "2x + 3 = 11" or "x/3 + 4 = 9": as if it had been typed */
-  function row(t, o){ const E = edit([], o || {}); for(const c of String(t).replace(/ or /g, "|")) E.type(c === "|" ? " or " : c); return E.R; }
+  /* a row from text such as "2x + 3 = 11", "x/3 + 4 = 9" or "2^(3)×5": as if it had been typed. A power comes back out by itself */
+  function row(t, o){ const E = edit([], o || {}); for(const c of String(t).replace(/ or /g, "|").replace(/\^\((\d+)\)/g, "^$1")) E.type(c === "|" ? " or " : c); return E.R; }
 
   /* ---------- the caret, and what each key does. at: the way in, [[place, slot], …], and i the place in that row ---------- */
   function edit(R0, o){
@@ -2107,7 +2107,7 @@ ENG.ln = (function(HOOK){
 const r10 = x => Math.round(x * 1e9) / 1e9;
 const rd = (x, dp) => { const f = Math.pow(10, dp); return Math.round(x * f + (x >= 0 ? 1e-9 : -1e-9)) / f; };
 const MINUS = "−";
-const LND = ENG.ln, MOF = ENG.mo;
+const LND = ENG.ln, MOF = ENG.mo, HLD = ENG.hl, ILD = ENG.il, PLD = ENG.pl;
 /* the kit's small helpers: numbers, fractions, points */
 const { vs, money, r6, NB:NB0, LV, isInt, listAnd, rat, ratH, ratT, absR, FR, RAD, SQ, PT, PN, neg, decS } = ENG.bits;
 /* a sum, an equation or a measurement doesn't break across lines */
@@ -2327,11 +2327,11 @@ const Fr_ = (ans, L, o) => F(ans, Object.assign({ al:"Your answer", neg:true, sl
 const MAKEQ = (o, fields, tpl, chk, sol) => { const it = NUMQ(o, fields, tpl); it.steps[0].chk = chk; it.steps[0].solV = sol || null; it.calc = false; return it; };
 function markMake(it, s){
   const one = s.vals.map(raw => { if(empty(raw)) return { invalid:s.vals.length > 1 ? PARSE_MSG.vals : PARSE_MSG.empty }; const r = readNum(raw); if(r.err) return { invalid:s.vals.length > 1 ? "Type a number in every box." : PARSE_MSG.num }; return Object.assign({ raw }, r); }), bad = one.find(r => r.invalid); if(bad) return bad;
-  const c = s.chk(one.map(r => r.x), one); return c === true ? { ok:true, marks:one.map(() => true) } : c && c.nudge ? { nudge:c.nudge } : { ok:false, marks:one.map(() => false), fix:`${c ? c + " " : ""}${s.why()}` };
+  const c = s.chk(one.map(r => r.x), one); return c === true ? { ok:true, marks:one.map(() => true) } : c && c.nudge ? { nudge:c.nudge } : { ok:false, marks:one.map((r, i) => !!(c && c.marks && c.marks[i])), fix:`${c ? (c.say || c) + " " : ""}${s.why()}` };
 }
 
 /* ---------- the model: one of the tools’ own questions ---------- */
-const VIEW = { ln:"What Is the Little Number Doing?", mo:"What Is It Made Of?" };
+const VIEW = { ln:"What Is the Little Number Doing?", mo:"What Is It Made Of?", hl:"How Long Is the Edge?", il:"Index Laws with Numbers", pl:"The Powers Ladder" };
 const TABI = { gap:1, same:1, pack:1, mine:1, word:1, rev:1, sort:2, turn:2, twins:2, tip:3, said:3, both:3, half:3, one:3, many:3, grow:4, oops:4, plan:4 };
 const itQ = (q, o) => Object.assign({ eng:"it", view:VIEW.it, mq:Object.assign({ l:"sweet" }, q, { tab:TABI[q.kind] }) }, o || {});
 /* one of the tool’s own questions at this level that suits this question */
@@ -2385,14 +2385,14 @@ function ordHTML(s){
   return `${done ? "" : `<div class="oT">${s.L.map((z, i) => seq.includes(i) ? `<span class="oC gone">${z.h}</span>` : C(i)).join("")}</div>`}<div class="oR dn">${s.L.map((z, k) => (k < seq.length ? C(seq[k], k) : `<span class="oE">${k === 0 ? E[0] : k === s.L.length - 1 ? E[1] : ""}</span>`)).join("")}</div>`;
 }
 const manyHTML = s => { const done = isDone(s); return `<div class="mnR" role="group" aria-label="Cards to choose from">${s.L.map((z, i) => { const on = doneW(s) ? !!z.ok : s.on.includes(i), c = done ? z.ok ? " right" : "" : on ? s.mk && s.mk[i] === false ? " on wrong" : " on" : ""; return `<button type="button" class="mnB${c}" data-mn="${i}" aria-pressed="${on}"${done ? " disabled" : ""}>${z.h}</button>`; }).join("")}</div>`; };
-const bdHTML = (it, s) => { const d = isDone(s) ? " done" : ""; if(s.mode === "scale") return scHTML(it, s); if(s.mode === "tree") return trHTML(it, s); return s.mode === "ord" ? `<div class="plotQ ordQ${d}" id="ordQ">${ordHTML(s)}</div>` : `<div class="plotQ mnQ${d}" id="mnQ">${manyHTML(s)}</div>`; };
+const bdHTML = (it, s) => { const d = isDone(s) ? " done" : ""; if(s.mode === "scale") return scHTML(it, s); if(s.mode === "tree") return trHTML(it, s); if(s.mode === "chart") return chHTML(it, s); return s.mode === "ord" ? `<div class="plotQ ordQ${d}" id="ordQ">${ordHTML(s)}</div>` : `<div class="plotQ mnQ${d}" id="mnQ">${manyHTML(s)}</div>`; };
 function bindBd(it, s){
-  if(s.mode === "scale") return bindSc(it, s); if(s.mode === "tree") return bindTr(it, s);
+  if(s.mode === "scale") return bindSc(it, s); if(s.mode === "tree") return bindTr(it, s); if(s.mode === "chart") return bindCh(it, s);
   if(s.mode === "ord"){ const box = $("ordQ"); box.addEventListener("click", e => { const b = e.target.closest("button[data-o]"); if(!b) return; const i = +b.dataset.o, k = s.seq.indexOf(i); s.mk = null; if(k >= 0) s.seq.splice(k, 1); else s.seq.push(i); box.innerHTML = ordHTML(s); const f = box.querySelector(k >= 0 ? `.oT button[data-o="${i}"]` : ".oT button"); if(f && e.detail === 0) f.focus({ preventScroll:true }); }); return; }
   const box = $("mnQ"); box.addEventListener("click", e => { const b = e.target.closest("button[data-mn]"); if(!b) return; const i = +b.dataset.mn, k = s.on.indexOf(i); s.mk = null; if(k >= 0) s.on.splice(k, 1); else s.on.push(i); box.innerHTML = manyHTML(s); if(e.detail === 0){ const f = box.querySelector(`[data-mn="${i}"]`); if(f) f.focus({ preventScroll:true }); } });
 }
 function markBd(it, s){
-  const bad = m => ({ ok:false, marks:[false], fix:`${m ? m + " " : ""}${s.why()}` }); if(s.mode === "scale") return markSc(it, s); if(s.mode === "tree") return markTr(it, s);
+  const bad = m => ({ ok:false, marks:[false], fix:`${m ? m + " " : ""}${s.why()}` }); if(s.mode === "scale") return markSc(it, s); if(s.mode === "tree") return markTr(it, s); if(s.mode === "chart") return markCh(it, s);
   if(s.mode === "many"){ if(!s.on.length) return { invalid:"Choose every card that fits first." }; const ex = s.on.filter(i => !s.L[i].ok), ms = s.L.map((z, i) => i).filter(i => s.L[i].ok && !s.on.includes(i)); if(!ex.length && !ms.length) return { ok:true, marks:[true] };
     s.mk = {}; ex.forEach(i => { s.mk[i] = false; }); return bad(ex.length ? s.L[ex[0]].why : `Everything you chose fits, but ${ms.length === 1 ? "one more does" : `${wordN(ms.length)} more do`} as well.`); }
   if(s.seq.length < s.L.length) return { invalid:`Click every line, the ${(s.ends || ["first"])[0]} one first.` }; const sq = s.seq.map(i => s.L[i]), k = sq.findIndex((z, i) => i && sq[i - 1].v > z.v + 1e-9); if(k < 0) return { ok:true, marks:[true] };
@@ -2492,12 +2492,12 @@ function markForm(it, s){
                          for 2^3×3^2×5, or { err }
      IXB(o)            a maths box for powers and × only
    ===================================================================== */
-const PXE = LND || MOF, { pwV, timesS, nS } = PXE, Hq = s => PXE.H(s), pwQ = (b, n) => Hq(`${b}^{${n}}`), xs = L => Hq(L.map(nS).join(" × ")), SG = s => `<span class="nw">${s}</span>`;
+const PXE = LND || MOF || HLD || ILD, { pwV, timesS, nS } = PXE, Hq = s => PXE.H(s), pwQ = (b, n) => Hq(`${b}^{${n}}`), xs = L => Hq(L.map(nS).join(" × ")), SG = s => `<span class="nw">${s}</span>`;
 const pF = n => { const L = []; let m = n; for(let d = 2; d * d <= m; d++) while(m % d === 0){ L.push(d); m /= d; } if(m > 1) L.push(m); return L; }, isPr = n => n > 1 && pF(n).length === 1, xpo = n => { const O = []; pF(n).forEach(p => { const z = O[O.length - 1]; if(z && z[0] === p) z[1]++; else O.push([p, 1]); }); return O; };
 const sumL = L => L.reduce((a, v) => a + v, 0), prdL = L => L.reduce((a, v) => a * v, 1), facsQ = n => { const L = []; for(let a = 1; a <= n; a++) if(n % a === 0) L.push(a); return L; }, prsQ = n => { const L = []; for(let a = 2; a * a <= n; a++) if(n % a === 0) L.push([a, n / a]); return L; }, digS = n => sumL([...String(n)].map(Number));
 /* 72 → "2^3 × 3^2", and the same for the page */
 const ixS = E => E.map(([p, e]) => e === 1 ? nS(p) : `${nS(p)}^${e > 9 ? `{${e}}` : e}`).join(" × "), IXH = n => Hq(ixS(typeof n === "number" ? xpo(n) : n)), IXT = n => xpo(n).map(([p, e]) => e === 1 ? String(p) : `${p}^(${e})`).join("×");
-const NTH = ["", "", "twice", "three times", "four times", "five times", "six times", "seven times", "eight times", "nine times", "ten times"], tmsW = n => NTH[n] || `${n} times`, manyOf = (n, b) => n === 1 ? `one ${b}` : `${wordN(n)} ${b}s`, unitP = (b, n) => n === 1 ? nS(b) : `${nS(b)}^{${n}}`, whV = (b, n) => `${n > 6 ? xs(Array(n).fill(b)) : Hq(timesS(b, n))} = ${nS(pwV(b, n))}`;
+const NTH = ["", "", "twice", "three times", "four times", "five times", "six times", "seven times", "eight times", "nine times", "ten times"], tmsW = n => NTH[n] || `${n} times`, manyOf = (n, b) => n === 1 ? `one ${b}` : `${wordN(n)} ${b}s`, unitP = (b, n) => n === 1 ? nS(b) : `${nS(b)}^{${n}}`, whV = (b, n) => n > 6 ? `${Array(n).fill(0).map((z, i) => `<span class="nw eqn">${nS(b)}${i < n - 1 ? " ×" : ` = ${nS(pwV(b, n))}`}</span>`).join(" ")}` : `${Hq(timesS(b, n))} = ${nS(pwV(b, n))}`; /* a long one may break after a × */
 /* the usual slips for b^n */
 const slipP = (b, n) => { const v = pwV(b, n); return [[b * n, `That is ${b} × ${n}. But ${pwQ(b, n)} is ${manyOf(n, b)} <b>multiplied</b>: ${Hq(timesS(b, Math.min(n, 6)))}${n > 6 ? " and so on" : ""}.`], [b + n, `That is ${b} + ${n}. But ${pwQ(b, n)} is ${manyOf(n, b)} multiplied.`], n > 1 ? [v / b, `That is ${pwQ(b, n - 1)}. There is one more ${b} to multiply by.`] : null, [v * b, `That is ${pwQ(b, n + 1)}, one ${b} too many.`], b !== n ? [pwV(n, b), `That is ${pwQ(n, b)}. In ${pwQ(b, n)}, the ${b} is the number that is multiplied.`] : null].filter(z => z && z[0] !== v && isInt(z[0]) && Math.abs(z[0]) < 1e12); };
 /* what the student typed: powers of whole numbers, multiplied */
@@ -2543,7 +2543,7 @@ function pwWrite(level){
   if(level === "mild"){ const [b, n] = pick([[7, 5], [6, 4], [10, 6], [5, 6], [8, 4], [11, 3], [4, 7]]); return NUMQ(lnM({ tab:1, k:"gw", b:3, n:3 }, { cat:"pw-note", key:"write", view:`${VIEW.ln} Another one`, start:"g2", stop:"nm", help:["g2", "g3"], calc:false, q:`Write ${xs(Array(n).fill(b))} as a power.`, sig:"s" + b + n, why:() => `The base is the number that is multiplied, ${b}. There are ${wordN(n)} of them, so the index is ${n}: ${pwQ(b, n)}.` }), [Fr_(b, [[n, `The base is the number that is multiplied. There are ${wordN(n)} of them.`]], { al:"The base", w:"sm" }), Fr_(n, [[n - 1, `That counts the × signs. Count the ${b}s.`], [b, `The index counts how many ${b}s there are.`]], { al:"The index", w:"sm" })], PWBOX(0, 1)); }
   const [L, E] = until(() => { const P = shuffle(level === "medium" ? [2, 3, 5, 7] : [2, 3, 5, 7, 11]).slice(0, level === "medium" ? 2 : pick([2, 3])).sort((a, b) => a - b), E = P.map(p => [p, rnd(1, 4)]), L = E.flatMap(([p, e]) => Array(e).fill(p)); return [L, E]; }, ([L, E]) => L.length > 3 && L.length < 7 && E.filter(z => z[1] > 1).length > 1) || [[2, 2, 5, 5, 5], [[2, 2], [5, 3]]];
   const M = level === "medium" ? L : until(() => shuffle(L), z => z.join() !== L.join(), 50) || L, N = prdL(L), one = E.find(z => z[1] === 1);
-  return MBQ({ cat:"pw-note", key:"write", q:`Write this in index notation. <span class="wds eqD">${xs(M)}</span>`, sig:"m" + M.join(""), why:() => `${E.map(([p, e]) => `${cap(manyOf(e, p))}`).join(", ").replace(/, ([^,]*)$/, " and $1").replace(/ and (.)/, (m, c) => " and " + c.toLowerCase())}: ${IXH(E)}.` }, [IXB()], "@0@", ([A]) => {
+  return MBQ({ cat:"pw-note", key:"write", q:`Write this in index notation. <span class="wds eqD">${M.map((v, i) => `<span class="nw eqn">${nS(v)}${i < M.length - 1 ? " ×" : ""}</span>`).join(" ")}</span>`, sig:"m" + M.join(""), why:() => `${E.map(([p, e]) => `${cap(manyOf(e, p))}`).join(", ").replace(/, ([^,]*)$/, " and $1").replace(/ and (.)/, (m, c) => " and " + c.toLowerCase())}: ${IXH(E)}.` }, [IXB()], "@0@", ([A]) => {
     const { v, T } = A, ok = E.length === T.length && E.every(([p, e]) => T.some(z => z[0] === p && z[1] === e)); if(ok) return true; if(v === N && T.length > E.length) return { nudge:"That is worth the same. Now write each base once, with an index." }; if(v === N) return `That is worth the same, but keep the bases as they are: ${E.map(z => z[0]).join(", ").replace(/, ([^,]*)$/, " and $1")}.`;
     const k = E.find(([p, e]) => { const z = T.find(q => q[0] === p); return !z || z[1] !== e; }); return k ? T.some(z => z[0] === k[0]) ? `Count the ${k[0]}s again. There ${k[1] === 1 ? "is" : "are"} ${wordN(k[1])}.` : `There is a ${k[0]} in it too.` : ""; }, { sol:E.map(([p, e]) => e === 1 ? String(p) : `${p}^(${e})`).join("×"), one });
 }
@@ -2652,9 +2652,20 @@ const PLANS_Q = {
     sweet:[pfDiv, pfWhy, pfPrime, pfTree, pfIdx, pfBack, pfTree, pfRead, pfSq, pfMis],
     mild:[pfDiv, pfWhy, pfPrime, pfTree, pfIdx, pfBack, pfTree, pfRead, pfSq, pfMis],
     medium:[pfDiv, pfGap, pfPrime, pfPart, pfIdx, pfRead, pfSq, pfIdx, pfMake, pfMis],
-    spicy:[pfDiv, pfGap, pfIdx, pfPart, pfRead, pfSq, pfPrime, pfIdx, pfMake, pfAsn] }
+    spicy:[pfDiv, pfGap, pfIdx, pfPart, pfRead, pfSq, pfPrime, pfIdx, pfMake, pfAsn] },
+  rt:typeof rtRoot === "undefined" ? null : {
+    sweet:[rtMean, rtRoot, rtCube, rtUndo, rtBtw, rtMark, rtNear, rtCut, rtBar, rtMis],
+    mild:[rtCube, rtUndo, rtBtw, rtMark, rtHalf, rtExact, rtProd, rtCut, rtRow, rtMis],
+    medium:[rtBoth, rtBtw, rtEst, rtCalc, rtBig, rtProd, rtCut, rtTrue, rtRow, rtMis],
+    spicy:[rtHu, rtHow, rtEst, rtCalc, rtNt, rtIx, rtTg, rtRow, rtMake, rtAsn] },
+  il:typeof ilMul === "undefined" ? null : {
+    sweet:[ilSides, ilMul, ilSay, ilDiv, ilOne, ilPow, ilZero, ilClimb, ilWhich, ilMis],
+    mild:[ilSides, ilMul, ilDiv, ilPow, ilPair, ilZero, ilClimb, ilJoin, ilMany, ilMis],
+    medium:[ilMiss, ilMissP, ilMix, ilVal, ilZero, ilSame, ilJoin, ilLad, ilMany, ilMis],
+    spicy:[ilBase, ilBaseD, ilEq, ilCmp, ilOrd, ilMissT, ilVal, ilJoin, ilMake, ilAsn] }
 };
-const MIXPAT = { sweet:[], mild:[], medium:[], spicy:[] };
+/* the mixed quiz: which paper each question comes from. Always three on powers, two on prime factors, three on roots and two on index laws */
+const MIXPAT = Object.fromEntries(["sweet", "mild", "medium", "spicy"].map((l, i) => [l, [["pw", "rt", "pf", "pw", "rt", "il", "pw", "pf", "rt", "il"], ["pw", "pf", "rt", "il", "pw", "rt", "pf", "pw", "il", "rt"], ["pf", "pw", "rt", "il", "rt", "pw", "pf", "rt", "pw", "il"], ["pw", "rt", "il", "pf", "pw", "rt", "pw", "il", "rt", "pf"]][i]]));
 /* =====================================================================
    PUTTING A PAPER TOGETHER 
    ===================================================================== */
@@ -2756,7 +2767,7 @@ function wordsOf(s){
   const it = MQ; if(!it.settled && it.stepT && it.stepT[s.id]) return it.stepT[s.id];
   let tip = ""; try{ tip = E.tipOf(s) || ""; } catch(e){}
   if(it.settled && it.tips && it.tips[s.id]) tip = it.tips[s.id];
-  else if(it.settled && s.ask && !s.ask.hold && s.ask.why && s.ask.why[s.ask.ok]) tip = joinTip(tip, E.NB(s.ask.why[s.ask.ok]).replace(/^(Yes|Right)(?:, that is right)?[:.]\s*(.)/, (m, a, c) => upX(c)));
+  else if(it.settled && s.ask && !s.ask.hold && s.ask.why && s.ask.why[s.ask.ok]) tip = joinTip(tip, E.NB(s.ask.why[s.ask.ok]).replace(/^(Yes|Right|That’s right)(?:, that is right)?[:.]\s*(.)/, (m, a, c) => upX(c)));
   return [s.t, gapN(tip.replace(/ ?(Click|Drag) [^.?!]*[.?!]/g, ""))];
 }
 const stepHTML = (i, lim, measure) => { const s = E.ST[i]; if(!s) return ""; const [t, tip] = wordsOf(s); return `<span><b>${i}. ${t}</b> ${tip}${i >= lim && !MQ.settled && MQ.stop !== "last" && lastStepM() > 1 && (measure || !MS.tw) ? " " + LOCK : ""}</span>`; };
@@ -3147,15 +3158,23 @@ if(window.ResizeObserver){ const ro = new ResizeObserver(onResize); ro.observe($
    ===================================================================== */
 const CAT_NAMES = {
   "pw-note":"Index notation", "pw-word":"Base, index and exponent", "pw-val":"What a power is worth", "pw-next":"One more, or one less, on the index", "pw-shape":"Squared and cubed", "pw-ten":"Powers of 10", "pw-ord":"Powers in the order of operations", "pw-cmp":"Comparing powers", "pw-miss":"A missing base or index", "pw-make":"One number as a power in two ways", "pw-asn":"Powers: always, sometimes or never", "pw-mis":"Powers: explaining what went wrong",
-  "pf-test":"Divisibility tests", "pf-gap":"A missing digit", "pf-prime":"Prime or composite", "pf-tree":"Factor trees", "pf-idx":"Prime factors in index form", "pf-read":"Reading a number from its prime factors", "pf-sq":"Square and cube numbers from their prime factors", "pf-make":"Making a number that fits", "pf-asn":"Prime factors: always, sometimes or never", "pf-mis":"Prime factors: explaining what went wrong"
+  "pf-test":"Divisibility tests", "pf-gap":"A missing digit", "pf-prime":"Prime or composite", "pf-tree":"Factor trees", "pf-idx":"Prime factors in index form", "pf-read":"Reading a number from its prime factors", "pf-sq":"Square and cube numbers from their prime factors", "pf-make":"Making a number that fits", "pf-asn":"Prime factors: always, sometimes or never", "pf-mis":"Prime factors: explaining what went wrong",
+  "rt-mean":"What a root asks", "rt-sq":"Square roots", "rt-cb":"Cube roots", "rt-undo":"Going back from a square or a cube", "rt-btw":"Which whole numbers a root is between", "rt-mark":"Marking a root on the times table chart", "rt-est":"Estimating a root", "rt-calc":"Roots on the calculator", "rt-exact":"Exact or about", "rt-cut":"The square of a product", "rt-prod":"The root of a product", "rt-ord":"How far the root sign goes", "rt-both":"Square and cube numbers", "rt-make":"Making a number with a given root", "rt-asn":"Roots: always, sometimes or never", "rt-mis":"Roots: explaining what went wrong",
+  "il-both":"Working out both sides", "il-mul":"Multiplying powers", "il-div":"Dividing powers", "il-pow":"A power of a power", "il-zero":"An index of 0", "il-which":"Choosing what to do with the indices", "il-join":"Which powers can be joined", "il-miss":"Missing indices", "il-mix":"Two laws together", "il-base":"Changing the base", "il-make":"Making powers that fit", "il-asn":"Index laws: always, sometimes or never", "il-mis":"Index laws: explaining what went wrong"
 };
 const SUB = {
   pw:"Ten questions about powers. The little number counts how many of the base are multiplied.",
-  pf:"Ten questions about what goes into a number, and what it is made of. Try each one without dividing first."
+  pf:"Ten questions about what goes into a number, and what it is made of. Try each one without dividing first.",
+  rt:"Ten questions about roots. A square root is how long the edge of a square is, and a cube root is how long the edge of a cube is.",
+  il:"Ten questions about powers that are multiplied, divided and raised to a power. Every number is a number: there are no letters.",
+  mix:"Ten questions from the whole topic: three on powers, two on prime factors, three on roots and two on the index laws."
 };
 const DESC = {
   pw:{ sweet:"Small powers, drawn as circles and squares. The model sits beside you.", mild:"Write powers yourself, powers of 10, and which power is larger.", medium:"Two bases in one answer, missing numbers, and powers with +, − and ×.", spicy:"Brackets, larger numbers, one number as a power in two ways, and always, sometimes or never." },
-  pf:{ sweet:"Tests for 2, 5 and 10. Build factor trees on the screen for numbers up to 70.", mild:"Tests for 3, 4 and 6. Type the factors of larger numbers, and use the index form.", medium:"Type the index form yourself. Find missing digits and missing parts of a tree.", spicy:"Large numbers with no tree to start from, make a number that fits, and always, sometimes or never." }
+  pf:{ sweet:"Tests for 2, 5 and 10. Build factor trees on the screen for numbers up to 70.", mild:"Tests for 3, 4 and 6. Type the factors of larger numbers, and use the index form.", medium:"Type the index form yourself. Find missing digits and missing parts of a tree.", spicy:"Large numbers with no tree to start from, make a number that fits, and always, sometimes or never." },
+  rt:{ sweet:"Whole number roots, and the two numbers a root is between. Mark one on a times table chart.", mild:"Closer marks on the chart, exact or about, and a square cut into four parts.", medium:"Estimate to one decimal place, use the calculator, and say which rules are true for roots.", spicy:"Large numbers and numbers less than 1, how far the bar goes, and always, sometimes or never." },
+  il:{ sweet:"Rows of tiles, joined, paired up and copied. The model sits beside you.", mild:"Write single powers, climb the ladder, and spot which powers can’t be joined.", medium:"Missing indices, two laws in one question, and an index of 0 with + and −.", spicy:"Change 8 or 9 into a power first, add equal powers, and always, sometimes or never." },
+  mix:{ sweet:"A little of everything, with the models beside you.", mild:"Powers, factor trees, roots and laws, with larger numbers.", medium:"Missing numbers, estimates and two steps in one question.", spicy:"The hardest questions from all four quizzes." }
 };
 /* =====================================================================
    THE CALCULATOR — the site's MMT-100AU scientific calculator, docked in

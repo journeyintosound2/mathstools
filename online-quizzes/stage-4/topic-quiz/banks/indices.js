@@ -26,6 +26,13 @@ add("basic", "b-notation", "Write in index notation", () => {
   const b = ri(2, 12), e = ri(3, 7);
   return { prompt: `Write in index notation:<span class="big">${Array(e).fill(b).join(" × ")}</span>`, mode: "mono", kind: "power", factors: { [b]: e }, answerHTML: M(pw(b, e)), keys: KEYS, why: `${WORD[e][0].toUpperCase() + WORD[e].slice(1)} ${b}s are multiplied, so the base is ${b} and the index is ${e}.` };
 }, q => { const n = /big">([\d ×]+)</.exec(q.prompt)[1].split(" × ").map(Number); return n.every(v => v === n[0]) && q.factors[n[0]] === n.length ? null : "notation"; });
+add("basic", "b-words", "Base, index and exponent", () => {
+  const b = ri(2, 12), e = pick([3, 4, 5, 6].filter(v => v !== b)), k = pick([0, 0, 1, 1, 2]);
+  if (k === 0) return { prompt: `Which number is the <b>base</b> in ${M(pw(b, e))}?`, mode: "num", value: b, why: `The base is the number that is multiplied. ${pw(b, e)} is ${WORD[e]} ${b}s multiplied.` };
+  if (k === 1) return { prompt: `Which number is the <b>${pick(["index", "exponent"])}</b> in ${M(pw(b, e))}?`, mode: "num", value: e, why: `The index (or exponent) counts how many are multiplied. ${pw(b, e)} is ${WORD[e]} ${b}s multiplied.` };
+  const n = ri(4, 12), sq = Math.random() < 0.5, options = [`${n} squared`, `${n} cubed`, `${n} doubled`];
+  return { prompt: `How do you say ${M(pw(n, sq ? 2 : 3))}?`, mode: "mc", options, correct: sq ? 0 : 1, why: sq ? `An index of 2 is “squared”: ${n} × ${n}, the tiles in a square.` : `An index of 3 is “cubed”: ${n} × ${n} × ${n}, the small cubes in a cube.` };
+}, q => { const m = /(\d+)<sup>(\d+)/.exec(q.prompt); if (q.mode === "mc") return q.correct === +m[2] - 2 ? null : "words"; return (/base/.test(q.prompt) ? +m[1] : +m[2]) === q.value ? null : "words"; });
 add("basic", "b-evaluate", "Evaluate a power", () => {
   let b, e; do { b = ri(2, 10); e = ri(2, 5); } while (Math.pow(b, e) > 10000 || (b === 10 && e > 4));
   return { prompt: `Evaluate ${M(pw(b, e))}.`, mode: "num", value: Math.pow(b, e), why: `${Array(e).fill(b).join(" × ")} = ${fmt(Math.pow(b, e))}` };
@@ -88,8 +95,35 @@ add("expected", "e-estimate-root", "Estimate a square or cube root", () => {
   return { prompt: `${M(`${cube ? "∛" : "√"}${n}`)} lies between which two consecutive whole numbers?`, mode: "mc", options, correct: opts.indexOf(lo),
     why: cube ? `${lo}³ = ${lo ** 3} and ${lo + 1}³ = ${(lo + 1) ** 3}, and ${n} is between them.` : `${lo}² = ${lo * lo} and ${lo + 1}² = ${(lo + 1) ** 2}, and ${n} is between them.` };
 });
+/* 29 Dec 2026: the dot points that had no questions */
+const dc = v => String(+v.toFixed(4)), notSq = (a, b) => { let n; do { n = ri(a, b); } while (Number.isInteger(Math.sqrt(n))); return n; };
+add("expected", "e-root-decimal", "A square root to one decimal place", () => {
+  let n, lo, hi, L, H; do { n = notSq(11, 150); lo = Math.floor(Math.sqrt(n) * 10 + 1e-9) / 10; hi = +(lo + 0.1).toFixed(1); L = lo * lo; H = hi * hi; } while (Number.isInteger(lo) || Number.isInteger(hi) || Math.abs(n - L - (H - n)) < 0.25);
+  const v = n - L < H - n ? lo : hi;
+  return { prompt: `${M(`${lo}${sup(2)} = ${dc(L)}`)} and ${M(`${hi}${sup(2)} = ${dc(H)}`)}. What is ${M(`√${n}`)} to <b>one decimal place</b>?`, mode: "num", value: v, why: `${dc(L)} is ${dc(n - L)} away from ${n}, and ${dc(H)} is ${dc(H - n)} away. So ${v} is nearer.` };
+}, q => q.value === +Math.sqrt(+/√(\d+)/.exec(q.prompt)[1]).toFixed(1) ? null : "one decimal place");
+add("expected", "e-exact", "Exact or approximate roots", () => {
+  if (Math.random() < 0.5) { const n = notSq(5, 90), v = Math.sqrt(n), opts = shuffle([`√${n} cm`, `${v.toFixed(2)} cm`, `${n % 2 ? dc(n / 2) : n / 2} cm`, `${n % 4 ? dc(n / 4) : n / 4} cm`]);
+    return { prompt: `A square has an area of ${n} cm². Which one is the <b>exact</b> length of its side?`, mode: "mc", options: opts, correct: opts.indexOf(`√${n} cm`), why: `The side is the number that is squared to make ${n}, and that is √${n}. The decimal ${v.toFixed(2)} was rounded: its square is ${dc((+v.toFixed(2)) ** 2)}.` }; }
+  const yes = Math.random() < 0.4, r = ri(4, 12), n = yes ? r * r : notSq(5, 150), s = yes ? String(r) : Math.sqrt(n).toFixed(2);
+  return { prompt: `True or false? This is exact, not rounded.<span class="big">√${n} = ${s}</span>`, mode: "tf", truth: yes, why: yes ? `${r} × ${r} = ${n}, so nothing was rounded.` : `${s} × ${s} = ${dc((+s) ** 2)}, not ${n}. It was rounded, so write √${n} ≈ ${s}.` };
+}, q => { const m = /√(\d+) = ([\d.]+)/.exec(q.prompt); return m ? (Math.abs(m[2] * m[2] - m[1]) < 1e-9) === q.truth ? null : "exact" : q.options[q.correct] === `√${/of (\d+)/.exec(q.prompt)[1]} cm` && new Set(q.options).size === 4 ? null : "side"; });
+add("expected", "e-product", "The square and the square root of a product", () => {
+  let a, b; do { a = ri(2, 10); b = ri(2, 12); } while (a >= b || a * b > 40);
+  const p = a * b, k = pick([0, 1, 2]);
+  if (k === 0) return { prompt: `Evaluate ${M(`(${a} × ${b})${sup(2)}`)}.`, mode: "num", value: p * p, why: `The index belongs to the whole bracket: ${a}² × ${b}² = ${a * a} × ${b * b} = ${fmt(p * p)}. Or ${p}² = ${fmt(p * p)}.` };
+  if (k === 1) return { prompt: `Evaluate ${M(`√(${a * a} × ${b * b})`)}.`, mode: "num", value: p, why: `Take the root of each number: √${a * a} × √${b * b} = ${a} × ${b} = ${p}.` };
+  return { prompt: `${M(`${fmt(p * p)} = ${a * a} × ${b * b}`)}. Use this to find ${M(`√${fmt(p * p)}`)}.`, mode: "num", value: p, why: `√${a * a} × √${b * b} = ${a} × ${b} = ${p}. Check: ${p} × ${p} = ${fmt(p * p)}.` };
+}, q => { const t = q.prompt.replace(/ (?=\d{3})/g, ""); let m = /\((\d+) × (\d+)\)<sup>/.exec(t); if (m) return (m[1] * m[2]) ** 2 === q.value ? null : "square"; m = /√\((\d+) × (\d+)\)/.exec(t); if (m) return Math.sqrt(m[1] * m[2]) === q.value ? null : "root"; m = /(\d+) = (\d+) × (\d+)/.exec(t); return +m[1] === m[2] * m[3] && q.value ** 2 === +m[1] ? null : "use"; });
+add("expected", "e-join", "Which powers can be joined?", () => {
+  const pp = v => { for (let b = 2; b * b <= v; b++) for (let x = b * b; x <= v; x *= b) if (x === v) return true; return false; };
+  let b, c, n, m; do { [b, c] = shuffle([2, 3, 5]).slice(0, 2); n = ri(2, 4); m = ri(2, 4); } while (n === m || pp(b ** n * c ** m) || pp(b ** n + b ** m));
+  const yes = `${pw(b, n)} × ${pw(b, m)}`, options = shuffle([yes, `${pw(b, n)} × ${pw(c, m)}`, `${pw(b, n)} + ${pw(b, m)}`]);
+  return { prompt: "Which one can be written as a single power, with one base and one index?", mode: "mc", options, correct: options.indexOf(yes), why: `Same base, and multiplied: ${yes} = ${pw(b, n + m)}. The others are worth ${b ** n * c ** m} (different bases) and ${b ** n + b ** m} (added), and neither is a single power.` };
+});
 add("expected", "e-order-ops", "Order of operations with indices and roots", () => {
-  const k = pick([0, 1, 2, 3, 4]);
+  const k = pick([0, 1, 2, 3, 4, 5, 5]);
+  if (k === 5) { const r = ri(4, 12), a = ri(3, r * r - 3), m = ri(2, 6), t = Math.random() < 0.5 ? `√(${r * r - a} + ${a}) × ${m}` : `√(${r * r + a} − ${a}) × ${m}`; return { prompt: `Evaluate ${M(t)}.`, mode: "num", value: r * m, why: `Everything in the brackets is under the root, so work it out first: √${r * r} = ${r}. Then ${r} × ${m} = ${r * m}.` }; }
   if (k === 0) { const a = ri(2, 5), b = ri(2, 9), c = ri(2, 6); return { prompt: `Evaluate ${M(`${pw(a, 3)} + ${b} × ${pw(c, 2)}`)}.`, mode: "num", value: a ** 3 + b * c * c, why: `Indices first: ${a ** 3} + ${b} × ${c * c} = ${a ** 3} + ${b * c * c} = ${a ** 3 + b * c * c}.` }; }
   if (k === 1) { const r = ri(4, 12), a = ri(2, 4), b = ri(2, 3); return { prompt: `Evaluate ${M(`√${r * r} − ${pw(a, 2)} × ${b}`)}.`, mode: "num", value: r - a * a * b, why: `√${r * r} = ${r} and ${a}² = ${a * a}. Then ${r} − ${a * a} × ${b} = ${r} − ${a * a * b} = ${fmt(r - a * a * b)}.` }; }
   if (k === 2) { const a = ri(2, 6), b = ri(1, 5), r = ri(2, 5); return { prompt: `Evaluate ${M(`(${a} + ${b})${sup(2)} − ∛${r ** 3}`)}.`, mode: "num", value: (a + b) ** 2 - r, why: `Brackets first: ${a + b}² = ${(a + b) ** 2}. ∛${r ** 3} = ${r}. So ${(a + b) ** 2} − ${r} = ${(a + b) ** 2 - r}.` }; }
@@ -147,8 +181,8 @@ MMTQ.run({
   id: "indices", title: "Indices", outcome: "MA4-IND-C-01",
   toolId: "indices-quiz", tool: "indices-student-quiz", mastery: "indices",
   levels: {
-    basic: { sub: "Index notation, powers, square and cube roots, prime factors, multiplying and dividing powers, the zero index." },
-    expected: { sub: "Prime factors in index form, estimating roots, order of operations, and using several index laws together." }
+    basic: { sub: "Index notation and its words, powers, square and cube roots, prime factors, multiplying and dividing powers, the zero index." },
+    expected: { sub: "Prime factors in index form, estimating roots, exact and approximate roots, order of operations, and using several index laws together." }
   },
   related: [
     { href: "/online-quizzes/stage-4/number/factor-circles.html", label: "Factor Circles", small: "Focused quiz" }

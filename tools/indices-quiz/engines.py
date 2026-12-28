@@ -1,9 +1,9 @@
 """The engines of the teaching tools behind the Stage 4 Indices family, cut from their tool-shell sources (used by build.py).
 
-ENG.ln = What Is the Little Number Doing? · ENG.mo = What Is It Made Of?
+ENG.ln = What Is the Little Number Doing? · ENG.mo = What Is It Made Of? · ENG.hl = How Long Is the Edge? · ENG.il = Index Laws with Numbers · ENG.pl = The Powers Ladder with Numbers
 
 The cutting is the linear family's (tools/linear-quiz/engines.py): the same shared kit, the same marks in the sources. A fix in a tool
-or in tools/relate arrives the next time build.py runs. (Next, for the second half: How Long Is the Edge? and Index Laws with Numbers.)
+or in tools/relate arrives the next time build.py runs.
 """
 import importlib.util, os, re, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -13,6 +13,9 @@ LE.TOOLS.clear()
 LE.TOOLS.update({
   "ln": ("what-is-the-little-number-doing.html", PW + ["pw", "T_", "V_", "putV", "NM", "PAIRS", "NEED"]),
   "mo": ("what-is-it-made-of.html", PW + ["pfs", "expo", "isP", "pairsN", "facsN", "mkT", "sumD", "gcdN", "giQ", "whyT", "RULE", "gapR", "TR", "GO"]),
+  "hl": ("how-long-is-the-edge.html", PW + ["HX", "TR", "rtV", "rtW", "flR", "exRead", "rowsX", "rowE", "exV", "okRow", "estE", "okE", "exT", "ltr", "spl"]),
+  "il": ("index-laws-numbers.html", PW + ["HX"]),
+  "pl": ("powers-ladder-numbers.html", PW + ["HX"]),
 })
 def one(key):
     f = LE.TOOLS[key][0]; t = open(os.path.join(LE.SRC, f), encoding="utf-8").read()
@@ -20,6 +23,7 @@ def one(key):
     m = re.search(r"\n  const OWN = \{", t)
     if not m: sys.exit(f"engines.py: {f}: “your own” has moved")
     if not re.search(r"^  /\* -+ your own -+ \*/", t, re.M): t = t[:m.start()] + "\n  /* ---------------- your own ---------------- */" + t[m.start():]
+    t = re.sub(r"\n  const setCalc0 = setCalc;.*?\n  \};(?=\n)", "", t, flags=re.S)      # the working steps aside for the calculator: the tool's own page only
     keep = LE.SRC
     with tempfile.TemporaryDirectory() as d:
         open(os.path.join(d, f), "w", encoding="utf-8").write(t); LE.SRC = d

@@ -1323,6 +1323,13 @@ window.MMT_TOOL_RELATED = {
       "/interactive-tools/stage-4/measurement-space/how-big-is-the-square/",
       "/interactive-tools/stage-4/number/where-do-the-brackets-go/",
       "/interactive-tools/stage-4/algebra/substitution/"
+    ],
+    "teach": [
+      {
+        "href": "/interactive-tools/stage-4/number/what-is-the-little-number-doing/teaching-order.html",
+        "label": "Stage 4 indices: what to open, and when",
+        "small": "One page to print: 10 steps, the tabs not to skip, and what to listen for"
+      }
     ]
   },
   "/interactive-tools/stage-4/number/what-is-it-made-of/": {
@@ -1331,6 +1338,13 @@ window.MMT_TOOL_RELATED = {
       "/interactive-tools/stage-4/measurement-space/how-big-is-the-square/",
       "/interactive-tools/stage-3/number/timestable-chart/",
       "/interactive-tools/stage-5/algebra/factorising/"
+    ],
+    "teach": [
+      {
+        "href": "/interactive-tools/stage-4/number/what-is-the-little-number-doing/teaching-order.html",
+        "label": "Stage 4 indices: what to open, and when",
+        "small": "One page to print: 10 steps, the tabs not to skip, and what to listen for"
+      }
     ]
   },
   "/interactive-tools/stage-4/number/how-long-is-the-edge/": {
@@ -1342,6 +1356,11 @@ window.MMT_TOOL_RELATED = {
       "/interactive-tools/stage-3/number/timestable-chart/"
     ],
     "teach": [
+      {
+        "href": "/interactive-tools/stage-4/number/what-is-the-little-number-doing/teaching-order.html",
+        "label": "Stage 4 indices: what to open, and when",
+        "small": "One page to print: 10 steps, the tabs not to skip, and what to listen for"
+      },
       {
         "href": "/calculator/",
         "label": "Scientific Calculator (MMT-100AU)",
@@ -1749,6 +1768,13 @@ window.MMT_TOOL_RELATED = {
       "/interactive-tools/stage-4/number/where-do-the-brackets-go/",
       "/interactive-tools/stage-4/algebra/substitution/",
       "/interactive-tools/stage-5/algebra/simplifying-algebraic-fractions/"
+    ],
+    "teach": [
+      {
+        "href": "/interactive-tools/stage-4/number/what-is-the-little-number-doing/teaching-order.html",
+        "label": "Stage 4 indices: what to open, and when",
+        "small": "One page to print: 10 steps, the tabs not to skip, and what to listen for"
+      }
     ]
   },
   "/interactive-tools/stage-5/number/powers-ladder/numbers.html": {
@@ -1756,6 +1782,13 @@ window.MMT_TOOL_RELATED = {
       "/interactive-tools/stage-3/number/multiply-divide-by-ten/",
       "/interactive-tools/stage-4/number/where-do-the-brackets-go/",
       "/interactive-tools/stage-3/number/halve-and-halve-again/"
+    ],
+    "teach": [
+      {
+        "href": "/interactive-tools/stage-4/number/what-is-the-little-number-doing/teaching-order.html",
+        "label": "Stage 4 indices: what to open, and when",
+        "small": "One page to print: 10 steps, the tabs not to skip, and what to listen for"
+      }
     ]
   },
   "/interactive-tools/stage-5/number/index-laws/": {
@@ -3626,6 +3659,22 @@ window.MMT_MENU_TEXT = {
     "label": "Divisibility and Prime Factors",
     "small": "Tests for 2, 3, 4, 5, 6 and 10, factor trees to build, index form"
   },
+  "/worksheet-creators/stage-4/number/roots-and-index-laws.html": {
+    "label": "Roots and Index Laws",
+    "small": "Roots on a times table chart, exact or about, and the index laws with numbers; matching cards"
+  },
+  "/online-quizzes/stage-4/number/powers-and-roots/square-roots-and-cube-roots.html": {
+    "label": "Square Roots and Cube Roots",
+    "small": "Mark a root on the chart, estimate, exact or about, √(4 × 9), how far the bar goes"
+  },
+  "/online-quizzes/stage-4/number/powers-and-roots/index-laws-with-numbers.html": {
+    "label": "Index Laws with Numbers",
+    "small": "Multiply, divide, a power of a power, an index of 0, and which can’t be joined"
+  },
+  "/online-quizzes/stage-4/number/powers-and-roots/indices-mixed.html": {
+    "label": "Indices: Mixed",
+    "small": "Three on powers, two on prime factors, three on roots, two on the index laws"
+  },
   "/interactive-tools/stage-4/number/how-long-is-the-edge/": {
     "label": "How Long Is the Edge?",
     "small": "Square roots and cube roots, estimated on the times table chart"
@@ -4428,10 +4477,6 @@ window.MMT_MENU_TEXT = {
     "small": "Printable worksheets on the factor tiles, Sweet to Spicy, with an answer key"
   },
   "/worksheet-creators/stage-5/number/index-laws.html?laws=neg": {
-    "label": "Worksheet creator",
-    "small": "Printable worksheets on the factor tiles, Sweet to Spicy, with an answer key"
-  },
-  "/worksheet-creators/stage-5/number/index-laws.html?levels=sweet": {
     "label": "Worksheet creator",
     "small": "Printable worksheets on the factor tiles, Sweet to Spicy, with an answer key"
   },

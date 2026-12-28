@@ -101,8 +101,8 @@ const MMT_MATHBOX = (() => {
       if(n.r){ s += `√(${text(n.r) || "☐"})`; return; } s += `^(${text(n.p) || "☐"})`;
     }); return s;
   }
-  /* a row from text such as "2x + 3 = 11" or "x/3 + 4 = 9": as if it had been typed */
-  function row(t, o){ const E = edit([], o || {}); for(const c of String(t).replace(/ or /g, "|")) E.type(c === "|" ? " or " : c); return E.R; }
+  /* a row from text such as "2x + 3 = 11", "x/3 + 4 = 9" or "2^(3)×5": as if it had been typed. A power comes back out by itself */
+  function row(t, o){ const E = edit([], o || {}); for(const c of String(t).replace(/ or /g, "|").replace(/\^\((\d+)\)/g, "^$1")) E.type(c === "|" ? " or " : c); return E.R; }
 
   /* ---------- the caret, and what each key does. at: the way in, [[place, slot], …], and i the place in that row ---------- */
   function edit(R0, o){

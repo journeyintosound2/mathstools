@@ -17,6 +17,7 @@ MAP = {
   'equations-scales-to-working': ('worksheet-creators/stage-4/algebra/equations-scales-to-working.html', 'esw'),
   'stories-formulas-and-squares': ('worksheet-creators/stage-4/algebra/stories-formulas-and-squares.html', 'sfs'),
   'powers-and-prime-factors': ('worksheet-creators/stage-4/number/powers-and-prime-factors.html', 'ppf'),
+  'roots-and-index-laws': ('worksheet-creators/stage-4/number/roots-and-index-laws.html', 'ril'),
   'fraction-grid-number-line': ('worksheet-creators/stage-4/number/fraction-grid-number-line.html', 'fgnl'),
   'visual-patterns': ('worksheet-creators/stage-4/algebra/visual-patterns.html', 'vp'),
   'counting-strategies-linear': ('worksheet-creators/stage-4/algebra/counting-strategies-linear.html', 'csl'),

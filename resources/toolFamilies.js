@@ -320,14 +320,19 @@ window.MMT_TOOL_FAMILIES = {
   "/interactive-tools/stage-4/number/what-is-the-little-number-doing/": [
     "/worksheet-creators/stage-4/number/powers-and-prime-factors.html",
     "/online-quizzes/stage-4/number/powers-and-roots/powers-and-index-notation.html",
+    "/online-quizzes/stage-4/number/powers-and-roots/indices-mixed.html",
     "/interactive-tools/stage-4/number/what-is-the-little-number-doing/fold-it.html"
   ],
   "/interactive-tools/stage-4/number/what-is-it-made-of/": [
     "/worksheet-creators/stage-4/number/powers-and-prime-factors.html",
     "/online-quizzes/stage-4/number/powers-and-roots/divisibility-and-prime-factors.html",
+    "/online-quizzes/stage-4/number/powers-and-roots/indices-mixed.html",
     "/interactive-tools/stage-4/number/what-is-it-made-of/prime-tiles.html"
   ],
   "/interactive-tools/stage-4/number/how-long-is-the-edge/": [
+    "/worksheet-creators/stage-4/number/roots-and-index-laws.html",
+    "/online-quizzes/stage-4/number/powers-and-roots/square-roots-and-cube-roots.html",
+    "/online-quizzes/stage-4/number/powers-and-roots/indices-mixed.html",
     "/interactive-tools/stage-4/number/how-long-is-the-edge/chart.html"
   ],
   "/interactive-tools/stage-4/number/factor-circles/": [
@@ -509,10 +514,15 @@ window.MMT_TOOL_FAMILIES = {
     "/online-quizzes/stage-5/number/index-laws/negative-indices.html",
     "/worksheet-creators/stage-5/number/index-laws.html?laws=neg"
   ],
-  "/interactive-tools/stage-5/number/powers-ladder/numbers.html": [],
+  "/interactive-tools/stage-5/number/powers-ladder/numbers.html": [
+    "/worksheet-creators/stage-4/number/roots-and-index-laws.html",
+    "/online-quizzes/stage-4/number/powers-and-roots/index-laws-with-numbers.html",
+    "/online-quizzes/stage-4/number/powers-and-roots/indices-mixed.html"
+  ],
   "/interactive-tools/stage-5/number/index-laws/numbers.html": [
-    "/worksheet-creators/stage-5/number/index-laws.html?levels=sweet",
-    "/online-quizzes/stage-5/number/index-laws/mixed.html"
+    "/worksheet-creators/stage-4/number/roots-and-index-laws.html",
+    "/online-quizzes/stage-4/number/powers-and-roots/index-laws-with-numbers.html",
+    "/online-quizzes/stage-4/number/powers-and-roots/indices-mixed.html"
   ],
   "/interactive-tools/stage-5/number/real-numbers/": [
     "/worksheet-creators/stage-5/number/real-numbers.html",
@@ -1326,6 +1336,7 @@ window.MMT_WHOLE_TOPIC_WORKSHEETS = {
 
 window.MMT_WHOLE_TOPIC_ORDERS = {
   "/interactive-tools/stage-4/algebra/is-it-true/teaching-order.html": "Stage 4 Equations",
+  "/interactive-tools/stage-4/number/what-is-the-little-number-doing/teaching-order.html": "Stage 4 Indices",
   "/interactive-tools/stage-4/statistics-probability/bin-toss/teaching-order.html": "Stage 4 Probability",
   "/interactive-tools/stage-5/statistics-probability/two-shots/teaching-order.html": "Stage 5 Probability",
 };

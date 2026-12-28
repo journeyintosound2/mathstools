@@ -3569,6 +3569,14 @@ window.MMT_TOOL_LINKS = {
       tags: ["worksheet generator", "printable", "index notation", "indices", "powers", "exponents", "base and index", "square numbers", "cube numbers", "powers of 10", "order of operations", "divisibility tests", "prime", "composite", "factor tree", "prime factors", "prime factorisation", "index form", "matching cards", "cut out", "hands-on", "fluency", "find the mistake", "answer key", "stage 4"]
     },
     {
+      title: "Roots and Index Laws — Worksheet Creator",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-4/number/roots-and-index-laws.html",
+      ideas: ["roots", "index-laws"],
+      note: "Printable, Sweet to Spicy, from the How Long Is the Edge?, Index Laws with Numbers and The Powers Ladder with Numbers teaching tools, with an answer key. Roots: how long is the edge, going back from a square or a cube, mark a root on a times table chart, one decimal place, exact or about, cut a square into four parts, how far the bar goes, square, cube, both or neither. Index laws, with numbers and no letters: work out both sides, join the rows, pairs that are 1, copy the row, down to an index of 0, which law, missing indices, can you join them, and change the base first. Then mistakes to put right, and make one to fit. Two optional pages: quick ones, and cards to cut out and match.",
+      tags: ["worksheet generator", "printable", "square roots", "cube roots", "estimate square roots", "times table chart", "exact and approximate", "root of a product", "order of operations", "index laws", "indices", "index notation", "powers", "multiplying powers", "dividing powers", "power of a power", "zero index", "numbers only", "matching cards", "cut out", "hands-on", "fluency", "find the mistake", "answer key", "stage 4"]
+    },
+    {
       title: "Powers and Index Notation — Student Quiz",
       kind: "Student quiz",
       url: "/online-quizzes/stage-4/number/powers-and-roots/powers-and-index-notation.html",
@@ -3585,20 +3593,35 @@ window.MMT_TOOL_LINKS = {
       tags: ["student quiz", "divisibility", "divisibility tests", "prime", "composite", "prime factors", "prime factorisation", "factor tree", "index form", "index notation", "product of primes", "square numbers", "cube numbers", "factors", "find the mistake", "saves to dashboard", "stage 4"]
     },
     {
-      title: "Index Laws — Worksheet Creator (Stage 4)",
-      kind: "Worksheet maker",
-      url: "/worksheet-creators/stage-5/number/index-laws.html?levels=sweet",
-      ideas: ["index-laws", "prime-factors"],
-      note: "For Stage 4, keep it at Sweet: numbers first (2³ × 2⁴, 3⁵ ÷ 3², (2³)²), then one pronumeral, with the factor tiles printed, boxes for each index, prime factors in index form and checking the law with numbers. Answer key with the working.",
-      tags: ["worksheet generator", "printable", "answer key", "stage 4", "numbers", "index laws", "indices", "index notation", "powers", "exponents", "multiplying powers", "dividing powers", "power of a power", "zero index", "factor tiles", "stage 5"]
+      title: "Square Roots and Cube Roots — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-4/number/powers-and-roots/square-roots-and-cube-roots.html",
+      ideas: ["roots"],
+      note: "Ten questions, Sweet to Spicy, from the How Long Is the Edge? teaching tool: what a root asks, square roots and cube roots, going back from a square or a cube, which whole numbers a root is between, mark a root on a times table chart at Sweet and Mild, estimate it to one decimal place from Medium, roots on the calculator, exact or about, the square and the root of a product, how far the root sign goes, square and cube numbers, always, sometimes or never, and put a mistake right. The teaching tool beside the question at Sweet and Mild, on request at Medium. Saves to the student dashboard.",
+      tags: ["student quiz", "square root", "square roots", "cube root", "cube roots", "roots", "radical sign", "estimate square roots", "between two whole numbers", "times table chart", "exact and approximate", "square numbers", "cube numbers", "root of a product", "order of operations", "calculator", "find the mistake", "saves to dashboard", "stage 4"]
     },
     {
-      title: "Index Laws: Mixed (Stage 4)",
+      title: "Index Laws with Numbers — Student Quiz",
       kind: "Student quiz",
-      url: "/online-quizzes/stage-5/number/index-laws/mixed.html",
+      url: "/online-quizzes/stage-4/number/powers-and-roots/index-laws-with-numbers.html",
       ideas: ["index-laws"],
-      note: "For Stage 4, set it at Sweet: numbers first (2³ × 2⁴, 3⁵ ÷ 3², (2³)²), then one pronumeral, with the factor tiles beside each question and boxes for the index. Saves to the student dashboard.",
-      tags: ["quiz", "stage 4", "numbers", "index laws", "indices", "index notation", "powers", "exponents", "multiplying powers", "dividing powers", "power of a power", "zero index", "factor tiles", "stage 5"]
+      note: "Ten questions, Sweet to Spicy, from the Index Laws with Numbers and The Powers Ladder with Numbers teaching tools, with no letters: work out both sides, multiply and divide powers of the same base, a power of a power, an index of 0, choose what to do with the indices, which powers can be joined and which can’t, missing indices, two laws together, change the base first, always, sometimes or never, and put a mistake right. The teaching tool beside the question at Sweet and Mild, on request at Medium. Saves to the student dashboard.",
+      tags: ["student quiz", "index laws", "indices", "index notation", "powers", "exponents", "multiplying powers", "dividing powers", "power of a power", "zero index", "same base", "different bases", "missing index", "numbers only", "find the mistake", "saves to dashboard", "stage 4"]
+    },
+    {
+      title: "Indices: Mixed — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-4/number/powers-and-roots/indices-mixed.html",
+      ideas: ["prime-factors", "roots", "index-laws"],
+      note: "Ten questions from the whole of Stage 4 indices, Sweet to Spicy, all with numbers: three on powers and index notation, two on divisibility and prime factors, three on square roots and cube roots, and two on the index laws. The teaching tool beside the question at Sweet and Mild, on request at Medium. Saves to the student dashboard.",
+      tags: ["student quiz", "mixed", "review", "revision", "indices", "index notation", "powers", "exponents", "divisibility", "prime factors", "factor tree", "square roots", "cube roots", "index laws", "calculator", "saves to dashboard", "stage 4"]
+    },
+    {
+      title: "Stage 4 Indices: What to Open, and When",
+      kind: "Lesson plan",
+      url: "/interactive-tools/stage-4/number/what-is-the-little-number-doing/teaching-order.html",
+      note: "One page to print: a teaching order for the whole of Stage 4 indices in ten steps. Each step has a question for the class, the tool to open and the tabs not to skip, the quiz and worksheet sections that go with it, and what to listen for before you move on. Also: what to do if you are short of time, what to print for hands-on work, which level to choose, and the words to say every time.",
+      tags: ["teaching order", "teaching sequence", "unit plan", "scope and sequence", "lesson plan", "printable", "one page", "indices", "index notation", "powers", "prime factors", "square roots", "cube roots", "index laws", "hands-on", "stage 4"]
     },
     {
       title: "Indices — Whole Topic Worksheet",

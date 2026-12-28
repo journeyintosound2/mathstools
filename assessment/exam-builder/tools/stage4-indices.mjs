@@ -23,12 +23,17 @@ const same = (a, b) => ev(a) === ev(b), one = a => /^\d+[⁰¹²³⁴⁵⁶⁷�
 const SUM = /[(√∛\d][\d⁰¹²³⁴⁵⁶⁷⁸⁹()√∛ ×÷+−]*(?: = [(√∛\d][\d⁰¹²³⁴⁵⁶⁷⁸⁹()√∛ ×÷+−]*)+/g;
 const trueSums = q => q.working.every(w => (w.match(SUM) || []).every(m => { const P = m.trim().split(" = ").map(x => ev(x.replace(/ [+−×÷]?\s*$/, ""))); return P.every(v => v === P[0]); }));
 
+/* the types with decimals in them have a reader of their own */
+const DECI = ["estimate-roots-decimal", "exact-or-about"];
+const num = src => { let s = String(src).trim().replace(/ (cm²?|exactly)$/, "").replace(/−/g, "-").replace(/×/g, "*").replace(/÷/g, "/").replace(/([⁰¹²³⁴⁵⁶⁷⁸⁹]+)/g, m => "**" + [...m].map(d => S.indexOf(d)).join("")).replace(/√(\d+)/g, "Math.sqrt($1)").replace(/∛(\d+)/g, "Math.cbrt($1)"); if (!/^[\d.+\-*/() ]|Math/.test(s) || /[a-z](?![a-z]*[.(])/i.test(s.replace(/Math\.(sqrt|cbrt)/g, ""))) throw Error("can't read " + src); return Function(`return ${s}`)(); };
+const near = (a, b, e = 1e-9) => Math.abs(a - b) < e;
+
 console.log("\nTYPES");
-t("21 types, and every one makes a question", TYPES.length === 21 && TYPES.every(x => by(x.id, 6).every(q => q.type === x.id && q.prompt && q.answer)));
+t("27 types, and every one makes a question", TYPES.length === 27 && TYPES.every(x => by(x.id, 6).every(q => q.type === x.id && q.prompt && q.answer)));
 t("no letters: they are Stage 5", TYPES.every(x => by(x.id, 800).every(q => ![q.prompt, q.answer, ...(q.choices || []), ...q.working].some(w => /(^|[^A-Za-z])[a-z][⁰¹²³⁴⁵⁶⁷⁸⁹]|\d[a-rt-z](?![a-z])/.test(w)))));
 t("nothing is “multiplied by itself 3 times”", TYPES.every(x => by(x.id, 300).every(q => !/multiplied by itself|repeated/.test(q.working.join(" ")))));
 t("HCF and LCM start unticked", TYPES.filter(x => x.extension).map(x => x.id).join() === "hcf-lcm-prime-factors");
-t("every sum in the working is true", TYPES.every(x => { const B = by(x.id, 1500).filter(q => { try { return !trueSums(q); } catch (e) { return !/cannot|left/.test(e); } }); if (B.length) console.log("     ", x.id, B.length, JSON.stringify([B[0].prompt, B[0].working])); return !B.length; }));
+t("every sum in the working is true", TYPES.filter(x => !DECI.includes(x.id)).every(x => { const B = by(x.id, 1500).filter(q => { try { return !trueSums(q); } catch (e) { return !/cannot|left/.test(e); } }); if (B.length) console.log("     ", x.id, B.length, JSON.stringify([B[0].prompt, B[0].working])); return !B.length; }));
 
 console.log("\nANSWERS");
 for (const id of ["order-of-operations-indices", "zero-index", "square-roots", "cube-roots", "root-order-operations"]) t(`${id}: right`, ...all(id, 6000, q => ev(/^Evaluate (.+)\.$/.exec(q.prompt)[1]) === BigInt(q.answer)));
@@ -40,6 +45,16 @@ t("powers-of-ten: right", ...all("powers-of-ten", 6000, q => { const m = /^(?:Ev
 for (const id of ["prime-factorisation", "prime-factorisation-index", "factor-trees"]) t(`${id}: the product is right, and every factor is prime`, ...all(id, 6000, q => { const n = /(?:^Write|tree for) (\d+)/.exec(q.prompt)[1], F = q.answer.split(" × ").map(f => +/^\d+/.exec(f)[0]); return same(n, q.answer) && F.every(prime) && (id === "prime-factorisation" || (new Set(F).size === F.length && /[²³⁴⁵⁶⁷⁸⁹]/.test(q.answer))); }));
 t("divisibility: right", ...all("divisibility-tests", 6000, q => { const m = /^Is (\d+) divisible by (\d+)/.exec(q.prompt); return (m[1] % m[2] === 0) === (q.answer === "Yes"); }));
 t("estimate-roots: right", ...all("estimate-roots", 6000, q => { const m = /([√∛])(\d+)/.exec(q.prompt), k = m[1] === "√" ? 2 : 3, a = q.answer.match(/\d+/g).map(Number); return a[0] ** k < +m[2] && +m[2] < a[1] ** k && a[1] === a[0] + 1; }));
+
+/* 29 Dec 2026: the dot points that had no questions. Each one is worked out from its words */
+t("index-words: right", ...all("index-words", 6000, q => { let m; if ((m = /^In (\S+), which/.exec(q.prompt))) { const [, b, n] = /^Base (\d+), index (\d+)$/.exec(q.answer); return m[1] === b + [...n].map(d => S[d]).join(""); } const [x, v] = q.answer.split(" = "); if ((m = /“(\d+) (squared|cubed)”/.exec(q.prompt))) return x === m[1] + (m[2] === "squared" ? "²" : "³") && ev(x) === BigInt(v); m = /base of (\d+) and an (?:exponent|index) of (\d+)/.exec(q.prompt); return x === m[1] + S[m[2]] && ev(x) === BigInt(v); }));
+t("square-of-product: right", ...all("square-of-product", 6000, q => { const e = /(\(\d+ × \d+\)²)/.exec(q.prompt)[1], v = ev(e); return q.answer.startsWith("Both") ? BigInt(/\d+/.exec(q.answer)[0]) === v && same(e, /= (\S+ × \S+) by/.exec(q.prompt)[1]) : q.answer.split(" = ").every(x => ev(x) === v); }));
+t("root-of-product: right", ...all("root-of-product", 6000, q => { let m; if ((m = /^Evaluate (.+)\.$/.exec(q.prompt))) return ev(m[1]) === BigInt(q.answer); if ((m = /^(\d+) = (.+)\. Use this to find (√\d+)/.exec(q.prompt))) return same(m[1], m[2]) && ev(m[3]) === BigInt(q.answer) && m[3] === "√" + m[1]; if ((m = /^Show that (.+) = (.+) by/.exec(q.prompt))) return same(m[1], m[2]) && ev(m[1]) === BigInt(/\d+/.exec(q.answer)[0]); m = /^Is (.+) equal to (.+)\?/.exec(q.prompt); const [a, b] = q.answer.match(/\d+/g).map(BigInt); return ev(m[1]) === a && ev(m[2]) === b && a !== b; }));
+t("estimate-roots-decimal: right to one decimal place, from either side", ...all("estimate-roots-decimal", 6000, q => { const m = /([√∛])(\d+) (?:to one|is between)/.exec(q.prompt), v = m[1] === "√" ? Math.sqrt(+m[2]) : Math.cbrt(+m[2]); const w = /is between (\d+) and (\d+)/.exec(q.prompt), s = [...q.prompt.matchAll(/([\d.]+[²³]) = ([\d.]*\d)/g)]; return v.toFixed(1) === q.answer && (!w || +w[1] === Math.floor(v) && +w[2] === +w[1] + 1) && s.every(z => near(num(z[1]), +z[2])) && (w || s.length === 2 && num(s[0][1]) < +m[2] && +m[2] < num(s[1][1])); }));
+t("exact-or-about: right", ...all("exact-or-about", 6000, q => { let m; if ((m = /shows √(\d+) = ([\d.]+)…/.exec(q.prompt))) { const v = Math.sqrt(+m[1]), a = /≈ ([\d.]+)\. √(\d+) is exact/.exec(q.answer); return v - +m[2] >= 0 && v - +m[2] < 0.001 && a[1] === v.toFixed(2) && a[2] === m[1]; } if ((m = /area of (\d+) cm²/.exec(q.prompt))) return q.answer === `√${m[1]} cm, which is about ${Math.sqrt(+m[1]).toFixed(1)} cm`; m = /writes √(\d+) = ([\d.]+)\./.exec(q.prompt); return near(m[2] * m[2], +m[1]) === q.answer.startsWith("Exact") && near(Math.sqrt(+m[1]), +m[2], 0.0051); }));
+for (const id of DECI) t(`${id}: every sum in the working is true`, ...all(id, 3000, q => q.working.every(w => (w.match(/(?:[\d.]+[²³]|√\d+|[\d.]+ × [\d.]+) = [\d.]*\d(?!…|\d|\.\d)/g) || []).every(x => { const [a, b] = x.split(" = "); return near(num(a), +b); }))));
+const powerOf = v => { for (let b = 2; b * b <= v; b++) for (let p = b * b; p <= v; p *= b) if (p === v) return true; return false; };
+t("join-powers: the one that joins is the only one that is a power", ...all("join-powers", 6000, q => { let m; if ((m = /as a single power: (.+?), (.+?) or (.+?)\. Which/.exec(q.prompt))) { const [x, y] = q.answer.split(" = "), yes = [m[1], m[2], m[3]].filter(z => powerOf(Number(ev(z)))); return yes.length === 1 && yes[0] === x && same(x, y) && one(y); } m = /writes (.+) = (\S+)\. Show/.exec(q.prompt); const [a, b] = q.answer.match(/\d+/g).map(BigInt); return ev(m[1]) === a && ev(m[2]) === b && a !== b; }));
 
 console.log("\nREASONING");
 const kinds = {};

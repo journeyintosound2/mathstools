@@ -14,7 +14,7 @@
   - prime factorisation, including index notation
   - factor trees
   - square roots and cube roots
-  - estimating roots
+  - estimating roots, exact and approximate roots, the root and the square of a product (roots-and-words.js)
   - index laws with positive-integer indices and zero index
 
   28 Dec 2026: every base is a number (the outcome says numerical bases; letters are MA5-IND-C-01, in
@@ -36,6 +36,11 @@ import {
   EXTRA_INDICES_TYPES,
   EXTRA_INDICES_GENERATORS
 } from "./extra-types.js";
+
+import {
+  ROOT_WORD_TYPES,
+  ROOT_WORD_GENERATORS
+} from "./roots-and-words.js";
 
 const TOPIC = "Indices";
 
@@ -60,7 +65,9 @@ const TYPE_LIST = [
   { id: "index-law-expansion", label: "Index laws from repeated multiplication" },
   { id: "error-spot-indices", label: "Spot the error (reasoning)" },
   { id: "true-false-indices", label: "Index laws: true or false (reasoning)" },
-  // Added 2026-09 to complete the Stage 4 outcome.
+  // Added 29 Dec 2026: the dot points that had no questions.
+  ...ROOT_WORD_TYPES,
+  // Added 2026-09. An extension: it starts unticked.
   ...EXTRA_INDICES_TYPES
 ];
 
@@ -494,20 +501,27 @@ function estimateRootsQuestion() {
   });
 }
 
+/* roots, powers and the other operations. A bar that goes over a sum works like brackets */
 function rootOrderOperationsQuestion() {
-  const square = choice([16, 25, 36, 49, 64, 81, 100, 121, 144]);
-  const cube = choice([8, 27, 64, 125, 216]);
-  const rootSquare = Math.sqrt(square);
-  const rootCube = Math.round(Math.cbrt(cube));
-  const add = randInt(2, 10);
-  const answer = rootSquare + rootCube * add;
+  const root = choice([4, 5, 6, 7, 8, 9, 10, 11, 12]), square = root * root;
+  const edge = choice([2, 3, 4, 5, 6]), cube = edge ** 3;
+  const forms = [
+    () => { const m = randInt(2, 10); return { prompt: `√${square} + ∛${cube} × ${m}`, answer: root + edge * m, working: [`√${square} = ${root} and ∛${cube} = ${edge}.`, `${root} + ${edge} × ${m} = ${root} + ${edge * m} = ${root + edge * m}.`] }; },
+    () => { const a = randInt(5, square - 5); return { prompt: `√(${square - a} + ${a})`, answer: root, working: [`Everything in the brackets is under the root, so add first: ${square - a} + ${a} = ${square}.`, `√${square} = ${root}.`] }; },
+    () => { const a = randInt(3, 30), m = randInt(2, 6); return { prompt: `√(${square + a} − ${a}) × ${m}`, answer: root * m, working: [`Under the root first: ${square + a} − ${a} = ${square}, and √${square} = ${root}.`, `${root} × ${m} = ${root * m}.`] }; },
+    () => { const b = randInt(2, 5), m = randInt(2, 6); return { prompt: `${m} × √${square} − ${powText(b, 2)}`, answer: m * root - b * b, working: [`√${square} = ${root} and ${powText(b, 2)} = ${b * b}.`, `${m} × ${root} − ${b * b} = ${m * root} − ${b * b} = ${m * root - b * b}.`] }; },
+    () => { const [x, y, z] = choice([[3, 4, 5], [6, 8, 10], [5, 12, 13]]), m = randInt(2, 9); return { prompt: `√(${powText(x, 2)} + ${powText(y, 2)}) + ${m}`, answer: z + m, working: [`Under the root first: ${powText(x, 2)} + ${powText(y, 2)} = ${x * x} + ${y * y} = ${z * z}, and √${z * z} = ${z}.`, `${z} + ${m} = ${z + m}.`] }; },
+    () => { const a = randInt(1, 6); return { prompt: `(√${square} + ${a})²`, answer: (root + a) ** 2, working: [`√${square} = ${root}, and ${root} + ${a} = ${root + a}.`, `${powText(root + a, 2)} = ${(root + a) ** 2}.`] }; }
+  ];
+  let f;
+  do { f = choice(forms)(); } while (f.answer < 0);
 
   return indicesQuestion({
     type: "root-order-operations",
     marks: 2,
-    prompt: `Evaluate √${square} + ∛${cube} × ${add}.`,
-    answer: String(answer),
-    working: [`√${square} = ${rootSquare} and ∛${cube} = ${rootCube}.`, `${rootSquare} + ${rootCube} × ${add} = ${answer}.`],
+    prompt: `Evaluate ${f.prompt}.`,
+    answer: String(f.answer),
+    working: f.working,
     space: SPACE_SIZES.MEDIUM
   });
 }
@@ -707,6 +721,7 @@ const GENERATORS = {
   "index-law-expansion": indexLawExpansionQuestion,
   "error-spot-indices": errorSpotIndicesQuestion,
   "true-false-indices": trueFalseIndicesQuestion,
+  ...ROOT_WORD_GENERATORS,
   ...EXTRA_INDICES_GENERATORS
 };
 

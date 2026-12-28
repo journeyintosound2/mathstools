@@ -3803,7 +3803,7 @@ ENG.mo = (function(HOOK){
 const r10 = x => Math.round(x * 1e9) / 1e9;
 const rd = (x, dp) => { const f = Math.pow(10, dp); return Math.round(x * f + (x >= 0 ? 1e-9 : -1e-9)) / f; };
 const MINUS = "−";
-const LND = ENG.ln, MOF = ENG.mo;
+const LND = ENG.ln, MOF = ENG.mo, HLD = ENG.hl, ILD = ENG.il, PLD = ENG.pl;
 /* the kit's small helpers: numbers, fractions, points */
 const { vs, money, r6, NB:NB0, LV, isInt, listAnd, rat, ratH, ratT, absR, FR, RAD, SQ, PT, PN, neg, decS } = ENG.bits;
 /* a sum, an equation or a measurement doesn't break across lines */
@@ -4023,11 +4023,11 @@ const Fr_ = (ans, L, o) => F(ans, Object.assign({ al:"Your answer", neg:true, sl
 const MAKEQ = (o, fields, tpl, chk, sol) => { const it = NUMQ(o, fields, tpl); it.steps[0].chk = chk; it.steps[0].solV = sol || null; it.calc = false; return it; };
 function markMake(it, s){
   const one = s.vals.map(raw => { if(empty(raw)) return { invalid:s.vals.length > 1 ? PARSE_MSG.vals : PARSE_MSG.empty }; const r = readNum(raw); if(r.err) return { invalid:s.vals.length > 1 ? "Type a number in every box." : PARSE_MSG.num }; return Object.assign({ raw }, r); }), bad = one.find(r => r.invalid); if(bad) return bad;
-  const c = s.chk(one.map(r => r.x), one); return c === true ? { ok:true, marks:one.map(() => true) } : c && c.nudge ? { nudge:c.nudge } : { ok:false, marks:one.map(() => false), fix:`${c ? c + " " : ""}${s.why()}` };
+  const c = s.chk(one.map(r => r.x), one); return c === true ? { ok:true, marks:one.map(() => true) } : c && c.nudge ? { nudge:c.nudge } : { ok:false, marks:one.map((r, i) => !!(c && c.marks && c.marks[i])), fix:`${c ? (c.say || c) + " " : ""}${s.why()}` };
 }
 
 /* ---------- the model: one of the tools’ own questions ---------- */
-const VIEW = { ln:"What Is the Little Number Doing?", mo:"What Is It Made Of?" };
+const VIEW = { ln:"What Is the Little Number Doing?", mo:"What Is It Made Of?", hl:"How Long Is the Edge?", il:"Index Laws with Numbers", pl:"The Powers Ladder" };
 const TABI = { gap:1, same:1, pack:1, mine:1, word:1, rev:1, sort:2, turn:2, twins:2, tip:3, said:3, both:3, half:3, one:3, many:3, grow:4, oops:4, plan:4 };
 const itQ = (q, o) => Object.assign({ eng:"it", view:VIEW.it, mq:Object.assign({ l:"sweet" }, q, { tab:TABI[q.kind] }) }, o || {});
 /* one of the tool’s own questions at this level that suits this question */
@@ -4081,14 +4081,14 @@ function ordHTML(s){
   return `${done ? "" : `<div class="oT">${s.L.map((z, i) => seq.includes(i) ? `<span class="oC gone">${z.h}</span>` : C(i)).join("")}</div>`}<div class="oR dn">${s.L.map((z, k) => (k < seq.length ? C(seq[k], k) : `<span class="oE">${k === 0 ? E[0] : k === s.L.length - 1 ? E[1] : ""}</span>`)).join("")}</div>`;
 }
 const manyHTML = s => { const done = isDone(s); return `<div class="mnR" role="group" aria-label="Cards to choose from">${s.L.map((z, i) => { const on = doneW(s) ? !!z.ok : s.on.includes(i), c = done ? z.ok ? " right" : "" : on ? s.mk && s.mk[i] === false ? " on wrong" : " on" : ""; return `<button type="button" class="mnB${c}" data-mn="${i}" aria-pressed="${on}"${done ? " disabled" : ""}>${z.h}</button>`; }).join("")}</div>`; };
-const bdHTML = (it, s) => { const d = isDone(s) ? " done" : ""; if(s.mode === "scale") return scHTML(it, s); if(s.mode === "tree") return trHTML(it, s); return s.mode === "ord" ? `<div class="plotQ ordQ${d}" id="ordQ">${ordHTML(s)}</div>` : `<div class="plotQ mnQ${d}" id="mnQ">${manyHTML(s)}</div>`; };
+const bdHTML = (it, s) => { const d = isDone(s) ? " done" : ""; if(s.mode === "scale") return scHTML(it, s); if(s.mode === "tree") return trHTML(it, s); if(s.mode === "chart") return chHTML(it, s); return s.mode === "ord" ? `<div class="plotQ ordQ${d}" id="ordQ">${ordHTML(s)}</div>` : `<div class="plotQ mnQ${d}" id="mnQ">${manyHTML(s)}</div>`; };
 function bindBd(it, s){
-  if(s.mode === "scale") return bindSc(it, s); if(s.mode === "tree") return bindTr(it, s);
+  if(s.mode === "scale") return bindSc(it, s); if(s.mode === "tree") return bindTr(it, s); if(s.mode === "chart") return bindCh(it, s);
   if(s.mode === "ord"){ const box = $("ordQ"); box.addEventListener("click", e => { const b = e.target.closest("button[data-o]"); if(!b) return; const i = +b.dataset.o, k = s.seq.indexOf(i); s.mk = null; if(k >= 0) s.seq.splice(k, 1); else s.seq.push(i); box.innerHTML = ordHTML(s); const f = box.querySelector(k >= 0 ? `.oT button[data-o="${i}"]` : ".oT button"); if(f && e.detail === 0) f.focus({ preventScroll:true }); }); return; }
   const box = $("mnQ"); box.addEventListener("click", e => { const b = e.target.closest("button[data-mn]"); if(!b) return; const i = +b.dataset.mn, k = s.on.indexOf(i); s.mk = null; if(k >= 0) s.on.splice(k, 1); else s.on.push(i); box.innerHTML = manyHTML(s); if(e.detail === 0){ const f = box.querySelector(`[data-mn="${i}"]`); if(f) f.focus({ preventScroll:true }); } });
 }
 function markBd(it, s){
-  const bad = m => ({ ok:false, marks:[false], fix:`${m ? m + " " : ""}${s.why()}` }); if(s.mode === "scale") return markSc(it, s); if(s.mode === "tree") return markTr(it, s);
+  const bad = m => ({ ok:false, marks:[false], fix:`${m ? m + " " : ""}${s.why()}` }); if(s.mode === "scale") return markSc(it, s); if(s.mode === "tree") return markTr(it, s); if(s.mode === "chart") return markCh(it, s);
   if(s.mode === "many"){ if(!s.on.length) return { invalid:"Choose every card that fits first." }; const ex = s.on.filter(i => !s.L[i].ok), ms = s.L.map((z, i) => i).filter(i => s.L[i].ok && !s.on.includes(i)); if(!ex.length && !ms.length) return { ok:true, marks:[true] };
     s.mk = {}; ex.forEach(i => { s.mk[i] = false; }); return bad(ex.length ? s.L[ex[0]].why : `Everything you chose fits, but ${ms.length === 1 ? "one more does" : `${wordN(ms.length)} more do`} as well.`); }
   if(s.seq.length < s.L.length) return { invalid:`Click every line, the ${(s.ends || ["first"])[0]} one first.` }; const sq = s.seq.map(i => s.L[i]), k = sq.findIndex((z, i) => i && sq[i - 1].v > z.v + 1e-9); if(k < 0) return { ok:true, marks:[true] };
@@ -4188,12 +4188,12 @@ function markForm(it, s){
                          for 2^3×3^2×5, or { err }
      IXB(o)            a maths box for powers and × only
    ===================================================================== */
-const PXE = LND || MOF, { pwV, timesS, nS } = PXE, Hq = s => PXE.H(s), pwQ = (b, n) => Hq(`${b}^{${n}}`), xs = L => Hq(L.map(nS).join(" × ")), SG = s => `<span class="nw">${s}</span>`;
+const PXE = LND || MOF || HLD || ILD, { pwV, timesS, nS } = PXE, Hq = s => PXE.H(s), pwQ = (b, n) => Hq(`${b}^{${n}}`), xs = L => Hq(L.map(nS).join(" × ")), SG = s => `<span class="nw">${s}</span>`;
 const pF = n => { const L = []; let m = n; for(let d = 2; d * d <= m; d++) while(m % d === 0){ L.push(d); m /= d; } if(m > 1) L.push(m); return L; }, isPr = n => n > 1 && pF(n).length === 1, xpo = n => { const O = []; pF(n).forEach(p => { const z = O[O.length - 1]; if(z && z[0] === p) z[1]++; else O.push([p, 1]); }); return O; };
 const sumL = L => L.reduce((a, v) => a + v, 0), prdL = L => L.reduce((a, v) => a * v, 1), facsQ = n => { const L = []; for(let a = 1; a <= n; a++) if(n % a === 0) L.push(a); return L; }, prsQ = n => { const L = []; for(let a = 2; a * a <= n; a++) if(n % a === 0) L.push([a, n / a]); return L; }, digS = n => sumL([...String(n)].map(Number));
 /* 72 → "2^3 × 3^2", and the same for the page */
 const ixS = E => E.map(([p, e]) => e === 1 ? nS(p) : `${nS(p)}^${e > 9 ? `{${e}}` : e}`).join(" × "), IXH = n => Hq(ixS(typeof n === "number" ? xpo(n) : n)), IXT = n => xpo(n).map(([p, e]) => e === 1 ? String(p) : `${p}^(${e})`).join("×");
-const NTH = ["", "", "twice", "three times", "four times", "five times", "six times", "seven times", "eight times", "nine times", "ten times"], tmsW = n => NTH[n] || `${n} times`, manyOf = (n, b) => n === 1 ? `one ${b}` : `${wordN(n)} ${b}s`, unitP = (b, n) => n === 1 ? nS(b) : `${nS(b)}^{${n}}`, whV = (b, n) => `${n > 6 ? xs(Array(n).fill(b)) : Hq(timesS(b, n))} = ${nS(pwV(b, n))}`;
+const NTH = ["", "", "twice", "three times", "four times", "five times", "six times", "seven times", "eight times", "nine times", "ten times"], tmsW = n => NTH[n] || `${n} times`, manyOf = (n, b) => n === 1 ? `one ${b}` : `${wordN(n)} ${b}s`, unitP = (b, n) => n === 1 ? nS(b) : `${nS(b)}^{${n}}`, whV = (b, n) => n > 6 ? `${Array(n).fill(0).map((z, i) => `<span class="nw eqn">${nS(b)}${i < n - 1 ? " ×" : ` = ${nS(pwV(b, n))}`}</span>`).join(" ")}` : `${Hq(timesS(b, n))} = ${nS(pwV(b, n))}`; /* a long one may break after a × */
 /* the usual slips for b^n */
 const slipP = (b, n) => { const v = pwV(b, n); return [[b * n, `That is ${b} × ${n}. But ${pwQ(b, n)} is ${manyOf(n, b)} <b>multiplied</b>: ${Hq(timesS(b, Math.min(n, 6)))}${n > 6 ? " and so on" : ""}.`], [b + n, `That is ${b} + ${n}. But ${pwQ(b, n)} is ${manyOf(n, b)} multiplied.`], n > 1 ? [v / b, `That is ${pwQ(b, n - 1)}. There is one more ${b} to multiply by.`] : null, [v * b, `That is ${pwQ(b, n + 1)}, one ${b} too many.`], b !== n ? [pwV(n, b), `That is ${pwQ(n, b)}. In ${pwQ(b, n)}, the ${b} is the number that is multiplied.`] : null].filter(z => z && z[0] !== v && isInt(z[0]) && Math.abs(z[0]) < 1e12); };
 /* what the student typed: powers of whole numbers, multiplied */
@@ -4292,7 +4292,7 @@ function pwWrite(level){
   if(level === "mild"){ const [b, n] = pick([[7, 5], [6, 4], [10, 6], [5, 6], [8, 4], [11, 3], [4, 7]]); return NUMQ(lnM({ tab:1, k:"gw", b:3, n:3 }, { cat:"pw-note", key:"write", view:`${VIEW.ln} Another one`, start:"g2", stop:"nm", help:["g2", "g3"], calc:false, q:`Write ${xs(Array(n).fill(b))} as a power.`, sig:"s" + b + n, why:() => `The base is the number that is multiplied, ${b}. There are ${wordN(n)} of them, so the index is ${n}: ${pwQ(b, n)}.` }), [Fr_(b, [[n, `The base is the number that is multiplied. There are ${wordN(n)} of them.`]], { al:"The base", w:"sm" }), Fr_(n, [[n - 1, `That counts the × signs. Count the ${b}s.`], [b, `The index counts how many ${b}s there are.`]], { al:"The index", w:"sm" })], PWBOX(0, 1)); }
   const [L, E] = until(() => { const P = shuffle(level === "medium" ? [2, 3, 5, 7] : [2, 3, 5, 7, 11]).slice(0, level === "medium" ? 2 : pick([2, 3])).sort((a, b) => a - b), E = P.map(p => [p, rnd(1, 4)]), L = E.flatMap(([p, e]) => Array(e).fill(p)); return [L, E]; }, ([L, E]) => L.length > 3 && L.length < 7 && E.filter(z => z[1] > 1).length > 1) || [[2, 2, 5, 5, 5], [[2, 2], [5, 3]]];
   const M = level === "medium" ? L : until(() => shuffle(L), z => z.join() !== L.join(), 50) || L, N = prdL(L), one = E.find(z => z[1] === 1);
-  return MBQ({ cat:"pw-note", key:"write", q:`Write this in index notation. <span class="wds eqD">${xs(M)}</span>`, sig:"m" + M.join(""), why:() => `${E.map(([p, e]) => `${cap(manyOf(e, p))}`).join(", ").replace(/, ([^,]*)$/, " and $1").replace(/ and (.)/, (m, c) => " and " + c.toLowerCase())}: ${IXH(E)}.` }, [IXB()], "@0@", ([A]) => {
+  return MBQ({ cat:"pw-note", key:"write", q:`Write this in index notation. <span class="wds eqD">${M.map((v, i) => `<span class="nw eqn">${nS(v)}${i < M.length - 1 ? " ×" : ""}</span>`).join(" ")}</span>`, sig:"m" + M.join(""), why:() => `${E.map(([p, e]) => `${cap(manyOf(e, p))}`).join(", ").replace(/, ([^,]*)$/, " and $1").replace(/ and (.)/, (m, c) => " and " + c.toLowerCase())}: ${IXH(E)}.` }, [IXB()], "@0@", ([A]) => {
     const { v, T } = A, ok = E.length === T.length && E.every(([p, e]) => T.some(z => z[0] === p && z[1] === e)); if(ok) return true; if(v === N && T.length > E.length) return { nudge:"That is worth the same. Now write each base once, with an index." }; if(v === N) return `That is worth the same, but keep the bases as they are: ${E.map(z => z[0]).join(", ").replace(/, ([^,]*)$/, " and $1")}.`;
     const k = E.find(([p, e]) => { const z = T.find(q => q[0] === p); return !z || z[1] !== e; }); return k ? T.some(z => z[0] === k[0]) ? `Count the ${k[0]}s again. There ${k[1] === 1 ? "is" : "are"} ${wordN(k[1])}.` : `There is a ${k[0]} in it too.` : ""; }, { sol:E.map(([p, e]) => e === 1 ? String(p) : `${p}^(${e})`).join("×"), one });
 }
@@ -4836,6 +4836,24 @@ const pfMis = misQ("pf-mis", MISF, { sweet:["odd", "stop", "last", "one"], mild:
   const oneR = (L, k, o) => (level, i, o0, used) => rq(used, L[level], level, k, typeof o === "function" ? o(level) : o);
   const ytR = turnQ, ROWT = (heads, rows, key, cls) => TQF(heads, rows, key, cls || "");
   /* =====================================================================
+     WHAT THE TWO INDICES WORKSHEETS SHARE (tools/indices-quiz/ws/icom.js):
+     a power with a box for its base and a box for its index, tables, the
+     quizzes' questions with choices to ring, and the powers to work out.
+     ===================================================================== */
+  const INKX = "#111827", GRX = "#e5e7eb", GN = v => gK(typeof v === "number" ? nS(v) : v), XF = (b, n) => xs(Array(n).fill(b)), XU = s => String(s || "").replace(/\bType a\b/g, "Write a").replace(/\bType (the|two|an)\b/g, "Write $1").replace(/\bChoose (<b>every<\/b>|every) (card|digit|number|one)\b/g, (m, a, b) => `Put a ring round ${a} ${b}`);
+  /* black and white paints every circle black, so pictures use ellipses. A question from the quizzes, with its choices to ring and its words for a pencil */
+  const paperX = f => l => { const it = f(l); if(!it) return it; it.q = XU(it.q); return it; }, oneX = (L, k, o) => oneR(Object.fromEntries(Object.entries(L).map(([l, F]) => [l, F.map(paperX)])), k, o);
+  /* a power with a box for its base and a box for its index */
+  const PWX = (b, n, key) => key ? GN(pwQ(b, n)) : `<span class="pwX"><span class="bx n1"></span><span class="bx up"></span></span>`, IXX = (b, n, key) => key ? GN(pwQ(b, n)) : `<span class="pwX"><span class="pwN">${b}</span><span class="bx up"></span></span>`;
+  /* 3 → □ → □, each arrow × 3 */
+  const CHN = (b, n, key) => `<div class="stp ind chn">${upTo(n).map(i => i ? `<span class="chA"><i>× ${b}</i>→</span>${key ? GN(pwV(b, i + 1)) : `<span class="bx ch${n > 5 ? " s" : ""}"></span>`}` : `<span class="chN">${b}</span>`).join("")}</div>`;
+  const TX = (heads, rows, key, cls) => TQF(heads, rows, key, "pxT " + (cls || ""));
+  const PWX_ = [[[2, 3], [3, 3], [2, 4], [5, 2], [4, 3], [2, 5], [6, 2], [3, 4], [8, 2], [5, 3], [7, 2], [9, 2]], [[2, 6], [3, 4], [5, 3], [10, 4], [2, 5], [4, 4], [6, 3], [12, 2], [11, 2], [3, 5], [4, 3], [10, 3]], [[2, 7], [5, 4], [3, 5], [7, 3], [15, 2], [2, 8], [6, 4], [9, 3], [20, 3], [8, 3], [4, 5], [13, 2]], [[2, 10], [3, 6], [12, 3], [5, 5], [7, 4], [30, 3], [25, 2], [2, 9], [6, 5], [11, 3], [50, 3], [4, 6]]];
+  /* the cards to put in order stand before the lines for working */
+  const ordX = f => (...a) => { const q = f(...a), g = q && q.steps; if(g) q.steps = (L, key) => g(L, key).replace(/^(<div class="say ind">(?:<div class="wl"><\/div>)+<\/div>)(<div class="rBank ind">.*?<\/div>)/, "$2$1"); return q; };
+  const sqG = n => { const s = 26, W = n * s + 4; let d = ""; for(let k = 0; k <= n; k++) d += `M2 ${2 + k * s}H${2 + n * s}M${2 + k * s} 2V${2 + n * s}`; return `<svg class="pcPic fqP inkI" viewBox="0 0 ${W} ${W}" role="img" aria-label="A square made of small squares, ${n} in each row"><path d="${d}" stroke="${INKX}" stroke-width="1.7" fill="none"/></svg>`; };
+  const cuG = n => { const s = 27, q = 12, S = n * s, Q = n * q, W = S + Q + 4, X = (x, z) => 2 + x * s + z * q, Y = (y, z) => 2 + Q + y * s - z * q; let d = ""; for(let k = 0; k <= n; k++){ d += `M${X(0, 0)} ${Y(k, 0)}H${X(n, 0)}M${X(k, 0)} ${Y(0, 0)}V${Y(n, 0)}M${X(0, k)} ${Y(0, k)}H${X(n, k)}M${X(k, 0)} ${Y(0, 0)}L${X(k, n)} ${Y(0, n)}M${X(n, k)} ${Y(0, k)}V${Y(n, k)}M${X(n, 0)} ${Y(k, 0)}L${X(n, n)} ${Y(k, n)}`; } return `<svg class="pcPic fqP inkI" viewBox="0 0 ${W} ${W}" role="img" aria-label="A cube made of small cubes, ${n} along each edge"><rect x="2" y="${2 + Q}" width="${S}" height="${S}" fill="#fff"/><path d="M2 ${2 + Q}L${2 + Q} 2H${W - 2}L${W - 2 - Q} ${2 + Q}Z" fill="${GRX}"/><path d="M${W - 2 - Q} ${2 + Q}L${W - 2} 2V${2 + S}L${W - 2 - Q} ${W - 2}Z" fill="#cbd5e1"/><path d="${d}" stroke="${INKX}" stroke-width="1.6" fill="none" stroke-linejoin="round"/></svg>`; };
+  /* =====================================================================
      POWERS AND PRIME FACTORS (tools/indices-quiz/ws/pws.js): the sections
      and their questions. Powers (A to H): what an index says, writing a
      power, working it out, squares and cubes, powers of 10, what comes
@@ -4844,14 +4862,6 @@ const pfMis = misQ("pf-mis", MISF, { sweet:["odd", "stop", "last", "one"], mild:
      R is a page of cards to cut out and match. The quizzes' own questions
      come through ratios-quiz's ws/rcom.js.
      ===================================================================== */
-  const INKX = "#111827", GRX = "#e5e7eb", GN = v => gK(typeof v === "number" ? nS(v) : v), XF = (b, n) => xs(Array(n).fill(b)), XU = s => String(s || "").replace(/\bType a\b/g, "Write a").replace(/\bType (the|two|an)\b/g, "Write $1").replace(/\bChoose (<b>every<\/b>|every) (card|digit|number)\b/g, (m, a, b) => `Put a ring round ${a} ${b}`);
-  /* black and white paints every circle black, so pictures use ellipses. A question from the quizzes, with its choices to ring and its words for a pencil */
-  const paperX = f => l => { const it = f(l); if(!it) return it; it.q = XU(it.q); return it; }, oneX = (L, k, o) => oneR(Object.fromEntries(Object.entries(L).map(([l, F]) => [l, F.map(paperX)])), k, o);
-  /* a power with a box for its base and a box for its index */
-  const PWX = (b, n, key) => key ? GN(pwQ(b, n)) : `<span class="pwX"><span class="bx n1"></span><span class="bx up"></span></span>`, IXX = (b, n, key) => key ? GN(pwQ(b, n)) : `<span class="pwX"><span class="pwN">${b}</span><span class="bx up"></span></span>`;
-  /* 3 → □ → □, each arrow × 3 */
-  const CHN = (b, n, key) => `<div class="stp ind chn">${upTo(n).map(i => i ? `<span class="chA"><i>× ${b}</i>→</span>${key ? GN(pwV(b, i + 1)) : `<span class="bx ch${n > 5 ? " s" : ""}"></span>`}` : `<span class="chN">${b}</span>`).join("")}</div>`;
-  const TX = (heads, rows, key, cls) => TQF(heads, rows, key, "pxT " + (cls || ""));
   const SQC = n => n === 2 ? "squared" : n === 3 ? "cubed" : "", sayP = (b, n) => SQC(n) ? `${b} ${SQC(n)}` : `${b} to the power of ${n}`;
 
   /* ---------- A: the table: base, index, in full, in words ---------- */
@@ -4863,19 +4873,16 @@ const pfMis = misQ("pf-mis", MISF, { sweet:["odd", "stop", "last", "one"], mild:
   }
   /* ---------- B: write it as a power ---------- */
   function wWriteX(level, i, o, used){
-    const li = li_(level), one = () => { if(li < 2) return [[pick(li ? [7, 9, 10, 12, 11, 6] : [2, 3, 4, 5, 6, 8]), rnd(2, li ? 6 : 5)]]; const B = shuffle([2, 3, 5, 7, 11]), k = li === 2 ? 2 : 3; return B.slice(0, k).sort((x, y) => x - y).map(b => [b, rnd(1, k === 2 ? 4 : 3)]); }, nice = E => sumL(E.map(z => z[1])) < 7 && (li < 2 || E.some(z => z[1] > 1));
+    const li = li_(level), one = () => { if(li < 2) return [[pick(li ? [7, 9, 10, 12, 11, 6] : [2, 3, 4, 5, 6, 8]), rnd(2, li ? 6 : 5)]]; const B = shuffle(li === 2 ? [2, 3, 5, 7, 11] : [2, 3, 5, 7]), k = li === 2 ? 2 : 3; return B.slice(0, k).sort((x, y) => x - y).map(b => [b, rnd(1, k === 2 ? 4 : 3)]); }, nice = E => sumL(E.map(z => z[1])) < 7 && (li < 2 || E.some(z => z[1] > 1));
     const S = uq(used, () => { const Z = []; let t = 0; while(Z.length < 4 && t++ < 90){ const E = one(); if(nice(E) && !Z.some(y => JSON.stringify(y) === JSON.stringify(E) || li < 2 && y[0][0] === E[0][0])) Z.push(E); } return Z.length < 4 ? null : Z; }, z => "B" + JSON.stringify(z)), M = S.map(E => { const L = E.flatMap(([b, n]) => Array(n).fill(b)); return li > 2 ? until(() => shuffle(L), y => y.join() !== L.join()) || L : L; });
     return PRQ("wr" + JSON.stringify(S), { full:true, cc:"wsLong", ask:li < 2 ? "Write each one as a power." : "Write each one in index notation. Use each base once.", steps:(L, key) => PARTS(S.map((E, j) => [`${xs(M[j])} =`, li < 2 && L <= 1 && !key ? "" : Hq(ixS(E)), "m"]), key).replace(/<span class="ln sh m"><\/span>/g, li < 2 && L <= 1 ? PWX(0, 0) : '<span class="ln sh m"></span>'), why:"" });
   }
   /* ---------- C: work it out ---------- */
-  const PWX_ = [[[2, 3], [3, 3], [2, 4], [5, 2], [4, 3], [2, 5], [6, 2], [3, 4], [8, 2], [5, 3], [7, 2], [9, 2]], [[2, 6], [3, 4], [5, 3], [10, 4], [2, 5], [4, 4], [6, 3], [12, 2], [11, 2], [3, 5], [4, 3], [10, 3]], [[2, 7], [5, 4], [3, 5], [7, 3], [15, 2], [2, 8], [6, 4], [9, 3], [20, 3], [8, 3], [4, 5], [13, 2]], [[2, 10], [3, 6], [12, 3], [5, 5], [7, 4], [30, 3], [25, 2], [2, 9], [6, 5], [11, 3], [50, 3], [4, 6]]];
   function wValX(level, i, o, used){
     const [b, n] = uq(used, () => pick(PWX_[li_(level)]), z => "C" + z), v = pwV(b, n);
     return PRQ("vl" + b + "|" + n, { ask:`Work out ${pwQ(b, n)}.`, steps:(L, key) => (L >= 3 ? key ? "" : wls(2) : `<div class="stp ind">${WD0("In full:")}${L === 0 && !key ? `<span class="nwf">${XF(b, n)}</span>` : key ? GN(XF(b, n)) : LNF("wm")}</div>`) + (L <= 1 ? CHN(b, n, key) : "") + (L === 2 && !key ? wls(1) : "") + row(`<span class="nwf">${pwQ(b, n)} = ${key ? GN(v) : LNF("s")}</span>`), why:"" });
   }
   /* ---------- D: square numbers and cube numbers ---------- */
-  const sqG = n => { const s = 26, W = n * s + 4; let d = ""; for(let k = 0; k <= n; k++) d += `M2 ${2 + k * s}H${2 + n * s}M${2 + k * s} 2V${2 + n * s}`; return `<svg class="pcPic fqP inkI" viewBox="0 0 ${W} ${W}" role="img" aria-label="A square made of small squares, ${n} in each row"><path d="${d}" stroke="${INKX}" stroke-width="1.7" fill="none"/></svg>`; };
-  const cuG = n => { const s = 27, q = 12, S = n * s, Q = n * q, W = S + Q + 4, X = (x, z) => 2 + x * s + z * q, Y = (y, z) => 2 + Q + y * s - z * q; let d = ""; for(let k = 0; k <= n; k++){ d += `M${X(0, 0)} ${Y(k, 0)}H${X(n, 0)}M${X(k, 0)} ${Y(0, 0)}V${Y(n, 0)}M${X(0, k)} ${Y(0, k)}H${X(n, k)}M${X(k, 0)} ${Y(0, 0)}L${X(k, n)} ${Y(0, n)}M${X(n, k)} ${Y(0, k)}V${Y(n, k)}M${X(n, 0)} ${Y(k, 0)}L${X(n, n)} ${Y(k, n)}`; } return `<svg class="pcPic fqP inkI" viewBox="0 0 ${W} ${W}" role="img" aria-label="A cube made of small cubes, ${n} along each edge"><rect x="2" y="${2 + Q}" width="${S}" height="${S}" fill="#fff"/><path d="M2 ${2 + Q}L${2 + Q} 2H${W - 2}L${W - 2 - Q} ${2 + Q}Z" fill="${GRX}"/><path d="M${W - 2 - Q} ${2 + Q}L${W - 2} 2V${2 + S}L${W - 2 - Q} ${W - 2}Z" fill="#cbd5e1"/><path d="${d}" stroke="${INKX}" stroke-width="1.6" fill="none" stroke-linejoin="round"/></svg>`; };
   function wSqCu(level, i, o, used){
     const li = li_(level), sec = i % 2;
     if(li < 2){ const n = uq(used, () => sec ? rnd(2, li ? 5 : 4) : rnd(3, li ? 9 : 7), z => "D" + sec + z), P = () => picS(sec ? cuG(n) : sqG(n), .172, 42); return PRQ((sec ? "cu" : "sq") + n, { cc:"wsSolid", ask:sec ? "How many small cubes are in this cube? Write it as a power first." : "How many small squares are there? Write it as a power first.", fig:P, figKey:P, steps:(L, key) => `<div class="stp ind">${PWX(n, sec ? 3 : 2, key)}<span class="wt">=</span>${key ? GN(pwV(n, sec ? 3 : 2)) : LNF("s")}</div>` + (li ? `<div class="stp ind">${WD0("In words:")}${key ? GN(sayP(n, sec ? 3 : 2)) : LNF("w")}</div>` : ""), why:sec ? `${n} layers of ${n} rows of ${n}.` : `${n} rows of ${n}.` }); }
@@ -4896,8 +4903,6 @@ const pfMis = misQ("pf-mis", MISF, { sweet:["odd", "stop", "last", "one"], mild:
     q.steps = (L, key) => (L === 0 && !br ? P.map(([b, n]) => row(WD0("The power first:"), `<span class="nwf">${pwQ(b, n)} = ${key ? GN(pwV(b, n)) : LNF("xs")}</span>`)).join("") + (key ? "" : wls(1)) : key ? "" : wls(L <= 1 ? 2 : 3)) + ANS("Answer:", nS(s.fields[0].ans), key); return q;
   }
   /* ---------- G: compare · H: missing numbers ---------- */
-  /* the cards to put in order stand before the lines for working */
-  const ordX = f => (...a) => { const q = f(...a), g = q && q.steps; if(g) q.steps = (L, key) => g(L, key).replace(/^(<div class="say ind">(?:<div class="wl"><\/div>)+<\/div>)(<div class="rBank ind">.*?<\/div>)/, "$2$1"); return q; };
   const wCmpX = ordX(oneX({ sweet:[pwCmp, asR(pwMany, "mild")], mild:[pwCmp, pwMany], medium:[pwOrder, pwMany, asR(pwCmp, "mild")], spicy:[pwOrder, asR(pwMany, "medium")] }, "G"));
   function wMissX(level, i, o, used){
     const li = li_(level);     if(i % 2){ return rq(used, [paperX(pwNext)], level, "H"); }

@@ -1,0 +1,18 @@
+  /* =====================================================================
+     WHAT THE TWO INDICES WORKSHEETS SHARE (tools/indices-quiz/ws/icom.js):
+     a power with a box for its base and a box for its index, tables, the
+     quizzes' questions with choices to ring, and the powers to work out.
+     ===================================================================== */
+  const INKX = "#111827", GRX = "#e5e7eb", GN = v => gK(typeof v === "number" ? nS(v) : v), XF = (b, n) => xs(Array(n).fill(b)), XU = s => String(s || "").replace(/\bType a\b/g, "Write a").replace(/\bType (the|two|an)\b/g, "Write $1").replace(/\bChoose (<b>every<\/b>|every) (card|digit|number|one)\b/g, (m, a, b) => `Put a ring round ${a} ${b}`);
+  /* black and white paints every circle black, so pictures use ellipses. A question from the quizzes, with its choices to ring and its words for a pencil */
+  const paperX = f => l => { const it = f(l); if(!it) return it; it.q = XU(it.q); return it; }, oneX = (L, k, o) => oneR(Object.fromEntries(Object.entries(L).map(([l, F]) => [l, F.map(paperX)])), k, o);
+  /* a power with a box for its base and a box for its index */
+  const PWX = (b, n, key) => key ? GN(pwQ(b, n)) : `<span class="pwX"><span class="bx n1"></span><span class="bx up"></span></span>`, IXX = (b, n, key) => key ? GN(pwQ(b, n)) : `<span class="pwX"><span class="pwN">${b}</span><span class="bx up"></span></span>`;
+  /* 3 → □ → □, each arrow × 3 */
+  const CHN = (b, n, key) => `<div class="stp ind chn">${upTo(n).map(i => i ? `<span class="chA"><i>× ${b}</i>→</span>${key ? GN(pwV(b, i + 1)) : `<span class="bx ch${n > 5 ? " s" : ""}"></span>`}` : `<span class="chN">${b}</span>`).join("")}</div>`;
+  const TX = (heads, rows, key, cls) => TQF(heads, rows, key, "pxT " + (cls || ""));
+  const PWX_ = [[[2, 3], [3, 3], [2, 4], [5, 2], [4, 3], [2, 5], [6, 2], [3, 4], [8, 2], [5, 3], [7, 2], [9, 2]], [[2, 6], [3, 4], [5, 3], [10, 4], [2, 5], [4, 4], [6, 3], [12, 2], [11, 2], [3, 5], [4, 3], [10, 3]], [[2, 7], [5, 4], [3, 5], [7, 3], [15, 2], [2, 8], [6, 4], [9, 3], [20, 3], [8, 3], [4, 5], [13, 2]], [[2, 10], [3, 6], [12, 3], [5, 5], [7, 4], [30, 3], [25, 2], [2, 9], [6, 5], [11, 3], [50, 3], [4, 6]]];
+  /* the cards to put in order stand before the lines for working */
+  const ordX = f => (...a) => { const q = f(...a), g = q && q.steps; if(g) q.steps = (L, key) => g(L, key).replace(/^(<div class="say ind">(?:<div class="wl"><\/div>)+<\/div>)(<div class="rBank ind">.*?<\/div>)/, "$2$1"); return q; };
+  const sqG = n => { const s = 26, W = n * s + 4; let d = ""; for(let k = 0; k <= n; k++) d += `M2 ${2 + k * s}H${2 + n * s}M${2 + k * s} 2V${2 + n * s}`; return `<svg class="pcPic fqP inkI" viewBox="0 0 ${W} ${W}" role="img" aria-label="A square made of small squares, ${n} in each row"><path d="${d}" stroke="${INKX}" stroke-width="1.7" fill="none"/></svg>`; };
+  const cuG = n => { const s = 27, q = 12, S = n * s, Q = n * q, W = S + Q + 4, X = (x, z) => 2 + x * s + z * q, Y = (y, z) => 2 + Q + y * s - z * q; let d = ""; for(let k = 0; k <= n; k++){ d += `M${X(0, 0)} ${Y(k, 0)}H${X(n, 0)}M${X(k, 0)} ${Y(0, 0)}V${Y(n, 0)}M${X(0, k)} ${Y(0, k)}H${X(n, k)}M${X(k, 0)} ${Y(0, 0)}L${X(k, n)} ${Y(0, n)}M${X(n, k)} ${Y(0, k)}V${Y(n, k)}M${X(n, 0)} ${Y(k, 0)}L${X(n, n)} ${Y(k, n)}`; } return `<svg class="pcPic fqP inkI" viewBox="0 0 ${W} ${W}" role="img" aria-label="A cube made of small cubes, ${n} along each edge"><rect x="2" y="${2 + Q}" width="${S}" height="${S}" fill="#fff"/><path d="M2 ${2 + Q}L${2 + Q} 2H${W - 2}L${W - 2 - Q} ${2 + Q}Z" fill="${GRX}"/><path d="M${W - 2 - Q} ${2 + Q}L${W - 2} 2V${2 + S}L${W - 2 - Q} ${W - 2}Z" fill="#cbd5e1"/><path d="${d}" stroke="${INKX}" stroke-width="1.6" fill="none" stroke-linejoin="round"/></svg>`; };

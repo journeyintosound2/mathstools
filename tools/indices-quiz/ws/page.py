@@ -8,7 +8,7 @@ exec(compile(_p[:_p.index(_cut)], "tools/equations-quiz/ws/page.py", "exec"), _w
 WSPRE, SHR, HK, C2, WCOM, FCOM, FRC, TPL, PCSS, WSRC, RCOM = (_w[k] for k in ["WSPRE", "SHR", "HK", "C2", "WCOM", "FCOM", "FRC", "TPL", "PCSS", "WSRC", "RCOM"])
 PCSS += "\n" + rx(HERE, "ws", "paper.css")
 T = "/interactive-tools/stage-4/number/"; QU = "/online-quizzes/stage-4/number/powers-and-roots/"
-LN_, MO_ = [f'<a href="{T}{p}/">{t}</a>' for p, t in [("what-is-the-little-number-doing", "What Is the Little Number Doing?"), ("what-is-it-made-of", "What Is It Made Of?")]]
+LN_, MO_, HL_, IL_, PL_ = [f'<a href="{p if p[0] == "/" else T + p}">{t}</a>' for p, t in [("what-is-the-little-number-doing/", "What Is the Little Number Doing?"), ("what-is-it-made-of/", "What Is It Made Of?"), ("how-long-is-the-edge/", "How Long Is the Edge?"), ("/interactive-tools/stage-5/number/index-laws/numbers.html", "Index Laws with Numbers"), ("/interactive-tools/stage-5/number/powers-ladder/numbers.html", "The Powers Ladder with Numbers")]]
 QL_ = lambda *L: ", ".join(f'<a href="{QU}{p}.html">{t}</a>' for p, t in L)
 WS = {
  "powers-and-prime-factors": dict(core="ppf", eng=["eq", "ln", "mo"], makers=["p3_powers.js", "p4_tree.js", "q_pw.js", "q_pf.js"], own="pws.js", title="Powers and Prime Factors",
@@ -20,10 +20,19 @@ WS = {
    ex="The worked example is a power, a factor tree, or both, to go with the sections that are ticked.",
    fad=("frames and trees to finish, then lines", "Always the frames"),
    sets=[("A,B", "What an index says"), ("C,D", "Work it out"), ("E", "Powers of 10"), ("F", "What comes first?"), ("G,H", "Compare, work backwards"), ("I,J", "What goes in?"), ("K,L", "Primes and trees"), ("M,N", "Use the prime factors"), ("O,P", "Explain it, make your own"), ("R", "Cut out and match"), ("", "A bit of everything")]),
+ "roots-and-index-laws": dict(core="ril", eng=["eq", "hl", "il", "pl"], makers=["p3_powers.js", "p5_chart.js", "q_rt.js", "q_il.js"], own="ril.js", title="Roots and Index Laws",
+   desc="Differentiated A4 worksheets on roots and the index laws with numbers (Stage 4, MA4-IND-C-01): the edge of a square and of a cube, going back from a square or a cube, drawing a square of any area on a times table chart, one decimal place without the root key, exact or about, the square and the root of a product, how far the root sign goes, square and cube numbers to sort, working out both sides, multiplying, dividing and raising powers, an index of 0, choosing the law, missing indices, which powers can’t be joined, changing the base, mistakes to put right, making one to fit, fluency, and cards to cut out and match. Every page has an answer key.",
+   sub=f'Printable A4 worksheets from the teaching tools {HL_}, {IL_} and {PL_}, and their Student Quizzes ({QL_(("square-roots-and-cube-roots", "Square Roots and Cube Roots"), ("index-laws-with-numbers", "Index Laws with Numbers"))}). Stage 4, <b>MA4-IND-C-01</b>. A square root is the edge of a square. An index law is what happens to a row of equal numbers.',
+   lv="<b>Sweet</b>: pictures to count, and frames to finish. <b>Mild</b>: the same frames, with less filled in. <b>Medium</b>: no pictures, so draw or write them yourself. <b>Spicy</b>: larger numbers, two steps, and “explain it”.",
+   space="<b>Faded by level</b>: pictures and frames at Sweet and Mild; lines and space to draw at Medium and Spicy.",
+   types="Roots come first (A to H), then the <b>index laws</b>, with numbers and no letters (I to Q). <b>C</b> and <b>I</b> are the ones to start with: a square drawn on the times table chart, and both sides worked out before there is a rule. U (cards to cut out and match) is off until ticked. The <b>times table chart</b> with squares to cut out is in How Long Is the Edge?",
+   ex="The worked example is a square root, an index law, or both, to go with the sections that are ticked.",
+   fad=("pictures and frames to finish, then lines", "Always the pictures and frames"),
+   sets=[("A,B", "What a root asks"), ("C,D", "Between two whole numbers"), ("E", "Exact or about"), ("F,G", "Products, and how far the bar goes"), ("H", "Square and cube numbers"), ("I", "Both sides first"), ("J,K,L", "The three laws"), ("M", "An index of 0"), ("N,O", "Choose the law"), ("P,Q", "Different bases"), ("R,S", "Explain it, make your own"), ("U", "Cut out and match"), ("", "A bit of everything")]),
 }
 for name, w in WS.items():
     if not os.path.exists(os.path.join(HERE, "ws", w["own"])): continue
-    mk_ = "".join(part(p) for p in ["c3_inputs.js", "c4_items.js", "p1_base.js", "p2_answers.js"] + w["makers"]); own = WCOM + FCOM + FRC + RCOM + rx(HERE, "ws", w["own"])
+    mk_ = "".join(part(p) for p in ["c3_inputs.js", "c4_items.js", "p1_base.js", "p2_answers.js"] + w["makers"]); own = WCOM + FCOM + FRC + RCOM + rx(HERE, "ws", "icom.js") + rx(HERE, "ws", w["own"])
     body = ("  /* =====================================================================\n"
             f"     {w['title'].upper()}: THE WORKSHEET'S BANK (built file: do not edit)\n"
             "     Written by tools/indices-quiz/build.py: the engines of the teaching tools, cut from their tool-shell\n"
