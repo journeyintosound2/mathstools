@@ -244,6 +244,8 @@
       .storyPanel{ flex:none; }
       .storyScroll{ overflow:visible; }
     }
+    /* full screen on a phone held sideways: a board big enough to read, and the page scrolls (2026-12-26) */
+    @media (max-width:980px) and (max-height:560px){ .app.fs{ height:auto; min-height:100dvh; } .app.fs :not(.boardMain) > .boardWrap{ flex:none; height:300px; } }
     @media (max-width:760px){
       .mmtTopbar{ grid-template-columns:1fr; justify-items:center; padding:12px 14px; }
       .mmtBrand{ margin-left:0; } .topActions{ justify-self:center; justify-content:center; }
@@ -623,7 +625,7 @@ function tall(){var t=bar.querySelector(".mmtTopTitle");return !!t&&H.classList.
 function fit(){if(!acts||!bar||!bar.getBoundingClientRect().height)return;C.concat("mmtl-t2").forEach(function(c){H.classList.remove(c);});var i=0;for(;i<C.length&&wrapped();i++)H.classList.add(C[i]);if(under())H.classList.add("mmtl-t2");for(;i<C.length&&(under()||i<3&&tall());i++)H.classList.add(C[i]);}
 var raf=0;function later(){cancelAnimationFrame(raf);raf=requestAnimationFrame(fit);}
 fit();window.addEventListener("resize",later);window.addEventListener("load",later);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(later);document.addEventListener("fullscreenchange",later);
-if(window.ResizeObserver&&acts){var ro=new ResizeObserver(later);[].forEach.call(acts.children,function(x){ro.observe(x);});}})();</script><script src="/portal/shared/mmtAccount.js?v=1b2dbeec" defer></script><script src="/day-book/plan.js?v=b2ff6b75" defer data-quiet></script><script src="/grapher/beside.js?v=23d24a0c" defer></script>
+if(window.ResizeObserver&&acts){var ro=new ResizeObserver(later);[].forEach.call(acts.children,function(x){ro.observe(x);});}})();</script><script src="/portal/shared/mmtAccount.js?v=1b2dbeec" defer></script><script src="/day-book/plan.js?v=a67d86e9" defer data-quiet></script><script src="/grapher/beside.js?v=23d24a0c" defer></script><script src="/assets/phone-labels.js?v=727c2ac8" defer></script>
         <!-- /mmt-links -->
         <button class="btn btn-primary" id="newBtn" type="button" title="New question (Enter)">New question</button>
       </div>
@@ -1537,7 +1539,7 @@ function MMTShell(o){
       pill(apex[0], Math.max(apex[1], fs * 1.05), `× ${ms}${supT(n)}`, fs * .95, C.mv, C.mvF, seg(big, .5, 1), null, null, `× ${ms}${n}`);
     }
 
-    /* the sliver's label, and simple interest's number lines breaking */
+    /* the sliver's label, and simple interest's number line breaking */
     if(IX.pred >= 0){
       const sl = eA(IX.A[2], .88, 1) * gFade, dv = Math.abs(A(2) - pv);
       if(sl > 0) pill(cx(2) + bw / 2 + fs * .5, (Y(A(2)) + Y(pv)) / 2, `${dep ? "" : "+"}${fmt$(dv)}${dep ? " more" : ""}`, fs * .8, C.ioi, "#fff", sl, null, null, null, "start");
@@ -1549,16 +1551,16 @@ function MMTShell(o){
         O.push(`<g${oa(ia)}>`);
         rect(x, y, w, h, "rgba(255,255,255,.95)", "#e2e8f0", 1, 1.5, null, f1(fs * .7));
         text(x + fs * .7, y + fs * .75, dep ? "A STRAIGHT LINE: THE SAME LOSS EVERY " + u.toUpperCase() : "SIMPLE INTEREST: THE SAME EVERY " + u.toUpperCase(), fs * .6, C.soft, 1, "start", 900, UI);
-        line(X(0), y + fs * 3.3, X(1) + fs * .8, y + fs * 3.3, C.pay, 2, 1); line(X(0), y + fs * 4.05, X(1) + fs * .8, y + fs * 4.05, C.time, 2, 1);
+        line(X(0), y + fs * 3.65, X(1) + fs * .8, y + fs * 3.65, C.ink, 2.4, 1);      /* one line: dollars above it, time below it */
         [0, 1, 2].forEach(i => {
           const xx = X(i / 2);
-          line(xx, y + fs * 3.05, xx, y + fs * 3.55, C.pay, 2, 1); line(xx, y + fs * 3.8, xx, y + fs * 4.3, C.time, 2, 1);
-          text(xx, y + fs * 2.5, fmt$(i * q.I1), fs * .82, C.pay, 1);
-          text(xx, y + fs * 4.95, i ? plural(i, u) : "0", fs * .78, C.time, 1);
+          line(xx, y + fs * 3.25, xx, y + fs * 4.05, C.ink, 2.4, 1);
+          text(xx, y + fs * 2.62, fmt$(i * q.I1), fs * .82, C.pay, 1);
+          text(xx, y + fs * 4.75, i ? plural(i, u) : "0", fs * .78, C.time, 1);
         });
         if(st > 0){
           const xx = X(1), wS = tw(fmt$(2 * q.I1), fs * .82) * .62;
-          line(xx - wS, y + fs * 2.7, xx + wS, y + fs * 2.3, C.red, 2.2, st);
+          line(xx - wS, y + fs * 2.82, xx + wS, y + fs * 2.42, C.red, 2.2, st);
           text(xx, y + fs * 1.62, fmt$(tot2), fs * .86, C.ioi, st);
         }
         O.push(`</g>`);
@@ -1832,6 +1834,8 @@ function MMTShell(o){
     S.settle = performance.now() + 650; wake();
   }
   $("qVeil").addEventListener("animationend", e => { if(e.target.classList.contains("qPop")) [$("qVeil"), $("qFly")].forEach(n => n.classList.remove("pop")); });
+  /* a tab under the card's cover can still be chosen */
+  { const cv = $("qVeil"), under = e => e.target !== cv && !e.target.classList.contains("qPop") ? null : document.elementsFromPoint(e.clientX, e.clientY).map(n => n.closest(".modeBtn")).find(n => n && !n.disabled) || null; cv.addEventListener("click", e => { const b = under(e); if(b){ e.stopImmediatePropagation(); b.click(); } }, true); cv.addEventListener("pointermove", e => { cv.style.cursor = under(e) ? "pointer" : ""; }); }
 
   /* ---------------- the step text keeps ONE height for the whole question ---------------- */
   let hintKey = "";

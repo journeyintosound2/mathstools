@@ -608,7 +608,7 @@ function feedback(it){
   const s = it.steps[0];
   if(s.first === null){
     if(s.nudgeText) return setPrompt(s.nudgeText, "warn");
-    return setPrompt(`<span class="hIco" aria-hidden="true">${stacked() ? "↓" : "→"}</span><span>Use the number lines if they help: Show me, or drag along them</span>`, "hint");
+    return setPrompt(`<span class="hIco" aria-hidden="true">${stacked() ? "↓" : "→"}</span><span>Stuck? Press Show me, or drag along the line</span>`, "hint");
   }
   if(s.skipped) return setPrompt(`<b>Skipped.</b> ${s.why()}`, "bad");
   if(s.first) return setPrompt(`<b>✓ Right first time!</b>`, "good");

@@ -369,38 +369,26 @@ window.MMT_FDP_ENGINE = (() => {
     const topMax = Number.isFinite(config.topMax) ? config.topMax : 100;
     const bottomMax = Number.isFinite(config.bottomMax) ? config.bottomMax : 100;
     const ticks = Math.max(2, Math.min(10, Number(config.ticks) || 4));
-    const markTop = config.markTop;
-    const markBottom = config.markBottom;
+    const says = side => { const set = config[side]; return i => !Array.isArray(set) || set.includes(i); };   // which ticks carry a number (all of them, unless a list is given)
+    const topSays = says("topShown"), botSays = says("bottomShown");
 
-    // Drawing occupies y 42..174 and x 2..576. The old 0 0 620 200 box carried
-    // a dead band above the top scale and to the right of the last label, which
-    // on the page became wasted column height on the diagram teachers most
-    // often want wide and legible.
-    const s = svg("0 34 590 150");
-    const left = 70, right = 560, yTop = 70, yBot = 140;
+    // ONE line, a full tick at every pair: the first amount above it, the
+    // second below it (Dec 2026; it used to be two lines, one above the other).
+    // The box hugs the drawing: any dead band becomes wasted column height on
+    // the diagram teachers most often want wide and legible.
+    const s = svg("0 0 590 96");
+    const left = 92, right = 560, y = 48;
     const x = frac => left + frac * (right - left);
 
-    line(s, left, yTop, right, yTop);
-    line(s, left, yBot, right, yBot);
-
+    line(s, left, y, right, y);
     for (let i = 0; i <= ticks; i++) {
       const f = i / ticks;
-      line(s, x(f), yTop - 9, x(f), yTop + 9, "fdp-thin");
-      line(s, x(f), yBot - 9, x(f), yBot + 9, "fdp-thin");
-      text(s, fmtNumber(topMax * f), x(f), yTop - 20, "fdp-text fdp-small");
-      text(s, fmtNumber(bottomMax * f), x(f), yBot + 26, "fdp-text fdp-small");
+      line(s, x(f), y - 12, x(f), y + 12, "fdp-thin");
+      if (topSays(i)) text(s, fmtNumber(topMax * f), x(f), y - 27, "fdp-text fdp-small");
+      if (botSays(i)) text(s, fmtNumber(bottomMax * f), x(f), y + 30, "fdp-text fdp-small");
     }
-    text(s, String(topLabel), 30, yTop, "fdp-text fdp-small");
-    text(s, String(bottomLabel), 30, yBot, "fdp-text fdp-small");
-
-    if (Number.isFinite(markTop)) {
-      const f = markTop / topMax;
-      s.appendChild(el("circle", { cx: x(f), cy: yTop, r: 7, class: "fdp-fill" }));
-    }
-    if (Number.isFinite(markBottom)) {
-      const f = markBottom / bottomMax;
-      s.appendChild(el("circle", { cx: x(f), cy: yBot, r: 7, class: "fdp-fill" }));
-    }
+    text(s, String(topLabel), 36, y - 27, "fdp-text fdp-small");
+    text(s, String(bottomLabel), 36, y + 30, "fdp-text fdp-small");
     return s;
   }
 

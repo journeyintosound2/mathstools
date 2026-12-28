@@ -21,17 +21,27 @@ const TOPIC = "Ratios and Rates";
 const TYPE_LIST = [
   { id: "simplify-ratios", label: "Simplify ratios" },
   { id: "ratio-as-fraction", label: "Express part of a ratio as a fraction of the whole" },
+  { id: "ratio-from-fraction", label: "Write a ratio from a fraction of the whole" },
   { id: "equivalent-ratios", label: "Equivalent ratios and missing values" },
+  { id: "compare-ratios", label: "Compare two mixes: which is stronger?" },
   { id: "unitary-ratio-method", label: "Unitary method with ratios" },
   { id: "divide-in-ratio", label: "Divide a quantity in a given ratio" },
   { id: "divide-in-ratio-bar", label: "Divide in a ratio (bar model)" },
+  { id: "ratio-difference", label: "Ratio problems when the difference is known" },
+  { id: "mix-in-ratio", label: "Keep a mix in the same ratio" },
   { id: "scale-drawings", label: "Scale drawings" },
+  { id: "find-the-scale", label: "Find the scale of a plan or map" },
   { id: "rate-double-number-line", label: "Rates with a double number line" },
   { id: "real-life-ratio-problems", label: "Real-life ratio problems" },
+  { id: "ratio-or-rate", label: "Ratio or rate?" },
   { id: "simplify-rates", label: "Represent information as a simplified rate" },
+  { id: "both-unit-rates", label: "Two unit rates from one pair" },
   { id: "convert-rates", label: "Convert between units for rates" },
   { id: "rate-problems", label: "Real-life rate problems" },
   { id: "best-buy-rates", label: "Best buys using rates" },
+  { id: "best-buy-two-ways", label: "Best buys: cost of 100 g, or what $1 buys" },
+  { id: "compare-rates", label: "Compare two rates: which is faster?" },
+  { id: "does-the-rate-work", label: "Does the rate work here? (reasoning)" },
   { id: "speed-distance-time", label: "Speed, distance and time" },
   { id: "distance-time-read", label: "Read distance-time graphs" },
   { id: "distance-time-speed", label: "Calculate speed from distance-time graphs" },
@@ -88,6 +98,22 @@ function simplifyTwo(a, b) {
   return { a: a / g, b: b / g, g };
 }
 
+/* two different numbers, in simplest form */
+function twoInRatio(maxA, maxB) {
+  for (;;) {
+    const a = randInt(1, maxA), b = randInt(1, maxB);
+    if (a !== b && gcd(a, b) === 1) return [a, b];
+  }
+}
+
+/* three numbers in simplest form, not all the same */
+function threeInRatio() {
+  for (;;) {
+    const v = [randInt(1, 5), randInt(1, 6), randInt(1, 7)];
+    if (gcd(gcd(v[0], v[1]), v[2]) === 1 && new Set(v).size > 1) return v;
+  }
+}
+
 function ratio2(a, b) {
   return `${a}:${b}`;
 }
@@ -136,9 +162,10 @@ function ratiosRatesQuestion({
   answer,
   working = [],
   diagram = null,
-  space = SPACE_SIZES.MEDIUM
+  space = SPACE_SIZES.MEDIUM,
+  mcDistractors = null
 }) {
-  return createQuestion({
+  const question = createQuestion({
     id: randomId(),
     topic: TOPIC,
     level: "mixed",
@@ -151,6 +178,8 @@ function ratiosRatesQuestion({
     space,
     tags: ["ratios rates", type]
   });
+  /* wrong answers for a multiple-choice version, when the usual ones could be right as well */
+  return mcDistractors ? Object.assign(question, { mcDistractors }) : question;
 }
 
 /* -----------------------------
@@ -270,8 +299,7 @@ function equivalentRatiosQuestion() {
 }
 
 function unitaryRatioMethodQuestion() {
-  const cordial = choice([1, 2, 3]);
-  const water = choice([4, 5, 6, 7, 8]);
+  const [cordial, water] = choice([[1, 4], [1, 5], [1, 6], [1, 7], [1, 8], [2, 5], [2, 7], [3, 4], [3, 5], [3, 7], [3, 8]]);
   const multiplier = randInt(3, 10);
   const givenWater = water * multiplier;
   const answer = cordial * multiplier;
@@ -294,9 +322,7 @@ function divideInRatioQuestion() {
   const threePart = Math.random() < 0.35;
 
   if (threePart) {
-    const a = randInt(1, 5);
-    const b = randInt(2, 6);
-    const c = randInt(2, 7);
+    const [a, b, c] = threeInRatio();
     const totalParts = a + b + c;
     const valuePerPart = choice([4, 5, 6, 8, 10, 12]);
     const total = totalParts * valuePerPart;
@@ -315,8 +341,7 @@ function divideInRatioQuestion() {
     });
   }
 
-  const a = randInt(1, 6);
-  const b = randInt(2, 8);
+  const [a, b] = twoInRatio(6, 8);
   const totalParts = a + b;
   const valuePerPart = choice([4, 5, 6, 8, 10, 12, 15]);
   const total = totalParts * valuePerPart;
@@ -469,6 +494,7 @@ function simplifyRatesQuestion() {
       return {
         prompt: `A printer prints ${pages} pages in ${minutes} minutes. Write this as a simplified rate.`,
         answer: `${pagesPerMinute} pages/min`,
+        wrong: [`${pagesPerMinute} min/page`, `${pages * minutes} pages/min`, `${pages - minutes} pages/min`],
         working: [`${pages} ÷ ${minutes} = ${pagesPerMinute}`, `Rate = ${pagesPerMinute} pages per minute.`]
       };
     },
@@ -479,7 +505,39 @@ function simplifyRatesQuestion() {
       return {
         prompt: `A car travels ${distance} km in ${hours} hours. Write this as a simplified rate.`,
         answer: `${speed} km/h`,
+        wrong: [`${speed} h/km`, `${distance * hours} km/h`, `${distance - hours} km/h`],
         working: [`${distance} ÷ ${hours} = ${speed}`, `Rate = ${speed} km/h.`]
+      };
+    },
+    () => {
+      const kg = choice([2, 3, 4, 5, 6]);
+      const cents = choice([250, 300, 350, 400, 450, 600]);
+      const fruit = choice(["apples", "mandarins", "pears"]);
+      return {
+        prompt: `${kg} kg of ${fruit} cost ${money(kg * cents / 100)}. Write this as a simplified rate.`,
+        answer: `${money(cents / 100)}/kg`,
+        wrong: [`${cleanNumber(cents / 100)} kg/$`, `${money(kg * kg * cents / 100)}/kg`, `${money(kg * cents / 100)}/kg`],
+        working: [`${money(kg * cents / 100)} ÷ ${kg} = ${money(cents / 100)}`, `Rate = ${money(cents / 100)} per kilogram.`]
+      };
+    },
+    () => {
+      const minutes = choice([3, 4, 5, 6, 8]);
+      const perMinute = choice([6, 8, 9, 12, 15]);
+      return {
+        prompt: `A hose fills a ${minutes * perMinute} L tub in ${minutes} minutes. Write this as a simplified rate.`,
+        answer: `${perMinute} L/min`,
+        wrong: [`${perMinute} min/L`, `${minutes * minutes * perMinute} L/min`, `${minutes * perMinute - minutes} L/min`],
+        working: [`${minutes * perMinute} ÷ ${minutes} = ${perMinute}`, `Rate = ${perMinute} L per minute.`]
+      };
+    },
+    () => {
+      const litres = choice([2, 3, 4, 5, 6]);
+      const perLitre = choice([8, 10, 12, 14, 16]);
+      return {
+        prompt: `${litres} L of paint covers ${litres * perLitre} m². Write this as a simplified rate.`,
+        answer: `${perLitre} m²/L`,
+        wrong: [`${perLitre} L/m²`, `${litres * litres * perLitre} m²/L`, `${litres * perLitre - litres} m²/L`],
+        working: [`${litres * perLitre} ÷ ${litres} = ${perLitre}`, `Rate = ${perLitre} m² per litre.`]
       };
     }
   ];
@@ -492,7 +550,8 @@ function simplifyRatesQuestion() {
     prompt: made.prompt,
     answer: made.answer,
     working: made.working,
-    space: SPACE_SIZES.SMALL
+    space: SPACE_SIZES.SMALL,
+    mcDistractors: made.wrong
   });
 }
 
@@ -760,7 +819,8 @@ function makeBestBuyScenario() {
   let rateA = priceA / (quantityA / context.base);
   let rateB = priceB / (quantityB / context.base);
 
-  if (Math.abs(rateA - rateB) < 0.005) {
+  // two prices for the same amount that look equal once they are rounded leave nothing to choose
+  while (money(rateA) === money(rateB)) {
     priceB = Number((priceB + 0.25).toFixed(2));
     rateB = priceB / (quantityB / context.base);
   }
@@ -970,7 +1030,10 @@ function distanceTimeReadQuestion() {
     diagram: distanceTimeDiagram(graph),
     answer: `${point.y} m`,
     working: [`At ${point.x} minutes, the graph shows ${point.y} m from home.`],
-    space: SPACE_SIZES.SMALL
+    space: SPACE_SIZES.SMALL,
+    // other heights on the same graph, or the time in place of the distance
+    mcDistractors: [...new Set([...graph.points.map(p => p.y), point.x, point.y + graph.yStep, point.y + 2 * graph.yStep, point.y + 3 * graph.yStep])]
+      .filter(y => y > 0 && y !== point.y).slice(0, 3).map(y => `${y} m`)
   });
 }
 
@@ -1054,8 +1117,7 @@ function distanceTimeConstructQuestion() {
 // ── Divide in a ratio with a bar model (diagram) ─────────
 
 function divideInRatioBarQuestion() {
-  const a = randInt(1, 4);
-  const b = randInt(2, 5);
+  const [a, b] = twoInRatio(4, 5);
   const totalParts = a + b;
   const valuePerPart = choice([4, 5, 6, 8, 10, 12]);
   const total = totalParts * valuePerPart;
@@ -1147,7 +1209,7 @@ function rateDoubleNumberLineQuestion() {
     prompt: `${unitsBought} drinks cost ${money(cost)}. Use the double number line to find the cost of ${target} drinks.`,
     diagram: {
       engine: "rates-engine",
-      config: { diagramType: "double-number-line", topLabel: "drinks", bottomLabel: "cost ($)", topMax: maxUnits, bottomMax: maxUnits * unitCost, ticks }
+      config: { diagramType: "double-number-line", topLabel: "drinks", bottomLabel: "cost ($)", topMax: maxUnits, bottomMax: maxUnits * unitCost, ticks, bottomShown: [0, unitsBought], ask: target }
     },
     answer: money(targetCost),
     working: [
@@ -1252,6 +1314,26 @@ const RATIO_ERRORS = [
       correct: `${right} km/h`,
       others: [`${km * min} km/h`, `${right * 10} km/h`, `${km * 60} km/h`]
     };
+  },
+  () => {   // divided the wrong way round
+    const [n, d] = choice([[4, 10], [5, 20], [2, 5], [8, 20], [4, 5], [10, 25]]);
+    const right = d / n;
+    const show = x => (Number.isInteger(x) ? `$${x}` : money(x));
+    return {
+      wrong: `${n} kg costs $${d}, so 1 kg costs ${show(n / d)}`,
+      issue: `that is how many kilograms $1 buys. For the cost of 1 kg, divide the cost by ${n}`,
+      correct: `1 kg costs ${show(right)}`,
+      others: [`1 kg costs $${d - n}`, `1 kg costs $${n * d}`, `1 kg costs ${show(right * 2 === d - n ? right * 3 : right * 2)}`]
+    };
+  },
+  () => {   // the time as well as the distance
+    const [kmh, ms] = choice([[18, 5], [36, 10], [54, 15], [72, 20], [90, 25]]);
+    return {
+      wrong: `${kmh} km/h is ${kmh * 1000} m/s, because 1 km = 1000 m`,
+      issue: `that is the distance in 1 hour. 1 hour = 3600 s, so ${kmh * 1000} ÷ 3600 = ${ms}`,
+      correct: `${ms} m/s`,
+      others: [`${kmh * 60} m/s`, `${cleanNumber(kmh * 3.6, 1)} m/s`, `${ms * 60} m/s`]
+    };
   }
 ];
 
@@ -1281,7 +1363,18 @@ function trueFalseRatioQuestion() {
     { stmt: "The ratio 4:6 simplifies to 2:3.", val: true, reason: "Divide both parts by the HCF, 2." },
     { stmt: "A rate of 60 km/h is the same as 1 km/min.", val: true, reason: "60 km in 60 min = 1 km/min." },
     { stmt: "In the ratio 1:4, one part out of five is the first quantity.", val: true, reason: "Total = 1 + 4 = 5 parts." },
-    { stmt: "A unit rate always has 1 in the second quantity.", val: true, reason: "A unit rate is per one unit, e.g. $/kg." }
+    { stmt: "A unit rate always has 1 in the second quantity.", val: true, reason: "A unit rate is per one unit, e.g. $/kg." },
+    { stmt: "Adding 2 to both numbers of 4:6 gives a ratio that is the same.", val: false, reason: "4:6 = 2:3, but 6:8 = 3:4. Multiplying both by the same number keeps a ratio." },
+    { stmt: `If the ratio of cats to dogs is 2:3, then ${frac(2, 3)} of the animals are cats.`, val: false, reason: `There are 2 + 3 = 5 parts, so ${frac(2, 5)} are cats.` },
+    { stmt: "A drink that is 1 part cordial to 4 parts water is stronger than one that is 2 parts to 9 parts.", val: true, reason: "1:4 = 9:36 and 2:9 = 8:36, so the first one has more cordial for the same water." },
+    { stmt: "On a map with a scale of 1 : 10 000, 1 cm is 1 km.", val: false, reason: "10 000 cm = 100 m." },
+    { stmt: "In the ratio 3:5, the second amount is always 2 more than the first.", val: false, reason: "It is 2 parts more. If 1 part is 10, it is 20 more." },
+    { stmt: "The ratio 20 cm to 1 m is 1:5.", val: true, reason: "1 m = 100 cm, and 20:100 = 1:5." },
+    { stmt: "3 kg of rice costs $6, so $1 buys 2 kg.", val: false, reason: "1 kg costs $2, so $1 buys 0.5 kg." },
+    { stmt: "36 km/h is the same speed as 10 m/s.", val: true, reason: "36 km = 36 000 m and 1 hour = 3600 s, and 36 000 ÷ 3600 = 10." },
+    { stmt: "On a distance-time graph, a flat part means that the person is walking on level ground.", val: false, reason: "The distance isn't changing, so the person has stopped." },
+    { stmt: "On a distance-time graph, the steepest part is the fastest part.", val: true, reason: "It is the most distance for the same time." },
+    { stmt: "A 500 g box for $4 and a 250 g box for $2 are the same value.", val: true, reason: "Both cost $0.80 for each 100 g." }
   ];
   const it = choice(items);
 
@@ -1300,10 +1393,334 @@ function trueFalseRatioQuestion() {
   });
 }
 
+// ── Added 28 December 2026: comparing, back from a fraction, the difference, mixes, scales ──
+
+function compareRatiosQuestion() {
+  const drink = Math.random() < 0.6;
+  let a, b, c, d;
+  do {
+    [a, b] = [randInt(1, 4), randInt(2, 9)];
+    [c, d] = [randInt(1, 5), randInt(2, 9)];
+  } while (a >= b || c >= d || gcd(a, b) !== 1 || gcd(c, d) !== 1 || b === d || a === c || a * d === c * b || b * d / gcd(b, d) > 45);
+  const L = b * d / gcd(b, d), A = a * L / b, C = c * L / d, first = A > C;
+  const [things, one, two, unit, strong] = drink
+    ? [["Jug A", "Jug B"], "cordial", "water", "cups", "tastes stronger"]
+    : [["Green A", "Green B"], "blue", "yellow", "litres", "is a bluer green"];
+  return createQuestion({
+    id: randomId(),
+    topic: TOPIC,
+    level: "mixed",
+    type: "compare-ratios",
+    marks: 2,
+    prompt: `${things[0]} is ${one} to ${two} ${ratio2(a, b)}. ${things[1]} is ${one} to ${two} ${ratio2(c, d)}. Which one ${strong}? Show how you know.`,
+    answer: things[first ? 0 : 1],
+    working: [
+      `Use the same amount of ${two} in both: ${L} ${unit}.`,
+      `${things[0]}: ${ratio2(a, b)} = ${ratio2(A, L)}. ${things[1]}: ${ratio2(c, d)} = ${ratio2(C, L)}.`,
+      `${Math.max(A, C)} is more ${one} than ${Math.min(A, C)}, so it is ${things[first ? 0 : 1]}.`
+    ],
+    space: SPACE_SIZES.MEDIUM,
+    mcEligible: false,
+    tags: ["ratios rates", "compare-ratios", "reasoning"]
+  });
+}
+
+function ratioFromFractionQuestion() {
+  const [one, two, all, where] = choice([
+    ["goats", "sheep", "animals", "On a farm"],
+    ["juniors", "seniors", "members", "In a swimming club"],
+    ["red beads", "blue beads", "beads", "In a box"],
+    ["novels", "comics", "books", "On a shelf"]
+  ]);
+  if (Math.random() < 0.4) {
+    let p, q;
+    do { q = randInt(2, 8); p = q + randInt(1, 4); } while (gcd(p, q) !== 1 || p > 2 * q + 1);
+    const whole = Math.floor(p / q), rest = p - whole * q;
+    return ratiosRatesQuestion({
+      type: "ratio-from-fraction",
+      marks: 1,
+      prompt: `${where}, there are ${rest ? `${whole}${frac(rest, q)}` : whole} times as many ${one} as ${two}. Write the ratio of ${one} to ${two} in simplest form.`,
+      answer: ratio2(p, q),
+      mcDistractors: [ratio2(q, p), ratio2(p, p + q), ratio2(p + q, q)],
+      working: [`For every ${q} ${two} there are ${p} ${one}.`, `${capitaliseFirst(one)} to ${two} is ${ratio2(p, q)}.`],
+      space: SPACE_SIZES.SMALL
+    });
+  }
+  let n, d;
+  do { d = randInt(3, 12); n = randInt(1, d - 1); } while (gcd(n, d) !== 1 || 2 * n === d);
+  return ratiosRatesQuestion({
+    type: "ratio-from-fraction",
+    marks: 1,
+    prompt: `${where}, ${frac(n, d)} of the ${all} are ${one}. The rest are ${two}. Write the ratio of ${one} to ${two}.`,
+    answer: ratio2(n, d - n),
+    mcDistractors: [ratio2(d - n, n), ratio2(n, d), ratio2(d, n)],
+    working: [`Think of ${d} equal parts, with ${n} for the ${one}.`, `That leaves ${d} − ${n} = ${d - n} for the ${two}.`, `${capitaliseFirst(one)} to ${two} is ${ratio2(n, d - n)}.`],
+    space: SPACE_SIZES.SMALL
+  });
+}
+
+function ratioDifferenceQuestion() {
+  const [a, b] = twoInRatio(7, 9), hi = Math.max(a, b), lo = Math.min(a, b), diff = hi - lo;
+  const part = choice([4, 5, 6, 8, 9, 10, 12, 15]);
+  const askTotal = Math.random() < 0.4;
+  const P = shuffle(["Ava", "Ben", "Mia", "Leo", "Zoe", "Sam"]).slice(0, 2);
+  const moneyKind = Math.random() < 0.55;
+  const [one, two] = moneyKind ? P : choice([["goats", "sheep"], ["juniors", "seniors"], ["red beads", "blue beads"], ["cars", "bikes"]]);
+  const v = n => moneyKind ? money(n) : String(n), big = a > b ? one : two, small = a > b ? two : one;
+  const prompt = moneyKind
+    ? `${one} and ${two} share some money in the ratio ${ratio2(a, b)}. ${big} gets ${money(diff * part)} more than ${small}. ${askTotal ? "How much money is there altogether?" : `How much does ${small} get?`}`
+    : `The ratio of ${one} to ${two} is ${ratio2(a, b)}. There are ${diff * part} more ${big} than ${small}. ${askTotal ? `How many ${one} and ${two} are there altogether?` : `How many ${small} are there?`}`;
+  const ans = askTotal ? (a + b) * part : lo * part;
+  return ratiosRatesQuestion({
+    type: "ratio-difference",
+    marks: 2,
+    prompt,
+    answer: v(ans),
+    working: [
+      `The difference is ${hi} − ${lo} = ${diff} ${diff === 1 ? "part" : "parts"}.`,
+      diff === 1 ? `1 part = ${v(part)}.` : `1 part = ${v(diff * part)} ÷ ${diff} = ${v(part)}.`,
+      askTotal ? `Altogether = ${a + b} × ${v(part)} = ${v(ans)}.` : `${capitaliseFirst(small)}: ${lo} × ${v(part)} = ${v(ans)}.`
+    ],
+    space: SPACE_SIZES.MEDIUM
+  });
+}
+
+function mixInRatioQuestion() {
+  const [one, two, unit] = choice([["cement", "sand", "buckets"], ["cordial", "water", "cups"], ["blue paint", "yellow paint", "litres"], ["oil", "vinegar", "spoonfuls"]]);
+  let a, b, k, have;
+  do {
+    [a, b] = twoInRatio(4, 7);
+    k = randInt(2, 6);
+    have = randInt(1, b * k - 1);
+  } while (a >= b || b * k - have < 2 || have === a * k || have < 2);
+  const name = t => t.replace(" paint", "");
+  if (Math.random() < 0.6) {
+    return ratiosRatesQuestion({
+      type: "mix-in-ratio",
+      marks: 2,
+      prompt: `A mix needs ${one} and ${two} in the ratio ${ratio2(a, b)}. You have ${a * k} ${unit} of ${one} and ${have} ${unit} of ${two}, and you use all of the ${one}. How many more ${unit} of ${two} do you need?`,
+      answer: `${b * k - have} ${unit}`,
+      working: [
+        a === 1 ? `1 part of ${one} is ${k} ${unit}.` : `${a} parts of ${one} is ${a * k} ${unit}, so 1 part = ${a * k} ÷ ${a} = ${k} ${unit}.`,
+        `${capitaliseFirst(name(two))} needed = ${b} × ${k} = ${b * k} ${unit}.`,
+        `${b * k} − ${have} = ${b * k - have} ${unit} more.`
+      ],
+      space: SPACE_SIZES.MEDIUM
+    });
+  }
+  /* what runs out first: the other one has at least one more part than it can use */
+  const more = randInt(1, 3), oneFirst = Math.random() < 0.5, A = a * (oneFirst ? k : k + more), B = b * (oneFirst ? k + more : k);
+  return ratiosRatesQuestion({
+    type: "mix-in-ratio",
+    marks: 3,
+    prompt: `A mix needs ${one} and ${two} in the ratio ${ratio2(a, b)}. You have ${A} ${unit} of ${one} and ${B} ${unit} of ${two}. What is the most you can make?`,
+    answer: `${(a + b) * k} ${unit}`,
+    working: [
+      `${capitaliseFirst(name(one))}: ${A} ÷ ${a} = ${A / a} ${unit} in each part. ${capitaliseFirst(name(two))}: ${B} ÷ ${b} = ${B / b} ${unit} in each part.`,
+      `The ${oneFirst ? one : two} runs out first, so 1 part = ${k} ${unit}.`,
+      `Altogether = ${a + b} × ${k} = ${(a + b) * k} ${unit}.`
+    ],
+    space: SPACE_SIZES.MEDIUM
+  });
+}
+
+function findTheScaleQuestion() {
+  const map = Math.random() < 0.5;
+  const cm = map ? choice([2, 3, 4, 5, 6, 8]) : choice([3, 4, 5, 6, 8, 9, 12]);
+  const scale = map ? choice([10000, 20000, 25000, 50000, 100000]) : choice([20, 50, 100, 200, 500]);
+  const real = cm * scale, km = real >= 100000 && real % 10000 === 0;
+  const told = km ? `${cleanNumber(real / 100000)} km` : `${cleanNumber(real / 100)} m`;
+  const [thing, drawing] = map ? [choice(["A bike path", "A river", "A fire trail", "A road"]), "map"] : [choice(["A hallway", "A classroom", "A garden bed", "A shed"]), "plan"];
+  const big = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, n >= 10000 ? " " : "");
+  return ratiosRatesQuestion({
+    type: "find-the-scale",
+    marks: 2,
+    prompt: `${thing} is ${told} long. It is ${cm} cm long on a ${drawing}. What is the scale of the ${drawing}? Write it as 1 : ____.`,
+    answer: `1 : ${big(scale)}`,
+    working: [
+      `Use centimetres for both: ${told} = ${big(real)} cm.`,
+      `1 cm on the ${drawing} is ${big(real)} ÷ ${cm} = ${big(scale)} cm.`,
+      `The scale is 1 : ${big(scale)}.`
+    ],
+    space: SPACE_SIZES.MEDIUM
+  });
+}
+
+// ── Added 28 December 2026: rates ──
+
+/* three comparisons; at least one of each kind */
+function ratioOrRateQuestion() {
+  const RATIO = [
+    () => `${choice([2, 3, 4])} cups of rice to ${choice([5, 7, 9])} cups of water`,
+    () => `${choice([12, 14, 16])} girls to ${choice([11, 13, 15])} boys`,
+    () => `${choice([3, 5])} blue tiles to ${choice([4, 8])} white tiles`,
+    () => `${choice([20, 30, 40])} cm of ribbon to ${choice([50, 70, 90])} cm of string`,
+    () => `${choice([2, 3])} L of red paint to ${choice([5, 7])} L of white paint`
+  ];
+  const RATE = [
+    () => `$${choice([12, 15, 18])} for 3 kg of apples`,
+    () => `${choice([150, 180, 240])} km in 3 hours`,
+    () => `${choice([40, 48, 60])} L in 4 minutes`,
+    () => `$${choice([50, 75, 100])} for 2 hours of work`,
+    () => `${choice([80, 90, 100])} words in 2 minutes`
+  ];
+  const kinds = shuffle(choice([["rate", "ratio", "ratio"], ["rate", "rate", "ratio"]]));
+  const A = shuffle(RATIO), B = shuffle(RATE);
+  const lines = kinds.map((k, i) => (k === "ratio" ? A : B)[i]());
+  const say = v => v.join(", ");
+  const swap = i => kinds.map((k, j) => (j === i ? (k === "rate" ? "ratio" : "rate") : k));
+  return ratiosRatesQuestion({
+    type: "ratio-or-rate",
+    marks: 1,
+    prompt: `Is each one a ratio or a rate? Write them in order.\n${lines.map((l, i) => `${i + 1}. ${l}`).join("\n")}`,
+    answer: say(kinds),
+    working: kinds.map((k, i) => `${i + 1}. ${k === "ratio" ? "The same kind of amount in both places, so it is a ratio." : "Two different units, so it is a rate."}`),
+    space: SPACE_SIZES.SMALL,
+    mcDistractors: [0, 1, 2].map(i => say(swap(i)))
+  });
+}
+
+/* what goes with 1 of each: one pair, two questions, two answers */
+function bothUnitRatesQuestion() {
+  const PAIRS = [[2, 5], [4, 5], [5, 4], [2, 8], [4, 10], [8, 10], [5, 2], [10, 4], [4, 20], [5, 20], [2, 20], [10, 25], [4, 2], [10, 8]];
+  const made = choice([
+    () => {
+      const [n, d] = choice(PAIRS);
+      const [thing, per] = choice([["kg of potatoes", "kg"], ["m of ribbon", "m"], ["L of juice", "L"]]);
+      return {
+        told: `${n} ${thing} cost $${d}.`,
+        a: [`How much does 1 ${per} cost?`, money(d / n), `$${d} ÷ ${n} = ${money(d / n)}`],
+        b: [`How much does $1 buy?`, `${cleanNumber(n / d)} ${per}`, `${n} ÷ ${d} = ${cleanNumber(n / d)} ${per}`]
+      };
+    },
+    () => {
+      const [t, l] = choice([[2, 5], [4, 10], [5, 20], [2, 20], [5, 25], [4, 20], [2, 8], [10, 40]]);
+      return {
+        told: `A tap fills ${l} L in ${t} minutes.`,
+        a: [`How many litres does it fill in 1 minute?`, `${cleanNumber(l / t)} L`, `${l} ÷ ${t} = ${cleanNumber(l / t)} L`],
+        b: [`How long does it take to fill 1 L?`, `${cleanNumber(t / l)} minutes`, `${t} ÷ ${l} = ${cleanNumber(t / l)} minutes`]
+      };
+    }
+  ])();
+  return createQuestion({
+    id: randomId(),
+    topic: TOPIC,
+    level: "mixed",
+    type: "both-unit-rates",
+    marks: 2,
+    prompt: made.told,
+    subparts: [
+      { label: "(a)", prompt: made.a[0], marks: 1, answer: made.a[1], working: [`${made.a[2]}.`] },
+      { label: "(b)", prompt: made.b[0], marks: 1, answer: made.b[1], working: [`${made.b[2]}.`] }
+    ],
+    answer: `(a) ${made.a[1]}; (b) ${made.b[1]}`,
+    working: [],
+    space: SPACE_SIZES.NONE,
+    mcEligible: false,
+    tags: ["ratios rates", "both-unit-rates"]
+  });
+}
+
+/* the same choice, by the cost of 100 g or by what $1 buys: exact both times */
+function bestBuyTwoWaysQuestion() {
+  const [thing, unit] = choice([["muesli", "g"], ["rice crackers", "g"], ["juice", "mL"], ["shampoo", "mL"]]);
+  const dollar = Math.random() < 0.5;
+  let A, B;
+  if (dollar) {
+    const each = shuffle([80, 100, 120, 125, 150, 160, 200, 250]).slice(0, 2);
+    const cost = shuffle([2, 3, 4, 5, 6]).slice(0, 2);
+    [A, B] = each.map((g, i) => ({ n: g * cost[i], d: cost[i], r: g }));
+  } else {
+    const n = shuffle([200, 300, 400, 500, 600, 800]).slice(0, 2);
+    const c = shuffle([60, 70, 75, 80, 90, 110, 120, 140]).slice(0, 2);
+    [A, B] = n.map((g, i) => ({ n: g, d: g * c[i] / 10000, r: c[i] / 100 }));
+  }
+  if (A.n === B.n || A.d === B.d) return bestBuyTwoWaysQuestion();
+  const show = x => (Number.isInteger(x) ? `$${x}` : money(x));
+  const first = dollar ? A.r > B.r : A.r < B.r;
+  const say = x => (dollar ? `${x.r} ${unit}` : money(x.r));
+  const line = x => (dollar ? `${x.n} ÷ ${x.d} = ${x.r}` : `${show(x.d)} ÷ ${x.n / 100} = ${money(x.r)}`);
+  return createQuestion({
+    id: randomId(),
+    topic: TOPIC,
+    level: "mixed",
+    type: "best-buy-two-ways",
+    marks: 3,
+    prompt: `Pack A is ${A.n} ${unit} of ${thing} for ${show(A.d)}. Pack B is ${B.n} ${unit} of the same ${thing} for ${show(B.d)}.`,
+    subparts: [
+      { label: "(a)", prompt: dollar ? `How many ${unit === "g" ? "grams" : "millilitres"} does $1 buy, for each pack?` : `How much does 100 ${unit} cost, for each pack?`, marks: 2, answer: `A: ${say(A)}, B: ${say(B)}`, working: [`A: ${line(A)}. B: ${line(B)}.`] },
+      { label: "(b)", prompt: "Which pack is the better buy? Give a reason.", marks: 1, answer: `Pack ${first ? "A" : "B"}`, working: [dollar ? "It gives more for each dollar." : `It costs less for the same 100 ${unit}.`] }
+    ],
+    answer: `(a) A: ${say(A)}, B: ${say(B)}; (b) Pack ${first ? "A" : "B"}`,
+    working: [],
+    space: SPACE_SIZES.NONE,
+    mcEligible: false,
+    tags: ["ratios rates", "best-buy-two-ways", "reasoning"]
+  });
+}
+
+/* neither the amount nor the time is the same, so both need a rate */
+function compareRatesQuestion() {
+  const CTX = [
+    { r: [40, 45, 50, 55, 60, 65], t: [2, 3, 4, 5], names: ["Mia", "Tom"], say: (w, n, t) => `${w} types ${n} words in ${t} minutes.`, ask: "Who types faster?", unit: "words/min" },
+    { r: [12, 14, 15, 16, 18, 20], t: [2, 3, 4, 5], names: ["Ava", "Leo"], say: (w, n, t) => `${w} rides ${n} km in ${t} hours.`, ask: "Who rides faster?", unit: "km/h" },
+    { r: [6, 8, 9, 10, 12, 15], t: [3, 4, 5, 6, 8], names: ["Tap A", "Tap B"], say: (w, n, t) => `${w} fills ${n} L in ${t} minutes.`, ask: "Which tap is faster?", unit: "L/min" },
+    { r: [20, 24, 25, 30, 32, 36], t: [2, 3, 4, 5], names: ["Printer A", "Printer B"], say: (w, n, t) => `${w} prints ${n} pages in ${t} minutes.`, ask: "Which printer is faster?", unit: "pages/min" }
+  ];
+  const c = choice(CTX);
+  let r, t;
+  do { r = shuffle(c.r).slice(0, 2); t = shuffle(c.t).slice(0, 2); } while (r[0] * t[0] === r[1] * t[1]);
+  const i = r[0] > r[1] ? 0 : 1;
+  return createQuestion({
+    id: randomId(),
+    topic: TOPIC,
+    level: "mixed",
+    type: "compare-rates",
+    marks: 2,
+    prompt: `${c.say(c.names[0], r[0] * t[0], t[0])} ${c.say(c.names[1], r[1] * t[1], t[1])} ${c.ask} Show how you know.`,
+    answer: c.names[i],
+    working: [
+      `${c.names[0]}: ${r[0] * t[0]} ÷ ${t[0]} = ${r[0]} ${c.unit}.`,
+      `${c.names[1]}: ${r[1] * t[1]} ÷ ${t[1]} = ${r[1]} ${c.unit}.`,
+      `${r[i]} is more than ${r[1 - i]}, and both are for 1 ${c.unit.endsWith("/h") ? "hour" : "minute"}, so it is ${c.names[i]}.`
+    ],
+    space: SPACE_SIZES.MEDIUM,
+    mcEligible: false,
+    tags: ["ratios rates", "compare-rates", "reasoning"]
+  });
+}
+
+/* a charge to start with means that twice as far isn't twice the cost */
+function doesTheRateWorkQuestion() {
+  const [start, each] = [choice([3, 4, 5, 6, 8, 10]), choice([2, 3, 4, 5])];
+  const [n, k] = [choice([4, 5, 6, 10]), choice([2, 3])];
+  const c = choice([
+    { told: `A taxi charges $${start} to start and then $${each} for each kilometre.`, one: "km", costs: m => `A trip of ${m} km costs`, thing: "kilometre" },
+    { told: `A bowling alley charges $${start} for shoes and then $${each} for each game.`, one: "games", costs: m => `${m} games cost`, thing: "game" },
+    { told: `A bike shop charges $${start} for a helmet and then $${each} for each hour.`, one: "hours", costs: m => `A bike for ${m} hours costs`, thing: "hour" }
+  ]);
+  const at = m => start + each * m;
+  return createQuestion({
+    id: randomId(),
+    topic: TOPIC,
+    level: "mixed",
+    type: "does-the-rate-work",
+    marks: 2,
+    prompt: `${c.told} ${c.costs(n)} $${at(n)}. Sam says that ${n * k} ${c.one} must cost ${k} × $${at(n)} = $${k * at(n)}. Is Sam right? Explain.`,
+    answer: `No, it costs $${at(n * k)}`,
+    working: [
+      `Only the $${each} for each ${c.thing} grows. The $${start} is paid once, not ${k === 2 ? "twice" : "three times"}.`,
+      `${each} × ${n * k} = ${each * n * k}, and ${each * n * k} + ${start} = ${at(n * k)}, so it costs $${at(n * k)}.`
+    ],
+    space: SPACE_SIZES.MEDIUM,
+    mcEligible: false,
+    tags: ["ratios rates", "does-the-rate-work", "reasoning"]
+  });
+}
+
 function multiPartRatioQuestion() {
   // Recipe scaling.
-  const flour = choice([2, 3, 4]);     // cups per batch
-  const sugar = choice([1, 2]);
+  const [flour, sugar] = choice([[2, 1], [3, 1], [4, 1], [3, 2], [5, 2]]);     // cups per batch
   const batchServes = choice([4, 6]);
   const wantServes = batchServes * choice([2, 3]);
   const factor = wantServes / batchServes;
@@ -1349,7 +1766,17 @@ const GENERATORS = {
   "distance-time-construct": distanceTimeConstructQuestion,
   "error-spot-ratio": errorSpotRatioQuestion,
   "true-false-ratio": trueFalseRatioQuestion,
-  "multi-part-ratio": multiPartRatioQuestion
+  "multi-part-ratio": multiPartRatioQuestion,
+  "compare-ratios": compareRatiosQuestion,
+  "ratio-from-fraction": ratioFromFractionQuestion,
+  "ratio-difference": ratioDifferenceQuestion,
+  "mix-in-ratio": mixInRatioQuestion,
+  "find-the-scale": findTheScaleQuestion,
+  "ratio-or-rate": ratioOrRateQuestion,
+  "both-unit-rates": bothUnitRatesQuestion,
+  "best-buy-two-ways": bestBuyTwoWaysQuestion,
+  "compare-rates": compareRatesQuestion,
+  "does-the-rate-work": doesTheRateWorkQuestion
 };
 
 export function getRatiosRatesQuestionTypes() {

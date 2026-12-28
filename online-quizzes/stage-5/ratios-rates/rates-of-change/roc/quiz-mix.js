@@ -703,7 +703,7 @@ ENG.hc = (function(HOOK){
     return { top:0, right:0, bot:0 }; const r = {};
     if(G.wide){ r.right = G.cw + G.u * .9; return r; }
     const side = ovFor(k).find(o => o.place === "side");
-    if(side){ const el = OVS[side.key], h = el && el.offsetHeight ? el.offsetHeight : 0; r.bot = h ? h + G.u * .6 : G.u * 9; }
+    if(side){ const el = OVS[side.key] || OVS[side.key + "~"], h = el && el.offsetHeight ? el.offsetHeight : 0; r.bot = h ? h + G.u * .6 : G.u * 9; }
     else r.top = topRes(k);
     return r;
   }
@@ -813,7 +813,7 @@ ENG.hc = (function(HOOK){
 
   /* ================= relate/steps.js: what a tool's steps, pictures and cards have in common (shared by the Linear and Non-linear series) =================
      After stage.js, graph.js, bits.js and bars.js. The tool sets const REVEAL = [ids]: the questions whose answer moves in on the board.
-       words      shufBy(q, choices, salt) mixes the choices, the same way each time for one question · verdict(id, words, ok) " You said …" for a held prediction · EQ an equation as HTML
+       words      shufBy(q, choices, salt) mixes the choices, the same way each time for one question · verdict(id, words, ok) " You said …" for a held prediction · calledBack(id, words, ok) the short form for a narrow board, as a step’s back · EQ an equation as HTML
        tables     cmpT(heads, rows, on) columns side by side · grows([[step, rows] …], f) a table in the record that gets longer · told(id) that question has been answered · doneS(id) that step has finished
        answers    rv(k, id) from 0 to 1 while the answer to a question moves in (ask.ms: how long that takes) · onVote, runStep (stage.js calls them)
        pictures   liveOn (the last step, Explore, and any step with hands:true: things on the board can be moved and the picture is drawn again each time) · lw how thick a graph is · plotAt(k, window, o) the room for a graph on step k · leftM room for the numbers up the side · curveS a curve
@@ -821,6 +821,7 @@ ENG.hc = (function(HOOK){
   /* the choices keep their order for one question, and it is not always the right one first */
   function shufBy(q, a, salt){ let h = 7; for(const ch of qSig(q) + (salt || "")) h = (h * 31 + ch.charCodeAt(0)) >>> 0; const b = a.slice(); for(let i = b.length - 1; i > 0; i--){ h = (h * 1103515245 + 12345) >>> 0; const j = (h >>> 8) % (i + 1); [b[i], b[j]] = [b[j], b[i]]; } return b; }
   const verdict = (id, words, ok) => { const v = S.votes[id]; return v == null || !words[v] ? "" : ` You said ${words[v]}. ${v === ok ? "Yes." : "Look again."}`; };
+  const calledBack = (id, words, ok) => long => { const v = S.votes[id], far = Object.values(words).reduce((a, b) => String(b).length > String(a).length ? b : a, ""); return long ? ` Your call: ${far}.` : v == null || !words[v] ? "" : v === ok ? " You called it." : ` Your call: ${words[v]}.`; };
   const EQ = t => `<span class="nw eqn">${t}</span>`;
   /* two or more columns side by side: [head, class] and rows of words */
   const cmpT = (heads, rows, on) => `<table class="cmp"><tr>${heads.map(h => `<th class="${h[1] || ""}">${h[0]}</th>`).join("")}</tr>${rows.map((r, i) => `<tr class="${i === on ? "on" : ""}">${r.map((v, j) => `<td class="${heads[j][1] || ""}">${v}</td>`).join("")}</tr>`).join("")}</table>`;
@@ -1470,6 +1471,7 @@ ENG.hc = (function(HOOK){
       get boxOf(){ return boxOf; },
       get buildSteps(){ return buildSteps; },
       get cSt(){ return cSt; },
+      get calledBack(){ return calledBack; },
       get cand(){ return cand; },
       get cap(){ return cap; },
       get carA(){ return carA; },
@@ -2424,7 +2426,7 @@ ENG.sg = (function(HOOK){
     return { top:0, right:0, bot:0 }; const r = {};
     if(G.wide){ r.right = G.cw + G.u * .9; return r; }
     const side = ovFor(k).find(o => o.place === "side");
-    if(side){ const el = OVS[side.key], h = el && el.offsetHeight ? el.offsetHeight : 0; r.bot = h ? h + G.u * .6 : G.u * 9; }
+    if(side){ const el = OVS[side.key] || OVS[side.key + "~"], h = el && el.offsetHeight ? el.offsetHeight : 0; r.bot = h ? h + G.u * .6 : G.u * 9; }
     else r.top = topRes(k);
     return r;
   }
@@ -2593,7 +2595,7 @@ ENG.sg = (function(HOOK){
 
   /* ================= relate/steps.js: what a tool's steps, pictures and cards have in common (shared by the Linear and Non-linear series) =================
      After stage.js, graph.js, bits.js and bars.js. The tool sets const REVEAL = [ids]: the questions whose answer moves in on the board.
-       words      shufBy(q, choices, salt) mixes the choices, the same way each time for one question · verdict(id, words, ok) " You said …" for a held prediction · EQ an equation as HTML
+       words      shufBy(q, choices, salt) mixes the choices, the same way each time for one question · verdict(id, words, ok) " You said …" for a held prediction · calledBack(id, words, ok) the short form for a narrow board, as a step’s back · EQ an equation as HTML
        tables     cmpT(heads, rows, on) columns side by side · grows([[step, rows] …], f) a table in the record that gets longer · told(id) that question has been answered · doneS(id) that step has finished
        answers    rv(k, id) from 0 to 1 while the answer to a question moves in (ask.ms: how long that takes) · onVote, runStep (stage.js calls them)
        pictures   liveOn (the last step, Explore, and any step with hands:true: things on the board can be moved and the picture is drawn again each time) · lw how thick a graph is · plotAt(k, window, o) the room for a graph on step k · leftM room for the numbers up the side · curveS a curve
@@ -2601,6 +2603,7 @@ ENG.sg = (function(HOOK){
   /* the choices keep their order for one question, and it is not always the right one first */
   function shufBy(q, a, salt){ let h = 7; for(const ch of qSig(q) + (salt || "")) h = (h * 31 + ch.charCodeAt(0)) >>> 0; const b = a.slice(); for(let i = b.length - 1; i > 0; i--){ h = (h * 1103515245 + 12345) >>> 0; const j = (h >>> 8) % (i + 1); [b[i], b[j]] = [b[j], b[i]]; } return b; }
   const verdict = (id, words, ok) => { const v = S.votes[id]; return v == null || !words[v] ? "" : ` You said ${words[v]}. ${v === ok ? "Yes." : "Look again."}`; };
+  const calledBack = (id, words, ok) => long => { const v = S.votes[id], far = Object.values(words).reduce((a, b) => String(b).length > String(a).length ? b : a, ""); return long ? ` Your call: ${far}.` : v == null || !words[v] ? "" : v === ok ? " You called it." : ` Your call: ${words[v]}.`; };
   const EQ = t => `<span class="nw eqn">${t}</span>`;
   /* two or more columns side by side: [head, class] and rows of words */
   const cmpT = (heads, rows, on) => `<table class="cmp"><tr>${heads.map(h => `<th class="${h[1] || ""}">${h[0]}</th>`).join("")}</tr>${rows.map((r, i) => `<tr class="${i === on ? "on" : ""}">${r.map((v, j) => `<td class="${heads[j][1] || ""}">${v}</td>`).join("")}</tr>`).join("")}</table>`;
@@ -3250,6 +3253,7 @@ ENG.sg = (function(HOOK){
       get boxAt(){ return boxAt; },
       get boxOf(){ return boxOf; },
       get buildSteps(){ return buildSteps; },
+      get calledBack(){ return calledBack; },
       get cand(){ return cand; },
       get cap(){ return cap; },
       get cap1(){ return cap1; },
@@ -4023,7 +4027,7 @@ ENG.ol = (function(HOOK){
     return { top:0, right:0, bot:0 }; const r = {};
     if(G.wide){ r.right = G.cw + G.u * .9; return r; }
     const side = ovFor(k).find(o => o.place === "side");
-    if(side){ const el = OVS[side.key], h = el && el.offsetHeight ? el.offsetHeight : 0; r.bot = h ? h + G.u * .6 : G.u * 9; }
+    if(side){ const el = OVS[side.key] || OVS[side.key + "~"], h = el && el.offsetHeight ? el.offsetHeight : 0; r.bot = h ? h + G.u * .6 : G.u * 9; }
     else r.top = topRes(k);
     return r;
   }
@@ -4294,7 +4298,7 @@ ENG.ol = (function(HOOK){
 
   /* ================= relate/steps.js: what a tool's steps, pictures and cards have in common (shared by the Linear and Non-linear series) =================
      After stage.js, graph.js, bits.js and bars.js. The tool sets const REVEAL = [ids]: the questions whose answer moves in on the board.
-       words      shufBy(q, choices, salt) mixes the choices, the same way each time for one question · verdict(id, words, ok) " You said …" for a held prediction · EQ an equation as HTML
+       words      shufBy(q, choices, salt) mixes the choices, the same way each time for one question · verdict(id, words, ok) " You said …" for a held prediction · calledBack(id, words, ok) the short form for a narrow board, as a step’s back · EQ an equation as HTML
        tables     cmpT(heads, rows, on) columns side by side · grows([[step, rows] …], f) a table in the record that gets longer · told(id) that question has been answered · doneS(id) that step has finished
        answers    rv(k, id) from 0 to 1 while the answer to a question moves in (ask.ms: how long that takes) · onVote, runStep (stage.js calls them)
        pictures   liveOn (the last step, Explore, and any step with hands:true: things on the board can be moved and the picture is drawn again each time) · lw how thick a graph is · plotAt(k, window, o) the room for a graph on step k · leftM room for the numbers up the side · curveS a curve
@@ -4302,6 +4306,7 @@ ENG.ol = (function(HOOK){
   /* the choices keep their order for one question, and it is not always the right one first */
   function shufBy(q, a, salt){ let h = 7; for(const ch of qSig(q) + (salt || "")) h = (h * 31 + ch.charCodeAt(0)) >>> 0; const b = a.slice(); for(let i = b.length - 1; i > 0; i--){ h = (h * 1103515245 + 12345) >>> 0; const j = (h >>> 8) % (i + 1); [b[i], b[j]] = [b[j], b[i]]; } return b; }
   const verdict = (id, words, ok) => { const v = S.votes[id]; return v == null || !words[v] ? "" : ` You said ${words[v]}. ${v === ok ? "Yes." : "Look again."}`; };
+  const calledBack = (id, words, ok) => long => { const v = S.votes[id], far = Object.values(words).reduce((a, b) => String(b).length > String(a).length ? b : a, ""); return long ? ` Your call: ${far}.` : v == null || !words[v] ? "" : v === ok ? " You called it." : ` Your call: ${words[v]}.`; };
   const EQ = t => `<span class="nw eqn">${t}</span>`;
   /* two or more columns side by side: [head, class] and rows of words */
   const cmpT = (heads, rows, on) => `<table class="cmp"><tr>${heads.map(h => `<th class="${h[1] || ""}">${h[0]}</th>`).join("")}</tr>${rows.map((r, i) => `<tr class="${i === on ? "on" : ""}">${r.map((v, j) => `<td class="${heads[j][1] || ""}">${v}</td>`).join("")}</tr>`).join("")}</table>`;
@@ -4375,7 +4380,7 @@ ENG.ol = (function(HOOK){
     const P = R.P, [A, B] = P.f, a = P.a, b = P.b, lv = q.lvl || "b", d = r6(B - A), up = d > 0, far = R.far, xq = r6(4 * A), yq = r6(4 * B);
     add("zero", "Start with 0", `You know one pair. There is another that you always know.`, { ask:{ ms:900, q:`What is 0 ${a.n} in ${b.n}?`, ok:"a", opts:[["a", `0 ${uS(b)}`], ["b", `${vs(up ? d : B)} ${uS(b)}`], ["c", "You can’t tell"]], why:{ a:`Yes: ${P.none} is 0 in any unit.`, b:`0 ${a.n} is ${P.none}. That is 0 in any unit.`, c:`You can: 0 ${a.n} is ${P.none}, and that is 0 in any unit.` } }, w:[{ h:pairsT, tab:true, gate:false }] });
     add("more", "Make another pair", `Look at how you get from ${vs(A)} to ${vs(2 * A)}.`, { ask:{ ms:1100, q:`What goes with ${uv(a, 2 * A)}?`, ok:"a", opts:[["a", uv(b, 2 * B)], ["b", uv(b, r6(A + B))], ["c", uv(b, 4 * B)]], why:{ a:`Yes: twice as many ${a.n}, so twice as many ${b.n}.`, b:`That adds ${vs(A)} to both. But every extra ${A === 1 ? a.one : `${vs(A)} ${a.n}`} is another ${uv(b, B)}.`, c:`That is ${vs(B)} × 4. ${vs(2 * A)} is only ${vs(A)} × 2.` } } });
-    add("swing", "Stand one line up", `Watch the pairs. Go up from the ${a.n} and across from the ${b.n}: every pair becomes a point.`, { dur:3600, w:[SENT("Every pair is a point on the graph.")] });
+    add("swing", "Stand one scale up", `Watch the pairs. Go up from the ${a.n} and across from the ${b.n}: every pair becomes a point.`, { dur:3600, w:[SENT("Every pair is a point on the graph.")] });
     if(lv === "c" && R.gy[0] !== B && R.gy[0] > 1 && B > 1){ const M = R.gy[0]; add("scale", "Choose a scale", `The numbers up the side have to go as far as ${vs(R.Y)}.`, { ask:{ ms:900, q:"What should the numbers up the side go up in?", ok:"a", opts:[["a", `${vs(M)}s`], ["b", `${vs(B)}s`], ["c", "1s"]], why:{ a:`Yes: they fit, and it is easy to read between them.`, b:`Then ${vs(B)}, ${vs(2 * B)} and ${vs(3 * B)} are easy to plot. Try to find ${vs(M * 2)}, and it is hard.`, c:`That is ${vs(R.Y)} numbers up the side. They won’t fit.` } } }); }
     if(lv === "a") add("far", "One more point, far away", `10 times the fact: ${uv(a, far[0])} is ${abt(P)}${uv(b, far[1])}. A point far from (0, 0) makes a better line.`, { dur:1500 });
     else add("far", "Which point helps most?", "Imagine you plot each point a tiny bit too high.", { ask:{ ms:1300, q:"You have (0, 0). Which second point makes the best line?", ok:"a", opts:[["a", PTT(...far)], ["b", PTT(A, B)], ["c", "It makes no difference"]], why:{ a:"Yes. Far from (0, 0), a small slip hardly moves the line.", b:`It is on the line. But plot it 1 mm too high, and the line is 10 mm too high at ${vs(far[0])}.`, c:"They are both on the line. Look at what a small slip does to each one." } } });
@@ -4527,17 +4532,17 @@ ENG.ol = (function(HOOK){
   const ptx = (a, b) => `(${vs(a)}, ${vs(b)})`;
 
   /* =====================================================================
-     TAB 1: two number lines, and then a graph
+     TAB 1: a double number line (one line, two scales), and then a graph
      ===================================================================== */
   function scMake(sp, k){
     const q = S.q, R = S.R, P = R.P, [A, B] = P.f, u = G.u, e = G.e, id = idAt(k), V = viewAt(k), F = plotK(k, V), hasSc = IDX.scale != null, sd = Math.sin, isw = IDX.swing;
-    const sw = k < isw ? 0 : k > isw ? 1 : e, th = ease(seg(sw, .2, .9)) * Math.PI / 2, drop = ease(seg(sw, 0, .42)), H = F.h, gap0 = clamp(H * .3, u * 3.4, u * 7), yb = F.y + H * .5 + gap0 * .5, Y0 = lerp(yb, F.B, drop), gap = gap0 * (1 - ease(seg(sw, .1, .62))), C = Math.abs(Math.cos(th)) < 1e-9 ? 0 : Math.cos(th), Z = sd(th), z2 = Z * Z, uy = lerp(F.sx * A / B, F.sy, z2), Oy = Y0 - gap, ym = y => [F.x + y * uy * C, Oy - y * uy * Z], up = [-Z, -C], pxy = (x, y) => [F.X(x), ym(y)[1]], fs0 = u * .98, fs = Math.max(9, fs0 * Math.min(1, A * F.sx * .9 / Math.max(txW(vs(2 * A), fs0), txW(vs(2 * B), fs0) * (1 - Z)))) ;
+    const sw = k < isw ? 0 : k > isw ? 1 : e, th = ease(seg(sw, .2, .9)) * Math.PI / 2, drop = ease(seg(sw, 0, .42)), H = F.h, gap0 = 0, yb = F.y + H * .5 + gap0 * .5, Y0 = lerp(yb, F.B, drop), gap = gap0 * (1 - ease(seg(sw, .1, .62))), C = Math.abs(Math.cos(th)) < 1e-9 ? 0 : Math.cos(th), Z = sd(th), z2 = Z * Z, uy = lerp(F.sx * A / B, F.sy, z2), Oy = Y0 - gap, ym = y => [F.x + y * uy * C, Oy - y * uy * Z], up = [-Z, -C], pxy = (x, y) => [F.X(x), ym(y)[1]], fs0 = u * .98, fs = Math.max(9, fs0 * Math.min(1, A * F.sx * .9 / Math.max(txW(vs(2 * A), fs0), txW(vs(2 * B), fs0) * (1 - Z)))) ;
     const ny = hasSc ? (k < IDX.scale ? 0 : rv(k, "scale")) : seg(sw, .86, 1), nx = seg(sw, .8, 1), gr = hasSc ? Math.min(nx, ny) : nx, dn = 1 - seg(sw, .5, .85), dy = 1 - ny, live = id === "live" && k === S.step && liveOn();
     if(gr > 0 || nx > 0) axU(sp, F, V.b, { g:gr, nx, ny });
-    axisS(sp, "ax0", [F.x, Y0], [1, 0], F.w, COL.line); axisS(sp, "ay0", [F.x, Oy], [C, -Z], lerp(F.w, F.h, z2), mixC(COL.tealD, COL.line, z2));
-    /* titles: with the lines, and then with the axes */
+    axisS(sp, "ax0", [F.x, Y0], [1, 0], F.w, COL.line); axisS(sp, "ay0", [F.x, Oy], [C, -Z], lerp(F.w, F.h, z2), mixC(COL.line, COL.tealD, Math.min(1, Z * C * 2)));
+    /* titles: with the line, and then with the axes */
     const tx = axT(P.a), ty = axT(P.b), ex = (a, b) => lerp(a, b, ease(seg(sw, .05, .75))), sx = tSz(tx, F.w * .98), sy = tSz(ty, F.w + leftW() * .5), wx = txW(tx, sx, "ui");
-    sp.push(txS("xt", ex(F.R - wx / 2, (F.x + F.R) / 2), Y0 + u * ex(2.75, G.card ? 2.3 : 3.15), tx, { cls:"ui", fs:sx, c:COL.ink, fix:true, own:true, z:2 }), txS("yt", ex(F.R - txW(ty, sy, "ui"), F.x - leftW() + u * .4), ex(yb - gap0 - u * 2.05, F.y - u * .95), ty, { cls:"ui", a:"start", fs:sy, c:COL.tealD, fix:true, own:true, z:2 }));
+    sp.push(txS("xt", ex(F.R - wx / 2, (F.x + F.R) / 2), Y0 + u * ex(2.75, G.card ? 2.3 : 3.15), tx, { cls:"ui", fs:sx, c:COL.ink, fix:true, own:true, z:2 }), txS("yt", ex(F.R - txW(ty, sy, "ui"), F.x - leftW() + u * .4), ex(yb - u * 2.35, F.y - u * .95), ty, { cls:"ui", a:"start", fs:sy, c:COL.tealD, fix:true, own:true, z:2 }));
     /* the marks, every fact along */
     let tk = ""; const xs = Array.from({ length:11 }, (_, i) => i), wL = txW(vs(10 * A), u * .84), every = Math.ceil((wL + u * .5) / (A * F.sx)), told0 = rv(k, "zero"), told2 = rv(k, "more"), hz = id === "zero", hm = id === "more", showD = k >= isw || told2 > 0 || hm;
     xs.forEach(i => { const p = [F.X(i * A), Y0], g = u * .34, y = ym(i * B); tk += `M${f1(p[0])} ${f1(p[1] - g * .7)}v${f1(g * 1.4)}`; tk += `M${f1(y[0] + up[0] * g * .7)} ${f1(y[1] + up[1] * g * .7)}L${f1(y[0] - up[0] * g * .7)} ${f1(y[1] - up[1] * g * .7)}`; });
@@ -4545,15 +4550,15 @@ ENG.ol = (function(HOOK){
     if(dn > .003) xs.forEach(i => { const main = i === 0 && k > 0 || i === 1 || i === 2 && showD; if(!main && (i % every || i < 3 && every > 1)) return; sp.push(txS("dx" + i, F.X(i * A), Y0 + u * 1.32, vs(i * A), { fs:main ? fs : u * .84, c:main ? COL.ink : COL.soft, o:dn, own:true, fix:true, z:3 })); });
     const yl = (i, h, c, o) => { if(o <= .003) return; const p = ym(i * B), w = txW(h, fs), of = u * .62, x = p[0] + up[0] * (of + w / 2), y = p[1] + up[1] * (of + fs * .3) + fs * .34 * Z - fs * .06 * C; sp.push(txS("dy" + i, x, y, h, { fs, c, o, own:true, fix:true, cnt:true, z:3 })); };
     if(k > 0) yl(0, told0 > .5 ? "0" : "?", told0 > .5 ? COL.tealD : CX, dy * (hz && told0 <= 0 ? seg(e, .3, .8) : 1)); yl(1, vs(B), COL.tealD, dy); if(showD) yl(2, told2 > .5 ? vs(2 * B) : "?", told2 > .5 ? COL.tealD : CX, dy * (hm && told2 <= 0 ? seg(e, .3, .8) : 1));
-    /* the pairs: joined to both lines all the way */
+    /* the pairs: joined to both scales all the way */
     const past = IDX.far != null && k >= IDX.far, link = past ? 0 : k > isw ? .55 : 1; [[0, told0], [1, 1], [2, showD ? told2 : 0]].forEach(([i, o]) => {
       if(o <= .003) return; const p = pxy(i * A, i * B), a = [F.X(i * A), Y0], b = ym(i * B), lo = o * (past ? id === "far" && G.e < 1 ? 1 - seg(e, 0, .4) : 0 : link);
       if(lo > .003 && dist(a, p) > 1) sp.push(lnS("lv" + i, a, p, CP, { sw:2.2, dash:"6 5", o:lo, z:1 })); if(lo > .003 && dist(b, p) > 1) sp.push(lnS("lh" + i, b, p, CP, { sw:2.2, dash:"6 5", o:lo, z:1 }));
       const keep = !past || i === 0 || i === 1 && ["far", "draw"].includes(id); if(!keep) return; sp.push(dotS("p" + i, p, i ? CP : CS, u * (past && i === 1 ? .3 : .4), { o, z:4 }));
       if(sw > .9 && i === 2 && !past) ptS(sp, "q" + i, F, [i * A, i * B], { c:CP, r:.01, h:ptx(i * A, i * B), off:[1, .6], gap:u * .4, o:seg(sw, .92, 1) });
     });
-    /* twice as far on one line, twice as far on the other */
-    if(hm){ const arc = (key, y, s, o, t) => { if(o <= .003) return; const a = F.X(A), b = F.X(2 * A), h = Math.min(u * 1.2, (b - a) * .5), m = (a + b) / 2; sp.push(rawS(key, `<path d="M${f1(a)} ${f1(y)}Q${f1(m)} ${f1(y + s * h * 1.7)} ${f1(b)} ${f1(y)}" fill="none" stroke="${COL.times}" stroke-width="2.6"/><path d="${arrow(b, y, .5, -s * .86, u * .24)}" fill="${COL.times}"/>`, { o, z:2 }), txS(key + "t", m, y + s * (h * .92 + fs * .55) + fs * .34, "× 2", { fs, c:COL.times, o, own:true, fix:true, z:3 })); }; arc("ar1", Y0 + u * 1.75, 1, seg(e, .4, .9)); arc("ar2", Oy - u * 1.75, -1, told2); }
+    /* twice as far below the line, twice as far above it */
+    if(hm){ const arc = (key, y, s, o, t) => { if(o <= .003) return; const a = F.X(A), b = F.X(2 * A), h = Math.min(u * 1.2, (b - a) * .5), m = (a + b) / 2; sp.push(rawS(key, `<path d="M${f1(a)} ${f1(y)}Q${f1(m)} ${f1(y + s * h * 1.7)} ${f1(b)} ${f1(y)}" fill="none" stroke="${COL.times}" stroke-width="2.6"/><path d="${arrow(b, y, .5, -s * .86, u * .24)}" fill="${COL.times}"/>`, { o, z:2 }), txS(key + "t", m, y + s * (h * .92 + fs * .55) + fs * .34, "× 2", { fs, c:COL.times, o, own:true, fix:true, z:3 })); }; arc("ar1", Y0 + u * 1.95, 1, seg(e, .4, .9)); arc("ar2", Oy - u * 2, -1, told2); }
     makeAfter(sp, k, F, R, A, B);
     G.F = F;
   }
@@ -4911,6 +4916,7 @@ ENG.ol = (function(HOOK){
       get buildSteps(){ return buildSteps; },
       get cMax(){ return cMax; },
       get cStep(){ return cStep; },
+      get calledBack(){ return calledBack; },
       get cand(){ return cand; },
       get cap(){ return cap; },
       get cardFig(){ return cardFig; },

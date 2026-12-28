@@ -286,7 +286,7 @@
         <div class="stmt" id="stmt" aria-live="polite"><span class="stmtIn" id="stmtIn"></span></div>
         <div class="boardWrap" id="boardWrap">
           <span class="sceneTag pct" id="sceneTag" hidden></span>
-          <svg id="board" role="img" aria-label="Number lines pairing a percentage with dollars, then time with interest"></svg>
+          <svg id="board" role="img" aria-label="A number line pairing a percentage with dollars, then time with interest"></svg>
         </div>
         <div class="chain" id="chain" aria-label="What we know so far"></div>
         <div class="boardFoot">
@@ -433,7 +433,7 @@
   const makeQ = force => S.set.mode === "back" ? makeBack(force) : makeFwd(force);
 
   /* ---------------- strategies ----------------
-     Every move starts from a pair already known and does the SAME thing to both lines. */
+     Every move starts from a pair already known and does the SAME thing to both amounts. */
   /* the time: from 1 period up to H periods (the strategies for multiplying, as in Earning Money) */
   function strategy(H, use){
     const M = (from, to, kind, k, half) => ({ from, to, kind, k, half:!!half });
@@ -538,11 +538,11 @@
       let calc, tip, top, bot;
       if(mv.kind === "div"){
         calc = `${P$(vf)} ÷ ${X(mv.k)}`; top = bot = `÷${mv.k}`;
-        tip = mv.k === 2 ? `${pcS(mv.to)} is half of ${pcS(mv.from)}, so halve both lines.`
-          : `${pcS(mv.to)} is one ${mv.k === 10 ? "tenth" : "hundredth"} of ${pcS(mv.from)}, so divide both lines by ${mv.k}.`;
+        tip = mv.k === 2 ? `${pcS(mv.to)} is half of ${pcS(mv.from)}, so halve both amounts.`
+          : `${pcS(mv.to)} is one ${mv.k === 10 ? "tenth" : "hundredth"} of ${pcS(mv.from)}, so divide both amounts by ${mv.k}.`;
       } else if(mv.kind === "mul"){
         calc = `${P$(vf)} × ${X(dec(mv.k))}`; top = bot = `×${dec(mv.k)}`;
-        tip = `${pcS(mv.to)} is ${dec(mv.k)} lots of ${pcS(mv.from)}, so multiply both lines by ${dec(mv.k)}.`;
+        tip = `${pcS(mv.to)} is ${dec(mv.k)} lots of ${pcS(mv.from)}, so multiply both amounts by ${dec(mv.k)}.`;
       } else {
         const dv = mv.d * u, add = mv.kind === "add", sg = add ? "+" : "−";
         calc = `${P$(vf)} ${sg} ${X(fmt$(dv))}`; top = sg + fmt$(dv); bot = sg + pcS(mv.d);
@@ -550,7 +550,7 @@
           : mv.d === 1 ? `1% is ${fmt$(u)}.`
           : mv.d < 5 && Number.isInteger(mv.d) ? `${pcS(mv.d)} is ${mv.d} × ${fmt$(u)} = ${fmt$(dv)}.`
           : `${pcS(mv.d)} is ${fmt$(dv)}.`;
-        tip = `${pcS(mv.to)} is ${pcS(mv.d)} ${add ? "more" : "less"} than ${pcS(mv.from)}. ${what} ${add ? "Add it on" : "Take it away on"} both lines.`;
+        tip = `${pcS(mv.to)} is ${pcS(mv.d)} ${add ? "more" : "less"} than ${pcS(mv.from)}. ${what} ${add ? "Add it on" : "Take it away"} above and below the line.`;
       }
       if(last && opt.tail) tip += opt.tail(v);
       const first = mv.from === 100;
@@ -568,11 +568,11 @@
       let v, calc, tip, t, top, bot;
       if(mv.kind === "mul"){
         v = vf * mv.k; calc = `${P$(vf)} × ${X(kf)}`; t = tW(mv.to, u); top = bot = `×${kf}`;
-        tip = mv.from === 1 ? `${tW(mv.to, u)} is ${kf} lots of 1 ${u}, so there is ${kf} times as much interest. Multiply both lines by ${kf}.`
-                            : `${fn(mv.to)} ${us} is ${kf} lots of ${fn(mv.from)} ${us}, so multiply both lines by ${kf}.`;
+        tip = mv.from === 1 ? `${tW(mv.to, u)} is ${kf} lots of 1 ${u}, so there is ${kf} times as much interest. Multiply both amounts by ${kf}.`
+                            : `${fn(mv.to)} ${us} is ${kf} lots of ${fn(mv.from)} ${us}, so multiply both amounts by ${kf}.`;
       } else if(mv.kind === "div"){
         v = vf / mv.k; calc = `${P$(vf)} ÷ ${X(mv.k)}`; t = tW(mv.to, u); top = bot = `÷${mv.k}`;
-        tip = `${fn(mv.to)} ${us} is half of ${fn(mv.from)} ${us}, so divide both lines by ${mv.k}.`;
+        tip = `${fn(mv.to)} ${us} is half of ${fn(mv.from)} ${us}, so divide both amounts by ${mv.k}.`;
       } else {
         const dv = mv.halfHour ? r1 / 2 : mv.half ? val.get(10) / 2 : mv.k * r1, add = mv.kind === "add", sg = add ? "+" : "−";
         v = vf + (add ? 1 : -1) * dv; calc = `${P$(vf)} ${sg} ${X(fmt$(dv))}`;
@@ -580,8 +580,8 @@
         const what = mv.halfHour ? `Half a ${u} is half of ${fmt$(r1)}, which is ${fmt$(dv)}.`
           : mv.half ? `5 ${us} is half of 10 ${us}: half of ${fmt$(val.get(10))} is ${fmt$(dv)}.`
           : mv.k === 1 ? `1 ${u} is ${fmt$(r1)}.` : `${mv.k} ${us} is ${mv.k} × ${fmt$(r1)} = ${fmt$(dv)}.`;
-        tip = add ? `${fn(mv.to)} is ${fn(mv.k)} more than ${fn(mv.from)}. ${what} Add it on both lines.`
-                  : `${fn(mv.to)} is ${mv.k} less than ${mv.from}. ${what} Take it away on both lines.`;
+        tip = add ? `${fn(mv.to)} is ${fn(mv.k)} more than ${fn(mv.from)}. ${what} Add it on above and below the line.`
+                  : `${fn(mv.to)} is ${mv.k} less than ${mv.from}. ${what} Take it away above and below the line.`;
         top = sg + fmt$(dv); bot = sg + tW(mv.halfHour ? .5 : mv.k, u);
       }
       val.set(mv.to, v);
@@ -627,27 +627,27 @@
       sc.target = { p:q.N, ts:"?", hs:tW(q.N, U), from:sc.i0 };
       simple = true;
     } else if(q.per === "year"){
-      /* a yearly rate, the time in months (or quarters): they get a line of their own under the years */
+      /* a yearly rate, the time in months (or quarters): they go under the line */
       const k = PPY[q.tUnit], tu = q.tUnit, w = q.T;
       sc.third = { unit:tu, ratio:k, ticks:k === 12 ? [1, 3, 6, 12] : [1, 2, 4] };
       sc.thirdIdx = ST.length;
       const one = pt(sc, 1), z = pt(sc, 0); one.w = k; one.sW = sc.thirdIdx; z.w = 0; z.sW = sc.thirdIdx;
       ST.push({ sc:sc.n, ph:"third", t:`${k} ${tu}s in a year`, btn:tu[0].toUpperCase() + tu.slice(1) + "s", cam:MIN_CAM, gx:sc.gx0, m:`${Wp(k + " " + tu + "s")} = ${Mp(sc, 1)}`,
-        tip:`The time is in ${tu}s, so ${tu}s get a line of their own: ${k} ${tu}s sit under 1 year, and they earn the year's ${fmt$(r)}.` });
+        tip:`The time is in ${tu}s, so ${tu}s go under the line: ${k} ${tu}s sit under 1 year, and they earn the year's ${fmt$(r)}.` });
       sc.target = { p:q.N, ts:"?", hs:fr(q.N) ? tW(q.N, "year") : "?", ws:tW(w, tu), from:sc.thirdIdx };
       const lab = n => Wp(tW(n, tu)), mid = p => !!fr(p), W = p => p * k;
       const yrs = Math.floor(w / k + 1e-9), rem = w - k * yrs, frac = { 2:"half", 3:"a third", 4:"a quarter", 12:"one twelfth" };
       const cut = (d, lastOne) => pushMove(sc, { from:1, to:1 / d, kind:"div", k:d }, { line:"pm", t:tW(k / d, tu), top:`÷${d}`, bot:`÷${d}`, wop:`÷${d}`, cam:Math.max(.42, 1.18),
         m:`${lab(k / d)}${AR}${P$(r)} ÷ ${X(d)} = ${(lastOne ? A$ : P$)(r / d)}${lastOne ? nc(r / d) : ""}`, w:k / d, mid:mid(1 / d),
-        tip:`${tW(k / d, tu)} is ${frac[d] || "1/" + d} of a year, so divide both lines by ${d}.` + (lastOne ? tail(r / d) : "") });
+        tip:`${tW(k / d, tu)} is ${frac[d] || "1/" + d} of a year, so divide both amounts by ${d}.` + (lastOne ? tail(r / d) : "") });
       const times = (a, n, lastOne) => pushMove(sc, { from:a / k, to:a * n / k, kind:"mul", k:n }, { line:"pm", t:tW(a * n, tu), top:`×${n}`, bot:`×${n}`, wop:`×${n}`, cam:Math.max(1.18, a * n / k * 1.18),
         m:`${lab(a * n)}${AR}${P$(r * a / k)} × ${X(n)} = ${(lastOne ? A$ : P$)(r * a * n / k)}${lastOne ? nc(r * a * n / k) : ""}`, w:a * n, mid:mid(a * n / k),
-        tip:`${tW(a * n, tu)} is ${n} lots of ${tW(a, tu)}, so multiply both lines by ${n}.` + (lastOne ? tail(r * a * n / k) : "") });
+        tip:`${tW(a * n, tu)} is ${n} lots of ${tW(a, tu)}, so multiply both amounts by ${n}.` + (lastOne ? tail(r * a * n / k) : "") });
       if(k === 12 && rem === 6 && yrs >= 1){
         if(yrs > 1) unitMoves(sc, strategy(yrs, use), { unit:"year", r1:r, scale:1, line:"pay", lab:n => Mp(sc, n), w:n => n * k }, { green:false });
         pushMove(sc, { from:yrs, to:yrs + .5, kind:"add" }, { line:"pm", t:"6 more months", top:`+${fmt$(r / 2)}`, bot:"+6 months", wop:"+6 months", cam:Math.max(MIN_CAM, (yrs + .5) * 1.18),
           m:`${lab(w)}${AR}${P$(r * yrs)} + ${X(fmt$(r / 2))} = ${A$(r * q.N)}${nc(r * q.N)}`, w, mid:true,
-          tip:`6 months is half a year, so it is half of ${fmt$(r)}, which is ${fmt$(r / 2)}. Add it on both lines.` + tail(r * q.N) });
+          tip:`6 months is half a year, so it is half of ${fmt$(r)}, which is ${fmt$(r / 2)}. Add it on above and below the line.` + tail(r * q.N) });
       } else if(rem === 0 && yrs >= 1){
         unitMoves(sc, strategy(yrs, use), { unit:"year", r1:r, scale:1, line:"pay", lab:n => Mp(sc, n), w:n => n * k }, { tail });
       } else {
@@ -665,15 +665,15 @@
       sc.thirdIdx = ST.length;
       const yr = pt(sc, k), z = pt(sc, 0); yr.w = 1; yr.sW = yr.sH = sc.thirdIdx; z.w = 0; z.sW = sc.thirdIdx;
       ST.push({ sc:sc.n, ph:"third", t:`${k} ${U}s in a year`, btn:"Years", cam:k * 1.18, gx:sc.gx0, m:`${Wp("1 year")} = ${Mp(sc, k)}`,
-        tip:`The rate is for each ${U} but the time is in years, so years get a line of their own: 1 year sits under ${k} ${U}s.` });
+        tip:`The rate is for each ${U} but the time is in years, so years go under the line: 1 year sits under ${k} ${U}s.` });
       sc.target = { p:q.N, ts:"?", hs:"?", ws:tW(T, "year"), from:sc.thirdIdx };
       const one = T === 1;
       pushMove(sc, { from:1, to:k, kind:"mul", k }, { t:"1 year", top:`×${k}`, bot:`×${k}`, cam:k * 1.18, w:1,
         m:`${Wp("1 year")}${AR}${P$(r)} × ${X(k)} = ${(one ? A$ : P$)(r * k)}${one ? nc(r * k) : ""}`,
-        tip:`1 year is ${k} ${U}s, so there is ${k} times as much interest. Multiply both lines by ${k}.` + (one ? tail(r * k) : "") });
+        tip:`1 year is ${k} ${U}s, so there is ${k} times as much interest. Multiply both amounts by ${k}.` + (one ? tail(r * k) : "") });
       if(!one) pushMove(sc, { from:k, to:k * T, kind:"mul", k:T }, { t:tW(T, "year"), top:`×${T}`, bot:`×${T}`, cam:k * T * 1.18, w:T,
         m:`${Wp(tW(T, "year"))}${AR}${P$(r * k)} × ${X(T)} = ${A$(r * k * T)}${nc(r * k * T)}`,
-        tip:`${T} years is ${T} lots of 1 year, so multiply both lines by ${T}.` + tail(r * k * T) });
+        tip:`${T} years is ${T} lots of 1 year, so multiply both amounts by ${T}.` + tail(r * k * T) });
     }
     const a = pt(sc, q.N); a.ans = true; sc.ansP = q.N;
     return { plan, simple };
@@ -722,7 +722,7 @@
     sc.target = { p:1, ts:"?", hs:"1 year", from:sc.i0 };
     sc.gradIdx = pushMove(sc, { from:q.N, to:1, kind:"div", k:q.N }, { t:"One year", top:`÷${fn(q.N)}`, bot:`÷${fn(q.N)}`, cam,
       m:`${Mp(sc, 1)}${AR}${P$(q.I)} ÷ ${X(fn(q.N))} = ${A$(q.I1)}${nc(q.I1)}`,
-      tip:`${tW(q.N, "year")} shrink to 1 year, so divide both lines by ${fn(q.N)}. One year's interest is ${fmt$(q.I1)}.` });
+      tip:`${tW(q.N, "year")} shrink to 1 year, so divide both amounts by ${fn(q.N)}. One year's interest is ${fmt$(q.I1)}.` });
     pt(sc, 1).ans = true; sc.ansP = 1;
   }
   function buildR(TM, PCT){
@@ -736,7 +736,7 @@
     ST.push({ sc:1, ph:"hand", t:"What percent of the principal?", btn:"As a percent", cam:CAM_C, gx:100, m:`${P$(q.I1)} <span class="w">is what percent of</span> ${P$(q.P)}<span class="w">?</span>`,
       tip:`One year's interest is a part of the principal. The principal is 100%, so where does ${fmt$(q.I1)} sit on the percent line?` });
     PCT.gradIdx = pushMove(PCT, { from:100, to:1, kind:"div", k:100 }, { late:true, t:"1%", top:"÷100", bot:"÷100", cam:Math.max(2.7, q.R * 1.18),
-      m:`${Mp(PCT, 1)}${AR}${P$(q.P)} ÷ ${X(100)} = ${P$(u)}`, tip:`1% is one hundredth of the principal, so divide both lines by 100: ${fmt$(u)}.` });
+      m:`${Mp(PCT, 1)}${AR}${P$(q.P)} ÷ ${X(100)} = ${P$(u)}`, tip:`1% is one hundredth of the principal, so divide both amounts by 100: ${fmt$(u)}.` });
     pushMove(PCT, { from:1, to:q.R, kind:"mul", k:q.R }, { t:"How many lots of 1%?", btn:`×${dec(q.R)}`, top:`×${dec(q.R)}`, bot:`×${dec(q.R)}`, cam:Math.max(2.7, q.R * 1.18),
       m:`${P$(q.I1)} ÷ ${P$(u)} = ${X(dec(q.R))}${AR}<span class="cA">${pcS(q.R)}&nbsp;p.a.</span>`,
       tip:`How many lots of ${fmt$(u)} make ${fmt$(q.I1)}? ${num(q.I1)} ÷ ${num(u)} = ${dec(q.R)}, so the rate is ${pcS(q.R)} p.a.` });
@@ -755,9 +755,9 @@
       tip:`One year's interest is ${pcS(q.R)} of the principal, so ${pcS(q.R)} pairs with ${fmt$(q.I1)}. The principal is the whole amount: 100%.` });
     PCT.gradIdx = PCT.i0;
     if(q.R !== 1) pushMove(PCT, { from:q.R, to:1, kind:"div", k:q.R }, { t:"1%", top:`÷${dec(q.R)}`, bot:`÷${dec(q.R)}`, cam:camR,
-      m:`${Mp(PCT, 1)}${AR}${P$(q.I1)} ÷ ${X(dec(q.R))} = ${P$(u)}`, tip:`${pcS(q.R)} shrinks to 1%, so divide both lines by ${dec(q.R)}: 1% of the principal is ${fmt$(u)}.` });
+      m:`${Mp(PCT, 1)}${AR}${P$(q.I1)} ÷ ${X(dec(q.R))} = ${P$(u)}`, tip:`${pcS(q.R)} shrinks to 1%, so divide both amounts by ${dec(q.R)}: 1% of the principal is ${fmt$(u)}.` });
     pushMove(PCT, { from:1, to:100, kind:"mul", k:100 }, { t:"100%", top:"×100", bot:"×100", cam:CAM_C, gx:100,
-      m:`${Mp(PCT, 100)}${AR}${P$(u)} × ${X(100)} = ${A$(q.P)}`, tip:`The principal is the whole amount: 100 lots of 1%. Multiply both lines by 100, so the principal is ${fmt$(q.P)}.` });
+      m:`${Mp(PCT, 100)}${AR}${P$(u)} × ${X(100)} = ${A$(q.P)}`, tip:`The principal is the whole amount: 100 lots of 1%. Multiply both amounts by 100, so the principal is ${fmt$(q.P)}.` });
     pt(PCT, 100).ans = true; PCT.ansP = 100;
     checkBack(PCT, q);
   }
@@ -885,6 +885,8 @@
     S.settle = performance.now() + 650; wake();
   }
   $("qVeil").addEventListener("animationend", e => { if(e.target.classList.contains("qPop")) [$("qVeil"), $("qFly")].forEach(n => n.classList.remove("pop")); });
+  /* a tab under the card's cover can still be chosen */
+  { const cv = $("qVeil"), under = e => e.target !== cv && !e.target.classList.contains("qPop") ? null : document.elementsFromPoint(e.clientX, e.clientY).map(n => n.closest(".modeBtn")).find(n => n && !n.disabled) || null; cv.addEventListener("click", e => { const b = under(e); if(b){ e.stopImmediatePropagation(); b.click(); } }, true); cv.addEventListener("pointermove", e => { cv.style.cursor = under(e) ? "pointer" : ""; }); }
 
   /* ---------------- SVG helpers ---------------- */
   function el(tag, attrs, parent){ const n = document.createElementNS(NS, tag); for(const k in attrs) n.setAttribute(k, attrs[k]); if(parent) parent.appendChild(n); return n; }
@@ -929,16 +931,16 @@
   let DL = null, GEO = [];
   function geom(sc, W, H, fs){
     const m3 = !!sc.third, wP = m3 ? ease(stepA(sc.thirdIdx, .05, .5)) : 0;
-    const yM = H / 2, yP = yM - lerp(1.3, 2.75, wP) * fs, yH = yM + lerp(1.3, -.05, wP) * fs, yW = yM + 2.8 * fs;
+    const yP = H / 2, yH = yP, yW = yP;      /* one line (28 Dec 2026) */
     const X0 = fs * 4.4, X1 = W - fs * 4.4, span = X1 - X0, cam = curCam(sc);
-    return { W, H, fs, yP, yH, yW, X0, X1, span, cam, wP, m3, xOf:p => X0 + p / cam * span, rowY:{ t:yP - fs * .95, h:yH + fs * .95, w:yW + fs * .95 } };
+    return { W, H, fs, yP, yH, yW, X0, X1, span, cam, wP, m3, xOf:p => X0 + p / cam * span, arcY:lerp(1.9, 2.2, wP), rowY:{ t:yP - fs * lerp(1.08, 1.4, wP), h:yP + fs * lerp(1.14, .03, wP), w:yP + fs * 1.44 } };
   }
   function renderBoard(){
     const svg = $("board"), wrap = $("boardWrap");
     const W = Math.max(280, wrap.clientWidth), H = Math.max(160, wrap.clientHeight);
     svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
     svg.textContent = "";
-    const any3 = SC.some(s => s.third), fs = clamp(Math.min(H / (any3 ? 15.4 : 13.2), W / 23), 11, 30);
+    const any3 = SC.some(s => s.third), fs = clamp(Math.min(H / (any3 ? 11.8 : 11.2), W / 23), 11, 30);
     const k = S.step, h = S.hIdx;
     GEO = [geom(SC[0], W, H, fs), geom(SC[1], W, H, fs)];
     DL = GEO[cur().n];
@@ -959,11 +961,11 @@
       const mo = 1 - ease(seg(S.pr, .1, .45));
       if(mo > .01) txt(g, x, lerp(A.rowY.h, B.rowY.h, e), SC[0].hl(c.pa), fs * .9, "var(--ans)", "middle", 700).setAttribute("opacity", mo.toFixed(3));
     }
-    svg.setAttribute("aria-label", said.length ? `Number lines: ${said.join("; ")}.` : "The number lines appear with the first step.");
+    svg.setAttribute("aria-label", said.length ? `Number line: ${said.join("; ")}.` : "The number line appears with the first step.");
   }
 
   function renderScene(svg, sc, D, alpha, said){
-    const { W, H, fs, yP, yH, yW, X0, X1, span, cam, wP, m3, xOf, rowY } = D;
+    const { W, H, fs, yP, yH, yW, X0, X1, span, cam, wP, m3, xOf, rowY, arcY } = D;
     const isCur = sc === cur();
     const lineP = S.step < sc.i0 ? 0 : sc.n ? ease(stepA(sc.i0, .22, .6)) : ease(stepA(sc.i0, .42, .78));      /* the second lines draw in under the hand-over */
     if(lineP <= 0) return;
@@ -971,38 +973,39 @@
     const lx = X0 + (X1 + fs * .5 - X0) * lineP;
     const gL = el("g", {}, root);
     const names = sc.type === "pct" ? ["dollars", "percent"] : ["interest", sc.unit + "s", sc.third ? sc.third.unit + "s" : ""];
-    const LINES = [[yP, names[0], "var(--pay)", lineP], [yH, names[1], sc.col, lineP]];
-    if(m3) LINES.push([yW, names[2], "var(--wk)", wP]);
+    const LINES = [[rowY.t, names[0], "var(--pay)", lineP], [rowY.h, names[1], sc.col, lineP]];
+    if(m3) LINES.push([rowY.w, names[2], "var(--wk)", wP]);
+    el("line", { x1:X0, y1:yP, x2:lx, y2:yP, stroke:"var(--line)", "stroke-width":Math.max(2.8, fs * .13), "stroke-linecap":"round", opacity:lineP.toFixed(3) }, gL);
     LINES.forEach(([y, name, col, o]) => {
       if(o <= .005) return;
-      el("line", { x1:X0, y1:y, x2:lx, y2:y, stroke:"var(--line)", "stroke-width":Math.max(2.2, fs * .1), "stroke-linecap":"round", opacity:o.toFixed(3) }, gL);
+      
       const t = txt(gL, X0 - fs * .6, y, name, fs * .46, col, "end", 900, UI);
       t.setAttribute("opacity", o.toFixed(3)); t.style.letterSpacing = ".06em"; t.style.textTransform = "uppercase";
     });
     /* faint shared subdivisions: the same marks on the top two lines, because they are in proportion */
     const gM = el("g", {}, root);
-    const sub = (x, y, o, col) => el("line", { x1:x, y1:y - fs * .2, x2:x, y2:y + fs * .2, stroke:col || "var(--line-soft)", "stroke-width":1.3, opacity:o.toFixed(3) }, gM);
+    const sub = (x, d, o, col) => el("line", { x1:x, y1:yP - (d > 0 ? 0 : fs * .26), x2:x, y2:yP + (d < 0 ? 0 : fs * .26), stroke:col || "var(--line-soft)", "stroke-width":1.3, opacity:o.toFixed(3) }, gM);
     [1, 5, 10, 50].forEach(s => {
       const px = s / cam * span, o = clamp((px - 9) / 18, 0, 1) * .5 * lineP;
       if(o > .01) for(let p = s; p <= cam + 1e-9; p += s){
         const x = xOf(p); if(x > lx) break;
-        sub(x, yP, o); sub(x, yH, o);
+        sub(x, m3 ? -1 : 0, o * 1.3);
       }
     });
     if(m3) sc.third.ticks.forEach(s => {
       const pw = sc.toP(s) / cam * span, ow = clamp((pw - 9) / 18, 0, 1) * .5 * wP * lineP;
       if(ow > .01) for(let w = s; sc.toP(w) <= cam + 1e-9; w += s){
         const x = xOf(sc.toP(w)); if(x > lx) break;
-        sub(x, yW, ow);
+        sub(x, 1, ow);
       }
     });
     const labels = [], gP = el("g", {}, root);
     const edge = x => clamp((X1 + fs * 1.1 - x) / (fs * 1.1), 0, 1);
-    const tick = (x, y, col, o) => el("line", { x1:x, y1:y - fs * .42, x2:x, y2:y + fs * .42, stroke:col, "stroke-width":Math.max(2.2, fs * .1), "stroke-linecap":"round", opacity:o.toFixed(3) }, gP);
+    const tick = (x, d, col, o) => el("line", { x1:x, y1:yP, x2:x, y2:yP + d * fs * lerp(.58, .8, wP), stroke:col, "stroke-width":Math.max(2.8, fs * .13), "stroke-linecap":"round", opacity:o.toFixed(3) }, gP);
     const link = (x, y1, y2, o, col) => el("line", { x1:x, y1, x2:x, y2, stroke:col || "var(--line-soft)", "stroke-width":1.3, "stroke-dasharray":"3 5", opacity:o.toFixed(3) }, gP);
-    const edgeTag = (y, s, col, o) => {
-      if(o <= .01) return;
-      const x = X1 + fs * .85, str = s + " ▸", size = Math.min(fs * .56, (W - 3 - x) / tw(str, 1, UI, 900));      /* always inside the board */
+    const tagged = {}, edgeTag = (d, s, col, o) => {
+      if(o <= .01 || tagged[d]) return; tagged[d] = o > .5;
+      const y = yP + d * fs * lerp(.38, .62, wP), x = X1 + fs * .85, str = s + " ▸", size = Math.min(fs * .56, (W - 3 - x) / tw(str, 1, UI, 900));      /* always inside the board */
       txt(gP, x, y, str, size, col, "start", 900, UI).setAttribute("opacity", o.toFixed(3));
     };
 
@@ -1016,17 +1019,17 @@
       if(inside > .01){
         const k = inside * edge(x);
         link(x, yP, T.ws ? yW : yH, Math.max(oT, oH, oW) * k * .8);
-        if(oH > .01) tick(x, yH, soft, oH * k);
-        if(oT > .01 && T.tsCol) tick(x, yP, soft, oT * k);
-        if(oW > .01) tick(x, yW, "var(--wk)", oW * k);
+        if(oH > .01) tick(x, m3 ? 0 : 1, soft, oH * k);
+        if(oT > .01 && T.tsCol) tick(x, -1, soft, oT * k);
+        if(oW > .01) tick(x, 1, "var(--wk)", oW * k);
         labels.push({ row:"t", x, s:T.ts, size:fs * .95, col:tCol, o:oT * k, pri:80 });
         labels.push({ row:"h", x, s:T.hs, size:fs * .9, col:hCol, o:oH * k, pri:80 });
         if(T.ws) labels.push({ row:"w", x, s:T.ws, size:fs * .9, col:"var(--wk)", o:oW * k, pri:80 });
       }
       if(inside < .99){
         const k = 1 - inside;
-        edgeTag(yP, T.ts, tCol, oT * k); edgeTag(yH, T.hs, hCol, oH * k);
-        if(T.ws) edgeTag(yW, T.ws, "var(--wk)", oW * k);
+        edgeTag(-1, T.ts, tCol, oT * k); edgeTag(m3 ? 0 : 1, T.hs, hCol, oH * k);
+        if(T.ws) edgeTag(1, T.ws, "var(--wk)", oW * k);
       }
     }
 
@@ -1039,7 +1042,7 @@
         /* the whole amount, once we have zoomed in: still there, off to the right */
         if(o.anchor){
           const k = clamp((x - X1) / fs - .6, 0, 1) * lineP;
-          edgeTag(yP, fmt$(o.v), "var(--pay)", lP * k); edgeTag(yH, sc.hl(o.p), sc.col, lH * k);
+          edgeTag(-1, fmt$(o.v), "var(--pay)", lP * k); edgeTag(m3 ? 0 : 1, sc.hl(o.p), sc.col, lH * k);
         }
         return;
       }
@@ -1049,10 +1052,10 @@
       const ink = isAns ? "var(--ans)" : "var(--ink)";
       if(aP > .01) link(x, yP, yH, Math.min(aP, Math.max(aH, aW)) * .7);
       if(aW > .01) link(x, yH, yW, Math.min(Math.max(aH, aP), aW) * .7);
-      if(aP > .01) tick(x, yP, ink, aP);
-      if(aH > .01) tick(x, yH, ink, aH);
-      else if(aP > .01 && aW > .01) tick(x, yH, "var(--line-soft)", Math.min(aP, aW) * .6);
-      if(aW > .01) tick(x, yW, isAns ? "var(--ans)" : "var(--wk)", aW);
+      if(aP > .01) tick(x, -1, ink, aP);
+      if(aH > .01) tick(x, m3 ? 0 : 1, ink, aH);
+      else if(aP > .01 && aW > .01) tick(x, m3 ? 0 : 1, "var(--line-soft)", Math.min(aP, aW) * .6);
+      if(aW > .01) tick(x, 1, isAns ? "var(--ans)" : "var(--wk)", aW);
       const recent = Math.max(o.sP === S.step ? 1 : 0, o.sH === S.step ? 1 : 0, o.sW === S.step ? 1 : 0);
       const pri = o.zero ? 10 : isAns ? 95 : recent ? 90 : o.ans ? 85 : o.rate || o.anchor ? 70 : 40 + Math.min(o.sP, o.sH, 50) / 2;      /* an answer, once found, is never hidden */
       const c = dflt => isAns ? "var(--ans)" : dflt;
@@ -1067,7 +1070,7 @@
       const p = Pp.on ? Pp.h : Pp.last, v = p * sc.rate, x = xOf(p), o = ease(Pp.w) * lineP * edge(x);
       if(o > .01){
         el("line", { x1:x, y1:yP, x2:x, y2:lerp(yH, yW, wP), stroke:"var(--probe)", "stroke-width":2, "stroke-dasharray":"6 5", opacity:o.toFixed(3) }, gP);
-        tick(x, yP, "var(--probe)", o); tick(x, yH, "var(--probe)", o); if(m3) tick(x, yW, "var(--probe)", o * wP);
+        tick(x, -1, "var(--probe)", o); tick(x, m3 ? 0 : 1, "var(--probe)", o); if(m3) tick(x, 1, "var(--probe)", o * wP);
         labels.push({ row:"t", x, s:fmt$(v), size:fs * .9, col:"var(--probe)", o, pri:100, pill:"var(--probe)", tcol:"#fff" });
         labels.push({ row:"h", x, s:sc.hl(p), size:fs * .86, col:"var(--probe)", o, pri:100, pill:"var(--probe)", tcol:"#fff" });
         if(m3) labels.push({ row:"w", x, s:sc.wl(p * sc.third.ratio), size:fs * .86, col:"var(--probe)", o:o * wP, pri:100, pill:"var(--probe)", tcol:"#fff" });
@@ -1085,16 +1088,11 @@
       const hgt = clamp(Math.abs(xb - xa) * .42, fs * .55, fs * 1.55), lo = o * ease(seg(f, .55, 1));
       const outer = (y, dir, lab, k) => {
         if(o * k <= .01) return;
-        const t = arc(gA, xa, xb, y + dir * fs * 1.75, hgt, dir, f, "var(--mv)", w, o * k);
+        const t = arc(gA, xa, xb, y + dir * fs * arcY, hgt, dir, f, "var(--mv)", w, o * k);
         if(t && lo * k > .01) pill(gA, t.apex[0], t.apex[1] + dir * fs * .62, lab, fs * .78, "var(--mv)", "var(--mvT)", lo * k);
       };
-      const inner = (lab, k) => {        /* the middle line's own arc, in the gap above it */
-        if(o * k <= .01) return;
-        const t = arc(gA, xa, xb, yH - fs * .42, clamp(Math.abs(xb - xa) * .3, fs * .3, fs * .7), -1, f, "var(--mv)", w * .85, o * k);
-        if(t && lo * k > .01) pill(gA, t.apex[0], t.apex[1] - fs * .38, lab, fs * .56, "var(--mv)", "var(--mvT)", lo * k);
-      };
       if(st.line === "pm"){ outer(yP, -1, st.top, 1); outer(yW, 1, st.wop, wP); }
-      else { outer(yP, -1, st.top, 1); if(m3){ inner(st.bot, wP); outer(yH, 1, st.bot, 1 - wP); } else outer(yH, 1, st.bot, 1); }
+      else { outer(yP, -1, st.top, 1); outer(yH, 1, st.bot, 1); }
     };
     const curSt = ST[S.step];
     if(curSt && curSt.mv && curSt.sc === sc.n) drawMove(curSt, curSt.late ? ease(stepA(S.step, .04, .46)) : ease(stepA(S.step, .3, .78)), lineP);
@@ -1103,16 +1101,20 @@
 
     /* labels last, by priority: a label that would sit on a more important one fades out of its way */
     const gT = el("g", {}, root), placed = { t:[], h:[], w:[] };
-    labels.sort((a, b) => b.pri - a.pri).forEach(L => {
-      const w = tw(L.s, L.size) + (L.pill ? L.size * .9 : 0), x = L.x;
-      let f = 1;
-      placed[L.row].forEach(Q => { const gap = Math.abs(Q.x - x) - (Q.w + w) / 2; f = Math.min(f, clamp((gap - 1) / 9, 0, 1)); });
-      const o = L.o * f;
+    labels.sort((a, b) => b.pri - a.pri);
+    const boxOf = z => { const w = tw(z.s, z.size) + (z.pill ? z.size * .9 : 0), x = Math.max(z.x, Math.min(z.x + fs * 2, X0 - fs * .42 + w / 2)); return { w, x }; };
+    const room = z => { const { w, x } = boxOf(z); let f = 1; placed[z.row].forEach(Q => { const gap = Math.abs(Q.x - x) - (Q.w + w) / 2; f = Math.min(f, clamp((gap - 1) / 9, 0, 1)); }); return f; };
+    let zf = null;      /* the zeros come last; with three amounts they show together or not at all */
+    labels.forEach(L => {
+      const { w, x } = boxOf(L);
+      let f = room(L);
+      if(L.pri === 10 && wP > .5){ if(zf === null) zf = Math.min(...labels.filter(z => z.pri === 10).map(room)); f = zf; }
+      const o = L.row === "h" && wP > .5 && f < .7 ? 0 : L.o * f;      /* on the line, a word that is half hidden would be struck through */
       if(o > .5) placed[L.row].push({ x, w });
       if(o <= .01) return;
       const y = rowY[L.row] + (L.dy || 0);
       if(L.pill) pill(gT, x, y, L.s, L.size, L.col, L.pill, o, null, L.tcol);
-      else txt(gT, x, y, L.s, L.size, L.col, "middle", 700).setAttribute("opacity", o.toFixed(3));
+      else { if(L.row === "h" && wP > .01) el("rect", { x:(x - w / 2 - fs * .14).toFixed(1), y:(y - L.size * .62).toFixed(1), width:(w + fs * .28).toFixed(1), height:(L.size * 1.2).toFixed(1), rx:(fs * .2).toFixed(1), fill:"#fff", opacity:(o * wP).toFixed(3) }, gT); txt(gT, x, y, L.s, L.size, L.col, "middle", 700).setAttribute("opacity", o.toFixed(3)); }
     });
   }
 

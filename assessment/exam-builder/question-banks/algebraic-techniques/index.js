@@ -463,7 +463,8 @@ function multiplyTermsQuestion() {
   const expr = factors.join(" × ");
 
   const coeff = a * b;
-  const vars = [v1, v2].sort().join("");
+  const same = v1 === v2;
+  const vars = same ? `${v1}²` : [v1, v2].sort().join("");
   const answer = `${coeff}${vars}`;
 
   return algebraQuestion({
@@ -473,7 +474,7 @@ function multiplyTermsQuestion() {
     answer,
     working: [
       `Multiply the numbers: ${a} × ${b} = ${coeff}.`,
-      `Collect the pronumerals: ${vars}.`,
+      same ? `${v1} × ${v1} = ${vars}.` : `Collect the pronumerals: ${vars}.`,
       `Answer: ${answer}`
     ],
     space: SPACE_SIZES.SMALL

@@ -13,6 +13,7 @@ MAP = {
   'negatives-on-the-number-line': 'worksheet-creators/stage-4/number/negatives-on-the-number-line.html',
   'multiplicative-strategies': 'worksheet-creators/stage-3/number/multiplicative-strategies/index.html',
   'stacked-bar-ratio': ('worksheet-creators/stage-4/ratios-rates/stacked-bar-ratio.html', 'sbr'),
+  'rates-and-distance-time-graphs': ('worksheet-creators/stage-4/ratios-rates/rates-and-distance-time-graphs.html', 'rdt'),
   'fraction-grid-number-line': ('worksheet-creators/stage-4/number/fraction-grid-number-line.html', 'fgnl'),
   'visual-patterns': ('worksheet-creators/stage-4/algebra/visual-patterns.html', 'vp'),
   'counting-strategies-linear': ('worksheet-creators/stage-4/algebra/counting-strategies-linear.html', 'csl'),

@@ -160,44 +160,41 @@
     }).join("") + "</tr>").join("") + "</table>";
   }
 
-  /* ---------------------------------------------------------- number lines (mm), like the teaching tool */
+  /* ---------------------------------------------------------- the double number line (mm), like the teaching tool: one line, the first amount above it and the second below it. With three amounts the middle one is written on the line */
   const COL = { pay:"#1d4ed8", hrs:"#0f766e", wk:"#475569", pct:"#b45309", key:"#15803d", tick:"#111827", guide:"#cbd5e1" };
   function nlSVG(o, opts, key, wmm){
-    const W = Math.min(wmm, o.w || 172), rows = o.rows, n = rows.length;
-    const padL = 25, padR = 9, x0 = padL, x1 = W - padR, gap = o.gap || 13.5, top = o.gap ? 7.6 : 8.5;
-    const H = top + (n - 1) * gap + (o.gap ? 8.2 : 9.5);
+    const W = Math.min(wmm, o.w || 172), rows = o.rows, n = rows.length, three = n > 2, end = three ? 10 : 6;
+    const padL = 25, padR = 9, x0 = padL, x1 = W - padR, d = three ? 6.7 : 4.9, y0 = d + 3.3;
     const vmax = o.vmax || Math.max(...o.marks.map(m => m.v));
-    let xs = o.marks.map(m => x0 + (m.v / vmax) * (x1 - x0 - 6));
+    let xs = o.marks.map(m => x0 + (m.v / vmax) * (x1 - x0 - end));
     const order = o.marks.map((m, i) => i).sort((a, b) => o.marks[a].v - o.marks[b].v);
     let scaled = true;
     for(let k = 1; k < order.length; k++) if(xs[order[k]] - xs[order[k - 1]] < (o.minGap || 17)) scaled = false;
-    if(!scaled){ order.forEach((i, k) => { xs[i] = x0 + k / (order.length - 1) * (x1 - x0 - 6); }); }
+    if(!scaled){ order.forEach((i, k) => { xs[i] = x0 + k / (order.length - 1) * (x1 - x0 - end); }); }
+    const H = y0 + d + 3.3 + (three && !scaled ? 2 : 0);
     const bw = opts.bw, cOf = c => bw ? "#111827" : (COL[c] || "#111827");
     const n2 = v => v.toFixed(2);
     let g = "";
     const T = (x, y, s, fill, size, weight, anchor) => `<text x="${n2(x)}" y="${n2(y)}" font-size="${n2(size || 3.6)}" fill="${fill}" font-weight="${weight || 700}" text-anchor="${anchor || "middle"}" dominant-baseline="central">${s}</text>`;
-    const yOf = r => top + r * gap;
-    order.forEach(i => { g += `<line x1="${n2(xs[i])}" y1="${n2(yOf(0))}" x2="${n2(xs[i])}" y2="${n2(yOf(n - 1))}" stroke="${COL.guide}" stroke-width="0.3" stroke-dasharray="1 1"/>`; });
+    const yOf = r => three ? y0 + (r - 1) * d : y0 + (r ? d : -d);
+    g += `<line x1="${n2(x0)}" y1="${n2(y0)}" x2="${n2(x1 + 1)}" y2="${n2(y0)}" stroke="${COL.tick}" stroke-width="0.6"/><polygon points="${n2(x1 + 3)},${n2(y0)} ${n2(x1 + .4)},${n2(y0 - 1.3)} ${n2(x1 + .4)},${n2(y0 + 1.3)}" fill="${COL.tick}"/>`;
+    order.forEach(i => { const e = three ? d - 2.6 : 2; g += `<line x1="${n2(xs[i])}" y1="${n2(y0 - e)}" x2="${n2(xs[i])}" y2="${n2(y0 + e)}" stroke="${COL.tick}" stroke-width="0.5"/>`; });
     rows.forEach((r, ri) => {
       const y = yOf(ri);
-      g += `<line x1="${n2(x0)}" y1="${n2(y)}" x2="${n2(x1)}" y2="${n2(y)}" stroke="${cOf(r.c)}" stroke-width="0.55"/>`;
-      g += `<polygon points="${n2(x1 + 2.2)},${n2(y)} ${n2(x1 - .4)},${n2(y - 1.2)} ${n2(x1 - .4)},${n2(y + 1.2)}" fill="${cOf(r.c)}"/>`;
       g += T(2, y, r.name, cOf(r.c), 2.6, 900, "start");
       o.marks.forEach((m, i) => {
-        g += `<line x1="${n2(xs[i])}" y1="${n2(y - 1.5)}" x2="${n2(xs[i])}" y2="${n2(y + 1.5)}" stroke="${COL.tick}" stroke-width="0.4"/>`;
         const lab = m.t[ri]; if(lab == null || lab === "") return;
-        const ly = ri === 0 ? y - 4 : y + 4.3;
+        const words = lab.blank ? lab.ans : lab, on = three && ri === 1 && (key || !lab.blank) ? `<rect x="${n2(xs[i] - String(words).length * 3.3 * .31 - .8)}" y="${n2(y - 2.4)}" width="${n2(String(words).length * 3.3 * .62 + 1.6)}" height="4.8" fill="#fff"/>` : "";      /* a word on the line has a white patch behind it */
         if(lab.blank){
-          if(key) g += T(xs[i], ly, esc(lab.ans), COL.key, 3.3, 800);
-          else g += `<rect x="${n2(xs[i] - 8.5)}" y="${n2(ly - 2.9)}" width="17" height="5.8" rx="1" fill="#fff" stroke="#111827" stroke-width="0.35"/>`;
-        } else g += T(xs[i], ly, esc(lab), cOf(r.c), 3.3, 700);
+          if(key) g += on + T(xs[i], y, esc(lab.ans), COL.key, 3.3, 800);
+          else g += `<rect x="${n2(xs[i] - 8.5)}" y="${n2(y - 2.9)}" width="17" height="5.8" rx="1" fill="#fff" stroke="#111827" stroke-width="0.35"/>`;
+        } else g += on + T(xs[i], y, esc(lab), cOf(r.c), 3.3, 700);
       });
     });
-    if(!scaled) g += T(x0 + 3, yOf(0) + gap / 2, "not to scale", "#94a3b8", 2.3, 800, "start");
+    if(!scaled) g += three ? T(x1 + 3, H - 1.3, "not to scale", "#94a3b8", 2.2, 800, "end") : T(2, y0, "not to scale", "#94a3b8", 2.2, 800, "start");
     return `<svg class="nl" viewBox="0 0 ${n2(W)} ${n2(H)}" width="${n2(W)}mm" height="${n2(H)}mm" font-family="Inter, Arial, sans-serif">${g}</svg>`;
   }
-  const G2 = 11.4;
-  const twoLines = (a, b, c1, c2) => (op, key, w) => `<div class="nl2"><div class="nlCap c1">1&nbsp; ${c1}</div>${nlSVG(Object.assign({ gap:G2 }, a), op, key, w)}<div class="nlCap c2">2&nbsp; ${c2}</div>${nlSVG(Object.assign({ gap:G2 }, b), op, key, w)}</div>`;
+  const twoLines = (a, b, c1, c2) => (op, key, w) => `<div class="nl2"><div class="nlCap c1">1&nbsp; ${c1}</div>${nlSVG(a, op, key, w)}<div class="nlCap c2">2&nbsp; ${c2}</div>${nlSVG(b, op, key, w)}</div>`;
 
   /* ---------------------------------------------------------- graphs (mm): squares, labelled axes, lines */
   function graphSVG(o, opts, key){
@@ -304,7 +301,7 @@
       if(fc(n.S / 100)) return qLines(L, i, o, used);
       return { full:true, pc:2, text:`${N} ${n.c.who} and is paid <b>${pct(n.r)}</b> commission. ${soldS(N, n)}. The sales are the whole amount: 100% pairs with ${$c(n.S)}.`,
         fig:(op, key, w) => nlSVG({ rows:ROWS_P, marks:pctMarks(n.S, n.r), w:172 }, op, key, w),
-        parts:withLabs([ PT("", "Fill in the boxes. Do the same to both lines each time.", pctMarks(n.S, n.r).filter(m => m.t[0].blank).map(m => `${pct(m.v)} → ${m.t[0].ans}`).join("; "), benchWhy(n.S, n.r), { lines:0 }),
+        parts:withLabs([ PT("", "Fill in the boxes. Do the same above and below the line each time.", pctMarks(n.S, n.r).filter(m => m.t[0].blank).map(m => `${pct(m.v)} → ${m.t[0].ans}`).join("; "), benchWhy(n.S, n.r), { lines:0 }),
           P$("", "What is the commission?", n.C, `${pct(n.r)} of ${$c(n.S)} is ${$c(n.C)}.`, { work:0 }) ]) };
     }
     if(L === "medium"){
@@ -325,8 +322,8 @@
     const cm = [{ v:0, t:["$0", "0"] }].concat([...new Set(st)].sort((a, b) => a - b).map(v => ({ v, t:[B($c(v * n.r1)), v === 1 ? `1 ${u.one}` : nf(v)] })));
     return { full:true, pc:2, text:`${N} ${n.c.who} and is paid a royalty of <b>${pct(n.r)}</b> of the price of each ${n.c.item}. It sells for <b>${$c(n.price)}</b>, and <b>${U(n.N, u)}</b> are sold.`,
       fig:twoLines({ rows:ROWS_P, marks:pm, w:172 }, { rows:[{ name:"ROYALTIES", c:"pay" }, { name:u.many.toUpperCase(), c:"hrs" }], marks:cm, w:172, minGap:12 }, `A percentage of the price`, `The same for every ${u.one}`),
-      parts:withLabs([ P$("", `Fill in the first lines: the royalty on one ${n.c.item}.`, n.r1, benchWhy(n.price, n.r), { work:0 }),
-        P$("", `Fill in the second lines. How much does ${N} earn in royalties?`, n.pay, [...new Set(st)].filter(v => v > 1).map(v => eq(`${nf(v)} ${X} ${$c(n.r1)}`, $c(v * n.r1))).join("; ") + ".", { work:0 }) ]) };
+      parts:withLabs([ P$("", `Fill in the first line: the royalty on one ${n.c.item}.`, n.r1, benchWhy(n.price, n.r), { work:0 }),
+        P$("", `Fill in the second line. How much does ${N} earn in royalties?`, n.pay, [...new Set(st)].filter(v => v > 1).map(v => eq(`${nf(v)} ${X} ${$c(n.r1)}`, $c(v * n.r1))).join("; ") + ".", { work:0 }) ]) };
   }
 
   /* =====================================================================

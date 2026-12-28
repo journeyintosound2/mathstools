@@ -2247,22 +2247,21 @@ ENG.ss = (function(HOOK){
       `<tr><td class="rh">first</td><td>${c1[0]}</td><td>${c1[1]}</td><td class="ar" rowspan="2"><span class="down">× ${kt}</span><span class="up">÷ ${kt}</span></td></tr>` +
       `<tr><td class="rh">second</td><td>${c2[0]}</td><td>${c2[1]}</td></tr></table>`;
   }
-  /* a double number line for a scale: the plan above, real life below */
+  /* a double number line for a scale: one line, the plan above it and real life below */
   function dnlSVG(n, L){
-    const W = 300, H = 104, x0 = 62, x1 = W - 22, top = 34, bot = 74, maxV = Math.max(L, 1) * 1.12;
+    const W = 300, H = 92, x0 = 74, x1 = W - 14 - vs(n).length * 7.6, top = 46, bot = 46, maxV = Math.max(L, 1) * 1.12;
     const X = v => x0 + (x1 - x0) * v / maxV, f = v => v.toFixed(1);
     let h = `<svg class="dnl" viewBox="0 0 ${W} ${H}" aria-hidden="true">`;
-    h += `<text x="4" y="${top + 4}" font-size="12" fill="#64748b" class="u">plan</text><text x="4" y="${top + 17}" font-size="10" fill="#94a3b8" class="u">(cm)</text>`;
-    h += `<text x="4" y="${bot + 4}" font-size="12" fill="#64748b" class="u">real</text><text x="4" y="${bot + 17}" font-size="10" fill="#94a3b8" class="u">(cm)</text>`;
-    h += `<line x1="${x0}" y1="${top}" x2="${x1}" y2="${top}" stroke="#334155" stroke-width="1.6"/><line x1="${x0}" y1="${bot}" x2="${x1}" y2="${bot}" stroke="#334155" stroke-width="1.6"/>`;
+    h += `<text x="4" y="${top - 13}" font-size="12" fill="#64748b" class="u">plan <tspan font-size="10" fill="#94a3b8">(cm)</tspan></text>`;
+    h += `<text x="4" y="${bot + 24}" font-size="12" fill="#64748b" class="u">real <tspan font-size="10" fill="#94a3b8">(cm)</tspan></text>`;
+    h += `<line x1="${x0}" y1="${top}" x2="${f(X(Math.max(L, 1)) + 10)}" y2="${top}" stroke="#334155" stroke-width="2.2"/>`;
     [[0, "0", "0"], [1, "1", vs(n)], [L, vs(L), vs(L * n)]].forEach(([v, a, b], i) => {
       if(i === 2 && Math.abs(L - 1) < 1e-9) return;
       const x = X(v), c = i === 2 ? "#db2777" : "#334155";
-      h += `<line x1="${f(x)}" y1="${top - 6}" x2="${f(x)}" y2="${top + 6}" stroke="${c}" stroke-width="1.8"/><line x1="${f(x)}" y1="${bot - 6}" x2="${f(x)}" y2="${bot + 6}" stroke="${c}" stroke-width="1.8"/>`;
-      h += `<text x="${f(x)}" y="${top - 11}" text-anchor="middle" font-size="15" fill="${c}">${a}</text><text x="${f(x)}" y="${bot + 24}" text-anchor="middle" font-size="15" fill="${c}">${b}</text>`;
+      h += `<line x1="${f(x)}" y1="${top - 8}" x2="${f(x)}" y2="${top + 8}" stroke="${c}" stroke-width="2.4"/>`;
+      h += `<text x="${f(x)}" y="${top - 13}" text-anchor="middle" font-size="15" fill="${c}">${a}</text><text x="${f(x)}" y="${bot + 24}" text-anchor="middle" font-size="15" fill="${c}">${b}</text>`;
     });
-    if(L > 1.6) h += `<path d="M${f(X(1) + 6)} ${(top + bot) / 2}H${f(X(L) - 6)}" stroke="#0f766e" stroke-width="1.2" stroke-dasharray="3 3"/>`;
-    h += `<text x="${f(X(Math.max(L, 1)) + 10)}" y="${(top + bot) / 2 + 4}" font-size="12" fill="#0f766e" class="u">× ${vs(n)}</text>`;
+    h += `<text x="${f(X(Math.max(L, 1)) + 14)}" y="${top + 4}" font-size="12" fill="#0f766e" class="u">× ${vs(n)}</text>`;
     return h + `</svg>`;
   }
   function ovFor(k){

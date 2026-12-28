@@ -880,7 +880,8 @@
     }
     return "";
   }
-  /* the number line: a tick at every power-of-ten step that is far enough apart to see, fading in as the camera zooms */
+  /* the number line: a tick at every power-of-ten step that is far enough apart to see, fading in as the camera zooms.
+     side -1 or 1: only the half above it or below it, for a double number line (one line, two scales); at: leave out the numbers that a mark here would run through */
   const tickStr = (i, t) => fixStr(mkD(i < 0 ? -1 : 1, String(Math.abs(i)), t), Math.max(0, -t));
   function drawNL(s, cam0, o){
     const sc = s.sc || 1, cam = { L:cam0.L * sc, R:cam0.R * sc };
@@ -901,11 +902,11 @@
       for(let i = i0; i <= i1; i++){
         if(drawn.length && i % 10 === 0) continue;   /* drawn already at a bigger step */
         const v = i * step, x = G.x0 + (v - cam.L) * ppu;
-        h += `<line x1="${x.toFixed(1)}" y1="${(y - th).toFixed(1)}" x2="${x.toFixed(1)}" y2="${(y + th).toFixed(1)}" stroke="${COL.line}" stroke-width="${sp > 60 ? 2 : 1.4}" opacity="${a.toFixed(3)}"/>`;
+        h += `<line x1="${x.toFixed(1)}" y1="${(y - (s.side > 0 ? 0 : th)).toFixed(1)}" x2="${x.toFixed(1)}" y2="${(y + (s.side < 0 ? 0 : th)).toFixed(1)}" stroke="${COL.line}" stroke-width="${sp > 60 ? 2 : 1.4}" opacity="${a.toFixed(3)}"/>`;
         if(showLab){
           const str = tickStr(i, t) + (s.suf || ""), lw = str.length * fsl * .56;
           const la = clamp((sp - lw - 3) / 12, 0, 1) * a;
-          if(la > .02 && !(s.skip || []).some(hv => Math.abs(hv - v) < step * 1e-6)) h += `<text x="${x.toFixed(1)}" y="${(y + th + fsl * 1.15).toFixed(1)}" font-size="${fsl.toFixed(1)}" text-anchor="middle" class="mt" fill="${COL.line}" opacity="${la.toFixed(3)}">${esc(str)}</text>`;
+          if(la > .02 && !(s.skip || []).some(hv => Math.abs(hv - v) < step * 1e-6) && !(s.at != null && Math.abs(v - s.at) * ppu < lw / 2 + 4)) h += `<text x="${x.toFixed(1)}" y="${(s.side < 0 ? y - th - fsl * .4 : y + th + fsl * 1.15).toFixed(1)}" font-size="${fsl.toFixed(1)}" text-anchor="middle" class="mt" fill="${COL.line}" opacity="${la.toFixed(3)}">${esc(str)}</text>`;
         }
       }
       drawn.push(t);
@@ -1154,22 +1155,22 @@
     if(at("mis")) out.push({ t:"tx", k:"mis", fit:true, x:G.W / 2, y:G.H * .97, fs:u * .9, h:q.tab === 1 ? "[e]Careful: the smallest division, not the gap between the numbers[/]" : "[e]Careful: half a division, not a whole division[/]", cls:"ui" });
     return out;
   }
-  /* tab 3: the measurement is 100% (a double number line), then zoom in to the absolute error */
-  function pctLines(key, E, u0, yT, yB, at, show, ans, cam){
-    const out = [], u = G.u, f = toF(E.a) / toF(E.r);
-    out.push({ t:"nl", k:key + "T", y:yT, sc:toF(E.r), suf:"", o:show ? 1 : 0 });
-    out.push({ t:"nl", k:key + "B", y:yB, sc:100, suf:"%", o:show ? 1 : 0 });
+  /* tab 3: the measurement is 100% (a double number line: one line, its units above it and the percentages below), then zoom in to the absolute error */
+  function pctLines(key, E, u0, y, at, show, ans, cam){
+    const out = [], u = G.u, f = toF(E.a) / toF(E.r), up = y - 15 - u * 1.45, dn = y + 15 + u * 2.3;
+    out.push({ t:"nl", k:key + "T", y, side:-1, sc:toF(E.r), suf:"", at:toF(E.r) * (at("zoom") ? f : 1), o:show ? 1 : 0 });
+    out.push({ t:"nl", k:key + "B", y, side:1, sc:100, suf:"%", at:at("zoom") ? 100 * f : null, o:show ? 1 : 0 });
     if(show && !at("zoom")){
-      out.push({ t:"ln", k:key + "w", ex1:1, ex2:1, y1:yT, y2:yB, c:COL.pw, sw:2, dash:"4 4" });
-      out.push({ t:"tx", k:key + "wT", ex:1, y:yT - u * .9, fs:u * 1.05, h:`[p]${fmtU(E.r, u0)}[/]` });
+      out.push({ t:"ln", k:key + "w", ex1:1, ex2:1, y1:y - 17, y2:y + 17, c:COL.pw, sw:3.4 });
+      out.push({ t:"tx", k:key + "wT", ex:1, y:up, fs:u * 1.05, h:`[p]${fmtU(E.r, u0)}[/]` });
     }
     if(at("zoom")){
       /* a label that would sit on the 0 (or 0%) tick label moves just clear of it, to the right */
       const clear = (h, fs) => { const px = xOfV(f, cam), need = xOfV(0, cam) + visLen(h) * fs * .29 + u * 1.1; return px < need ? { x:need } : { ex:f }; };
       const hT = `[f]${fmtU(E.a, u0)}[/]`, hB = at("pct") ? `[${ans ? "g" : "f"}]${E.pct.exact ? "" : "≈ "}${E.pct.s}%[/]` : "[f]?%[/]";
-      out.push({ t:"ln", k:key + "a", ex1:f, ex2:f, y1:yT - u * .4, y2:yB + u * .4, c:ans ? COL.ans : COL.fr, sw:2.6 });
-      out.push(Object.assign({ t:"tx", k:key + "aT", y:yT - u * .9, fs:u * 1.05, h:hT }, clear(hT, u * 1.05)));
-      out.push(Object.assign({ t:"tx", k:key + "aB", y:yB + u * 2.9, fs:u * 1.1, h:hB }, clear(hB, u * 1.1)));
+      out.push({ t:"ln", k:key + "a", ex1:f, ex2:f, y1:y - 17, y2:y + 17, c:ans ? COL.ans : COL.fr, sw:3.4 });
+      out.push(Object.assign({ t:"tx", k:key + "aT", y:up, fs:u * 1.05, h:hT }, clear(hT, u * 1.05)));
+      out.push(Object.assign({ t:"tx", k:key + "aB", y:dn, fs:u * 1.1, h:hB }, clear(hB, u * 1.1)));
     }
     return out;
   }
@@ -1179,7 +1180,7 @@
     out.push(cam);
     out.push({ t:"tx", k:"top", fit:true, x:G.W / 2, y:G.H * .15, fs:u * 1.8, h:at("abs") ? `${fmtU(q.r, R.u)}  ±  [f]${fmtU(R.a, R.u)}[/]` : fmtU(q.r, R.u) });
     if(at("pct")) out.push({ t:"tx", k:"calc", fit:true, x:G.W / 2, y:G.H * .15 + u * 2.2, fs:u * 1.25, h:`${decStr(R.a)} ÷ ${decStr(q.r)} × 100% ${R.pct.exact ? "=" : "≈"} [g]${R.pct.s}%[/]`, cls:"ui" });
-    out.push(...pctLines("p", R, R.u, G.H * .5, G.H * .68, at, at("whole"), at("pct"), cam));
+    out.push(...pctLines("p", R, R.u, G.H * .6, at, at("whole"), at("pct"), cam));
     if(at("mis")) out.push({ t:"tx", k:"mis", fit:true, x:G.W / 2, y:G.H * .95, fs:u * .9, h:"[e]Careful: divide the error by the measurement[/]", cls:"ui" });
     return out;
   }
@@ -1190,9 +1191,9 @@
     out.push(cam);
     const v = at("verdict");
     out.push({ t:"tx", k:"nA", x:G.x0, y:G.H * .09, fs:u * 1.05, h:`${cap(c.a.name)}: ${fmtU(R.A.r, c.u)}${at("abs") ? ` ± ${fmtU(R.A.a, c.u)}` : ""}`, cls:"ui", a:"start", c:v && R.better === "A" ? COL.ans : COL.ink });
-    out.push(...pctLines("A", R.A, c.u, G.H * .22, G.H * .34, at, at("whole"), v && R.better === "A", cam));
+    out.push(...pctLines("A", R.A, c.u, G.H * .325, at, at("whole"), v && R.better === "A", cam));
     out.push({ t:"tx", k:"nB", x:G.x0, y:G.H * .58, fs:u * 1.05, h:`${cap(c.b.name)}: ${fmtU(R.B.r, c.u)}${at("abs") ? ` ± ${fmtU(R.B.a, c.u)}` : ""}`, cls:"ui", a:"start", c:v && R.better === "B" ? COL.ans : COL.ink });
-    out.push(...pctLines("B", R.B, c.u, G.H * .7, G.H * .82, at, at("whole"), v && R.better === "B", cam));
+    out.push(...pctLines("B", R.B, c.u, G.H * .82, at, at("whole"), v && R.better === "B", cam));
     return out;
   }
 
@@ -1282,6 +1283,8 @@
     S.settle = performance.now() + 650; wake();
   }
   $("qVeil").addEventListener("animationend", e => { if(e.target.classList.contains("qPop")) $("qVeil").classList.remove("pop"); });
+  /* a tab under the card's cover can still be chosen */
+  { const cv = $("qVeil"), under = e => e.target !== cv && !e.target.classList.contains("qPop") ? null : document.elementsFromPoint(e.clientX, e.clientY).map(n => n.closest(".modeBtn")).find(n => n && !n.disabled) || null; cv.addEventListener("click", e => { const b = under(e); if(b){ e.stopImmediatePropagation(); b.click(); } }, true); cv.addEventListener("pointermove", e => { cv.style.cursor = under(e) ? "pointer" : ""; }); }
   function fitHint(hint){
     const key = qKey + "|" + ST.length + "@" + hint.clientWidth + "/" + getComputedStyle(hint).fontSize;
     if(key === hintKey) return;

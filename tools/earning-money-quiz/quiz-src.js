@@ -109,10 +109,10 @@ const CUSTOM = {
     ST.push({ ph:"find", t:`Find ${fmt$(pay)}`, cam:H * 1.3, m:`${P$(pay)}${AR}<span class="cQ">? hours</span>`,
       tip:`${fmt$(pay)} is marked on the pay line. How many lots of ${fmt$(r)} make ${fmt$(pay)}?` });
     ST.push({ ph:"ans", t:"The hours", line:"pay", hideAll:true, mv:{ from:1, to:H, kind:"mul", k:H }, top:`×${H}`, bot:`×${H}`, cam:H * 1.3,
-      m:`${P$(pay)} ÷ ${P$(r)} = <span class="cH">${H}&nbsp;h</span>`, tip:`${fmt$(pay)} ÷ ${fmt$(r)} = ${H}, so ${H} hours: the arc multiplies both lines by ${H}.` });
+      m:`${P$(pay)} ÷ ${P$(r)} = <span class="cH">${H}&nbsp;h</span>`, tip:`${fmt$(pay)} ÷ ${fmt$(r)} = ${H}, so ${H} hours: the arc multiplies above and below by ${H}.` });
     S.P = H; S.ans = pay; S.target = { p:H, hs:"?", ws:null, from:2 };
   },
-  /* H hours ↔ the pay; divide both lines by H for one hour */
+  /* H hours ↔ the pay; divide above and below by H for one hour */
   backRate(){
     const q = S.q, r = q.rateC, H = q.W, pay = q.payC;
     S.oneIdx = 1;
@@ -122,7 +122,7 @@ const CUSTOM = {
       tip:`${q.name} was paid ${fmt$(pay)} for ${H} hours. Every hour earns the same.` });
     const o = pt(1); o.sP = o.sH = 2; o.ans = true;
     ST.push({ ph:"move", line:"pay", late:true, mv:{ from:H, to:1, kind:"div", k:H }, top:`÷${H}`, bot:`÷${H}`, t:"One hour", cam:MIN_CAM,
-      m:`${Hp(1)}${AR}${P$(pay)} ÷ ${X(H)} = ${A(r)}`, tip:`${H} hours shrink to 1 hour, so divide both lines by ${H}. The hourly rate is ${fmt$(r)}.` });
+      m:`${Hp(1)}${AR}${P$(pay)} ÷ ${X(H)} = ${A(r)}`, tip:`${H} hours shrink to 1 hour, so divide above and below by ${H}. The hourly rate is ${fmt$(r)}.` });
     S.P = 1; S.ans = r; S.target = { p:1, hs:"1 h", ws:null, from:1 };
   },
   /* W hours on a penalty day ↔ P paid hours ↔ the pay; divide by the PAID hours */
@@ -683,7 +683,7 @@ function feedback(it){
   const s = it.steps[0];
   if(s.first === null){
     if(s.nudgeText) return setPrompt(s.nudgeText, "warn");
-    return setPrompt(`<span class="hIco" aria-hidden="true">${stacked() ? "↓" : "→"}</span><span>Use the number lines if they help: Show me, or drag along them</span>`, "hint");
+    return setPrompt(`<span class="hIco" aria-hidden="true">${stacked() ? "↓" : "→"}</span><span>Stuck? Press Show me, or drag along the line</span>`, "hint");
   }
   if(s.skipped) return setPrompt(`<b>Skipped.</b> ${s.why()}`, "bad");
   if(s.first) return setPrompt(`<b>✓ Right first time!</b>`, "good");

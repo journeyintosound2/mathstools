@@ -628,7 +628,7 @@ let MQ = null;          /* the question whose model is on the board */
       pill(apex[0], Math.max(apex[1], fs * 1.05), `× ${ms}${supT(n)}`, fs * .95, C.mv, C.mvF, seg(big, .5, 1), null, null, `× ${ms}${n}`);
     }
 
-    /* the sliver's label, and simple interest's number lines breaking */
+    /* the sliver's label, and simple interest's number line breaking */
     if(IX.pred >= 0){
       const sl = eA(IX.A[2], .88, 1) * gFade, dv = Math.abs(A(2) - pv);
       if(sl > 0) pill(cx(2) + bw / 2 + fs * .5, (Y(A(2)) + Y(pv)) / 2, `${dep ? "" : "+"}${fmt$(dv)}${dep ? " more" : ""}`, fs * .8, C.ioi, "#fff", sl, null, null, null, "start");
@@ -640,16 +640,16 @@ let MQ = null;          /* the question whose model is on the board */
         O.push(`<g${oa(ia)}>`);
         rect(x, y, w, h, "rgba(255,255,255,.95)", "#e2e8f0", 1, 1.5, null, f1(fs * .7));
         text(x + fs * .7, y + fs * .75, dep ? "A STRAIGHT LINE: THE SAME LOSS EVERY " + u.toUpperCase() : "SIMPLE INTEREST: THE SAME EVERY " + u.toUpperCase(), fs * .6, C.soft, 1, "start", 900, UI);
-        line(X(0), y + fs * 3.3, X(1) + fs * .8, y + fs * 3.3, C.pay, 2, 1); line(X(0), y + fs * 4.05, X(1) + fs * .8, y + fs * 4.05, C.time, 2, 1);
+        line(X(0), y + fs * 3.65, X(1) + fs * .8, y + fs * 3.65, C.ink, 2.4, 1);      /* one line: dollars above it, time below it */
         [0, 1, 2].forEach(i => {
           const xx = X(i / 2);
-          line(xx, y + fs * 3.05, xx, y + fs * 3.55, C.pay, 2, 1); line(xx, y + fs * 3.8, xx, y + fs * 4.3, C.time, 2, 1);
-          text(xx, y + fs * 2.5, fmt$(i * q.I1), fs * .82, C.pay, 1);
-          text(xx, y + fs * 4.95, i ? plural(i, u) : "0", fs * .78, C.time, 1);
+          line(xx, y + fs * 3.25, xx, y + fs * 4.05, C.ink, 2.4, 1);
+          text(xx, y + fs * 2.62, fmt$(i * q.I1), fs * .82, C.pay, 1);
+          text(xx, y + fs * 4.75, i ? plural(i, u) : "0", fs * .78, C.time, 1);
         });
         if(st > 0){
           const xx = X(1), wS = tw(fmt$(2 * q.I1), fs * .82) * .62;
-          line(xx - wS, y + fs * 2.7, xx + wS, y + fs * 2.3, C.red, 2.2, st);
+          line(xx - wS, y + fs * 2.82, xx + wS, y + fs * 2.42, C.red, 2.2, st);
           text(xx, y + fs * 1.62, fmt$(tot2), fs * .86, C.ioi, st);
         }
         O.push(`</g>`);

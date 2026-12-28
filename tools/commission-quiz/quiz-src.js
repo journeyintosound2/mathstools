@@ -451,7 +451,7 @@ function qBreakEven(){
     ST[1].t = `${pcS(d)} of the sales is ${fmt$(ret)}`;
     ST[1].tip = `Offer A pays ${pcS(R1)} of the sales and Offer B ${pcS(R2)}, so A earns ${pcS(d)} more of every dollar sold. They pay the same when that extra ${pcS(d)} makes up B's retainer: ${pcS(d)} of the sales pairs with ${fmt$(ret)}.`;
     const last = ST.length - 1 - (ST[ST.length - 1].ph === "check" ? 1 : 0);
-    ST[last].tip = `The sales are 100 lots of 1%. Multiply both lines by 100: at ${fmt$(q.S)} of sales the two offers pay the same.`;
+    ST[last].tip = `The sales are 100 lots of 1%. Multiply above and below by 100: at ${fmt$(q.S)} of sales the two offers pay the same.`;
     const ck = ST.find(s => s.ph === "check");
     if(ck){ ck.t = "Check it"; ck.tip = `Offer A: ${pcS(R1)} of ${fmt$(q.S)} = ${fmt$(q.S * R1 / 100)}. Offer B: ${fmt$(ret)} + ${pcS(R2)} of ${fmt$(q.S)} = ${fmt$(ret + q.S * R2 / 100)}. The same.`; }
   };
@@ -712,7 +712,7 @@ function feedback(it){
   const s = it.steps[0];
   if(s.first === null){
     if(s.nudgeText) return setPrompt(s.nudgeText, "warn");
-    return setPrompt(`<span class="hIco" aria-hidden="true">${stacked() ? "↓" : "→"}</span><span>Use the number lines if they help: Show me, or drag along them</span>`, "hint");
+    return setPrompt(`<span class="hIco" aria-hidden="true">${stacked() ? "↓" : "→"}</span><span>Stuck? Press Show me, or drag along the line</span>`, "hint");
   }
   if(s.skipped) return setPrompt(`<b>Skipped.</b> ${s.why()}`, "bad");
   if(s.first) return setPrompt(`<b>✓ Right first time!</b>`, "good");

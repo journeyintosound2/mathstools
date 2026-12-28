@@ -302,7 +302,24 @@ function buildDistractors(question, correct) {
     .map(normaliseChoiceText)
     .filter(Boolean)
     .filter(isRenderableChoice)
-    .filter(choice => choice !== correct);
+    .filter(choice => sameThing(choice) !== sameThing(correct));
+}
+
+/* "260 m" and "260m" are one answer, and so are "2x + 3" and "2x+3" */
+function sameThing(text) {
+  return String(text).replace(/\s+/g, "");
+}
+
+/* An amount: a number and what it counts or measures ("260 m", "9 cups", "$3.50/kg").
+   It isn't algebra, and a wrong amount has to be written the same way as the right one. */
+function isAmount(text) {
+  const t = String(text).trim();
+  return /^\d[\d.,\s]*\s[a-zA-Zµ%°][a-zA-Zµ²³/°%'’\s-]*$/.test(t) || /^\$\d[\d.,\s]*(?:\s?\/?\s?[a-zA-Z][a-zA-Z\s/]*)?$/.test(t);
+}
+
+/* words ("Line B", "litres (L)"), not letters that stand for numbers */
+function hasWords(text) {
+  return /[a-zA-Z]{4,}|(?:^|[^a-zA-Z])(?:kg|cm|mm|km|mL|min|am|pm|the|yes|no)(?![a-zA-Z])/i.test(String(text));
 }
 
 // A choice is renderable if it contains no leftover markup tokens other than
@@ -587,7 +604,12 @@ function numericDistractors(question, correct) {
   const parsed = parseNumberWithSuffix(correct);
   if (!parsed) return [];
 
-  const { value, suffix, prefix } = parsed;
+  const { value, prefix } = parsed;
+  const amount = isAmount(correct);
+  const suffix = amount && /\d\s+\D+$/.test(String(correct)) ? ` ${parsed.suffix}` : parsed.suffix;
+
+  if (amount) return amountDistractors(value, suffix, prefix, correct);
+
   const out = [];
 
   out.push(formatNumber(value + 1, suffix, prefix));
@@ -615,7 +637,27 @@ function numericDistractors(question, correct) {
     out.push(formatNumber(360 - value, "°", prefix));
   }
 
-  return out;
+  // a percentage, an angle or a price that is less than nothing isn't tempting, and nor is "0x"
+  const kept = out.filter(t => !(value > 0 && /^[%°]/.test(suffix) && /^\D*[-−]/.test(t)) && !(suffix && /^[-−]?0[a-zA-Z]/.test(t)));
+  // 19 418 has a space in it, so its wrong answers do too
+  return /\d\s\d{3}(?!\d)/.test(String(correct)) ? kept.map(t => t.replace(/\B(?=(\d{3})+(?!\d))/g, " ")) : kept;
+}
+
+
+/* Wrong amounts: never less than nothing, and written like the right one, cents and all */
+function amountDistractors(value, suffix, prefix, correct) {
+  const cents = prefix === "$" && /\.\d\d(?!\d)/.test(String(correct));
+  const spaced = /\d\s\d{3}/.test(String(correct));
+  const show = n => {
+    let t = cents ? n.toFixed(2) : formatPlainNumber(n);
+    if (spaced && n >= 1000) t = t.replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+    return `${prefix}${t}${suffix}`;
+  };
+  if (/^\s?o['’]clock$/.test(suffix)) return [1, 2, 11, 6].map(k => show((value - 1 + k) % 12 + 1));
+  const step = value >= 10 ? 10 : 1;
+  return [value + 1, value - 1, value + step, value - step, value * 2, value / 2, value * 10, value / 10, value + 2]
+    .filter(n => n > 0 && n !== value && (Number.isInteger(n) || !Number.isInteger(value) || cents))
+    .map(show);
 }
 
 
@@ -646,25 +688,25 @@ function financialBInterestDistractors(question, correct) {
   return out;
 }
 
+const LETTER_IS_NUMBER = /^([a-zA-Z])\s*=\s*([-−]?\d+(?:\.\d+)?)(°|\s+[a-zA-Zµ][a-zA-Zµ²³/]*)?$/;
+
 function equationDistractors(question, correct) {
   if (!String(correct).includes("=")) return [];
 
-  const match = String(correct).match(/^([a-zA-Z])\s*=\s*(-?\d+(?:\.\d+)?)/);
+  // "C = 8k + 30" isn't "C = 8", so nothing but a unit can come after the number
+  const match = String(correct).match(LETTER_IS_NUMBER);
   if (!match) return [];
 
   const variable = match[1];
-  const value = Number(match[2]);
-  const out = [
-    `${variable} = ${formatPlainNumber(-value)}`,
-    `${variable} = ${formatPlainNumber(value + 1)}`,
-    `${variable} = ${formatPlainNumber(value - 1)}`
-  ];
+  const value = Number(match[2].replace("−", "-"));
+  const unit = match[3] || "";
+  const wrong = [unit ? value * 2 : -value, value + 1, value - 1, value + 2];
 
-  if (Math.abs(value) >= 2) {
-    out.push(`${variable} = ${formatPlainNumber(value * 2)}`);
-  }
+  if (Math.abs(value) >= 2) wrong.push(value * 2);
 
-  return out;
+  return wrong
+    .filter(n => n !== value && !(unit && value > 0 && n <= 0))
+    .map(n => `${variable} = ${formatPlainNumber(n)}${unit}`);
 }
 
 function algebraicDistractors(question, correct) {
@@ -686,16 +728,25 @@ function algebraicDistractors(question, correct) {
     return out;
   }
 
+  // "9 cups" isn't 9 × c × u × p × s, and "Line B" isn't a product
+  // and x² = 1 is as true as x = 1
+  if (isAmount(text) || hasWords(text) || LETTER_IS_NUMBER.test(text)) return out;
+
   if (/[a-zA-Z]/.test(text)) {
     out.push(text.replace(/\s*\+\s*/g, " − "));
-    out.push(text.replace(/\s*−\s*/g, " + "));
+    out.push(text.replace(/([\w²³)])\s*[-−]\s*/g, "$1 + "));
     out.push(text.replace(/(\d)([a-zA-Z])/g, "$1 + $2"));
     out.push(text.replace(/\(([^)]+)\)/g, "$1"));
 
     // Common Stage 5 algebra expansion errors.
-    out.push(text.replace(/[a-zA-Z]²/g, match => match.slice(0, 1)));
-    out.push(text.replace(/([a-zA-Z])(?!²)/g, "$1²"));
-    out.push(text.replace(/\s+/g, ""));
+    if (!/sin|cos|tan|log/i.test(text)) {
+      out.push(text.replace(/[a-zA-Z]²/g, match => match.slice(0, 1)));
+      out.push(text.replace(/([a-zA-Z])(?!²)/g, "$1²"));
+    }
+
+    // one number that is out by 1
+    out.push(text.replace(/(\d+)(?!.*\d)/, n => String(Number(n) + 1)));
+    out.push(text.replace(/\d+/, n => String(Number(n) + 1)));
   }
 
   return out;
@@ -731,8 +782,8 @@ function shuffleUnique(values, correct) {
   for (const value of values) {
     const cleaned = normaliseChoiceText(value);
     if (!cleaned) continue;
-    if (seen.has(cleaned)) continue;
-    seen.add(cleaned);
+    if (seen.has(sameThing(cleaned))) continue;
+    seen.add(sameThing(cleaned));
     unique.push(cleaned);
   }
 

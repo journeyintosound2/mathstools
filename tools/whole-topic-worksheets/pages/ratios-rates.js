@@ -47,13 +47,13 @@
     translateTopic: 'Ratios and Rates', defaultCount: 12, statements: STATEMENTS,
     stmtOf: {
       'b-simplify': 'simplify-ratios', 'b-equivalent': 'simplify-ratios', 'b-fraction': 'ratio-problems', 'b-share': 'ratio-problems',
-      'b-unit-rate': 'simplify-rates', 'b-use-rate': 'rate-problems', 'b-dt-read': 'distance-time',
+      'b-ratio-or-rate': 'simplify-rates', 'b-unit-rate': 'simplify-rates', 'b-use-rate': 'rate-problems', 'b-dt-read': 'distance-time',
       'e-simplify-units': 'simplify-ratios', 'e-share3': 'ratio-problems', 'e-known-part': 'ratio-problems', 'e-difference': 'ratio-problems',
-      'e-scale': 'ratio-problems', 'e-convert-rate': 'simplify-rates', 'e-best-buy': 'rate-problems', 'e-sdt': 'rate-problems',
+      'e-compare': 'ratio-problems', 'e-from-fraction': 'ratio-problems', 'e-mix': 'ratio-problems', 'e-scale': 'ratio-problems', 'e-both-rates': 'simplify-rates', 'e-who-faster': 'simplify-rates', 'e-convert-rate': 'simplify-rates', 'e-best-buy': 'rate-problems', 'e-dollar-buys': 'rate-problems', 'e-start-charge': 'rate-problems', 'e-sdt': 'rate-problems',
       'e-dt-speed': 'distance-time', 'e-dt-interpret': 'distance-time'
     },
-    order: ['b-simplify', 'b-equivalent', 'b-fraction', 'b-share', 'b-unit-rate', 'b-use-rate', 'b-dt-read', 'p-dt-draw-b',
-      'e-simplify-units', 'e-share3', 'e-known-part', 'e-difference', 'e-scale', 'e-convert-rate', 'e-best-buy', 'e-sdt',
+    order: ['b-simplify', 'b-equivalent', 'b-fraction', 'b-share', 'b-ratio-or-rate', 'b-unit-rate', 'b-use-rate', 'b-dt-read', 'p-dt-draw-b',
+      'e-simplify-units', 'e-share3', 'e-known-part', 'e-difference', 'e-from-fraction', 'e-compare', 'e-mix', 'e-scale', 'e-both-rates', 'e-who-faster', 'e-convert-rate', 'e-best-buy', 'e-dollar-buys', 'e-start-charge', 'e-sdt',
       'e-dt-speed', 'e-dt-interpret', 'p-dt-draw-e'],
     paperTypes: [
       { id: 'p-dt-draw-b', level: 'basic', stmt: 'distance-time', label: 'Draw a distance–time graph', gen: () => drawWalk(2, false) },

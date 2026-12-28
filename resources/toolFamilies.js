@@ -203,7 +203,9 @@ window.MMT_TOOL_FAMILIES = {
   ],
   "/interactive-tools/stage-5/algebra/walk-the-graph/": [
     "/interactive-tools/stage-5/algebra/walk-the-graph/lesson-plan.html",
+    "/worksheet-creators/stage-4/ratios-rates/rates-and-distance-time-graphs.html?types=K,L,M,N,O",
     "/worksheet-creators/stage-5/algebra/linear-relationships.html?types=A,B",
+    "/online-quizzes/stage-4/ratios-rates/distance-time-graphs.html",
     "/online-quizzes/stage-5/algebra/linear-relationships/reading-graphs.html"
   ],
   "/interactive-tools/stage-5/algebra/walk-the-graph/?tab=4": [
@@ -610,12 +612,26 @@ window.MMT_TOOL_FAMILIES = {
   ],
 
   /* ---- Stage 4 · Ratios and rates ---- */
-  "/interactive-tools/stage-4/ratios-rates/how-many-times-as-much/": [],
-  "/interactive-tools/stage-4/ratios-rates/is-it-worth-it/": [],
-  "/interactive-tools/stage-4/ratios-rates/can-you-stack-them/": [],
+  "/interactive-tools/stage-4/ratios-rates/how-many-times-as-much/": [
+    "/worksheet-creators/stage-4/ratios-rates/stacked-bar-ratio.html",
+    "/online-quizzes/stage-4/ratios-rates/comparing-and-simplifying-ratios.html",
+    "/online-quizzes/stage-4/ratios-rates/ratios-and-rates-mixed.html"
+  ],
+  "/interactive-tools/stage-4/ratios-rates/is-it-worth-it/": [
+    "/worksheet-creators/stage-4/ratios-rates/rates-and-distance-time-graphs.html",
+    "/online-quizzes/stage-4/ratios-rates/best-buys-speed-and-other-rates.html",
+    "/online-quizzes/stage-4/ratios-rates/distance-time-graphs.html",
+    "/online-quizzes/stage-4/ratios-rates/ratios-and-rates-mixed.html"
+  ],
+  "/interactive-tools/stage-4/ratios-rates/can-you-stack-them/": [
+    "/worksheet-creators/stage-4/ratios-rates/rates-and-distance-time-graphs.html",
+    "/online-quizzes/stage-4/ratios-rates/rates-and-their-units.html",
+    "/online-quizzes/stage-4/ratios-rates/ratios-and-rates-mixed.html"
+  ],
   "/interactive-tools/stage-4/ratios-rates/stacked-bar-ratio/": [
     "/worksheet-creators/stage-4/ratios-rates/stacked-bar-ratio.html",
-    "/online-quizzes/stage-4/ratios-rates/stacked-bar-ratio.html"
+    "/online-quizzes/stage-4/ratios-rates/stacked-bar-ratio.html",
+    "/online-quizzes/stage-4/ratios-rates/ratios-and-rates-mixed.html"
   ],
 
   /* ---- Stage 5 ---- */
@@ -943,6 +959,9 @@ window.MMT_TOOL_FAMILIES = {
     "/worksheet-creators/stage-5/statistics-probability/conditions-and-claims.html?types=J,K,L,M,N",
     "/online-quizzes/stage-5/statistics-probability/venn-diagrams-tables-and-claims/given-that.html",
     "/online-quizzes/stage-5/statistics-probability/venn-diagrams-tables-and-claims/mixed.html"
+  ],
+  "/interactive-tools/stage-4/statistics-probability/are-you-in/": [
+    "/interactive-tools/stage-4/statistics-probability/are-you-in/cards.html"
   ],
   "/interactive-tools/stage-4/statistics-probability/bin-toss/": [
     "/interactive-tools/stage-4/statistics-probability/bin-toss/student-interactive/"

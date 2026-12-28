@@ -101,45 +101,42 @@
     }).join("") + "</tr>").join("") + "</table>";
   }
 
-  /* ---------------------------------------------------------- number lines (mm), like the teaching tool */
+  /* ---------------------------------------------------------- the double number line (mm), like the teaching tool: one line, the first amount above it and the second below it. With three amounts the middle one is written on the line */
   const COL = { pay:"#1d4ed8", hrs:"#0f766e", wk:"#475569", pct:"#b45309", key:"#15803d", tick:"#111827", guide:"#cbd5e1" };
   function nlSVG(o, opts, key, wmm){
-    const W = Math.min(wmm, o.w || 172), rows = o.rows, n = rows.length;
-    const padL = 25, padR = 9, x0 = padL, x1 = W - padR, gap = o.gap || 13.5, top = o.gap ? 7.6 : 8.5;
-    const H = top + (n - 1) * gap + (o.gap ? 8.2 : 9.5);
+    const W = Math.min(wmm, o.w || 172), rows = o.rows, n = rows.length, three = n > 2, end = three ? 10 : 6;
+    const padL = 25, padR = 9, x0 = padL, x1 = W - padR, d = three ? 6.7 : 4.9, y0 = d + 3.3;
     const vmax = o.vmax || Math.max(...o.marks.map(m => m.v));
-    let xs = o.marks.map(m => x0 + (m.v / vmax) * (x1 - x0 - 6));
+    let xs = o.marks.map(m => x0 + (m.v / vmax) * (x1 - x0 - end));
     const order = o.marks.map((m, i) => i).sort((a, b) => o.marks[a].v - o.marks[b].v);
     let scaled = true;
     for(let k = 1; k < order.length; k++) if(xs[order[k]] - xs[order[k - 1]] < (o.minGap || 17)) scaled = false;
-    if(!scaled){ order.forEach((i, k) => { xs[i] = x0 + k / (order.length - 1) * (x1 - x0 - 6); }); }
+    if(!scaled){ order.forEach((i, k) => { xs[i] = x0 + k / (order.length - 1) * (x1 - x0 - end); }); }
+    const H = y0 + d + 3.3 + (three && !scaled ? 2 : 0);
     const bw = opts.bw, cOf = c => bw ? "#111827" : (COL[c] || "#111827");
     const n2 = v => v.toFixed(2);
     let g = "";
     const T = (x, y, s, fill, size, weight, anchor) => `<text x="${n2(x)}" y="${n2(y)}" font-size="${n2(size || 3.6)}" fill="${fill}" font-weight="${weight || 700}" text-anchor="${anchor || "middle"}" dominant-baseline="central">${s}</text>`;
-    const yOf = r => top + r * gap;
-    order.forEach(i => { g += `<line x1="${n2(xs[i])}" y1="${n2(yOf(0))}" x2="${n2(xs[i])}" y2="${n2(yOf(n - 1))}" stroke="${COL.guide}" stroke-width="0.3" stroke-dasharray="1 1"/>`; });
+    const yOf = r => three ? y0 + (r - 1) * d : y0 + (r ? d : -d);
+    g += `<line x1="${n2(x0)}" y1="${n2(y0)}" x2="${n2(x1 + 1)}" y2="${n2(y0)}" stroke="${COL.tick}" stroke-width="0.6"/><polygon points="${n2(x1 + 3)},${n2(y0)} ${n2(x1 + .4)},${n2(y0 - 1.3)} ${n2(x1 + .4)},${n2(y0 + 1.3)}" fill="${COL.tick}"/>`;
+    order.forEach(i => { const e = three ? d - 2.6 : 2; g += `<line x1="${n2(xs[i])}" y1="${n2(y0 - e)}" x2="${n2(xs[i])}" y2="${n2(y0 + e)}" stroke="${COL.tick}" stroke-width="0.5"/>`; });
     rows.forEach((r, ri) => {
       const y = yOf(ri);
-      g += `<line x1="${n2(x0)}" y1="${n2(y)}" x2="${n2(x1)}" y2="${n2(y)}" stroke="${cOf(r.c)}" stroke-width="0.55"/>`;
-      g += `<polygon points="${n2(x1 + 2.2)},${n2(y)} ${n2(x1 - .4)},${n2(y - 1.2)} ${n2(x1 - .4)},${n2(y + 1.2)}" fill="${cOf(r.c)}"/>`;
       g += T(2, y, r.name, cOf(r.c), 2.6, 900, "start");
       o.marks.forEach((m, i) => {
-        g += `<line x1="${n2(xs[i])}" y1="${n2(y - 1.5)}" x2="${n2(xs[i])}" y2="${n2(y + 1.5)}" stroke="${COL.tick}" stroke-width="0.4"/>`;
         const lab = m.t[ri]; if(lab == null || lab === "") return;
-        const ly = ri === 0 ? y - 4 : y + 4.3;
+        const words = lab.blank ? lab.ans : lab, on = three && ri === 1 && (key || !lab.blank) ? `<rect x="${n2(xs[i] - String(words).length * 3.5 * .31 - .8)}" y="${n2(y - 2.4)}" width="${n2(String(words).length * 3.5 * .62 + 1.6)}" height="4.8" fill="#fff"/>` : "";      /* a word on the line has a white patch behind it */
         if(lab.blank){
-          if(key) g += T(xs[i], ly, esc(lab.ans), COL.key, 3.5, 800);
-          else g += `<rect x="${n2(xs[i] - 8)}" y="${n2(ly - 2.9)}" width="16" height="5.8" rx="1" fill="#fff" stroke="#111827" stroke-width="0.35"/>`;
-        } else g += T(xs[i], ly, esc(lab), cOf(r.c), 3.5, 700);
+          if(key) g += on + T(xs[i], y, esc(lab.ans), COL.key, 3.5, 800);
+          else g += `<rect x="${n2(xs[i] - 8)}" y="${n2(y - 2.9)}" width="16" height="5.8" rx="1" fill="#fff" stroke="#111827" stroke-width="0.35"/>`;
+        } else g += on + T(xs[i], y, esc(lab), cOf(r.c), 3.5, 700);
       });
     });
-    if(!scaled) g += T(x0 + 3, yOf(0) + gap / 2, "not to scale", "#94a3b8", 2.3, 800, "start");
+    if(!scaled) g += three ? T(x1 + 3, H - 1.3, "not to scale", "#94a3b8", 2.2, 800, "end") : T(2, y0, "not to scale", "#94a3b8", 2.2, 800, "start");
     return `<svg class="nl" viewBox="0 0 ${n2(W)} ${n2(H)}" width="${n2(W)}mm" height="${n2(H)}mm" font-family="Inter, Arial, sans-serif">${g}</svg>`;
   }
   /* the tool's two relationships, one under the other */
-  const G2 = 11.4;      /* the gap between a pair of lines, when two pairs share a card */
-  const twoLines = (a, b) => (op, key, w) => `<div class="nl2"><div class="nlCap c1">1&nbsp; A percentage of the principal</div>${nlSVG(Object.assign({ gap:G2 }, a), op, key, w)}<div class="nlCap c2">2&nbsp; Interest over time</div>${nlSVG(Object.assign({ gap:G2 }, b), op, key, w)}</div>`;
+  const twoLines = (a, b) => (op, key, w) => `<div class="nl2"><div class="nlCap c1">1&nbsp; A percentage of the principal</div>${nlSVG(a, op, key, w)}<div class="nlCap c2">2&nbsp; Interest over time</div>${nlSVG(b, op, key, w)}</div>`;
 
   /* ---------------------------------------------------------- graphs (mm): squares, labelled axes, lines */
   function graphSVG(o, opts, key){
@@ -253,10 +250,10 @@
       const far = big ? 2 * T : 20;
       return { full:true, pc:2, text:`${stem(ctx, N, n)} for <b>${T} years</b>.`,
         fig:twoLines({ rows:ROWS_P, marks:pctMarks(n.P, n.r), w:172 }, { rows:ROWS_T, marks:tm, w:172 }),
-        parts:withLabs([ PT("", `Fill in the first lines: one year's interest.`, `${pct(n.r)} of ${$c(n.P)} is ${$c(n.I1)}`, benchWhy(n.P, n.r), { lines:0 }),
-          PT("", `Copy it to 1 year on the second lines; fill in the rest.`, [...new Set(stones)].sort((a, b) => a - b).map(v => `${plural(v, "year")} → ${$c(v * n.I1)}`).join("; "), [...new Set(stones)].filter(v => v > 1).sort((a, b) => a - b).map(v => eq(`${v} ${X} ${$c(n.I1)}`, $c(v * n.I1))).join("; ") + ".", { lines:0 }),
+        parts:withLabs([ PT("", `Fill in the first line: one year's interest.`, `${pct(n.r)} of ${$c(n.P)} is ${$c(n.I1)}`, benchWhy(n.P, n.r), { lines:0 }),
+          PT("", `Copy it to 1 year on the second line; fill in the rest.`, [...new Set(stones)].sort((a, b) => a - b).map(v => `${plural(v, "year")} → ${$c(v * n.I1)}`).join("; "), [...new Set(stones)].filter(v => v > 1).sort((a, b) => a - b).map(v => eq(`${v} ${X} ${$c(n.I1)}`, $c(v * n.I1))).join("; ") + ".", { lines:0 }),
           PN("", `How many years for the interest to reach <b>${$c(far * n.I1)}</b>?`, far, "years", eq(`${$c(far * n.I1)} ${DV} ${$c(n.I1)}`, String(far)), { work:0 }),
-          PT("", `Explain how you went from 1 year to ${T} years.`, T <= 4 ? `Multiply both lines by ${T}.` : T === 5 ? "× 10, then halve both lines." : T < 10 ? `× 10, then take away ${plural(10 - T, "year")}'s interest (or × ${T}).` : T % 10 === 0 ? `× 10, then × ${T / 10}.` : `× 10, then add ${plural(T - 10, "year")}'s interest.`, `Check: ${eq(`${T} ${X} ${$c(n.I1)}`, $c(n.I))}.`, { lines:1 }) ]) };
+          PT("", `Explain how you went from 1 year to ${T} years.`, T <= 4 ? `Multiply above and below by ${T}.` : T === 5 ? "× 10, then halve both lines." : T < 10 ? `× 10, then take away ${plural(10 - T, "year")}'s interest (or × ${T}).` : T % 10 === 0 ? `× 10, then × ${T / 10}.` : `× 10, then add ${plural(T - 10, "year")}'s interest.`, `Check: ${eq(`${T} ${X} ${$c(n.I1)}`, $c(n.I))}.`, { lines:1 }) ]) };
     }
     if(L === "medium"){
       const m = pick(i % 2 === 0 ? [18, 30, 6, 9, 15] : [7, 10, 5, 4, 8]), n = nums("mild", { rates:[4, 5, 6, 8, 9, 12, 3] });
@@ -268,8 +265,8 @@
       const I = n.I1 * m / 12;
       return { full:true, pc:2, text:`${stem(ctx, N, n)} for <b>${m} months</b>. The rate is for a year, so months get a line of their own: 12 months sit under 1 year.`,
         fig:twoLines({ rows:ROWS_P, marks:pctMarks(n.P, n.r), w:172 }, { rows:ROWS3, marks, w:172 }),
-        parts:withLabs([ PT("", "Fill in the first lines: one year's interest.", $c(n.I1), benchWhy(n.P, n.r), { lines:0 }),
-          PT("", "Fill in the boxes on the second lines.", marks.slice(1).map(k => `${k.v} months → ${$c(n.I1 * k.v / 12)}`).join("; "), marks.slice(1).map(k => eq(`${$c(n.I1)} ${X} ${k.v} ${DV} 12`, $c(n.I1 * k.v / 12))).join("; ") + ".", { lines:0 }),
+        parts:withLabs([ PT("", "Fill in the first line: one year's interest.", $c(n.I1), benchWhy(n.P, n.r), { lines:0 }),
+          PT("", "Fill in the boxes on the second line.", marks.slice(1).map(k => `${k.v} months → ${$c(n.I1 * k.v / 12)}`).join("; "), marks.slice(1).map(k => eq(`${$c(n.I1)} ${X} ${k.v} ${DV} 12`, $c(n.I1 * k.v / 12))).join("; ") + ".", { lines:0 }),
           P$("", `Find the interest for ${m} months.`, I, `${m} months is ${yrsW(m)}: ${eq(`${$c(n.I1)} ${X} ${m} ${DV} 12`, $c(I))}.`, { work:0 }),
           PT("", `What fraction of a year is ${m} months?`, yrsW(m), eq(`${m} ${DV} 12`, yrsS(m)) + ".", { lines:1 }) ]) };
     }
@@ -281,18 +278,18 @@
       const pm = [{ v:0, t:["$0", "0"] }, { v:r, t:[B($c(I1)), pct(r)] }, { v:1, t:[r === 1 ? null : B($c(P / 100)), r === 1 ? null : "1%"] }, { v:100, t:[$c(P), "100%"] }].filter(k => k.t[0] !== null);
       return { full:true, pc:2, text:`${N} ${ctx === "inv" ? "invests" : "borrows"} <b>${$c(P)}</b> at <b>${pct(r)} per month</b> simple interest for <b>${T} years</b>. The rate is for a month, so the years get a line of their own.`,
         fig:twoLines({ rows:ROWS_P, marks:pm, w:172 }, { rows:ROWS3, marks, w:172 }),
-        parts:withLabs([ PT("", "Fill in the first lines: one month's interest.", $c(I1), eq(`${dc(r)} ${X} ${$c(P)}`, $c(I1)) + ".", { lines:0 }),
-          PT("", "Fill in the boxes on the second lines.", `12 months → ${$c(12 * I1)}; ${12 * T} months → ${$c(12 * T * I1)}`, `${eq(`12 ${X} ${$c(I1)}`, $c(12 * I1))}; ${eq(`${T} ${X} 12`, String(12 * T))} months; ${eq(`${12 * T} ${X} ${$c(I1)}`, $c(12 * T * I1))}.`, { lines:0 }),
+        parts:withLabs([ PT("", "Fill in the first line: one month's interest.", $c(I1), eq(`${dc(r)} ${X} ${$c(P)}`, $c(I1)) + ".", { lines:0 }),
+          PT("", "Fill in the boxes on the second line.", `12 months → ${$c(12 * I1)}; ${12 * T} months → ${$c(12 * T * I1)}`, `${eq(`12 ${X} ${$c(I1)}`, $c(12 * I1))}; ${eq(`${T} ${X} 12`, String(12 * T))} months; ${eq(`${12 * T} ${X} ${$c(I1)}`, $c(12 * T * I1))}.`, { lines:0 }),
           PR("", `What yearly rate is the same as ${pct(r)} per month?`, 12 * r, eq(`12 ${X} ${pct(r)}`, pct(12 * r)) + ".", { work:0 }),
           P$("", `Check the ${T} years' interest with that yearly rate.`, 12 * T * I1, eq(`${dc(12 * r)} ${X} ${$c(P)} ${X} ${T}`, $c(12 * T * I1)), { work:0 }) ]) };
     }
     const n = nums("mild", { rates:[3, 4, 6, 7, 8, 9, 12], T:[3, 4, 5, 6, 8] }), T = n.T;
     const tm = [{ v:0, t:["$0", "0"] }, { v:1, t:[B($c(n.I1)), "1 year"] }, { v:T, t:[$c(n.I), `${T} years`] }];
     const pm = [{ v:0, t:["$0", "0"] }, { v:1, t:[B($c(n.P / 100)), "1%"] }, { v:n.r, t:[B($c(n.I1)), B(pct(n.r))] }, { v:100, t:[$c(n.P), "100%"] }];
-    return { full:true, pc:2, text:`<b>Working backwards.</b> ${N} ${ctx === "inv" ? "invests" : "borrows"} <b>${$c(n.P)}</b> for <b>${T} years</b> and ${earns(ctx)}s <b>${$c(n.I)}</b> simple interest. Use the lines to find the interest rate. This time, start with the time lines.`,
-      fig:(op, key, w) => `<div class="nl2"><div class="nlCap c2">1&nbsp; Interest over time</div>${nlSVG({ rows:ROWS_T, marks:tm, w:172, gap:G2 }, op, key, w)}<div class="nlCap c1">2&nbsp; A percentage of the principal</div>${nlSVG({ rows:ROWS_P, marks:pm, w:172, gap:G2 }, op, key, w)}</div>`,
-      parts:withLabs([ P$("", "Fill in the first lines: one year's interest.", n.I1, eq(`${$c(n.I)} ${DV} ${T}`, $c(n.I1)), { work:0 }),
-        PR("", "Fill in the second lines: the rate per annum.", n.r, `1% is ${eq(`${$c(n.P)} ${DV} 100`, $c(n.P / 100))}, and ${eq(`${$c(n.I1)} ${DV} ${$c(n.P / 100)}`, String(n.r))}, so ${pct(n.r)} p.a.`, { work:0 }) ]) };
+    return { full:true, pc:2, text:`<b>Working backwards.</b> ${N} ${ctx === "inv" ? "invests" : "borrows"} <b>${$c(n.P)}</b> for <b>${T} years</b> and ${earns(ctx)}s <b>${$c(n.I)}</b> simple interest. Use the double number lines to find the interest rate. This time, start with the time lines.`,
+      fig:(op, key, w) => `<div class="nl2"><div class="nlCap c2">1&nbsp; Interest over time</div>${nlSVG({ rows:ROWS_T, marks:tm, w:172 }, op, key, w)}<div class="nlCap c1">2&nbsp; A percentage of the principal</div>${nlSVG({ rows:ROWS_P, marks:pm, w:172 }, op, key, w)}</div>`,
+      parts:withLabs([ P$("", "Fill in the first line: one year's interest.", n.I1, eq(`${$c(n.I)} ${DV} ${T}`, $c(n.I1)), { work:0 }),
+        PR("", "Fill in the second line: the rate per annum.", n.r, `1% is ${eq(`${$c(n.P)} ${DV} 100`, $c(n.P / 100))}, and ${eq(`${$c(n.I1)} ${DV} ${$c(n.P / 100)}`, String(n.r))}, so ${pct(n.r)} p.a.`, { work:0 }) ]) };
   }
 
   /* =====================================================================

@@ -89,6 +89,18 @@ const RATE_CTX = [
   { s: (q, t) => `A worker earns $${q} for ${t} hours of work.`, ask: "What is the hourly rate of pay?", u: "per hour", pre: "$", q: [18, 40], t: [3, 8] },
   { s: (q, t) => `${t} kg of apples cost $${q}.`, ask: "What is the cost per kilogram?", u: "per kg", pre: "$", q: [3, 9], t: [2, 6] }
 ];
+add("basic", "b-ratio-or-rate", "Ratio or rate?", () => {
+  const RATIO = [`${pick([2, 3, 4])} cups of rice to ${pick([5, 7, 9])} cups of water`, `${pick([12, 14, 16])} girls to ${pick([11, 13, 15])} boys`, `${pick([3, 5])} blue tiles to ${pick([4, 8])} white tiles`,
+    `${pick([20, 30, 40])} cm of ribbon to ${pick([50, 70, 90])} cm of string`, `${pick([2, 3])} L of red paint to ${pick([5, 7])} L of white paint`];
+  const RATE = [[`$${pick([12, 15, 18])} for 3 kg of apples`, "dollars and kilograms"], [`${pick([150, 180, 240])} km in 3 hours`, "kilometres and hours"], [`${pick([40, 48, 60])} L in 4 minutes`, "litres and minutes"],
+    [`$${pick([50, 60, 70])} for 2 hours of work`, "dollars and hours"], [`${pick([80, 90, 100])} words in 2 minutes`, "words and minutes"]];
+  if (Math.random() < 0.6) {
+    const [ok, units] = pick(RATE), opts = shuffle([ok, ...shuffle(RATIO).slice(0, 3)]);
+    return { prompt: "Which one of these is a <b>rate</b>?", mode: "mc", options: opts, correct: opts.indexOf(ok), why: `A rate compares two different units, and this one compares ${units}. In each of the others, both amounts are the same kind of thing.` };
+  }
+  const ok = pick(RATIO), opts = shuffle([ok, ...shuffle(RATE).slice(0, 3).map(z => z[0])]);
+  return { prompt: "Which one of these is a <b>ratio</b>, not a rate?", mode: "mc", options: opts, correct: opts.indexOf(ok), why: "Both amounts are the same kind of thing, so it is a ratio. Each of the others compares two different units, so it is a rate." };
+});
 add("basic", "b-unit-rate", "Write a rate per one unit", () => {
   const c = pick(RATE_CTX), r = ri(c.q[0], c.q[1]), t = ri(c.t[0], c.t[1]);
   const pre = c.pre || "";
@@ -151,14 +163,61 @@ add("expected", "e-difference", "Ratio problems from a difference", () => {
   const unit = ri(2, 15) * pick([1, 5]);
   return { prompt: `${p} and ${q} share some money in the ratio <span class="m">${R(a, b)}</span>. ${q} gets ${money((b - a) * unit)} more than ${p}. How much does ${p} get?`, diagram: bar([{ label: p, units: a }, { label: q, units: b }], ""), mode: "num", value: a * unit, pre: "$", why: `The difference is ${b} − ${a} = ${b - a} part${b - a === 1 ? "" : "s"} = ${money((b - a) * unit)}, so 1 part = ${money(unit)}. ${p}: ${a} × ${money(unit)} = ${money(a * unit)}.` };
 });
+add("expected", "e-compare", "Compare two mixes", () => {
+  let a, b, c, d; do { a = ri(1, 4); b = ri(2, 7); c = ri(1, 5); d = ri(2, 9); } while (a >= b || c >= d || gcd(a, b) !== 1 || gcd(c, d) !== 1 || b === d || a === c || a * d === c * b || b * d / gcd(b, d) > 40);
+  const L = b * d / gcd(b, d), A = a * L / b, B = c * L / d, cups = n => `${n} cup${n === 1 ? "" : "s"}`;
+  return { prompt: `Jug A has ${cups(a)} of cordial with ${cups(b)} of water. Jug B has ${cups(c)} of cordial with ${cups(d)} of water. Which one tastes stronger?`, mode: "mc", options: ["Jug A", "Jug B", "They taste the same"], correct: A > B ? 0 : 1, keepOrder: true,
+    why: `Use the same amount of water in both. Jug A is ${R(a, b)} = ${R(A, L)}, and Jug B is ${R(c, d)} = ${R(B, L)}. For ${L} cups of water, Jug ${A > B ? "A" : "B"} has more cordial.` };
+});
+add("expected", "e-from-fraction", "A ratio from a fraction", () => {
+  const ctx = pick([["goats", "sheep", "animals", "On a farm"], ["juniors", "seniors", "members", "In a swimming club"], ["red beads", "blue beads", "beads", "In a box"], ["novels", "comics", "books", "On a shelf"]]);
+  let n, d; do { d = ri(3, 10); n = ri(1, d - 1); } while (gcd(n, d) !== 1 || 2 * n === d);
+  return { prompt: `${ctx[3]}, ${frac(n, d)} of the ${ctx[2]} are ${ctx[0]}. The rest are ${ctx[1]}. Write the ratio of ${ctx[0]} to ${ctx[1]} in simplest form.`, mode: "ratio", parts: [n, d - n], answerHTML: R(n, d - n), why: `Think of ${d} equal parts, with ${n} for the ${ctx[0]}. That leaves ${d} − ${n} = ${d - n} for the ${ctx[1]}, so it is ${R(n, d - n)}.` };
+});
+add("expected", "e-mix", "Keep a mix in the same ratio", () => {
+  const ctx = pick([["cement", "sand", "buckets"], ["cordial", "water", "cups"], ["blue paint", "yellow paint", "litres"], ["oil", "vinegar", "spoonfuls"]]);
+  let a, b, k, have; do { [a, b] = coprime(1, 6); k = ri(2, 6); have = ri(2, b * k); } while (a >= b || b * k - have < 2 || have === a * k);
+  return { prompt: `A mix needs ${ctx[0]} and ${ctx[1]} in the ratio <span class="m">${R(a, b)}</span>. You have ${a * k} ${ctx[2]} of ${ctx[0]} and ${have} ${ctx[2]} of ${ctx[1]}, and you use all of the ${ctx[0]}. How many more ${ctx[2]} of ${ctx[1]} do you need?`, mode: "num", value: b * k - have, unit: ctx[2], why: `${a === 1 ? `1 part is ${k} ${ctx[2]}.` : `${a} parts are ${a * k} ${ctx[2]}, so 1 part = ${a * k} ÷ ${a} = ${k}.`} The mix needs ${b} × ${k} = ${b * k} ${ctx[2]} of ${ctx[1]}, and ${b * k} − ${have} = ${b * k - have}.` };
+});
 add("expected", "e-scale", "Scale drawings and maps", () => {
-  if (Math.random() < 0.5) {
+  const w = Math.random();
+  if (w > 0.7) {
+    const map = Math.random() < 0.5, cm = pick([2, 3, 4, 5, 6, 8]), sc = map ? pick([10000, 20000, 25000, 50000, 100000]) : pick([20, 50, 100, 200, 500]), real = cm * sc, km = real >= 100000 && real % 10000 === 0, told = km ? `${fmt(real / 100000)} km` : `${fmt(real / 100)} m`, d = map ? "map" : "plan";
+    return { prompt: `${map ? "A walking track" : "A hallway"} is ${told} long. It is ${cm} cm long on a ${d}. The scale of the ${d} is <span class="m">1 : ?</span>. What is the missing number?`, mode: "num", value: sc, why: `Use centimetres for both: ${told} = ${fmt(real)} cm. Then 1 cm on the ${d} is ${fmt(real)} ÷ ${cm} = ${fmt(sc)} cm, so the scale is 1 : ${fmt(sc)}.` };
+  }
+  if (w < 0.35) {
     const sc = pick([10000, 20000, 25000, 50000, 100000]), cm = pick([2, 3, 4, 5, 6, 8, 2.5, 3.5, 4.5]);
     const km = cm * sc / 100000;
     return { prompt: `A map has a scale of <span class="m">1 : ${fmt(sc)}</span>. Two towns are ${fmt(cm)} cm apart on the map. How far apart are they in real life, in kilometres?`, mode: "num", value: km, unit: "km", why: `Real distance = ${fmt(cm)} × ${fmt(sc)} = ${fmt(cm * sc)} cm = ${fmt(km)} km (100 000 cm = 1 km).` };
   }
   const sc = pick([50, 100, 200, 250]), m = pick([4, 5, 6, 8, 10, 12]);
   return { prompt: `A house plan is drawn to a scale of <span class="m">1 : ${sc}</span>. A room is ${m} m long. How long is it on the plan, in centimetres?`, mode: "num", value: m * 100 / sc, unit: "cm", why: `${m} m = ${m * 100} cm. Plan length = ${m * 100} ÷ ${sc} = ${fmt(m * 100 / sc)} cm.` };
+});
+add("expected", "e-both-rates", "Two unit rates from one pair", () => {
+  const k = pick([0, 1, 2]);
+  if (k === 0) {
+    const [n, d] = pick([[2, 5], [4, 5], [5, 4], [2, 8], [4, 10], [5, 2], [10, 4], [4, 20], [5, 20], [2, 20], [10, 25], [4, 2], [10, 8], [8, 10]]), c = pick([["m of ribbon", "m", "metre"], ["kg of potatoes", "kg", "kilogram"], ["L of juice", "L", "litre"]]);
+    const cost = d === 1 ? "costs" : "cost";
+    return Math.random() < 0.5
+      ? { prompt: `${n} ${c[0]} ${cost} $${d}. How much does 1 ${c[2]} cost?`, mode: "num", value: d / n, pre: "$", why: `1 ${c[2]} is what you want, so divide both by ${n}: $${d} ÷ ${n} = ${money(d / n)}.` }
+      : { prompt: `${n} ${c[0]} ${cost} $${d}. How much does $1 buy?`, mode: "num", value: n / d, unit: c[1], why: `$1 is what you want, so divide both by ${d}: ${n} ${c[1]} ÷ ${d} = ${fmt(n / d)} ${c[1]}.` };
+  }
+  const [t, l] = pick([[2, 5], [4, 10], [5, 20], [2, 20], [5, 25], [4, 20], [2, 8], [10, 40], [10, 4], [5, 2]]);
+  return k === 1
+    ? { prompt: `A tap fills ${l} L in ${t} minutes. How many litres does it fill in 1 minute?`, mode: "num", value: l / t, unit: "L", why: `1 minute is what you want, so divide both by ${t}: ${l} ÷ ${t} = ${fmt(l / t)} L.` }
+    : { prompt: `A tap fills ${l} L in ${t} minutes. How many minutes does it take to fill 1 L?`, mode: "num", value: t / l, unit: "min", why: `1 L is what you want, so divide both by ${l}: ${t} ÷ ${l} = ${fmt(t / l)} minutes.` };
+});
+add("expected", "e-who-faster", "Compare two rates", () => {
+  const c = pick([
+    { r: [40, 45, 50, 55, 60, 65], t: [2, 3, 4, 5], n: two(), s: (w, q, t) => `${w} types ${q} words in ${t} minutes.`, ask: "Who types faster?", one: "minute", u: "words", same: "They type at the same speed" },
+    { r: [12, 14, 15, 16, 18, 20], t: [2, 3, 4, 5], n: two(), s: (w, q, t) => `${w} rides ${q} km in ${t} hours.`, ask: "Who rides faster?", one: "hour", u: "km", same: "They ride at the same speed" },
+    { r: [6, 8, 9, 10, 12, 15], t: [3, 4, 5, 6, 8], n: ["Tap A", "Tap B"], s: (w, q, t) => `${w} fills ${q} L in ${t} minutes.`, ask: "Which tap is faster?", one: "minute", u: "L", same: "They fill at the same rate" }
+  ]);
+  const same = Math.random() < 0.2;
+  let r, t; do { r = shuffle(c.r).slice(0, 2); if (same) r[1] = r[0]; t = shuffle(c.t).slice(0, 2); } while (r[0] * t[0] === r[1] * t[1]);
+  const i = r[0] === r[1] ? 2 : r[0] > r[1] ? 0 : 1;
+  return { prompt: `${c.s(c.n[0], r[0] * t[0], t[0])} ${c.s(c.n[1], r[1] * t[1], t[1])} ${c.ask}`, mode: "mc", options: [c.n[0], c.n[1], c.same], correct: i, keepOrder: true,
+    why: `Compare the same time, 1 ${c.one}. ${c.n[0]}: ${r[0] * t[0]} ÷ ${t[0]} = ${r[0]} ${c.u}. ${c.n[1]}: ${r[1] * t[1]} ÷ ${t[1]} = ${r[1]} ${c.u}.` };
 });
 add("expected", "e-convert-rate", "Convert rates between units", () => {
   const k = pick([0, 1, 2, 3]);
@@ -181,6 +240,21 @@ add("expected", "e-best-buy", "Best buys", () => {
       why: `Cost per 100 ${item[1]}: A = $${u1.toFixed(2)}, B = $${u2.toFixed(2)}. ${better ? "B" : "A"} is cheaper per ${item[1]}.` };
   }
 });
+add("expected", "e-dollar-buys", "Best buys: what $1 buys", () => {
+  const [item, u] = pick([["muesli", "g"], ["rice crackers", "g"], ["juice", "mL"], ["shampoo", "mL"]]), V = [80, 100, 120, 125, 150, 160, 200, 250];
+  let g, d; do { g = shuffle(V).slice(0, 2); if (Math.random() < 0.15) g[1] = g[0]; d = shuffle([2, 3, 4, 5, 6]).slice(0, 2); } while (g[0] * d[0] === g[1] * d[1]);
+  const i = g[0] === g[1] ? 2 : g[0] > g[1] ? 0 : 1, am = k => `${fmt(g[k] * d[k])} ${u}`;
+  return { prompt: `Pack A is ${am(0)} of ${item} for $${d[0]}. Pack B is ${am(1)} of the same ${item} for $${d[1]}. Which pack gives you more for each dollar?`, mode: "mc", options: ["Pack A", "Pack B", "The same for both"], correct: i, keepOrder: true,
+    why: `What $1 buys: Pack A, ${fmt(g[0] * d[0])} ÷ ${d[0]} = ${g[0]} ${u}. Pack B, ${fmt(g[1] * d[1])} ÷ ${d[1]} = ${g[1]} ${u}.` };
+});
+add("expected", "e-start-charge", "When twice as far isn’t twice the cost", () => {
+  const s0 = pick([3, 4, 5, 6, 8, 10]), e = pick([2, 3, 4, 5]), n = pick([4, 5, 6, 10]), k = pick([2, 3]);
+  const c = pick([{ told: `A taxi charges $${s0} to start and then $${e} for each kilometre.`, was: `A trip of ${n} km costs`, ask: `How much does a trip of ${n * k} km cost?`, one: "kilometre", pl: "km" },
+    { told: `A bowling alley charges $${s0} for shoes and then $${e} for each game.`, was: `${n} games cost`, ask: `How much do ${n * k} games cost?`, one: "game", pl: "games" },
+    { told: `A bike shop charges $${s0} for a helmet and then $${e} for each hour.`, was: `A bike for ${n} hours costs`, ask: `How much does a bike for ${n * k} hours cost?`, one: "hour", pl: "hours" }]);
+  return { prompt: `${c.told} ${c.was} $${s0 + e * n}. ${c.ask}`, mode: "num", value: s0 + e * n * k, pre: "$",
+    why: `The $${s0} is paid once, however many ${c.pl} there are, so the cost isn’t ${k} times as much. ${n * k} × $${e} = $${n * k * e}, and $${n * k * e} + $${s0} = $${n * k * e + s0}.` };
+});
 add("expected", "e-sdt", "Speed, distance and time", () => {
   const k = pick([0, 1, 2]);
   if (k === 0) { const s = pick([12, 16, 18, 20, 24, 30]), h = pick([1.5, 2.5, 0.5, 1.25, 0.75]); const min = h * 60; const hh = Math.floor(h), mm = min - hh * 60; return { prompt: `A cyclist rides ${fmt(s * h)} km in ${hh ? hh + " h " : ""}${mm} min. What is her average speed?`, mode: "num", value: s, unit: "km/h", why: `${hh ? hh + " h " : ""}${mm} min = ${fmt(h)} h. Speed = ${fmt(s * h)} ÷ ${fmt(h)} = ${s} km/h.` }; }
@@ -199,7 +273,7 @@ add("expected", "e-dt-interpret", "Interpret a distance–time graph", () => {
   const kind = pick(["stop", "fast", "far"]);
   if (kind === "stop") {
     const stop = pick(legs.filter(l => l.kind === "stop"));
-    const others = shuffle(legs.filter(l => l !== stop)).slice(0, 3);
+    const others = shuffle(legs.filter(l => l.kind !== "stop")).slice(0, 3);   // never the other stop: that would be right as well
     const opts = shuffle([stop, ...others]);
     return { prompt: `During which time interval was the walker <b>stopped</b>?`, diagram: dtDiagram(j), mode: "mc", options: opts.map(lab), correct: opts.indexOf(stop), why: `A stop is a flat (horizontal) section: the time increases but the distance from home does not change.` };
   }
@@ -217,12 +291,17 @@ MMTQ.run({
   id: "ratios-rates", title: "Ratios and Rates", outcome: "MA4-RAT-C-01",
   toolId: "ratios-rates-quiz", tool: "ratios-rates-student-quiz", mastery: "ratios-and-rates",
   levels: {
-    basic: { sub: "Simplify ratios, share an amount, write and use simple rates, read a distance–time graph." },
-    expected: { sub: "Ratios with units and three parts, scale, converting rates, best buys, speed and distance–time graphs." }
+    basic: { sub: "Simplify ratios, share an amount, tell a ratio from a rate, write and use simple rates, read a distance–time graph." },
+    expected: { sub: "Ratios with units and three parts, comparing mixes, scale, converting and comparing rates, best buys, speed and distance–time graphs." }
   },
   related: [
-    { href: "/interactive-tools/stage-4/ratios-rates/stacked-bar-ratio/", label: "Stacked Bar Model — Ratio", small: "Teaching tool" },
-    { href: "/online-quizzes/stage-4/ratios-rates/stacked-bar-ratio.html", label: "Stacked Bar Model — Student Quiz", small: "Focused quiz" }
+    { href: "/interactive-tools/stage-4/ratios-rates/how-many-times-as-much/", label: "How Many Times as Much?", small: "Teaching tool" },
+    { href: "/interactive-tools/stage-4/ratios-rates/stacked-bar-ratio/", label: "What Is One Box Worth?", small: "Teaching tool" },
+    { href: "/online-quizzes/stage-4/ratios-rates/comparing-and-simplifying-ratios.html", label: "Comparing and Simplifying Ratios", small: "Focused quiz" },
+    { href: "/online-quizzes/stage-4/ratios-rates/stacked-bar-ratio.html", label: "Ratio Problems", small: "Focused quiz" },
+    { href: "/online-quizzes/stage-4/ratios-rates/rates-and-their-units.html", label: "Rates and Their Units", small: "Focused quiz" },
+    { href: "/online-quizzes/stage-4/ratios-rates/best-buys-speed-and-other-rates.html", label: "Best Buys, Speed and Other Rates", small: "Focused quiz" },
+    { href: "/online-quizzes/stage-4/ratios-rates/distance-time-graphs.html", label: "Distance–Time Graphs", small: "Focused quiz" }
   ],
   types: T
 });

@@ -324,9 +324,9 @@ function pctBack(sc, R, v, o){
   startAt(sc, R, v, { hand:o.hand, btn:o.btn, cam:camR, t:o.t, tip:o.tip, rate:true });
   sc.target = { p:100, ts:"?", hs:"100%", from:sc.i0 };
   if(R !== 1) pushMove(sc, { from:R, to:1, kind:"div", k:R }, { t:"1%", top:`÷${dec(R)}`, bot:`÷${dec(R)}`, cam:Math.max(MIN_CAM, R > 100 ? 2.7 : camR), late:R > 100,
-    m:`${Mp(sc, 1)}${AR}${P$(v)} ÷ ${X(dec(R))} = ${P$(u)}`, tip:`${pcS(R)} shrinks to 1%, so divide both lines by ${dec(R)}: 1% is ${fmt$(u)}.` });
+    m:`${Mp(sc, 1)}${AR}${P$(v)} ÷ ${X(dec(R))} = ${P$(u)}`, tip:`${pcS(R)} shrinks to 1%, so divide above and below by ${dec(R)}: 1% is ${fmt$(u)}.` });
   pushMove(sc, { from:1, to:100, kind:"mul", k:100 }, { t:"100%", top:"×100", bot:"×100", cam:CAM_C,
-    m:`${Mp(sc, 100)}${AR}${P$(u)} × ${X(100)} = ${o.green ? A$(u * 100) : P$(u * 100)}`, tip:`The whole is 100 lots of 1%. Multiply both lines by 100: ${o.what} is ${fmt$(u * 100)}.` });
+    m:`${Mp(sc, 100)}${AR}${P$(u)} × ${X(100)} = ${o.green ? A$(u * 100) : P$(u * 100)}`, tip:`The whole is 100 lots of 1%. Multiply above and below by 100: ${o.what} is ${fmt$(u * 100)}.` });
   pt(sc, 100).ans = !!o.green; sc.ansP = 100;
 }
 /* a count shared back to one: N lots pair with v, ÷N to 1 lot */
@@ -336,7 +336,7 @@ function shareBack(sc, N, v, o){
   sc.target = { p:1, ts:"?", hs:sc.hl(1), from:sc.i0 };
   const one = v / N, late = N > 12;
   pushMove(sc, { from:N, to:1, kind:"div", k:N }, { t:`One ${sc.unit.one}`, top:`÷${cnt(N)}`, bot:`÷${cnt(N)}`, late, cam:late ? Math.max(sc.minCam, 2.7) : cam,
-    m:`${Mp(sc, 1)}${AR}${P$(v)} ÷ ${X(cnt(N))} = ${o.green ? A$(one) : P$(one)}${o.green ? nc(one) : ""}`, tip:`${U(N, sc.unit)} shrink to 1 ${sc.unit.one}, so divide both lines by ${cnt(N)}: ${o.what} is ${fmt$(one)}.` });
+    m:`${Mp(sc, 1)}${AR}${P$(v)} ÷ ${X(cnt(N))} = ${o.green ? A$(one) : P$(one)}${o.green ? nc(one) : ""}`, tip:`${U(N, sc.unit)} shrink to 1 ${sc.unit.one}, so divide above and below by ${cnt(N)}: ${o.what} is ${fmt$(one)}.` });
   pt(sc, 1).ans = !!o.green; sc.ansP = 1;
 }
 /* how many lots make T: 1 lot pairs with r1, ×N to T (the answer is N, written when the question is settled) */
@@ -393,9 +393,9 @@ function buildBack(q){
         tip:`The normal pay for the leave is ${U(W, WEEKU)} of pay: ${U(W, WEEKU)} pair with ${fmt$(q.leave)}. A new proportional relationship, pay against weeks.` });
       B.target = { p:52, ts:"?", hs:"52 weeks", from:B.i0 };
       pushMove(B, { from:W, to:1, kind:"div", k:W }, { t:"One week", top:`÷${W}`, bot:`÷${W}`, cam:Math.max(B.minCam, W * 1.18),
-        m:`${Mp(B, 1)}${AR}${P$(q.leave)} ÷ ${X(W)} = ${P$(q.weekly)}`, tip:`Divide both lines by ${W}: a week's pay is ${fmt$(q.weekly)}.` });
+        m:`${Mp(B, 1)}${AR}${P$(q.leave)} ÷ ${X(W)} = ${P$(q.weekly)}`, tip:`Divide above and below by ${W}: a week's pay is ${fmt$(q.weekly)}.` });
       pushMove(B, { from:1, to:52, kind:"mul", k:52 }, { t:"A year", top:"×52", bot:"×52", cam:61,
-        m:`${Mp(B, 52)}${AR}${P$(q.weekly)} × ${X(52)} = ${A$(q.pay)}`, tip:`A year is 52 weeks. Multiply both lines by 52: the salary is ${fmt$(q.pay)}.` });
+        m:`${Mp(B, 52)}${AR}${P$(q.weekly)} × ${X(52)} = ${A$(q.pay)}`, tip:`A year is 52 weeks. Multiply above and below by 52: the salary is ${fmt$(q.pay)}.` });
       pt(B, 52).ans = true; B.ansP = 52;
     } else if(b === "hr"){
       const C = SC[2] = scene(2, { type:"cnt", unit:HOUR, tag:"3 · Shared over the hours", gx0:niceX(q.hrs) });
@@ -663,7 +663,7 @@ function feedback(it){
   const s = it.steps[0];
   if(s.first === null){
     if(s.nudgeText) return setPrompt(s.nudgeText, "warn");
-    return setPrompt(`<span class="hIco" aria-hidden="true">${stacked() ? "↓" : "→"}</span><span>Use the number lines if they help: Show me, or drag along them</span>`, "hint");
+    return setPrompt(`<span class="hIco" aria-hidden="true">${stacked() ? "↓" : "→"}</span><span>Stuck? Press Show me, or drag along the line</span>`, "hint");
   }
   if(s.skipped) return setPrompt(`<b>Skipped.</b> ${s.why()}`, "bad");
   if(s.first) return setPrompt(`<b>✓ Right first time!</b>`, "good");

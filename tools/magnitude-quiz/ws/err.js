@@ -59,13 +59,13 @@
   /* ---------- percentage error as a double number line (mm) ---------- */
   function pctSVG(r, a, u, o){
     o = o || {};
-    const W = 74, H = 22, x0 = 6, x1 = W - 8, y1 = 7, y2 = 16;
-    const fr = Math.max(.07, Math.min(.3, toF(a) / toF(r) * 6)), xa = x0 + fr * (x1 - x0);
-    let s = `<svg class="pic pc" width="${W}mm" height="${H}mm" viewBox="0 0 ${W} ${H}">`;
-    s += `<line x1="${x0}" y1="${y1}" x2="${x1}" y2="${y1}" stroke="#1d4ed8" stroke-width=".45"/><line x1="${x0}" y1="${y2}" x2="${x1}" y2="${y2}" stroke="#c2410c" stroke-width=".45"/>`;
-    [[x0, "0", "0%"], [x1, `${dS(r)} ${u}`, "100%"]].forEach(([x, t, b]) => { s += `<line x1="${x}" y1="${y1 - 1.6}" x2="${x}" y2="${y2 + 1.6}" stroke="#94a3b8" stroke-width=".25" stroke-dasharray=".8 .6"/><text class="svT" x="${x}" y="${y1 - 2.2}" text-anchor="middle" font-size="2.9" fill="#1d4ed8">${t}</text><text class="svT" x="${x}" y="${y2 + 4}" text-anchor="middle" font-size="2.9" fill="#c2410c">${b}</text>`; });
-    s += `<rect x="${x0}" y="${y1 - 1.1}" width="${xa - x0}" height="2.2" fill="#22c55e" fill-opacity=".45"/><line x1="${xa}" y1="${y1 - 1.6}" x2="${xa}" y2="${y2 + 1.6}" stroke="#15803d" stroke-width=".3"/>`;
-    s += `<text class="svT" x="${xa + 1}" y="${y1 + 3.6}" font-size="2.7" fill="#15803d">${dS(a)} ${u}</text><text class="svT" x="${xa + 1}" y="${y2 - 1.4}" font-size="2.7" fill="#15803d">${o.key ? o.key : "?"}%</text>`;
+    /* one line: the measurement above it, the percentages below it */
+    const W = 74, H = 17, x0 = 6, x1 = W - 8, y = 8.5, d = 4.4, e = 1.6;
+    const fr = Math.max(.2, Math.min(.3, toF(a) / toF(r) * 6)), xa = x0 + fr * (x1 - x0);
+    const T = (x, yy, t, c) => `<text class="svT" x="${x}" y="${yy + 1}" text-anchor="middle" font-size="2.9" fill="${c}">${t}</text>`, M = (x, c) => `<line x1="${x}" y1="${y - e}" x2="${x}" y2="${y + e}" stroke="${c}" stroke-width=".5"/>`;
+    let s = `<svg class="pic pc" width="${W}mm" height="${H}mm" viewBox="0 0 ${W} ${H}"><rect x="${x0}" y="${y - 1.1}" width="${xa - x0}" height="2.2" fill="#22c55e" fill-opacity=".45"/><line x1="${x0}" y1="${y}" x2="${x1}" y2="${y}" stroke="#0f172a" stroke-width=".55"/>`;
+    [[x0, "0", "0%"], [x1, `${dS(r)} ${u}`, "100%"]].forEach(([x, t, b]) => { s += M(x, "#0f172a") + T(x, y - d, t, "#1d4ed8") + T(x, y + d, b, "#c2410c"); });
+    s += M(xa, "#15803d") + T(xa, y - d, `${dS(a)} ${u}`, "#15803d") + T(xa, y + d, `${o.key ? o.key : "?"}%`, "#15803d");
     return s + `</svg>`;
   }
 

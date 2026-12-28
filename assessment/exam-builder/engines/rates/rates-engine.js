@@ -196,30 +196,32 @@ window.MMT_RATES_ENGINE = (() => {
     target.appendChild(svg);
   }
 
-  // Double number line for rates / proportion.
+  // Double number line for rates / proportion: ONE line, a full tick at every
+  // pair, the first amount above it and the second below it (Dec 2026; it used
+  // to be two lines). topShown / bottomShown list the ticks that carry a number
+  // (all of them if left out); ask: a tick whose bottom number is the "?".
   function renderDoubleNumberLine(target, config = {}) {
     const topLabel = config.topLabel ?? "quantity";
     const bottomLabel = config.bottomLabel ?? "cost ($)";
     const topMax = Number.isFinite(Number(config.topMax)) ? Number(config.topMax) : 5;
     const bottomMax = Number.isFinite(Number(config.bottomMax)) ? Number(config.bottomMax) : 10;
     const ticks = Math.max(2, Math.min(10, Number(config.ticks) || 5));
+    const says = (set, i) => !Array.isArray(set) || set.includes(i);
 
-    const svg = makeSvg(640, 210);
-    const left = 90, right = 580, yTop = 80, yBot = 150;
+    const svg = makeSvg(640, 118);
+    const left = 110, right = 600, y = 58;
     const x = f => left + f * (right - left);
 
-    svg.appendChild(el("line", { x1: left, y1: yTop, x2: right, y2: yTop, class: "rates-axis" }));
-    svg.appendChild(el("line", { x1: left, y1: yBot, x2: right, y2: yBot, class: "rates-axis" }));
-
+    svg.appendChild(el("line", { x1: left, y1: y, x2: right, y2: y, class: "rates-axis" }));
     for (let i = 0; i <= ticks; i++) {
       const f = i / ticks;
-      svg.appendChild(el("line", { x1: x(f), y1: yTop - 8, x2: x(f), y2: yTop + 8, class: "rates-grid-major" }));
-      svg.appendChild(el("line", { x1: x(f), y1: yBot - 8, x2: x(f), y2: yBot + 8, class: "rates-grid-major" }));
-      text(svg, fmt(topMax * f), x(f), yTop - 20, "rates-label");
-      text(svg, fmt(bottomMax * f), x(f), yBot + 24, "rates-label");
+      svg.appendChild(el("line", { x1: x(f), y1: y - 12, x2: x(f), y2: y + 12, class: "rates-axis" }));
+      if (says(config.topShown, i)) text(svg, fmt(topMax * f), x(f), y - 28, "rates-label");
+      if (config.ask === i) text(svg, "?", x(f), y + 30, "rates-label");
+      else if (says(config.bottomShown, i)) text(svg, fmt(bottomMax * f), x(f), y + 30, "rates-label");
     }
-    text(svg, String(topLabel), 44, yTop, "rates-label");
-    text(svg, String(bottomLabel), 44, yBot, "rates-label");
+    text(svg, String(topLabel), 44, y - 28, "rates-label");
+    text(svg, String(bottomLabel), 44, y + 30, "rates-label");
     target.innerHTML = "";
     target.appendChild(svg);
   }

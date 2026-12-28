@@ -92,40 +92,38 @@
     }).join("") + "</tr>").join("") + "</table>";
   }
 
-  /* ---------------------------------------------------------- number lines (mm), like the teaching tool */
+  /* ---------------------------------------------------------- the double number line (mm), like the teaching tool: one line, the first amount above it and the second below it. With three amounts the middle one is written on the line */
   const COL = { pay:"#1d4ed8", hrs:"#0f766e", wk:"#475569", key:"#15803d", tick:"#111827", guide:"#cbd5e1" };
   function nlSVG(o, opts, key, wmm){
-    const W = Math.min(wmm, o.w || 172), rows = o.rows, n = rows.length;
-    const padL = 25, padR = 9, x0 = padL, x1 = W - padR, gap = o.gap || 13.5, top = 8.5;
-    const H = top + (n - 1) * gap + 9.5;
+    const W = Math.min(wmm, o.w || 172), rows = o.rows, n = rows.length, three = n > 2, end = three ? 10 : 6;
+    const padL = 25, padR = 9, x0 = padL, x1 = W - padR, d = three ? 6.7 : 4.9, y0 = d + 3.3;
     const vmax = o.vmax || Math.max(...o.marks.map(m => m.v));
-    let xs = o.marks.map(m => x0 + (m.v / vmax) * (x1 - x0 - 6));
+    let xs = o.marks.map(m => x0 + (m.v / vmax) * (x1 - x0 - end));
     const order = o.marks.map((m, i) => i).sort((a, b) => o.marks[a].v - o.marks[b].v);
     let scaled = true;
     for(let k = 1; k < order.length; k++) if(xs[order[k]] - xs[order[k - 1]] < (o.minGap || 15)) scaled = false;
-    if(!scaled){ order.forEach((i, k) => { xs[i] = x0 + k / (order.length - 1) * (x1 - x0 - 6); }); }
+    if(!scaled){ order.forEach((i, k) => { xs[i] = x0 + k / (order.length - 1) * (x1 - x0 - end); }); }
+    const H = y0 + d + 3.3 + (three && !scaled ? 2 : 0);
     const bw = opts.bw, cOf = c => bw ? "#111827" : (COL[c] || "#111827");
     const n2 = v => v.toFixed(2);
     let g = "";
     const T = (x, y, s, fill, size, weight, anchor) => `<text x="${n2(x)}" y="${n2(y)}" font-size="${n2(size || 3.6)}" fill="${fill}" font-weight="${weight || 700}" text-anchor="${anchor || "middle"}" dominant-baseline="central">${s}</text>`;
-    const yOf = r => top + r * gap;
-    order.forEach(i => { g += `<line x1="${n2(xs[i])}" y1="${n2(yOf(0))}" x2="${n2(xs[i])}" y2="${n2(yOf(n - 1))}" stroke="${COL.guide}" stroke-width="0.3" stroke-dasharray="1 1"/>`; });
+    const yOf = r => three ? y0 + (r - 1) * d : y0 + (r ? d : -d);
+    g += `<line x1="${n2(x0)}" y1="${n2(y0)}" x2="${n2(x1 + 1)}" y2="${n2(y0)}" stroke="${COL.tick}" stroke-width="0.6"/><polygon points="${n2(x1 + 3)},${n2(y0)} ${n2(x1 + .4)},${n2(y0 - 1.3)} ${n2(x1 + .4)},${n2(y0 + 1.3)}" fill="${COL.tick}"/>`;
+    order.forEach(i => { const e = three ? d - 2.6 : 2; g += `<line x1="${n2(xs[i])}" y1="${n2(y0 - e)}" x2="${n2(xs[i])}" y2="${n2(y0 + e)}" stroke="${COL.tick}" stroke-width="0.5"/>`; });
     rows.forEach((r, ri) => {
       const y = yOf(ri);
-      g += `<line x1="${n2(x0)}" y1="${n2(y)}" x2="${n2(x1)}" y2="${n2(y)}" stroke="${cOf(r.c)}" stroke-width="0.55"/>`;
-      g += `<polygon points="${n2(x1 + 2.2)},${n2(y)} ${n2(x1 - .4)},${n2(y - 1.2)} ${n2(x1 - .4)},${n2(y + 1.2)}" fill="${cOf(r.c)}"/>`;
       g += T(2, y, r.name, cOf(r.c), 2.6, 900, "start");
       o.marks.forEach((m, i) => {
-        g += `<line x1="${n2(xs[i])}" y1="${n2(y - 1.5)}" x2="${n2(xs[i])}" y2="${n2(y + 1.5)}" stroke="${COL.tick}" stroke-width="0.4"/>`;
         const lab = m.t[ri]; if(lab == null || lab === "") return;
-        const ly = ri === 0 ? y - 4 : y + 4.3;
+        const words = lab.blank ? lab.ans : lab, on = three && ri === 1 && (key || !lab.blank) ? `<rect x="${n2(xs[i] - String(words).length * 3.5 * .31 - .8)}" y="${n2(y - 2.4)}" width="${n2(String(words).length * 3.5 * .62 + 1.6)}" height="4.8" fill="#fff"/>` : "";      /* a word on the line has a white patch behind it */
         if(lab.blank){
-          if(key) g += T(xs[i], ly, esc(lab.ans), COL.key, 3.5, 800);
-          else g += `<rect x="${n2(xs[i] - 8)}" y="${n2(ly - 2.9)}" width="16" height="5.8" rx="1" fill="#fff" stroke="#111827" stroke-width="0.35"/>`;
-        } else g += T(xs[i], ly, esc(lab), cOf(r.c), 3.5, 700);
+          if(key) g += on + T(xs[i], y, esc(lab.ans), COL.key, 3.5, 800);
+          else g += `<rect x="${n2(xs[i] - 8)}" y="${n2(y - 2.9)}" width="16" height="5.8" rx="1" fill="#fff" stroke="#111827" stroke-width="0.35"/>`;
+        } else g += on + T(xs[i], y, esc(lab), cOf(r.c), 3.5, 700);
       });
     });
-    if(!scaled) g += T(x1, H - 1.4, "not to scale", "#94a3b8", 2.3, 800, "end");
+    if(!scaled) g += three ? T(x1 + 3, H - 1.3, "not to scale", "#94a3b8", 2.2, 800, "end") : T(2, y0, "not to scale", "#94a3b8", 2.2, 800, "start");
     return `<svg class="nl" viewBox="0 0 ${n2(W)} ${n2(H)}" width="${n2(W)}mm" height="${n2(H)}mm" font-family="Inter, Arial, sans-serif">${g}</svg>`;
   }
 
@@ -219,23 +217,23 @@
     if(L === "sweet"){
       const r = rate("sweet"), H = pick([2, 3, 4, 6, 7, 8, 9]);
       const marks = [{ v:0, t:["$0", "0"] }, { v:1, t:[$c(r), "1 h"] }, { v:H, t:[B($c(r * H)), `${H} h`] }, { v:10, t:[B($c(10 * r)), "10 h"] }];
-      return { full:true, pc:2, text:`${N} earns <b>${$c(r)}</b> an hour. Every hour earns the same, so the two lines stay in proportion.`,
+      return { full:true, pc:2, text:`${N} earns <b>${$c(r)}</b> an hour. Every hour earns the same, so the two amounts stay in proportion.`,
         fig:(op, key, w) => nlSVG({ rows:ROWS2, marks, w:172 }, op, key, w),
-        parts:withLabs([ PT("", "Fill in the boxes on the number lines.", `10 h → ${$c(10 * r)}; ${H} h → ${$c(H * r)}`, `${eq(`10 ${X} ${$c(r)}`, $c(10 * r))}; ${eq(`${H} ${X} ${$c(r)}`, $c(H * r))}.`, { lines:0 }),
+        parts:withLabs([ PT("", "Fill in the boxes on the double number line.", `10 h → ${$c(10 * r)}; ${H} h → ${$c(H * r)}`, `${eq(`10 ${X} ${$c(r)}`, $c(10 * r))}; ${eq(`${H} ${X} ${$c(r)}`, $c(H * r))}.`, { lines:0 }),
           PN("", `How many hours would ${N} need to work to earn <b>${$c(20 * r)}</b>?`, 20, "hours", `${$c(20 * r)} is 2 ${X} ${$c(10 * r)}, so 2 ${X} 10 hours: ${eq(`${$c(20 * r)} ${DV} ${$c(r)}`, "20")}.`) ]) };
     }
     if(L === "mild"){
       const r = rate("mild"), H = pick([12, 13, 14, 15, 16, 18, 19, 23, 24, 25, 27, 28, 29, 32, 35, 36, 37, 38, 39]);
       const S = stones(H), marks = [{ v:0, t:["$0", "0"] }];
       S.st.forEach(v => marks.push({ v, t:[v === 1 ? $c(r) : B($c(v * r)), `${v} h`] }));
-      return { full:true, pc:2, text:`${N} earns <b>${$c(r)}</b> an hour and works <b>${H} hours</b>. Use the number lines to find the pay, one step at a time.`,
+      return { full:true, pc:2, text:`${N} earns <b>${$c(r)}</b> an hour and works <b>${H} hours</b>. Use the double number line to find the pay, one step at a time.`,
         fig:(op, key, w) => nlSVG({ rows:ROWS2, marks, w:172 }, op, key, w),
         parts:withLabs([ PT("", "Fill in the boxes.", S.st.filter(v => v !== 1).map(v => `${v} h → ${$c(v * r)}`).join("; "), S.st.filter(v => v !== 1).map(v => eq(`${v} ${X} ${$c(r)}`, $c(v * r))).join("; ") + ".", { lines:0 }),
           PT("", `Explain how you got from 1 hour to ${H} hours.`, `From 1 hour: ${S.how}.`, `Check: ${eq(`${H} ${X} ${$c(r)}`, $c(H * r))}.`, { lines:2 }) ]) };
     }
     if(L === "medium" && i % 2 === 0){
       const day = pick(["sat", "sun", "ph"]), d = DAY[day], m = d.m, r = rate("medium"), W = m === 2 ? R(3, 8) : 2 * R(2, 4), P = W * m;
-      const ROWS3 = [{ name:"PAY", c:"pay" }, { name:"PAID HOURS", c:"hrs" }, { name:"HOURS WORKED", c:"wk" }];
+      const ROWS3 = [{ name:"PAY", c:"pay" }, { name:"PAID HOURS", c:"hrs" }, { name:"WORKED", c:"wk" }];
       const marks = [{ v:0, t:["$0", "0", "0"] }, { v:1, t:[$c(r), "1 h", ""] }, { v:m, t:[B($c(r * m)), `${fh(m)} h`, "1 h"] }, { v:P, t:[B($c(r * P)), B(`${fh(P)} h`), `${W} h`] }];
       return { full:true, pc:2, text:`${d.plural} pay <b>${MW[m]}</b>. ${N} earns <b>${$c(r)}</b> an hour and works <b>${W} hours</b> on a ${d.name}. Each hour worked is paid as ${fh(m)} hours.`,
         fig:(op, key, w) => nlSVG({ rows:ROWS3, marks, w:172 }, op, key, w),
@@ -262,12 +260,12 @@
           PT("", "Explain why a month is not 4 weeks.", "A month is 52 ÷ 12 = 4⅓ weeks, a third of a week more than 4 weeks.", `The difference is a third of a week's pay: ${eq(`${$c(wk)} ${DV} 3`, $c(wk / 3))}.`, { lines:1 }) ]) };
     }
     const r = rate("spicy"), base = 38, d = 2 * R(1, 3), W = base + d, P = base + 1.5 * d;
-    const ROWS3 = [{ name:"PAY", c:"pay" }, { name:"PAID HOURS", c:"hrs" }, { name:"HOURS WORKED", c:"wk" }];
+    const ROWS3 = [{ name:"PAY", c:"pay" }, { name:"PAID HOURS", c:"hrs" }, { name:"WORKED", c:"wk" }];
     const marks = [{ v:0, t:["$0", "0", "0"] }, { v:1, t:[$c(r), "1 h", ""] }, { v:base, t:[B($c(base * r)), "38 h", "38 h"] }, { v:P, t:[B($c(P * r)), B(`${fh(P)} h`), `${W} h`] }];
     return { full:true, pc:2, text:`${N} earns <b>${$c(r)}</b> an hour. ${otRule(base, TIER1())} ${N} works <b>${W} hours</b> this week.`,
       fig:(op, key, w) => nlSVG({ rows:ROWS3, marks, w:172 }, op, key, w),
       parts:withLabs([ PT("", "Fill in the boxes.", `38 h → ${$c(38 * r)}; ${W} h worked → ${fh(P)} paid h → ${$c(P * r)}`, `${eq(`38 ${X} ${$c(r)}`, $c(38 * r))}; ${eq(`38 + ${d} ${X} 1½`, fh(P))}; ${eq(`${fh(P)} ${X} ${$c(r)}`, $c(P * r))}.`, { lines:0 }),
-        PT("", "Why do the hours-worked line and the paid-hours line stop matching after 38 hours?", "After 38 hours, every hour worked is paid as 1½ hours (overtime).", `So the ${d} overtime hours count as ${eq(`${d} ${X} 1½`, fh(1.5 * d))} paid hours.`, { lines:2 }) ]) };
+        PT("", "Why do the hours worked and the paid hours stop matching after 38 hours?", "After 38 hours, every hour worked is paid as 1½ hours (overtime).", `So the ${d} overtime hours count as ${eq(`${d} ${X} 1½`, fh(1.5 * d))} paid hours.`, { lines:2 }) ]) };
   }
 
   /* =====================================================================

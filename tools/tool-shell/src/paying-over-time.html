@@ -1232,6 +1232,8 @@
     S.settle = performance.now() + 650; wake();
   }
   $("qVeil").addEventListener("animationend", e => { if(e.target.classList.contains("qPop")) [$("qVeil"), $("qFly")].forEach(nd => nd.classList.remove("pop")); });
+  /* a tab under the card's cover can still be chosen */
+  { const cv = $("qVeil"), under = e => e.target !== cv && !e.target.classList.contains("qPop") ? null : document.elementsFromPoint(e.clientX, e.clientY).map(n => n.closest(".modeBtn")).find(n => n && !n.disabled) || null; cv.addEventListener("click", e => { const b = under(e); if(b){ e.stopImmediatePropagation(); b.click(); } }, true); cv.addEventListener("pointermove", e => { cv.style.cursor = under(e) ? "pointer" : ""; }); }
 
   /* ---------------- SVG helpers ---------------- */
   function el(tag, attrs, parent){ const nd = document.createElementNS(NS, tag); for(const k in attrs) nd.setAttribute(k, attrs[k]); if(parent) parent.appendChild(nd); return nd; }
@@ -1727,24 +1729,19 @@
       r("§", "Small loans (≤ $2,000): at most <b>20%</b> to set up and <b>4% a month</b>."); }
     return R.join("") + `<div class="asat">Checked December 2026. The businesses in this tool are made up.</div>`;
   }
-  /* a double number line: two scales, one picture (as in Simple Interest) */
+  /* a double number line (as in Simple Interest): one line, the first amount above it and the second below it */
   function dnl(top, bot, foot){
-    const W = 320, H = 106, x0 = 18, x1 = W - 18, yT = 30, yB = 76;
-    const X = (v, mx) => x0 + (x1 - x0) * clamp(v / mx, 0, 1);
-    let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${top.lab} and ${bot.lab}">`;
-    const scale = (S_, y, col) => {
-      s += `<line x1="${x0}" y1="${y}" x2="${x1}" y2="${y}" stroke="#334155" stroke-width="2"/>`;
-      const xmk = X(S_.mark, S_.max);
-      S_.ticks.forEach(([v, l]) => { const x = X(v, S_.max); if(Math.abs(x - xmk) < 40 && !near(v, S_.mark)) l = ""; if(near(v, S_.mark)) l = ""; const an = x <= x0 + 1 ? "start" : x >= x1 - 1 ? "end" : "middle", tx = an === "start" ? x - 3 : an === "end" ? x + 3 : x;
-        s += `<line x1="${x}" y1="${y - 5}" x2="${x}" y2="${y + 5}" stroke="#94a3b8" stroke-width="1.5"/><text x="${tx}" y="${y === yT ? y - 11 : y + 17}" text-anchor="${an}" font-size="11" font-weight="800" fill="#64748b" font-family="system-ui">${l}</text>`; });
-      const xm = X(S_.mark, S_.max);
-      s += `<circle cx="${xm}" cy="${y}" r="5.5" fill="${col}" stroke="#fff" stroke-width="2"/><text x="${xm}" y="${y === yT ? y - 11 : y + 17}" text-anchor="middle" font-size="12.5" font-weight="900" fill="${col}" font-family="system-ui" paint-order="stroke" stroke="#fff" stroke-width="4">${S_.ml}</text>`;
-      s += `<text x="${x0 - 4}" y="${y + 4}" text-anchor="end" font-size="0" fill="none">.</text>`;
-    };
-    scale(top, yT, top.col); scale(bot, yB, bot.col);
-    const xm = X(top.mark, top.max);
-    s += `<line x1="${xm}" y1="${yT + 7}" x2="${X(bot.mark, bot.max)}" y2="${yB - 7}" stroke="#ca8a04" stroke-width="2" stroke-dasharray="3 3"/>`;
-    s += `</svg>`;
+    const W = 320, H = 78, x0 = 18, x1 = W - 18, y = 38;
+    const X = (v, mx) => x0 + (x1 - x0) * clamp(v / mx, 0, 1), xm = X(top.mark, top.max);
+    let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${top.lab} above the line, ${bot.lab} below it">`;
+    s += `<line x1="${x0}" y1="${y}" x2="${x1}" y2="${y}" stroke="#334155" stroke-width="2.4" stroke-linecap="round"/>`;
+    [[top, -1], [bot, 1]].forEach(([S_, d]) => {
+      const ty = d < 0 ? y - 15 : y + 24;
+      S_.ticks.forEach(([v, l]) => { const x = X(v, S_.max); if(Math.abs(x - xm) < 40) l = ""; const an = x <= x0 + 1 ? "start" : x >= x1 - 1 ? "end" : "middle", tx = an === "start" ? x - 3 : an === "end" ? x + 3 : x;
+        s += `<line x1="${x}" y1="${y}" x2="${x}" y2="${y + d * 7}" stroke="#334155" stroke-width="2"/><text x="${tx}" y="${ty}" text-anchor="${an}" font-size="11" font-weight="800" fill="#64748b" font-family="system-ui">${l}</text>`; });
+      s += `<text x="${xm}" y="${ty}" text-anchor="middle" font-size="12.5" font-weight="900" fill="${S_.col}" font-family="system-ui" paint-order="stroke" stroke="#fff" stroke-width="4">${S_.ml}</text>`;
+    });
+    s += `<line x1="${xm}" y1="${y - 10}" x2="${xm}" y2="${y + 10}" stroke="#ca8a04" stroke-width="4" stroke-linecap="round"/></svg>`;
     return s + (foot ? `<div class="cap">${foot}</div>` : "");
   }
   function rateHTML(k){

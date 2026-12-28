@@ -973,7 +973,7 @@ function proportionDoubleLineQuestion() {
     diagram: {
       engine: "fdp-engine",
       caption: "Percentages line up with amounts.",
-      config: { diagramType: "double-number-line", topLabel: "%", bottomLabel: "amount", topMax: 100, bottomMax: base, ticks: 4 }
+      config: { diagramType: "double-number-line", topLabel: "%", bottomLabel: "amount", topMax: 100, bottomMax: base, ticks: percent % 25 ? 10 : 4, bottomShown: [0, percent % 25 ? 10 : 4] }
     },
     answer: String(result),
     working: [

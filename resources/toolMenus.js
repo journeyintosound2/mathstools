@@ -294,6 +294,13 @@ window.MMT_SERIES = {
       "/interactive-tools/stage-5/measurement-space/prove-it-in-circles/"
     ]
   },
+  "chance": {
+    "name": "Probability",
+    "tools": [
+      "/interactive-tools/stage-4/statistics-probability/bin-toss/",
+      "/interactive-tools/stage-4/statistics-probability/are-you-in/"
+    ]
+  },
   "multistage": {
     "name": "Multistage probability",
     "tools": [
@@ -1359,6 +1366,13 @@ window.MMT_TOOL_RELATED = {
       "/interactive-tools/stage-3/number/ratio-table-division/"
     ]
   },
+  "/interactive-tools/stage-4/statistics-probability/are-you-in/": {
+    "related": [
+      "/interactive-tools/stage-4/number/factor-circles/",
+      "/interactive-tools/stage-4/number/which-is-bigger/",
+      "/interactive-tools/stage-5/statistics-probability/two-shots/"
+    ]
+  },
   "/interactive-tools/stage-4/statistics-probability/bin-toss/": {
     "related": [
       "/interactive-tools/stage-5/statistics-probability/two-shots/",
@@ -1777,6 +1791,14 @@ window.MMT_TOOL_RELATED = {
 };
 
 window.MMT_MENU_TEXT = {
+  "/interactive-tools/stage-4/statistics-probability/are-you-in/": {
+    "label": "Are You In?",
+    "small": "The class is the sample space: who is in, out of everyone"
+  },
+  "/interactive-tools/stage-4/statistics-probability/are-you-in/cards.html": {
+    "label": "Cards for the whole class",
+    "small": "Number cards, string cards, how to play, and the answers for your class"
+  },
   "/online-quizzes/stage-5/statistics-probability/venn-diagrams-tables-and-claims/venn-diagrams-and-sets.html": {
     "label": "Venn Diagrams and Sets",
     "small": "Regions, rules, ∩ and ∪, and the picture that is always true"
@@ -3465,9 +3487,29 @@ window.MMT_MENU_TEXT = {
     "label": "Can You Stack Them? From Ratios to Rates",
     "small": "Ratio or rate, what goes with 1, along and across, km/h to m/s"
   },
+  "/online-quizzes/stage-4/ratios-rates/comparing-and-simplifying-ratios.html": {
+    "label": "Comparing and Simplifying Ratios",
+    "small": "The same ratio, simplest form, a part of what, which is stronger"
+  },
+  "/online-quizzes/stage-4/ratios-rates/rates-and-their-units.html": {
+    "label": "Rates and Their Units",
+    "small": "Ratio or rate, what goes with 1, other units, km/h and m/s"
+  },
+  "/online-quizzes/stage-4/ratios-rates/best-buys-speed-and-other-rates.html": {
+    "label": "Best Buys, Speed and Other Rates",
+    "small": "The better buy two ways, distance and time, is it a rate at all?"
+  },
+  "/online-quizzes/stage-4/ratios-rates/distance-time-graphs.html": {
+    "label": "Distance–Time Graphs",
+    "small": "Read, find speeds, match stories, and draw by dragging from Medium"
+  },
+  "/online-quizzes/stage-4/ratios-rates/ratios-and-rates-mixed.html": {
+    "label": "Ratios and Rates: Mixed",
+    "small": "Ten from the whole topic: four on ratios, six on rates"
+  },
   "/online-quizzes/stage-4/ratios-rates/stacked-bar-ratio.html": {
-    "label": "Student quiz",
-    "small": "Ten questions that save to the teacher dashboard"
+    "label": "Ratio Problems",
+    "small": "Where the amount goes, one box, mixes and changes, scales"
   },
   "/online-quizzes/stage-5/algebra/algebraic-fractions-binomial.html": {
     "label": "Binomial Numerators",
@@ -3853,9 +3895,17 @@ window.MMT_MENU_TEXT = {
     "label": "Worksheet creator",
     "small": "Printable A4 sheets with the same tile pictures"
   },
+  "/worksheet-creators/stage-4/ratios-rates/rates-and-distance-time-graphs.html": {
+    "label": "Rates and Distance–Time Graphs",
+    "small": "What goes with 1, best buys, speed, stories and graphs to draw, lines to cut out and slide"
+  },
+  "/worksheet-creators/stage-4/ratios-rates/rates-and-distance-time-graphs.html?types=K,L,M,N,O": {
+    "label": "Distance–Time Graphs (Stage 4)",
+    "small": "Read a trip, find each speed, match stories, and draw one"
+  },
   "/worksheet-creators/stage-4/ratios-rates/stacked-bar-ratio.html": {
-    "label": "Worksheet creator",
-    "small": "Share a total, one part or the difference on paper, then bars they draw themselves"
+    "label": "Ratios with Bars",
+    "small": "Compare, simplify, share, one part or the difference, then bars they draw themselves"
   },
   "/worksheet-creators/stage-5/algebra/algebraic-fractions.html": {
     "label": "Worksheet creator",

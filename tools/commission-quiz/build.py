@@ -59,7 +59,7 @@ sub("const probeCamTarget = () => Math.max(cur().minCam, S.probe.h * 1.3);",
 # every string drawn on the board passes through MASK
 sub("    t.textContent = str; return t;", "    t.textContent = MASK(str); return t;")
 sub("    const w = tw(s, size, font) + size * .9, h = size * 1.45;", "    s = MASK(s); const w = tw(s, size, font) + size * .9, h = size * 1.45;")
-sub('svg.setAttribute("aria-label", said.length ? `Number lines: ${said.join("; ")}.`', 'svg.setAttribute("aria-label", said.length ? MASK(`Number lines: ${said.join("; ")}.`)')
+sub('svg.setAttribute("aria-label", said.length ? `Number line: ${said.join("; ")}.`', 'svg.setAttribute("aria-label", said.length ? MASK(`Number line: ${said.join("; ")}.`)')
 sub('${i.html}</span>`).join("");', '${MASK(i.html)}</span>`).join("");')
 sub('const sig = items.map(i => i.html + i.a.toFixed(3)).join("|");', 'const sig = items.map(i => i.html + i.a.toFixed(3)).join("|") + (MQ && MQ.settled ? "#" : "");')
 sub('const s = $("stmt"), si = $("stmtIn"), html = show.m || "";',

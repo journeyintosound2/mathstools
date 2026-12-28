@@ -164,6 +164,9 @@ function complementarySupplementaryQuestion() {
       answer: exact ? `Yes: ${a}° + ${b}° = ${a + b}°.` : `No: ${a}° + ${b}° = ${a + b}°, not ${comp ? 90 : 180}°.`,
       working: [`${comp ? "Complementary" : "Supplementary"} angles add to ${comp ? 90 : 180}°.`, `${a} + ${b} = ${a + b}`],
       space: SPACE_SIZES.MEDIUM,
+      mcDistractors: exact
+        ? [`No: ${a}° + ${b}° = ${a + b}°, not ${comp ? 180 : 90}°.`, `No: ${a}° + ${b}° = ${a + b - 10}°, not ${a + b}°.`, `No: ${a}° + ${b}° = ${a + b + 10}°, not ${a + b}°.`]
+        : [`Yes: ${a}° + ${b}° = ${comp ? 90 : 180}°.`, `Yes: ${a}° + ${b}° = ${a + b}°.`, `No: ${a}° + ${b}° = ${a + b === 100 || a + b === 190 ? a + b - 20 : a + b + 10}°, not ${comp ? 90 : 180}°.`],
       tags: ["angles", comp ? "complement" : "supplement", "reasoning"]
     });
   }

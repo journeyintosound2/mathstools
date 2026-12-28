@@ -3932,6 +3932,22 @@ window.MMT_TOOL_LINKS = {
       tags: ["probability", "game", "3D", "experimental probability", "relative frequency", "break-even", "profit", "expected number", "student", "bin toss"]
     },
     {
+      title: "Are You In? The Class Is the Sample Space",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-4/statistics-probability/are-you-in/",
+      ideas: ["chance-experiments"],
+      note: "Everyone has a number, and one will be drawn. 'You're in if your number is a multiple of 4': stand up or hold up your card, count, and there is the chance: 7 of the 28. Four tabs, and each ends in a game for the class. Are you in? (favourable outcomes out of all the outcomes, and why 13 isn't unlucky). Closest call (two teams name a rule that gets as close as they can to a target such as 1/4; reviews multiples, factors, primes and squares). Nobody to everybody (peg events on a rope from 0, impossible, to 1, certain). Have we got them all? (list a sample space, none missed and none twice; the letters of PROBABILITY aren't equally likely). For classes of 15 to 32. Three levels; fractions, decimals or percentages; type your own.",
+      tags: ["probability", "chance", "sample space", "outcomes", "favourable outcomes", "equally likely", "event", "impossible", "certain", "even chance", "0 to 1", "probability scale", "theoretical probability", "fractions", "decimals", "percentages", "multiples", "factors", "prime numbers", "square numbers", "game", "team game", "whole class", "whole-class game", "no devices", "movement", "stage 4"]
+    },
+    {
+      title: "Are You In? — Cards for the Whole Class",
+      kind: "Lesson plan",
+      url: "/interactive-tools/stage-4/statistics-probability/are-you-in/cards.html",
+      ideas: ["chance-experiments"],
+      note: "To print for your class size (15 to 32): a number card for each student, numbers to draw from a box, and 18 cards that fold over a string from 0 (impossible) to 1 (certain). The first page says how to play four games without a computer, what to ask when you hear a common mistake, and the answers for your class, with how far along 3 metres of string each card goes.",
+      tags: ["printable", "cards", "number cards", "hands-on", "string", "clothesline", "number line", "probability", "chance", "sample space", "impossible", "certain", "whole class", "game", "movement", "no devices", "lesson plan", "stage 4"]
+    },
+    {
       title: "Probability — Whole Topic Worksheet",
       kind: "Worksheet maker",
       url: "/worksheet-creators/stage-4/statistics-probability/probability/",
@@ -4132,7 +4148,7 @@ window.MMT_TOOL_LINKS = {
       kind: "Teacher tool",
       url: "/interactive-tools/stage-4/ratios-rates/can-you-stack-them/",
       ideas: ["simplify-rates", "rate-problems"],
-      note: "Ratios and rates, and how to tell them apart. Four tabs. Stack or line up? Drag each pair of amounts to one side: 160 km and 80 km can share a box, so they stack and make a ratio with no units; 240 km and 3 h can’t, so each gets its own line and it is a rate. What goes with 1? Slide the pair back along two number lines with their zeros together: 80 km for each hour, and the other unit rate too, such as 400 g for each dollar. Stepping stones when the time is 1.5 h. Along, then across: the same × on both lines, or × the unit rate from one line to the other, landing on the same mark, with a ratio table beside the board; which way uses only whole numbers, and which pair doesn’t line up. New names for the marks: 72 km/h to 20 m/s without a rule to remember, because nothing moves when 1 h becomes 3600 s. Sweet to Spicy; tempting mistakes to switch on; challenges; your own amounts and rates.",
+      note: "Ratios and rates, and how to tell them apart. Four tabs. Stack or line up? Drag each pair of amounts to one side: 160 km and 80 km can share a box, so they stack and make a ratio with no units; 240 km and 3 h can’t, so one goes above the line, the other below it, and it is a rate. What goes with 1? Slide the pair back along the double number line: 80 km for each hour, and the other unit rate too, such as 400 g for each dollar. Stepping stones when the time is 1.5 h. Along, then across: the same × above and below the line, or × the unit rate from one side of the line to the other, landing on the same mark, with a ratio table beside the board; which way uses only whole numbers, and which pair doesn’t line up. New names for the marks: 72 km/h to 20 m/s without a rule to remember, because nothing moves when 1 h becomes 3600 s. Sweet to Spicy; tempting mistakes to switch on; challenges; your own amounts and rates.",
       tags: ["rates", "rate", "ratio", "ratios", "ratio or rate", "difference between ratios and rates", "unit rate", "simplify rates", "simplified rate", "per", "double number line", "ratio table", "unitary method", "what goes with 1", "stepping stones", "speed", "km/h", "m/s", "km/h to m/s", "m/s to km/h", "convert rates", "change units", "conversion", "L/min", "mL/s", "price", "cost per kg", "pay per hour", "flow", "heart rate", "typing speed", "constant speed", "pace", "drag", "slide", "additive", "multiplicative", "multiplicative thinking", "proportional reasoning", "stacked bars", "bar model", "spot the mistake", "error analysis", "misconceptions", "predict first", "challenge", "type your own", "whole-class teaching", "stage 4"]
     },
     {
@@ -4140,24 +4156,72 @@ window.MMT_TOOL_LINKS = {
       kind: "Teacher tool",
       url: "/interactive-tools/stage-4/ratios-rates/is-it-worth-it/",
       ideas: ["rate-problems", "distance-time"],
-      note: "Rate problems on number lines whose zeros go together. Five tabs. Best buy: two packets share one line, so the same place is the same size (or the same money) for both; find the cost of 100 g, as on a shelf label, or what $1 buys, and see why one wants the smaller number and the other wants the bigger one; packs of 6, buy 2 get 1 free, and is the better buy always the one to buy? Speed, distance and time: one pair of lines finds any of the three, with no triangle to memorise; 2.5 h is 2 h 30 min; there at 60 km/h and back at 40 km/h. Rates around us: pulse, petrol, food labels, money for another country, pay; which 1 is useful, and two rates that share an amount. Is it a rate? Drag each story: do both amounts double? Shirts on a line, painters, and a taxi with something to pay first, where the two zeros aren’t together (from Medium). Stand it up: swing the km line up and every pair becomes a point on a distance–time graph; stops, coming home, the average speed. Sweet to Spicy; tempting mistakes to switch on; challenges; your own prices, trips and rates.",
+      note: "Rate problems on one double number line. Five tabs. Best buy: two packets share one line, so the same place is the same size (or the same money) for both; find the cost of 100 g, as on a shelf label, or what $1 buys, and see why one wants the smaller number and the other wants the bigger one; packs of 6, buy 2 get 1 free, and is the better buy always the one to buy? Speed, distance and time: one double number line finds any of the three, with no triangle to memorise; 2.5 h is 2 h 30 min; there at 60 km/h and back at 40 km/h. Rates around us: pulse, petrol, food labels, money for another country, pay; which 1 is useful, and two rates that share an amount. Is it a rate? Drag each story: do both amounts double? Shirts on a line, painters, and a taxi with something to pay first, where the two zeros aren’t together (from Medium). Stand it up: swing the km line up and every pair becomes a point on a distance–time graph; stops, coming home, the average speed. Sweet to Spicy; tempting mistakes to switch on; challenges; your own prices, trips and rates.",
       tags: ["rates", "rate", "rate problems", "best buy", "best buys", "better buy", "unit price", "unit pricing", "cost per 100 g", "shelf label", "value for money", "shopping", "supermarket", "speed", "distance", "time", "speed distance time", "average speed", "km/h", "fuel consumption", "litres per 100 km", "petrol", "pay per hour", "heart rate", "exchange rate", "currency", "flat fee", "fixed cost", "taxi", "direct proportion", "not proportional", "doubling", "inverse", "double number line", "ratio table", "unitary method", "distance–time graph", "distance-time graph", "travel graph", "steepness", "stop", "drag", "slide", "additive", "multiplicative thinking", "proportional reasoning", "financial mathematics", "spot the mistake", "error analysis", "misconceptions", "predict first", "challenge", "type your own", "whole-class teaching", "stage 4"]
     },
     {
-      title: "Stacked Bar Model \u2014 Ratio \u2014 Worksheet Creator",
+      title: "Ratios with Bars — Worksheet Creator",
       kind: "Worksheet maker",
       url: "/worksheet-creators/stage-4/ratios-rates/stacked-bar-ratio.html",
-      ideas: ["ratio-problems"],
-      note: "The tool's three question types printed with the bars drawn and the given amount bracketed onto the part it measures, then a section where the student draws the bars themselves, then word problems with no picture at all. Optional one-part line, check line and an answer key that shows the reasoning.",
-      tags: ["worksheet generator", "printable", "ratio", "bar model", "tape diagram", "sharing in a ratio", "unitary method", "one part", "difference between shares", "draw your own", "answer key"]
+      ideas: ["simplify-ratios", "ratio-problems"],
+      note: "Printable, Sweet to Spicy, from the How Many Times as Much? and What Is One Box Worth? teaching tools, with an answer key that fills every box: write a ratio and draw it, how many more or how many times, the same ratio, simplest form by joining boxes, a part of what, which mix is stronger, where the amount goes, share an amount, one part known, the difference known, draw the bars yourself, mixes and ratios that change, scales on one line, angles, a perimeter and a prize, mistakes to put right, and make one to fit. The bars fade from printed to drawn as the levels go up.",
+      tags: ["worksheet generator", "printable", "ratio", "ratios", "bar model", "stacked bar model", "tape diagram", "equivalent ratios", "simplest form", "fraction of the whole", "compare ratios", "sharing in a ratio", "unitary method", "one part", "difference between shares", "three-part ratio", "draw your own", "mixing", "scale", "maps", "double number line", "find the mistake", "answer key", "stage 4"]
     },
     {
-      title: "Stacked Bar Model \u2014 Ratio \u2014 Student Quiz",
+      title: "Rates and Distance–Time Graphs — Worksheet Creator",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-4/ratios-rates/rates-and-distance-time-graphs.html",
+      ideas: ["simplify-rates", "rate-problems", "distance-time"],
+      note: "Printable, Sweet to Spicy, from the Can You Stack Them? and Is It Worth It? teaching tools, with an answer key that draws the lines and the graphs: ratio or rate, what goes with 1 on one double number line, fill the line and the table, use a rate, a pair that doesn't belong, other units with km/h and m/s, best buys by the cost of 100 g and by what $1 buys, distance, time and speed, rates people use, is it a rate at all, read a distance–time graph, the speed of each part, match graphs with stories, draw a trip, two people on one graph and whole trips, mistakes to put right, and make one to fit. Two optional pages: double number lines to cut out and slide, and quick ones.",
+      tags: ["worksheet generator", "printable", "rate", "rates", "ratio or rate", "unit rate", "double number line", "table", "convert rates", "km/h to m/s", "best buys", "unit price", "speed", "distance", "time", "distance-time graph", "draw a graph", "is it a rate", "cut out", "hands-on", "fluency", "find the mistake", "answer key", "stage 4"]
+    },
+    {
+      title: "Comparing and Simplifying Ratios — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-4/ratios-rates/comparing-and-simplifying-ratios.html",
+      ideas: ["simplify-ratios"],
+      note: "Ten questions, Sweet to Spicy, from the How Many Times as Much? teaching tool: write a ratio in the order of the words, how many times as much (not how many more), boxes to colour, every ratio that is the same, missing numbers, simplest form with whole numbers, decimals and fractions, different units, a part of the whole or of the other part, from a fraction back to a ratio, which mix is stronger and four mixes in order, always, sometimes or never, and put a mistake right. The teaching tool beside the question at Sweet and Mild, on request at Medium. Saves to the student dashboard.",
+      tags: ["quiz", "ratio", "ratios", "comparing", "how many times as much", "equivalent ratios", "equal ratios", "simplify", "simplest form", "units", "decimals", "fractions", "fraction of the whole", "mixing", "cordial", "paint", "which is stronger", "always sometimes never", "find the mistake", "stage 4"]
+    },
+    {
+      title: "Ratio Problems — Student Quiz",
       kind: "Student quiz",
       url: "/online-quizzes/stage-4/ratios-rates/stacked-bar-ratio.html",
       ideas: ["ratio-problems"],
-      note: "Ten questions that save to the teacher dashboard. Sweet to Medium keep the bar model and ask for what one part is worth before the answer; Spicy takes the model away.",
-      tags: ["student quiz", "ratio", "bar model", "sharing in a ratio", "one part", "difference between shares", "saves to dashboard"]
+      note: "Ten questions, Sweet to Spicy, from the What Is One Box Worth? teaching tool (the Stacked Bar Model quiz, grown): drag the amount to the boxes it goes with, find what one box is worth, share an amount between two or three, start from one part or from the difference, check a share two ways, a table of batches, how much more to add and what runs out first, a ratio before and after, scales on plans and maps, angles, a perimeter and a prize, and put a mistake right. The teaching tool beside the question at Sweet and Mild, on request at Medium. Saves to the student dashboard.",
+      tags: ["student quiz", "ratio", "ratios", "ratio problems", "bar model", "stacked bar model", "sharing in a ratio", "divide a quantity in a ratio", "one part", "one part known", "difference between shares", "three-part ratio", "mixing", "runs out first", "ratio changes", "before and after", "scale", "maps", "plans", "unitary method", "find the mistake", "saves to dashboard", "stage 4"]
+    },
+    {
+      title: "Rates and Their Units — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-4/ratios-rates/rates-and-their-units.html",
+      ideas: ["simplify-rates"],
+      note: "Ten questions, Sweet to Spicy, from the Can You Stack Them? teaching tool: is it a ratio or a rate, what a rate says and how it is written, what goes with 1 (and both of the 1s), a table and a double number line, using a rate, a pair that doesn't belong, the same rate in different units, km/h and m/s from Medium, which way will the number go, speeds in three units in order, make your own, and put a mistake right. The teaching tool beside the question at Sweet and Mild, on request at Medium. Saves to the student dashboard.",
+      tags: ["quiz", "rate", "rates", "ratio or rate", "unit rate", "unitary method", "for each 1", "per", "simplify rates", "double number line", "table", "convert rates", "different units", "km/h to m/s", "m/s to km/h", "speed", "dollars per kilogram", "always sometimes never", "find the mistake", "stage 4"]
+    },
+    {
+      title: "Best Buys, Speed and Other Rates — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-4/ratios-rates/best-buys-speed-and-other-rates.html",
+      ideas: ["rate-problems"],
+      note: "Ten questions, Sweet to Spicy, from the Is It Worth It? teaching tool: the better buy by the cost of 100 g or by what $1 buys (the student chooses from Medium), a shelf label, a bigger pack that is wasted, a distance, a time or a speed along the line, who is faster, hours and minutes, average speed there and back, rates such as heartbeats, fuel and sugar, something to pay first, whether a story is a rate at all, make your own, and put a mistake right. The teaching tool beside the question at Sweet and Mild, on request at Medium. Saves to the student dashboard.",
+      tags: ["student quiz", "rate problems", "rates", "best buy", "best buys", "better buy", "unit price", "unit pricing", "cost per 100 g", "what $1 buys", "shelf label", "value for money", "speed", "distance", "time", "km/h", "average speed", "hours and minutes", "fuel", "heartbeats", "fixed cost", "is it a rate", "double number line", "find the mistake", "saves to dashboard", "stage 4"]
+    },
+    {
+      title: "Distance–Time Graphs — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-4/ratios-rates/distance-time-graphs.html",
+      ideas: ["distance-time"],
+      note: "Ten questions, Sweet to Spicy, from the Is It Worth It? teaching tool: read a distance and a time, what a flat part means, the speed of one part, the fastest part, match a graph with a story, a graph that can't be a trip, two people on one graph, when they meet, total distance and average speed for the whole trip, draw a trip by dragging its points from Medium (from its times, or from its speeds), make one that fits, and put a mistake right. The teaching tool beside the question at Sweet and Mild, on request at Medium. Saves to the student dashboard.",
+      tags: ["student quiz", "distance-time graph", "distance-time graphs", "travel graph", "journey graph", "read a graph", "draw a graph", "construct a graph", "drag points", "speed from a graph", "steepness", "stopped", "stories of graphs", "average speed", "total distance", "two people", "find the mistake", "saves to dashboard", "stage 4"]
+    },
+    {
+      title: "Ratios and Rates: Mixed — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-4/ratios-rates/ratios-and-rates-mixed.html",
+      ideas: ["simplify-ratios", "ratio-problems", "simplify-rates", "rate-problems", "distance-time"],
+      note: "Ten questions from every quiz of this outcome, Sweet to Spicy, four on ratios and six on rates: comparing and simplifying ratios, ratio problems, rates and their units, best buys, speed and other rates, and distance–time graphs. The teaching tool beside the question at Sweet and Mild, on request at Medium. Saves to the student dashboard.",
+      tags: ["quiz", "mixed", "revision", "ratio", "ratios", "rates", "ratios and rates", "simplest form", "sharing in a ratio", "unit rate", "best buys", "speed", "distance-time graph", "stage 4"]
     }
       ,
     {
@@ -8212,7 +8276,7 @@ window.MMT_TOOL_LINKS = {
       kind: "Teacher tool",
       url: "/interactive-tools/stage-5/number/earning-money/",
       ideas: ["earning"],
-      note: "Pay as a proportional relationship on number lines, with the linear relationship as a graph beside it. Wages: hours and pay on a double number line, built with strategies for multiplying; penalty rates (×1½, ×2, ×2½) and overtime (one tier or two) stretch hours worked into paid hours on a third line; a week's timesheet. Salary: 52 weeks and the year's pay, ÷52 for a week, ×2 for a fortnight, ÷12 for a month (which is not 4 weeks), and salary or wage on one graph. Click or drag on the graph to read any point.",
+      note: "Pay as a proportional relationship on a double number line, with the linear relationship as a graph beside it. Wages: hours and pay on a double number line, built with strategies for multiplying; penalty rates (×1½, ×2, ×2½) and overtime (one tier or two) stretch hours worked into paid hours on the same line; a week's timesheet. Salary: 52 weeks and the year's pay, ÷52 for a week, ×2 for a fortnight, ÷12 for a month (which is not 4 weeks), and salary or wage on one graph. Click or drag on the graph to read any point.",
       tags: ["interactive", "teaching tool", "earning money", "wages", "salary", "penalty rates", "overtime", "time-and-a-half", "double time", "public holiday", "pay periods", "weekly", "fortnightly", "monthly", "linear relationship", "gradient", "stage 5", "timesheet", "double number line", "paid hours", "salary or wage"]
     },
     {
@@ -8220,7 +8284,7 @@ window.MMT_TOOL_LINKS = {
       kind: "Student quiz",
       url: "/online-quizzes/stage-5/number/earning-money.html",
       ideas: ["earning"],
-      note: "Ten questions, Sweet to Spicy: hourly pay and pay periods (52 weeks in a year), penalty rates and paid hours, overtime with one and two tiers, timesheets, why a month is not 4 weeks, salary or wage, and working backwards from the pay. The teaching tool's number lines beside every question to step through and drag along (the answer stays hidden until checked), and a calculator to switch on. Saves to the student dashboard.",
+      note: "Ten questions, Sweet to Spicy: hourly pay and pay periods (52 weeks in a year), penalty rates and paid hours, overtime with one and two tiers, timesheets, why a month is not 4 weeks, salary or wage, and working backwards from the pay. The teaching tool's double number line beside every question to step through and drag along (the answer stays hidden until checked), and a calculator to switch on. Saves to the student dashboard.",
       tags: ["student quiz", "earning money", "wages", "salary", "penalty rates", "overtime", "time-and-a-half", "double time", "timesheet", "pay periods", "calculator", "stage 5"]
     },
     {
@@ -8228,7 +8292,7 @@ window.MMT_TOOL_LINKS = {
       kind: "Worksheet maker",
       url: "/worksheet-creators/stage-5/number/earning-money.html",
       ideas: ["earning"],
-      note: "Printable A4 worksheets, Sweet to Spicy, a textbook chapter's worth: hourly pay (start and finish times, breaks), the teaching tool's double and triple number lines to fill in, pay periods (52 weeks, why a month is not 4 weeks, comparing offers, a pay rise), penalty rates with award rate tables, overtime in one or two tiers and daily overtime from a table, timesheets to complete (to net pay), pay as a linear graph (read, draw, compare, the overtime bend, where a salary and a wage cross), salary or wage, working backwards and spot the mistake; commission, piecework, leave loading and fluency to add. Answer key with the working.",
+      note: "Printable A4 worksheets, Sweet to Spicy, a textbook chapter's worth: hourly pay (start and finish times, breaks), the teaching tool's double number line to fill in, pay periods (52 weeks, why a month is not 4 weeks, comparing offers, a pay rise), penalty rates with award rate tables, overtime in one or two tiers and daily overtime from a table, timesheets to complete (to net pay), pay as a linear graph (read, draw, compare, the overtime bend, where a salary and a wage cross), salary or wage, working backwards and spot the mistake; commission, piecework, leave loading and fluency to add. Answer key with the working.",
       tags: ["worksheet generator", "printable", "earning money", "wages", "salary", "penalty rates", "overtime", "timesheet", "linear graph", "commission", "piecework", "leave loading", "stage 5"]
     },
     {
@@ -8236,7 +8300,7 @@ window.MMT_TOOL_LINKS = {
       kind: "Teacher tool",
       url: "/interactive-tools/stage-5/number/commission-piecework-royalties/",
       ideas: ["earning"],
-      note: "Earning without a wage, as a rate × a quantity on number lines with the straight-line graph beside them. Commission: a percentage of sales built from benchmarks (10%, 5%, 1%), a retainer added on, a sliding scale of two rates, and working backwards to the sales; the graph is commission against sales, and its marker re-scales the percent line. Piecework: a rate for each item, or for every 100 or 1,000, counted up with strategies for multiplying; two piece rates; piecework as an hourly rate. Royalties: a percentage of the price, then that amount for every copy sold. Click or drag on the graph to read any point.",
+      note: "Earning without a wage, as a rate × a quantity on a double number line with the straight-line graph beside it. Commission: a percentage of sales built from benchmarks (10%, 5%, 1%), a retainer added on, a sliding scale of two rates, and working backwards to the sales; the graph is commission against sales, and its marker re-scales the percent line. Piecework: a rate for each item, or for every 100 or 1,000, counted up with strategies for multiplying; two piece rates; piecework as an hourly rate. Royalties: a percentage of the price, then that amount for every copy sold. Click or drag on the graph to read any point.",
       tags: ["interactive", "teaching tool", "earning money", "non-wage earnings", "commission", "retainer", "sliding scale", "piecework", "piece rate", "royalties", "royalty", "percentage of sales", "percentage of an amount", "benchmark percentages", "double number line", "linear relationship", "gradient", "stage 5"]
     },
     {
@@ -8244,7 +8308,7 @@ window.MMT_TOOL_LINKS = {
       kind: "Student quiz",
       url: "/online-quizzes/stage-5/number/commission-piecework-royalties.html",
       ideas: ["earning"],
-      note: "Ten questions, Sweet to Spicy: commission as a percentage of sales (from 10%, 5% and 1%), a retainer, a sliding scale, piecework for each item or every 100, two piece rates, piecework as an hourly rate, royalties on each copy, working backwards to the sales, comparing offers and break-even sales, and spot the mistake. The teaching tool's number lines beside every question to step through and drag along (the answer stays hidden until checked), and a calculator to switch on. Saves to the student dashboard.",
+      note: "Ten questions, Sweet to Spicy: commission as a percentage of sales (from 10%, 5% and 1%), a retainer, a sliding scale, piecework for each item or every 100, two piece rates, piecework as an hourly rate, royalties on each copy, working backwards to the sales, comparing offers and break-even sales, and spot the mistake. The teaching tool's double number line beside every question to step through and drag along (the answer stays hidden until checked), and a calculator to switch on. Saves to the student dashboard.",
       tags: ["student quiz", "earning money", "non-wage earnings", "commission", "retainer", "sliding scale", "piecework", "piece rate", "royalties", "percentage of sales", "break-even", "working backwards", "calculator", "stage 5"]
     },
     {
@@ -8268,7 +8332,7 @@ window.MMT_TOOL_LINKS = {
       kind: "Student quiz",
       url: "/online-quizzes/stage-5/number/leave-loading.html",
       ideas: ["earning"],
-      note: "Ten questions, Sweet to Spicy: the 17.5% loading on the normal pay for the leave (from 10%, 5% and 2.5%), holiday pay, a week's pay from a fortnight, an hourly rate or a salary, the year's income with the loading, other rates and weeks, working backwards to the pay, the rate or the weeks, comparing two jobs, and spot the mistake. The teaching tool's number lines beside every question to step through and drag along (the answer stays hidden until checked), and a calculator to switch on. Saves to the student dashboard.",
+      note: "Ten questions, Sweet to Spicy: the 17.5% loading on the normal pay for the leave (from 10%, 5% and 2.5%), holiday pay, a week's pay from a fortnight, an hourly rate or a salary, the year's income with the loading, other rates and weeks, working backwards to the pay, the rate or the weeks, comparing two jobs, and spot the mistake. The teaching tool's double number line beside every question to step through and drag along (the answer stays hidden until checked), and a calculator to switch on. Saves to the student dashboard.",
       tags: ["student quiz", "earning money", "leave loading", "annual leave loading", "holiday pay", "17.5%", "117.5%", "salary", "hourly rate", "year's income", "working backwards", "calculator", "stage 5"]
     },
     {
@@ -8308,7 +8372,7 @@ window.MMT_TOOL_LINKS = {
       kind: "Teacher tool",
       url: "/interactive-tools/stage-5/number/simple-interest/",
       ideas: ["simple-interest"],
-      note: "Simple interest as two proportional relationships, each on a double number line with its linear graph beside it. First a percentage of the principal: 100% is the principal, and benchmarks (10%, 5%, 1%) or the unit of 1% reach the rate. That amount then moves to a new pair of lines as the interest for one year and is multiplied out over the time, with months and part years on a third line and monthly or quarterly rates. The total to repay or final value can share the graph. Working backwards finds the rate, the time or the principal. I = PRN arrives as the last step. Click or drag on the graph to read any point.",
+      note: "Simple interest as two proportional relationships, each on a double number line with its linear graph beside it. First a percentage of the principal: 100% is the principal, and benchmarks (10%, 5%, 1%) or the unit of 1% reach the rate. That amount then moves to a second double number line as the interest for one year and is multiplied out over the time, with months and part years on the same line and monthly or quarterly rates. The total to repay or final value can share the graph. Working backwards finds the rate, the time or the principal. I = PRN arrives as the last step. Click or drag on the graph to read any point.",
       tags: ["interactive", "teaching tool", "simple interest", "percentage of an amount", "principal", "interest rate", "per annum", "loan", "investment", "double number line", "benchmark percentages", "linear relationship", "gradient", "I = PRN", "months", "working backwards", "stage 5"]
     },
     {
@@ -8316,7 +8380,7 @@ window.MMT_TOOL_LINKS = {
       kind: "Student quiz",
       url: "/online-quizzes/stage-5/number/simple-interest.html",
       ideas: ["simple-interest"],
-      note: "Ten questions, Sweet to Spicy: a percentage of the principal, the interest over years, months and part years, monthly and quarterly rates, the total to repay or final value, equal repayments, working backwards to the rate, the time and the principal, comparing a yearly with a monthly rate, and spot the mistake. The teaching tool's number lines beside every question to step through and drag along (the answer stays hidden until checked), and a calculator to switch on. Saves to the student dashboard.",
+      note: "Ten questions, Sweet to Spicy: a percentage of the principal, the interest over years, months and part years, monthly and quarterly rates, the total to repay or final value, equal repayments, working backwards to the rate, the time and the principal, comparing a yearly with a monthly rate, and spot the mistake. The teaching tool's double number line beside every question to step through and drag along (the answer stays hidden until checked), and a calculator to switch on. Saves to the student dashboard.",
       tags: ["student quiz", "simple interest", "percentage of an amount", "principal", "interest rate", "per annum", "loan", "investment", "repayments", "I = PRN", "working backwards", "calculator", "stage 5"]
     },
     {
