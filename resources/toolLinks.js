@@ -3545,6 +3545,22 @@ window.MMT_TOOL_LINKS = {
       tags: ["printable", "worksheet", "hands-on", "dot paper", "1 cm dots", "cut and make", "dissection", "square numbers", "square roots", "area", "tilted square", "hunt", "game", "pairs", "group work", "lesson plan", "ground for Pythagoras", "stage 4"]
     },
     {
+      title: "Squares and Square Roots on Dot Paper — Worksheet Creator",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-4/measurement-space/squares-on-dot-paper.html",
+      ideas: ["roots"],
+      note: "Printable worksheets on 1 cm dots, with an answer key, Sweet to Spicy: how big is it, cut off the corners, draw a square with this area, how long is the line, from an area to its side, between two whole numbers, roots on a number line and in order, sides twice as long, which areas can you make, mistakes, and always, sometimes or never. Also whole pages: every size of square on a 5 by 5 board, an across and up table, two squares to cut out and make into one, centimetre dot paper, and quick questions. The dots print 1 cm apart, so answers can be checked with a ruler.",
+      tags: ["worksheet", "printable", "dot paper", "1 cm dots", "square numbers", "square roots", "tilted square", "draw", "ruler", "number line", "cut and make", "answer key", "ground for Pythagoras", "Pythagoras", "stage 4"]
+    },
+    {
+      title: "Squares, Areas and Sides — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-4/measurement-space/squares-on-the-sides/squares-areas-and-sides.html",
+      ideas: ["roots"],
+      note: "Ten questions, Sweet to Spicy, from How Big Is the Square?: count the square centimetres in a square and go back from an area to its side; tilted squares on dots, with the four corners taken off; what a square root is; a side exactly, as a decimal, and between two whole numbers; roots in order on a number line; sides twice as long; across, up and area; and explain a mistake. The squares are beside the question at Sweet and Mild, and on request at Medium and Spicy. Saves to the student dashboard.",
+      tags: ["quiz", "square numbers", "squares", "area of a square", "side length", "square root", "square roots", "exact", "surd", "between two whole numbers", "tilted square", "dot paper", "Pythagoras", "stage 4"]
+    },
+    {
       title: "Index Laws with Numbers",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-5/number/index-laws/numbers.html",
@@ -4411,59 +4427,82 @@ window.MMT_TOOL_LINKS = {
       tags: ["printable", "worksheet", "hands-on", "measuring", "tape measure", "predict", "rectangle", "diagonal", "door", "steps", "outside", "basketball court", "cards", "matching", "Pythagoras", "Pythagoras' theorem", "exit slip", "group work", "lesson plan", "stage 4"]
     },
     {
-      title: "Pythagoras: Worksheet Creator",
+      title: "Squares and Square Roots on Dot Paper — Worksheet Creator",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-4/measurement-space/squares-on-dot-paper.html",
+      ideas: ["define"],
+      note: "Printable worksheets on 1 cm dots, with an answer key, Sweet to Spicy: how big is it, cut off the corners, draw a square with this area, how long is the line, from an area to its side, between two whole numbers, roots on a number line and in order, sides twice as long, which areas can you make, mistakes, and always, sometimes or never. Also whole pages: every size of square on a 5 by 5 board, an across and up table, two squares to cut out and make into one, centimetre dot paper, and quick questions. The dots print 1 cm apart, so answers can be checked with a ruler.",
+      tags: ["worksheet", "printable", "dot paper", "1 cm dots", "square numbers", "square roots", "tilted square", "draw", "ruler", "number line", "cut and make", "answer key", "ground for Pythagoras", "Pythagoras", "stage 4"]
+    },
+    {
+      title: "Pythagoras' Theorem — Worksheet Creator",
       kind: "Worksheet maker",
       url: "/worksheet-creators/stage-4/measurement-space/squares-on-the-sides.html",
       ideas: ["define", "problems"],
-      note: "Printable Pythagoras' theorem worksheets with an answer key, Sweet to Spicy, built from the Squares on the Sides teaching tool: trace the hypotenuse, the squares on the sides, the tilted square on a grid, cut and move (the pieces printed with dashed cut lines to cut out and paste into the square on the hypotenuse; the key shows them in place), the theorem in symbols and words, find the hypotenuse and a shorter side (a frame for every step at Sweet, fading to lines), exact values and estimates (6 < √40 < 7, √41 ≈ 6.4), is it right-angled (the converse; acute or obtuse from Medium), Pythagorean triads, problems with a box to draw the diagram first, spot the mistake, and fluency.",
-      tags: ["worksheet", "printable", "Pythagoras", "Pythagoras' theorem", "hypotenuse", "squares on the sides", "cut and paste", "dissection", "proof", "find a side", "exact", "converse", "Pythagorean triads", "problems", "answer key", "stage 4"]
+      note: "Printable Pythagoras' theorem worksheets with an answer key, Sweet to Spicy. Areas first: the missing square, draw the squares on true-size dots and compare them, a frame and four triangles, say the theorem, do they fill it? Then find a side: boxes inside the squares at Sweet, only the triangle from Medium; exact answers and decimals; is it a right angle?; triads; stories to draw first; find the triangle inside a shape or a map; join, take away or test?; spot the mistake; always, sometimes or never. Also a cut-and-move page, a sheet for testing the corners in your room with a tape measure, shapes that aren't squares (going further), and quick questions.",
+      tags: ["worksheet", "printable", "Pythagoras", "Pythagoras' theorem", "hypotenuse", "squares on the sides", "cut and paste", "dissection", "proof", "find a side", "exact", "converse", "Pythagorean triads", "problems", "answer key", "stage 4", "areas of squares", "dot paper", "tape measure", "missing square"]
+    },
+    {
+      title: "Squares, Areas and Sides — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-4/measurement-space/squares-on-the-sides/squares-areas-and-sides.html",
+      ideas: ["define"],
+      note: "Ten questions, Sweet to Spicy, from How Big Is the Square?: count the square centimetres in a square and go back from an area to its side; tilted squares on dots, with the four corners taken off; what a square root is; a side exactly, as a decimal, and between two whole numbers; roots in order on a number line; sides twice as long; across, up and area; and explain a mistake. The squares are beside the question at Sweet and Mild, and on request at Medium and Spicy. Saves to the student dashboard.",
+      tags: ["quiz", "square numbers", "squares", "area of a square", "side length", "square root", "square roots", "exact", "surd", "between two whole numbers", "tilted square", "dot paper", "Pythagoras", "stage 4"]
     },
     {
       title: "The Hypotenuse and the Theorem — Student Quiz",
       kind: "Student quiz",
       url: "/online-quizzes/stage-4/measurement-space/squares-on-the-sides/the-theorem.html",
       ideas: ["define"],
-      note: "Ten questions, Sweet to Spicy, from the Squares on the Sides teaching tool: click the hypotenuse in any orientation, why it is the longest side, the areas of the squares on the sides, the tilted square on a grid, the cut-and-move proof as a puzzle (drag the pieces into the square on the hypotenuse), the theorem in symbols for any letters and in words, contexts, and spot the mistake. The tool's model beside the question at Sweet and Mild, on request at Medium; the MMT-100AU calculator docks beside it. Saves to the student dashboard.",
-      tags: ["quiz", "Pythagoras", "Pythagoras' theorem", "hypotenuse", "squares on the sides", "proof", "dissection", "puzzle", "stage 4"]
+      note: "Ten questions, Sweet to Spicy, from Squares on the Sides: which side is the hypotenuse, however the triangle is turned or named; the areas of the three squares, and the one that is missing; do the two smaller squares fill the biggest?; the cut-and-move puzzle (drag the pieces); four triangles in a frame; the theorem in words, then with any letters; always, sometimes or never; and explain a mistake. The squares are beside the question at Sweet and Mild, and on request at Medium and Spicy. Saves to the student dashboard.",
+      tags: ["quiz", "Pythagoras", "Pythagoras' theorem", "hypotenuse", "squares on the sides", "proof", "dissection", "puzzle", "stage 4", "areas of squares", "always sometimes never"]
     },
     {
       title: "Find a Side — Student Quiz",
       kind: "Student quiz",
       url: "/online-quizzes/stage-4/measurement-space/squares-on-the-sides/find-a-side.html",
       ideas: ["define", "problems"],
-      note: "Ten questions, Sweet to Spicy, from the Squares on the Sides teaching tool: the hypotenuse (add the squares) and a shorter side (take one away), triads with a frame for each step, whole numbers and decimals to 1 or 2 decimal places, exact square roots (√41) from Medium, between which whole numbers, which equation finds x, ladders, ramps, kites, screens and gates, problems in words, and spot the mistake. The tool's model beside the question at Sweet and Mild, on request at Medium; the MMT-100AU calculator docks beside it. Saves to the student dashboard.",
-      tags: ["quiz", "Pythagoras", "find a side", "hypotenuse", "shorter side", "exact", "square root", "surds", "decimal places", "calculator", "problems", "stage 4"]
+      note: "Ten questions, Sweet to Spicy, from The Missing Square and The Short Cut: find the missing square first (join two areas, or take one away), then its side; exact answers such as √41, between which whole numbers, and decimals; which equation finds the side; does the answer make sense?; ladders, gates, maps and roofs; two steps to a side; which line goes wrong; and explain a mistake. The squares are beside the question at Sweet and Mild, and on request at Medium and Spicy; the MMT-100AU calculator docks beside it. Saves to the student dashboard.",
+      tags: ["quiz", "Pythagoras", "find a side", "hypotenuse", "shorter side", "exact", "square root", "surds", "decimal places", "calculator", "problems", "stage 4", "missing square", "areas of squares"]
     },
     {
       title: "Right-Angled? — Student Quiz",
       kind: "Student quiz",
       url: "/online-quizzes/stage-4/measurement-space/squares-on-the-sides/right-angled.html",
       ideas: ["define", "problems"],
-      note: "Ten questions, Sweet to Spicy, from the Squares on the Sides teaching tool: the converse of Pythagoras' theorem (which side to test, square the sides and compare), right, acute or obtuse, which angle is the right angle, Pythagorean triads, multiples and completing a triad, a builder's corner, a garden frame and a shade sail, and spot the mistake. Saves to the student dashboard.",
-      tags: ["quiz", "Pythagoras", "converse", "right-angled", "acute", "obtuse", "Pythagorean triads", "triples", "stage 4"]
+      note: "Ten questions, Sweet to Spicy, from Is the Corner Right?: which square goes on its own, do the two smaller squares make too much, too little or just enough, and what does that say about the corner?; Pythagorean triads, triads made bigger, and complete a triad; is it the theorem or its converse?; corners in stories, with measured lengths; which line goes wrong; and explain a mistake. The squares are beside the question at Sweet and Mild, and on request at Medium and Spicy. Saves to the student dashboard.",
+      tags: ["quiz", "Pythagoras", "converse", "right-angled", "acute", "obtuse", "Pythagorean triads", "triples", "stage 4", "test a corner", "areas of squares"]
     },
     {
       title: "Pythagoras: Mixed — Student Quiz",
       kind: "Student quiz",
       url: "/online-quizzes/stage-4/measurement-space/squares-on-the-sides/mixed.html",
       ideas: ["define", "problems"],
-      note: "Ten questions mixing the hypotenuse and the theorem, finding a side and the converse, Sweet to Spicy. Saves to the student dashboard.",
-      tags: ["quiz", "Pythagoras", "mixed", "hypotenuse", "find a side", "converse", "triads", "stage 4"]
+      note: "Ten questions from the whole topic, Sweet to Spicy: squares and their sides, the theorem, a missing side, a corner to test, and choosing for yourself whether to join two squares, take one away or test. Saves to the student dashboard.",
+      tags: ["quiz", "Pythagoras", "mixed", "hypotenuse", "find a side", "converse", "triads", "stage 4", "squares", "square roots"]
+    },
+    {
+      title: "Stage 4 Pythagoras: What to Open, and When (Teaching Order)",
+      kind: "Lesson plan",
+      url: "/interactive-tools/stage-4/measurement-space/squares-on-the-sides/teaching-order.html",
+      note: "One page to print, or to open and click: 9 steps, from the side of a 20 cm² square to a triangle hiding in a roof. For each step: a question for the class, the tool to open and the tabs not to skip, the quiz and the worksheet sections that go with it, and what to listen for before moving on. Also a short version, the pages to print, the four levels, and the words to use every time.",
+      tags: ["teaching order", "sequence", "scope and sequence", "unit plan", "planning", "teacher notes", "printable", "Pythagoras", "Pythagoras' theorem", "squares", "stage 4"]
     },
     {
       title: "Right-Angled Triangles (Pythagoras)",
       kind: "Student quiz",
       url: "/online-quizzes/stage-4/measurement-space/pythagoras.html",
       ideas: ["define", "problems"],
-      note: "Whole-topic quiz: the hypotenuse, writing Pythagoras' theorem, triads, shorter sides and real-life problems. Basic and Expected levels; question types can be chosen.",
-      tags: ["quiz", "whole topic", "subset builder", "pythagoras", "hypotenuse", "right-angled triangle", "triads"]
+      note: "Whole-topic quiz: the area of a square and its side, the missing square on a right-angled triangle, tilted squares, the hypotenuse, writing Pythagoras' theorem, testing for a right angle, triads, shorter sides, exact lengths and real-life problems. Basic and Expected levels; question types can be chosen.",
+      tags: ["quiz", "whole topic", "subset builder", "pythagoras", "hypotenuse", "right-angled triangle", "triads", "area", "square root"]
     },
     {
       title: "Pythagoras Theorem — Worksheet Creator",
       kind: "Worksheet maker",
       url: "/worksheet-creators/stage-4/measurement-space/pythagoras-theorem/",
       ideas: ["define", "problems"],
-      note: "Basic covers the hypotenuse, writing Pythagoras' theorem, squares and square roots, testing for a right angle, and finding the hypotenuse (with and without a diagram). Expected adds Pythagorean triads, answers to 1 decimal place, shorter sides, mixed units, isosceles triangles and problems in context where students draw the diagram. Answer key with reasons; Arabic/Farsi lines where a translation exists.",
+      note: "Basic covers the area of a square and its side, the missing square on a right-angled triangle, the hypotenuse, writing Pythagoras' theorem, testing for a right angle, and finding the hypotenuse (with and without a diagram). Expected adds tilted squares, exact lengths, Pythagorean triads, answers to 1 decimal place, shorter sides, mixed units, isosceles triangles and problems in context where students draw the diagram. Answer key with reasons; Arabic/Farsi lines where a translation exists.",
       tags: ["worksheet generator", "printable", "Pythagoras", "right-angled triangles"]
     }
   ],

@@ -23,7 +23,7 @@ codes for build planning; every prompt in the banks is original.
 | MA4-LEN-C-01 | Length | `question-banks/length/` | 21 | unchanged |
 | MA4-ARE-C-01 | Area | `question-banks/area/` | 23 | unchanged |
 | MA4-VOL-C-01 | **Volume** | `question-banks/volume/` | 17 | **new** |
-| MA4-PYT-C-01 | Pythagoras Theorem | `question-banks/pythagoras/` | 12 | **+1** |
+| MA4-PYT-C-01 | Pythagoras Theorem | `question-banks/pythagoras/` | 17 | **+1**; 5 types about areas added 29 Dec 2026 (`extra-types.js`) |
 | MA4-ANG-C-01 | Angle Relationships | `question-banks/angles/` | 14 | **+7** |
 | MA4-GEO-C-01 | **Properties of Geometrical Figures** | `question-banks/geometrical-figures/` | 22 | **new** |
 | MA4-DAT-C-01 | **Data Classification and Visualisation** | `question-banks/data-visualisation/` | 17 | **new** |
@@ -130,7 +130,9 @@ experiments are Stage 5.
   where the GST in a total is now found with ÷ 11).
 - **Indices** (`indices/extra-types.js`): HCF and LCM by prime factorisation (not in the dot points, so it starts unticked). Every base is a number: the four types with letters were taken out on 28 December 2026. `indices/roots-and-words.js` (29 December 2026): base, index and exponent; the square and the square root of a product; a root to one decimal place; exact or approximate; which powers can be joined.
 - **Pythagoras** (`pythagoras/extra-types.js`): identify the hypotenuse and
-  state the theorem for a labelled triangle.
+  state the theorem for a labelled triangle. Added 29 December 2026, the theorem
+  as a fact about areas: the area of a square and its side, the missing square,
+  a tilted square on dots, squares that do or don't fit, and exact lengths.
 
 Each extra-types file is appended to its bank's `TYPE_LIST` / `GENERATORS`
 with a spread, so the original file was touched in three lines only.

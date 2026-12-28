@@ -26,10 +26,11 @@
     translateTopic: 'Pythagoras', defaultCount: 12, statements: STATEMENTS,
     stmtOf: {
       'b-hypotenuse': 'define', 'b-statement': 'define', 'b-squares': 'define', 'b-hyp-whole': 'problems', 'b-is-right': 'define',
-      'e-hyp-dp': 'problems', 'e-shorter': 'problems', 'e-triad': 'define', 'e-units': 'problems', 'e-isosceles': 'problems', 'e-problems': 'problems'
+      'e-hyp-dp': 'problems', 'e-shorter': 'problems', 'e-triad': 'define', 'e-units': 'problems', 'e-isosceles': 'problems', 'e-problems': 'problems',
+      'b-area-side': 'define', 'b-missing-square': 'define', 'b-do-they-fit': 'define', 'e-tilted-square': 'define', 'e-near-miss': 'define', 'e-square-side': 'problems', 'e-exact': 'problems'
     },
-    order: ['b-hypotenuse', 'b-statement', 'b-squares', 'b-is-right', 'b-hyp-whole', 'p-draw-b',
-      'e-triad', 'e-hyp-dp', 'e-shorter', 'e-units', 'e-isosceles', 'e-problems', 'p-draw-e'],
+    order: ['b-area-side', 'b-missing-square', 'b-hypotenuse', 'b-statement', 'b-squares', 'b-do-they-fit', 'b-is-right', 'b-hyp-whole', 'p-draw-b',
+      'e-tilted-square', 'e-triad', 'e-near-miss', 'e-square-side', 'e-exact', 'e-hyp-dp', 'e-shorter', 'e-units', 'e-isosceles', 'e-problems', 'p-draw-e'],
     paperTypes: [
       { id: 'p-draw-b', level: 'basic', stmt: 'problems', label: 'Draw a diagram, then find the hypotenuse', gen: () => drawThenSolve('basic') },
       { id: 'p-draw-e', level: 'expected', stmt: 'problems', label: 'Draw a diagram, then solve (1 decimal place)', gen: () => drawThenSolve('expected') }

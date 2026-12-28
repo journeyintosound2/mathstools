@@ -3,6 +3,7 @@
             (December 2026: profit on the selling price, two changes in a row, GST)
      Indices — HCF and LCM by prime factorisation
      Pythagoras — identify the hypotenuse / state the theorem
+            (December 2026: areas of squares, tilted squares, squares that fit, exact lengths)
    Each answer is re-derived here with independent arithmetic. */
 import { fileURLToPath } from "node:url";
 const base = fileURLToPath(new URL("..", import.meta.url));
@@ -25,7 +26,7 @@ const hl = ind.generateIndicesQuestions({ count: 400, allowedTypes: ["hcf-lcm-pr
 const hy = pyt.generatePythagorasQuestions({ count: 400, allowedTypes: ["identify-hypotenuse"] });
 
 t("FDP now lists 31 types, the originals still generate", fdp.getFdpQuestionTypes().length === 31 && fdp.generateFdpQuestions({ count: 100 }).length === 100);
-t("Indices lists 21, Pythagoras 12", ind.getIndicesQuestionTypes().length === 21 && pyt.getPythagorasQuestionTypes().length === 12);
+t("Indices lists 27, Pythagoras 17", ind.getIndicesQuestionTypes().length === 27 && pyt.getPythagorasQuestionTypes().length === 17);
 
 /* Expand a dotted decimal back to many digits and compare with n/d computed
    by BigInt division — a different method from the bank's remainder loop. */
@@ -153,8 +154,39 @@ for (const q of hy) {
   }
 }
 t("hypotenuse: the drawn triangle is right-angled and the answer is its longest side", bad === 0);
+/* Pythagoras as areas (December 2026): every answer worked out again, from the drawing where there is one. */
+const pq = ty => pyt.generatePythagorasQuestions({ count: 1200, allowedTypes: [ty] });
+const polyArea = P => Math.abs(P.reduce((s, p, i) => { const r = P[(i + 1) % P.length]; return s + p[0] * r[1] - r[0] * p[1]; }, 0)) / 2;
+const val = s => { const m = String(s).match(/^(√?)([\d.]+)/); return m[1] ? Math.sqrt(+m[2]) : +m[2]; };
+const newOnes = [];
+{ let b = 0; const L = pq("area-and-side"); newOnes.push(...L);
+  for (const q of L) { const n = Number(q.prompt.match(/(\d+) (?:cm|mm|m)/)[1]), a = q.answer;
+    if (/Between which/.test(q.prompt)) { const [x, y] = a.match(/\d+/g).map(Number); if (!(x * x < n && n < y * y && y === x + 1)) b++; }
+    else if (/How long/.test(q.prompt)) { if (val(a) ** 2 !== n) b++; } else if (n * n !== val(a) || !a.endsWith("²")) b++; }
+  t("area and side", b === 0, `${L.length} checked`); }
+{ let b = 0; const L = pq("missing-square"); newOnes.push(...L);
+  for (const q of L) { const c = q.diagram.config, P = c.points, ar = c.polygons.slice(0, 3).map(g2 => polyArea(g2.pts.map(k => P[k]))), lab = c.texts.map(x => x.text === "?" ? null : parseInt(x.text)), u = lab.indexOf(null);
+    const known = lab.findIndex(v => v !== null), k = lab[known] / ar[known], miss = ar[u] * k, true_ = u === 2 ? lab[0] + lab[1] : lab[2] - lab[u === 0 ? 1 : 0];
+    if (Math.abs(miss - true_) > Math.max(2, true_ * .06)) b++;                                   // the picture is in proportion
+    if (/How long/.test(q.prompt) ? Math.abs(val(q.answer) - Math.sqrt(true_)) > .0501 : val(q.answer) !== true_) b++; }
+  t("missing square: drawn in proportion, and the answer fits the two that are given", b === 0, `${L.length} checked`); }
+{ let b = 0; const L = pq("tilted-square"); newOnes.push(...L);
+  for (const q of L) { const V = q.diagram.config.polygons[0].pts.map(n => n.split("_").slice(1).map(Number)), A = polyArea(V), d = V.map((p, i) => { const r = V[(i + 1) % 4]; return (p[0] - r[0]) ** 2 + (p[1] - r[1]) ** 2; });
+    if (new Set(d).size !== 1 || d[0] !== A || (V[0][0] - V[2][0]) ** 2 + (V[0][1] - V[2][1]) ** 2 !== 2 * A) b++;
+    if (/exact/.test(q.prompt) ? q.answer !== `√${A} cm` : q.answer !== `${A} cm²`) b++; }
+  t("tilted square: the drawn shape is a square of that area", b === 0, `${L.length} checked`); }
+{ let b = 0; const L = pq("squares-fit"); newOnes.push(...L);
+  for (const q of L) { const n = q.prompt.match(/\d+(?= cm)/g).map(Number).sort((x, y) => x - y), S = /areas/.test(q.prompt) ? n : n.map(x => x * x), z = S[2] - S[0] - S[1];
+    if (/areas/.test(q.prompt) ? (q.answer === "Yes") !== (z === 0) || Math.sqrt(S[0]) + Math.sqrt(S[1]) <= Math.sqrt(S[2]) : n[0] + n[1] <= n[2] || q.answer !== (z === 0 ? "Exactly 90°" : z < 0 ? "Less than 90°" : "More than 90°")) b++; }
+  t("squares that fit, or don't: always a real triangle", b === 0, `${L.length} checked`); }
+{ let b = 0; const L = pq("exact-length"); newOnes.push(...L);
+  for (const q of L) { const [p, r] = q.prompt.match(/\d+(?= (?:cm|mm|m)\b)/g).map(Number), A = /shorter sides/.test(q.prompt) ? p * p + r * r : p * p - r * r; if (!q.answer.startsWith(`√${A} `) || Number.isInteger(Math.sqrt(A)) || A <= 0) b++; }
+  t("exact lengths", b === 0, `${L.length} checked`); }
+{ let b = 0; for (const q of newOnes) { const m = q.mcDistractors, a = q.answer; if (!m || !m.length) { b++; continue; } if (new Set([a, ...m]).size !== m.length + 1 || m.some(x => { const unit = s => s.replace(/^√?[\d.]+ ?/, ""); return /^[√\d]/.test(x) && unit(x) === unit(a) && Math.abs(val(x) - val(a)) < 1e-9 && !/and/.test(a); })) b++; }
+  t("wrong choices are all different, and none is the answer in disguise", b === 0, `${newOnes.length} checked`); }
+
 let ok = 0, tried = 0;
-for (const q of [...rec, ...pct, ...pl, ...hl, ...hy].filter(q => q.marks === 1 && q.mcEligible !== false)) { tried++; const m = makeMultipleChoiceQuestion(q); if (m && m.choices.length === 4) ok++; else if (process.env.DBG) console.log(q.prompt, q.answer, q.mcDistractors); }
+for (const q of [...rec, ...pct, ...pl, ...hl, ...hy, ...newOnes].filter(q => q.marks === 1 && q.mcEligible !== false)) { tried++; const m = makeMultipleChoiceQuestion(q); if (m && m.choices.length === 4) ok++; else if (process.env.DBG) console.log(q.prompt, q.answer, q.mcDistractors); }
 t("one-mark questions convert to multiple choice", ok === tried, `${ok}/${tried}`);
 console.log(fail ? `\n✗ ${fail} check(s) failed` : "\n✓ all gap-fill checks passed");
 process.exit(fail ? 1 : 0);

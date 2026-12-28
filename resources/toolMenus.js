@@ -555,7 +555,7 @@ window.MMT_TOOL_RELATED = {
       },
       {
         "href": "/worksheet-creators/stage-4/measurement-space/squares-on-the-sides.html",
-        "label": "Squares on the Sides worksheet (Stage 4)",
+        "label": "Pythagoras’ Theorem worksheet (Stage 4)",
         "small": "Pythagoras’ theorem, from the picture to problems"
       }
     ]
@@ -791,6 +791,11 @@ window.MMT_TOOL_RELATED = {
     ],
     "teach": [
       {
+        "href": "/interactive-tools/stage-4/measurement-space/squares-on-the-sides/teaching-order.html",
+        "label": "Stage 4 Pythagoras: what to open, and when",
+        "small": "One page to print: 9 steps, the tabs not to skip, and what to listen for"
+      },
+      {
         "href": "/calculator/",
         "label": "Scientific Calculator (MMT-100AU)",
         "small": "The calculator the board uses: x² from a side to its area, √ from an area to its side"
@@ -805,6 +810,11 @@ window.MMT_TOOL_RELATED = {
     ],
     "teach": [
       {
+        "href": "/interactive-tools/stage-4/measurement-space/squares-on-the-sides/teaching-order.html",
+        "label": "Stage 4 Pythagoras: what to open, and when",
+        "small": "One page to print: 9 steps, the tabs not to skip, and what to listen for"
+      },
+      {
         "href": "/calculator/",
         "label": "Scientific Calculator (MMT-100AU)",
         "small": "x² for the areas of squares whose sides aren't whole numbers"
@@ -817,6 +827,11 @@ window.MMT_TOOL_RELATED = {
       "/interactive-tools/stage-5/number/surds/"
     ],
     "teach": [
+      {
+        "href": "/interactive-tools/stage-4/measurement-space/squares-on-the-sides/teaching-order.html",
+        "label": "Stage 4 Pythagoras: what to open, and when",
+        "small": "One page to print: 9 steps, the tabs not to skip, and what to listen for"
+      },
       {
         "href": "/calculator/",
         "label": "Scientific Calculator (MMT-100AU)",
@@ -832,6 +847,11 @@ window.MMT_TOOL_RELATED = {
     ],
     "teach": [
       {
+        "href": "/interactive-tools/stage-4/measurement-space/squares-on-the-sides/teaching-order.html",
+        "label": "Stage 4 Pythagoras: what to open, and when",
+        "small": "One page to print: 9 steps, the tabs not to skip, and what to listen for"
+      },
+      {
         "href": "/calculator/",
         "label": "Scientific Calculator (MMT-100AU)",
         "small": "The calculator the board uses: x² for each side, then compare"
@@ -844,6 +864,11 @@ window.MMT_TOOL_RELATED = {
       "/interactive-tools/stage-5/measurement-space/inside-the-box/"
     ],
     "teach": [
+      {
+        "href": "/interactive-tools/stage-4/measurement-space/squares-on-the-sides/teaching-order.html",
+        "label": "Stage 4 Pythagoras: what to open, and when",
+        "small": "One page to print: 9 steps, the tabs not to skip, and what to listen for"
+      },
       {
         "href": "/calculator/",
         "label": "Scientific Calculator (MMT-100AU)",
@@ -3392,25 +3417,33 @@ window.MMT_MENU_TEXT = {
     "label": "Similar Figures and Scale Drawings",
     "small": "Printable worksheets with grid paper, a true-size plan and an answer key, Sweet to Spicy"
   },
+  "/online-quizzes/stage-4/measurement-space/squares-on-the-sides/squares-areas-and-sides.html": {
+    "label": "Squares, Areas and Sides",
+    "small": "From a side to an area and back, tilted squares, and what a square root is"
+  },
+  "/worksheet-creators/stage-4/measurement-space/squares-on-dot-paper.html": {
+    "label": "Squares and Square Roots on Dot Paper",
+    "small": "Printable: draw squares on 1 cm dots, find their areas and sides; dot paper and pages to cut"
+  },
   "/online-quizzes/stage-4/measurement-space/squares-on-the-sides/the-theorem.html": {
     "label": "The Hypotenuse and the Theorem",
-    "small": "Click the hypotenuse, the squares on the sides, the cut-and-move puzzle, the theorem in symbols and words"
+    "small": "Which side, which squares, a puzzle to move, then the theorem in words and letters"
   },
   "/online-quizzes/stage-4/measurement-space/squares-on-the-sides/find-a-side.html": {
     "label": "Find a Side",
-    "small": "Add the squares or take one away, decimals, exact square roots, contexts and problems"
+    "small": "The missing square first, then its side: exactly, as a decimal, and in stories"
   },
   "/online-quizzes/stage-4/measurement-space/squares-on-the-sides/right-angled.html": {
     "label": "Right-Angled?",
-    "small": "The converse: square the sides and compare, acute or obtuse, Pythagorean triads"
+    "small": "Compare the squares to test a corner; Pythagorean triads; the theorem or its converse?"
   },
   "/online-quizzes/stage-4/measurement-space/squares-on-the-sides/mixed.html": {
     "label": "Pythagoras: Mixed",
-    "small": "All three together, Sweet to Spicy"
+    "small": "The whole topic, with some where you choose the way in"
   },
   "/worksheet-creators/stage-4/measurement-space/squares-on-the-sides.html": {
     "label": "Pythagoras' Theorem",
-    "small": "Printable worksheets with an answer key, cut-out pieces for the proof, Sweet to Spicy"
+    "small": "Printable: areas first, then find a side, test a corner, and problems to draw; an answer key"
   },
   "/online-quizzes/stage-5/measurement-space/trigonometry/trig-a-name-the-sides.html": {
     "label": "Name the Sides and Ratios",

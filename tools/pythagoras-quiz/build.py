@@ -1,171 +1,163 @@
 #!/usr/bin/env python3
-"""Build the four Pythagoras student quizzes and the Pythagoras' Theorem (Squares on the Sides) worksheet creator's bank
-(Stage 4, MA4-PYT-C-01).
+"""Build the five Pythagoras student quizzes and the banks of their two worksheet creators (Stage 4, MA4-PYT-C-01).
 
-    python3 tools/pythagoras-quiz/build.py          (from the repo root, or anywhere)
-    python3 tools/worksheet-frame/rebuild.py . squares-on-the-sides
-    node tools/build-pwa.mjs
+    python3 tools/pythagoras-quiz/build.py                  (from the repo root, or anywhere)
+    python3 tools/worksheet-frame/rebuild.py . squares-on-the-sides squares-on-dot-paper     (FROM THE REPO ROOT)
+    node tools/build-links.mjs --page <each page>
 
-The teaching tool Squares on the Sides, as it was before 28 December 2026, is cut from its frozen source
-(tools/tool-shell/src/squares-on-the-sides-find-a-side.html, which also makes the page find-a-side.html beside the tool), from the first helper after `"use strict";`
-to the section "THE WORKING, THE QUESTION CARD, THE STEP TEXT" (the maths, the questions and their contexts, the state,
-the steps, the board and the cards on top of the board), and wrapped in a factory of its own, as the Trigonometry builds do:
-    ENG.sq = (function(HOOK){ …the tool's engine…; return { get makeQ(){…}, … }; })(HOOK);
-The saved settings and the page address are replaced with plain stand-ins; the tool's HIDE (identity in the tool) asks
-the quiz instead (HOOK.hide). A fix in the tool reaches the quizzes and the worksheet the next time this runs.
+Five teaching tools give the model beside the question: How Big Is the Square?, Squares on the Sides, The Missing Square, Is the Corner
+Right? and The Short Cut (tools/tool-shell/src/*.html). engines.py cuts them from their sources. A fix in a tool or in tools/relate reaches
+the quizzes the next time this runs.
 
-pyq/quiz.js  = parts/c1 … c8, with the engine put in at /*@ENGINES@*/ and pics.js (the triangles, the squares on their
-               sides, the tilted square on a grid and the cut-and-move puzzle; shared with the worksheet) at /*@PICS@*/.
-pyq/quiz.css = the Data quizzes' look (tools/data-quiz/base.css + quiz-extra.css) + the tool's own CSS (its board and
-               cards, copied from its source) + extra.css.
-The worksheet bank (tools/worksheet-frame/src/_sqs_core.js) = the same engine, pics.js, the quizzes' question makers
-(parts/c4*), then ws/common.js and ws/py.js. The page source (tools/worksheet-frame/src/squares-on-the-sides.html)
-comes from the Data page template (tools/data-quiz/ws/page.html).
+THE CARD, THE MARKING AND THE FRACTION BOXES ARE THE MULTISTAGE PROBABILITY FAMILY'S (tools/probability-a-quiz, which has them from
+tools/fractions-quiz and tools/linear-quiz): this file runs that build's own patches and adds the few in MORE, each checked. What is new here
+is in parts/: triangles with their squares, dots and sides to tap, the cut-and-move puzzle (p4), the questions (q_*), and the papers (z_*).
+pics.js draws the pictures on a card and on paper. extra.css is an older part of the site's quizzes that many families use: this family's own
+additions are in more.css.
+
+THE CALCULATOR is the site's MMT-100AU, docked by tools/quiz-frame/calc (MMT_DOCK), from Medium.
+
+Each page loads pyq/quiz-<scope>.js (sa, th, fs, ra, mix) and the shared pyq/quiz.css.  PYQ_ONLY=sa,th builds only those.
 """
 import hashlib, os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
-DQA = os.path.join(ROOT, "tools", "data-quiz")
-SRC = os.path.join(ROOT, "tools", "tool-shell", "src")
+sys.dont_write_bytecode = True
+T_ = lambda n: os.path.join(ROOT, "tools", n)
+sys.path.insert(0, HERE); sys.path.insert(1, os.path.join(T_("quiz-frame"), "calc"))
+from engines import engines
+import calc
+LQ, NQ, FQ, DQA, FRQ, PAQ = T_("linear-quiz"), T_("nonlinear-quiz"), T_("functions-quiz"), T_("data-quiz"), T_("fractions-quiz"), T_("probability-a-quiz")
 OUT = os.environ.get("PYQ_OUT") or os.path.join(ROOT, "online-quizzes", "stage-4", "measurement-space", "squares-on-the-sides")
 ENGD = os.path.join(OUT, "pyq")
-TOOL = "squares-on-the-sides-find-a-side.html"   # frozen on 28 December 2026: the tool itself was rebuilt, and the quizzes stay as they are until they are reworked
-BAR = "  /* =====================================================================\n"
-NEED = ["makeQ", "derive", "okQ", "CTX4", "CTXI", "CTX5", "triads", "PRIM", "hypOf", "triPts", "orient", "perigal", "sqOn", "rootOf", "between",
-        "calcShow", "numKeys", "vs", "fx", "sqv", "rx", "r1", "r2", "isInt", "gcd", "dec1", "inR", "prob6Text", "keysHTML", "keysText", "ORIG", "DEFQ", "qSig"]
-NEED_BOARD = ["buildSteps", "sceneAt", "renderBoard", "layoutBoard", "renderOverlay", "tipOf"]
-HOOKS = ['HIDE("tip:" + id, tip)', 'HIDE("v:x", vs(R.ex))', 'HIDE("v:x", fx(R.x, DP()))', 'HIDE("v:cres", R.cres)', 'HIDE("v:c2", right ?',
-         'HIDE("v:a2", vs(sqv(a)))', 'HIDE("v:c", cS != null', 'HIDE("v:c2", vs(R.c2))', 'HIDE("v:cres", calcShow', 'HIDE("v:g", gS)', 'HIDE("v:fin"']
+rd = lambda *p: open(os.path.join(HERE, *p), encoding="utf-8").read()
+rf = lambda *p: open(os.path.join(FRQ, *p), encoding="utf-8").read()
+ra = lambda *p: open(os.path.join(PAQ, *p), encoding="utf-8").read()
 
-def engine(key, fname, need, upto="THE WORKING, THE QUESTION CARD, THE STEP TEXT"):
-    t = open(os.path.join(SRC, fname), encoding="utf-8").read()
-    a = t.index('  "use strict";\n', t.index("<script>\n(function(){"))
-    a = t.index("\n", a) + 1
-    end = BAR + "     " + upto
-    if t.count(end) != 1: sys.exit(f"build.py: {fname} should have one {upto} section")
-    e = t[a:t.index(end)]
-    if not e.startswith("  const $ = id => document.getElementById(id);\n"): sys.exit(f"build.py: {fname}: the first helper should be $")
-    e = e.replace("  const $ = id => document.getElementById(id);\n", "  const $ = HOOK.$;\n  const draw = () => HOOK.redraw();\n", 1)
-    i = e.index("  const STORE = ")
-    j = e.index("  const HIDE = (k, s) => s;\n")
-    m = re.search(r"  const S = \{.*?\n(?=  try \{)", e[i:j], re.S)
-    if not m: sys.exit(f"build.py: {fname}: the state section changed shape")
-    stand = m.group(0) + "  const save = () => {};\n  function setTab(t){ S.set.tab = t; }\n"
-    e = e[:i] + stand + "  const HIDE = (k, s) => HOOK.hide(k, s);\n" + e[j + len("  const HIDE = (k, s) => s;\n"):]
-    if "localStorage" in e or "location." in e: sys.exit(f"build.py: {fname}: the engine still reads the address or saved settings")
-    for n in need:
-        if not re.search(r"^  (?:function|const|let)\s+" + n + r"\b", e, re.M) and not re.search(r"^  (?:const|let) .*\b" + n + r"\s*=", e, re.M):
-            sys.exit(f"build.py: {fname} has lost {n!r}")
-    for bad in ["function setQuestion", "function renderWork", "MMTShell("]:
-        if bad in e: sys.exit(f"build.py: {fname}: the cut went past the engine ({bad})")
-    for hk in HOOKS:
-        if hk not in e: sys.exit(f"build.py: {fname} has lost the hook {hk}")
-    names = set(re.findall(r"^  (?:function|const|let)\s+([A-Za-z_$][\w$]*)", e, re.M))
-    for m in re.finditer(r"^  (?:const|let) (.*);$", e, re.M):
-        s, depth, start, parts, q = m.group(1), 0, 0, [], None
-        for k, ch in enumerate(s):
-            if q:
-                if ch == q and s[k - 1] != "\\": q = None
-                continue
-            if ch in "\"'`": q = ch
-            elif ch in "([{": depth += 1
-            elif ch in ")]}": depth -= 1
-            elif ch == "," and depth == 0: parts.append(s[start:k]); start = k + 1
-        parts.append(s[start:])
-        for part in parts[1:]:
-            mm = re.match(r"\s*([A-Za-z_$][\w$]*)\s*=", part)
-            if mm: names.add(mm.group(1))
-    names = sorted(names - {"draw"})
-    api = ",\n".join(f"      get {n}(){{ return {n}; }}" for n in names)
-    extra = "      reset(){ lastSvg = \"\"; },\n" if "let lastSvg" in e else ""
-    return (f"ENG.{key} = (function(HOOK){{\n  \"use strict\";\n" + e.rstrip() +
-            f"\n  return {{\n{extra}{api}\n  }};\n}})(HOOK);\n")
+# ---------- the Multistage Probability family's own changes to the parts it shares ----------
+_t = ra("build.py"); _a, _b = "# ---------- the fractions family's own changes", "def head():"
+if _t.count(_a) != 1 or _t.count(_b) != 1: sys.exit("build.py: tools/probability-a-quiz/build.py has changed: its patches have moved")
+_pa = {"os": os, "re": re, "sys": sys, "calc": calc, "HERE": PAQ, "LQ": LQ, "NQ": NQ, "FRQ": FRQ, "rd": ra, "rf": rf}
+exec(compile(_t[_t.index(_a):_t.index(_b)], "tools/probability-a-quiz/build.py (patches)", "exec"), _pa)
+MORE = {
+  "p0_head.js": [("window.PAQ || {}", "window.PYQ || {}"), ('tool:"multistage-probability-mixed-student-quiz", title:"Multistage Probability: Mixed"', 'tool:"pythagoras-mixed-student-quiz", title:"Pythagoras: Mixed"'), ('mastery:"multistage-probability-mixed"', 'mastery:"pythagoras-mixed"'),
+                 ('const SETQ = { what:false, tem:false, lev:"mix" };', 'const SETQ = { lev:"mix", what:true, oth:true, cell:true, liv:true, stp:false, sqs:true, ltr:true };')],
+  "c2_engine.js": [("const TW = ENG.tw, DR = ENG.dr, AL = ENG.al, SN = ENG.sn, CHX = TW || DR || AL || SN;", "const CHX = ENG.pt;"), ("window.__PAQ_DEBUG__", "window.__PYQ_DEBUG__")],
+  # a root: under a root sign that is drawn
+  "p1_base.js": [('why:() => L.map(z => z[2]).join(" "), nudge:"Try some numbers', 'why:() => whyN(L.map(z => z[2])), nudge:"Try some numbers'),
+                 ('function numW(z, fs){ if(z.k === "t")', 'function numW(z, fs){ if(z.k === "r") return PY.tw("√" + z.t, fs); if(z.k === "t")'),
+                 ('function numG(x, y, z, fs, c, halo){\n', 'function numG(x, y, z, fs, c, halo){\n  if(z.k === "r") return PY.tx(x, y, "√" + z.t, fs, c || COLF.ink);\n')],
+  "p2_answers.js": [('nT = z => z.k === "t" ? z.t : nmT(z)', 'nT = z => z.k === "t" ? z.t : z.k === "r" ? "√" + z.t : nmT(z)'),
+                    ('return `${done ? "" : `<div class="oT">', 'const nmH = nmHR, nmT = nT; return `${done ? "" : `<div class="oT">'),
+                    ("/* cards in order: the ones not used yet", 'const nmHR = z => z.k === "t" ? `<span class="oW">${z.t}</span>` : z.k === "r" ? RAD(z.t) : FX.nmH(z);\n/* cards in order: the ones not used yet'),
+                    ("return bad(`${nmH(sq[k - 1])} isn’t less than ${nmH(sq[k])}.`)", "return bad(s.whyO ? s.whyO(sq[k - 1], sq[k]) : `${nmHR(sq[k - 1])} isn’t less than ${nmHR(sq[k])}.`)"),
+                    ('${k === 0 ? s.big ? "largest" : "smallest" : k === s.L.length - 1 ? s.big ? "smallest" : "largest" : ""}', '${k === 0 ? s.ends ? s.ends[0] : s.big ? "largest" : "smallest" : k === s.L.length - 1 ? s.ends ? s.ends[1] : s.big ? "smallest" : "largest" : ""}'),
+                    ("|| `${nmH(z)} is further to the ${v < z.q.v", "|| `${nmHR(z)} is further to the ${v < z.q.v")],
+  "c4_items.js": [('view:o.view || "", key:', 'view:o.view || "", askW:o.askW || "", askB:o.askB || "", key:')],
+  "c6_paper.js": [("window.__PAQ_DEBUG__", "window.__PYQ_DEBUG__")],
+  # Sweet and Mild: the squares are beside the question. Medium and Spicy: they come when a student asks
+  "c7_model.js": [('const onRequest = () => Q.levelKey === "medium";', 'const onRequest = () => !lowL(Q.levelKey);'),
+                  ("const gated = it => !!(it && it.mq && !it.settled && it.after);", "const gated = it => !!(it && it.mq && !it.settled && (it.after || onRequest() && !it.modelOpen)), canAsk = it => !!(it && it.mq && !it.settled && !it.after && !it.modelOpen);"),
+                  ('const figOnly = it => !!(it && it.mq && !it.settled && !it.after && (Q.levelKey === "spicy" || (Q.levelKey === "medium" && !it.modelOpen)));', "const figOnly = () => false;"),
+                  ('const DROPS = new Set(["call", "play", "live", "race", "bid", "day", "days", "score", "set", "open", "do", "enter", "luck", "peek", "win", "even", "try", "vote", "tem"]);', 'const DROPS = new Set(["call", "live"]);'),
+                  ('  if(g){ $("board").textContent = "";', '  if(g){ const q = canAsk(it); $("gateP").innerHTML = q ? it.askW || "Stuck? The squares can help." : "Check your answer first. Then the picture shows why."; $("gateBtn").hidden = !q; $("gateBtn").textContent = it.askB || "Show the squares"; $("gateSm").hidden = !q; $("board").textContent = "";'),
+                  ('$("mBack").addEventListener("click", modelBack);', '$("mBack").addEventListener("click", modelBack);\n$("gateBtn").addEventListener("click", () => { if(!canAsk(MQ)) return; MQ.modelOpen = MQ.modelUsed = true; hintKey = ""; paint(); });')],
+  "c8_marking.js": [],
+  "c9_card.js": [('  if(it.pic) h += `<div class="qPic">${it.settled && it.pic2 || it.pic}</div>`;', '  if(it.puz) h += puzEnd(it); else if(it.pic || it.settled && it.pic2) h += `<div class="qPic">${it.settled && it.pic2 || it.pic}</div>`;'), ('${it.pic ? " withPic" : ""}', '${it.pic || it.puz || it.settled && it.pic2 ? " withPic" : ""}'),
+                 ("  const s = it.steps[0], qLen = plainT(it.q || \"\").length;\n", "  const s = it.steps[0], qLen = plainT(it.q || \"\").length;\n  if(puzOpen(it)){ $(\"qCard\").innerHTML = puzCard(it); setPrompt(it.puz.msg || \"\", \"hint\"); bindPuz(); paintModel(); if(fitBoard()) paintModel(); fitPic(); $(\"prevBtn\").disabled = Q.i === 0; $(\"nextBtn\").innerHTML = Q.i === Q.items.length - 1 ? \"Finish →\" : \"Next →\"; $(\"nextBtn\").classList.remove(\"ready\"); return; }\n"),
+                 ("if(!it.mq || it.after || figOnly(it) || !E || !hasHelp(it)) return setPrompt(\"\", \"\");", "if(!it.mq || gated(it) || !E || !hasHelp(it)) return setPrompt(\"\", \"\");"),
+                 ("  const it = cur(), s = it.steps[0]; if(isDone(s)) return;\n  const res = markStep(it, s);", "  const it = cur(), s = it.steps[0]; if(isDone(s) || puzOpen(it)) return;\n  const res = markStep(it, s);")],
+  "c10_end.js": [("window.__PAQ__ = {", "window.__PYQ__ = {"), ("chF, treePk, gridPk, rowPk, spinPk, crowdFor, ", "rowPk, puzOpen, puzPlace, quadOf, "), ('topic:"statistics-probability"', 'topic:"measurement-space"'),
+                 ('  if(Q.levelKey === "spicy") return "model:none"; if(!onRequest()) return "model:beside";', '  if(!onRequest()) return "model:beside";')],
+}
+# what is tapped, and boxes on a picture: that family's own part, without its probability pictures
+def tapped():
+    s = _pa["part"]("p3_chance.js"); a, b = "/* =====================================================================\n   AN ANSWER THAT IS TAPPED (pk)", "/* a tree that is typed on:"
+    if s.count(a) != 1 or s.count(b) != 1: sys.exit("build.py: the part of tools/probability-a-quiz that is tapped has moved")
+    s = s[s.index(a):s.index(b)]; out = []
+    for ln in s.split("\n"):
+        if re.match(r"const (gridPk|treePk|spinPk) = ", ln) or ln == "/* the parts of a spinner to paint */": continue
+        out.append(ln)
+    s = "\n".join(out)
+    for x, y in [("K = [[\"#94a3b8\", \"#fff\"], [COLF.a, COLF.aF], KOK, KBAD][st]", "K = (c.K || [[\"#94a3b8\", \"#fff\"], [COLF.a, COLF.aF], KOK, KBAD])[st]"),
+                 ('let h = G.bg, t = "";', 'let h = G.bg + (G.over ? G.over([...sol], done ? 2 : s.mk ? 3 : 1) : ""), t = "";'),
+                 ("if(on && k < 0) s.on.push(i);", "if(on && k < 0){ if(s.one) s.on.length = 0; if(s.max && s.on.length >= s.max) return; s.on.push(i); }"),
+                 ("if(c && c.nudge) return { nudge:c.nudge };\n  s.mk = s.uniq === false ? null :", "if(c && c.nudge) return { nudge:c.nudge }; if(c && c.invalid) return { invalid:c.invalid };\n  s.mk = s.uniq === false ? s.max ? new Set(s.on) : null :"),
+                 ('s.on.length ? `<b>${s.on.length}</b>', 's.say ? s.say : s.on.length ? s.one ? "Tap another one to change it." : `<b>${s.on.length}</b>')]:
+        if s.count(x) != 1: sys.exit(f"build.py: p3_chance.js has changed: expected one of {x[:80]!r}, found {s.count(x)}")
+        s = s.replace(x, y)
+    return s
+def part(name):
+    if name == "tapped": return tapped()
+    if name == "pics.js": return rd("pics.js")
+    if os.path.exists(os.path.join(HERE, "parts", name)): return rd("parts", name)
+    s = _pa["part"](name)
+    for a, b in MORE.get(name, []):
+        if s.count(a) != 1: sys.exit(f"build.py: {name} has changed: expected one of {a[:90]!r}, found {s.count(a)}")
+        s = s.replace(a, b)
+    return s
+def head():
+    s = part("p0_head.js"); return rd("parts", "p0_head.txt") + s[s.index("(() => {"):]
 
-engines = "const ENG = {};\n" + engine("sq", TOOL, NEED + NEED_BOARD)
-PICS = open(os.path.join(HERE, "pics.js"), encoding="utf-8").read()
-MAKERS = "".join(open(os.path.join(HERE, "parts", p), encoding="utf-8").read() for p in ["c4_items.js", "c4a_thm.js", "c4b_side.js", "c4c_conv.js"])
-TSRC = open(os.path.join(SRC, TOOL), encoding="utf-8").read()
-a = TSRC.index("/* ================= Squares on the Sides")
-TOOLCSS = TSRC[a:TSRC.index("/* the calculator, docked beside the board */", a)]
+COMMON = ["c1_hook.js", "c2_engine.js", "pics.js", "c3_inputs.js", "c4_items.js", "p1_base.js", "p2_answers.js", "tapped", "p4_sq.js"]
+TAIL = ["z_plans.js", "c6_paper.js", "c7_model.js", "c8_marking.js", "c9_card.js", "z_names.js", "c10_end.js"]
+SCOPES = {"sa": (["hb"], ["q_sa.js"]), "th": (["ss"], ["q_th.js"]), "fs": (["ms", "sc"], ["q_fs.js"]), "ra": (["cr"], ["q_ra.js"]),
+          "mix": (["hb", "ss", "ms", "cr", "sc"], ["q_sa.js", "q_th.js", "q_fs.js", "q_ra.js", "q_mx.js"])}
+def bundle(scope):
+    eng, mk = SCOPES[scope]
+    src = head() + "".join(part(p) for p in COMMON) + "".join(part(p) for p in mk) + "".join(part(p) for p in TAIL)
+    assert src.count("/*@ENGINES@*/") == 1
+    names = re.findall(r"^(?:function|const|let) ([A-Za-z_$][\w$]*)", src, re.M); twice = sorted({n for n in names if names.count(n) > 1})
+    if twice: sys.exit(f"build.py: {scope}: two things called {twice}")
+    return src.replace("/*@ENGINES@*/", "const ENG = {};\n" + engines(eng))
 
-# ---------- the worksheet creator's bank: the tool's engine, the pictures, the quiz's makers, the paper
-WSPRE = """  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
-  const pick = a => a[Math.floor(Math.random() * a.length)];
-  const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
-  const shuffle = a => { const b = a.slice(); for(let i = b.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
-  const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
-  const WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
-  const wordN = n => WORDS[n] || String(n);
-  const empty = v => v == null || String(v).trim() === "";
-"""
-C2 = open(os.path.join(HERE, "parts", "c2_engine.js"), encoding="utf-8").read()
-C2 = C2[C2.index("const SQ = ENG.sq"):]
-C3 = open(os.path.join(HERE, "parts", "c3_inputs.js"), encoding="utf-8").read()
-WSD = os.path.join(HERE, "ws")
-body = ("  /* =====================================================================\n"
-        "     PYTHAGORAS' THEOREM — THE WORKSHEET'S BANK (built file: do not edit)\n"
-        "     Written by tools/pythagoras-quiz/build.py: the teaching tool's engine (Squares on the Sides), cut from its\n"
-        "     tool-shell source and wrapped as ENG.sq; pics.js; the quizzes' question makers (parts/c4*); then\n"
-        "     ws/common.js and ws/py.js (the paper's own makers). Change the tool's maths or these files, then re-run\n"
-        "     build.py and tools/worksheet-frame/rebuild.py . squares-on-the-sides\n"
-        "     ===================================================================== */\n"
-        "  const HOOK = { $:() => null, hide:(k, s) => s, redraw:() => {} };\n" + engines + PICS + WSPRE + C2 + C3 + MAKERS +
-        open(os.path.join(WSD, "common.js"), encoding="utf-8").read() + open(os.path.join(WSD, "py.js"), encoding="utf-8").read())
-open(os.path.join(ROOT, "tools", "worksheet-frame", "src", "_sqs_core.js"), "w", encoding="utf-8").write(body)
+# ---------- the worksheets: their banks, then their pages ----------
+if os.path.exists(os.path.join(HERE, "ws", "page.py")) and not os.environ.get("PYQ_NOWS"):
+    exec(compile(rd("ws", "page.py"), os.path.join(HERE, "ws", "page.py"), "exec"))
 
-TOOLURL = "/interactive-tools/stage-4/measurement-space/squares-on-the-sides/"
-QUIZURL = "/online-quizzes/stage-4/measurement-space/squares-on-the-sides/"
-TPL = open(os.path.join(DQA, "ws", "page.html"), encoding="utf-8").read()
-PCSS = open(os.path.join(DQA, "ws", "paper.css"), encoding="utf-8").read() + open(os.path.join(WSD, "paper.css"), encoding="utf-8").read()
-h = (TPL.replace("@TITLE@", "Pythagoras' Theorem")
-     .replace("@DESC@", "Differentiated A4 worksheets on Pythagoras' theorem (Stage 4, MA4-PYT-C-01), from the Squares on the Sides teaching tool: the hypotenuse, the squares on the sides (areas, and the tilted square on a grid), the cut-and-move proof to cut out and paste, the theorem in symbols and in words, finding the hypotenuse and a shorter side (whole numbers, decimals and exact square roots), between which whole numbers, is it right-angled? (the converse), Pythagorean triads, practical problems drawn first, and spot the mistake. Triangles and squares drawn in mm, Sweet to Spicy, with an answer key and the working.")
-     .replace("@SUBTITLE@", f'Printable A4 worksheets from the <a href="{TOOLURL}">Squares on the Sides</a> teaching tool and its Student Quizzes (<a href="{QUIZURL}the-theorem.html">The Hypotenuse and the Theorem</a>, <a href="{QUIZURL}find-a-side.html">Find a Side</a>, <a href="{QUIZURL}right-angled.html">Right-Angled?</a>). Stage 4, <b>MA4-PYT-C-01</b>. One idea runs through the paper: <b>the two smaller squares together make the square on the hypotenuse.</b> Find the hypotenuse first (opposite the right angle, the longest side), then add the squares, or take one away. Every triangle is drawn to scale in mm.')
-     .replace("@LEVELNOTE@", "<b>Sweet</b>: whole-number sides from Pythagorean triads, areas to count or add, the usual way round, a frame for the working. <b>Mild</b>: triangles turned round, any whole-number sides (answers to 1 decimal place), finding a shorter side, between which whole numbers. <b>Medium</b>: decimal sides, 1 or 2 decimal places, exact answers as square roots, the converse with acute and obtuse triangles, problems in words. <b>Spicy</b>: two steps, triads to complete, diagrams to draw first, spot the mistake.")
-     .replace("@SPACENOTE@", "<b>Faded by level</b>: at Sweet a frame for every step (the squares, add or take away, the square root); at Mild the equation and the answer; at Medium and Spicy lines for the working. Problems have their picture drawn at Sweet and Mild; at Medium and Spicy a box to draw it in.")
-     .replace("@TYPENOTE@", "The order is the teaching tool's tabs: <b>the hypotenuse</b> (A), <b>squares on the sides</b> (B–C), <b>cut and move</b> (D), <b>the theorem</b> (E), <b>find a side</b> (F–H), <b>right-angled?</b> and <b>triads</b> (I–J), <b>problems</b> (K) and <b>spot the mistake</b> (L). Fluency (M) is off until ticked.")
-     .replace("@EXNOTE@", "The worked example is the ladder: 5 m long with its foot 1.4 m from the wall. The ladder is the hypotenuse (opposite the right angle), so 5² = h² + 1.4², h² = 25 − 1.96 = 23.04 and h = √23.04 = 4.8 m.")
-     .replace("The numbers &mdash; tick one level", "The questions &mdash; tick one level")
-     .replace("/*@PAPER_CSS@*/", PCSS + "\n" + TOOLCSS))
-left = [m for m in re.findall(r"@[A-Z_]+@", h) if m not in ("@FRAME_CSS@", "@HEAD@", "@FRAME_JS@", "@CORE@")]
-assert not left, left
-open(os.path.join(ROOT, "tools", "worksheet-frame", "src", "squares-on-the-sides.html"), "w", encoding="utf-8").write(h)
-if os.environ.get("PYQ_ENGINES"):
-    open(os.environ["PYQ_ENGINES"], "w", encoding="utf-8").write(engines + PICS); sys.exit(0)
-
-PARTS = sorted(p for p in os.listdir(os.path.join(HERE, "parts")) if p.endswith(".js"))
-src = "".join(open(os.path.join(HERE, "parts", p), encoding="utf-8").read() for p in PARTS)
-assert src.count("/*@ENGINES@*/") == 1 and src.count("/*@PICS@*/") == 1
-js = src.replace("/*@ENGINES@*/", engines).replace("/*@PICS@*/", PICS)
-css = (open(os.path.join(DQA, "base.css"), encoding="utf-8").read() + "\n" + open(os.path.join(DQA, "quiz-extra.css"), encoding="utf-8").read() + "\n"
-       + TOOLCSS + "\n" + open(os.path.join(HERE, "extra.css"), encoding="utf-8").read())
+# ---------- the quizzes ----------
+nx = open(os.path.join(NQ, "extra.css"), encoding="utf-8").read(); nx = nx[:nx.index("/* the rules of three towns")]
+css = "\n".join([open(p, encoding="utf-8").read() for p in [os.path.join(DQA, "base.css"), os.path.join(DQA, "quiz-extra.css"), os.path.join(HERE, "extra.css"), os.path.join(LQ, "extra.css")]] + [nx, open(os.path.join(FQ, "extra.css"), encoding="utf-8").read(), rf("extra.css"), ra("extra.css"), rd("more.css")])
+css = calc.css(css)
 os.makedirs(ENGD, exist_ok=True)
-open(os.path.join(ENGD, "quiz.js"), "w", encoding="utf-8").write(js)
 open(os.path.join(ENGD, "quiz.css"), "w", encoding="utf-8").write(css)
 v = lambda s: hashlib.md5(s.encode("utf-8")).hexdigest()[:8]
-
 PAGES = [
-  ("the-theorem", "thm", "The Hypotenuse and the Theorem", "The hypotenuse and the theorem",
-   "Ten questions on the hypotenuse and Pythagoras' theorem, Sweet to Spicy: click the hypotenuse in any orientation, why it is the longest side, the areas of the squares on the sides, the tilted square on a grid, the cut-and-move proof as a puzzle (drag the pieces into the square on the hypotenuse), the theorem in symbols for any letters and in words, contexts, and spot the mistake."),
-  ("find-a-side", "side", "Find a Side", "Find a side",
-   "Ten questions finding a side of a right-angled triangle with Pythagoras' theorem, Sweet to Spicy: the hypotenuse (add the squares) and a shorter side (take one away), whole numbers, decimals to 1 or 2 decimal places and exact square roots, between which whole numbers, which equation finds x, ladders, ramps, kites, screens and gates, problems in words, and spot the mistake."),
-  ("right-angled", "conv", "Right-Angled?", "Right-angled?",
-   "Ten questions on the converse of Pythagoras' theorem and Pythagorean triads, Sweet to Spicy: which side to test, square the sides and compare, is it right-angled, acute or obtuse, which angle is the right angle, is it a triad, complete a triad, builders and shade sails, and spot the mistake."),
-  ("mixed", "mix", "Mixed", "Mixed",
-   "Ten questions mixing the hypotenuse and the theorem, finding a side and the converse, Sweet to Spicy."),
+  ("squares-areas-and-sides", "sa", "pythagoras-squares-areas-and-sides", "Squares, Areas and Sides", "Squares, Areas and Sides",
+   "Ten questions, Sweet to Spicy: find the area of a square, upright or tilted, go back from an area to its side, and see what a square root is."),
+  ("the-theorem", "th", "pythagoras-the-theorem", "Pythagoras: The Hypotenuse and the Theorem", "The Hypotenuse and the Theorem",
+   "Ten questions, Sweet to Spicy: find the hypotenuse, compare the squares on the three sides, move the pieces, and say what Pythagoras’ theorem says."),
+  ("find-a-side", "fs", "pythagoras-find-a-side", "Pythagoras: Find a Side", "Find a Side",
+   "Ten questions, Sweet to Spicy: find the missing square first, then its side, exactly and as a decimal, in triangles and in stories."),
+  ("right-angled", "ra", "pythagoras-right-angled", "Pythagoras: Right-Angled?", "Right-Angled?",
+   "Ten questions, Sweet to Spicy: use three squares to decide whether a corner is a right angle, and find Pythagorean triads."),
+  ("mixed", "mix", "pythagoras-mixed", "Pythagoras: Mixed", "Pythagoras",
+   "Ten questions from the whole topic, Sweet to Spicy: squares and their sides, the theorem, finding a side, and testing a corner."),
 ]
-shell = open(os.path.join(HERE, "shell.html"), encoding="utf-8").read()
-for slug, scope, title, short, desc in PAGES:
-    h = (shell.replace("@TITLE@", title).replace("@SHORT@", short.lower()).replace("@SCOPE@", scope).replace("@SLUG@", slug)
-         .replace("@DESC@", desc).replace("@CSSV@", v(css)).replace("@JSV@", v(js)))
-    h = h.replace('short:"' + short.lower() + '"', 'short:"' + short + '"')
+only = [s for s in os.environ.get("PYQ_ONLY", "").split(",") if s]
+shell = open(os.path.join(LQ, "shell.html"), encoding="utf-8").read(); JS = {}
+ICON = '<path d="M24 20L40 32L24 32Z" fill="#fff" stroke="#334155" stroke-width="2" stroke-linejoin="round"/><path d="M12 20H24V32H12Z" fill="#bfdbfe" stroke="#1d4ed8" stroke-width="2"/><path d="M24 32H40V48H24Z" fill="#fed7aa" stroke="#c2410c" stroke-width="2"/><path d="M24 20L36 4L52 16L40 32Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="2" stroke-linejoin="round"/>'
+for a, b in [("lrq/quiz.css", "pyq/quiz.css"), ("lrq/quiz-", "pyq/quiz-"), ("window.LRQ", "window.PYQ"),
+             ('<path d="M10 5V45H60" fill="none" stroke="#334155" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 40L52 10" fill="none" stroke="#0d9488" stroke-width="3" stroke-linecap="round"/><path d="M24 32H40V19.500" fill="none" stroke="#c2410c" stroke-width="2.4" stroke-linejoin="round"/><text x="52" y="34" font-size="15" font-weight="800" text-anchor="middle" fill="#db2777">?</text>', ICON),
+             ('<p id="gateP">Check your answer first. Then the model from the teaching tool shows why.</p>', '<p id="gateP">Stuck? The squares can help.</p><button class="gateBtn" id="gateBtn" type="button">Show the squares</button><small id="gateSm">Your teacher can see when you use them.</small>')]:
+    if shell.count(a) != 1: sys.exit(f"build.py: the page shell has changed: {a[:60]!r} × {shell.count(a)}")
+    shell = shell.replace(a, b)
+a, b = "  <!-- calculator: the site's MMT-100AU, docked -->\n", "\n  </section>"
+i = shell.find(a); j = shell.find(b, i)
+if i < 0 or j < 0: sys.exit("build.py: the calculator has moved in tools/linear-quiz/shell.html")
+old = shell[i:j + len(b)]; nt = re.search(r'<p class="calcNote">(.*?)</p>', old, re.S)
+shell = calc.html(shell[:i] + "  <!--@CALC@-->" + shell[j + len(b):], nt.group(1) if nt else "")
+for slug, scope, tool, title, short, desc in PAGES:
+    if only and scope not in only: continue
+    JS[scope] = bundle(scope)
+    open(os.path.join(ENGD, f"quiz-{scope}.js"), "w", encoding="utf-8").write(JS[scope])
+    h = (shell.replace("@TITLE@", title).replace("@SHORT@", short).replace("@SCOPE@", scope).replace("@TOOL@", tool).replace("@DESC@", desc).replace("@CSSV@", v(css)).replace("@JSV@", v(JS[scope])))
     assert h.count("cloudflareinsights") == 1, "exactly one Cloudflare line"
-    left = re.findall(r"@[A-Z]+@", h)
-    assert not left, left
-    p = os.path.join(OUT, slug + ".html")
-    old = open(p, encoding="utf-8").read() if os.path.exists(p) else None
+    left = re.findall(r"@[A-Z]+@", h); assert not left, left
+    p = os.path.join(OUT, slug + ".html"); old = open(p, encoding="utf-8").read() if os.path.exists(p) else None
     if old and "<!-- mmt-links:quiz -->" in old:
         a = old.index("<!-- mmt-links:quiz -->"); b = old.index("<!-- /mmt-links:quiz -->") + len("<!-- /mmt-links:quiz -->")
         h = h.replace("<!-- mmt-links:quiz --><!-- /mmt-links:quiz -->", old[a:b])
     open(p, "w", encoding="utf-8").write(h)
-print("built quiz.js", len(js), "quiz.css", len(css), "+", len(PAGES), "pages")
+print("built", ", ".join(f"quiz-{s}.js {len(j)}" for s, j in JS.items()), "quiz.css", len(css))

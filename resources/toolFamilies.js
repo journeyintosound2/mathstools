@@ -776,7 +776,10 @@ window.MMT_TOOL_FAMILIES = {
     "/online-quizzes/stage-4/measurement-space/stack-and-fill/mixed.html"
   ],
   "/interactive-tools/stage-4/measurement-space/how-big-is-the-square/": [
-    "/interactive-tools/stage-4/measurement-space/how-big-is-the-square/pages.html"
+    "/interactive-tools/stage-4/measurement-space/how-big-is-the-square/pages.html",
+    "/worksheet-creators/stage-4/measurement-space/squares-on-dot-paper.html",
+    "/online-quizzes/stage-4/measurement-space/squares-on-the-sides/squares-areas-and-sides.html",
+    "/online-quizzes/stage-4/measurement-space/squares-on-the-sides/mixed.html"
   ],
   "/interactive-tools/stage-4/measurement-space/squares-on-the-sides/": [
     "/interactive-tools/stage-4/measurement-space/squares-on-the-sides/pages.html",
@@ -1336,6 +1339,7 @@ window.MMT_WHOLE_TOPIC_WORKSHEETS = {
 
 window.MMT_WHOLE_TOPIC_ORDERS = {
   "/interactive-tools/stage-4/algebra/is-it-true/teaching-order.html": "Stage 4 Equations",
+  "/interactive-tools/stage-4/measurement-space/squares-on-the-sides/teaching-order.html": "Stage 4 Pythagoras",
   "/interactive-tools/stage-4/number/what-is-the-little-number-doing/teaching-order.html": "Stage 4 Indices",
   "/interactive-tools/stage-4/statistics-probability/bin-toss/teaching-order.html": "Stage 4 Probability",
   "/interactive-tools/stage-5/statistics-probability/two-shots/teaching-order.html": "Stage 5 Probability",
