@@ -28,7 +28,7 @@ codes for build planning; every prompt in the banks is original.
 | MA4-GEO-C-01 | **Properties of Geometrical Figures** | `question-banks/geometrical-figures/` | 22 | **new** |
 | MA4-DAT-C-01 | **Data Classification and Visualisation** | `question-banks/data-visualisation/` | 17 | **new** |
 | MA4-DAT-C-02 | **Data Analysis** | `question-banks/data-analysis/` | 16 | **new** |
-| MA4-PRO-C-01 | **Probability** | `question-banks/probability/` | 16 | **new** |
+| MA4-PRO-C-01 | **Probability** | `question-banks/probability/` | 22 | **new**; 6 types added 28 Dec 2026 (`extra-types.js`) |
 
 320 Stage 4 question types in total (was 227).
 
@@ -105,13 +105,16 @@ mean vs the median · shape (symmetric, positively/negatively skewed, bimodal)
 measure of centre · the effect of adding, removing, shifting or scaling data ·
 multi-part.
 
-### Probability — MA4-PRO-C-01 (16 types)
+### Probability — MA4-PRO-C-01 (22 types)
 Sample spaces · chance language · the 0–1 scale · theoretical probability with
 dice, spinners, counters in a bag, numbered cards and letter tiles ·
 probability as a fraction, decimal and percentage · probabilities add to 1 ·
 complementary events and P(not A) = 1 − P(A) · relative frequency ·
 theoretical vs experimental · expected frequency · outcomes that are not
-equally likely · multi-part. Single-step experiments only; two-step
+equally likely · fair or biased · combining the results of several groups ·
+random numbers on a calculator · a complement in another form · whether two
+events are complementary · whether a table of probabilities could be right ·
+multi-part. Single-step experiments only; two-step
 experiments are Stage 5.
 
 ### Added to existing banks

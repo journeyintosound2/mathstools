@@ -32,10 +32,12 @@
       'b-sample-space': 'chance-experiments', 'b-chance-words': 'chance-experiments', 'b-scale': 'chance-experiments', 'b-die': 'chance-experiments',
       'b-spinner': 'chance-experiments', 'b-bag': 'chance-experiments', 'b-cards': 'chance-experiments',
       'e-fdp': 'chance-experiments', 'e-complement': 'complementary', 'e-complement-event': 'complementary', 'e-sum-to-one': 'complementary',
-      'e-relative-frequency': 'chance-experiments', 'e-expected': 'chance-experiments', 'e-not-equal': 'chance-experiments', 'e-letters': 'chance-experiments'
+      'e-relative-frequency': 'chance-experiments', 'e-expected': 'chance-experiments', 'e-not-equal': 'chance-experiments', 'e-letters': 'chance-experiments',
+      'b-count-or-try': 'chance-experiments', 'b-complement': 'complementary', 'e-fair-or-biased': 'chance-experiments', 'e-combine': 'chance-experiments', 'e-random-numbers': 'chance-experiments',
+      'e-complement-forms': 'complementary', 'e-not-complementary': 'complementary', 'e-table-right': 'complementary'
     },
-    order: ['b-chance-words', 'b-scale', 'b-sample-space', 'b-die', 'b-spinner', 'b-bag', 'b-cards', 'p-not-b',
-      'e-fdp', 'e-letters', 'e-not-equal', 'e-relative-frequency', 'p-experiment', 'e-expected', 'e-complement', 'e-complement-event', 'e-sum-to-one'],
+    order: ['b-chance-words', 'b-scale', 'b-sample-space', 'b-die', 'b-spinner', 'b-bag', 'b-cards', 'b-count-or-try', 'b-complement', 'p-not-b',
+      'e-fdp', 'e-letters', 'e-not-equal', 'e-relative-frequency', 'p-experiment', 'e-combine', 'e-expected', 'e-fair-or-biased', 'e-random-numbers', 'e-complement', 'e-complement-forms', 'e-complement-event', 'e-not-complementary', 'e-sum-to-one', 'e-table-right'],
     paperTypes: [
       { id: 'p-not-b', level: 'basic', stmt: 'complementary', label: 'P(A) and P(not A)', gen: notEvent },
       { id: 'p-experiment', level: 'expected', stmt: 'chance-experiments', label: 'Explain a relative frequency', gen: experiment }

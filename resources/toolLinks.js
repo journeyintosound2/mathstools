@@ -2882,6 +2882,30 @@ window.MMT_TOOL_LINKS = {
       tags: ["equations", "two-step", "both sides", "double number line", "brackets", "solving", "inverse operations", "substitution"]
     },
     {
+      title: "Equations: Scales to Working — Worksheet Creator",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-4/algebra/equations-scales-to-working.html",
+      ideas: ["two-steps", "verify"],
+      note: "Printable, Sweet to Spicy, from the Is It True? and Keep It Level teaching tools, with an answer key that shows every line and the first move on the scales: what = says, expression or equation, words into algebra, put a number in, try numbers in a table, one number, every number or none, read and draw the scales, one move, two moves, x on both sides, brackets, which move helps, name the move, the same answer, working with no scales, mistakes to put right, and make one to fit. The scales fade and the working stays. Two optional pages: scales, bags and tiles to cut out, and quick ones.",
+      tags: ["worksheet generator", "printable", "equations", "solve", "solving equations", "balance", "balance method", "balance scales", "scales", "algebra tiles", "zero pairs", "one-step equations", "two-step equations", "x on both sides", "brackets", "expression or equation", "substitution", "check", "verify", "lines of working", "cut out", "hands-on", "fluency", "find the mistake", "answer key", "stage 4"]
+    },
+    {
+      title: "Expressions, Equations and Checking — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-4/algebra/solving-equations/expressions-equations-and-checking.html",
+      ideas: ["two-steps", "verify"],
+      note: "Ten questions, Sweet to Spicy, from the Is It True? teaching tool: what a letter stands for, expression or equation, what = says, words as expressions, stories as equations (typed from Medium), putting a number in to check, finding a number that makes it true, one number, every number or none, the same to both sides, 8 students for every teacher, always, sometimes or never, make your own, and put a mistake right. The teaching tool beside the question at Sweet and Mild, on request at Medium. Saves to the student dashboard.",
+      tags: ["student quiz", "equations", "expressions", "expression or equation", "pronumeral", "variable", "unknown", "equal sign", "equals", "writing equations", "words to algebra", "translate words", "substitution", "check a solution", "verify", "solution", "trial and error", "guess and check", "identity", "no solution", "always sometimes never", "find the mistake", "saves to dashboard", "stage 4"]
+    },
+    {
+      title: "Solving on the Scales — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-4/algebra/solving-equations/solving-on-the-scales.html",
+      ideas: ["two-steps", "verify"],
+      note: "Ten questions, Sweet to Spicy, from the Keep It Level teaching tool: read the scales, make the moves (the same to both pans, with zero pairs for negatives), fill the gaps in the working, choose the move that helps, one move, two moves and x on both sides, brackets and fractions from Medium, write a line of working for each move, name the next line, check somebody's answer, equations with the same answer, make your own, and put a mistake right. The teaching tool beside the question at Sweet and Mild, on request at Medium. Saves to the student dashboard.",
+      tags: ["student quiz", "equations", "solve", "solving equations", "balance", "balance method", "balance scales", "scales", "same to both sides", "inverse operations", "one-step equations", "two-step equations", "x on both sides", "pronumerals on both sides", "brackets", "negative numbers", "zero pairs", "algebra tiles", "lines of working", "show your working", "check", "find the mistake", "saves to dashboard", "stage 4"]
+    },
+    {
       title: "Multi-Step Equations \u2014 Double Number Line",
       kind: "Worksheet maker",
       url: "/worksheet-creators/stage-4/algebra/multi-step-double-numberline.html",
@@ -3948,6 +3972,13 @@ window.MMT_TOOL_LINKS = {
 
   "MA4-PRO-C-01": [
     {
+      title: "Stage 4 Probability: What to Open, and When",
+      kind: "Lesson plan",
+      url: "/interactive-tools/stage-4/statistics-probability/bin-toss/teaching-order.html",
+      note: "One page to print: a teaching order for the whole of Stage 4 probability in eight steps, with something to do together in each one. Each step has a question for the class, the tool to open and the tabs not to skip, the quiz and worksheet that go with it, and what to listen for before you move on. Also: what to keep if you are short of time, which level to choose, and the words to say every time.",
+      tags: ["teaching order", "teaching sequence", "unit plan", "scope and sequence", "lesson plan", "printable", "one page", "probability", "chance", "complementary events", "expected probability", "observed probability", "hands-on", "stage 4"]
+    },
+    {
       title: "Bin Toss: Experimental Probability",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-4/statistics-probability/bin-toss/",
@@ -4052,10 +4083,66 @@ window.MMT_TOOL_LINKS = {
       tags: ["printable", "worksheet", "lesson plan", "hands-on", "project", "investigation", "school fair", "stall", "planner", "blank spinner", "wheel template", "tickets", "tally", "expected probability", "observed probability", "probability", "chance", "group work", "stage 4"]
     },
     {
+      title: "Chance and Complements — Worksheet Creator",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-4/statistics-probability/chance-and-complements.html",
+      ideas: ["chance-experiments", "complementary"],
+      note: "Printable, Sweet to Spicy, from the teaching tools Are You In?, Which Bag? and Everyone Else, with an answer key: list what could happen, a class to shade, equally likely or not, from impossible to certain, which bag, change the bag, share out 1 on wheels and in tables, tables that can’t be right, name the complement, complementary or not, take it from 1, one event in five pictures, work backwards, spot the mistake, and always, sometimes or never. Also a class game for two teams, and number cards to cut out.",
+      tags: ["worksheet generator", "printable", "probability", "chance", "sample space", "outcomes", "equally likely", "impossible", "certain", "0 to 1", "bag", "counters", "wheel", "spinner", "table of probabilities", "sum of probabilities", "probabilities total 1", "missing probability", "complement", "complementary events", "not", "at least", "at most", "fractions", "decimals", "percentages", "game", "class game", "number cards", "work backwards", "spot the mistake", "explain", "answer key", "stage 4"]
+    },
+    {
+      title: "Expected and Observed — Worksheet Creator",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-4/statistics-probability/expected-and-observed.html",
+      ideas: ["chance-experiments"],
+      note: "Printable, Sweet to Spicy, from the teaching tool Count It or Try It?, with an answer key: count it or try it, how many to expect, the observed probability from a table, put every group’s results together, plot how a result settles, fair or biased, fewer goes or more, random numbers, use a result, a stall at the fair, spot the mistake, and always, sometimes or never. Also three recording sheets for experiments of your own: a cup, cap or brick to drop, a net for a biased die, and random numbers on a calculator.",
+      tags: ["worksheet generator", "printable", "probability", "chance", "expected probability", "theoretical probability", "observed probability", "experimental probability", "relative frequency", "expected number", "chance experiment", "experiment", "recording sheet", "tally", "cup drop", "biased die", "loaded die", "net of a cube", "fair", "biased", "random numbers", "random number generator", "calculator", "long run", "estimate", "fete", "fractions", "decimals", "percentages", "hands-on", "work backwards", "spot the mistake", "explain", "answer key", "stage 4"]
+    },
+    {
+      title: "Chance Experiments: Sample Space and Chance — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-4/statistics-probability/chance-experiments/sample-space-and-chance.html",
+      ideas: ["chance-experiments"],
+      note: "Ten questions, Sweet to Spicy, on what could happen and how likely it is: tap everyone who is in, list the outcomes (none missed, none twice), decide if they are equally likely, find a chance as “7 out of 28”, a fraction, a decimal or a percentage, and place events from 0 (impossible) to 1 (certain). Spicy works backwards from a chance to a rule. It reviews multiples, factors, primes and squares. The picture from the teaching tool, for this question, is beside it at Sweet and Mild, and comes on request at Medium. Saves to the student dashboard.",
+      tags: ["quiz", "probability", "chance", "sample space", "outcomes", "favourable outcomes", "equally likely", "event", "impossible", "certain", "even chance", "0 to 1", "probability scale", "theoretical probability", "dice", "spinner", "letters", "multiples", "factors", "prime numbers", "square numbers", "fractions", "decimals", "percentages", "work backwards", "spot the mistake", "stage 4"]
+    },
+    {
+      title: "Chance Experiments: Sharing Out 1 — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-4/statistics-probability/chance-experiments/sharing-out-1.html",
+      ideas: ["chance-experiments"],
+      note: "Ten questions, Sweet to Spicy, on comparing chances and why they total 1: choose the better bag (more reds can still be a worse chance), fix a bag in the fewest moves, read and paint a wheel, find a missing chance, and decide if a table of chances could be right. Spicy shares out 1 from clues such as “twice as likely”. The picture from the teaching tool, for this question, is beside it at Sweet and Mild, and comes on request at Medium. Saves to the student dashboard.",
+      tags: ["quiz", "probability", "chance", "better chance", "compare fractions", "bag", "counters", "wheel", "spinner", "sum of probabilities", "probabilities total 1", "add to 1", "missing probability", "table of probabilities", "twice as likely", "fractions", "decimals", "percentages", "work backwards", "spot the mistake", "stage 4"]
+    },
+    {
+      title: "Chance Experiments: Complementary Events — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-4/statistics-probability/chance-experiments/complementary-events.html",
+      ideas: ["complementary"],
+      note: "Ten questions, Sweet to Spicy, on an event and everyone else: tap the complement, name it (the complement of “more than 10” is “10 or less”), decide if two events are complementary, and take a chance from 1 as a fraction, a decimal or a percentage. The same event is drawn as a list, a bar, a wheel, a circle in a box and a table, and Spicy works backwards from the complement. The picture from the teaching tool, for this question, is beside it at Sweet and Mild, and comes on request at Medium. Saves to the student dashboard.",
+      tags: ["quiz", "probability", "chance", "complement", "complementary events", "not", "everyone else", "1 minus", "at least", "at most", "more than", "less than", "probabilities total 1", "circle in a box", "wheel", "table", "fractions", "decimals", "percentages", "work backwards", "explain", "spot the mistake", "stage 4"]
+    },
+    {
+      title: "Chance Experiments: Expected and Observed — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-4/statistics-probability/chance-experiments/expected-and-observed.html",
+      ideas: ["chance-experiments"],
+      note: "Ten questions, Sweet to Spicy, on what we expect and what we got: can you count it or do you have to try it, how many wins to expect, the observed probability from a table of results, putting every group’s results together, fair or biased, whether more goes help, and setting up random numbers to match a chance. Results are always striped, and what we expect is solid. The picture from the teaching tool, for this question, is beside it at Sweet and Mild, and comes on request at Medium. Saves to the student dashboard.",
+      tags: ["quiz", "probability", "chance", "expected probability", "theoretical probability", "observed probability", "experimental probability", "relative frequency", "expected number", "chance experiment", "trials", "fair", "biased", "loaded die", "cup drop", "random numbers", "random number generator", "simulation", "long run", "estimate", "table", "fractions", "decimals", "percentages", "work backwards", "spot the mistake", "stage 4"]
+    },
+    {
+      title: "Chance Experiments: Mixed — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-4/statistics-probability/chance-experiments/mixed.html",
+      ideas: ["chance-experiments", "complementary"],
+      note: "Ten questions, Sweet to Spicy, from the whole of Stage 4 probability: sample spaces, comparing chances, chances that share 1, complementary events, and expected and observed probability, with some that use two of these ideas together. A good last quiz before a test. The picture from the teaching tool, for this question, is beside it at Sweet and Mild, and comes on request at Medium. Saves to the student dashboard.",
+      tags: ["quiz", "probability", "chance", "mixed", "revision", "sample space", "complement", "complementary events", "sum of probabilities", "expected probability", "observed probability", "relative frequency", "fractions", "decimals", "percentages", "stage 4"]
+    },
+    {
       title: "Probability — Whole Topic Worksheet",
       kind: "Worksheet maker",
       url: "/worksheet-creators/stage-4/statistics-probability/probability/",
-      note: "Basic covers chance words, the 0 to 1 scale, sample spaces, dice, spinners, bags and cards, and P(A) with P(not A). Expected adds probabilities as fractions, decimals and percentages, letters, outcomes that are not equally likely, relative frequency (and explaining it), expected numbers and complementary events. Answer key with reasons; Arabic/Farsi lines where a translation exists.",
+      note: "Basic covers chance words, the 0 to 1 scale, sample spaces, dice, spinners, bags and cards, and P(A) with P(not A). Expected adds probabilities as fractions, decimals and percentages, letters, outcomes that are not equally likely, relative frequency (and explaining it), putting results together, expected numbers, fair or biased, random numbers, and complementary events in several forms, with pairs that aren’t complementary and tables that can’t be right. Answer key with reasons; Arabic/Farsi lines where a translation exists.",
       tags: ["worksheet generator", "printable", "whole topic", "probability", "chance", "sample space", "complementary events", "relative frequency"]
     },
     {
@@ -4063,7 +4150,7 @@ window.MMT_TOOL_LINKS = {
       kind: "Student quiz",
       url: "/online-quizzes/stage-4/statistics-probability/probability.html",
       ideas: ["chance-experiments", "complementary"],
-      note: "Whole-topic quiz: sample spaces, chance, dice, spinners, bags and cards, complementary events, relative frequency and expected outcomes. Basic and Expected levels; question types can be chosen.",
+      note: "Whole-topic quiz: sample spaces, chance, dice, spinners, bags and cards, count it or try it, relative frequency and expected outcomes, fair or biased, random numbers, complementary events in several forms, and tables that can’t be right. Basic and Expected levels; question types can be chosen.",
       tags: ["quiz", "whole topic", "subset builder", "probability", "chance", "complementary events", "relative frequency", "spinner"]
     },
     {

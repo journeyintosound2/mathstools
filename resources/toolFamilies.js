@@ -404,8 +404,14 @@ window.MMT_TOOL_FAMILIES = {
     "/online-quizzes/stage-4/algebra/counting-strategies-first-quadrant.html",
     "/online-quizzes/stage-4/algebra/counting-strategies-all-quadrants.html"
   ],
-  "/interactive-tools/stage-4/algebra/is-it-true/": [],
-  "/interactive-tools/stage-4/algebra/keep-it-level/": [],
+  "/interactive-tools/stage-4/algebra/is-it-true/": [
+    "/worksheet-creators/stage-4/algebra/equations-scales-to-working.html",
+    "/online-quizzes/stage-4/algebra/solving-equations/expressions-equations-and-checking.html"
+  ],
+  "/interactive-tools/stage-4/algebra/keep-it-level/": [
+    "/worksheet-creators/stage-4/algebra/equations-scales-to-working.html",
+    "/online-quizzes/stage-4/algebra/solving-equations/solving-on-the-scales.html"
+  ],
   "/interactive-tools/stage-4/algebra/whats-the-equation/": [],
   "/interactive-tools/stage-4/algebra/two-ways-back/": [],
   "/interactive-tools/stage-4/algebra/multi-step-double-numberline/": [
@@ -965,19 +971,33 @@ window.MMT_TOOL_FAMILIES = {
     "/online-quizzes/stage-5/statistics-probability/venn-diagrams-tables-and-claims/mixed.html"
   ],
   "/interactive-tools/stage-4/statistics-probability/are-you-in/": [
-    "/interactive-tools/stage-4/statistics-probability/are-you-in/cards.html"
+    "/interactive-tools/stage-4/statistics-probability/are-you-in/cards.html",
+    "/worksheet-creators/stage-4/statistics-probability/chance-and-complements.html?types=A,B,C,D,Q,R",
+    "/online-quizzes/stage-4/statistics-probability/chance-experiments/sample-space-and-chance.html",
+    "/online-quizzes/stage-4/statistics-probability/chance-experiments/mixed.html"
   ],
   "/interactive-tools/stage-4/statistics-probability/which-bag/": [
-    "/interactive-tools/stage-4/statistics-probability/which-bag/bags.html"
+    "/interactive-tools/stage-4/statistics-probability/which-bag/bags.html",
+    "/worksheet-creators/stage-4/statistics-probability/chance-and-complements.html?types=E,F,G,H,I",
+    "/online-quizzes/stage-4/statistics-probability/chance-experiments/sharing-out-1.html",
+    "/online-quizzes/stage-4/statistics-probability/chance-experiments/mixed.html"
   ],
   "/interactive-tools/stage-4/statistics-probability/everyone-else/": [
-    "/interactive-tools/stage-4/statistics-probability/everyone-else/pairs.html"
+    "/interactive-tools/stage-4/statistics-probability/everyone-else/pairs.html",
+    "/worksheet-creators/stage-4/statistics-probability/chance-and-complements.html?types=J,K,L,M,N",
+    "/online-quizzes/stage-4/statistics-probability/chance-experiments/complementary-events.html",
+    "/online-quizzes/stage-4/statistics-probability/chance-experiments/mixed.html"
   ],
   "/interactive-tools/stage-4/statistics-probability/count-it-or-try-it/": [
-    "/interactive-tools/stage-4/statistics-probability/count-it-or-try-it/sheets.html"
+    "/interactive-tools/stage-4/statistics-probability/count-it-or-try-it/sheets.html",
+    "/worksheet-creators/stage-4/statistics-probability/expected-and-observed.html?types=A,B,C,D,E,F,G,H,M,N,O",
+    "/online-quizzes/stage-4/statistics-probability/chance-experiments/expected-and-observed.html",
+    "/online-quizzes/stage-4/statistics-probability/chance-experiments/mixed.html"
   ],
   "/interactive-tools/stage-4/statistics-probability/fair-day/": [
-    "/interactive-tools/stage-4/statistics-probability/fair-day/pages.html"
+    "/interactive-tools/stage-4/statistics-probability/fair-day/pages.html",
+    "/worksheet-creators/stage-4/statistics-probability/expected-and-observed.html?types=I,J",
+    "/online-quizzes/stage-4/statistics-probability/chance-experiments/mixed.html"
   ],
   "/interactive-tools/stage-4/statistics-probability/bin-toss/": [
     "/interactive-tools/stage-4/statistics-probability/bin-toss/lesson-plan.html",
@@ -1262,5 +1282,6 @@ window.MMT_WHOLE_TOPIC_WORKSHEETS = {
 };
 
 window.MMT_WHOLE_TOPIC_ORDERS = {
+  "/interactive-tools/stage-4/statistics-probability/bin-toss/teaching-order.html": "Stage 4 Probability",
   "/interactive-tools/stage-5/statistics-probability/two-shots/teaching-order.html": "Stage 5 Probability",
 };

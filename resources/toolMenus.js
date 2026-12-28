@@ -1408,6 +1408,13 @@ window.MMT_TOOL_RELATED = {
       "/interactive-tools/stage-4/statistics-probability/what-can-we-conclude/",
       "/interactive-tools/stage-4/statistics-probability/build-the-graph/",
       "/interactive-tools/stage-4/number/percent-of-what/"
+    ],
+    "teach": [
+      {
+        "href": "/interactive-tools/stage-4/statistics-probability/bin-toss/teaching-order.html",
+        "label": "Stage 4 probability: what to open, and when",
+        "small": "One page to print: 8 steps, the tabs not to skip, and what to listen for"
+      }
     ]
   },
   "/interactive-tools/stage-4/statistics-probability/count-it-or-try-it/": {
@@ -1415,6 +1422,13 @@ window.MMT_TOOL_RELATED = {
       "/interactive-tools/stage-5/statistics-probability/stand-in/",
       "/interactive-tools/stage-4/statistics-probability/what-can-we-conclude/",
       "/interactive-tools/stage-4/number/percent-of-what/"
+    ],
+    "teach": [
+      {
+        "href": "/interactive-tools/stage-4/statistics-probability/bin-toss/teaching-order.html",
+        "label": "Stage 4 probability: what to open, and when",
+        "small": "One page to print: 8 steps, the tabs not to skip, and what to listen for"
+      }
     ]
   },
   "/interactive-tools/stage-4/statistics-probability/everyone-else/": {
@@ -1422,6 +1436,13 @@ window.MMT_TOOL_RELATED = {
       "/interactive-tools/stage-4/number/percent-of-what/",
       "/interactive-tools/stage-4/number/which-is-bigger/",
       "/interactive-tools/stage-5/statistics-probability/at-least-one/"
+    ],
+    "teach": [
+      {
+        "href": "/interactive-tools/stage-4/statistics-probability/bin-toss/teaching-order.html",
+        "label": "Stage 4 probability: what to open, and when",
+        "small": "One page to print: 8 steps, the tabs not to skip, and what to listen for"
+      }
     ]
   },
   "/interactive-tools/stage-4/statistics-probability/which-bag/": {
@@ -1429,6 +1450,13 @@ window.MMT_TOOL_RELATED = {
       "/interactive-tools/stage-4/number/which-is-bigger/",
       "/interactive-tools/stage-4/number/percent-of-what/",
       "/interactive-tools/stage-5/statistics-probability/does-it-remember/"
+    ],
+    "teach": [
+      {
+        "href": "/interactive-tools/stage-4/statistics-probability/bin-toss/teaching-order.html",
+        "label": "Stage 4 probability: what to open, and when",
+        "small": "One page to print: 8 steps, the tabs not to skip, and what to listen for"
+      }
     ]
   },
   "/interactive-tools/stage-4/statistics-probability/are-you-in/": {
@@ -1436,6 +1464,13 @@ window.MMT_TOOL_RELATED = {
       "/interactive-tools/stage-4/number/factor-circles/",
       "/interactive-tools/stage-4/number/which-is-bigger/",
       "/interactive-tools/stage-5/statistics-probability/two-shots/"
+    ],
+    "teach": [
+      {
+        "href": "/interactive-tools/stage-4/statistics-probability/bin-toss/teaching-order.html",
+        "label": "Stage 4 probability: what to open, and when",
+        "small": "One page to print: 8 steps, the tabs not to skip, and what to listen for"
+      }
     ]
   },
   "/interactive-tools/stage-4/statistics-probability/bin-toss/": {
@@ -1456,6 +1491,13 @@ window.MMT_TOOL_RELATED = {
         "kind": "worksheet",
         "label": "Student worksheet (PDF)",
         "small": "Predict, record 30 throws, set a price, play for money"
+      }
+    ],
+    "teach": [
+      {
+        "href": "/interactive-tools/stage-4/statistics-probability/bin-toss/teaching-order.html",
+        "label": "Stage 4 probability: what to open, and when",
+        "small": "One page to print: 8 steps, the tabs not to skip, and what to listen for"
       }
     ]
   },
@@ -1856,6 +1898,34 @@ window.MMT_TOOL_RELATED = {
 };
 
 window.MMT_MENU_TEXT = {
+  "/online-quizzes/stage-4/statistics-probability/chance-experiments/sample-space-and-chance.html": {
+    "label": "Sample Space and Chance",
+    "small": "Who is in, out of everyone, and from impossible to certain"
+  },
+  "/online-quizzes/stage-4/statistics-probability/chance-experiments/sharing-out-1.html": {
+    "label": "Sharing Out 1",
+    "small": "Which bag, the missing chance, and tables that can’t be right"
+  },
+  "/online-quizzes/stage-4/statistics-probability/chance-experiments/complementary-events.html": {
+    "label": "Complementary Events",
+    "small": "Everyone else: name it, find it, and 1 take away the chance"
+  },
+  "/online-quizzes/stage-4/statistics-probability/chance-experiments/expected-and-observed.html": {
+    "label": "Expected and Observed",
+    "small": "What we expect, what we got, fair or biased, and random numbers"
+  },
+  "/online-quizzes/stage-4/statistics-probability/chance-experiments/mixed.html": {
+    "label": "Mixed",
+    "small": "The whole outcome, with some that use two ideas"
+  },
+  "/worksheet-creators/stage-4/statistics-probability/chance-and-complements.html": {
+    "label": "Chance and Complements",
+    "small": "Printable: count, compare, share out 1, and everyone else; a class game to print"
+  },
+  "/worksheet-creators/stage-4/statistics-probability/expected-and-observed.html": {
+    "label": "Expected and Observed",
+    "small": "Printable: what we expect, what we got, and sheets for your own experiments"
+  },
   "/interactive-tools/stage-4/statistics-probability/fair-day/": {
     "label": "Fair Day",
     "small": "Design a stall, predict the winners, then run it for the class"
@@ -3520,6 +3590,14 @@ window.MMT_MENU_TEXT = {
     "label": "Student quiz",
     "small": "Saves to the student dashboard"
   },
+  "/online-quizzes/stage-4/algebra/solving-equations/expressions-equations-and-checking.html": {
+    "label": "Expressions, Equations and Checking",
+    "small": "What = says, words into algebra, and testing a number"
+  },
+  "/online-quizzes/stage-4/algebra/solving-equations/solving-on-the-scales.html": {
+    "label": "Solving on the Scales",
+    "small": "Make the moves on the scales, then write each line of working"
+  },
   "/online-quizzes/stage-4/algebra/substitution.html": {
     "label": "Student quiz",
     "small": "Practise substitution"
@@ -3923,6 +4001,10 @@ window.MMT_MENU_TEXT = {
   "/worksheet-creators/stage-4/algebra/double-numberline.html": {
     "label": "Worksheet creator",
     "small": "Printable one-step equations"
+  },
+  "/worksheet-creators/stage-4/algebra/equations-scales-to-working.html": {
+    "label": "Equations: Scales to Working",
+    "small": "What = says, scales and working side by side, then the working only"
   },
   "/worksheet-creators/stage-4/algebra/multi-step-double-numberline.html": {
     "label": "Worksheet creator",

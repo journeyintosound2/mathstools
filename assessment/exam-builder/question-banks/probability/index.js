@@ -16,6 +16,8 @@
     - experimental probability (relative frequency) and how it compares with
       theoretical probability as the number of trials grows
     - expected frequency, and outcomes that are NOT equally likely
+    - fair or biased, combining results, random numbers, complements in other
+      forms, and tables that could or couldn't be right (extra-types.js)
 
   Diagrams (spinner, bag of counters, 0–1 scale, cards) come from
   engines/probability/probability-engine.js and are drawn from the same
@@ -29,6 +31,7 @@
 import {
   SPACE_SIZES, randInt, choice, shuffle, sample, makeQuestion, generateFromRegistry, fmt, frac, gcd, spaced
 } from "../_shared/bank-helpers.js";
+import { EXTRA_TYPES, EXTRA_GENERATORS } from "./extra-types.js";
 
 const TOPIC = "Probability";
 
@@ -48,6 +51,7 @@ const TYPE_LIST = [
   { id: "theoretical-vs-experimental", label: "Theoretical vs experimental probability" },
   { id: "expected-frequency", label: "Expected number of outcomes" },
   { id: "not-equally-likely", label: "Outcomes that are not equally likely" },
+  ...EXTRA_TYPES,
   { id: "multi-part-probability", label: "Multi-part probability problem" }
 ];
 
@@ -121,10 +125,10 @@ const EVENTS = [
   { e: "rolling a number less than 6 on a standard die", a: "Likely" },
   { e: "rolling a 6 on a standard die", a: "Unlikely" },
   { e: "choosing a vowel from the letters of the word RHYTHM", a: "Impossible" },
-  { e: "choosing a red card from a standard deck of 52 playing cards", a: "Even chance" },
-  { e: "choosing a heart from a standard deck of 52 playing cards", a: "Unlikely" },
+  { e: "choosing an even number from cards numbered 1 to 10", a: "Even chance" },
+  { e: "choosing the 3 from cards numbered 1 to 20", a: "Unlikely" },
   { e: "rolling a number greater than 0 on a standard die", a: "Certain" },
-  { e: "choosing a card that is not an ace from a standard deck", a: "Likely" }
+  { e: "choosing a number more than 2 from cards numbered 1 to 20", a: "Likely" }
 ];
 
 function chanceLanguageQuestion() {
@@ -598,6 +602,7 @@ const GENERATORS = {
   "theoretical-vs-experimental": theoreticalVsExperimentalQuestion,
   "expected-frequency": expectedFrequencyQuestion,
   "not-equally-likely": notEquallyLikelyQuestion,
+  ...EXTRA_GENERATORS,
   "multi-part-probability": multiPartProbabilityQuestion
 };
 

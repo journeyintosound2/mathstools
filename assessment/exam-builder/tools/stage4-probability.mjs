@@ -22,7 +22,7 @@ const simplified = s => { const f = /\[\[frac:(\d+):(\d+)\]\]/.exec(s); return !
 const eq = (a, b) => Math.abs(a - b) < 1e-9;
 
 console.log("\nCOVERAGE");
-t("16 question types, all generate", TYPES.length === 16 && TYPES.every(ty => by(ty.id).length === 400));
+t("22 question types, all generate", TYPES.length === 22 && TYPES.every(ty => by(ty.id).length === 400));
 
 console.log("\nPROBABILITIES RECOUNTED FROM THE DIAGRAM");
 let bad = 0;
@@ -108,6 +108,50 @@ for (const q of by("expected-frequency")) {
 }
 t("expected frequencies are whole numbers (spinner ones recounted)", bad === 0);
 t("multi-part: P(yellow) = 0 is impossible, and (a),(b) simplified", by("multi-part-probability").every(q => q.subparts[2].answer === "0" && simplified(q.subparts[0].answer) && simplified(q.subparts[1].answer)));
+
+console.log("\nADDED TYPES, WORKED OUT AGAIN");
+bad = 0;
+for (const q of by("fair-or-biased")) {
+  const f = q.table.rows[1].slice(1).map(Number); const n = Number(/rolled (\d+) times/.exec(q.prompt)[1]); const hi = Math.max(...f);
+  const say = n < 30 ? "We can’t tell yet" : hi >= 2.3 * n / 6 ? "It looks biased" : "It looks fair";
+  if (f.reduce((s, v) => s + v, 0) !== n || !q.answer.startsWith(`${n / 6} of each. ${say}`) || (say === "It looks biased" && !q.answer.includes(`${f.indexOf(hi) + 1} came up ${hi} times`))) bad++;
+}
+t("fair or biased: the rolls total, the expected number and the verdict agree", bad === 0);
+bad = 0;
+for (const q of by("combine-results")) {
+  const k = q.table.rows[1].slice(1).map(Number); const N = q.table.rows[2].slice(1).map(Number); const sum = L => L.reduce((s, v) => s + v, 0);
+  if (!eq(val(q.answer), sum(k) / sum(N)) || k.some((v, i) => v < 1 || v >= N[i]) || Math.abs(k.reduce((s, v, i) => s + v / N[i], 0) / k.length - val(q.answer)) < 0.01) bad++;
+}
+t("combined results: every drop counted once, and the average of the shares is a wrong answer", bad === 0);
+bad = 0;
+for (const q of by("random-numbers")) {
+  let m;
+  if ((m = /#\(0, (\d+)\)/.exec(q.prompt))) { if (val(q.answer) !== Number(m[1]) + 1) bad++; continue; }
+  const hi = Number(/#\(1, (\d+)\)/.exec(q.prompt)[1]);
+  if ((m = /win to be ([\d.]+%?), so/.exec(q.prompt))) { if (!eq(val(m[1]) * hi, Number(q.answer))) bad++; } else if (!eq(val(q.answer), Number(/numbers 1 to (\d+)/.exec(q.prompt)[1]) / hi) || !simplified(q.answer)) bad++;
+}
+t("random numbers: the wins and the sample space recounted", bad === 0);
+bad = 0;
+for (const q of by("complement-forms")) {
+  const x = /is (\[\[frac:\d+:\d+\]\]|[\d.]+%?)\. Write/.exec(q.prompt)[1]; const form = /as a (\w+)\.$/.exec(q.prompt)[1];
+  if (!eq(val(x) + val(q.answer), 1) || !simplified(q.answer) || (form === "fraction") !== q.answer.includes("[[") || (form === "percentage") !== q.answer.endsWith("%")) bad++;
+}
+t("complements in another form: the two make 1, in the form that was asked for", bad === 0);
+bad = 0;
+const evt = s => { let m; if ((m = /^more than (\d+)/.exec(s))) return v => v > +m[1]; if ((m = /^less than (\d+)/.exec(s))) return v => v < +m[1]; if ((m = /^at least (\d+)/.exec(s))) return v => v >= +m[1]; if ((m = /^at most (\d+)/.exec(s))) return v => v <= +m[1]; if ((m = /^(\d+) or less/.exec(s))) return v => v <= +m[1]; if ((m = /^a multiple of (\d+)/.exec(s))) return v => v % m[1] === 0; return { odd: v => v % 2 === 1, even: v => v % 2 === 0, prime: v => { for (let d = 2; d * d <= v; d++) if (v % d === 0) return false; return v > 1; } }[s]; };
+for (const q of by("complementary-or-not")) {
+  const [a, b] = [...q.prompt.matchAll(/“(.+?)”/g)].map(m => evt(m[1])); const N20 = Array.from({ length: 20 }, (_, i) => i + 1);
+  if (N20.every(v => !!a(v) !== !!b(v)) !== q.answer.startsWith("Yes")) bad++;
+  const both = /(\d+) is in both/.exec(q.answer); const nei = /(\d+) is in neither/.exec(q.answer);
+  if (both && !(a(+both[1]) && b(+both[1])) || nei && (a(+nei[1]) || b(+nei[1]))) bad++;
+}
+t("complementary or not: every number from 1 to 20 checked, and the reasons are true", bad === 0);
+bad = 0;
+for (const q of by("table-could-be-right")) {
+  const v = q.table.rows[1].slice(1).map(val); const s = v.reduce((x, y) => x + y, 0);
+  if ((eq(s, 1) && v.every(x => x >= 0 && x <= 1)) !== q.answer.startsWith("Yes")) bad++;
+}
+t("tables that could or couldn’t be right: added again", bad === 0);
 
 console.log("\nFORM AND LAYOUT");
 t("every probability answer lies in [0, 1]", ALL.filter(q => /probability of|probability that|Find P|relative frequency/.test(q.prompt) && !q.subparts && /^(\[\[frac|0\.|1$|0$|\d+%$)/.test(q.answer)).every(q => val(q.answer) >= 0 && val(q.answer) <= 1));

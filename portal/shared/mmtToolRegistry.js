@@ -91,6 +91,22 @@ export const MMT_TOOLS = Object.freeze([
     supportsAdventureAttempts: false, supportsSkillBreakdown: false, notes: "Migrated.",
   },
   {
+    toolId: "expressions-equations-and-checking-quiz", title: "Expressions, Equations and Checking — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "expressions-equations-and-checking-student-quiz", topics: ["algebra"], stage: "Stage 4",
+    launchUrl: "/online-quizzes/stage-4/algebra/solving-equations/expressions-equations-and-checking.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA4-EQU-C-01. masteryTopic expressions-equations-and-checking. Ten questions, Sweet to Spicy, from the Is It True? teaching tool: what a letter stands for, expression or equation, what = says, words as expressions, stories as equations (typed from Medium), putting a number in to check, finding a number that makes it true, one number, every number or none, the same to both sides, 8 students for every teacher, always, sometimes or never, make your own, and put a mistake right. Ten questions, one mark each; first check scores. The model beside a question is the teaching tool's own scales and stops before the answer: free at Sweet and Mild, on request at Medium (recorded as model:n/total), only after checking at Spicy. No calculator. Any equation, expression or line of working that is true is right. types[] carries a result for each kind of question, with level:x and scope:x. Nothing typed, dragged or chosen is ever in the payload.",
+  },
+  {
+    toolId: "solving-on-the-scales-quiz", title: "Solving on the Scales — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "solving-on-the-scales-student-quiz", topics: ["algebra"], stage: "Stage 4",
+    launchUrl: "/online-quizzes/stage-4/algebra/solving-equations/solving-on-the-scales.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA4-EQU-C-01. masteryTopic solving-on-the-scales. Ten questions, Sweet to Spicy, from the Keep It Level teaching tool: read the scales, make the moves (the same to both pans, with zero pairs for negatives), fill the gaps in the working, choose the move that helps, one move, two moves and x on both sides, brackets and fractions from Medium, write a line of working for each move, name the next line, check somebody's answer, equations with the same answer, make your own, and put a mistake right. Ten questions, one mark each; first check scores. The model beside a question is the teaching tool's own scales and stops before the answer: free at Sweet and Mild, on request at Medium (recorded as model:n/total), only after checking at Spicy. No calculator. Any equation, expression or line of working that is true is right. types[] carries a result for each kind of question, with level:x and scope:x. Nothing typed, dragged or chosen is ever in the payload.",
+  },
+  {
     toolId: "angle-chase-naming-and-angles-at-a-point-quiz", title: "Angles: Naming and Angles at a Point — Student Quiz", category: "Quiz",
     enabled: true, resultCollection: "achievements", richCollection: null,
     achievementToolName: "angle-chase-naming-and-angles-at-a-point-student-quiz", topics: ["measurement-space"], stage: "Stage 4",
@@ -812,6 +828,46 @@ export const MMT_TOOLS = Object.freeze([
     launchUrl: "/online-quizzes/stage-4/statistics-probability/data-analysis.html",
     supportsAdventureAttempts: false, supportsSkillBreakdown: true,
     notes: "Whole-topic quiz (Basic + Expected), shared engine online-quizzes/stage-4/topic-quiz/. masteryTopic 'data-analysis'.",
+  },
+  {
+    toolId: "sample-space-and-chance-quiz", title: "Sample Space and Chance — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "sample-space-and-chance-student-quiz", topics: ["statistics-probability"], stage: "Stage 4",
+    launchUrl: "/online-quizzes/stage-4/statistics-probability/chance-experiments/sample-space-and-chance.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA4-PRO-C-01: chance-experiments. masteryTopic sample-space-and-chance. Ten questions, Sweet to Spicy, on what could happen and how likely it is: tap everyone who is in, list the outcomes (none missed, none twice), decide if they are equally likely, find a chance as “7 out of 28”, a fraction, a decimal or a percentage, and place events from 0 (impossible) to 1 (certain). Spicy works backwards from a chance to a rule. It reviews multiples, factors, primes and squares. The picture from the teaching tool, for THIS question, is beside it at Sweet and Mild, on request at Medium (recorded as model:n/total) and only after checking at Spicy. The MMT-100AU calculator from Medium, where a question needs it. First check scores. Saves types[] in the object shape. No typed answer is saved."
+  },
+  {
+    toolId: "sharing-out-1-quiz", title: "Sharing Out 1 — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "sharing-out-1-student-quiz", topics: ["statistics-probability"], stage: "Stage 4",
+    launchUrl: "/online-quizzes/stage-4/statistics-probability/chance-experiments/sharing-out-1.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA4-PRO-C-01: chance-experiments. masteryTopic sharing-out-1. Ten questions, Sweet to Spicy, on comparing chances and why they total 1: choose the better bag (more reds can still be a worse chance), fix a bag in the fewest moves, read and paint a wheel, find a missing chance, and decide if a table of chances could be right. Spicy shares out 1 from clues such as “twice as likely”. The picture from the teaching tool, for THIS question, is beside it at Sweet and Mild, on request at Medium (recorded as model:n/total) and only after checking at Spicy. The MMT-100AU calculator from Medium, where a question needs it. First check scores. Saves types[] in the object shape. No typed answer is saved."
+  },
+  {
+    toolId: "complementary-events-quiz", title: "Complementary Events — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "complementary-events-student-quiz", topics: ["statistics-probability"], stage: "Stage 4",
+    launchUrl: "/online-quizzes/stage-4/statistics-probability/chance-experiments/complementary-events.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA4-PRO-C-01: complementary. masteryTopic complementary-events. Ten questions, Sweet to Spicy, on an event and everyone else: tap the complement, name it (the complement of “more than 10” is “10 or less”), decide if two events are complementary, and take a chance from 1 as a fraction, a decimal or a percentage. The same event is drawn as a list, a bar, a wheel, a circle in a box and a table, and Spicy works backwards from the complement. The picture from the teaching tool, for THIS question, is beside it at Sweet and Mild, on request at Medium (recorded as model:n/total) and only after checking at Spicy. The MMT-100AU calculator from Medium, where a question needs it. First check scores. Saves types[] in the object shape. No typed answer is saved."
+  },
+  {
+    toolId: "expected-and-observed-quiz", title: "Expected and Observed — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "expected-and-observed-student-quiz", topics: ["statistics-probability"], stage: "Stage 4",
+    launchUrl: "/online-quizzes/stage-4/statistics-probability/chance-experiments/expected-and-observed.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA4-PRO-C-01: chance-experiments. masteryTopic expected-and-observed. Ten questions, Sweet to Spicy, on what we expect and what we got: can you count it or do you have to try it, how many wins to expect, the observed probability from a table of results, putting every group’s results together, fair or biased, whether more goes help, and setting up random numbers to match a chance. Results are always striped, and what we expect is solid. The picture from the teaching tool, for THIS question, is beside it at Sweet and Mild, on request at Medium (recorded as model:n/total) and only after checking at Spicy. The MMT-100AU calculator from Medium, where a question needs it. First check scores. Saves types[] in the object shape. No typed answer is saved."
+  },
+  {
+    toolId: "chance-experiments-mixed-quiz", title: "Chance Experiments: Mixed — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "chance-experiments-mixed-student-quiz", topics: ["statistics-probability"], stage: "Stage 4",
+    launchUrl: "/online-quizzes/stage-4/statistics-probability/chance-experiments/mixed.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA4-PRO-C-01: chance-experiments, complementary. masteryTopic chance-experiments-mixed. Ten questions, Sweet to Spicy, from the whole of Stage 4 probability: sample spaces, comparing chances, chances that share 1, complementary events, and expected and observed probability, with some that use two of these ideas together. A good last quiz before a test. The picture from the teaching tool, for THIS question, is beside it at Sweet and Mild, on request at Medium (recorded as model:n/total) and only after checking at Spicy. The MMT-100AU calculator from Medium, where a question needs it. First check scores. Saves types[] in the object shape. No typed answer is saved."
   },
   {
     toolId: "probability-quiz", title: "Probability — Student Quiz", category: "Quiz",
