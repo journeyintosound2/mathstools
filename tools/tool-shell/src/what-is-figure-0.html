@@ -1,0 +1,692 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>What Is Figure 0? From a Pattern to a Graph | Mills Maths Tools</title>
+  <meta name="description" content="Take a growing pattern back to figure 0, stack its pieces into columns so that their tops make a graph, and say its rule in words and then in symbols. Find figure 100, open as few doors as you can to find a secret rule, and make a pattern of your own and watch it grow." />
+  <style>
+/*@SHELL_CSS@*/
+/*@INC relate/stage.css@*/
+/*@INC relate/bits.css@*/
+/*@INC relate/steps.css@*/
+/*@INC relate/parts.css@*/
+
+    /* ================= What Is Figure 0? (2026-12-29) ================= */
+    .nw{ font-family:var(--mathFont); font-weight:700; } .ovCard .askL .ovChip .nw, .ovRow .ovChip .nw{ font-size:1.1em; } .bigP{ font-family:var(--mathFont); font-weight:700; font-size:min(1.62em, max(30px, 2.1vw)); line-height:1.3; text-align:center; margin:.02em 0 .18em; white-space:nowrap; } .bigP.sm{ font-size:1.36em; } .cStart{ color:var(--start); } .cStep{ color:var(--step); }
+    .ovRow .ovChip{ white-space:normal; max-width:100%; text-align:left; line-height:1.25; }
+    .chal{ border:1.5px solid #f9a8d4; background:#fdf2f8; color:#831843; border-radius:.8em; padding:.4em .65em; font-weight:850; font-size:.94em; line-height:1.4; margin-top:.5em; } .chal.done{ border-color:#86efac; background:#dcfce7; color:#14532d; }
+    .taskL{ font-weight:850; font-size:.98em; line-height:1.38; color:var(--ink); } .qSlot .taskL{ font-size:.9em; line-height:1.4; } .stm{ text-align:center; }
+    .howL{ text-align:center; font-family:var(--mathFont); font-weight:700; font-size:1.12em; line-height:1.35; margin:-.05em 0 .15em; } .howL.big{ font-size:1.24em; margin:.2em 0; } .howL.big > b{ font-size:1.2em; }
+    /* pictures of patterns to choose from: one above the other beside the board, side by side above it */
+    .ovCard .gphs{ grid-template-columns:1fr; gap:.4em; } .ovRow .gphs{ grid-template-columns:repeat(3,minmax(0,1fr)); }
+    .goL{ display:flex; flex-wrap:wrap; gap:.36em; align-items:center; margin:.1em 0 .35em; } .app .ovCard .goL .ovChip{ box-shadow:none; padding:.36em .62em; justify-content:center; } .goL .ovChip.on{ border-color:var(--blue); background:#eef2ff; color:var(--blue-dark); } .dirL span{ font-weight:850; font-size:.88em; color:var(--muted); } .goL .tS::before, .goL .tA::before, .tally i{ content:""; display:inline-block; width:.95em; height:.95em; border-radius:.2em; border:1.5px solid #1e40af; background:#60a5fa; flex:0 0 auto; } .goL .tA::before, .tally .kA{ border-color:#9a3412; background:#fb923c; }
+    .tally{ display:flex; gap:1.2em; justify-content:center; font-family:var(--mathFont); font-weight:700; font-size:1.24em; margin:.1em 0; } .tally span{ display:flex; align-items:center; gap:.35em; }
+    .app .sayT .cStart, .app .sayT .cStep{ font-family:inherit; font-size:inherit; }
+    .app[data-fsz="m"] .ovCard .stepr{ font-size:.89em; } .app[data-fsz="l"] .ovCard .stepr{ font-size:.82em; }
+    @media (max-width:700px){ .app .ovCard .stepr button{ width:36px; height:36px; } .app .ovCard .s4 button{ width:auto; min-width:36px; height:36px; } }
+    .ovCard .s4{ gap:.2em; } .app .s4 button{ width:auto; min-width:1.95em; height:2.1em; padding:0 .22em; font-size:.88em; } .s4 b{ min-width:1.35em; } .s4.wide{ justify-content:space-between; } .s4.wide .mid{ display:flex; flex-direction:column; align-items:center; flex:1 1 auto; line-height:1.05; } .s4.wide .mid small{ font-size:.76em; color:var(--muted); } .s4.wide .mid b{ font-family:var(--mathFont); font-size:1.5em; min-width:0; }
+    .teamR{ display:flex; gap:.4em; margin-bottom:.35em; } .teamR span{ flex:1; display:flex; justify-content:space-between; gap:.4em; border:2px solid var(--border); border-radius:.7em; padding:.22em .6em; font-weight:850; font-size:.92em; color:var(--muted); background:#fff; } .teamR .t0{ color:#1d4ed8; } .teamR .t1{ color:#b45309; } .teamR .now.t0{ border-color:#1d4ed8; background:#eff6ff; } .teamR .now.t1{ border-color:#d97706; background:#fffbeb; }
+    @media (max-width:1000px){ .menuWrap:has(> #settingsMenu){ position:static; } .settingsMenu.open{ left:8px; right:auto; transform:none; min-width:0; max-width:calc(100vw - 16px); } .settingsMenu .selRow select{ min-width:0; max-width:64vw; } }
+    .ownGrid select{ max-width:100%; min-width:0; } .ovCard .ovBtns .ovChip{ max-width:100%; white-space:normal; line-height:1.2; } .ovCard .stepr{ margin:.3em 0; } .ovCard .stepr > span{ flex:1 0 min-content; line-height:1.15; }
+</style>
+<!--@HEAD@-->
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="mmtTopbar">
+      <!--@BRAND@-->
+      <div class="mmtTopTitle">What Is Figure 0?</div>
+      <div class="topActions">
+        <div class="menuWrap">
+          <button class="btn" id="settingsBtn" type="button" aria-haspopup="true" aria-expanded="false">Settings &#9662;</button>
+          <nav class="dropMenu settingsMenu" id="settingsMenu" aria-label="Settings">
+            <div class="settingsHead">New questions</div>
+            <label class="selRow" id="levRow"><span>Level</span>
+              <select id="levSel" aria-label="Level"><option value="mix">Mixed</option><option value="sweet">Sweet: small steps, all to see</option><option value="mild">Mild: words, tables and going down</option><option value="med">Medium: far figures, not always a straight line</option><option value="spicy">Spicy: working back, gaps and below zero</option></select></label>
+            <label class="selRow" id="teamRow"><span>Who is guessing</span>
+              <select id="teamSel" aria-label="Who is guessing"><option value="one">The class together</option><option value="two">Two teams, taking turns</option></select></label>
+            <div class="settingsRule" role="separator"></div>
+            <div class="settingsHead">Steps</div>
+            <label class="sw" id="whatRow"><input type="checkbox" id="whatToggle"><span class="track"></span><span>The extra questions</span></label>
+            <div class="settingsRule" role="separator"></div>
+            <div class="settingsHead">On screen</div>
+            <!--@FSZ@-->
+          </nav>
+        </div>
+        <!-- mmt-links -->
+        <!-- /mmt-links -->
+        <button class="btn btn-primary" id="newBtn" type="button" title="New question (Enter)">New question</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="card boardCard" id="boardCard">
+        <div class="boardTop">
+          <div class="modeSwitch" id="modeSw" role="tablist" aria-label="Part">
+            <button class="modeBtn" id="mode1" role="tab" aria-selected="true" type="button" title="Stack it (1)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16"/><rect x="5" y="14" width="4" height="6"/><rect x="10" y="10" width="4" height="10"/><rect x="15" y="6" width="4" height="14"/></svg></span>
+              <span class="txt">Stack it<small>figures to a graph</small></span>
+            </button>
+            <button class="modeBtn" id="mode2" role="tab" aria-selected="false" type="button" title="Say the rule (2)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v10H11l-4 4v-4H4z"/><path d="M8 9h8M8 12h5"/></svg></span>
+              <span class="txt">Say the rule<small>words, then symbols</small></span>
+            </button>
+            <button class="modeBtn" id="mode3" role="tab" aria-selected="false" type="button" title="Where does it start? (3)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17h18"/><path d="M6 14v6M12 15.500v3M18 15.500v3"/><path d="M18 11c-1.500-5-10.500-5-12 0M6 11l-.6-3M6 11l2.800-1.200"/></svg></span>
+              <span class="txt">Where does it start?<small>0 or 1?</small></span>
+            </button>
+            <button class="modeBtn" id="mode4" role="tab" aria-selected="false" type="button" title="The secret rule (4)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6"/><circle cx="15.500" cy="15.500" r="1" fill="currentColor"/></svg></span>
+              <span class="txt">The secret rule<small>open few doors</small></span>
+            </button>
+            <button class="modeBtn" id="mode5" role="tab" aria-selected="false" type="button" title="Make your own (5)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="13" width="6" height="6"/><rect x="11" y="13" width="6" height="6" stroke-dasharray="2.200 2"/><path d="M14 9V4M11.500 6.500h5"/></svg></span>
+              <span class="txt">Make your own<small>and watch it grow</small></span>
+            </button>
+          </div>
+          <!--@INC relate/topright.html@-->
+        </div>
+        <!--@INC relate/boardmain.html@-->
+      </section>
+
+      <!--@INC relate/side.html@-->
+    </main>
+  </div>
+
+  <!--@INC relate/qcard.html@-->
+
+<script>
+/*@SHELL_JS@*/
+</script>
+<script src="../visual-patterns/patterns.js?v=676b6d4b"></script>
+<script>
+(function(){
+  "use strict";
+/*@INC relate/util.js@*/
+
+/*@INC relate/bits.js@*/
+
+  /* =====================================================================
+     WHAT IS FIGURE 0?: settings
+     ===================================================================== */
+  const STORE = "mmt.whatIsFigure0.v1";
+  const TABS = [1, 2, 3, 4, 5];
+  const TAG = { 1:"Stack it", 2:"Say the rule", 3:"Where does it start?", 4:"The secret rule", 5:"Make your own" };
+  const SET0 = { tab:1, lev:"mix", team:"one", what:true };
+
+/*@INC relate/stage.js@*/
+
+/*@INC relate/steps.js@*/
+
+/*@INC relate/graph.js@*/
+
+/*@INC relate/bars.js@*/
+
+/*@INC relate/parts.js@*/
+
+/*@INC relate/figures.js@*/
+
+/*@INC relate/columns.js@*/
+
+  /* =====================================================================
+     THE PATTERNS WE USE, AND HOW EACH ONE IS BUILT, IN WORDS: [the start, the step]
+     Not used: patterns with a hidden cube (Cube corner, Corner walls, Cube of cubes, Cube pyramid)
+     ===================================================================== */
+  const WD = {
+    dotArray:["", "in every column"], dominoes:["", "in every column"], dice:["", "on every dice"], sepSquares:["", "for every square"], stairOutline:["", "more each time"], sqDots:["", "more each time"], triDots:["", "more each time"], pinwheel:["", "more each time"],
+    lshape:["in the corner", "more each time"], twoRows:["in the first column", "in every column after that"], caterpillar:["for the head", "for every part of the body"], cubeTrain:["in the chimney", "for every carriage"], cubeWall:["on top", "in every column"], cubeBench:["at the ends", "more each time"],
+    tables:["at the ends", "for every table"], squareTables:["at the ends", "for every table"], triTables:["at the ends", "for every table"], hexTables:["at the ends", "for every table"],
+    matchSquares:["on the left", "for every square"], matchTriangles:["on the left", "for every triangle"], houses:["on the left", "for every house"], fence:["on the left", "for every part of the fence"], panes:["on the left", "for every pair of panes"], hexChain:["on the left", "for every hexagon"],
+    arch:["in the legs", "more across the top each time"], growT:["going down", "more across the top each time"], comb:["on the left", "for every tooth after that"], snake:["at the bottom", "for every step"], uShape:["along the bottom", "more each time"], train:["in the engine", "in every carriage"], mountain:["on the left", "for every peak"],
+    plus:["in the middle", "more each time"], xTiles:["in the middle", "more each time"], sun:["in the middle", "more each time"], frame:["in the corners", "more each time"], pool1:["at the ends", "more each time"], pool2:["at the ends", "more each time"], ringChain:["on the left", "for every ring"]
+  };
+  const nounP = (id, n) => PATS[id].noun[n === 1 || n === -1 ? 0 : 1], mP = id => cntP(id, 2) - cntP(id, 1), bP = id => cntP(id, 1) - mP(id);
+  const LINP = Object.keys(WD), BY = {
+    sweet:["matchSquares", "lshape", "twoRows", "matchTriangles", "uShape", "squareTables", "sepSquares", "dotArray"], mild:["tables", "comb", "train", "growT", "snake", "squareTables", "matchSquares", "mountain", "cubeWall", "uShape"],
+    med:["frame", "plus", "pool1", "pool2", "ringChain", "fence", "panes", "hexTables", "houses", "hexChain", "xTiles"], spicy:["sun", "hexTables", "ringChain", "panes", "pool2", "frame", "houses", "stairOutline"], neg:["vdots", "xDots"], bend:["squares", "stairs", "rects", "pyramid", "cornerless", "triangleDots", "squareTail"] };
+  /* 2 seats at the ends, and 3 for every table */
+  const sayP = (id, b, m) => { const [s, e] = WD[id]; return s && b ? `${vs(b)} ${nounP(id, b)} ${s}, and ${vs(m)} ${e}` : `${vs(m)} ${/^more/.test(e) ? `more ${nounP(id, 2)} ${e.slice(5)}` : `${nounP(id, m)} ${e.replace(" after that", "")}`}, and nothing else`; };
+
+  /* =====================================================================
+     THE QUESTIONS
+     ===================================================================== */
+  const LMIX = ["sweet", "mild", "mild", "med", "med", "spicy"], LEVS = ["sweet", "mild", "med", "spicy"], hf = Math.random;
+  const lin = (m, b, x) => m * x + b, UP = LINP.filter(id => mP(id) > 1);
+  /* ---------------- tab 1: from figures to columns ---------------- */
+  function mk1(l){
+    const st = (L, o) => () => Object.assign({ kind:"st", id:pick(L) }, o || {}), nl = () => ({ kind:"nl", id:pick(BY.bend.slice(0, l === "med" ? 6 : 7)) });
+    const wh = v => () => { const id = pick(BY[l].filter(i => mP(i) > 1 && bP(i) > 0)); return { kind:"wh", id, v, d:decoys(id) }; };
+    return { sweet:[st(BY.sweet), st(BY.sweet), wh(0)], mild:[st(BY.mild), st(BY.mild), wh(0)], med:[st(BY.med), nl, wh(1)], spicy:[st(BY.neg), nl, wh(2), st(BY.spicy)] }[l];
+  }
+  /* two other patterns that could be mistaken for this one: the same step or the same start, or the two of them changed over */
+  function decoys(id){
+    const m = mP(id), b = bP(id), S0 = LINP.filter(i => i !== id && !(mP(i) === m && bP(i) === b)), F = f => shuffle(S0.filter(f)), a = F(i => mP(i) === b && bP(i) === m && m > 1), s = F(i => mP(i) === m), t = F(i => bP(i) === b), c = F(i => cntP(i, 1) === cntP(id, 1)), out = []; [a, c, s, t, F(() => true)].forEach(L => { if(out.length < 2){ const y = L.find(i => !out.some(z => mP(z) === mP(i) && bP(z) === bP(i))); if(y) out.push(y); } }); return out;
+  }
+  /* ---------------- tab 2: the rule ---------------- */
+  function mk2(l){
+    const L = { sweet:["matchSquares", "lshape", "matchTriangles", "uShape", "squareTables", "twoRows", "comb"], mild:["tables", "comb", "train", "growT", "matchSquares", "uShape"], med:BY.med, spicy:["sun", "hexTables", "ringChain", "panes", "frame", "houses", "fence"] }[l], id = () => pick(L);
+    const ru = f => () => ({ kind:"ru", id:id(), f }), fa = n => () => ({ kind:"fa", id:id(), n:pick(n) }), bk = (a, c) => () => { const i = id(); return { kind:"bk", id:i, y:lin(mP(i), bP(i), rnd(a, c)) }; }, lo = (a, c) => () => { const i = pick(L.filter(z => mP(z) > 2)); let r; do r = rnd(1, mP(i) - 1); while(r === bP(i) && mP(i) > 2 && hf() < .7); return { kind:"lo", id:i, y:lin(mP(i), bP(i), rnd(a, c)) + r }; };
+    return { sweet:[ru(10), ru(10), bk(5, 9)], mild:[ru(10), ru(20), bk(8, 15), fa([5])], med:[ru(100), fa([5, 4, 10]), bk(12, 30), lo(8, 16)], spicy:[ru(1000), fa([10, 20, 6]), lo(12, 40), bk(30, 90)] }[l];
+  }
+  /* ---------------- tab 3: number patterns, and where each one starts ---------------- */
+  function mk3(l){
+    const tb = (X, M, B, dn) => () => { const x = pick(X), hi = Math.max(...x); let m = pick(M), b; if(dn){ m = -m; b = -m * hi + rnd(1, 9); } else { do b = rnd(B[0], B[1]); while(b === m || b === 0); } return { kind:"tb", m, b, x }; };
+    const dn = (S0, M) => () => { let s, m; do { s = pick(S0); m = pick(M); } while(Math.floor(s / m) < 3 || Math.floor(s / m) > 8); return { kind:"dn", s, m }; }, tw = (M, B) => () => { const m = pick(M); let b; do b = rnd(B[0], B[1]); while(b === m || b === 0); return { kind:"tw", m, f:m + b, c:rnd(0, TWC.length - 1) }; };
+    return { sweet:[tb([[0, 1, 2, 3]], [2, 3, 4, 5], [1, 9]), tb([[1, 2, 3, 4]], [2, 3, 4], [1, 5]), dn([12, 15, 16, 20], [2, 3, 4, 5])], mild:[tb([[1, 2, 3, 4]], [2, 3, 4, 5, 6], [1, 9]), tb([[1, 2, 3, 4]], [2, 3, 4], 0, 1), tw([2, 3, 4, 5], [1, 4]), dn([20, 25, 18, 24, 30], [3, 4, 5, 6])],
+      med:[tw([3, 4, 5, 6], [1, 6]), tb([[2, 3, 4, 5], [3, 4, 5, 6]], [3, 4, 5, 6], [1, 9]), tb([[1, 2, 3, 4], [2, 3, 4, 5]], [3, 4, 5, 6], 0, 1), dn([32, 40, 35, 26, 23], [5, 6, 7])], spicy:[tb([[2, 5, 7], [1, 4, 6], [3, 5, 8], [2, 4, 8]], [2, 3, 4, 5, 6], [1, 9]), tb([[2, 5, 7], [1, 4, 6], [1, 3, 7]], [3, 4, 5], 0, 1), tw([3, 4, 5, 6], [-2, -1]), tb([[2, 4, 7], [1, 4, 6]], [4, 5, 6, 7], [-4, -1])] }[l];
+  }
+  /* the count that has the same list: f to begin with, and m more each time */
+  const TWC = [["Money", (f, m) => `start with $${f}, and save $${m} a week`, "week", "$"], ["A plant", (f, m) => `${f} cm tall today, and ${m} cm more each week`, "week", "cm"], ["A tank", (f, m) => `${f} L in it now, and ${m} L more every minute`, "minute", "L"]];
+  /* ---------------- tab 4: the secret rule.  no = the doors that don't open ---------------- */
+  const mk4 = l => [() => { const N = 8; let m, b, no = []; if(l === "sweet"){ m = rnd(2, 5); b = rnd(1, 9); } else if(l === "mild"){ m = rnd(2, 6); b = rnd(0, 15); } else if(l === "med"){ no = [0]; if(hf() < .5){ m = rnd(3, 7); do b = rnd(1, 12); while(b === m); } else { m = -rnd(2, 5); b = -m * N + rnd(1, 12); } } else { no = pick([[0, 1, 2, 4, 7], [0, 1, 3, 5, 6], [0, 2, 3, 5, 8]]); if(hf() < .5){ m = rnd(3, 7); b = rnd(-2, 9); if(!b) b = 4; } else { m = -rnd(2, 6); b = -m * N + rnd(1, 9); } } if(b === m) b++; return { kind:"se", m, b, no }; }];
+  /* ---------------- tab 5: make a pattern.  g = how much we are told ---------------- */
+  const mk5 = l => { const q = (M, B, g) => () => { let m, b; do { m = rnd(M[0], M[1]); b = rnd(B[0], B[1]); } while(m === b); return { kind:"mk", m, b, g:pick(g) }; }; return { sweet:[q([2, 3], [1, 4], ["say"])], mild:[q([2, 4], [1, 5], ["list"])], med:[q([2, 5], [1, 6], ["rule", "rule", "two"])], spicy:[q([2, 5], [1, 6], ["gap", "far"])] }[l]; };
+
+  let lastL = "", lastK = "", lastI = "";
+  const FIRST = {
+    1:{ sweet:{ kind:"st", id:"matchSquares" }, mild:{ kind:"st", id:"tables" }, med:{ kind:"nl", id:"squares" }, spicy:{ kind:"st", id:"vdots" } },
+    2:{ sweet:{ kind:"ru", id:"matchSquares", f:10 }, mild:{ kind:"ru", id:"tables", f:10 }, med:{ kind:"fa", id:"hexTables", n:5 }, spicy:{ kind:"lo", id:"houses", y:128 } },
+    3:{ sweet:{ kind:"tb", m:3, b:4, x:[0, 1, 2, 3] }, mild:{ kind:"tw", m:3, f:5, c:0 }, med:{ kind:"dn", s:23, m:5 }, spicy:{ kind:"tb", m:4, b:3, x:[2, 5, 7] } },
+    4:{ sweet:{ kind:"se", m:3, b:4, no:[] }, mild:{ kind:"se", m:4, b:7, no:[] }, med:{ kind:"se", m:5, b:3, no:[0] }, spicy:{ kind:"se", m:-3, b:29, no:[0, 1, 3, 5, 6] } },
+    5:{ sweet:{ kind:"mk", m:3, b:2, g:"say" }, mild:{ kind:"mk", m:2, b:3, g:"list" }, med:{ kind:"mk", m:4, b:1, g:"rule" }, spicy:{ kind:"mk", m:4, b:2, g:"gap" } }
+  };
+  function atLev(t, l, i){ if(!LEVS.includes(l)) l = "sweet"; const q = i === 0 ? JSON.parse(JSON.stringify(FIRST[t][l])) : pick({ 1:mk1, 2:mk2, 3:mk3, 4:mk4, 5:mk5 }[t](l))(); return Object.assign({ tab:t, l }, q); }
+  function makeQ(t, set){ let l = set.lev; if(l === "mix"){ do l = pick(LMIX); while(l === lastL && hf() < .8); } lastL = l; let q; for(let i = 0; i < 6; i++){ q = atLev(t, l); if((q.kind !== lastK || i > 2) && (!q.id || q.id !== lastI)) break; } lastK = q.kind; lastI = q.id || ""; return q; }
+  const DEFQ = {}; TABS.forEach(t => { DEFQ[t] = () => atLev(t, S.set.lev === "mix" ? t === 1 ? "sweet" : "mild" : S.set.lev, 0); });
+  const qSig = q => q.kind + JSON.stringify([q.id, q.d, q.v, q.f, q.n, q.y, q.m, q.b, q.x, q.s, q.c, q.no, q.g]);
+  const okQ = () => ({ ok:true, msg:"" });
+  const outcomeOf = () => ["MA4-LIN-C-01", "Creates and displays number patterns and finds graphical solutions to problems involving linear relationships", false];
+
+  /* ---------------- what follows from the question ---------------- */
+  const niceUp = v => { for(const t of [6, 8, 10, 12, 15, 20, 25, 30, 35, 40, 50, 60, 70, 80, 100, 120, 150, 200]) if(v <= t) return t; return Math.ceil(v / 100) * 100; };
+  function derive(q){
+    const R = {}; if(q.id){ R.id = q.id; R.m = mP(q.id); R.b = bP(q.id); R.c = n => cntP(q.id, n); R.bend = q.kind === "nl"; if(R.bend) R.C = R.c; R.neg = !R.bend && R.b < 0; R.many = nounP(q.id, 2); }
+    if(q.kind === "nl"){ R.ns = [1, 2, 3, 4, 5]; R.dd = [2, 3, 4, 5].map(n => R.c(n) - R.c(n - 1)); }
+    if(q.kind === "st" || q.kind === "wh") R.ns = [0, 1, 2, 3, 4];
+    if(q.kind === "bk" || q.kind === "lo"){ R.n = Math.floor((q.y - R.b) / R.m); R.used = R.b + R.m * R.n; R.left = q.y - R.used; }
+    if(q.kind === "tb"){ R.m = q.m; R.b = q.b; R.hi = Math.max(...q.x); R.ys = q.x.map(x => lin(q.m, q.b, x)); R.gap = q.x.some((x, i) => i && x - q.x[i - 1] !== 1); R.top = niceUp(Math.max(lin(q.m, q.b, 0), lin(q.m, q.b, R.hi)) * 1.04); }
+    if(q.kind === "dn"){ R.m = -q.m; R.b = q.s; R.k = Math.floor(q.s / q.m); R.left = q.s - q.m * R.k; }
+    if(q.kind === "tw"){ R.m = q.m; R.b = q.f - q.m; R.f = q.f; }
+    if(q.kind === "se"){ R.m = q.m; R.b = q.b; R.N = 8; R.top = q.l === "sweet" ? 50 : q.l === "mild" ? 70 : 70; R.open = [...Array(9).keys()].filter(n => !q.no.includes(n)); }
+    if(q.kind === "mk"){ R.m = q.m; R.b = q.b; R.many = "squares"; }
+    R.y = x => lin(R.m, R.b, x); return R;
+  }
+
+  /* =====================================================================
+     THE STEPS
+     ===================================================================== */
+  const REVEAL = ["add", "four", "zero", "tops", "pic", "words", "sub", "far", "eq", "gu", "two", "val", "when", "off", "sh", "left", "stp", "use", "stop", "past", "pz", "pr", "cr", "why", "how", "nd", "rule"];
+  const STEPS = { st:stepsSt, nl:stepsNl, wh:stepsWh, ru:stepsRu, fa:stepsFa, bk:stepsBk, lo:stepsBk, tb:stepsTb, dn:stepsDn, tw:stepsTw, se:stepsSe, mk:stepsMk };
+  function stepsFor(add0, q, R, set){ STEPS[q.kind](mixAdd(add0, q), q, R, set); }
+  const B_ = x => `<b class="cStart">${x}</b>`, N = v => `<span class="nw">${vs(v)}</span>`, xI = LV("x"), yI = LV("y"), M_ = t => `<span class="nw">${t}</span>`, lots = (n, m) => `${vs(n)} ${n === 1 ? "lot" : "lots"} of ${vs(m)}`;
+  /* y = 3x + 2.  col: the start blue and the step orange.  A pattern that goes down is y = 20 − 3x */
+  function ruleS(m, b, col){ const O_ = col ? O : t => t, S_ = col ? B_ : t => t, X = a => `${a === 1 ? "" : a === -1 ? MINUS : O_(vs(a))}${xI}`; if(m < 0 && b > 0) return `${yI} = ${S_(vs(b))} ${MINUS} ${m === -1 ? "" : O_(vs(-m))}${xI}`; return `${yI} = ${X(m)}${b ? ` ${b < 0 ? MINUS : "+"} ${S_(vs(Math.abs(b)))}` : ""}`; }
+  const ruleH = (m, b, col) => `<span class="nw eqn">${ruleS(m, b, col)}</span>`;
+  /* 3 × 10 + 2 */
+  const calS = (m, b, x) => m < 0 && b > 0 ? `${vs(b)} ${MINUS} ${vs(-m)} × ${x}` : `${vs(m)} × ${x}${b ? ` ${b < 0 ? MINUS : "+"} ${vs(Math.abs(b))}` : ""}`, calH = (m, b, x) => M_(calS(m, b, x));
+  /* the right number first, then the wrong ones, each with its reason; two the same, or the same as the right one, are left out */
+  function numA(q1, right, why, L, o){ const out = [[N(right), Yes(why)]], sd = [right]; L.forEach(z => { if(!z || !isFinite(z[0]) || sd.some(s => Math.abs(s - z[0]) < 1e-9) || z[0] < 0 && !(o && o.neg)) return; sd.push(z[0]); out.push([N(z[0]), z[1]]); }); return askD(q1, out, o); }
+  /* rules people really write, each tried out on a number that shows it is wrong */
+  function ruleA(q1, m, b, o){
+    const nm = o.nm || (x => `${xI} = ${vs(x)}`), xs = o.xs || [1, 2, 3, 4], c1 = m + b, L = [[ruleH(m, b), Yes(o.yes)]], sd = [[m, b]], put = (a, c, why) => { if(sd.some(z => z[0] === a && z[1] === c)) return; const x = xs.find(v => a * v + c !== m * v + b); if(x == null) return; sd.push([a, c]); L.push([ruleH(a, c), `${why} It gives ${N(a * x + c)} for ${nm(x)}, not ${N(m * x + b)}.`]); }, big = o.big; (o.pri || []).forEach(z => put(...z));
+    put(1, m, m < 0 ? `That takes ${vs(-m)} away once.` : `That adds ${vs(m)} once.`); if(b > 1) put(b, m, "That has the start and the step the wrong way round."); if(m < 0) put(-m, -b, "That takes the start away from the steps.");
+    if(o.first !== false && b) put(m, c1, o.c1 || `That uses ${vs(c1)} as the start, but ${vs(c1)} goes with 1.`); if(b) put(m, 0, "That leaves out the start."); if(m < 0) put(-m, b, "That goes up. This one goes down."); if(c1 > 0) put(c1, 0, "That is right for 1, and for nothing else."); if(!b) put(m, m, "There is nothing at the start."); if(!b) put(1, m + 1, "That adds the same number once."); put(m + 1, Math.max(0, b - 1), "The step isn’t right."); if(b) put(m, b + 1, "The start isn’t right."); else put(m, 1, "There is nothing at the start.");
+    return askD(q1, L, { n:big ? 4 : 3 });
+  }
+  const more = q => q.l === "sweet" ? 3 : 4;
+
+  /* ---------------- tab 1 ---------------- */
+  function stepsSt(add, q, R, set){
+    const { id, m, b, c } = R, w = R.many, W1 = nounP(id, 1), c1 = c(1), c3 = c(3), c4 = c(4), easy = q.l === "sweet" || q.l === "mild" || q.own;
+    add("add", "What gets added?", "Look at what is new in each figure.", { ask:numA(`How many ${w} are added each time?`, m, `figure 2 has ${m} that figure 1 doesn’t, and figure 3 has ${m} that figure 2 doesn’t.`, [[c1, `That is how many are in figure 1.`], [b, `That is how many are there before anything is added.`], [m + 1, "Count only the new ones."], [m > 1 ? m - 1 : 3, "Count the new ones again."]], { n:more(q) }), w:[LINE(`${O(vs(m))} more each time`, { gate:"add" })] });
+    if(easy) add("four", "The next one", `Figure 4 is figure 3 and ${m} more.`, { ask:numA("So how many are in figure 4?", c4, `${c3} + ${m} = ${c4}.`, [[c3 + c1, `That adds all of figure 1 again. Only ${m} are new.`], [4 * c1, `That is 4 lots of figure 1.`], [c3 + 1, `${m} are added, not 1.`], [c4 + m, "That is figure 5."]], { n:more(q) }), w:[LINE(`Figure 4 has ${N(c4)}`, { gate:"four" })] });
+    else add("four", "The next one", `Figure 4 is figure 3 and ${m} more.`, { dur:1700, say:`${c3} + ${O(m)} = ${c4} ${w} in figure 4.`, w:[LINE(`Figure 4 has ${N(c4)}`)] });
+    if(R.neg) add("zero", "What is figure 0?", `Go back one: take ${m} away from figure 1.`, { ask:askD("How many are in figure 0?", [[N(b), Yes(`${c1} − ${m} = ${vs(b)}. We can’t draw that, but the numbers still go there.`)], [N(0), `Figure 1 has ${c1}. What is ${c1} − ${m}?`], [N(c1), `That is figure 1. Take ${m} away from it.`], [N(m), "That is what gets added each time."]], { n:4 }), w:[LINE(`Figure 0 has ${B_(vs(b))}`, { gate:"zero" })] });
+    else add("zero", "What is figure 0?", `Go back one: take away the ${m} that made figure 1.`, { ask:numA("How many are in figure 0?", b, b ? `${c1} − ${m} = ${b}. ${b === 1 ? "It has" : "They have"} been there from the start.` : `${c1} − ${m} = 0. This pattern starts with nothing.`, [[0, `Take ${m} away from figure 1. Something is left.`], [c1, `That is figure 1. Take ${m} away from it.`], [m, "That is what gets added each time."], [1, `What is ${c1} − ${m}?`], [b + 1, `What is ${c1} − ${m}?`]], { n:more(q) }), w:[LINE(`Figure 0 has ${B_(vs(b))}`, { gate:"zero" })] });
+    add("stack", "Stack them up", "Every piece goes into a column above its number.", { dur:4600, lin:true, say:b > 0 ? `${B_("Blue")} is the start. ${O("Orange")} is what gets added: one lot of ${m} for every figure.` : R.neg ? `Every lot is ${m}. The first lot goes from ${vs(b)} up to ${c1}, so only ${c1} of it can be seen.` : `There is nothing at the start, so it is all ${O("orange")}: one lot of ${m} for every figure.`, w:[LINE(`Figure 4: ${b > 0 ? `${B_(b)} + ` : ""}${O(`4 × ${m}`)}${R.neg ? ` ${MINUS} ${B_(-b)}` : ""} = ${c4}`)] });
+    add("tops", "Look at the tops", "Put a dot on top of every column.", { ask:askD("Will the dots line up?", [["Yes, in a straight line", Yes(`each one is ${m} higher than the one before.`)], ["No, they will curve up", `Then more would be added each time. Here it is always ${m}.`], ["No, they will go up and down", `Every figure has ${m} more than the one before.`]]), w:[LINE("The dots are in a straight line", { ans:true, gate:"tops" })] });
+    add("live", "Explore", "Move along the figures. There is no figure 2½: the dashed line only shows that the dots line up.", liveD({}));
+  }
+  function stepsNl(add, q, R, set){
+    const { id, c, dd } = R, w = R.many, c4 = c(4);
+    add("add", "The same each time?", "Look at what is new in each figure.", { ask:askD("Is the same number added each time?", [[`No: ${dd[0]}, then ${dd[1]}`, Yes(`count the new ones. ${dd[0]} new in figure 2, and ${dd[1]} new in figure 3.`)], [`Yes, ${dd[0]} each time`, `That is right for figure 2. Now count the new ones in figure 3.`], [`Yes, ${dd[1]} each time`, `That is right for figure 3. Now count the new ones in figure 2.`]]), w:[LINE(`${O(`${dd[0]}, then ${dd[1]}`)} more`, { gate:"add" })] });
+    add("four", "The next one", "What is happening to the number we add?", { ask:numA("How many are in figure 4?", c4, `this time ${dd[2]} are added. ${c(3)} + ${dd[2]} = ${c4}.`, [[c(3) + dd[1], `That adds ${dd[1]} again. The number we add keeps growing.`], [c(3) + dd[0], `That adds ${dd[0]}. The number we add keeps growing.`], [c4 + 1, "Build it, and count again."]], { n:4 }), w:[LINE(`Figure 4 has ${N(c4)}`, { gate:"four" })] });
+    add("stack", "Stack them up", "Every piece goes into a column above its number.", { dur:4600, lin:true, say:`The lots aren’t the same size: ${dd.slice(0, 4).join(", ")}. Each one is bigger than the last.`, w:[LINE(`Added: ${O(dd.join(", "))}`)] });
+    add("tops", "Look at the tops", "Put a dot on top of every column.", { ask:askD("Will the dots line up?", [["No, they will curve up", Yes("more is added each time, so each step up is bigger than the last.")], ["Yes, in a straight line", "They only line up when the same number is added each time."], ["No, they will flatten out", "Then less would be added each time. Here it is more."]]), w:[LINE("The dots aren’t in a straight line", { ans:true, gate:"tops" })] });
+    add("live", "Explore", "Move along the figures. How much is added each time?", liveD({}));
+  }
+  function stepsWh(add, q, R, set){
+    const { id, m, b, c } = R, c1 = c(1), see = q.v === 2 ? "The dots are the tops of the columns." : "Each column is one figure.";
+    add("zero", "Where does it start?", see, { ask:numA("How many are in figure 0?", b, `${q.v === 2 ? "the dot" : "the column"} above 0 is at ${b}.`, [[c1, "That is figure 1."], [m, "That is how much is added each time."], [0, `Look above 0. ${q.v === 2 ? "The dot isn’t" : "The column isn’t"} at zero.`], [b + 1, "Read it again."]], { n:more(q) }), w:[LINE(`Start: ${B_(vs(b))}`, { gate:"zero" })] });
+    add("add", "What gets added?", "Go from one to the next.", { ask:numA("How many are added each time?", m, `from ${c1} to ${c(2)} is ${m}, and from ${c(2)} to ${c(3)} is ${m}.`, [[c1, "That is how many are in figure 1."], [b, "That is the start."], [m + 1, "Work out one take away the one before."], [m - 1, "Work out one take away the one before."]], { n:more(q) }), w:[LINE(`Step: ${O(vs(m))}`, { gate:"add" })] });
+    const pics = [id, ...q.d], tell = i => { const M2 = mP(i), B2 = bP(i); return M2 !== m && B2 !== b ? `That one starts with ${B2} and adds ${M2} each time.` : M2 !== m ? `That one adds ${M2} each time.` : `That one starts with ${B2}: take ${M2} away from figure 1.`; };
+    add("pic", "Which pattern is it?", "One of these makes these columns. Look for the start and the step.", { ask:askD("Figures 1, 2 and 3", pics.map((i, j) => [`${PATS[i].name}`, j ? tell(i) : Yes(`${b} at the start, and ${m} more each time.`), trioSvg(i)])), w:[LINE(PATS[id].name, { ans:true, gate:"pic" })] });
+    add("live", "Explore", "Move along the figures.", liveD({}));
+  }
+  /* figures 1, 2 and 3 in one small picture */
+  function trioSvg(id){ const F = [1, 2, 3].map(n => figP(id, n)), W = F.reduce((a, f) => a + f.box.w, 0), H = Math.max(...F.map(f => f.box.h)), s = Math.min(172 / W, 72 / H, 26), g = (240 - W * s) / 4, y = Math.max(26, H * s) + 8; let x = g, h = ""; F.forEach((f, i) => { h += figG(id, i + 1, x + f.box.w * s / 2, y - f.box.h * s / 2, s, () => ["#dbe3ee", "#475569"]) + `<text x="${f2(x + f.box.w * s / 2)}" y="${f2(y + 17)}" font-size="13" text-anchor="middle" fill="#64748b" style="font-family:var(--uiFont);font-weight:850">${i + 1}</text>`; x += f.box.w * s + g; }); return `<svg viewBox="0 0 240 ${f2(y + 23)}" aria-hidden="true">${h}</svg>`; }
+
+  /* ---------------- tab 2 ---------------- */
+  function stepsRu(add, q, R, set){
+    const { id, m, b, c } = R, w = R.many, c1 = c(1), c4 = lin(m, b, 4), f = q.f, F = lin(m, b, f), S0 = [[sayP(id, b, m), Yes("the start stays the same, and the step is added every time.")]];
+    if(b){ if(m !== b) S0.push([sayP(id, m, b), `Look again at what stays the same, and at what gets added.`]); S0.push([`${sayP(id, 0, c1)}`, `That is right for figure 1. Figure 2 would have ${2 * c1}, and it has ${c(2)}.`], [sayP(id, b, m + 1), `Count what gets added: figure 1 has ${c1}, and figure 2 has ${c(2)}.`]); } else S0.push([sayP(id, 0, m + 1), "Count the new ones again."], [sayP(id, 0, 2 * m), `That is what is in figure 2.`]);
+    add("words", "Say how it is built", "What stays the same? What gets added?", { ask:askD("Which one says how it is built?", S0), w:[LINE(`${b ? `${B_(vs(b))} to start, ` : ""}${O(vs(m))} each time`, { gate:"words" })] });
+    const E = [[calH(m, b, 4), Yes(`${lots(4, m)}${b ? `, and the ${b} at the start` : ""}: ${c4}.`)]], sd = new Set([c4]), pe = (h, v, why) => { if(!sd.has(v)){ sd.add(v); E.push([M_(h), why]); } }; if(b){ pe(`4 + ${m} + ${b}`, 4 + m + b, `That is ${4 + m + b}. The ${m} is added 4 times, not once.`); pe(`(${m} + ${b}) × 4`, 4 * c1, `That is ${4 * c1}. It counts the start 4 times.`); pe(`${b} × 4 + ${m}`, 4 * b + m, `That is ${4 * b + m}. It has the start 4 times, and the step once.`); } else { pe(`4 + ${m}`, 4 + m, `That is ${4 + m}. The ${m} is added 4 times, not once.`); pe(`${m} × 4 + ${m}`, 5 * m, "That is figure 5."); }
+    add("sub", "Work it out", `Figure 4 has ${lots(4, m)}${b ? ", and the start" : ""}.`, { ask:askD("How can we work out figure 4 without counting?", E, { n:more(q) }), w:[LINE(`Figure 4: ${O(`${m} × 4`)}${b ? ` + ${B_(b)}` : ""} = ${c4}`, { gate:"sub" })] });
+    const half = f / 2, near = lin(m, b, half); add("far", `Figure ${vs(f)}`, "Don’t draw it. Work it out.", { ask:numA(`How many ${w} in figure ${vs(f)}?`, F, `${calS(m, b, vs(f))} = ${vs(F)}.`, [[m * f, "That leaves out the start."], [2 * near, `That is twice figure ${vs(half)}, so it has the start in it twice.`], [f + m + b, `The ${m} is added ${vs(f)} times, not once.`], [c1 * f, "That counts the start every time."], [F + m, `That is figure ${vs(f + 1)}.`]], { n:more(q) }), w:[LINE(`Figure ${vs(f)}: ${M_(`${calS(m, b, vs(f))} = ${vs(F)}`)}`, { gate:"far" })] });
+    add("eq", "Any figure", `Call the figure number ${xI}, and the number of ${w} ${yI}.`, { ask:ruleA(`Figure ${xI} has ${lots2(m)}${b ? `, and ${vs(b)}` : ""}. Which rule is it?`, m, b, { yes:`${m} for every figure${b ? `, and ${b} at the start` : ""}.`, nm:x => `figure ${x}`, big:q.l !== "sweet", c1:`That uses figure 1 as the start.` }), w:[LINE(ruleH(m, b, 1), { ans:true, gate:"eq" })] });
+    add("test", "Try it out", "A rule has to be right for every figure we know.", { dur:900, say:`${[1, 2, 3].map(x => `${xI} = ${x}: ${M_(`${calS(m, b, x)} = ${c(x)}`)} ✓`).join("<br>")}<br>${ruleH(1, m)} gives ${N(1 + m)}, ${N(2 + m)}, ${N(3 + m)}. That isn’t this pattern.` });
+    add("live", "Explore", "Any figure at all. How big does it get?", liveD({}));
+  }
+  const lots2 = m => `${xI} lots of ${vs(m)}`;
+  function stepsFa(add, q, R, set){
+    const { id, m, b, c } = R, w = R.many, n = q.n, a = lin(m, b, n), T = lin(m, b, 2 * n);
+    add("gu", "Twice as many?", `Figure ${2 * n} is twice as far along as figure ${n}.`, { ask:askD(`Figure ${n} has ${a} ${w}. Does figure ${2 * n} have twice as many?`, [[`Yes, ${2 * a}`, `Put two of figure ${n} together, and count the starts.`], [`No, fewer than ${2 * a}`, Yes("let’s see why.")], [`No, more than ${2 * a}`, `Put two of figure ${n} together, and count the starts.`]].sort((x, y) => (y[1].startsWith("Yes") ? 1 : 0) - (x[1].startsWith("Yes") ? 1 : 0))) });
+    add("two", "Two of them", `Two of figure ${n}: ${a} + ${a} = ${2 * a}.`, { ask:askD("What do we have too much of?", [["The start. It is there twice", Yes(`a figure has only one start, and that is ${b}.`)], ["The steps. There are too many", `${2 * n} lots of ${m} is just right for figure ${2 * n}.`], [`Nothing. That is figure ${2 * n}`, "How many blue parts are there? How many does a figure have?"]]), w:[LINE(`Two of figure ${n}: ${B_(b)} + ${B_(b)} + ${O(`${m} × ${2 * n}`)} = ${2 * a}`, { gate:"two" })] });
+    add("val", `Figure ${2 * n}`, "Take the extra start away.", { ask:numA(`So how many in figure ${2 * n}?`, T, `${2 * a} − ${b} = ${T}. That is ${calS(m, b, 2 * n)}.`, [[2 * a, "That still has the start in it twice."], [2 * a - 2 * b, "That has no start at all. Leave one."], [2 * a + b, "Take one start away. Don’t add one."], [a + m, `That is figure ${n + 1}.`]], { n:more(q) }), w:[LINE(`Figure ${2 * n}: ${B_(b)} + ${O(`${m} × ${2 * n}`)} = ${T}`, { gate:"val" })] });
+    add("eq", "The rule", `Call the figure number ${xI}, and the number of ${w} ${yI}.`, { ask:ruleA("Which rule is it?", m, b, { yes:`${m} for every figure, and ${b} at the start.`, nm:x => `figure ${x}`, big:1, c1:"That uses figure 1 as the start.", }), w:[LINE(ruleH(m, b, 1), { ans:true, gate:"eq" })] });
+    add("when", "When does it work?", "Sometimes twice as far does mean twice as many.", { ask:askD("When would doubling work?", [["When there is nothing in figure 0", Yes("then there is no start to count twice.")], [`When the step is even`, "Try 5, 7, 9, 11: the step is 2. Figure 1 has 5 and figure 2 has 7."], ["Never", "Try 3, 6, 9, 12. Figure 1 has 3, and figure 2 has 6."]]) });
+    add("live", "Explore", "Any figure at all.", liveD({}));
+  }
+  function stepsBk(add, q, R, set){
+    const { id, m, b, n, used, left } = R, w = R.many, y = q.y, lo = q.kind === "lo", r = y - b, sh = Math.floor(r / m);
+    add("off", "The start first", "The start is in every figure, so take it off first.", { ask:askD(`${vs(y)} ${w}. What do we take off first?`, [[`The ${b} at the start: ${vs(r)} left`, Yes(lo ? `now share the rest into lots of ${m}.` : `what is left is all in lots of ${m}.`)], [`One lot of ${m}: ${vs(y - m)} left`, `That goes back one figure. Is there a quicker way?`], [`Nothing: ${vs(y)} ÷ ${m}`, `The ${b} at the start ${b === 1 ? "isn’t" : "aren’t"} in a lot of ${m}.`]]), w:[LINE(`${vs(y)} − ${B_(b)} = ${vs(r)}`, { gate:"off" })] });
+    if(!lo){
+      add("sh", "Then the lots", `${vs(r)} is all in lots of ${m}.`, { ask:numA(`How many lots of ${m} make ${vs(r)}?`, n, `${vs(r)} ÷ ${m} = ${vs(n)}.`, [[r - m, `That is ${vs(r)} − ${m}. How many lots of ${m}?`], [n + 1, `${vs(n + 1)} lots of ${m} is ${vs((n + 1) * m)}.`], [n - 1, `${vs(n - 1)} lots of ${m} is ${vs((n - 1) * m)}.`], Math.floor(y / m) !== n && Math.floor(y / m) !== n + 1 ? [Math.floor(y / m), "Divide what is left, not what we had."] : null, [n + 2, `${vs(n + 2)} lots of ${m} is ${vs((n + 2) * m)}.`]], { n:more(q) }), w:[LINE(`${vs(r)} ÷ ${O(m)} = ${vs(n)}`, { gate:"sh" }), LINE(`Figure ${vs(n)}`, { ans:true, gate:"sh" })] });
+      add("test", "Put it back", "Check with the rule.", { dur:900, say:`${ruleH(m, b)}. For ${xI} = ${vs(n)}: ${M_(`${calS(m, b, vs(n))} = ${vs(y)}`)} ✓<br>So ${M_(`${m}${xI} + ${b} = ${vs(y)}`)} when ${xI} = ${vs(n)}.` });
+    } else {
+      add("sh", "Then the lots", `Share out the ${vs(r)} in lots of ${m}.`, { ask:numA(`How many whole lots of ${m} are in ${vs(r)}?`, n, `${vs(n)} × ${m} = ${vs(n * m)}, and one more lot would be ${vs((n + 1) * m)}.`, [[n + 1, `${vs(n + 1)} lots of ${m} is ${vs((n + 1) * m)}. That is more than we have.`], [n - 1, `There is enough for one more lot.`], Math.floor(y / m) > n + 1 ? [Math.floor(y / m), "Divide what is left, not what we had."] : null, [n + 2, `${vs(n + 2)} lots of ${m} is ${vs((n + 2) * m)}. That is more than we have.`]], { n:more(q) }), w:[LINE(`${vs(r)} ÷ ${O(m)} is ${vs(n)}, with ${left} left over`, { gate:"sh" }), LINE(`The biggest is figure ${vs(n)}`, { ans:true, gate:"sh" })] });
+      add("left", "What about the rest?", `Figure ${vs(n)} uses ${vs(used)} ${w}, so ${left} ${left === 1 ? "is" : "are"} left over.`, { ask:numA(`How many more do we need to make figure ${vs(n + 1)}?`, m - left, `the next lot needs ${m}, and we have ${left}.`, [[m, `We already have ${left} of them.`], [left, "That is how many are left over."], [m - left + 1, `${left} + ${m - left + 1} is more than ${m}.`], [b, "The start is there already."]], { n:more(q) }) });
+    }
+    add("live", "Explore", "Any figure at all.", liveD({}));
+  }
+
+  /* ---------------- tab 3 ---------------- */
+  function stepsTb(add, q, R, set){
+    const { m, b, ys } = R, x = q.x, dn = m < 0, UD = dn ? "down" : "up", am = Math.abs(m), y = R.y, has0 = x[0] === 0;
+    if(R.gap){ const g = x[1] - x[0], G2 = Math.abs(ys[1] - ys[0]); add("stp", "What is the step?", `The ${xI} numbers don’t go up by 1 here.`, { ask:numA(`From ${xI} = ${x[0]} to ${xI} = ${x[1]}, ${yI} goes ${UD} by ${G2}. How much is that for every 1?`, am, `${G2} shared between ${g} steps is ${am}.`, [[G2, `That is for ${g} steps, not for 1.`], [r6(G2 / 2), `How many steps is it from ${x[0]} to ${x[1]}?`], [am + 1, `${g} steps of ${am + 1} would be ${g * (am + 1)}.`], [G2 - g, `Divide ${G2} by ${g}.`]].filter(z => isInt(z[0])), { n:4 }), w:[LINE(`Step: ${O((dn ? MINUS : "+") + am)} for every 1`, { gate:"stp" })] }); }
+    else add("stp", "What is the step?", `Look at ${yI} as ${xI} goes up by 1.`, { ask:askD(`What happens to ${yI} each time?`, [[`It goes ${UD} by ${am}`, Yes(`${vs(ys[0])} to ${vs(ys[1])} is ${am}, and so is ${vs(ys[1])} to ${vs(ys[2])}.`)], [`It goes ${dn ? "up" : "down"} by ${am}`, `Read it from left to right: ${vs(ys[0])}, ${vs(ys[1])}, ${vs(ys[2])}.`], [`It goes ${UD} by ${am + 1}`, `What is the difference between ${vs(ys[0])} and ${vs(ys[1])}?`], [`It goes ${UD} by ${Math.max(1, am - 1) === am ? am + 2 : am - 1}`, `What is the difference between ${vs(ys[0])} and ${vs(ys[1])}?`]], { n:more(q) }), w:[LINE(`Step: ${O((dn ? MINUS : "+") + am)}`, { gate:"stp" })] });
+    if(has0) add("zero", "Where is the start?", `The start is what we have when ${xI} is 0.`, { ask:numA("Which number is the start?", b, `it goes with ${xI} = 0.`, [[y(1), `That goes with ${xI} = 1.`], [am, "That is the step."], [0, `That is ${xI}. What is ${yI}?`]], { n:3 }), w:[LINE(`Start: ${B_(vs(b))}`, { gate:"zero" })] });
+    else { const g = x[0]; add("zero", "Where is the start?", `The start is what we have when ${xI} is 0. The table doesn’t go back that far.`, { ask:numA(`What is ${yI} when ${xI} is 0?`, b, g === 1 ? `go back one step: ${vs(ys[0])} ${dn ? "+" : MINUS} ${am} = ${vs(b)}.` : `go back ${g} steps: ${vs(ys[0])} ${dn ? "+" : MINUS} ${g} × ${am} = ${vs(b)}.`, [[ys[0], `That goes with ${xI} = ${g}.`], [ys[0] - m * (g > 1 ? 1 : 2), g > 1 ? `That is only one step back. It is ${g} steps from ${g} to 0.` : "That is two steps back."], [ys[0] + m, "That goes the wrong way."], [0, `Go back from ${vs(ys[0])}, ${g === 1 ? "one step" : `${g} steps`} of ${am}.`], [am, "That is the step."]], { n:more(q), neg:b < 0 || ys[0] - 2 * m < 0 && q.l === "spicy" }), w:[LINE(`Start: ${B_(vs(b))}`, { gate:"zero" })] }); }
+    add("cols", "See it", "Each number is a column above its place in the table.", { dur:2800, say:dn ? `It starts at ${B_(vs(b))}, and ${O(am)} are taken away each time.` : b < 0 ? `It starts at ${B_(vs(b))}, below zero, and ${O(am)} are added each time.` : `It starts at ${B_(vs(b))}, and ${O(am)} are added each time.` });
+    add("eq", "Write the rule", `It starts at ${vs(b)}, and goes ${UD} by ${am} each time.`, { ask:ruleA("Which rule is it?", m, b, { yes:dn ? `start at ${vs(b)}, and take away ${am} for every 1.` : b < 0 ? `${am} for every 1, but starting ${-b} below zero.` : `start at ${vs(b)}, and add ${am} for every 1.`, big:q.l !== "sweet", xs:x.filter(v => v), first:!has0 || undefined }), w:[LINE(ruleH(m, b, 1), { ans:true, gate:"eq" })] });
+    const far = dn ? Math.max(R.hi + 1, Math.min(Math.floor(b / am), R.hi + 3)) : q.l === "sweet" ? 10 : 20, fy = y(far), ok = !dn || fy >= 0 && far > R.hi; if(set.what && ok) add("use", "Use the rule", "Now any number will do.", { ask:numA(`What is ${yI} when ${xI} = ${far}?`, fy, `${calS(m, b, far)} = ${vs(fy)}.`, [[m * far, "That leaves out the start."], [y(far + 1), `That is for ${xI} = ${far + 1}.`], [far + m, `${am} for every 1, so ${am} × ${far}.`], [fy + am + 1, "Work it out again."], [b + am * far, `Take ${am} × ${far} away.`]], { n:more(q) }), w:[LINE(`${xI} = ${far}: ${M_(`${calS(m, b, far)} = ${vs(fy)}`)}`, { gate:"use" })] });
+    add("live", "Explore", "Change the start. Change the step. Pull on the two circles, or use the buttons.", liveD({}));
+  }
+  function stepsDn(add, q, R, set){
+    const { s, m } = q, k = R.k, left = R.left;
+    add("two", "Take some off", `Each time, ${m} blocks go.`, { ask:askD("How many are left after 2 times?", [[M_(`${s} − ${m} × 2 = ${s - 2 * m}`), Yes(`2 lots of ${m} have gone.`)], [M_(`${s} − ${m} = ${s - m}`), "That is after 1 time."], [M_(`${m} × 2 = ${2 * m}`), "That is how many have gone."], [M_(`${s} − 2 = ${s - 2}`), `Each time, ${m} blocks go, not 1.`]], { n:more(q) }), w:[LINE(`After 2 times: ${B_(s)} − ${O(`${m} × 2`)} = ${s - 2 * m}`, { gate:"two" })] });
+    add("stop", "How far can it go?", `Keep taking ${m}, until there aren’t ${m} left.`, { ask:numA("How many times can we do it?", k, `${m} × ${k} = ${m * k}${left ? `, and then only ${left} ${left === 1 ? "is" : "are"} left` : ", and that is all of them"}.`, [[k + 1, `That needs ${m} × ${k + 1} = ${m * (k + 1)} blocks.`], [k - 1, `Then ${s - m * (k - 1)} are left. We can still take ${m}.`], [m, "That is how many go each time."], [s - m, "That is how many are left after 1 time."]], { n:more(q) }), w:[LINE(`${k} times, and ${left || "nothing"} left`, { gate:"stop" })] });
+    add("eq", "Write the rule", `${xI} is how many times, and ${yI} is how many blocks are left.`, { ask:ruleA("Which rule is it?", -m, s, { yes:`start with ${s}, and take away ${m} for every time.`, big:q.l !== "sweet", nm:x => `${xI} = ${x}` }), w:[LINE(ruleH(-m, s, 1), { ans:true, gate:"eq" })] });
+    add("past", "One more?", `Try the rule for ${xI} = ${k + 1}: ${M_(`${s} − ${m} × ${k + 1} = ${vs(s - m * (k + 1))}`)}.`, { ask:askD(`The rule says ${vs(s - m * (k + 1))}. What does that tell us?`, [[left ? "There aren’t enough blocks, so it has to stop" : "There are no blocks left, so it has to stop", Yes(`the tower stops at ${xI} = ${k}. The rule doesn’t know that, so we have to.`)], ["The rule is wrong", `It is right for every ${xI} from 0 to ${k}.`], [`There ${m - left === 1 ? "is" : "are"} ${m - left} left`, `At ${xI} = ${k} there ${left === 1 ? "was" : "were"} ${left} left. We can’t take ${m} from ${left}.`]]) });
+    add("live", "Explore", "Change the start. Change the step. When does it run out?", liveD({}));
+  }
+  function stepsTw(add, q, R, set){
+    const { m, b, f } = R, [nm, say, unit, un] = TWC[q.c], L = [0, 1, 2, 3].map(i => f + i * m), cost = v => un === "$" ? `$${vs(v)}` : `${vs(v)} ${un}`;
+    add("pz", "The pattern", `The pattern begins with figure 1, and figure 1 has ${f}.`, { ask:numA("What is figure 0?", b, `go back one step: ${f} − ${m} = ${vs(b)}.`, [[f, "That is figure 1."], [0, `Take ${m} away from ${f}.`], [m, "That is the step."], [b + 1, `What is ${f} − ${m}?`]], { n:more(q), neg:b < 0 }), w:[LINE(`The pattern: start ${B_(vs(b))}`, { gate:"pz" })] });
+    add("pr", "Its rule", `It starts at ${vs(b)}, and goes up by ${m}.`, { ask:ruleA("Which rule is the pattern?", m, b, { yes:`${m} for every figure, and ${vs(b)} at 0.`, nm:x => `figure ${x}`, big:q.l !== "mild", pri:[[m, f, "That uses figure 1 as the start."]] }), w:[LINE(`The pattern: ${ruleH(m, b, 1)}`, { gate:"pr" })] });
+    add("sl", "The same list again", `${nm}: ${say(f, m)}. Now ${f} is what we start with.`, { dur:2600, say:`Nothing has been added yet, so ${B_(f)} goes with 0. Every number moves along one place.` });
+    add("cr", "Its rule", `It starts at ${f}, and goes up by ${m}.`, { ask:ruleA("Which rule is this one?", m, f, { yes:`${m} for every ${unit}, and ${f} at 0.`, nm:x => `${unit} ${x}`, big:q.l !== "mild", first:false, xs:[1, 2, 3], pri:[[m, b, "That is the rule for the pattern."]] }), w:[LINE(`${nm}: ${ruleH(m, f, 1)}`, { gate:"cr" })] });
+    add("why", "Why aren’t they the same?", `${L.join(", ")} both times.`, { ask:askD("Same list, same step. Why are the rules different?", [[`${f} goes with 1 in the pattern, and with 0 ${q.c === 0 ? "in the money" : q.c === 1 ? "for the plant" : "in the tank"}`, Yes(`so they are at different places on the graph.`)], ["One of them goes up faster", `They both go up by ${m}.`], ["One of the rules must be wrong", `Try them: ${f} is figure 1, and it is also ${unit} 0.`]]), w:[LINE("Always ask what the first number goes with", { ans:true, gate:"why" })] });
+    add("live", "Explore", "Slide the list along. What happens to the rule?", liveD({}));
+  }
+
+  /* ---------------- tab 4 ---------------- */
+  function stepsSe(add, q, R, set){
+    const { m, b, open } = R, no0 = q.no.includes(0), a = open[0], z = open[1];
+    add("play", "Find the rule", "Open a door to see the number behind it. It goes up, or down, by the same amount every time.", { dur:600, hands:true, sideKey:"play", side:() => playCard() });
+    if(!no0) add("how", "Which door is best?", "Think about what each door tells us.", { ask:askD("Which door tells us the start straight away?", [["Door 0", Yes(`nothing has been added yet, so it is the start: ${vs(b)}.`)], ["Door 1", "That has the start and one step in it, mixed together."], ["Door 8", "That has the start and 8 steps in it."]]) });
+    else add("how", "When door 0 is locked", "We can still find the start.", { ask:askD(`Door ${a} has ${vs(R.y(a))} and the step is ${vs(m)}. How do we find door 0?`, [[M_(`${vs(R.y(a))} ${m < 0 ? "+" : MINUS} ${a === 1 ? vs(Math.abs(m)) : `${a} × ${vs(Math.abs(m))}`}`), Yes(`go back ${a === 1 ? "one step" : `${a} steps`}: ${vs(b)}.`)], ...(a > 1 ? [[M_(`${vs(R.y(a))} ${m < 0 ? "+" : MINUS} ${vs(Math.abs(m))}`), `That is door ${a - 1}.`]] : []), [M_(`${vs(R.y(a))} ${m < 0 ? MINUS : "+"} ${a === 1 ? vs(Math.abs(m)) : `${a} × ${vs(Math.abs(m))}`}`), "That goes the wrong way."], R.y(a) !== b * (a + 1) ? [M_(`${vs(R.y(a))} ÷ ${a + 1}`), "Go back in steps. The numbers aren’t shared out."] : null]) });
+    if(set.what) add("nd", "How few?", "Everyone wants to open as few doors as they can.", { ask:askD("If the step is always the same, how many doors do we need?", [["2", Yes(`the difference tells us the step. ${z - a > 1 ? `From door ${a} to door ${z} is ${z - a} steps, so share it out.` : "Then we can go back to the start."}`)], ["1", "One number could be a small start and big steps, or a big start and small steps."], ["3", "The third one is a good check, but we could already say what is behind it."], ["All of them", "Then there is nothing left to find."]], { n:4 }), w:[LINE("Two doors are enough", { gate:"nd" }), LINE(ruleH(m, b, 1), { ans:true, gate:"nd" })] });
+    add("live", "Explore", "Change the start. Change the step. Pull on the two circles, or use the buttons.", liveD({}));
+  }
+
+  /* ---------------- tab 5 ---------------- */
+  function goalH(q){
+    const { m, b } = q, y = n => lin(m, b, n); return { say:`Start with ${B_(b)} ${b === 1 ? "square" : "squares"}, and add ${O(m)} each time.`, list:`Figures 1, 2 and 3 have ${y(1)}, ${y(2)} and ${y(3)} squares.`, rule:`The rule is ${ruleH(m, b)}.`, two:`Figure 1 has ${y(1)} squares, and figure 2 has ${y(2)}.`, gap:`Figure 2 has ${y(2)} squares, and figure 5 has ${y(5)}.`, far:`Figure 0 has ${y(0)} ${b === 1 ? "square" : "squares"}, and figure 10 has ${y(10)}.` }[q.g];
+  }
+  function stepsMk(add, q, R, set){
+    const { m, b } = R, y = R.y; add("make", "Make a pattern", "Draw figure 1. Blue squares stay. Orange squares are what gets added each time.", { dur:600, hands:true, sideKey:"make", side:() => makeCard() });
+    add("grow", "Watch it grow", "The blue squares stay, and the orange ones come again and again.", { dur:3200, say:() => `${mineOk() ? "Yours" : "Here is one way to do it"}: ${[1, 2, 3, 4].map(n => vs(y(n))).join(", ")} squares.` });
+    if(q.g !== "rule") add("rule", "Say its rule", `${xI} is the figure number, and ${yI} is how many squares.`, { ask:ruleA("Which rule is it?", m, b, { yes:`${b} at the start, and ${m} more each time.`, nm:x => `figure ${x}`, big:q.l !== "sweet", c1:"That uses figure 1 as the start." }), w:[LINE(ruleH(m, b, 1), { ans:true, gate:"rule" })] });
+    add("stack", "Stack them up", "Every square goes into a column above its number.", { dur:4400, lin:true, say:`${B_(b)} at the start, and ${O(m)} more each time. The tops make the graph of ${ruleH(m, b, 1)}.`, w:q.g === "rule" ? [LINE(ruleH(m, b, 1), { ans:true })] : [] });
+    add("why", "Two patterns", "Someone else made this one, for the same rule.", { ask:askD("They look different. What is the same?", [["How many are in every figure", Yes("so they have the same table, the same graph and the same rule.")], ["The shape", "Look at them. The shapes aren’t the same."], ["Nothing", `Count the squares in figure 1, then in figure 2.`]]) });
+    add("live", "Explore", "Draw anything you like, and see how it grows.", liveD({}));
+  }
+
+  /* =====================================================================
+     THE PICTURES
+     ===================================================================== */
+  const NEU = ["#dbe3ee", "#475569"], onS = (k, id, a, b) => IDX[id] == null ? 0 : ST[IDX[id]].ask ? rv(k, id) : pg(k, id, a, b);
+  function sceneRaw(k){ const sp = [], b = roomK(k); G.hits = []; G.H1 = null; ({ st:pSt, nl:pSt, wh:pWh, ru:pRu, fa:pFa, bk:pBk, lo:pBk, tb:pTb, dn:pDn, tw:pTw, se:pSe, mk:pMk })[S.q.kind](sp, k, b); return sp; }
+  const HD1 = ["Figure", "How many"], HDX = ["x", "y"], ui_ = (sp, k, x, y, h, o) => sp.push(txS(k, x, y, h, Object.assign({ cls:"ui", fs:Math.max(G.u * .92, 10.8), c:COL.muted, fix:true, own:true, z:3 }, o || {})));
+  /* "figure 3" and how many, under a figure */
+  function labR(sp, L, ns, val, o){ const u = G.u, op = o == null ? 1 : o; ns.forEach(n => { const z = val(n), p = L.lab[n]; if(!p || op <= 0) return; ui_(sp, "fl" + n, p[0], p[1] + u * 1.22, `figure ${n}`, { o:op * (z[2] == null ? 1 : z[2]) }); if(z[0] != null) sp.push(txS("fc" + n, p[0], p[1] + u * 2.5, String(z[0]), { fs:u * 1.22, c:z[1] || COL.ink, fix:true, own:true, o:op * (z[2] == null ? 1 : z[2]) })); }); }
+  const boxQ = (x, y, w, h, t, fs, o) => `<g opacity="${(o == null ? 1 : o).toFixed(2)}"><rect x="${f1(x - w / 2)}" y="${f1(y - h / 2)}" width="${f1(w)}" height="${f1(h)}" rx="10" fill="#fff" stroke="#db2777" stroke-width="1.6" stroke-dasharray="6 5"/>${t ? `<text x="${f1(x)}" y="${f1(y + fs * .35)}" font-size="${f1(fs)}" text-anchor="middle" class="mt" fill="#be185d">${t}</text>` : ""}</g>`;
+  const stripH = b => b.h > 330 ? clamp(b.h * .17, 44, 86) : clamp(b.h * .15, 30, 44);
+  const dimS = (sp, ks, o) => sp.forEach(s => { if(ks.includes(s.k)) s.o = (s.o == null ? 1 : s.o) * o; });
+
+  /* ---------------- tab 1: the figures, their columns, and the tops of the columns ---------------- */
+  function pSt(sp, k, b, own){
+    const L1 = liveAt(k); if(L1) return pLive1(sp, b, L1); const R = S.R, u = G.u, id = R.id, bend = R.bend, all = G.card ? [1, 2, 3] : bend ? [1, 2, 3, 4] : [0, 1, 2, 3, 4], ns = R.ns, a = rv(k, "add");
+    const q4 = pg(k, "four", 0, .7), f4 = ST[IDX.four].ask ? rv(k, "four") : pg(k, "four", .35, 1), qz = bend ? 0 : pg(k, "zero", 0, .7), z = bend ? 0 : rv(k, "zero"), st = pg(k, "stack"), tp = rv(k, "tops");
+    const LA = rowL(b, id, [1, 2, 3], { all }), L4 = rowL(b, id, [1, 2, 3, 4], { all, s:LA.s }), L5 = bend ? L4 : rowL(b, id, all, { all, s:LA.s }), L = mixRow(mixRow(LA, L4, ease(q4)), L5, ease(qz)), s = L.s, zc = bend ? seg(st, 0, .1) : seg(z, .45, .95);
+    const col = n => w => { const c0 = w.b === n && n > 1 && (n < 4 || f4 > 0) ? mix2C(NEU, GRP.new, n < 4 ? a : 1) : NEU; return mix2C(c0, grpC(w.b), zc); };
+    if(st <= 0){
+      let h = ""; const g0 = f4 > 0 && f4 < 1; [1, 2, 3].forEach(n => { h += figG(id, n, L.at[n].x, L.at[n].y, s, col(n)); }); const P4 = L4.at[4] && (qz > 0 ? L.at[4] : L4.at[4]), u3 = u * 3;
+      if(f4 >= 1) h += figG(id, 4, P4.x, P4.y, s, col(4)); else if(g0) h += moveG(id, 3, L.at[3], 4, P4, s, f4, w => col(w.b === 4 ? 4 : 0)(w)); if(q4 > 0 && f4 < .3) h += boxQ(P4.x, L.lab[4][1] - u3 / 2, u3, u3, "?", u * 1.5, q4 * (1 - f4 / .3));
+      if(!bend && qz > 0){ const P0 = L5.at[0]; if(R.neg || !R.b){ if(z > 0) h += moveG(id, 1, L.at[1], 0, { x:P0.x, y:L.at[1].y }, s, z, w => w.b ? GRP.new : grpC(0)); if(z > .7){ const e = seg(z, .7, 1); h += `<rect x="${f1(P0.x - u * 1.5)}" y="${f1(L.lab[0][1] - u3)}" width="${f1(u3)}" height="${f1(u3)}" rx="10" fill="none" stroke="${COL.soft}" stroke-width="1.6" stroke-dasharray="5 5" opacity="${e.toFixed(2)}"/>`; } }
+        else if(z >= 1) h += figG(id, 0, P0.x, P0.y, s, () => grpC(0)); else if(z > 0) h += moveG(id, 1, L.at[1], 0, P0, s, z, w => w.b ? GRP.new : grpC(0)); if(z < .3) h += boxQ(P0.x, L.lab[0][1] - u3 / 2, u3, u3, "?", u * 1.5, qz * (1 - z / .3)); }
+      sp.push(rawS("figs", h, { z:1 })); const kn = [1, 2, 3].concat(q4 > 0 ? [4] : []).concat(qz > 0 ? [0] : []); labR(sp, L, kn, n => n === 4 ? [f4 > .8 ? R.c(4) : null, null, q4] : n === 0 ? [z > .8 ? vs(R.b) : null, COL.start, qz] : [a > .5 ? R.c(n) : null, null, 1]);
+      if(a > .2 && k <= (IDX.zero == null ? IDX.stack - 1 : IDX.zero) && zc < 1) [2, 3].concat(f4 > .8 ? [4] : []).forEach(n => { const p = L.lab[n], q = L.lab[n - 1]; if(Math.abs(p[1] - q[1]) < 2) sp.push(txS("pl" + n, (p[0] + q[0]) / 2, p[1] + u * 2.4, `[o]+${R.c(n) - R.c(n - 1)}[/]`, { fs:u * 1.02, o:seg(a, .4, 1), fix:true, own:true })); }); return;
+    }
+    const F = colF(b, { n0:ns[0], n1:ns[ns.length - 1], top:R.c(ns[ns.length - 1]) * 1.05, y0:R.neg ? R.b - .2 : 0, heads:HD1, strip:stripH(b), tp:1.3 }), g = ease(seg(st, 0, .24)), SA = stripAt(F, id, ns, s), at = n => { const A = L.at[n], B = SA[n]; return A ? { x:lerp(A.x, B.x, g), y:lerp(A.y, B.y, g), s:lerp(s, B.s, g) } : B; }, tt = seg(st, .22, 1), ex = seg(st, .06, .24), v = n => n === 0 ? R.b : R.c(n);
+    colAx(sp, F, { o:ex }); sp.push(rawS("figs", ns.map(n => { const f = figP(id, n), A = at(n); return f && f.n ? (L.at[n] ? figG(id, n, A.x, A.y, A.s, col(n)) : `<g opacity="${ex.toFixed(2)}">${figG(id, n, A.x, A.y, A.s, w => grpC(w.b))}</g>`) : ""; }).join(""), { z:1 }));
+    labR(sp, L, all, n => [v(n), null, 1], 1 - seg(st, 0, .1)); stackS(sp, F, id, ns, at, tt); colsRow(sp, F, HD1, ns, v, n => { const j = ns.indexOf(n); return seg(tt, stackEnd(j, ns.length) - .06, stackEnd(j, ns.length)); }, ex);
+    if(R.neg && tt > .1) ghostB(sp, F, 0, R.b, seg(tt, .1, .3)); if(tp > 0){ dimS(sp, ["stk"], 1 - .42 * tp); colArr(sp, F, v, ns[0], ns[ns.length - 1], seg(tp, 0, .5)); colTop(sp, F, v, ns[0], ns[ns.length - 1], seg(tp, .3, 1), { ext:!bend, curve:bend }); }
+  }
+  const colsRow = (sp, F, H, ns, v, on, op, o) => colRow(sp, F, H, n => ns.includes(n) ? [vs(n), vs(v(n)), n === 0 ? COL.start : COL.ink, on(n)] : null, Object.assign({ o:op }, o || {}));
+  /* a start below zero: a place for blocks that aren't there */
+  function ghostB(sp, F, n, b, o){ const y0 = F.Y(0), y1 = F.Y(b), w = F.w, x = F.X(n); sp.push(rawS("gh" + n, `<rect x="${f1(x - w / 2 + 1)}" y="${f1(y0 + 1)}" width="${f1(w - 2)}" height="${f1(Math.max(1, y1 - y0 - 2))}" rx="2" fill="#eff6ff" stroke="${COL.start}" stroke-width="1.4" stroke-dasharray="4 3"/>`, { z:1, o })); }
+
+  const wideB = b => b.w > b.h * 1.12;
+  const splitB = (b, f) => wideB(b) ? [{ x:b.x, y:b.y, w:b.w * f - G.u * .6, h:b.h }, { x:b.x + b.w * f, y:b.y, w:b.w * (1 - f), h:b.h }] : [{ x:b.x, y:b.y + b.h * .36, w:b.w, h:b.h * .64 }, { x:b.x, y:b.y, w:b.w, h:b.h * .35 }];
+  /* one figure, as big as its room allows, with its name under it */
+  function oneFig(sp, key, id, n, A, o){
+    o = o || {}; const u = G.u, f = VPL.sizeOf(PATS[id], n) <= 260 ? figP(id, n) : null, op = o.o == null ? 1 : o.o, h = A.h - u * 1.9, cx = A.x + A.w / 2, cy = A.y + h / 2; if(op <= 0) return;
+    const nmY = yy => { if(o.name !== false) ui_(sp, key + "n", cx, yy, o.name || `figure ${vs(n)}`, { o:op, fs:u * 1.02 }); }; if(f && !f.n || n === 0 && !f){ ui_(sp, key + "e", cx, cy, f ? "nothing at all" : "it can’t be drawn", { o:op }); nmY(cy + u * 2); return; }
+    const s = f ? Math.min(A.w * .94 / f.box.w, h * .96 / f.box.h, unitCap(id) * 1.1) : 0; if(!f || s < 5){ sp.push(rawS(key, boxQ(cx, cy, Math.min(A.w * .8, u * 11), Math.min(h * .7, u * 5), "", u, op), { z:1 })); ui_(sp, key + "e", cx, cy + u * .3, "too big to draw", { o:op }); nmY(cy + Math.min(h * .7, u * 5) / 2 + u * 1.5); return; }
+    nmY(cy + f.box.h * s / 2 + u * 1.5); sp.push(rawS(key, figG(id, n, cx, cy, s, o.col || (w => grpC(w.b))), { z:1, o:op }));
+  }
+  function pLive1(sp, b, L){
+    const id = L.id, bend = !!PATS[id].nonlinear, [A, B] = splitB(b, .6), n0 = cntP(id, 0) == null && bend ? 1 : 0, neg = !bend && bP(id) < 0, v = n => n === 0 && !bend ? bP(id) : cntP(id, n), F = colF(A, { n0, n1:8, top:v(8) * 1.05, y0:neg ? bP(id) - .2 : 0, heads:HD1, tp:1.2 }), ns = []; for(let n = n0; n <= 8; n++) ns.push(n);
+    colAx(sp, F); const lt = n => lotsOf({ C:j => cntP(id, j) }, n); sp.push(rawS("stk", ns.map(n => colB(F, n, lt(n), { o:n === L.n ? 1 : .3 })).join(""), { z:1 })); if(neg) ghostB(sp, F, 0, bP(id), L.n === 0 ? 1 : .4);
+    colRow(sp, F, HD1, n => ns.includes(n) ? [vs(n), vs(v(n)), n === 0 ? COL.start : COL.ink, n === L.n ? 1 : .55, n === L.n ? "#dbeafe" : "", n === L.n ? 1 : .7] : null); if(L.tp){ colTop(sp, F, v, n0, 8, 1, { curve:bend, ext:!bend }); } oneFig(sp, "one", id, L.n, B); G.H1 = { F, tap:"n", n0 };
+  }
+  function pWh(sp, k, b){
+    const L1 = liveAt(k); if(L1) return pLive1(sp, b, L1); const q = S.q, R = S.R, id = R.id, ns = R.ns, z = rv(k, "zero"), a = rv(k, "add"), p = rv(k, "pic"), v = n => R.c(n), o = st => ({ n0:0, n1:4, top:R.c(4) * 1.07, heads:HD1, strip:st, tp:1.2 }), F = mixCF(colF(b, o(0)), colF(b, o(stripH(b))), p);
+    colAx(sp, F, { minor:1 }); const c = q.v ? j => mix2C(["#ddd6fe", "#6d28d9"], grpC(j), a) : null, op = q.v === 2 ? a : 1; if(op > 0) sp.push(rawS("stk", ns.map(n => colB(F, n, lotsOf(R, n), { col:c || undefined })).join(""), { z:1, o:op })); if(q.v === 2) colTop(sp, F, v, 0, 4, 1, { c:COL.ink, line:false });
+    colRow(sp, F, HD1, n => [vs(n), n === 0 ? z > .5 ? vs(v(0)) : "?" : a > .5 ? vs(v(n)) : "", n === 0 ? COL.start : COL.ink]); if(a > 0) colArr(sp, F, v, 0, 4, a); if(p > 0) stripS(sp, F, id, ns, w => grpC(w.b), seg(p, .4, 1));
+  }
+
+  /* ---------------- tab 2: the figure, and its column in lots ---------------- */
+  const brS = (x, y0, y1, d, c, w) => `<path d="M${f1(x)} ${f1(y0)}h${f1(d)}V${f1(y1)}h${f1(-d)}" fill="none" stroke="${c}" stroke-width="${f1(w)}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  /* o = { m, b, n (a number, or "x"), w, cx, un (px for one), ls the start's words, ll the lots' words, tot the words on top, cap the words under it, lb how much of the brackets, plain } */
+  function lotS(sp, key, A, o){
+    const u = G.u, { m, b, n } = o, big = n === "x" || n > 12, w = o.w || clamp(A.w * .24, 28, 76), cx = A.x + A.w * (o.cx || .3), y0 = A.y + A.h - u * 1.9, H = A.h - u * 3.6, op = o.o == null ? 1 : o.o, P = []; if(op <= .003) return null; let y = y0, h = "";
+    const add = (hh, c, j, t) => { P.push([y - hh, y, j]); h += `<rect x="${f1(cx - w / 2)}" y="${f1(y - hh)}" width="${f1(w)}" height="${f1(hh)}" rx="${f1(Math.min(4, hh / 3))}" fill="${c[0]}" stroke="${c[1]}" stroke-width="1.3"/>`; if(t && hh * .62 >= 10.6) h += `<text x="${f1(cx)}" y="${f1(y - hh / 2 + Math.min(Math.max(u * .95, 10.8), hh * .62) * .35)}" font-size="${f1(Math.min(Math.max(u * .95, 10.8), hh * .62))}" text-anchor="middle" class="mt" fill="#fff" stroke="none" style="paint-order:stroke;stroke:${c[1]};stroke-width:3px;stroke-linejoin:round">${t}</text>`; y -= hh; }, neu = o.plain, C = j => neu ? ["#ddd6fe", "#6d28d9"] : grpC(j);
+    if(!big){ const un = o.un || Math.min(H / Math.max(1, b + m * n), u * 1.7), f = Math.floor(n + 1e-6); if(b) add(b * un, C(0), 0, neu ? "" : vs(b)); for(let j = 1; j <= f; j++) add(m * un, C(j), j, neu ? "" : vs(m)); if(n - f > 1e-3) add(m * un * (n - f), C(f + 1), f + 1, ""); }
+    else { const e = H * .125; if(b) add(e, C(0), 0, neu ? "" : vs(b)); for(let j = 1; j <= 3; j++) add(e, C(j), j, neu ? "" : vs(m)); const g = H * .2; h += [.25, .5, .75].map(t => `<circle cx="${f1(cx)}" cy="${f1(y - g * t)}" r="${f1(Math.max(1.8, u * .16))}" fill="${COL.step}"/>`).join(""); y -= g; add(e, C(4), 4, neu ? "" : vs(m)); }
+    const yS = b ? P[0][0] : y0, bx = cx + w / 2 + u * .5, lb = o.lb == null ? 1 : o.lb; let br = ""; if(lb > 0){ if(b && o.ls) br += brS(bx, y0 - 1, yS + 2, u * .4, COL.start, 2); if(o.ll && n) br += brS(bx, yS - 2, y + 1, u * .4, COL.step, 2); }
+    sp.push(rawS(key, h, { z:1, o:op })); if(br) sp.push(rawS(key + "b", br, { z:2, o:op * lb })); const L = (kk, yy, t, c, fs) => sp.push(txS(key + kk, bx + u * .75, yy + u * .34, t, { a:"start", fs:fs || u * 1.08, c, o:op * lb, fix:true, own:true, z:3 }));
+    if(b && o.ls) L("s", (y0 + yS) / 2, o.ls, COL.start); if(o.ll && n) L("l", (yS + y) / 2, o.ll, COL.step); if(o.tot != null) sp.push(txS(key + "t", cx, y - u * .55, String(o.tot), { fs:u * 1.3, fix:true, own:true, o:op, c:o.tc || COL.ink })); if(o.cap) ui_(sp, key + "c", cx, A.y + A.h - u * .45, o.cap, { o:op }); return { y, y0, yS, cx, w, bx, P };
+  }
+  const halves = b => [{ x:b.x, y:b.y, w:b.w * .52, h:b.h }, { x:b.x + b.w * .52, y:b.y, w:b.w * .48, h:b.h }];
+  const lotW = (n, m) => `${n === "x" ? "~x~" : vs(n)} ${n === 1 ? "lot" : "lots"} of ${vs(m)}`;
+  function pRu(sp, k, b){
+    const L2 = liveAt(k); if(L2) return pLive2(sp, b, L2); const q = S.q, R = S.R, { id, m, b:B } = R, w = rv(k, "words"), sb = pg(k, "sub", 0, .6), sr = rv(k, "sub"), fs_ = pg(k, "far", 0, .6), fr = rv(k, "far"), es = pg(k, "eq", 0, .6), er = rv(k, "eq"), ts = pg(k, "test", 0, .6), [A, C] = halves(b), r1 = Math.max(1 - seg(sb, 0, .45), seg(ts, .5, 1));
+    if(r1 > 0){ const L = rowL(b, id, [1, 2, 3]), t = ts > .5; sp.push(rawS("figs", [1, 2, 3].map(n => figG(id, n, L.at[n].x, L.at[n].y, L.s, z => mix2C(NEU, grpC(z.b), t ? 1 : w))).join(""), { z:1, o:r1 })); labR(sp, L, [1, 2, 3], n => [t ? `${R.c(n)} ✓` : w > .5 ? R.c(n) : null, t ? COL.ans : null, 1], r1); }
+    const o4 = Math.min(seg(sb, .45, 1), 1 - seg(fs_, 0, .5)), oF = Math.min(seg(fs_, .5, 1), 1 - seg(es, 0, .5)), oX = Math.min(seg(es, .5, 1), 1 - seg(ts, 0, .5)), P = (n, o, key, lb, tot, tc) => { if(o > 0) lotS(sp, key, C, { m, b:B, n, o, lb, tot, tc, ls:vs(B), ll:lotW(n, m), cap:`figure ${n === "x" ? "x" : vs(n)}` }); };
+    if(o4 > 0){ oneFig(sp, "f4", id, 4, A, { o:o4 }); P(4, o4, "c4", sr, sr > .5 ? lin(m, B, 4) : "?", sr > .5 ? COL.ink : COL.unk); } if(oF > 0){ oneFig(sp, "ff", id, q.f, A, { o:oF }); P(q.f, oF, "cf", 1, fr > .5 ? vs(lin(m, B, q.f)) : "?", fr > .5 ? COL.ink : COL.unk); }
+    if(oX > 0){ const u = G.u; sp.push(rawS("fx", boxQ(A.x + A.w / 2, A.y + A.h * .44, Math.min(A.w * .8, u * 10), Math.min(A.h * .6, u * 8), "", u, oX), { z:1 })); ui_(sp, "fxa", A.x + A.w / 2, A.y + A.h * .44 - u * .3, "figure", { o:oX, fs:u * 1.2 }); sp.push(txS("fxb", A.x + A.w / 2, A.y + A.h * .44 + u * 1.7, "~x~", { fs:u * 2, o:oX, fix:true, own:true })); P("x", oX, "cx", 1, "~y~", COL.ans); }
+  }
+  /* two of figure n on top of each other, and figure 2n beside them */
+  function pFa(sp, k, b){
+    const L2 = liveAt(k); if(L2) return pLive2(sp, b, L2); const q = S.q, R = S.R, u = G.u, { id, m, b:B } = R, n = q.n, a = lin(m, B, n), t2 = pg(k, "two", 0, .85), r2 = rv(k, "two"), vl = rv(k, "val"), gu = rv(k, "gu"), [A, C] = [{ x:b.x, y:b.y, w:b.w * .4, h:b.h }, { x:b.x + b.w * .4, y:b.y, w:b.w * .6, h:b.h }], w = clamp(C.w * .2, 30, 74), y0 = C.y + C.h - u * 1.9, H = C.h - u * 3.8, un = H / (2 * a), X1 = C.x + C.w * .2, X2 = C.x + C.w * .72;
+    oneFig(sp, "fn", id, n, A); const bar = (x, y, hh, c, t) => `<rect x="${f1(x - w / 2)}" y="${f1(y - hh)}" width="${f1(w)}" height="${f1(hh)}" rx="${f1(Math.min(4, hh / 3))}" fill="${c[0]}" stroke="${c[1]}" stroke-width="1.3"/>`, many = n > 12, lotsB = (x, y, N_) => { if(!many) return [...Array(N_).keys()].map(j => bar(x, y - j * m * un, m * un, grpC(j + 1))).join(""); return bar(x, y, N_ * m * un, grpC(1)); };
+    const hB = B * un, hL = n * m * un, y1 = y0, dr = ease(vl); let h = bar(X1, y1, hB, grpC(0)) + lotsB(X1, y1 - hB, n); const e2 = ease(t2), xb = lerp(A.x + A.w * .5, X1, e2), yb = lerp(y0 - H * .1, y0 - hB - hL, e2);
+    if(t2 > 0){ const ex = X1 + dr * (w * 1.05), op = seg(t2, 0, .3); h += `<g opacity="${(op * (1 - .55 * dr)).toFixed(2)}">${bar(t2 < 1 ? xb : ex, yb + 0, hB, grpC(0))}</g><g opacity="${op.toFixed(2)}">${lotsB(xb, yb - hB * (1 - dr), n)}</g>`; if(r2 > 0 && vl < 1) h += `<rect x="${f1(ex - w / 2 - 4)}" y="${f1(yb - hB - 4)}" width="${f1(w + 8)}" height="${f1(hB + 8)}" rx="8" fill="none" stroke="#db2777" stroke-width="3" opacity="${(r2 * (1 - dr)).toFixed(2)}"/>`; }
+    if(vl > 0) h += `<g opacity="${seg(vl, .4, 1).toFixed(2)}">${bar(X2, y0, hB, grpC(0))}${lotsB(X2, y0 - hB, 2 * n)}</g>`; sp.push(rawS("cols", h, { z:1 }));
+    const top = vl > .5 ? y0 - hB - 2 * hL : t2 >= 1 ? y0 - 2 * hB - 2 * hL : y0 - hB - hL, T = (key, x, y, t, c, o) => sp.push(txS(key, x, y - u * .5, String(t), { fs:u * 1.3, fix:true, own:true, c, o:o == null ? 1 : o })); if(t2 <= 0 || t2 >= 1) T("t1", X1, top, vl > .5 ? 2 * a - B : t2 >= 1 ? 2 * a : a, COL.ink); ui_(sp, "cp1", X1, C.y + C.h - u * .45, vl > .5 ? "less one start" : t2 > .5 ? `two of figure ${n}` : `figure ${n}`); if(vl > 0){ T("t2", X2, y0 - hB - 2 * hL, vs(lin(m, B, 2 * n)), COL.ans, seg(vl, .5, 1)); ui_(sp, "cp2", X2, C.y + C.h - u * .45, `figure ${2 * n}`, { o:seg(vl, .4, 1) }); } else if(t2 <= 0 && gu >= 0){ sp.push(rawS("qb", boxQ(X2, y0 - H * .42, w * 1.1, H * .8, "?", u * 1.8), { z:1 })); ui_(sp, "cp2", X2, C.y + C.h - u * .45, `figure ${2 * n}`); }
+    if(r2 > 0 && vl <= 0) sp.push(txS("st2", X1 + w / 2 + u * .8, yb - hB / 2 + u * .35, `[b]${vs(B)}[/] [m]again[/]`, { a:"start", fs:u, o:r2, fix:true, own:true }));
+  }
+  /* from how many there are, back to the figure: the start comes off, and the rest goes into lots */
+  function pBk(sp, k, b){
+    const L2 = liveAt(k); if(L2) return pLive2(sp, b, L2); const q = S.q, R = S.R, u = G.u, { id, m, b:B, n, left } = R, of = rv(k, "off"), sh = rv(k, "sh"), r = q.y - B, [A, C] = halves(b), w = clamp(C.w * .24, 28, 76), cx = C.x + C.w * .3, y0 = C.y + C.h - u * 1.9, H = C.h - u * 3.8, hS = H * .13, hR = H * .8, hX = left ? H * .08 : 0, bar = (x, y, hh, c, d) => `<rect x="${f1(x - w / 2)}" y="${f1(y - hh)}" width="${f1(w)}" height="${f1(hh)}" rx="${f1(Math.min(4, hh / 3))}" fill="${c[0]}" stroke="${c[1]}" stroke-width="1.4"${d || ""}/>`, PU_ = ["#ddd6fe", "#6d28d9"];
+    let h = ""; const dy = of * u * .5, c0 = mix2C(PU_, grpC(0), of), yR = y0 - hS - dy; h += bar(cx, y0, hS, c0); if(sh < 1) h += `<g opacity="${(1 - sh).toFixed(2)}">${bar(cx, yR, hR, PU_)}</g>`;
+    if(sh > 0){ const hh = hR - hX, few = n <= 12, e = few ? hh / n : hh * .16; let g = ""; if(few) for(let j = 0; j < n; j++) g += bar(cx, yR - j * e, e, grpC(j + 1)); else { for(let j = 0; j < 3; j++) g += bar(cx, yR - j * e, e, grpC(j + 1)); g += [.25, .5, .75].map(t => `<circle cx="${f1(cx)}" cy="${f1(yR - 3 * e - (hh - 4 * e) * t)}" r="${f1(Math.max(1.8, u * .16))}" fill="${COL.step}"/>`).join("") + bar(cx, yR - hh + e, e, grpC(4)); } if(hX) g += bar(cx, yR - hh - u * .3, hX, ["#fce7f3", "#db2777"], ` stroke-dasharray="5 4"`); h += `<g opacity="${sh.toFixed(2)}">${g}</g>`; }
+    const bx = cx + w / 2 + u * .5; let br = ""; if(of > 0) br += `<g opacity="${of.toFixed(2)}">${brS(bx, y0 - 1, y0 - hS + 1, u * .4, COL.start, 2)}${brS(bx, yR - 1, yR - hR + hX + 1, u * .4, sh > .5 ? COL.step : "#6d28d9", 2)}</g>`; sp.push(rawS("cols", h, { z:1 }), rawS("br", br, { z:2 }));
+    const L = (key, y, t, c, o) => sp.push(txS(key, bx + u * .75, y + u * .34, t, { a:"start", fs:u * 1.08, c, o, fix:true, own:true })); L("ls", y0 - hS / 2, vs(B), COL.start, of); L("lr", yR - (hR - hX) / 2, sh > .5 ? lotW(n, m) : vs(r), sh > .5 ? COL.step : "#6d28d9", of); if(left && sh > .5) L("lx", yR - hR + hX / 2 - u * .3, `${left} left over`, COL.unk, seg(sh, .5, 1));
+    sp.push(txS("tt", cx, y0 - hS - hR - dy - (left ? u * .3 : 0) - u * .6, vs(q.y), { fs:u * 1.3, fix:true, own:true })); if(sh > .5) oneFig(sp, "fn", id, n, A, { o:seg(sh, .5, 1) }); else { oneFig(sp, "f3", id, 3, A, { o:.9 * (1 - 2 * sh), col:() => NEU }); }
+  }
+  function pLive2(sp, b, L){
+    const R = S.R, { m, b:B, id } = R, [A, C] = halves(b), n = L.n; oneFig(sp, "one", id, n, A); lotS(sp, "co", C, { m, b:B, n, ls:vs(B), ll:n ? lotW(n, m) : "", tot:vs(lin(m, B, n)), tc:COL.ans, cap:`figure ${vs(n)}` });
+  }
+
+  /* ---------------- tab 3 ---------------- */
+  const clipL = (L, t) => { const T = L.reduce((a, z) => z[2] < 0 ? a : Math.max(a, z[1]), 0) * t, out = []; L.forEach(z => { if(z[2] < 0){ if(t >= 1) out.push(z); } else if(z[0] < T) out.push([z[0], Math.min(z[1], T), z[2]]); }); return out; };
+  /* little arrows over the table: from one number to the next */
+  function arcs(sp, F, y, L, o){ const u = G.u; let h = ""; L.forEach(([a, c, t, col], i) => { const x0 = F.X(a), x1 = F.X(c), d = x1 > x0 ? 1 : -1, w = Math.abs(x1 - x0), hh = Math.min(u * 2.1, w * .42), xe = x1 - d * 3; h += `<path d="M${f1(x0 + d * 3)} ${f1(y)}Q${f1((x0 + x1) / 2)} ${f1(y - hh * 2)} ${f1(xe)} ${f1(y - 1)}" fill="none" stroke="${col}" stroke-width="2"/><path d="M${f1(xe + d * 1)} ${f1(y + 1)}l${f1(-d * u * .52)} ${f1(-u * .16)}l${f1(d * u * .2)} ${f1(-u * .44)}z" fill="${col}"/>`; sp.push(txS("ar" + (o.id || "") + i, (x0 + x1) / 2, y - hh - u * .3, t, { fs:u * 1.02, c:col, fix:true, own:true, o:o.o })); }); sp.push(rawS("arc" + (o.id || ""), h, { z:2, o:o.o })); }
+  function pTb(sp, k, b){
+    const L3 = liveAt(k); if(L3) return pLive3(sp, b, L3); const q = S.q, R = S.R, u = G.u, { m, b:B, hi } = R, X = q.x, y = R.y, sr = rv(k, "stp"), zs = pg(k, "zero", 0, .5), z = rv(k, "zero"), cs = pg(k, "cols"), F = colF(b, { n0:0, n1:hi, top:R.top, y0:B < 0 ? B - .3 : 0, heads:HDX, tp:1.2, cap:112 }), tg = ease(seg(cs, 0, .32)), has0 = X[0] === 0, g = seg(cs, .28, 1), ty = lerp(b.y + b.h * .5 - F.rh * 1.2, F.ty, tg), fs = lerp(F.fs * 1.22, F.fs, tg), sg = t => (t < 0 ? MINUS : "+") + vs(Math.abs(t));
+    if(g > 0){ colAx(sp, F, { o:seg(g, 0, .2) }); let h = ""; for(let n = 0; n <= hi; n++){ const e = seg(g, .1 + n / (hi + 1) * .5, .1 + n / (hi + 1) * .5 + .3); if(e > 0) h += colB(F, n, clipL(lotsOf(R, n), ease(e))); } sp.push(rawS("stk", h, { z:1, o:1 - .3 * seg(g, .9, 1) })); if(B < 0) ghostB(sp, F, 0, B, seg(g, .1, .3)); colTop(sp, F, y, 0, hi, seg(g, .75, 1), { ext:true }); }
+    const all = seg(cs, .1, .3); colRow(sp, F, HDX, n => { const i = X.indexOf(n), gv = i >= 0; if(n === 0 && !has0) return zs > 0 || cs > 0 ? ["0", z > .5 ? vs(B) : "?", z > .5 ? COL.start : COL.unk, zs, "", zs] : null; if(!gv) return cs > 0 ? [vs(n), vs(y(n)), COL.muted, all, "", all] : null; return [vs(n), vs(y(n)), n === 0 && z > .5 ? COL.start : COL.ink]; }, { y:ty, fs });
+    const ao = 1 - seg(cs, 0, .2); if(ao > 0){ const L = [], yy = ty - u * .3, c = sr > .5 ? COL.step : COL.unk; if(R.gap && sr > .5){ for(let n = X[0]; n < hi; n++) L.push([n, n + 1, sg(m), c]); } else X.forEach((x, i) => { if(i) L.push([X[i - 1], x, sr > .5 ? sg(y(x) - y(X[i - 1])) : R.gap ? sg(y(x) - y(X[i - 1])) : "?", c]); }); arcs(sp, F, yy, L, { o:ao }); if(z > .1 && !has0){ const K = []; for(let n = X[0]; n > 0; n--) K.push([n, n - 1, sg(-m), "#6d28d9"]); arcs(sp, F, yy, K, { o:ao * z, id:"b" }); } }
+  }
+  function pDn(sp, k, b){
+    const L3 = liveAt(k); if(L3) return pLive3(sp, b, L3); const q = S.q, R = S.R, u = G.u, { s, m } = q, K = R.k, y = R.y, t2 = rv(k, "two"), ts = rv(k, "stop"), er = rv(k, "eq"), ps = pg(k, "past", 0, .6), F = mixCF(colF(b, { n0:0, n1:K, top:s * 1.04, heads:HDX, tp:1.2, cap:112 }), colF(b, { n0:0, n1:K + 1, top:s * 1.04, y0:y(K + 1) - .4, heads:HDX, tp:1.2, cap:112 }), ease(ps)), at = n => n === 0 ? 1 : n <= 2 ? seg(t2, (n - 1) * .45, (n - 1) * .45 + .5) : seg(ts, (n - 3) / Math.max(1, K - 2) * .7, (n - 3) / Math.max(1, K - 2) * .7 + .3);
+    colAx(sp, F); let h = ""; for(let n = 0; n <= K; n++){ const e = at(n); if(e <= 0) continue; if(e >= 1){ h += colB(F, n, lotsOf(R, n)); continue; } const g = ease(seg(e, 0, .5)), x = lerp(F.X(n - 1), F.X(n), g), f = seg(e, .5, 1), L = lotsOf(R, n - 1); h += colB(F, n, L, { x }); if(f > 0){ const y0 = F.Y(y(n)), y1 = F.Y(y(n - 1)); h += `<rect x="${f1(x - F.w / 2)}" y="${f1(y1)}" width="${f1(F.w)}" height="${f1(y0 - y1)}" fill="#fb923c" stroke="#9a3412" stroke-width="1.2" opacity="${(1 - .3 * f).toFixed(2)}" transform="translate(${f1(f * F.sl * .3)} ${f1(-f * u * 1.2)})"/>`; } }
+    sp.push(rawS("stk", h, { z:1, o:1 - .25 * er })); colRow(sp, F, HDX, n => n > K ? [vs(n), vs(y(n)), COL.unk, ps, "", ps] : [vs(n), at(n) > .6 ? vs(y(n)) : "", n === 0 ? COL.start : COL.ink]); if(ps > 0) ghostN(sp, F, K + 1, y(K + 1), ps); if(er > 0) colTop(sp, F, y, 0, K, er, { ext:ps <= 0 });
+    if(k === 0 || t2 <= 0) sp.push(txS("bk", F.X(0) + F.w / 2 + u * .7, F.Y(s / 2) + u * .3, `${s} blocks`, { a:"start", cls:"ui", fs:u * 1.05, c:COL.start, fix:true, own:true }));
+  }
+  function ghostN(sp, F, n, v, o){ const y0 = F.Y(0), y1 = F.Y(v), x = F.X(n), w = F.w; if(Math.abs(y1 - y0) > 2) sp.push(rawS("gn", `<rect x="${f1(x - w / 2)}" y="${f1(y0)}" width="${f1(w)}" height="${f1(y1 - y0)}" rx="2" fill="#fdf2f8" stroke="#db2777" stroke-width="1.5" stroke-dasharray="4 3"/>`, { z:1, o })); else sp.push(dotS("gn", [x, y0], COL.unk, G.u * .3, { o })); }
+  /* one list, with 1 under its first number, and then with 0 */
+  function pTw(sp, k, b){
+    const L3 = liveAt(k); if(L3) return pLiveT(sp, b, L3); const q = S.q, R = S.R, u = G.u, { m, b:B, f } = R, z = rv(k, "pz"), sl = ease(pg(k, "sl", .1, .85)), y = R.y, F = colF(b, { n0:0, n1:4, top:y(4) * 1.05, y0:B < 0 ? B - .3 : 0, heads:HDX, tp:2.5, cap:120 }), w = rv(k, "why"), X = n => F.X(n) - sl * F.sl; let h = "";
+    colAx(sp, F); for(let n = 0; n <= 4; n++){ const o = n === 0 ? z * (1 - seg(sl, 0, .5)) : 1; if(o <= 0) continue; h += sl >= 1 ? colB(F, n, lotsOf({ m, b:f }, n - 1), { x:X(n), o }) : colB(F, n, lotsOf(R, n), { x:X(n), o, col:j => j === 1 ? mix2C(grpC(1), grpC(0), sl) : j > 1 ? mix2C(grpC(j), grpC(j - 1), sl) : grpC(j) }); }
+    sp.push(rawS("stk", h, { z:1, o:1 - .45 * w })); if(B < 0 && z > 0 && sl < .5) ghostB(sp, F, 0, B, z * (1 - 2 * sl)); const rh = F.rh; colRow(sp, F, HDX, n => [vs(n), "", COL.ink]); let t = ""; for(let n = 0; n <= 4; n++){ const o = n === 0 ? pg(k, "pz", 0, .5) * (1 - seg(sl, 0, .4)) : 1; if(o > 0) t += `<text x="${f1(X(n))}" y="${f1(F.ty + rh * 1.5 + F.fs * .34)}" font-size="${f1(F.fs)}" text-anchor="middle" class="mt" fill="${n === 0 ? z > .5 ? COL.start : COL.unk : n === 1 ? mixC(COL.ink, COL.start, sl) : COL.ink}" opacity="${o.toFixed(2)}">${n === 0 && z <= .5 ? "?" : vs(y(n))}</text>`; } sp.push(rawS("ys", t, { z:2 }));
+    const [nm, say] = TWC[q.c]; ui_(sp, "cpA", F.x, F.y - u * 1.15, `the pattern: figure 1 has ${f}`, { a:"start", c:COL.line, fs:u * 1.02, o:1 - seg(sl, .3, .6) }); if(sl > .3) ui_(sp, "cpB", F.x, F.y - u * 1.15, say(f, m), { a:"start", c:COL.line, fs:u * 1.02, o:seg(sl, .5, .9) });
+    if(w > 0){ colTop(sp, F, y, 0, 4, w, { id:"p" }); colTop(sp, F, n => y(n + 1), 0, 3, w, { id:"c", c:COL.times }); ui_(sp, "wp", F.X(4) + F.w * .2, F.Y(y(4)) + u * 2.6, "the pattern", { a:"middle", c:COL.ans, o:w }); ui_(sp, "wc", F.X(3) - F.w * .1, F.Y(y(4)) - u * .75, nm.toLowerCase(), { a:"end", c:COL.times, o:w }); }
+  }
+  /* change the start and the step.  L = { m, b, top, y0 } */
+  const V3 = L => n => lin(L.m, L.b, n);
+  function hx3(L){ const v = V3(L); for(const n of [4, 3, 2, 1]) if(v(n) >= Math.max(0, L.y0) && v(n) <= L.top * .97) return n; return 1; }
+  const fit3 = L => { const v = V3(L), hi = Math.max(L.b, v(8), 10), lo = Math.min(0, L.b); return { top:niceUp(hi) * 1.04, y0:lo < 0 ? lo - .3 : 0 }; };
+  function pLive3(sp, b, L){
+    const F = colF(b, { n0:0, n1:8, top:L.top, y0:L.y0, heads:HDX, tp:1.3 }), v = V3(L), R3 = { m:L.m, b:L.b }; colAx(sp, F); let h = ""; for(let n = 0; n <= 8; n++) if(v(n) >= 0) h += colB(F, n, lotsOf(R3, n).map(z => [z[0], Math.min(z[1], L.top), z[2]])); sp.push(rawS("stk", h, { z:1, o:L.tp ? .55 : 1 })); if(L.b < 0) ghostB(sp, F, 0, L.b, 1);
+    colRow(sp, F, HDX, n => [vs(n), vs(v(n)), n === 0 ? COL.start : v(n) < 0 ? COL.soft : COL.ink]); if(L.tp) colTop(sp, F, v, 0, 8, 1, { ext:true }); const n = hx3(L), P0 = [F.X(0), F.Y(L.b)], P1 = [F.X(n), clamp(F.Y(v(n)), F.y, F.B)]; sp.push(hdlS("h0", P0, COL.start), hdlS("h1", P1, COL.step)); G.H1 = { F, P0, P1, n };
+  }
+  /* slide the list along.  L = { p the place of its first number } */
+  function pLiveT(sp, b, L){
+    const R = S.R, { m, f } = R, p = L.p, bb = f - m * L.p, F = colF(b, { n0:0, n1:7, top:(f + 3 * m) * 1.06, y0:f - 4 * m < 0 ? f - 4 * m - .4 : 0, heads:HDX, tp:1.3 }), v = n => lin(m, bb, n), pi = Math.round(p); colAx(sp, F); let h = ""; for(let i = 0; i < 4; i++) h += colB(F, 0, lotsOf({ m, b:f }, i), { x:F.X(p + i), col:() => i ? ["#c4b5fd", "#5b21b6"] : ["#a78bfa", "#5b21b6"] }); for(let n = 0; n < pi && Math.abs(p - pi) < .01; n++) if(v(n) > 0) h += colB(F, n, [[0, v(n), 0]], { o:.5, col:() => n ? NEU : grpC(0) }); sp.push(rawS("stk", h, { z:1 })); if(bb < 0 && Math.abs(p - pi) < .01) ghostB(sp, F, 0, bb, .8);
+    const still = Math.abs(p - pi) < .01; colRow(sp, F, HDX, n => [vs(n), still ? n >= pi && n < pi + 4 ? vs(v(n)) : n < pi ? vs(v(n)) : "" : "", n === 0 ? COL.start : n < pi ? COL.muted : "#5b21b6"]); if(L.tp && still) colTop(sp, F, v, 0, Math.min(7, pi + 3), 1, { ext:true }); sp.push(hdlS("h0", [F.X(p), F.Y(f)], "#6d28d9")); G.H1 = { F, tap:"p", P0:[F.X(p), F.Y(f)] };
+  }
+
+  /* ---------------- tab 4: doors ---------------- */
+  function pSe(sp, k, b){
+    const Lv = liveAt(k); if(Lv) return pLive3(sp, b, Lv); const q = S.q, R = S.R, u = G.u, P = isS(k, "play") && !G.card ? needLive() : null, h1 = rv(k, "how"), n2 = IDX.nd != null ? rv(k, "nd") : 1, past = k > (IDX.play || 0), F = colF(b, { n0:0, n1:R.N, top:R.top, y0:R.b < 0 ? R.b - .5 : 0, heads:HDX, tp:1.2 }), y = R.y, won = P && P.won, open = n => P ? won || P.open.includes(n) : !past ? false : n === 0 ? h1 > .5 : k > IDX.how && (IDX.nd == null || n2 > .5) || R.open.slice(0, 2).includes(n), lock = n => q.no.includes(n); let h = "", d = "";
+    colAx(sp, F); const full = won || past && k > IDX.how && (IDX.nd == null || n2 > .5); for(let n = 0; n <= R.N; n++){ if(open(n)){ if(y(n) > 0) h += full ? colB(F, n, lotsOf(R, n)) : colB(F, n, [[0, y(n), 0]], { col:() => n === 0 && past ? grpC(0) : ["#c4b5fd", "#5b21b6"] }); continue; } /* one plain column until the rule is found: its lots would give it away */ d += doorG(F.X(n), F.Y(0), Math.min(F.sl * .72, u * 3.4), lock(n)); }
+    sp.push(rawS("stk", h, { z:1 }), rawS("door", d, { z:2 })); if(R.b < 0 && open(0)) ghostB(sp, F, 0, R.b, 1); colRow(sp, F, HDX, n => [vs(n), open(n) ? vs(y(n)) : "", n === 0 ? COL.start : COL.ink, 1, P && P.last === n && !won ? "#ede9fe" : ""]); if(full) colTop(sp, F, y, 0, R.N, 1, { ext:true });
+    if(P && !won && P.show){ const g = n => lin(P.m, P.b, n); let r = ""; for(let n = 0; n <= R.N; n++){ const v = g(n); if(v >= F.y0 && v <= F.top) r += `<circle cx="${f1(F.X(n))}" cy="${f1(F.Y(v))}" r="${f1(clamp(u * .36, 4.5, 9))}" fill="#fff" fill-opacity=".85" stroke="#be185d" stroke-width="2.4"/>`; } sp.push(rawS("gs", r, { z:3 })); } if(P && !won) G.H1 = { F, tap:"door" };
+  }
+  function doorG(x, y, w, lk){ const h = w * 1.42, x0 = x - w / 2, y0 = y - h; return `<g><rect x="${f1(x0)}" y="${f1(y0)}" width="${f1(w)}" height="${f1(h)}" rx="${f1(w * .14)}" fill="${lk ? "#e2e8f0" : "#a16207"}" stroke="${lk ? "#94a3b8" : "#713f12"}" stroke-width="1.6"/>${lk ? `<g stroke="#64748b" fill="none" stroke-width="${f1(w * .07)}"><path d="M${f1(x - w * .13)} ${f1(y0 + h * .46)}v${f1(-h * .1)}a${f1(w * .13)} ${f1(w * .13)} 0 0 1 ${f1(w * .26)} 0v${f1(h * .1)}"/></g><rect x="${f1(x - w * .2)}" y="${f1(y0 + h * .46)}" width="${f1(w * .4)}" height="${f1(h * .23)}" rx="${f1(w * .05)}" fill="#64748b"/>` : `<rect x="${f1(x0 + w * .16)}" y="${f1(y0 + h * .1)}" width="${f1(w * .68)}" height="${f1(h * .33)}" rx="3" fill="#ca8a04"/><rect x="${f1(x0 + w * .16)}" y="${f1(y0 + h * .53)}" width="${f1(w * .68)}" height="${f1(h * .35)}" rx="3" fill="#ca8a04"/><circle cx="${f1(x0 + w * .84)}" cy="${f1(y0 + h * .49)}" r="${f1(w * .055)}" fill="#fef3c7"/>`}</g>`; }
+
+  /* ---------------- tab 5: a pattern of their own ----------------
+     D = { s the squares that stay, a the squares that are added (both [x, y], y up), d which way it grows }.  Each time, the added squares come again, one move further along.
+     A square that stays, but is in the way, moves along with the end of the pattern */
+  const DIRS = { r:[1, 0], u:[0, 1], d:[1, 1] }, keyC = p => p[0] + "," + p[1];
+  function moveV(D){ const A = new Set(D.a.map(keyC)), [dx, dy] = DIRS[D.d]; if(!D.a.length) return [dx, dy]; const xs = D.a.map(p => p[0]), ys = D.a.map(p => p[1]), W = Math.max(...xs) - Math.min(...xs) + 1, H = Math.max(...ys) - Math.min(...ys) + 1; for(let t = 1; t < 14; t++){ let ok = true; for(let j = 1; j * t < 16 && ok; j++) if(D.a.some(p => A.has(keyC([p[0] + dx * t * j, p[1] + dy * t * j])))) ok = false; if(ok) return [dx * t, dy * t]; } return [dx * W, dy * H]; }
+  function ownPat(D){
+    const id = "own" + JSON.stringify([D.s, D.a, D.d]); if(PATS[id]) return id; const v = moveV(D), A = new Set(D.a.map(keyC)), goes = D.s.map(p => { for(let j = 1; j < 16; j++) if(A.has(keyC([p[0] - v[0] * j, p[1] - v[1] * j]))) return true; return false; }), sq = (i, x, y) => ({ id:i, t:"sq", x, y:-(y + 1), g:"K" });
+    PATS[id] = { id, name:"Your own", noun:["square", "squares"], fig:n => D.s.map((p, i) => { const j = goes[i] ? n - 1 : 0; return sq("s" + i, p[0] + v[0] * j, p[1] + v[1] * j); }).concat(...[...Array(Math.max(0, n)).keys()].map(j => D.a.map((p, i) => sq(`a${j + 1}_${i}`, p[0] + v[0] * j, p[1] + v[1] * j)))) }; return id;
+  }
+  /* one way to make a pattern with b at the start and m more each time */
+  function wayD(m, b, w){ const c = (n, h, x0) => [...Array(n).keys()].map(i => [x0 + Math.floor(i / h), i % h]); if(w){ const s = [...Array(b).keys()].map(i => [i % 3, Math.floor(i / 3)]), y = Math.ceil(b / 3); return { s, a:[...Array(m).keys()].map(i => [i, y]), d:"u" }; } const h = b > 3 || m > 3 ? 3 : Math.max(2, Math.min(3, m)), s = c(b, Math.min(h, Math.max(b, 1)), 0), x = Math.ceil(b / h) || 0; return { s, a:c(m, h, x), d:"r" }; }
+  function mineOk(){ const L = S.live && S.live.key === qKey ? S.live : null; return !!(L && L.s && L.s.length === S.R.b && L.a.length === S.R.m); }
+  const mineD = () => mineOk() ? { s:S.live.s, a:S.live.a, d:S.live.d } : wayD(S.R.m, S.R.b), mineP = () => ownPat(mineD());
+  /* the same shape, wherever it is drawn */
+  const lookP = id => [1, 2, 3].map(n => { const F = figP(id, n); if(F.P.some(z => z.e.t !== "sq") || F.T.length) return id; return F.P.map(z => [Math.round(z.e.x - F.box.minX), Math.round(z.e.y - F.box.minY)].join()).sort().join("/"); }).join("|");
+  const twinP = () => { const { m, b } = S.R, me = lookP(mineP()), L = LINP.filter(i => mP(i) === m && bP(i) === b && lookP(i) !== me); return L.length ? L[(m * 7 + b * 3) % L.length] : [ownPat(wayD(m, b, 1)), ownPat(wayD(m, b)), ownPat(Object.assign(wayD(m, b), { d:"d" })), ownPat(Object.assign(wayD(m, b), { d:"u" }))].find(i => lookP(i) !== me); };
+  const gridB = (b, w) => { const C = w ? 12 : 9, Rw = w ? 7 : 8, u = G.u, s = Math.floor(Math.min((b.w - u) / C, (b.h - u) / Rw)), x = b.x + (b.w - s * C) / 2, y = b.y + (b.h - s * Rw) / 2; return { C, Rw, s, x, y, X:c => x + c * s, Y:r => y + (Rw - 1 - r) * s, at:p => [Math.floor((p[0] - x) / s), Rw - 1 - Math.floor((p[1] - y) / s)] }; };
+  function drawGrid(sp, b, L){
+    const Z = gridB(b, G.wide || b.w > 520), { C, Rw, s } = Z; let h = `<rect x="${f1(Z.x)}" y="${f1(Z.y)}" width="${f1(C * s)}" height="${f1(Rw * s)}" fill="#fff" stroke="#94a3b8" stroke-width="1.6"/>`, d = ""; for(let i = 1; i < C; i++) d += `M${f1(Z.x + i * s)} ${f1(Z.y)}v${f1(Rw * s)}`; for(let i = 1; i < Rw; i++) d += `M${f1(Z.x)} ${f1(Z.y + i * s)}h${f1(C * s)}`; h += `<path d="${d}" stroke="#e2e8f0" stroke-width="1.3"/>`;
+    const c = (p, f, ex) => `<rect x="${f1(Z.X(p[0]) + 1.5)}" y="${f1(Z.Y(p[1]) + 1.5)}" width="${f1(s - 3)}" height="${f1(s - 3)}" rx="4" fill="${f[0]}" stroke="${f[1]}" stroke-width="1.6"${ex || ""}/>`; if(L.a.length){ const v = moveV(L), T = new Set(L.s.concat(L.a).map(keyC)), F2 = figP(ownPat(L), 2); L.a.forEach(p => { const z = [p[0] + v[0], p[1] + v[1]]; if(z[0] >= 0 && z[0] < C && z[1] >= 0 && z[1] < Rw && !T.has(keyC(z))) h += c(z, ["#fff7ed", "#fb923c"], ` stroke-dasharray="4 4"`); }); void F2; }
+    L.s.forEach(p => { h += c(p, grpC(0)); }); L.a.forEach(p => { h += c(p, grpC(1)); }); sp.push(rawS("grid", h, { z:1 })); G.H1 = { Z, tap:"cell" }; if(!L.s.length && !L.a.length) ui_(sp, "gh", Z.x + C * s / 2, Z.y + Rw * s / 2 + G.u * .3, "tap the squares to draw figure 1", { c:COL.soft, fs:G.u * 1.1 });
+  }
+  const ROW5 = [0, 1, 2, 3, 4];
+  function growRow(sp, b, id, t, o){
+    o = o || {}; const L = rowL(b, id, ROW5, { all:ROW5, cap:40 * capX() }), s = L.s, at = L.at, c = w => grpC(w.b), T = [[2, 1, 0], [0, 1, .24], [3, 2, .46], [4, 3, .68]], w = .3; let h = figG(id, 1, at[1].x, at[1].y, s, c); T.forEach(([n, f, t0]) => { const e = seg(t, t0, t0 + w); if(e >= 1) h += figG(id, n, at[n].x, at[n].y, s, c); else if(e > 0) h += moveG(id, f, at[f], n, at[n], s, e, c); }); sp.push(rawS("figs", h, { z:1, o:o.o == null ? 1 : o.o })); labR(sp, L, ROW5, n => { const j = T.findIndex(z => z[0] === n), e = j < 0 ? 1 : seg(t, T[j][2] + .2, T[j][2] + w); return [vs(cntP(id, n)), n ? COL.ink : COL.start, e]; }, o.o); return L;
+  }
+  function pMk(sp, k, b){
+    const Lv = liveAt(k); if(Lv){ if(Lv.gr && Lv.s.length + Lv.a.length) growRow(sp, b, ownPat(Lv), 1); else drawGrid(sp, b, Lv); return; } const R = S.R, u = G.u; if(G.card){ const Z = gridB(b, 1), L0 = { s:[], a:[], d:"r" }; drawGrid(sp, b, L0); sp.splice(sp.findIndex(z => z.k === "gh"), 1); return; }
+    if(k <= IDX.make){ const L = needLive(); if(L.gr && L.s.length + L.a.length) growRow(sp, b, ownPat(L), 1); else drawGrid(sp, b, L); return; } const id = mineP(), st = pg(k, "stack"), gr = pg(k, "grow"), wh = IDX.why != null ? pg(k, "why", 0, .7) : 0, wr = rv(k, "why");
+    if(wh > 0){ const o = seg(wh, .4, 1), H = b.h / 2, u5 = u * .4, T = twinP(), mk = (key, i, y0) => { const A = { x:b.x, y:y0, w:b.w, h:H - u5 }, L = rowL(A, i, [1, 2, 3], { all:[1, 2, 3], cap:34 * capX() }); sp.push(rawS("f" + key, [1, 2, 3].map(n => figG(i, n, L.at[n].x, L.at[n].y, L.s, w => grpC(w.b))).join(""), { z:1, o })); [1, 2, 3].forEach(n => { const p = L.lab[n]; ui_(sp, key + "l" + n, p[0], p[1] + u * 1.2, `figure ${n}`, { o }); sp.push(txS(key + "c" + n, p[0], p[1] + u * 2.45, wr > .5 ? vs(cntP(i, n)) : "?", { fs:u * 1.2, o, c:wr > .5 ? COL.ans : COL.unk, fix:true, own:true })); }); }; mk("A", id, b.y); mk("B", T, b.y + H + u5); sp.push(lnS("mid", [b.x + u, b.y + H], [b.x + b.w - u, b.y + H], COL.faint, { sw:1.4, dash:"6 6", o })); if(wh >= .4) return; }
+    if(st <= 0){ growRow(sp, b, id, gr, { o:1 - seg(wh, 0, .4) }); return; } const L = rowL(b, id, ROW5, { all:ROW5, cap:40 * capX() }), F = colF(b, { n0:0, n1:4, top:R.y(4) * 1.05, heads:HD1, strip:stripH(b), tp:1.3 }), g = ease(seg(st, 0, .24)), SA = stripAt(F, id, ROW5, L.s), at = n => ({ x:lerp(L.at[n].x, SA[n].x, g), y:lerp(L.at[n].y, SA[n].y, g), s:lerp(L.s, SA[n].s, g) }), tt = seg(st, .22, .9), ex = seg(st, .06, .24), oo = 1 - seg(wh, 0, .4), n0 = sp.length;
+    colAx(sp, F, { o:ex }); sp.push(rawS("figs", ROW5.map(n => figG(id, n, at(n).x, at(n).y, at(n).s, w => grpC(w.b))).join(""), { z:1 })); labR(sp, L, ROW5, n => [vs(R.y(n)), null, 1], 1 - seg(st, 0, .1)); stackS(sp, F, id, ROW5, at, tt); colsRow(sp, F, HD1, ROW5, R.y, n => seg(tt, stackEnd(n, 5) - .06, stackEnd(n, 5)), ex); colTop(sp, F, R.y, 0, 4, seg(st, .9, 1), { ext:true }); if(oo < 1) sp.slice(n0).forEach(s => { s.o = (s.o == null ? 1 : s.o) * oo; });
+  }
+
+  /* =====================================================================
+     THE QUESTION CARD
+     ===================================================================== */
+  function cardParts(){
+    const q = S.q, R = S.R, K = q.kind, T = h => `<div class="taskL">${h}</div>`, fig = (w, h, u) => cardFig(w, h, u), big = h => `<div class="num bigQ">${h}</div>`, w = R.many;
+    if(K === "st") return { t:"Stack it", s:PATS[R.id].name, slot:T("Here are figures 1, 2 and 3. What was there before figure 1?"), fig:fig(520, 210, 13), note:`Build it first, if you can. Then take away what was added.` };
+    if(K === "nl") return { t:"Stack it", s:PATS[R.id].name, slot:T("Is the same number added each time?"), fig:fig(520, 210, 13) };
+    if(K === "wh") return { t:"Which pattern?", s:"From the columns back to the pattern", slot:T(q.v === 2 ? "These dots are the tops of some columns. Which pattern made them?" : "One of three patterns makes these columns. Which one?"), fig:fig(420, 260, 13) };
+    if(K === "ru") return { t:"Say the rule", s:PATS[R.id].name, slot:T(`How many ${w} would figure ${vs(q.f)} have?`), fig:fig(520, 200, 13), note:"We don’t want to draw it, or count it." };
+    if(K === "fa") return { t:"Twice as many?", s:PATS[R.id].name, slot:T(`Figure ${q.n} has ${lin(R.m, R.b, q.n)} ${w}. Does figure ${2 * q.n} have twice as many?`), fig:trioFig(R.id), note:"Hands up for yes, for fewer, or for more." };
+    if(K === "bk") return { t:"Which figure?", s:PATS[R.id].name, slot:T(`Which figure has ${vs(q.y)} ${w}?`), fig:trioFig(R.id) };
+    if(K === "lo") return { t:"How far can we go?", s:PATS[R.id].name, slot:T(`We have ${vs(q.y)} ${w}. What is the biggest figure we can make?`), fig:trioFig(R.id), note:"Are there any left over?" };
+    if(K === "tb") return { t:"Where does it start?", s:R.gap ? "Some of the numbers are missing" : "A pattern in a table", slot:T("What is the rule?"), fig:fig(460, 170, 15) };
+    if(K === "dn") return { t:"Going down", s:"A tower of blocks", slot:T(`A tower has ${q.s} blocks. Take ${q.m} off, again and again. How many times can we do it?`), note:"Try it with real blocks." };
+    if(K === "tw") return { t:"The same list, twice", s:"A pattern, and a count", slot:big([0, 1, 2, 3].map(i => q.f + i * q.m).join(", ")), note:`It is how many there are in figures 1, 2, 3 and 4 of a pattern. It is also this: ${TWC[q.c][1](q.f, q.m)}. Do they have the same rule?` };
+    if(K === "se") return { t:"The secret rule", s:TEAM.on ? "Two teams, taking turns" : "How few doors do you need?", slot:T("A pattern is hiding behind these doors. What is its rule?"), fig:fig(440, 190, 13), note:q.no.length ? "Some of the doors are locked." : "It goes up by the same amount every time." };
+    return { t:"Make your own", s:"A pattern that grows", slot:T(goalH(q)), note:"Make it with blocks first, or draw it on grid paper. Then make it here." };
+  }
+  const trioFig = id => { const h = trioSvg(id); return h.replace("<svg ", `<svg class="qFig" style="width:min(400px,100%)" role="img" `); };
+
+  /* =====================================================================
+     EXPLORE, AND THE OTHER STEPS WHERE THINGS ARE MOVED
+     ===================================================================== */
+  const TEAM = { n:[0, 0], turn:0, on:false, first:0 };
+  function firstLive(){
+    const q = S.q, R = S.R, K = q.kind; if(q.tab === 1) return { id:R.id, n:3, tp:false, ch:null }; if(q.tab === 2) return { n:K === "bk" || K === "lo" ? R.n : 5, ch:null }; if(K === "tw") return { p:0, tp:false, ch:null };
+    if(K === "se"){ TEAM.turn = TEAM.first; return { open:[], tries:0, m:1, b:0, won:false, show:q.l === "sweet", msg:"", did:false, last:null, ch:null }; } if(K === "mk") return { s:[], a:[], d:"r", tool:"s", gr:false, chk:false, ch:null };
+    const L = { m:R.m, b:R.b, tp:false, ch:null }; return Object.assign(L, fit3(L));
+  }
+  function needLive(){
+    if(!(S.live && S.live.key === qKey)) S.live = Object.assign({ key:qKey }, firstLive()); const L = S.live, ex = curId() === "live"; if(ex && !L.ex){ L.ex = true; if(S.q.kind === "se"){ Object.assign(L, { m:S.R.m, b:S.R.b, tp:false }); Object.assign(L, fit3(L)); } if(S.q.kind === "mk"){ if(!L.s.length && !L.a.length){ const D = mineD(); L.s = D.s.slice(); L.a = D.a.slice(); L.d = D.d; } L.gr = false; } } return L;
+  }
+  const endGo = () => { if(S.go && S.live){ Object.assign(S.live, S.go.to); S.go = null; REST.clear(); } };
+  const stepr4 = (act, w, val, lo, hi, dl, dh) => `<div class="stepr s4"><span>${w}</span>${[-10, -1].map(d => `<button type="button" data-act="${act}" data-v="${d}" aria-label="${-d} less"${val + d < lo && (d === -1 || val <= lo) ? " disabled" : ""}>${d === -1 ? MINUS : `${MINUS}10`}</button>`).join("")}<b>${vs(val)}</b>${[1, 10].map(d => `<button type="button" data-act="${act}" data-v="${d}" aria-label="${d} more"${val >= hi ? " disabled" : ""}>${d === 1 ? "+" : "+10"}</button>`).join("")}</div>`;
+  const LIM = { b:[-5, 30], m:[-8, 8] };
+
+  /* ---------------- the secret rule ---------------- */
+  const TN = ["Blue", "Orange"], teamR_ = L => TEAM.on ? `<div class="teamR">${[0, 1].map(i => `<span class="t${i}${!L.won && TEAM.turn === i ? " now" : ""}">${TN[i]}<b>${TEAM.n[i]}</b></span>`).join("")}</div>` : "";
+  function openDoor(n){
+    const L = needLive(), q = S.q; if(L.won || L.open.includes(n) || n < 0 || n > S.R.N) return; if(q.no.includes(n)){ L.msg = ["ask", `Door ${n} is locked.`]; return; } if(TEAM.on && L.did){ L.msg = ["ask", "One door each turn. Now try a rule, or pass."]; return; }
+    L.open.push(n); L.open.sort((a, b) => a - b); L.last = n; L.did = true; L.msg = ["", `Door ${n}: ${N(S.R.y(n))}.`]; }
+  function tryRule(){
+    const L = needLive(), R = S.R; if(L.won) return; if(L.m === R.m && L.b === R.b){ L.won = true; L.msg = ""; if(TEAM.on){ TEAM.n[TEAM.turn]++; L.who = TEAM.turn; TEAM.first = 1 - TEAM.first; } return; } L.tries++; const g = n => lin(L.m, L.b, n), bad = L.open.find(n => g(n) !== R.y(n));
+    L.msg = ["ask", bad != null ? `Your rule gives ${N(g(bad))} for door ${bad}, but it has ${N(R.y(bad))}.` : L.open.length ? `It fits ${L.open.length === 1 ? "that door" : "those doors"}, but it isn’t the rule. ${L.open.length === 1 ? "One number isn’t enough." : ""}` : "Open a door first."]; if(TEAM.on) passT(L);
+  }
+  const passT = L => { TEAM.turn = 1 - TEAM.turn; L.did = false; };
+  function playCard(){
+    const L = needLive(), R = S.R, n = L.open.length; if(L.won) return `${teamR_(L)}<div class="bigP">${ruleH(L.m, L.b, 1)}</div>${vsay(`${L.who != null ? `${TN[L.who]} found it. ` : ""}${n} ${n === 1 ? "door" : "doors"}${L.tries ? `, and ${L.tries} ${L.tries === 1 ? "rule that wasn’t" : "rules that weren’t"} right` : ""}. ${n <= 1 ? "Was that luck?" : n === 2 ? "Nobody can do better than 2, without luck." : "It can be done with 2. How?"}`, "good")}<div class="ovBtns">${chip("again", 1, "Another secret rule", " go")}</div>`;
+    return `${teamR_(L)}<div class="bigP">${ruleH(L.m, L.b, 1)}</div>${stepr4("gb", `<b class="cStart">Start</b>`, L.b, R.b < 0 ? -5 : 0, 60)}${stepr("gm", `<b class="cStep">Step</b>`, vs(L.m), L.m <= -8, L.m >= 8)}<div class="ovBtns">${chip("try", 1, "Try it", " go")}${TEAM.on && L.did ? chip("pass", 1, "Pass") : ""}${tog("show", L.show, "Show it on the graph")}</div>${L.msg ? vsay(L.msg[1], L.msg[0]) : `<div class="tryL">Tap a door to open it.</div>`}`;
+  }
+
+  /* ---------------- make a pattern ---------------- */
+  const toolR = L => `<div class="goL">${[["s", "Stays", " tS"], ["a", "Added", " tA"], ["x", "Rub out", ""]].map(([v, t, c]) => chip("tool", v, t, c + (L.tool === v ? " on" : ""))).join("")}</div><div class="goL dirL"><span>It grows</span>${[["r", "across"], ["u", "up"], ["d", "across and up"]].map(([v, t]) => chip("dir", v, t, L.d === v ? " on" : "")).join("")}</div>`;
+  const drawn = L => L.s.length + L.a.length > 0, cnt = L => `<div class="tally"><span><i class="kS"></i>${L.s.length}</span><span><i class="kA"></i>${L.a.length}</span></div>`;
+  function makeMsg(L){
+    const q = S.q, R = S.R, ds = L.s.length, da = L.a.length, y = n => da * n + ds, told_ = { say:[], list:[1, 2, 3], two:[1, 2], gap:[2, 5], far:[0, 10], rule:[1] }[q.g]; if(ds === R.b && da === R.m) return vsay("Yes: that does it.", "good"); if(!da) return vsay("Nothing is added yet. Draw some orange squares.", "ask");
+    if(q.g === "say") return vsay(ds !== R.b ? `You have ${ds} that ${ds === 1 ? "stays" : "stay"}. How many should there be?` : `You are adding ${da} each time. How many should it be?`, "ask"); const n = told_.find(i => y(i) !== R.y(i)), w = q.g === "rule" ? `For ${xI} = ${n || 2}, the rule gives ${R.y(n || 2)}. Yours has ${y(n || 2)}.` : `Figure ${n} of yours has ${y(n)}. It should have ${R.y(n)}.`; return vsay(w, "ask");
+  }
+  function makeCard(){ const L = needLive(), any = drawn(L); return `<div class="stm taskL">${goalH(S.q)}</div>${L.gr ? "" : toolR(L) + cnt(L)}<div class="ovBtns">${chip("chk", 1, "Check", " go", !any)}${chip("gr", 1, L.gr ? "Back to drawing" : "Grow it", "", !any)}${L.gr ? "" : chip("clr", 1, "Clear", "", !any)}</div>${L.chk ? makeMsg(L) : ""}`; }
+
+  /* ---------------- challenges ---------------- */
+  const CH = (h, ok) => ({ h, ok });
+  function chals1(L){
+    const id = L.id, bend = !!PATS[id].nonlinear, v = n => cntP(id, n) == null ? bP(id) : cntP(id, n), w = nounP(id, 2), lo = bend && cntP(id, 0) == null ? 1 : 0, C = [], n = rnd(2, 8), d = v(n) - v(n - 1); C.push(CH(`Find the figure with ${v(n)} ${w}.`, z => z.n === n)); if(d > 1 && n < 8){ const r = rnd(1, v(n + 1) - v(n) - 1); C.push(CH(`We have ${v(n) + r} ${w}. Find the biggest figure we can make.`, z => z.n === n)); } C.push(CH(`Find the first figure with more than ${v(n) - 1} ${w}.`, z => z.n === n)); if(!bend){ const i = rnd(1, 4), j = rnd(2, 4); C.push(CH(`Find the figure with ${mP(id) * j} more than figure ${i}.`, z => z.n === i + j)); if(bP(id) > 0) C.push(CH("Find the figure that is only the start.", z => z.n === 0)); if(bP(id) > 0) C.push(CH(`Find the figure with ${j} lots of ${mP(id)}.`, z => z.n === j)); } else if(n > lo + 1) C.push(CH(`Find the figure where ${d} were added.`, z => z.n === n)); return C;
+  }
+  function chals2(){ const { m, b, id } = S.R, w = nounP(id, 2), y = n => vs(lin(m, b, n)), n = rnd(9, 60), k = rnd(4, 20) * 50, f = Math.ceil((k - b + 1) / m); return [CH(`Find the figure with ${y(n)} ${w}.`, z => z.n === n), m > 1 ? CH(`We have ${vs(lin(m, b, n) + rnd(1, m - 1))} ${w}. Find the biggest figure we can make.`, z => z.n === n) : null, CH(`Find the first figure with more than ${vs(k)} ${w}.`, z => z.n === f)].filter(Boolean); }
+  function chals3(){
+    const r = () => { let m, b; do { m = rnd(-5, 6); b = rnd(0, 24); } while(!m || m < 0 && b < -3 * m || m > 0 && b > 12); return [m, b]; }, C = [], [m, b] = r(), y = n => lin(m, b, n), is = (a, c) => z => z.m === a && z.b === c, L4 = [0, 1, 2, 3].map(y).map(v => vs(v)).join(", "); C.push(CH(`Make the rule ${ruleH(m, b)}.`, is(m, b)), CH(`Make it go ${L4}, starting from ${xI} = 0.`, is(m, b)), CH(`Make ${yI} = ${vs(b)} at 0, and ${vs(y(3))} at 3.`, is(m, b)));
+    if(m > 0){ C.push(CH(`Make ${yI} = ${vs(y(1))} at 1, and ${vs(y(4))} at 4.`, is(m, b)), CH(`Make ${[1, 2, 3].map(y).map(v => vs(v)).join(", ")} go with ${xI} = 1, 2 and 3.`, is(m, b))); } const k = rnd(3, 7); C.push(CH(`Make it run out exactly at ${xI} = ${k}.`, z => z.m < 0 && z.b > 0 && z.m * k + z.b === 0), CH(`Make ${yI} = 12 at ${xI} = 2, but don’t start at 12.`, z => z.m * 2 + z.b === 12 && z.b !== 12), CH("Make every column the same height.", z => z.m === 0 && z.b > 0)); return C;
+  }
+  function chalsT(){ const { m, f } = S.R, C = [], p = rnd(1, 4), b = f - m * p; C.push(CH(`Make the rule ${ruleH(m, b)}.`, z => z.p === p), CH(`Make it start at ${vs(b)}.`, z => z.p === p), CH(`Make ${vs(f + m)} go with ${xI} = ${p + 1}.`, z => z.p === p)); return C; }
+  function chals5(){ const m = rnd(2, 5), b = rnd(1, 6), y = n => lin(m, b, n), is = z => z.a.length === m && z.s.length === b, k = rnd(3, 5), t = rnd(9, 16); return [CH(`Make the rule ${ruleH(m, b)}.`, is), CH(`Make figure 1 have ${y(1)} squares, and figure 3 have ${y(3)}.`, is), CH(`Make figures 1, 2 and 3 have ${y(1)}, ${y(2)} and ${y(3)} squares.`, is), CH(`Make a pattern with nothing in figure 0, and ${m} in figure 1.`, z => z.a.length === m && !z.s.length), CH(`Make figure ${k} have ${t} squares. There is more than one way.`, z => z.a.length > 0 && z.a.length * k + z.s.length === t)].filter((c, i) => i < 4 || t >= k); }
+  const chalsOf = L => S.q.tab === 1 ? chals1(L) : S.q.tab === 2 ? chals2() : S.q.kind === "tw" ? chalsT() : S.q.tab === 5 ? chals5() : chals3();
+  const okCh = (c, L) => !!(c && c.ok(L));
+  function newChal(L){ for(let i = 0; i < 80; i++){ const c = pick(chalsOf(L)); if(c && !okCh(c, L) && !(L.ch && L.ch.h === c.h)) return c; } return null; }
+
+  function liveCard(){
+    const L = needLive(), q = S.q, R = S.R, c = L.ch, done = okCh(c, L), CB = chalB(L, c && c.h, done);
+    if(q.tab === 1){ const id = L.id, bend = !!PATS[id].nonlinear, v = cntP(id, L.n), m = bend ? 0 : mP(id), b = bend ? 0 : bP(id), y = v == null ? b : v, how = bend ? L.n > 1 ? `${O(v - cntP(id, L.n - 1))} more than figure ${L.n - 1}` : "" : L.n === 0 ? b > 0 ? "only the start" : b < 0 ? `${vs(b)}, if we could draw it` : "nothing yet" : `${b > 0 ? `${B_(b)} + ` : ""}${O(`${L.n} × ${m}`)}${b < 0 ? ` ${MINUS} ${B_(-b)}` : ""} = ${y}`; return `${stepr("n", `<b class="stm">Figure</b>`, L.n, L.n <= (bend && cntP(id, 0) == null ? 1 : 0), L.n >= 8)}<div class="bigP sm">${vs(y)} ${nounP(id, y)}</div>${how ? `<div class="howL">${how}</div>` : ""}<div class="ovBtns">${tog("tp", L.tp, "Show the dots")}${chip("pat", 1, "Another pattern")}</div>${CB}`; }
+    if(q.tab === 2){ const { m, b } = R, n = L.n; return `<div class="stepr s4 wide"><button type="button" data-act="pm" data-v="-10"${n < 10 ? " disabled" : ""}>${MINUS}10</button><button type="button" data-act="pm" data-v="-1"${n < 1 ? " disabled" : ""}>${MINUS}1</button><span class="mid"><small>figure</small><b>${vs(n)}</b></span><button type="button" data-act="pm" data-v="1"${n >= 9999 ? " disabled" : ""}>+1</button><button type="button" data-act="pm" data-v="10"${n > 9989 ? " disabled" : ""}>+10</button></div><div class="howL big">${M_(`${calS(m, b, vs(n))}`)}<br>= <b>${vs(lin(m, b, n))}</b></div><div class="ovBtns">${chip("dbl", 1, "Twice as far", "", n < 1 || n > 4999)}${chip("one", 1, "Back to 1", "", n === 1)}</div>${CB}`; }
+    if(q.kind === "tw"){ const bb = R.f - R.m * L.p, whole = isInt(L.p); return `<div class="taskL stm">${[0, 1, 2, 3].map(i => R.f + i * R.m).join(", ")}</div>${stepr("p", `${R.f} goes with ${xI} =`, whole ? vs(L.p) : "", L.p <= 0, L.p >= 4)}<div class="bigP">${whole ? ruleH(R.m, bb, 1) : "&nbsp;"}</div><div class="ovBtns">${tog("tp", L.tp, "Show the dots")}</div>${CB}`; }
+    if(q.tab === 5) return `${L.gr ? `<div class="bigP">${L.a.length ? ruleH(L.a.length, L.s.length, 1) : `<span class="nw eqn">${yI} = ${B_(L.s.length)}</span>`}</div>${L.a.length ? "" : vsay("Nothing is added, so every figure is the same.", "ask")}` : toolR(L) + cnt(L)}<div class="ovBtns">${chip("gr", 1, L.gr ? "Back to drawing" : "Grow it", L.gr ? "" : " go", !drawn(L))}${L.gr ? "" : chip("clr", 1, "Clear", "", !drawn(L))}</div>${CB}`;
+    return `<div class="bigP">${L.m ? ruleH(L.m, L.b, 1) : `<span class="nw eqn">${yI} = ${B_(vs(L.b))}</span>`}</div>${stepr("st", `<b class="cStart">Start</b>`, vs(L.b), L.b <= LIM.b[0], L.b >= LIM.b[1])}${stepr("sp", `<b class="cStep">Step</b>`, vs(L.m), L.m <= LIM.m[0], L.m >= LIM.m[1])}<div class="ovBtns">${tog("tp", L.tp, "Show the dots")}</div>${CB}`;
+  }
+
+  /* ---------------- hands on the board ---------------- */
+  const inCF = (F, p) => p[0] > F.x - 4 && p[0] < F.R + 4 && p[1] > F.y - 14 && p[1] < F.ty + 2 * F.rh + 6, nearR = () => Math.max(G.u * 1.7, 26);
+  function setCell(L, c, mode){ const Z = G.H1.Z; if(c[0] < 0 || c[0] >= Z.C || c[1] < 0 || c[1] >= Z.Rw) return; const k = keyC(c), off = A => { const i = A.findIndex(p => keyC(p) === k); if(i >= 0) A.splice(i, 1); return i >= 0; }; if(mode === "x"){ off(L.s); off(L.a); } else { const A = mode === "s" ? L.s : L.a; if(A.some(p => keyC(p) === k) || A.length >= 12) return; off(L.s); off(L.a); A.push(c); } L.chk = false; }
+  function handDown(p){
+    const Z = G.H1; if(!liveOn() || !Z) return false; endGo(); const L = needLive(), F = Z.F;
+    if(Z.tap === "cell"){ const c = Z.Z.at(p); if(c[0] < 0 || c[0] >= Z.Z.C || c[1] < 0 || c[1] >= Z.Z.Rw) return false; const k = keyC(c), A = L.tool === "s" ? L.s : L.a, mode = L.tool !== "x" && A.some(z => keyC(z) === k) ? "x" : L.tool; setCell(L, c, mode); S.drag = { t:"cell", mode, c }; return true; }
+    if(!F || !inCF(F, p)) return false; if(Z.tap === "door"){ openDoor(Math.round(F.ix(p[0]))); hintKey = ""; draw(); return false; } if(Z.tap === "n"){ L.n = clamp(Math.round(F.ix(p[0])), Z.n0, 8); S.drag = { t:"n" }; return true; }
+    if(Z.tap === "p"){ const on = Math.abs(F.ix(p[0]) - L.p - 1.5) < 2.2; if(!on) return false; S.drag = { t:"p", off:L.p - F.ix(p[0]) }; return true; } const d0 = dist(p, Z.P0), d1 = dist(p, Z.P1), r = nearR(); if(Math.min(d0, d1) > r) return false; S.drag = { t:d0 < d1 ? "h0" : "h1", n:Z.n, F, off:(d0 < d1 ? Z.P0 : Z.P1)[1] - p[1] }; return true;
+  }
+  function handMove(p){
+    const D = S.drag, Z = G.H1, L = needLive(); if(!D || !Z) return; if(D.t === "cell"){ if(!Z.Z) return; const c = Z.Z.at(p), n = Math.max(1, Math.abs(c[0] - D.c[0]), Math.abs(c[1] - D.c[1])); for(let i = 1; i <= n; i++) setCell(L, [Math.round(lerp(D.c[0], c[0], i / n)), Math.round(lerp(D.c[1], c[1], i / n))], D.mode); D.c = c; return; }
+    if(D.t === "n"){ L.n = clamp(Math.round(Z.F.ix(p[0])), Z.n0, 8); return; } if(D.t === "p"){ L.p = clamp(Z.F.ix(p[0]) + D.off, 0, 4); return; } const v = D.F.iy(clamp(p[1] + D.off, D.F.y - 2, D.F.B + 2)); if(D.t === "h0") L.b = clamp(Math.round(v), ...LIM.b); else L.m = clamp(Math.round((v - L.b) / D.n), ...LIM.m);
+  }
+  function handUp(){ const D = S.drag, L = needLive(); if(!D) return; if(D.t === "p"){ const t = clamp(Math.round(L.p), 0, 4); S.drag = null; if(Math.abs(t - L.p) < .02){ L.p = t; REST.clear(); } else goLive({ p:t }, 260); } else if(D.t === "h0" || D.t === "h1"){ S.drag = null; refit(L); } }
+  const refit = L => { const f = fit3(L); if(Math.abs(f.top - L.top) > .01 || Math.abs(f.y0 - L.y0) > .01) goLive(f, 420); };
+  function handOver(p){ const Z = G.H1; if(!liveOn() || !Z) return ""; if(Z.tap === "cell"){ const c = Z.Z.at(p); return c[0] >= 0 && c[0] < Z.Z.C && c[1] >= 0 && c[1] < Z.Z.Rw ? "pointer" : ""; } if(!Z.F || !inCF(Z.F, p)) return ""; if(Z.tap === "door"){ const n = Math.round(Z.F.ix(p[0])), L = needLive(); return n >= 0 && n <= S.R.N && !L.open.includes(n) && !S.q.no.includes(n) ? "pointer" : ""; } if(Z.tap === "n") return "pointer"; if(Z.tap === "p") return Math.abs(Z.F.ix(p[0]) - needLive().p - 1.5) < 2.2 ? "grab" : ""; return Math.min(dist(p, Z.P0), dist(p, Z.P1)) < nearR() ? "grab" : ""; }
+
+  function onAct(act, v){
+    if(!liveOn()) return; endGo(); const L = needLive(), d = +v, q = S.q; REST.clear();
+    if(act === "n") L.n = clamp(L.n + d, PATS[L.id].nonlinear && cntP(L.id, 0) == null ? 1 : 0, 8); else if(act === "tp") L.tp = !L.tp;
+    else if(act === "pat"){ const l = LEVS.includes(q.l) ? q.l : "med", A = BY[l === "spicy" ? "spicy" : l].concat(l === "sweet" ? [] : BY.bend.slice(0, 3), l === "spicy" ? BY.neg : []).filter(i => i !== L.id); L.id = pick(A); L.n = Math.max(1, L.n); L.ch = null; }
+    else if(act === "pm") L.n = clamp(L.n + d, 0, 9999); else if(act === "dbl") L.n = Math.min(9999, L.n * 2); else if(act === "one") L.n = 1;
+    else if(act === "st"){ L.b = clamp(L.b + d, ...LIM.b); draw(); refit(L); return; } else if(act === "sp"){ L.m = clamp(L.m + d, ...LIM.m); draw(); refit(L); return; }
+    else if(act === "p"){ goLive({ p:clamp(Math.round(L.p) + d, 0, 4) }, 480); return; }
+    else if(act === "gb"){ L.b = clamp(L.b + d, S.R.b < 0 ? -5 : 0, 60); L.msg = ""; } else if(act === "gm"){ L.m = clamp(L.m + d, -8, 8); L.msg = ""; } else if(act === "try") tryRule(); else if(act === "pass"){ passT(L); L.msg = ""; } else if(act === "show") L.show = !L.show; else if(act === "again"){ newQ(); return; }
+    else if(act === "tool") L.tool = v; else if(act === "dir"){ L.d = v; } else if(act === "gr") L.gr = !L.gr; else if(act === "clr"){ L.s = []; L.a = []; L.chk = false; } else if(act === "chk") L.chk = true;
+    else if(act === "chal") L.ch = newChal(L); hintKey = ""; draw();
+  }
+  function dynText(){ return null; }
+
+  /* ---------------- your own ---------------- */
+  const OWN = { 1:["tables"], 2:["tables", ""], 3:["7, 11, 15, 19", "1"], 4:["", ""], 5:["2", "3"] }, canOwn = () => true;
+  const BENDS = VPL.PATTERNS.filter(p => p.nonlinear && !/^cube/.test(p.id)).map(p => p.id), selP = (id, L, v) => `<select id="${id}" aria-label="Pattern">${L.map(([t, A]) => `<optgroup label="${t}">${A.map(i => `<option value="${i}"${i === v ? " selected" : ""}>${esc(PATS[i].name)}</option>`).join("")}</optgroup>`).join("")}</select>`;
+  function ownForm(t){
+    const O_ = OWN[t], i1 = (id, v, w, x) => `<input id="${id}" value="${esc(v)}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="${w}"${x || ""}>`, by = s => LINP.filter(i => PATS[i].spice === s && (t === 1 || mP(i) > 1 && bP(i) > 0)), G4 = [["Sweet", by("sweet")], ["Mild", by("mild")], ["Medium", by("medium")], ["Spicy", by("spicy").concat(t === 1 ? BY.neg : [])]].filter(z => z[1].length);
+    if(t === 1) return { title:"Choose a pattern", html:`<span class="lab">Pattern</span>${selP("oA", G4.concat([["Not the same each time", BENDS]]), O_[0])}`, note:"These are the patterns in Visual Patterns." };
+    if(t === 2) return { title:"Choose a pattern", html:`<span class="lab">Pattern</span>${selP("oA", G4, O_[0])}<span class="lab">How many?</span>${i1("oB", O_[1], "How many pieces")}`, note:"Leave the number empty to find the rule. Type a number, such as 62, to ask which figure has that many." };
+    if(t === 3) return { title:"Your own number pattern", html:`<span class="lab">Numbers</span>${i1("oA", O_[0], "The numbers")}<span class="lab">First x</span>${i1("oB", O_[1], "What the first number goes with")}`, note:"At least three whole numbers, with the same step each time. The first one usually goes with 0 or 1." };
+    if(t === 4) return { title:"Hide a rule", html:`<span class="lab">Start</span>${i1("oA", O_[0], "Start", ` style="-webkit-text-security:disc"`)}<span class="lab">Step</span>${i1("oB", O_[1], "Step", ` style="-webkit-text-security:disc"`)}`, note:`The others look away. Start from 0 to 60, and a step from ${vs(-8)} to 8.` };
+    return { title:"Your own rule to make", html:`<span class="lab">Start</span>${i1("oA", O_[0], "Start")}<span class="lab">Step</span>${i1("oB", O_[1], "Step")}`, note:"Start from 0 to 9, and a step from 1 to 9." };
+  }
+  function ownWire(){}
+  const intV = s => { const t = String(s).trim().replace(/[\u2212\u2013]/g, "-").replace(/\s/g, ""); return /^[+-]?\d{1,6}$/.test(t) ? +t : null; };
+  function ownParse(t){
+    const g = id => { const e = $(id); return e ? e.value : ""; }, a = g("oA"), b = g("oB"), bad = m => ({ err:m }), base = { tab:t, l:"own", own:1 }; if(t !== 4) OWN[t] = [a, b];
+    if(t === 1){ if(!PATS[a]) return bad("Choose a pattern."); return { q:Object.assign(base, { kind:PATS[a].nonlinear ? "nl" : "st", id:a }) }; }
+    if(t === 2){ if(!PATS[a]) return bad("Choose a pattern."); if(!b.trim()) return { q:Object.assign(base, { kind:"ru", id:a, f:20 }) }; const y = intV(b); if(y == null) return bad(`I can’t read “${b.trim()}”. Type a whole number, such as 62.`); const m = mP(a), c = bP(a); if(y > 5000) return bad("Use a number up to 5000."); if(y < 2 * m + c) return bad(`Figure 2 already has ${2 * m + c}. Use a bigger number.`); return { q:Object.assign(base, { kind:(y - c) % m ? "lo" : "bk", id:a, y }) }; }
+    if(t === 3){ const P = a.replace(/[\u2212\u2013]/g, "-").split(/[,;\s]+/).filter(Boolean), V = P.map(intV), x0 = intV(b); if(V.length < 3) return bad("Type at least three numbers, with commas between them."); if(V.some(v => v == null)) return bad(`I can’t read “${P[V.indexOf(null)]}”. Use whole numbers.`); if(V.length > 6) return bad("Up to six numbers, please."); if(V.some(v => v < 0 || v > 200)) return bad("Use numbers from 0 to 200."); const m = V[1] - V[0], i = V.findIndex((v, j) => j && v - V[j - 1] !== m); const sg = v => (v < 0 ? MINUS : "+") + Math.abs(v); if(i > 0) return bad(`The step isn’t the same each time: ${sg(m)}, then ${sg(V[i] - V[i - 1])}.`); if(!m) return bad("These numbers are all the same. Use a step that isn’t 0."); if(Math.abs(m) > 40) return bad("Use a step of 40 or less."); if(x0 == null || x0 < 0 || x0 > 5) return bad("The first number can go with 0, 1, 2, 3, 4 or 5."); const c = V[0] - m * x0; if(c < -40 || c > 240) return bad("That starts too far away. Use a smaller step, or a smaller first x."); return { q:Object.assign(base, { kind:"tb", m, b:c, x:V.map((v, j) => x0 + j) }) }; }
+    const s = intV(a), m = intV(b); if(s == null || m == null) return bad("Type two whole numbers."); if(t === 4){ if(s < 0 || s > 60) return bad("Use a start from 0 to 60."); if(!m || Math.abs(m) > 8) return bad(`Use a step from ${vs(-8)} to 8, but not 0.`); const e = s + 8 * m; if(e < 0) return bad(`That runs out before door 8. Use a bigger start, or a smaller step.`); if(e > 70) return bad("That goes too high for the board. Use a smaller start, or a smaller step."); return { q:Object.assign(base, { kind:"se", m, b:s, no:[] }) }; }
+    if(s < 0 || s > 9) return bad("Use a start from 0 to 9."); if(m < 1 || m > 9) return bad("Use a step from 1 to 9."); return { q:Object.assign(base, { kind:"mk", m, b:s, g:"say" }) };
+  }
+
+  /* ---------------- settings, and the start ---------------- */
+  function paintRows(t){ $("workTitle").textContent = "The record"; $("teamRow").hidden = t !== 4; $("whatRow").hidden = t !== 3 && t !== 4; }
+  const setTeam = () => { TEAM.on = S.set.team === "two"; TEAM.n = [0, 0]; TEAM.turn = 0; TEAM.first = 0; };
+  { const l = new URLSearchParams(location.search).get("level"), el = $("levSel"); if(l && [...el.options].some(o => o.value === l)) urlSet("lev", l); }
+  wireSet("levSel", "lev", "new"); wireSet("teamSel", "team", () => { setTeam(); if(S.set.tab === 4) newQ(); }); wireSet("whatToggle", "what"); setTeam();
+  startStage({});
+
+  window.__WF__ = {
+    S, get ST(){ return ST; }, get IDX(){ return IDX; }, get WL(){ return WL; }, G, REST, REVEAL, TEAM, get RV(){ return RV; }, setRV(id, t){ RV = { id, key:qKey, t }; },
+    derive, makeQ, okQ, qSig, DEFQ, outcomeOf, sceneAt, sceneRaw, frame, ovFor, resFor, boxOf, hitB, txW, needLive, onAct, handDown, handMove, handUp, handOver, liveOn, boxAt, rowHTML, tipOf, atLev, ownParse, newChal, okCh, chalsOf, endGo,
+    PATS, BY, WD, LINP, BENDS, mP, bP, cntP, figP, sayP, goalH, ownPat, moveV, wayD, twinP, mineD, mineOk, openDoor, tryRule, lotsOf, decoys,
+    setQuestion, next, back, again, showAll, newQ, draw, setMode, rework, openOwn, closeOwn, useOwn, setCalc, setLens, vote, get shell(){ return shell; }
+  };
+})();
+</script>
+</body>
+</html>

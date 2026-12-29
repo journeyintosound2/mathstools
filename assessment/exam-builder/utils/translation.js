@@ -414,27 +414,31 @@ function translateAlgebraPrompt(text, lang) {
 }
 
 function translateAlgebraPhrase(phrase, lang) {
-  const translated = {
-    ar: [
-      [/three more than twice (.+)/, "ثلاثة أكثر من ضعف $1"],
-      [/five less than three times (.+)/, "خمسة أقل من ثلاثة أمثال $1"],
-      [/the sum of (.+) and 7, multiplied by 2/, "مجموع $1 و 7 مضروبًا في 2"],
-      [/half of \((.+) \+ 6\)/, "نصف ($1 + 6)"],
-      [/the difference between 10 and (.+)/, "الفرق بين 10 و $1"]
-    ],
-    fa: [
-      [/three more than twice (.+)/, "سه تا بیشتر از دو برابر $1"],
-      [/five less than three times (.+)/, "پنج تا کمتر از سه برابر $1"],
-      [/the sum of (.+) and 7, multiplied by 2/, "مجموع $1 و ۷، ضربدر ۲"],
-      [/half of \((.+) \+ 6\)/, "نصف ($1 + 6)"],
-      [/the difference between 10 and (.+)/, "اختلاف بین ۱۰ و $1"]
-    ]
-  };
+  const WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
+  const N = `(${WORDS.slice(1).join("|")}|\\d+)`;
+  const num = w => (WORDS.includes(w) ? String(WORDS.indexOf(w)) : w);
+  const ar = lang === "ar";
+  /* “twice x” or “four times x” */
+  const lots = (times, v) => times === "twice" ? (ar ? `ضعف ${v}` : `دو برابر ${v}`) : (ar ? `${num(times.replace(" times", ""))} أمثال ${v}` : `${num(times.replace(" times", ""))} برابر ${v}`);
+  const T = `(twice|${N} times)`;
+  const rules = [
+    [new RegExp(`^${N} more than ${T} (\\w)$`), m => ar ? `${num(m[1])} أكثر من ${lots(m[2], m[4])}` : `${num(m[1])} تا بیشتر از ${lots(m[2], m[4])}`],
+    [new RegExp(`^${N} less than ${T} (\\w)$`), m => ar ? `${num(m[1])} أقل من ${lots(m[2], m[4])}` : `${num(m[1])} تا کمتر از ${lots(m[2], m[4])}`],
+    [new RegExp(`^${N} less than (\\w)$`), m => ar ? `${num(m[1])} أقل من ${m[2]}` : `${num(m[1])} تا کمتر از ${m[2]}`],
+    [/^the sum of (\w) and (\d+), multiplied by (\d+)$/, m => ar ? `مجموع ${m[1]} و ${m[2]} مضروبًا في ${m[3]}` : `مجموع ${m[1]} و ${m[2]}، ضربدر ${m[3]}`],
+    [/^half of the sum of (\w) and (\d+)$/, m => ar ? `نصف مجموع ${m[1]} و ${m[2]}` : `نصف مجموع ${m[1]} و ${m[2]}`],
+    [/^the difference between (\d+) and (\w)$/, m => ar ? `الفرق بين ${m[1]} و ${m[2]}` : `اختلاف بین ${m[1]} و ${m[2]}`],
+    [/^(\w) multiplied by (\d+), then (\d+) subtracted$/, m => ar ? `${m[1]} مضروبًا في ${m[2]}، ثم نطرح ${m[3]}` : `${m[1]} ضربدر ${m[2]}، سپس ${m[3]} کم کنید`],
+    [/^(\w) divided by (\d+), then (\d+) added$/, m => ar ? `${m[1]} مقسومًا على ${m[2]}، ثم نضيف ${m[3]}` : `${m[1]} تقسیم بر ${m[2]}، سپس ${m[3]} اضافه کنید`],
+    [/^(\d+) added to (\w), then the result multiplied by (\d+)$/, m => ar ? `نضيف ${m[1]} إلى ${m[2]}، ثم نضرب الناتج في ${m[3]}` : `${m[1]} را به ${m[2]} اضافه کنید، سپس حاصل را در ${m[3]} ضرب کنید`],
+    [/^the product of (\w) and (\w), minus (\d+)$/, m => ar ? `حاصل ضرب ${m[1]} و ${m[2]}، ناقص ${m[3]}` : `حاصل‌ضرب ${m[1]} و ${m[2]}، منهای ${m[3]}`],
+    [/^the square of (\w), plus (\d+)$/, m => ar ? `مربع ${m[1]}، زائد ${m[2]}` : `مربع ${m[1]}، به‌اضافهٔ ${m[2]}`],
+    [new RegExp(`^the sum of ${T} (\\w) and (\\w)$`), m => ar ? `مجموع ${lots(m[1], m[3])} و ${m[4]}` : `مجموع ${lots(m[1], m[3])} و ${m[4]}`]
+  ];
 
-  for (const [pattern, replacement] of translated[lang] || []) {
-    if (pattern.test(phrase)) {
-      return phrase.replace(pattern, replacement);
-    }
+  for (const [pattern, write] of rules) {
+    const m = phrase.match(pattern);
+    if (m) return write(m);
   }
 
   return phrase;

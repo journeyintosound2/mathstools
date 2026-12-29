@@ -4,12 +4,14 @@
      Indices — HCF and LCM by prime factorisation
      Pythagoras — identify the hypotenuse / state the theorem
             (December 2026: areas of squares, tilted squares, squares that fit, exact lengths)
+     Linear relationships — figure 0, the start and the step, step races, two deals (December 2026)
    Each answer is re-derived here with independent arithmetic. */
 import { fileURLToPath } from "node:url";
 const base = fileURLToPath(new URL("..", import.meta.url));
 const fdp = await import(base + "question-banks/fdp/index.js");
 const ind = await import(base + "question-banks/indices/index.js");
 const pyt = await import(base + "question-banks/pythagoras/index.js");
+const lin = await import(base + "question-banks/linear-relationships/index.js");
 const { makeMultipleChoiceQuestion } = await import(base + "utils/multiple-choice.js");
 let fail = 0;
 const t = (l, ok, x = "") => { console.log((ok ? "  ✓ " : "  ✗ ") + l + (x ? ` — ${x}` : "")); if (!ok) fail++; };
@@ -185,8 +187,30 @@ const newOnes = [];
 { let b = 0; for (const q of newOnes) { const m = q.mcDistractors, a = q.answer; if (!m || !m.length) { b++; continue; } if (new Set([a, ...m]).size !== m.length + 1 || m.some(x => { const unit = s => s.replace(/^√?[\d.]+ ?/, ""); return /^[√\d]/.test(x) && unit(x) === unit(a) && Math.abs(val(x) - val(a)) < 1e-9 && !/and/.test(a); })) b++; }
   t("wrong choices are all different, and none is the answer in disguise", b === 0, `${newOnes.length} checked`); }
 
+/* ---- linear relationships: every answer again, from the words and the tables ---- */
+{
+  const L = id => lin.generateLinearRelationshipsQuestions({ count: 400, allowedTypes: [id] }), N = s => (String(s).replace(/−/g, "-").match(/-?\d+(?:\.\d+)?/g) || []).map(Number);
+  const rule = s => { s = s.replace(/−/g, "-").replace(/\s/g, "").replace(/^[yCT]=/, ""); let k = /^(-?[\d.]*)[a-z]([+-][\d.]+)?$/.exec(s); if (k) return [k[1] === "" ? 1 : k[1] === "-" ? -1 : +k[1], +(k[2] || 0)]; k = /^([\d.]+)([+-])([\d.]*)[a-z]$/.exec(s); return k ? [(k[2] === "-" ? -1 : 1) * +(k[3] || 1), +k[1]] : null; };
+  const EQ = /y = [−\d.x+ ]*[\dx]/g, near = (a, b) => Math.abs(a - b) < 1e-9, T = lin.getLinearRelationshipsQuestionTypes();
+  t("Linear lists 32 types, and five of them are marked as extension", T.length === 32 && T.filter(x => x.extension).length === 5);
+  t("no question outside the five uses Stage 5 words", !T.filter(x => !x.extension).some(x => lin.generateLinearRelationshipsQuestions({ count: 80, allowedTypes: [x.id] }).some(q => /gradient|intercept(?!ion)/i.test(JSON.stringify([q.prompt, q.answer, q.working, q.choices || []])))));
+  const all = (name, id, f) => { let n = 0; L(id).forEach(q => { let ok = false; try { ok = f(q); } catch (e) { ok = false; } if (!ok && !n++) console.log("     ", q.prompt, "=>", q.answer); }); t(name, !n, `${n} wrong of 400`); };
+  all("figure 0", "figure-zero", q => { const a = N(q.answer); if (/Figure \d+ has \d+ tiles and/.test(q.prompt)) { const [n, A, k, B] = N(q.prompt); return near(A - n * (B - A) / (k - n), a[0]); } const C = q.diagram.config.figures.map(f => f.count), m = C[1] - C[0]; return /T =/.test(q.answer) ? a[0] === C[0] - m && a[1] === m && a[2] === C[0] - m : a[0] === C[0] - m; });
+  all("which figure", "which-figure", q => { const C = q.diagram.config.figures.map(f => f.count), m = C[1] - C[0], v = N(q.prompt)[0], a = N(q.answer); return C[0] + m * (a[0] - 1) + (a[1] || 0) === v && (a[1] || 0) < m; });
+  all("start and step", "start-and-step", q => { if (/number pattern/.test(q.prompt)) { const v = N(q.prompt.split(",").slice(0, 4).join(",")), r = rule(q.answer); return [0, 1, 2, 3].every(x => near(r[0] * x + r[1], v[x])); } const [b, m] = N(q.answer.replace("+", "")), P = q.table ? q.table.rows[0].slice(1).map((x, i) => [N(x)[0], N(q.table.rows[1][i + 1])[0]]) : [...q.prompt.replace(/−/g, "-").matchAll(/\((-?[\d.]+), (-?[\d.]+)\)/g)].map(z => [+z[1], +z[2]]); return P.length === 4 && P.every(([x, y]) => near(m * x + b, y)); });
+  all("which one doesn’t belong", "which-doesnt-belong", q => { const p = q.prompt.replace(/−/g, "-"), pat = N(/Figure 0: ([^…]*)/.exec(p)[1]), prs = [...p.matchAll(/\((-?\d+), (-?\d+)\)/g)].map(z => [+z[1], +z[2]]), tb = q.table.rows[1].slice(1).map(v => N(v)[0]), e = rule(/Equation: (.*)/.exec(p)[1]), R = [[pat[1] - pat[0], pat[0]], [tb[1] - tb[0], tb[0]], [prs[1][1] - prs[0][1], 2 * prs[0][1] - prs[1][1]], e], K = R.map(String), odd = K.findIndex((k, i) => K.filter(z => z === k).length === 1); return new Set(K).size === 2 && prs[2][1] === R[2][0] * 4 + R[2][1] && q.answer === ["The number pattern", "The table", "The pairs", "The equation"][odd]; });
+  all("points between", "points-between", q => { const p = q.prompt, [m, b] = rule(p.match(EQ)[0]), P = [...(p + " # " + q.answer).replace(/−/g, "-").matchAll(/\((-?[\d.]+), (-?[\d.]+)\)/g)].map(z => [+z[1], +z[2]]); if (!P.every(([x, y]) => Math.abs(m * x + b - y) < 1e-6)) return false; if (/two more points/.test(p)) return P.length === 4 && P.slice(2).every(z => z[0] > P[0][0] && z[0] < P[1][0]); const x = N(p.split("with x =")[1])[0]; return x > P[0][0] && x < P[1][0] && Math.abs(m * x + b - N(q.answer)[0]) < 1e-6; });
+  all("step races", "step-race", q => { const [b1, m1, b2, m2] = N(q.prompt), k = N(q.answer)[0]; return b1 + m1 * k === b2 + m2 * k && k > 0 && (!q.answerTable || q.answerTable.rows[1].slice(1).every((v, x) => +v === b1 + m1 * x) && q.answerTable.rows[2].slice(1).every((v, x) => +v === b2 + m2 * x)); });
+  all("lines that never meet", "same-step-lines", q => { const E = q.prompt.match(EQ).map(rule); if (/Write its equation/.test(q.prompt)) { const r = rule(q.answer); return r[0] === E[0][0] && r[1] === N(q.prompt)[1] && r[1] !== E[0][1]; } if (/Which of these/.test(q.prompt)) { const ok = q.prompt.split("\n")[1].split(/ {5}/).filter(s => { const r = rule(s); return r[0] === E[0][0] && r[1] !== E[0][1]; }); return ok.length === 1 && ok[0] === q.answer; } const [x, y] = N(q.answer); return x === 0 && E.every(r => r[1] === y) && E[0][0] !== E[1][0]; });
+  all("solving with two graphs", "solve-two-graphs", q => { const G = q.diagram.config.lines, x = N(q.answer)[0], E = q.prompt.split("solve ")[1].replace(/\.$/, "").split(" = ").map(rule); return G.every((l, i) => l.m === E[i][0] && l.b === E[i][1]) && G[0].m * x + G[0].b === G[1].m * x + G[1].b && G[0].m !== G[1].m && Math.abs(G[0].m * x + G[0].b) <= 6; });
+  all("two deals", "compare-deals", q => { const [f, r, r2] = N(q.prompt), k = /\(b\)/.test(q.answer) ? N(/\(b\) (.*?) {2}/.exec(q.answer)[1])[0] : N(q.answer)[0]; if (f + r * k !== r2 * k) return false; if (!/\(c\)/.test(q.answer)) return true; const n = N(/for (\d+)/.exec(q.prompt.split("(c)")[1])[1])[0], [A, B] = N(q.answer.split("(c)")[1]); return A === f + r * n && B === r2 * n && A < B; });
+  all("the corrected mistakes", "error-spot-linear", q => q.choices.length === 4 && new Set(q.choices).size === 4 && q.choices.includes(q.answer) && !q.prompt.includes(`is ${q.answer}. This`));
+  all("which line is steeper", "compare-linear-graphs", q => { const [a, b] = q.diagram.config.lines; return Math.abs(a.m) !== Math.abs(b.m) && q.answer === (Math.abs(a.m) > Math.abs(b.m) ? "Line A" : "Line B"); });
+}
+const linOnes = ["figure-zero", "which-figure", "start-and-step", "which-doesnt-belong", "points-between", "step-race", "same-step-lines", "solve-two-graphs", "compare-deals"].flatMap(id => lin.generateLinearRelationshipsQuestions({ count: 60, allowedTypes: [id] }));
+
 let ok = 0, tried = 0;
-for (const q of [...rec, ...pct, ...pl, ...hl, ...hy, ...newOnes].filter(q => q.marks === 1 && q.mcEligible !== false)) { tried++; const m = makeMultipleChoiceQuestion(q); if (m && m.choices.length === 4) ok++; else if (process.env.DBG) console.log(q.prompt, q.answer, q.mcDistractors); }
+for (const q of [...rec, ...pct, ...pl, ...hl, ...hy, ...newOnes, ...linOnes].filter(q => q.marks === 1 && q.mcEligible !== false)) { tried++; const m = makeMultipleChoiceQuestion(q); if (m && m.choices.length === 4) ok++; else if (process.env.DBG) console.log(q.prompt, q.answer, q.mcDistractors); }
 t("one-mark questions convert to multiple choice", ok === tried, `${ok}/${tried}`);
 console.log(fail ? `\n✗ ${fail} check(s) failed` : "\n✓ all gap-fill checks passed");
 process.exit(fail ? 1 : 0);

@@ -25,7 +25,7 @@
       return {
         prompt: `Complete the table of values for ${M(rule(m, b))}. Plot the points and draw the line.${tableHTML(xs, xs.map(() => null))}`,
         diagram: { grid: g }, keyDiagram: { grid: Object.assign({}, g, { lines: [{ m, b, label: rule(m, b) }], points: xs.map((x, i) => ({ x, y: ys[i] })) }) },
-        mode: 'none', noAnswerBox: true,
+        mode: 'none', noAnswerBox: true, wide: true,
         answerHTML: tableHTML(xs, ys),
         why: `Substitute each x: ${xs.slice(0, 2).map((x, i) => `x = ${n(x)} gives y = ${n(ys[i])}`).join(', ')}, and so on. The points lie on one straight line.`
       };
@@ -74,12 +74,14 @@
     translateTopic: 'Linear Relationships', defaultCount: 12, statements: STATEMENTS,
     stmtOf: {
       'b-read-point': 'plot-points', 'b-plot-point': 'plot-points', 'b-quadrant': 'plot-points',
+      'b-read-between': 'plot-points', 'b-figure-zero': 'plot-linear', 'b-start-step': 'plot-linear', 'b-race': 'graphical-solutions',
       'b-table': 'plot-linear', 'b-rule-match': 'plot-linear', 'b-on-line': 'plot-linear',
       'e-plot-on-line': 'plot-linear', 'e-rule-from-table': 'plot-linear', 'e-rule-from-graph': 'plot-linear',
-      'e-solve-graph': 'graphical-solutions', 'e-intersect': 'graphical-solutions', 'e-real-life': 'plot-linear', 'e-pattern': 'plot-linear'
+      'e-solve-graph': 'graphical-solutions', 'e-intersect': 'graphical-solutions', 'e-real-life': 'plot-linear', 'e-pattern': 'plot-linear',
+      'e-which-lies': 'plot-linear', 'e-room-for-more': 'plot-linear', 'e-same-step': 'graphical-solutions', 'e-solve-two': 'graphical-solutions', 'e-which-figure': 'plot-linear', 'e-which-deal': 'graphical-solutions'
     },
-    order: ['b-read-point', 'b-plot-point', 'b-quadrant', 'b-table', 'b-rule-match', 'b-on-line', 'p-draw-b', 'p-solve-b',
-      'e-plot-on-line', 'e-rule-from-table', 'e-rule-from-graph', 'e-pattern', 'e-real-life', 'p-vertex', 'p-draw-e', 'e-solve-graph', 'e-intersect', 'p-solve-e'],
+    order: ['b-read-point', 'b-read-between', 'b-plot-point', 'b-quadrant', 'b-figure-zero', 'b-table', 'b-start-step', 'b-rule-match', 'b-on-line', 'p-draw-b', 'b-race', 'p-solve-b',
+      'e-pattern', 'e-which-figure', 'e-rule-from-table', 'e-rule-from-graph', 'e-which-lies', 'e-plot-on-line', 'e-room-for-more', 'e-real-life', 'p-vertex', 'p-draw-e', 'e-solve-graph', 'e-solve-two', 'e-intersect', 'e-same-step', 'e-which-deal', 'p-solve-e'],
     paperTypes: [
       { id: 'p-draw-b', level: 'basic', stmt: 'plot-linear', label: 'Complete a table and draw the line', gen: () => drawLine('basic') },
       { id: 'p-solve-b', level: 'basic', stmt: 'graphical-solutions', label: 'Solve an equation by drawing graphs', gen: solveByDrawing },

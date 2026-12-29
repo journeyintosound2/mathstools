@@ -441,15 +441,47 @@ window.MMT_LINEAR_ENGINE = (() => {
     }));
 
     if (line.showLabel !== false && config.showLineLabels !== false) {
+      const spot = getLines(config).length > 1 ? clearSpot(ctx, line, a, b, config) : null;
       const labelPoint = chooseLabelPoint(a, b, ctx.bounds);
-      const t = el("text", {
+      const t = el("text", spot ? {
+        x: spot.x, y: spot.y, class: "linear-line-label",
+        style: "font-size:21px;text-anchor:middle;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round"
+      } : {
         x: ctx.xScale(labelPoint.x) + 8,
         y: ctx.yScale(labelPoint.y) - 8,
         class: "linear-line-label"
       });
       t.textContent = lineExpression(line);
+      if (spot) (ctx.labels = ctx.labels || []).push([spot, t]);
       svg.appendChild(t);
     }
+  }
+
+  /* Two or more lines: put each name beside its own line, as far as possible from the other lines, the
+     place where they meet, the axes and the names already there. (December 2026: "Line A" and
+     "Line B" were printed on top of each other when the lines were close.) */
+  function clearSpot(ctx, line, a, b, config) {
+    const P = p => ({ x: ctx.xScale(p.x), y: ctx.yScale(p.y) }), A = P(a), B = P(b), len = Math.hypot(B.x - A.x, B.y - A.y) || 1;
+    const nx = -(B.y - A.y) / len, ny = (B.x - A.x) / len, w = lineExpression(line).length * 10.5 + 8, h = 24;
+    const { xMin, xMax, yMin, yMax } = ctx.bounds, C1 = P({ x: xMin, y: yMax }), C2 = P({ x: xMax, y: yMin }), O = P({ x: 0, y: 0 });
+    const others = getLines(config).filter(l => l !== line).map(l => clipLineToBounds(l, ctx.bounds)).filter(Boolean).map(s => s.map(P));
+    const meet = getLines(config).filter(l => l !== line && Math.abs(number(l.m, 1) - number(line.m, 1)) > 1e-9).map(l => { const x = (number(l.b, 0) - number(line.b, 0)) / (number(line.m, 1) - number(l.m, 1)); return P({ x, y: number(line.m, 1) * x + number(line.b, 0) }); });
+    const gap = (box, s) => {                                    // how far a line stays from a box; 0 if it goes through
+      let d = 1e9;
+      for (let i = 0; i <= 60; i++) { const x = s[0].x + (s[1].x - s[0].x) * i / 60, y = s[0].y + (s[1].y - s[0].y) * i / 60; d = Math.min(d, Math.hypot(Math.max(box.x - w / 2 - x, 0, x - box.x - w / 2), Math.max(box.y - h / 2 - y, 0, y - box.y - h / 2))); }
+      return d;
+    };
+    let best = null;
+    for (let i = 2; i <= 38; i++) for (const side of [1, -1]) {
+      const f = i / 40, off = Math.abs(nx) * w / 2 + Math.abs(ny) * h / 2 + 5, box = { x: A.x + (B.x - A.x) * f + side * nx * off, y: A.y + (B.y - A.y) * f + side * ny * off };
+      if (box.x - w / 2 < C1.x + 3 || box.x + w / 2 > C2.x - 3 || box.y - h / 2 < C1.y + 3 || box.y + h / 2 > C2.y - 3) continue;
+      if ((ctx.labels || []).some(([s, t]) => Math.abs(s.x - box.x) < (w + t.textContent.length * 10.5 + 8) / 2 + 4 && Math.abs(s.y - box.y) < h + 4)) continue;
+      const away = Math.min(60, ...others.map(s => gap(box, s))), axis = Math.min(30, Math.abs(box.x - O.x) - w / 2, Math.abs(box.y - O.y) - h / 2);
+      const at = { x: A.x + (B.x - A.x) * f, y: A.y + (B.y - A.y) * f }, near = meet.some(m => Math.hypot(m.x - at.x, m.y - at.y) < 70);
+      const score = away * 3 + (axis < 16 ? -150 : axis * 2) - (near ? 160 : 0) - (away < 4 ? 160 : 0);     // 16: the numbers beside an axis stay clear too
+      if (!best || score > best.score) best = { ...box, score };
+    }
+    return best;
   }
 
   function chooseLabelPoint(a, b, bounds) {

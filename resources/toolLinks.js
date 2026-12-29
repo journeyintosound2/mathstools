@@ -2224,6 +2224,46 @@ window.MMT_TOOL_LINKS = {
 
   "MA4-ALG-C-01": [
     {
+      title: "What Can n Be? Pronumerals and Notation",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-4/algebra/what-can-n-be/",
+      ideas: ["pronumerals"],
+      note: "A letter stands for a number. Four tabs. One, some or any?: slide n along a line and see which numbers make n + 3 = 8 true, which make n + n = 2n true, and whether two letters can be the same number; always, sometimes or never, with a reason. A number, not a thing: 3 pies at p dollars each cost 3p, so p is the price and not the pies. Write it short: 3 × n is 3n, n × n is n², n ÷ 4 goes over a bar, and a reason for each, with rows of n to show it. Name the parts: term, coefficient, constant and expression, where every term keeps the sign in front of it. Explore with challenges and Your own on every tab.",
+      tags: ["pronumeral", "pronumerals", "variable", "variables", "letters", "algebra", "algebraic notation", "algebraic expression", "expression", "term", "terms", "coefficient", "constant", "always sometimes never", "2n and n squared", "leave out the times sign", "fraction bar", "brackets", "introduction to algebra", "number line", "slider", "explore", "challenge", "stage 4"]
+    },
+    {
+      title: "How Would You Say It? Words, Expressions and Patterns",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-4/algebra/how-would-you-say-it/",
+      ideas: ["expressions-substitution"],
+      note: "The words say what happened to a number, and in what order. Four tabs. Build what you hear: try “5 less than n” with a number first, write what you did, then swap the number for n; every word has a line to its place in the maths, and a strip shows it. Which comes first?: the same two steps in two orders, why the answers differ, and what brackets and the long bar are for; two students hear one sentence in two ways; think-of-a-number tricks and why they work. Say it back: three sentences say the same and one doesn’t; one that can be read in two ways, and how to mend it; which story fits. Make a pattern: put 1, 2, 3 into 3n + 2, how much it goes up by and why; 2n, n + 2 and n² side by side. Explore with challenges and Your own on every tab: type a sentence and it is read out in maths.",
+      tags: ["words to expressions", "words to algebra", "worded problems", "translate words", "write an expression", "algebraic expression", "algebra", "less than", "more than", "product", "sum", "double", "half of", "order of steps", "brackets", "think of a number", "number trick", "number pattern", "pattern from a rule", "substitution", "strips", "bar model", "students and professors", "explore", "challenge", "stage 4"]
+    },
+    {
+      title: "Does the Order Matter? Laws, Multiplying and Dividing",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-4/algebra/does-the-order-matter/",
+      ideas: ["laws-properties"],
+      note: "What is added can be swapped and grouped, and so can what is multiplied. That is why the numbers go together and the letters go together. Five tabs. Swap them: turn 3 rows of 5 into 5 rows of 3, slide two numbers to find a pair that shows a − b isn’t b − a, and write 8 − 3x with the 3x first. Group them: one box of cubes cut two ways, 25 × 7 × 4 the easy way, 2 × 3x as rows of blocks, and why 20 − 8 − 5 has only one meaning. Multiply: 3a × 2b as tiles of ab, 3a × 2a beside 3a + 2a, three terms at once. Divide: share 12x into 4 rows, see how many lots of 4x fit in 12x, and find the pairs that make 1 in 12xy over 8x. All together: in 10x − 6x ÷ 2, each × and ÷ makes one term, and then the terms join. Explore with challenges and Your own on every tab.",
+      tags: ["commutative", "associative", "commutative property", "associative property", "swap", "order", "grouping", "laws of arithmetic", "algebra", "algebraic techniques", "multiply terms", "multiplying algebraic terms", "divide terms", "dividing algebraic terms", "simplify", "simplify a fraction", "common factor", "area model", "counterexample", "always sometimes never", "order of operations", "like terms", "collecting like terms", "brackets", "explore", "challenge", "stage 4"]
+    },
+    {
+      title: "Groups of What? Brackets, and One Law",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-4/algebra/groups-of-what/",
+      ideas: ["distributive", "laws-properties"],
+      note: "3(x + 4) is 3 groups of x + 4. Count the same bars down the columns and it is 3x + 12. Four tabs. Brackets: 3 rows of 14 become 3 rows of x + 4, slide x and watch both answers match, then close the rows up into a rectangle. More brackets: 3 × 18 as 3 × 20 − 3 × 2, then 3(x − 2), and x(x + 5) as a rectangle. −2(x + 3) turns over to the other side of 0, and has its own switch. Then collect: 2(x + 3) + 4x, 8 + 2(x + 3) and two pairs of brackets, by counting down the columns. One law: 7x + 3x, 3(x + 4) and 3x + 12 are all two parts that share a side. Which one is quicker to work out, and when? Explore with challenges and Your own on every tab.",
+      tags: ["brackets", "expand", "expanding", "expanding brackets", "distributive law", "distributive property", "groups of", "like terms", "collecting like terms", "expand and simplify", "factorising", "common factor", "area model", "rectangle", "bar model", "minus outside the brackets", "negative outside", "mental strategies", "order of operations", "algebra", "algebraic techniques", "error analysis", "substitution", "explore", "challenge", "stage 4"]
+    },
+    {
+      title: "What Goes Into Every Term? Factorising",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-4/algebra/what-goes-into-every-term/",
+      ideas: ["factorise"],
+      note: "Factorising is finding what goes into every term, and writing it once, in front. Four tabs. Made of: 12x as the tiles 2 × 2 × 3 × x, so any of its tiles make a factor; is 8a a factor of 12ab, is b²? Equal rows: 69 dealt into 3 rows, then 6x + 9; the class deals 12x + 18 into rows, sees what is left over, and finds the most rows that work, which is the highest common factor. A letter too: x² + 5x as one rectangle, then the tiles that 6x² + 9x share move to the front of the brackets; when the whole term comes out, 1 is left. Finished?: expand to check, and 2(6x + 9) is right but not finished. Tap the tiles in Explore, with challenges and Your own on every tab. Type 12x + 18 = 2(6x + 9) to check an answer.",
+      tags: ["factorising", "factorise", "factor", "factors", "common factor", "highest common factor", "HCF", "prime factors", "factor tiles", "equal rows", "brackets", "expand to check", "distributive law", "fully factorised", "area model", "bar model", "algebra", "algebraic techniques", "error analysis", "check an answer", "explore", "challenge", "stage 4"]
+    },
+    {
       title: "Collecting Like Terms – Bubbles",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-4/algebra/collecting-like-terms/",
@@ -2270,14 +2310,6 @@ window.MMT_TOOL_LINKS = {
       ideas: ["distributive"],
       note: "For Stage 4, tick One bracket only, at Sweet and Mild. Printable A4 worksheets, Sweet to Spicy, on the teaching tool's area model: fill the area model (sides printed, then left to write as the level rises), one bracket, expand and simplify, binomial products, fill the missing values in a worked solution, true for every value (a table of substitutions; Spicy: a wrong expansion that works for one value), work backwards, spot the mistake, and worded questions with diagrams (garden beds, a corner cut out, a path round a pool). Squares of binomials, two pronumerals and three-term brackets, and fluency to add. Choose which kinds of bracket; answer space faded by level (area model, term boxes, lines). Answer key with every area model filled and the working.",
       tags: ["worksheet generator", "printable", "expanding brackets", "expand", "distributive law", "area model", "collect like terms", "binomial products", "negative coefficients", "difference of two squares", "squares of binomials", "substitution", "working backwards", "spot the mistake", "answer key", "stage 4"]
-    },
-    {
-      title: "Factorising: the Area Model (Common factor tab)",
-      kind: "Teacher tool",
-      url: "/interactive-tools/stage-5/algebra/factorising/?tab=1",
-      ideas: ["factorise"],
-      note: "Opens on the Common factor tab: 12x + 18 and 6x² + 9x built with algebra tiles, the rows restacked by the highest common factor, so the common factor runs down the side and what's left of each term runs across the top. Factor tiles show the factors in every term lift out. Drag x and every piece stretches, so the factorisation is true for every value. Quadratics (Stage 5) are a click away.",
-      tags: ["factorising", "factorise", "common factor", "highest common factor", "HCF", "algebra tiles", "factor tiles", "area model", "stage 4"]
     },
     {
       title: "Factorising: Common Factor — Student Quiz",
@@ -4043,16 +4075,23 @@ window.MMT_TOOL_LINKS = {
       title: "Linear Relationships — Whole Topic Worksheet",
       kind: "Worksheet maker",
       url: "/worksheet-creators/stage-4/algebra/linear-relationships/",
-      note: "Basic covers reading and plotting points and quadrants, tables of values, matching rules, completing a table and drawing the line, and solving an equation by drawing graphs. Expected adds rules from tables and graphs, patterns, real-life relationships, lines in all four quadrants, and graphical solutions and points of intersection. Answer key with reasons; Arabic/Farsi lines where a translation exists.",
-      tags: ["worksheet generator", "printable", "whole topic", "linear relationships", "Cartesian plane", "plotting points", "table of values", "graphs", "gradient"]
+      note: "Basic covers reading and plotting points (also between the grid lines) and quadrants, figure 0, the start and the step, tables of values, matching rules, completing a table and drawing the line, step races, and solving an equation by drawing graphs. Expected adds rules from tables and graphs, patterns, which one is lying, points between two points, lines that never meet, real-life relationships, lines in all four quadrants, solving with one or two graphs and choosing a deal. Answer key with reasons; Arabic/Farsi lines where a translation exists.",
+      tags: ["worksheet generator", "printable", "whole topic", "linear relationships", "Cartesian plane", "plotting points", "table of values", "graphs", "gradient", "figure 0"]
+    },
+    {
+      title: "Stage 4 Linear Relationships: What to Open, and When (Teaching Order)",
+      kind: "Lesson plan",
+      url: "/interactive-tools/stage-4/algebra/whats-between/teaching-order.html",
+      note: "One page to print, or to open and click: 10 steps, from points between the lines to where two lines meet. For each step: a question for the class, the tool to open and the tabs not to skip, the quiz and the worksheet sections that go with it, and what to listen for before moving on. Also a short version, the hands-on lessons to print, the four levels, and the words to use every time.",
+      tags: ["teaching order", "sequence", "scope and sequence", "unit plan", "planning", "teacher notes", "printable", "linear relationships", "Cartesian plane", "stage 4"]
     },
     {
       title: "Linear Relationships",
       kind: "Student quiz",
       url: "/online-quizzes/stage-4/algebra/linear-relationships.html",
       ideas: ["plot-points", "plot-linear", "graphical-solutions"],
-      note: "Whole-topic quiz: click-to-plot points, tables of values, rules from tables, graphs and patterns, intersections and graphical solutions. Basic and Expected levels; question types can be chosen.",
-      tags: ["quiz", "whole topic", "subset builder", "cartesian plane", "plotting points", "linear", "table of values", "graphs", "intersection"]
+      note: "Whole-topic quiz: click-to-plot points, points between the grid lines, figure 0, the start and the step, tables of values, rules from tables, graphs and patterns, step races, which one is lying, lines that never meet, graphical solutions, where two lines meet and which deal is better. Basic and Expected levels; question types can be chosen.",
+      tags: ["quiz", "whole topic", "subset builder", "cartesian plane", "plotting points", "linear", "table of values", "graphs", "intersection", "figure 0", "start", "step"]
     },
     {
       title: "What's Between? Points on the Plane",
@@ -4087,12 +4126,140 @@ window.MMT_TOOL_LINKS = {
       tags: ["worksheet generator", "printable", "visual patterns", "table of values", "rule", "linear relationship", "predict", "answer key"]
     },
     {
+      title: "What Is Figure 0? From a Pattern to a Graph",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-4/algebra/what-is-figure-0/",
+      ideas: ["plot-linear"],
+      note: "A growing pattern, its table, its rule and its graph are the same thing. Stack it: see what gets added, go back one to figure 0, and watch every piece fly into a column; the tops of the columns are the graph. One pattern doesn't add the same each time, and its tops curve. Say the rule: from words to y = 3x + 1, figure 100, which figure has 62, how far 38 pieces will go, and why figure 10 isn't double figure 5. Where does it start?: from a table, with numbers missing, going down until it runs out, and one list that is both a pattern and a count. The secret rule: open as few doors as you can, alone or in two teams. Make your own: draw what stays and what gets added, and watch it grow. Explore with challenges on every tab, and a building lesson to print.",
+      tags: ["pattern", "growing pattern", "geometric pattern", "matchsticks", "figure 0", "start", "step", "table of values", "rule", "equation", "y = mx + b", "linear relationship", "graph a pattern", "columns", "bar", "straight line", "plot", "variables", "decreasing", "slow reveal", "game", "two teams", "make your own", "explore", "challenge", "stage 4"]
+    },
+    {
+      title: "What Is Figure 0? — Pages to Print: Build It, Swap It (Building Lesson)",
+      kind: "Lesson plan",
+      url: "/interactive-tools/stage-4/algebra/what-is-figure-0/pages.html",
+      ideas: ["plot-linear"],
+      note: "A lesson with matchsticks, cubes or counters, Sweet to Spicy: each pair builds a growing pattern from a secret card, and then swaps places to work out what stays, what gets added and what figure 0 was. 12 build cards: every rule is on two cards, said two ways, so every pair has a twin to find, and one pattern doesn't add the same each time. Then stack the pieces into columns and look at the tops, take some away until it runs out, and an exit slip. With a page on how to run it, what to say when you hear a common mistake, and the answers.",
+      tags: ["printable", "worksheet", "hands-on", "matchsticks", "cubes", "building", "cards", "growing pattern", "figure 0", "table of values", "rule", "columns", "graph", "matching", "exit slip", "group work", "lesson plan", "stage 4"]
+    },
+    {
       title: "Counting Strategies for Linear Relationships",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-4/algebra/counting-strategies-linear/",
       ideas: ["plot-linear"],
       note: "Starts with one instruction — “Start at 5, count up by 3s” — for the class to write as a sequence. Then a Desmos-style table and plane: type the class’s sequence (mistakes and all) into the table, watch the points appear, and type y = 5 + 3x to see the counting is the linear relationship. Also a worded-problem mode (\u201cJimmy started with $25 but spent $2 every hour on lollies\u201d) with 33 stories. Auto-scale axes, a four-quadrant mode (add rows above x = 0 into the negatives), optional jumps in the table and steps on the graph, up to four equations to compare.",
       tags: ["counting on", "skip counting", "sequence", "table of values", "linear relationship", "y = mx + c", "gradient", "y-intercept", "plot points", "cartesian plane", "desmos", "notice and wonder", "rate of change", "misconceptions", "worded problems", "context", "story", "four quadrants", "negative numbers", "graphing straight lines"]
+    },
+    {
+      title: "Where Is the 3? One Relationship, Five Ways",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-4/algebra/where-is-the-3/",
+      ideas: ["plot-linear"],
+      note: "A number pattern, a table, a set of pairs, a graph and an equation, all on the board at once and all saying the same thing. Point to it: find the start and the step in each one. Where is the 3 in the graph? Change one: the step goes from 3 to 4, so which of the five change, and does any pair stay? Who is lying?: four agree and one doesn't. Find it and put it right, race through quick rounds, or have a student set a trap for the class. Start anywhere: from any one to any other, 20 moves on a map to fill in, alone or in two teams. From Medium the tables skip x = 0 or go up by 2s, so the first number isn't the start and the jump isn't the step. Explore with challenges on every tab, your own rule, and a lesson to print where 30 students find their families.",
+      tags: ["multiple representations", "five representations", "number pattern", "table of values", "set of pairs", "ordered pairs", "graph", "equation", "linear relationship", "start", "step", "same relationship", "translate between representations", "match", "card match", "odd one out", "which one doesn't belong", "find the mistake", "spot the lie", "game", "two teams", "y = mx + b", "straight line", "explore", "challenge", "stage 4"]
+    },
+    {
+      title: "Where Is the 3? — Pages to Print: Find Your Family (Card Lesson)",
+      kind: "Lesson plan",
+      url: "/interactive-tools/stage-4/algebra/where-is-the-3/pages.html",
+      ideas: ["plot-linear"],
+      note: "A lesson on their feet, Sweet to Spicy. Thirty cards, and five families of six: a picture, a story or some words, a number pattern, a table, a set of pairs, a graph and an equation for the same relationship. Students may only say 'My start is …' and 'My step is …' until six of them match. Then each family finds the start and the step on every card, and makes a new family with one liar in it for another table to catch. Six strangers for a class over 30, blank cards, exit slips, a page on how to run it, what to say when you hear a common mistake, and the answers.",
+      tags: ["printable", "cards", "card match", "matching", "find your family", "group work", "movement", "multiple representations", "number pattern", "table of values", "set of pairs", "graph", "equation", "story", "find the mistake", "exit slip", "lesson plan", "stage 4"]
+    },
+    {
+      title: "Is There Room for One More? Every Point on a Line",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-4/algebra/room-for-one-more/",
+      ideas: ["plot-linear", "graphical-solutions"],
+      note: "Why is it a line, and not dots? Between any two points that fit the equation there is room for another. Put it in, look closer, and there is still room: the line is every point that makes the equation true, and it never stops. On it or off it?: decide by eye, then ask the equation, then look closer at the near misses. Read it backwards: go across to the line and down to solve 2x + 3 = 7 from the graph, and find out when a graph can only give you an answer that is close. Dots or a line?: a taxi, a candle, tables of chairs. Does x = 2.5 mean anything here, and where does the line stop? Two games (Squeeze, and The hidden line), quick rounds, alone or in two teams, your own equation, and a graph for the wall to print, with one point from each student.",
+      tags: ["straight line", "linear relationship", "infinitely many points", "between two points", "decimals", "density", "zoom", "is the point on the line", "satisfies the equation", "substitute", "near miss", "above the line", "below the line", "solve from a graph", "graphical solution", "solve linear equations graphically", "read the graph", "exact or close", "estimate", "discrete", "continuous", "join the dots", "should you join the points", "context", "game", "two teams", "explore", "challenge", "stage 4"]
+    },
+    {
+      title: "Is There Room for One More? — Pages to Print: The Wall Graph (Whole-class Lesson)",
+      kind: "Lesson plan",
+      url: "/interactive-tools/stage-4/algebra/room-for-one-more/pages.html",
+      ideas: ["plot-linear", "graphical-solutions"],
+      note: "One big graph on the wall, made by everyone, Sweet to Spicy. Six A4 sheets tape together into a graph 81 cm high. Thirty students each get a different x, whole numbers, halves and decimals, work out y and put up one dot. Nobody says what they notice until the dots line up. Then neighbours look between their two dots for another point, and another. Six cards are off the wall: where would x = 100 be? With a slip for pairs, a student sheet, an exit slip, how to run it and the answers.",
+      tags: ["printable", "wall graph", "human graph", "whole class", "movement", "cards", "plot points", "straight line", "between two points", "decimals", "solve from a graph", "exit slip", "lesson plan", "stage 4"]
+    },
+    {
+      title: "Who’s in Front? Comparing Lines and Where They Meet",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-4/algebra/whos-in-front/",
+      ideas: ["plot-linear", "graphical-solutions"],
+      note: "Ana has a head start, and Ben takes bigger steps. When are they level? A race along floor tiles, one step for every clap, turns into two lines on one graph, and where the lines cross starts to mean something. Same or different?: guess what three equations will look like, type them into our own grapher beside the tool, and see why lines with the same step never meet. Where do they meet?: find it in a table, look a tenth at a time when it is between two rows, and put the point into both equations, because a crossing can look as if it is on a grid point when it isn’t. Which deal?: gyms, candles, phone plans and water tanks, with one sentence of advice that works for everybody. Quick races, a graph to copy, a flag to go through and people to choose for, alone or in two teams, and your own lines or deals.",
+      tags: ["two lines", "compare lines", "comparing linear relationships", "same set of axes", "graphing application", "grapher", "steeper", "parallel", "never meet", "same start", "point of intersection", "where lines cross", "intersect", "table", "check the point in both equations", "satisfies both equations", "simultaneous", "graphical solution", "break even", "best deal", "phone plans", "real-life context", "race", "work backwards", "game", "two teams", "explore", "challenge", "stage 4"]
+    },
+    {
+      title: "Who’s in Front? — Pages to Print: The Step Race (Floor Lesson)",
+      kind: "Lesson plan",
+      url: "/interactive-tools/stage-4/algebra/whos-in-front/pages.html",
+      ideas: ["plot-linear", "graphical-solutions"],
+      note: "Two people walk along the floor tiles, one step for every clap, and everyone says who will be in front before they move. Then one start moves by a tile, and they are never level: they pass each other between two claps. Eight race cards and six races to make, Sweet to Spicy (whole steps, steps back, tiles below zero, a missing number), numbers for the lanes, a record sheet with two tables and two graphs, an exit slip, how to run it and the answers.",
+      tags: ["printable", "floor", "tiles", "movement", "outside", "race", "group work", "cards", "table", "graph", "two lines", "where lines cross", "point of intersection", "work backwards", "exit slip", "lesson plan", "stage 4"]
+    },
+    {
+      title: "Points and Patterns — Worksheet Creator",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-4/algebra/points-and-patterns.html",
+      ideas: ["plot-points", "plot-linear"],
+      note: "Printable worksheets with an answer key, Sweet to Spicy. Points: read them, plot them, find points between the lines, swap the two numbers, corners and halfway points, scales that aren't 1, and what a set of points shares. Patterns: draw figure 4, go back to figure 0, one pattern as a table, a rule, an equation and dots, figure 100 and back, first or zero, patterns that go down, and patterns that aren't steady. Also mistakes to put right, a pattern of your own on dot paper, a hide-and-find game for two, blank number planes, and quick questions.",
+      tags: ["worksheet", "printable", "Cartesian plane", "coordinates", "plotting points", "between the lines", "scale", "growing pattern", "figure 0", "table of values", "rule", "dot paper", "game", "blank number planes", "answer key", "stage 4"]
+    },
+    {
+      title: "Lines and Where They Meet — Worksheet Creator",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-4/algebra/lines-and-where-they-meet.html",
+      ideas: ["plot-linear", "graphical-solutions"],
+      note: "Printable worksheets with an answer key, Sweet to Spicy. One relationship: fill in all five ways of saying it, find the start and the step, from an equation to a graph and back, match them, which one is lying, change one thing, and stories. One line: on it, above it or below it, room for one more, solve with a graph, dots or a line. Two lines: a step race, where they meet and a check in both equations, same start or same step, and which deal. Also mistakes to put right, always, sometimes or never, twenty cards to cut out and sort, grid paper, and quick questions.",
+      tags: ["worksheet", "printable", "linear relationship", "number pattern", "table of values", "graph", "equation", "multiple representations", "graph from an equation", "equation from a graph", "solve from a graph", "point of intersection", "two lines", "better deal", "card sort", "grid paper", "always sometimes never", "answer key", "stage 4"]
+    },
+    {
+      title: "Points on the Plane — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-4/algebra/patterns-and-lines/points-on-the-plane.html",
+      ideas: ["plot-points"],
+      note: "Ten questions, Sweet to Spicy, from What's Between?: read a point, on the lines and between them; plot one; which way round do the two numbers go?; points on an axis; finish a rectangle and find a halfway point; axes where one square isn't 1; pass from a clue to a point; and find the rule that a set of points shares. The teaching tool's model is beside the question at Sweet and Mild, and on request at Medium and Spicy. Saves to the student dashboard.",
+      tags: ["quiz", "Cartesian plane", "number plane", "coordinates", "plotting points", "between the lines", "decimals", "fractions", "scale", "axes", "quadrants", "rectangle", "midpoint", "halfway", "what do the points share", "spot the mistake", "stage 4"]
+    },
+    {
+      title: "Patterns and Rules — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-4/algebra/patterns-and-lines/patterns-and-rules.html",
+      ideas: ["plot-linear"],
+      note: "Ten questions, Sweet to Spicy, from What Is Figure 0?: what stays and what gets added, go back to figure 0, fill the table, the rule in words and as an equation, figure 100, which figure has 62, first or zero?, patterns that go down, tables with gaps, patterns that don't add the same each time, and explain a mistake. The teaching tool's model is beside the question at Sweet and Mild, and on request at Medium and Spicy. Saves to the student dashboard.",
+      tags: ["quiz", "growing pattern", "visual patterns", "matchsticks", "figure 0", "start", "step", "table of values", "rule", "write the rule", "equation", "far figures", "work backwards", "decreasing", "non-linear", "spot the mistake", "stage 4"]
+    },
+    {
+      title: "One Relationship, Five Ways — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-4/algebra/patterns-and-lines/one-relationship-five-ways.html",
+      ideas: ["plot-linear"],
+      note: "Ten questions, Sweet to Spicy, from Where Is the 3?: find the start and the step in a number pattern, a table, a set of pairs, a graph and an equation; go from any one of them to any other; draw the line from its equation; change the start or the step and say what happens; which one is lying?; and tables with gaps or with no start in them. The teaching tool's model is beside the question at Sweet and Mild, and on request at Medium and Spicy. Saves to the student dashboard.",
+      tags: ["quiz", "multiple representations", "number pattern", "table of values", "set of pairs", "graph", "equation", "match", "start", "step", "draw the line", "graph from an equation", "equation from a graph", "which one doesn't belong", "spot the mistake", "stage 4"]
+    },
+    {
+      title: "Lines and Solutions — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-4/algebra/patterns-and-lines/lines-and-solutions.html",
+      ideas: ["plot-linear", "graphical-solutions"],
+      note: "Ten questions, Sweet to Spicy, from Is There Room for One More? and Who's in Front?: is the point on the line, above it or below it?; points between two points; solve an equation from its graph, exactly or about; dots or a line?; a step race; same start, same step, or neither; where two lines meet, from a table or a graph, with a check in both equations; and which deal is better, and when. The teaching tool's model is beside the question at Sweet and Mild, and on request at Medium and Spicy. Saves to the student dashboard.",
+      tags: ["quiz", "graphical solution", "solve from a graph", "is the point on the line", "infinitely many points", "discrete or continuous", "two lines", "point of intersection", "where lines meet", "same step", "never meet", "break even", "better deal", "check in both equations", "spot the mistake", "stage 4"]
+    },
+    {
+      title: "Patterns and Lines: Mixed — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-4/algebra/patterns-and-lines/mixed.html",
+      ideas: ["plot-points", "plot-linear", "graphical-solutions"],
+      note: "Ten questions from the whole topic, Sweet to Spicy: points on the plane, patterns and their rules, a table, pairs, a graph and an equation for the same thing, solving from a graph, and where two lines meet. Some need two ideas. The teaching tool's model is beside the question at Sweet and Mild, and on request at Medium and Spicy. Saves to the student dashboard.",
+      tags: ["quiz", "linear relationships", "mixed revision", "Cartesian plane", "growing pattern", "table of values", "graph", "equation", "graphical solution", "two lines", "stage 4"]
+    },
+    {
+      title: "Grapher",
+      kind: "Teacher tool",
+      url: "/grapher/",
+      ideas: ["plot-linear", "graphical-solutions"],
+      note: "Our own graphing app, in place of an outside one. Type an equation or a table and see the points and the line; put several lines on the same axes to compare them; touch the place where two lines meet to read the point. Make this graph: a graph without its equation for students to match. Share a page of graphs by link or QR code.",
+      tags: ["grapher", "graphing calculator", "graphing application", "plot points", "table of values", "graph linear equations", "compare lines", "same set of axes", "point of intersection", "match the graph", "stage 4"]
     },
     {
       title: "Start and Step (Read and draw tab, from a table)",

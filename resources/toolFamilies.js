@@ -457,6 +457,11 @@ window.MMT_TOOL_FAMILIES = {
     "/online-quizzes/stage-4/algebra/double-numberline/student-quiz-mult-div.html",
     "/interactive-tools/stage-4/algebra/double-numberline/lesson-plan.html"
   ],
+  "/interactive-tools/stage-4/algebra/what-can-n-be/": [],
+  "/interactive-tools/stage-4/algebra/how-would-you-say-it/": [],
+  "/interactive-tools/stage-4/algebra/does-the-order-matter/": [],
+  "/interactive-tools/stage-4/algebra/groups-of-what/": [],
+  "/interactive-tools/stage-4/algebra/what-goes-into-every-term/": [],
   "/interactive-tools/stage-4/algebra/number-groups/": [
     "/worksheet-creators/stage-4/algebra/number-groups.html",
     "/online-quizzes/stage-4/algebra/number-groups.html",
@@ -468,10 +473,33 @@ window.MMT_TOOL_FAMILIES = {
     "/interactive-tools/stage-4/algebra/substitution/lesson-plan.html"
   ],
   "/interactive-tools/stage-4/algebra/whats-between/": [
-    "/interactive-tools/stage-4/algebra/whats-between/pages.html"
+    "/interactive-tools/stage-4/algebra/whats-between/pages.html",
+    "/worksheet-creators/stage-4/algebra/points-and-patterns.html",
+    "/online-quizzes/stage-4/algebra/patterns-and-lines/points-on-the-plane.html"
   ],
   "/interactive-tools/stage-4/algebra/visual-patterns/": [
     "/worksheet-creators/stage-4/algebra/visual-patterns.html"
+  ],
+  "/interactive-tools/stage-4/algebra/what-is-figure-0/": [
+    "/interactive-tools/stage-4/algebra/what-is-figure-0/pages.html",
+    "/worksheet-creators/stage-4/algebra/points-and-patterns.html",
+    "/online-quizzes/stage-4/algebra/patterns-and-lines/patterns-and-rules.html"
+  ],
+  "/interactive-tools/stage-4/algebra/where-is-the-3/": [
+    "/interactive-tools/stage-4/algebra/where-is-the-3/pages.html",
+    "/worksheet-creators/stage-4/algebra/lines-and-where-they-meet.html",
+    "/online-quizzes/stage-4/algebra/patterns-and-lines/one-relationship-five-ways.html"
+  ],
+  "/interactive-tools/stage-4/algebra/room-for-one-more/": [
+    "/interactive-tools/stage-4/algebra/room-for-one-more/pages.html",
+    "/worksheet-creators/stage-4/algebra/lines-and-where-they-meet.html",
+    "/online-quizzes/stage-4/algebra/patterns-and-lines/lines-and-solutions.html"
+  ],
+  "/interactive-tools/stage-4/algebra/whos-in-front/": [
+    "/interactive-tools/stage-4/algebra/whos-in-front/pages.html",
+    "/worksheet-creators/stage-4/algebra/lines-and-where-they-meet.html",
+    "/online-quizzes/stage-4/algebra/patterns-and-lines/lines-and-solutions.html",
+    "/online-quizzes/stage-4/algebra/patterns-and-lines/mixed.html"
   ],
 
   /* ---- Stage 4 · Measurement and space ---- */
@@ -570,10 +598,6 @@ window.MMT_TOOL_FAMILIES = {
     "/online-quizzes/stage-5/algebra/factorising/monic.html",
     "/online-quizzes/stage-5/algebra/factorising/non-monic.html",
     "/online-quizzes/stage-5/algebra/factorising/mixed.html"
-  ],
-  "/interactive-tools/stage-5/algebra/factorising/?tab=1": [
-    "/worksheet-creators/stage-5/algebra/factorising.html",
-    "/online-quizzes/stage-5/algebra/factorising/common-factor.html"
   ],
   "/interactive-tools/stage-5/algebra/factorising/?tab=3": [
     "/worksheet-creators/stage-5/algebra/factorising.html",
@@ -1342,6 +1366,7 @@ window.MMT_WHOLE_TOPIC_WORKSHEETS = {
 
 window.MMT_WHOLE_TOPIC_ORDERS = {
   "/interactive-tools/stage-4/algebra/is-it-true/teaching-order.html": "Stage 4 Equations",
+  "/interactive-tools/stage-4/algebra/whats-between/teaching-order.html": "Stage 4 Linear Relationships",
   "/interactive-tools/stage-4/measurement-space/squares-on-the-sides/teaching-order.html": "Stage 4 Pythagoras",
   "/interactive-tools/stage-4/number/what-is-the-little-number-doing/teaching-order.html": "Stage 4 Indices",
   "/interactive-tools/stage-4/statistics-probability/bin-toss/teaching-order.html": "Stage 4 Probability",

@@ -29,6 +29,8 @@ import {
   attachQuestionTranslations
 } from "../../utils/translation.js";
 
+import { EXTRA_LINEAR_TYPES, EXTRA_LINEAR_GENERATORS } from "./extra-types.js";
+
 const TOPIC = "Cartesian Plane and Linear Relationships";
 
 const TYPE_LIST = [
@@ -46,11 +48,14 @@ const TYPE_LIST = [
   { id: "equation-from-table", label: "Write the equation from a table of values" },
   { id: "equation-from-graph", label: "Find a rule from a graph" },
 
-  { id: "x-y-intercepts", label: "Find x- and y-intercepts" },
-  { id: "read-gradient", label: "Read the gradient from a graph" },
-  { id: "gradient-two-points", label: "Gradient from two points" },
-  { id: "gradient-intercept-form", label: "Gradient–intercept form (y = mx + c)" },
-  { id: "multi-part-linear", label: "Multi-part: gradient, intercept and rule" },
+  /* gradient and intercepts belong to Stage 5: off until a teacher ticks them */
+  { id: "x-y-intercepts", label: "Find x- and y-intercepts (Stage 5)", extension: true },
+  { id: "read-gradient", label: "Read the gradient from a graph (Stage 5)", extension: true },
+  { id: "gradient-two-points", label: "Gradient from two points (Stage 5)", extension: true },
+  { id: "gradient-intercept-form", label: "Gradient–intercept form (y = mx + c) (Stage 5)", extension: true },
+  { id: "multi-part-linear", label: "Multi-part: gradient, intercept and rule (Stage 5)", extension: true },
+
+  ...EXTRA_LINEAR_TYPES,
 
   { id: "compare-linear-graphs", label: "Compare linear graphs" },
   { id: "real-life-linear", label: "Real-life linear relationships" },
@@ -89,8 +94,8 @@ function randomId(prefix = "linear") {
 
 function fmt(n) {
   if (Math.abs(n) < 1e-9) return "0";
-  if (Math.abs(n - Math.round(n)) < 1e-9) return String(Math.round(n));
-  return Number(n.toFixed(2)).toString();
+  const v = Math.abs(n - Math.round(n)) < 1e-9 ? Math.round(n) : Number(n.toFixed(2));
+  return (v < 0 ? "−" : "") + Math.abs(v);                       // a minus sign, not a hyphen
 }
 
 function coord(x, y) {
@@ -199,8 +204,8 @@ function coordinatePlaneDiagram({
       yStep,
       xMinorStep,
       yMinorStep,
-      width: 720,
-      height: 620,
+      width: 520,                                              // the numbers on the axes print at a readable size
+      height: 500,
       squareGrid,
       points,
       showCoordinates
@@ -232,8 +237,8 @@ function linearGraphDiagram({
       xMax,
       yMin,
       yMax,
-      width: 720,
-      height: 620,
+      width: 520,                                              // the numbers on the axes print at a readable size
+      height: 500,
       squareGrid,
       xStep: 1,
       yStep: 1,
@@ -418,8 +423,8 @@ function useRuleQuestion() {
     type: "use-rule",
     marks: 1,
     prompt: `Use the rule ${lineExpr(m, b)} to find y when x = ${x}.`,
-    answer: String(y),
-    working: [`y = ${fmt(m)} × ${x} ${b >= 0 ? "+ " + fmt(b) : "− " + fmt(Math.abs(b))} = ${fmt(y)}.`],
+    answer: fmt(y),
+    working: [`y = ${fmt(m)} × ${x}${b > 0 ? " + " + fmt(b) : b < 0 ? " − " + fmt(Math.abs(b)) : ""} = ${fmt(y)}.`],
     space: SPACE_SIZES.SMALL
   });
 }
@@ -438,8 +443,8 @@ function equationFromTableQuestion() {
     table: valuesTable(xs, ys, false),
     answer: lineExpr(m, b),
     working: [
-      `As x increases by 1, y ${direction} by ${fmt(Math.abs(m))}. So the gradient is ${fmt(m)}.`,
-      `When x = 0, y = ${fmt(b)}. So the y-intercept is ${fmt(b)}.`,
+      `As x increases by 1, y ${direction} by ${fmt(Math.abs(m))}. That is the step, so it multiplies x.`,
+      `When x = 0, y = ${fmt(b)}. That is the start.`,
       `Equation: ${lineExpr(m, b)}.`
     ],
     space: SPACE_SIZES.MEDIUM
@@ -515,9 +520,10 @@ function equationFromGraphQuestion() {
   const b = randInt(-3, 4);
   const x1 = 0;
   const x2 = 1;
+  const beside = m > 0 ? { labelDx: 16, labelDy: 13 } : { labelDx: 16, labelDy: -14 };      // the letters stay off the line
   const points = [
-    { label: "A", x: x1, y: yValue(m, b, x1) },
-    { label: "B", x: x2, y: yValue(m, b, x2) }
+    { label: "A", x: x1, y: yValue(m, b, x1), ...beside },
+    { label: "B", x: x2, y: yValue(m, b, x2), ...beside }
   ];
 
   return linearQuestion({
@@ -536,8 +542,8 @@ function equationFromGraphQuestion() {
     }),
     answer: lineExpr(m, b),
     working: [
-      `The y-intercept is ${fmt(b)}.`,
-      `The gradient is ${fmt(m)}.`,
+      `The line crosses the y-axis at ${fmt(b)}. That is the start.`,
+      `For every 1 across, y ${m > 0 ? "goes up" : "goes down"} by ${fmt(Math.abs(m))}. That is the step.`,
       `Rule: ${lineExpr(m, b)}.`
     ],
     space: SPACE_SIZES.MEDIUM
@@ -547,7 +553,7 @@ function equationFromGraphQuestion() {
 function compareLinearGraphsQuestion() {
   const b = randInt(-3, 3);
   const m1 = choice([1, 2, 3]);
-  const m2 = choice([-1, -2, 1, 2, 3].filter(m => m !== m1));
+  const m2 = choice([-1, -2, 1, 2, 3].filter(m => Math.abs(m) !== m1));
   const lines = [
     { m: m1, b, label: "Line A" },
     { m: m2, b: b + randInt(1, 3), label: "Line B" }
@@ -557,7 +563,7 @@ function compareLinearGraphsQuestion() {
   return linearQuestion({
     type: "compare-linear-graphs",
     marks: 1,
-    prompt: `Which line has a greater gradient, Line A or Line B?`,
+    prompt: `Which line is steeper, Line A or Line B?`,
     diagram: linearGraphDiagram({
       mode: "completed",
       lines,
@@ -569,7 +575,7 @@ function compareLinearGraphsQuestion() {
       yMax: 8
     }),
     answer: steeper,
-    working: [`The line with the greater absolute gradient is steeper.`, `${steeper} has the greater gradient.`],
+    working: [`For every 1 across, Line A goes ${m1 > 0 ? "up" : "down"} ${Math.abs(m1)} and Line B goes ${m2 > 0 ? "up" : "down"} ${Math.abs(m2)}.`, `${steeper} changes more for every 1 across, so it is steeper.`],
     space: SPACE_SIZES.SMALL
   });
 }
@@ -600,6 +606,7 @@ function solveByGraphingQuestion() {
   const x = randInt(-3, 4);
   const b = randInt(-3, 4);
   const y = yValue(m, b, x);
+  if (Math.abs(y) > 7 || y === 0) return solveByGraphingQuestion();      // the point has to be on the graph
 
   return linearQuestion({
     type: "solve-by-graphing",
@@ -616,7 +623,7 @@ function solveByGraphingQuestion() {
       yMax: 8
     }),
     answer: `x = ${fmt(x)}`,
-    working: [`The point on the line with y = ${fmt(y)} has x = ${fmt(x)}.`],
+    working: [`Go across from ${fmt(y)} on the y-axis to the line: there x = ${fmt(x)}.`],
     space: SPACE_SIZES.SMALL
   });
 }
@@ -880,19 +887,24 @@ function multiPartLinearQuestion() {
 function errorSpotLinearQuestion() {
   const scenarios = [
     () => {
-      const x1 = 1, y1 = 1, run = choice([2, 3]), m = choice([2, 3]);
-      const x2 = x1 + run, y2 = y1 + m * run;
-      return { wrong: `the gradient of the line through (${x1}, ${y1}) and (${x2}, ${y2}) is ${run}/${m * run}`, issue: "gradient is rise ÷ run, not run ÷ rise", correct: `${m}` };
+      const m = choice([2, 3, 4]), b = m + choice([1, 2, 3]);
+      return { said: `the line that starts at ${b} on the y-axis and goes up ${m} for every 1 across is y = ${b}x + ${m}`, ask: "What is the correct equation?", issue: `the step multiplies x, and the start is on its own`, correct: `y = ${m}x + ${b}`, others: [`y = ${b}x + ${m}`, `y = ${m}x − ${b}`, `y = ${m + b}x`] };
     },
     () => {
-      const m = choice([2, 3, 4]); const c = choice([1, 2, 3]);
-      return { wrong: `the line y = ${m}x + ${c} has gradient ${c}`, issue: "in y = mx + c the gradient is m, not c", correct: `${m}` };
+      const m = choice([2, 3, 4, 5]), b = choice([1, 2, 3].filter(v => v !== m)), n = 5, k = 10;
+      return { said: `a pattern has ${m * n + b} tiles in Figure ${n}, and ${m} more tiles each time, so Figure ${k} has ${2 * (m * n + b)} tiles, twice as many`, ask: `How many tiles does Figure ${k} have?`, issue: `the ${b} at the start ${b === 1 ? "is" : "are"} there only once, so it can’t be doubled`.replace("it can’t", b === 1 ? "it can’t" : "they can’t"), correct: `${m * k + b}`, others: [`${2 * (m * n + b)}`, `${m * k}`, `${m * k + b + m}`] };
+    },
+    () => {
+      const x = choice([2, 3, 4]), y = choice([1, 5, 6]);
+      return { said: `the point ${x} to the right of zero and ${y} up is (${y}, ${x})`, ask: "What are the correct coordinates?", issue: "across comes first, then up or down", correct: `(${x}, ${y})`, others: [`(${y}, ${x})`, `(${x}, −${y})`, `(−${x}, ${y})`] };
+    },
+    () => {
+      const m = choice([2, 3, 4, 5]), b = choice([1, 7, 8]), n = choice([3, 4, 6].filter(v => v !== m));
+      return { said: `the solution of ${m}x + ${b} = ${m * n + b} is ${m * n + b}, because the line y = ${m}x + ${b} goes through (${n}, ${m * n + b})`, ask: "What is the correct solution?", issue: `the solution is the value of x, and ${m * n + b} is the value of y`, correct: `x = ${n}`, others: [`x = ${m * n + b}`, `x = ${m}`, `x = ${b}`] };
     }
   ];
   const s = choice(scenarios)();
-  const distractors = shuffle([s.correct, "1", String(Number(s.correct) + 1), "0"])
-    .filter((d, i, arr) => arr.indexOf(d) === i).slice(0, 4);
-  if (!distractors.includes(s.correct)) distractors[0] = s.correct;
+  const distractors = [s.correct, ...s.others.filter((d, i, arr) => d !== s.correct && arr.indexOf(d) === i)];
 
   return createQuestion({
     id: randomId(),
@@ -901,10 +913,10 @@ function errorSpotLinearQuestion() {
     type: "error-spot-linear",
     kind: QUESTION_KINDS.MULTIPLE_CHOICE,
     marks: 1,
-    prompt: `A student said ${s.wrong}. This is incorrect. What is the correct gradient?`,
+    prompt: `A student said ${s.said}. This is incorrect. ${s.ask}`,
     choices: shuffle(distractors),
     answer: s.correct,
-    working: [`The error: ${s.issue}.`, `Correct gradient: ${s.correct}.`],
+    working: [`The error: ${s.issue}.`, `Correct: ${s.correct}.`],
     space: SPACE_SIZES.NONE,
     tags: ["linear relationships", "reasoning", "error analysis"]
   });
@@ -913,10 +925,13 @@ function errorSpotLinearQuestion() {
 function trueFalseLinearQuestion() {
   const items = [
     { stmt: "The point (0, 5) lies on the y-axis.", val: true, reason: "Its x-coordinate is 0, so it is on the y-axis." },
-    { stmt: "The line y = 3x + 2 has a gradient of 2.", val: false, reason: "The gradient is 3 (the coefficient of x); 2 is the y-intercept." },
+    { stmt: "On the line y = 3x + 2, y goes up by 2 each time x goes up by 1.", val: false, reason: "It goes up by 3. The 2 is where the line crosses the y-axis." },
+    { stmt: "The lines y = 2x + 1 and y = 2x + 5 never meet.", val: true, reason: "They have the same step, so one is always 4 more than the other." },
+    { stmt: "(1, 3) and (2, 5) are on the line y = 2x + 1. There are no other points of the line between them.", val: false, reason: "Between any two points of a line there is always another one, such as (1.5, 4)." },
+    { stmt: "A pattern starts with 3 tiles in Figure 0, and the same number is added each time. Figure 10 has 23 tiles, so Figure 20 has 46.", val: false, reason: "Figure 20 has twice as many steps, but the 3 at the start are there only once: 3 + 40 = 43." },
     { stmt: "In the point (−2, 4), the x-coordinate is 4.", val: false, reason: "The x-coordinate is −2; the y-coordinate is 4." },
-    { stmt: "A line with a negative gradient slopes downwards from left to right.", val: true, reason: "Negative gradient means y decreases as x increases." },
-    { stmt: "The y-intercept of y = 2x − 5 is −5.", val: true, reason: "c = −5 in y = mx + c." }
+    { stmt: "The line y = 10 − 2x goes down from left to right.", val: true, reason: "2 is taken away each time x goes up by 1, so y gets smaller." },
+    { stmt: "The line y = 2x − 5 crosses the y-axis at −5.", val: true, reason: "When x = 0, y = −5." }
   ];
   const it = choice(items);
 
@@ -936,6 +951,7 @@ function trueFalseLinearQuestion() {
 }
 
 const GENERATORS = {
+  ...EXTRA_LINEAR_GENERATORS,
   "identify-coordinates": identifyCoordinatesQuestion,
   "name-quadrant": nameQuadrantQuestion,
   "x-y-intercepts": xYInterceptsQuestion,

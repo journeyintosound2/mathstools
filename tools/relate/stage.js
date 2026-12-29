@@ -509,7 +509,7 @@
     S.q = q; S.R = derive(q); S.step = 0; S.pr = 1; S.votes = {}; S.live = null;
     if(S.set.tab !== q.tab){ setTab(q.tab); paintMode(); }
     qKey++; buildSteps(); buildWork(); paintCard(); const tag = $("outTag").textContent; paintTag(); if(tag !== $("outTag").textContent) fitChrome();
-    storySig = ""; hintKey = ""; lastSvg = ""; topSig = "";
+    storySig = ""; hintKey = ""; lastSvg = null; topSig = "";
     popCard(); draw();
   }
   /* the same question, worked again (a setting changed) */
@@ -518,7 +518,7 @@
     S.tw = null; stopLive(); REST.clear(); qKey++;
     buildSteps(); buildWork(); paintCard();
     S.step = atEnd && S.step > 1 ? lastStep() : IDX[was] != null ? IDX[was] : Math.min(S.step, lastStep()); S.pr = 1;
-    storySig = ""; hintKey = ""; lastSvg = ""; topSig = "";
+    storySig = ""; hintKey = ""; lastSvg = null; topSig = "";
     draw();
   }
   function newQ(){
@@ -680,7 +680,7 @@
     if(window.ResizeObserver){ new ResizeObserver(() => draw()).observe($("workCol")); new ResizeObserver(() => draw()).observe($("boardWrap")); }
     paintMode(); fitChrome(); setQuestion(DEFQ[S.set.tab]());
     /* measured again whenever a font arrives, and once the page has settled */
-    const refit = () => { TW.clear(); FONTS = null; fitChrome(); workFit = ""; hintKey = ""; lastSvg = ""; topSig = ""; REST.clear(); paintCard(); draw(); };
+    const refit = () => { TW.clear(); FONTS = null; fitChrome(); workFit = ""; hintKey = ""; lastSvg = null; topSig = ""; REST.clear(); paintCard(); draw(); };
     if(document.fonts && document.fonts.ready){ document.fonts.ready.then(refit); if(document.fonts.addEventListener) document.fonts.addEventListener("loadingdone", refit); }
     if(document.readyState === "complete") requestAnimationFrame(refit); else window.addEventListener("load", () => requestAnimationFrame(refit), { once:true });
   }

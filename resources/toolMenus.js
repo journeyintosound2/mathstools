@@ -84,10 +84,15 @@ window.MMT_SERIES = {
     ]
   },
   "like-terms": {
-    "name": "Collecting like terms",
+    "name": "Algebraic techniques",
     "tools": [
+      "/interactive-tools/stage-4/algebra/what-can-n-be/",
+      "/interactive-tools/stage-4/algebra/how-would-you-say-it/",
+      "/interactive-tools/stage-4/algebra/does-the-order-matter/",
       "/interactive-tools/stage-4/algebra/number-groups/",
-      "/interactive-tools/stage-4/algebra/collecting-like-terms/"
+      "/interactive-tools/stage-4/algebra/collecting-like-terms/",
+      "/interactive-tools/stage-4/algebra/groups-of-what/",
+      "/interactive-tools/stage-4/algebra/what-goes-into-every-term/"
     ]
   },
   "equations": {
@@ -146,12 +151,21 @@ window.MMT_SERIES = {
       "/interactive-tools/stage-5/algebra/add-the-steps/"
     ]
   },
-  "linear": {
-    "name": "Linear and non-linear relationships",
+  "linear-4": {
+    "name": "Linear relationships",
     "tools": [
       "/interactive-tools/stage-4/algebra/whats-between/",
       "/interactive-tools/stage-4/algebra/visual-patterns/",
+      "/interactive-tools/stage-4/algebra/what-is-figure-0/",
       "/interactive-tools/stage-4/algebra/counting-strategies-linear/",
+      "/interactive-tools/stage-4/algebra/where-is-the-3/",
+      "/interactive-tools/stage-4/algebra/room-for-one-more/",
+      "/interactive-tools/stage-4/algebra/whos-in-front/"
+    ]
+  },
+  "linear": {
+    "name": "Linear and non-linear relationships",
+    "tools": [
       "/interactive-tools/stage-5/algebra/walk-the-graph/",
       "/interactive-tools/stage-5/algebra/one-triangle-three-questions/",
       "/interactive-tools/stage-5/algebra/start-and-step/",
@@ -1114,9 +1128,18 @@ window.MMT_TOOL_RELATED = {
   },
   "/interactive-tools/stage-4/algebra/counting-strategies-linear/": {
     "related": [
+      "/interactive-tools/stage-5/algebra/start-and-step/",
+      "/interactive-tools/stage-5/algebra/walk-the-graph/",
       "/interactive-tools/stage-4/algebra/substitution/",
       "/interactive-tools/stage-5/number/income-tax/",
       "/interactive-tools/stage-5/statistics-probability/two-variables/"
+    ],
+    "teach": [
+      {
+        "href": "/interactive-tools/stage-4/algebra/whats-between/teaching-order.html",
+        "label": "Stage 4 linear relationships: what to open, and when",
+        "small": "One page to print: 10 steps, the tabs not to skip, and what to listen for"
+      }
     ]
   },
   "/interactive-tools/stage-4/algebra/two-ways-back/": {
@@ -1239,6 +1262,47 @@ window.MMT_TOOL_RELATED = {
       "/interactive-tools/stage-5/algebra/expanding-brackets/"
     ]
   },
+  "/interactive-tools/stage-4/algebra/what-goes-into-every-term/": {
+    "related": [
+      "/interactive-tools/stage-4/number/what-is-it-made-of/",
+      "/interactive-tools/stage-5/algebra/factorising/",
+      "/interactive-tools/stage-5/algebra/expanding-brackets/"
+    ]
+  },
+  "/interactive-tools/stage-4/algebra/groups-of-what/": {
+    "related": [
+      "/interactive-tools/stage-5/algebra/expanding-brackets/",
+      "/interactive-tools/stage-4/number/where-do-the-brackets-go/",
+      "/interactive-tools/stage-4/algebra/keep-it-level/",
+      "/interactive-tools/stage-4/number/why-is-it-positive/"
+    ]
+  },
+  "/interactive-tools/stage-4/algebra/does-the-order-matter/": {
+    "related": [
+      "/interactive-tools/stage-4/number/where-do-the-brackets-go/",
+      "/interactive-tools/stage-4/number/what-is-it-made-of/",
+      "/interactive-tools/stage-4/number/multiplying-fractions-area-model/",
+      "/interactive-tools/stage-5/algebra/simplifying-algebraic-fractions/"
+    ]
+  },
+  "/interactive-tools/stage-4/algebra/how-would-you-say-it/": {
+    "related": [
+      "/interactive-tools/stage-4/algebra/substitution/",
+      "/interactive-tools/stage-4/algebra/whats-the-equation/",
+      "/interactive-tools/stage-4/number/order-of-operations-in-words/",
+      "/interactive-tools/stage-4/number/where-do-the-brackets-go/",
+      "/interactive-tools/stage-4/algebra/visual-patterns/"
+    ]
+  },
+  "/interactive-tools/stage-4/algebra/what-can-n-be/": {
+    "related": [
+      "/interactive-tools/stage-4/algebra/substitution/",
+      "/interactive-tools/stage-4/algebra/is-it-true/",
+      "/interactive-tools/stage-4/number/what-is-the-little-number-doing/",
+      "/interactive-tools/stage-4/algebra/visual-patterns/",
+      "/interactive-tools/stage-4/number/where-do-the-brackets-go/"
+    ]
+  },
   "/interactive-tools/stage-4/algebra/number-groups/": {
     "related": [
       "/interactive-tools/stage-4/algebra/visual-patterns/",
@@ -1249,7 +1313,7 @@ window.MMT_TOOL_RELATED = {
     "related": [
       "/interactive-tools/stage-4/number/order-of-operations-in-words/",
       "/interactive-tools/stage-4/algebra/number-groups/",
-      "/interactive-tools/stage-4/algebra/collecting-like-terms/",
+      "/interactive-tools/stage-4/algebra/what-can-n-be/",
       "/interactive-tools/stage-4/algebra/double-numberline/",
       "/interactive-tools/stage-4/algebra/multi-step-double-numberline/"
     ],
@@ -1261,12 +1325,71 @@ window.MMT_TOOL_RELATED = {
       }
     ]
   },
+  "/interactive-tools/stage-4/algebra/what-is-figure-0/": {
+    "related": [
+      "/interactive-tools/stage-5/algebra/start-and-step/",
+      "/interactive-tools/stage-5/algebra/growing-steps/",
+      "/interactive-tools/stage-4/algebra/substitution/",
+      "/interactive-tools/stage-4/algebra/what-can-n-be/"
+    ],
+    "teach": [
+      {
+        "href": "/interactive-tools/stage-4/algebra/whats-between/teaching-order.html",
+        "label": "Stage 4 linear relationships: what to open, and when",
+        "small": "One page to print: 10 steps, the tabs not to skip, and what to listen for"
+      }
+    ]
+  },
+  "/interactive-tools/stage-4/algebra/where-is-the-3/": {
+    "related": [
+      "/interactive-tools/stage-5/algebra/start-and-step/",
+      "/interactive-tools/stage-4/algebra/substitution/"
+    ],
+    "teach": [
+      {
+        "href": "/interactive-tools/stage-4/algebra/whats-between/teaching-order.html",
+        "label": "Stage 4 linear relationships: what to open, and when",
+        "small": "One page to print: 10 steps, the tabs not to skip, and what to listen for"
+      }
+    ]
+  },
+  "/interactive-tools/stage-4/algebra/room-for-one-more/": {
+    "related": [
+      "/interactive-tools/stage-4/algebra/keep-it-level/",
+      "/interactive-tools/stage-5/algebra/start-and-step/"
+    ],
+    "teach": [
+      {
+        "href": "/interactive-tools/stage-4/algebra/whats-between/teaching-order.html",
+        "label": "Stage 4 linear relationships: what to open, and when",
+        "small": "One page to print: 10 steps, the tabs not to skip, and what to listen for"
+      }
+    ]
+  },
+  "/interactive-tools/stage-4/algebra/whos-in-front/": {
+    "related": [
+      "/interactive-tools/stage-5/algebra/two-lines-one-point/",
+      "/interactive-tools/stage-4/algebra/keep-it-level/"
+    ],
+    "teach": [
+      {
+        "href": "/interactive-tools/stage-4/algebra/whats-between/teaching-order.html",
+        "label": "Stage 4 linear relationships: what to open, and when",
+        "small": "One page to print: 10 steps, the tabs not to skip, and what to listen for"
+      }
+    ]
+  },
   "/interactive-tools/stage-4/algebra/whats-between/": {
     "related": [
       "/interactive-tools/stage-4/number/fraction-bar-number-line/",
       "/interactive-tools/stage-5/algebra/slide-flip-turn/"
     ],
     "teach": [
+      {
+        "href": "/interactive-tools/stage-4/algebra/whats-between/teaching-order.html",
+        "label": "Stage 4 linear relationships: what to open, and when",
+        "small": "One page to print: 10 steps, the tabs not to skip, and what to listen for"
+      },
       {
         "href": "/games/battleships.html",
         "label": "Coordinate Battleships",
@@ -1284,6 +1407,13 @@ window.MMT_TOOL_RELATED = {
       "/interactive-tools/stage-4/algebra/substitution/",
       "/interactive-tools/stage-4/algebra/collecting-like-terms/",
       "/interactive-tools/stage-4/algebra/number-groups/"
+    ],
+    "teach": [
+      {
+        "href": "/interactive-tools/stage-4/algebra/whats-between/teaching-order.html",
+        "label": "Stage 4 linear relationships: what to open, and when",
+        "small": "One page to print: 10 steps, the tabs not to skip, and what to listen for"
+      }
     ]
   },
   "/interactive-tools/stage-4/measurement-space/angles-parallel-lines/": {
@@ -3268,6 +3398,66 @@ window.MMT_MENU_TEXT = {
     "label": "Pages to print: Square Up, outside",
     "small": "Six triangles to test, a tape and chalk outside, cards that make triads, an exit slip, and the answers"
   },
+  "/online-quizzes/stage-4/algebra/patterns-and-lines/points-on-the-plane.html": {
+    "label": "Points on the Plane",
+    "small": "Read and plot points, on the lines and between them, and find what a set of points shares"
+  },
+  "/online-quizzes/stage-4/algebra/patterns-and-lines/patterns-and-rules.html": {
+    "label": "Patterns and Rules",
+    "small": "Figure 0, what gets added, the table, the rule, and far figures and back again"
+  },
+  "/online-quizzes/stage-4/algebra/patterns-and-lines/one-relationship-five-ways.html": {
+    "label": "One Relationship, Five Ways",
+    "small": "A pattern, a table, pairs, a graph and an equation: go from any one to any other"
+  },
+  "/online-quizzes/stage-4/algebra/patterns-and-lines/lines-and-solutions.html": {
+    "label": "Lines and Solutions",
+    "small": "Test a point, solve from a graph, and find where two lines meet"
+  },
+  "/online-quizzes/stage-4/algebra/patterns-and-lines/mixed.html": {
+    "label": "Patterns and Lines: Mixed",
+    "small": "The whole topic, with some that need two ideas"
+  },
+  "/worksheet-creators/stage-4/algebra/points-and-patterns.html": {
+    "label": "Points and Patterns",
+    "small": "Printable: points on and between the lines, figure 0, tables and rules; dot paper, a game and blank planes"
+  },
+  "/worksheet-creators/stage-4/algebra/lines-and-where-they-meet.html": {
+    "label": "Lines and Where They Meet",
+    "small": "Printable: five ways of saying one thing, solve with a graph, two lines; cards to cut out and grid paper"
+  },
+  "/interactive-tools/stage-4/algebra/whos-in-front/": {
+    "label": "Who’s in Front? Comparing Lines and Where They Meet",
+    "small": "A race on floor tiles becomes two lines. Compare them, find where they meet, check the point in both equations, and choose the better deal"
+  },
+  "/interactive-tools/stage-4/algebra/whos-in-front/pages.html": {
+    "label": "Pages to print: The Step Race",
+    "small": "A floor lesson: race cards, numbers for the lanes, a record sheet with graphs, exit slips and the answers"
+  },
+  "/interactive-tools/stage-4/algebra/room-for-one-more/": {
+    "label": "Is There Room for One More? Every Point on a Line",
+    "small": "Between any two points of a line there is always another. Test a point, solve an equation from the graph, and decide: dots or a line?"
+  },
+  "/interactive-tools/stage-4/algebra/room-for-one-more/pages.html": {
+    "label": "Pages to print: The Wall Graph",
+    "small": "One big graph made by the class: six sheets that tape together, and a different x for each person. With a student sheet, exit slips and the answers"
+  },
+  "/interactive-tools/stage-4/algebra/where-is-the-3/": {
+    "label": "Where Is the 3? One Relationship, Five Ways",
+    "small": "A pattern, a table, pairs, a graph and an equation that all say the same thing. Find the start and the step in each, and catch the one that lies"
+  },
+  "/interactive-tools/stage-4/algebra/where-is-the-3/pages.html": {
+    "label": "Pages to print: Find Your Family",
+    "small": "Thirty cards, five families of six. Find the people whose card says the same as yours. With blank cards, exit slips and the answers"
+  },
+  "/interactive-tools/stage-4/algebra/what-is-figure-0/": {
+    "label": "What Is Figure 0? From a Pattern to a Graph",
+    "small": "Take a pattern back to its start, stack the pieces into columns, and see the table, the rule and the graph in it"
+  },
+  "/interactive-tools/stage-4/algebra/what-is-figure-0/pages.html": {
+    "label": "Pages to print: Build It, Swap It",
+    "small": "Build a pattern from a secret card, swap, and find your twin. Cards, columns to colour, an exit slip, and the answers"
+  },
   "/interactive-tools/stage-4/algebra/whats-between/": {
     "label": "What's Between? Points on the Plane",
     "small": "Points between the lines: zoom in to read them, place them, hunt for a hidden one, and find what a set of points share"
@@ -3672,6 +3862,26 @@ window.MMT_MENU_TEXT = {
     "label": "Two Lines, One Point",
     "small": "Simultaneous equations: graph, substitute, eliminate"
   },
+  "/interactive-tools/stage-4/algebra/what-goes-into-every-term/": {
+    "label": "What Goes Into Every Term?",
+    "small": "Factorise 12x + 18 and 6x² + 9x: is it right, is it finished?"
+  },
+  "/interactive-tools/stage-4/algebra/groups-of-what/": {
+    "label": "Groups of What?",
+    "small": "Why 3(x + 4) is 3x + 12, then expand and collect"
+  },
+  "/interactive-tools/stage-4/algebra/does-the-order-matter/": {
+    "label": "Does the Order Matter?",
+    "small": "What you can swap and group, then multiply and divide terms"
+  },
+  "/interactive-tools/stage-4/algebra/how-would-you-say-it/": {
+    "label": "How Would You Say It?",
+    "small": "From words to an expression and back, and the pattern it makes"
+  },
+  "/interactive-tools/stage-4/algebra/what-can-n-be/": {
+    "label": "What Can n Be?",
+    "small": "Letters stand for numbers, and how to write them short"
+  },
   "/interactive-tools/stage-4/algebra/number-groups/": {
     "label": "Like Terms: Number Groups"
   },
@@ -3811,10 +4021,6 @@ window.MMT_MENU_TEXT = {
   "/interactive-tools/stage-5/algebra/expanding-brackets/?stage=4": {
     "label": "Stage 4 version",
     "small": "One bracket, positive terms: MA4-ALG-C-01"
-  },
-  "/interactive-tools/stage-5/algebra/factorising/?tab=1": {
-    "label": "Common factor",
-    "small": "Opens on the Common factor tab: MA4-ALG-C-01"
   },
   "/interactive-tools/stage-5/algebra/factorising/?tab=3": {
     "label": "Non-monic quadratics",

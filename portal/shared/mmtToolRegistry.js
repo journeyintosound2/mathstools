@@ -506,6 +506,46 @@ export const MMT_TOOLS = Object.freeze([
     notes: "All four quadrants: tables run x = -3..3 (count back for negative x), graphs centre the origin; stories stay in the first quadrant. Sweet/Mild/Medium/Spicy, 10 questions (teacher design 2026-10-27). The ladder is APPLICATION, not number size: Sweet = skip-counting language (write the sequence; fill a table while the graph plots it live; write y = [ ] ± [ ]x from 'start at, count by'; read counting back from an equation). Mild = the same ideas in algebra language (table from an equation with live plotting; what the two numbers mean; equations from words, tables and graphs; which-equation-matches MC with swapped/wrong-way/one-step-late distractors). Medium = make the graph yourself (table from the rule, then CLICK the grid to plot every point; plot from a given table; equations from a graph). Spicy = worded problems (33 shared stories from the teaching tool's contexts.js), going further than counting can (x = 25, x = -10, solve for x), graphing lines from their equation incl. a half gradient, and what the numbers in a story equation mean. Square-cell graphs with friendly y scales; every point to read or plot sits on a gridline. Answers are never on screen before marking; the line appears only once a question is settled. Only the FIRST check of each part scores; a question is right when every part is right first time. types[]: count/table/equation/meaning/plot/apply as right/total, level:x, quadrants:first|all. No typed answer is ever in the payload. Trilingual EN/AR/FA (2026-10-28): chosen language on top, English beneath, maths/numerals LTR and Western; non-English attempts tagged lang:ar / lang:fa in types[]. Sweet works in the first quadrant (x from 0) on BOTH pages (the All Quadrants page still shows the four-quadrant plane so the line is seen to carry on), and its live-table questions add a second part: write the equation, then the line is drawn through the dots. masteryTopic 'counting-strategies-linear'. Shared engine: online-quizzes/stage-4/algebra/counting-strategies-quiz/quiz.js. Pairs with the teaching tool + worksheet creator under MA4-LIN-C-01.",
   },
   {
+    toolId: "patterns-and-lines-points-on-the-plane-quiz", title: "Points on the Plane — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "patterns-and-lines-points-on-the-plane-student-quiz", topics: ["algebra"], stage: "Stage 4",
+    launchUrl: "/online-quizzes/stage-4/algebra/patterns-and-lines/points-on-the-plane.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA4-LIN-C-01. masteryTopic patterns-and-lines-points-on-the-plane. Read, plot and swap points, points between the lines, axes, rectangles and halfway points, scales, and the rule a set of points shares. Built by tools/patterns-lines-quiz/build.py. The teaching tool's model is beside the question at Sweet and Mild, and on request at Medium and Spicy (recorded as model:n/total). First check scores. No typed answer saved."
+  },
+  {
+    toolId: "patterns-and-lines-patterns-and-rules-quiz", title: "Patterns and Rules — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "patterns-and-lines-patterns-and-rules-student-quiz", topics: ["algebra"], stage: "Stage 4",
+    launchUrl: "/online-quizzes/stage-4/algebra/patterns-and-lines/patterns-and-rules.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA4-LIN-C-01. masteryTopic patterns-and-lines-patterns-and-rules. Figure 0 and what gets added, tables, rules in words and as equations, far figures and back, first or zero, patterns that go down, tables with gaps, and patterns that aren't steady. Built by tools/patterns-lines-quiz/build.py. The teaching tool's model is beside the question at Sweet and Mild, and on request at Medium and Spicy (recorded as model:n/total). First check scores. No typed answer saved."
+  },
+  {
+    toolId: "patterns-and-lines-five-ways-quiz", title: "One Relationship, Five Ways — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "patterns-and-lines-five-ways-student-quiz", topics: ["algebra"], stage: "Stage 4",
+    launchUrl: "/online-quizzes/stage-4/algebra/patterns-and-lines/one-relationship-five-ways.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA4-LIN-C-01. masteryTopic patterns-and-lines-five-ways. Start and step in a number pattern, a table, pairs, a graph and an equation; translating between any two; drawing a line; changing one thing; which one is lying. Built by tools/patterns-lines-quiz/build.py. The teaching tool's model is beside the question at Sweet and Mild, and on request at Medium and Spicy (recorded as model:n/total). First check scores. No typed answer saved."
+  },
+  {
+    toolId: "patterns-and-lines-lines-and-solutions-quiz", title: "Lines and Solutions — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "patterns-and-lines-lines-and-solutions-student-quiz", topics: ["algebra"], stage: "Stage 4",
+    launchUrl: "/online-quizzes/stage-4/algebra/patterns-and-lines/lines-and-solutions.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA4-LIN-C-01. masteryTopic patterns-and-lines-lines-and-solutions. Is a point on the line, points between points, solving from a graph, dots or a line, step races, comparing lines, where two lines meet, and deals. Built by tools/patterns-lines-quiz/build.py. The teaching tool's model is beside the question at Sweet and Mild, and on request at Medium and Spicy (recorded as model:n/total). First check scores. No typed answer saved."
+  },
+  {
+    toolId: "patterns-and-lines-mixed-quiz", title: "Patterns and Lines: Mixed — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "patterns-and-lines-mixed-student-quiz", topics: ["algebra"], stage: "Stage 4",
+    launchUrl: "/online-quizzes/stage-4/algebra/patterns-and-lines/mixed.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA4-LIN-C-01. masteryTopic patterns-and-lines-mixed. The whole topic, with some questions that join two ideas. Built by tools/patterns-lines-quiz/build.py. The teaching tool's model is beside the question at Sweet and Mild, and on request at Medium and Spicy (recorded as model:n/total). First check scores. No typed answer saved."
+  },
+  {
     toolId: "comparing-and-simplifying-ratios-quiz", title: "Comparing and Simplifying Ratios — Student Quiz", category: "Quiz",
     enabled: true, resultCollection: "achievements", richCollection: null,
     achievementToolName: "comparing-and-simplifying-ratios-student-quiz", topics: ["ratios-rates"], stage: "Stage 4",

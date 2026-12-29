@@ -63,6 +63,8 @@ MAP = {
   'sine-cosine-and-area-rules': ('worksheet-creators/stage-5/measurement-space/sine-cosine-and-area-rules.html', 'trsc'),
   'absolute-percentage-error': ('worksheet-creators/stage-5/measurement-space/absolute-percentage-error.html', 'nmer'),
   'squares-on-the-sides': ('worksheet-creators/stage-4/measurement-space/squares-on-the-sides.html', 'sqs'),
+  'points-and-patterns': ('worksheet-creators/stage-4/algebra/points-and-patterns.html', 'ptp'),
+  'lines-and-where-they-meet': ('worksheet-creators/stage-4/algebra/lines-and-where-they-meet.html', 'lwm'),
   'squares-on-dot-paper': ('worksheet-creators/stage-4/measurement-space/squares-on-dot-paper.html', 'sdp'),
   'same-shape-any-size': ('worksheet-creators/stage-5/measurement-space/same-shape-any-size.html', 'ssa'),
   'congruent-similar-triangles': ('worksheet-creators/stage-5/measurement-space/congruent-similar-triangles.html', 'csq'),

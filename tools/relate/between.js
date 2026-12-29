@@ -65,7 +65,7 @@
   /* a value marked where the numbers are. at: the point it belongs to. It goes on the other side of the axis from its point, so that it isn't in the way */
   function chipA(sp, key, F, R, i, v, t, o){
     o = o || {}; const fs = R.fs * 1.08, w = txW(t, fs), op = o.o == null ? 1 : o.o; if(op <= .02) return; const L = i ? clamp(R.ny - w / 2 + fs * .1, F.x + w / 2 + fs * .3, F.R) : R.nx + fs * .04, c = o.at ? o.at[1 - i] : 0, Z = i ? lerp(R.ax + fs * .5 + w / 2, L, R.bx) : lerp(R.ay - fs * .56, L, R.by), on = o.at && Math.abs(c) < 1e-9 ? G.u * .55 * (1 - (i ? R.bx : R.by)) : 0, q = c < -1e-9 ? Z : i ? L - on : L + on;
-    sp.push(txS(key, i ? q : clamp(F.X(v), F.x + w / 2 + fs * .3, F.R - w / 2 - fs * .3), i ? F.Y(v) + fs * .36 : q, t, { fs, c:"#fff", bg:i ? CY : CX, fix:true, own:true, z:4, o:op }));
+    sp.push(txS(key, i ? clamp(q, F.x + w / 2 + fs * .3, F.R - w / 2 - fs * .3) : clamp(F.X(v), F.x + w / 2 + fs * .3, F.R - w / 2 - fs * .3), i ? F.Y(v) + fs * .36 : q - fs * 1.05 < F.y ? L : q, t, { fs, c:"#fff", bg:i ? CY : CX, fix:true, own:true, z:4, o:op }));
   }
   /* from a point to the axes. px, py how far the two lines have come, from the point */
   function dropS(sp, key, F, R, p, o){
