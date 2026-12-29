@@ -2,8 +2,8 @@ from h5 import *
 W,H,L=int(sys.argv[1]),int(sys.argv[2]),sys.argv[3]
 with sync_playwright() as pw:
     b,c=ctx(pw,W,H)
-    for lev,types in [('basic','identify_part,notation,words_to_expr,sub_one,like_terms,mul_single_term,div_single_term,expand_bracket,factorise_number'),('expected','translate_rich,factorise_expected,sub_two,sub_two_vars,simplify_mixed,multiply_terms,expand_simplify,alg_frac,pattern_table')]:
-        n=18
+    for lev,types in [('basic','identify_part,notation,words_to_expr,sub_one,like_terms,mul_single_term,div_single_term,expand_bracket,every_value,factorise_number'),('expected','translate_rich,factorise_expected,term_factors,sub_two,sub_two_vars,simplify_mixed,multiply_terms,expand_simplify,alg_frac,pattern_table')]:
+        n=20
         pg=open_(c,'alg',f'?assignment=1&level={lev}&types={types}&count={n}'); pg.get_by_role('button',name='Skip student code').click(); pg.wait_for_timeout(150)
         if L!='en': pg.select_option('#languageSelect',L); pg.wait_for_timeout(100)
         exp=0; seen=set(); assert E(pg,"document.documentElement.dir||'ltr'")=='ltr'

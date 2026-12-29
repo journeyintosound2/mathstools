@@ -457,11 +457,31 @@ window.MMT_TOOL_FAMILIES = {
     "/online-quizzes/stage-4/algebra/double-numberline/student-quiz-mult-div.html",
     "/interactive-tools/stage-4/algebra/double-numberline/lesson-plan.html"
   ],
-  "/interactive-tools/stage-4/algebra/what-can-n-be/": [],
-  "/interactive-tools/stage-4/algebra/how-would-you-say-it/": [],
-  "/interactive-tools/stage-4/algebra/does-the-order-matter/": [],
-  "/interactive-tools/stage-4/algebra/groups-of-what/": [],
-  "/interactive-tools/stage-4/algebra/what-goes-into-every-term/": [],
+  "/interactive-tools/stage-4/algebra/what-can-n-be/": [
+    "/worksheet-creators/stage-4/algebra/letters-words-and-patterns.html",
+    "/online-quizzes/stage-4/algebra/letters-and-terms/pronumerals-words-and-patterns.html",
+    "/online-quizzes/stage-4/algebra/letters-and-terms/algebraic-techniques-mixed.html"
+  ],
+  "/interactive-tools/stage-4/algebra/how-would-you-say-it/": [
+    "/worksheet-creators/stage-4/algebra/letters-words-and-patterns.html",
+    "/online-quizzes/stage-4/algebra/letters-and-terms/pronumerals-words-and-patterns.html",
+    "/online-quizzes/stage-4/algebra/letters-and-terms/algebraic-techniques-mixed.html"
+  ],
+  "/interactive-tools/stage-4/algebra/does-the-order-matter/": [
+    "/worksheet-creators/stage-4/algebra/laws-multiplying-and-dividing.html",
+    "/online-quizzes/stage-4/algebra/letters-and-terms/multiplying-dividing-and-mixed-operations.html",
+    "/online-quizzes/stage-4/algebra/letters-and-terms/algebraic-techniques-mixed.html"
+  ],
+  "/interactive-tools/stage-4/algebra/groups-of-what/": [
+    "/worksheet-creators/stage-4/algebra/brackets-and-factorising.html",
+    "/online-quizzes/stage-4/algebra/letters-and-terms/brackets-and-expanding.html",
+    "/online-quizzes/stage-4/algebra/letters-and-terms/algebraic-techniques-mixed.html"
+  ],
+  "/interactive-tools/stage-4/algebra/what-goes-into-every-term/": [
+    "/worksheet-creators/stage-4/algebra/brackets-and-factorising.html",
+    "/online-quizzes/stage-4/algebra/letters-and-terms/factorising.html",
+    "/online-quizzes/stage-4/algebra/letters-and-terms/algebraic-techniques-mixed.html"
+  ],
   "/interactive-tools/stage-4/algebra/number-groups/": [
     "/worksheet-creators/stage-4/algebra/number-groups.html",
     "/online-quizzes/stage-4/algebra/number-groups.html",
@@ -645,6 +665,9 @@ window.MMT_TOOL_FAMILIES = {
     "/online-quizzes/stage-4/measurement-space/area-model.html",
     "/online-quizzes/stage-4/measurement-space/perimeter-area-rectangle.html",
     "/interactive-tools/stage-4/measurement-space/perimeter-area-rectangle/lesson-plan.html"
+  ],
+  "/interactive-tools/stage-4/measurement-space/is-there-a-quicker-way/": [
+    "/interactive-tools/stage-4/measurement-space/is-there-a-quicker-way/pages.html"
   ],
   "/interactive-tools/stage-4/measurement-space/perimeter-plane-shapes/": [
     "/worksheet-creators/stage-4/measurement-space/perimeter-plane-shapes.html",
@@ -1365,6 +1388,7 @@ window.MMT_WHOLE_TOPIC_WORKSHEETS = {
 };
 
 window.MMT_WHOLE_TOPIC_ORDERS = {
+  "/interactive-tools/stage-4/algebra/what-can-n-be/teaching-order.html": "Stage 4 Algebraic Techniques",
   "/interactive-tools/stage-4/algebra/is-it-true/teaching-order.html": "Stage 4 Equations",
   "/interactive-tools/stage-4/algebra/whats-between/teaching-order.html": "Stage 4 Linear Relationships",
   "/interactive-tools/stage-4/measurement-space/squares-on-the-sides/teaching-order.html": "Stage 4 Pythagoras",

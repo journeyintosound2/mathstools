@@ -67,6 +67,15 @@ with sync_playwright() as pw:
                     if P(box).as_independent(*P(box).free_symbols)[0]!=int(q['ans']): say('constant',q)
                 elif k=='pronumeral':
                     if str([*P(box).free_symbols][0])!=q['ans']: say('letter',q)
+                elif k in('everyValue','missingTerm'):
+                    L,R=[z.strip() for z in box.split('=')]; f=lambda z:P(re.sub(r'(?<=[0-9])☐|☐(?=[a-z])',lambda m:m.group(0),z).replace('☐','('+q['ans'].replace('*','')+')'))
+                    if box.count('☐')!=1 or sp.simplify(f(L)-f(R))!=0: say('box',q)
+                    # only one number or term fits, and it is the same for every value
+                    if k=='everyValue' and sp.simplify(P(box.split('=')[0 if '☐' in L else 1].strip().replace('☐','(%d)'%(int(q['ans'])+1)))-f(R if '☐' in L else L))==0: say('another one fits',q)
+                    if k=='everyValue' and re.search(r'([a-z])\. ',q['ask']) and not re.search(r'[a-z]',box): say('no letter',q)
+                elif k=='hcf':
+                    X=[P(z.strip()) for z in box.split(',')]; g=sp.gcd(X[0],X[1])
+                    if len(X)!=2 or sp.simplify(g-A)!=0: say('hcf',q)
                 elif k=='table':
                     if [P(box).subs(V['n'],i) for i in (1,2,3,4)]!=q['vals']: say('table',q)
                 elif k=='words':

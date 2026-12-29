@@ -17,7 +17,7 @@ codes for build planning; every prompt in the banks is original.
 | MA4-FRC-C-01 | Fractions, Decimals and Percentages | `question-banks/fdp/` | 31 | **+5** (see below) |
 | MA4-RAT-C-01 | Ratios and Rates | `question-banks/ratios-rates/` | 21 | same types; faults fixed and more stories, 27 December 2026 (`tools/stage4-ratios.mjs`) |
 | MA4-IND-C-01 | Indices | `question-banks/indices/` | 27 | **+1, then −4 on 28 Dec** (letters are Stage 5), **+6 on 29 Dec** (the dot points that had none) |
-| MA4-ALG-C-01 | Algebraic Techniques | `question-banks/algebraic-techniques/` | 21 | unchanged |
+| MA4-ALG-C-01 | Algebraic Techniques | `question-banks/algebraic-techniques/` | 28 | 7 types added 29 Dec 2026 (`letters-laws-factors.js`) |
 | MA4-EQU-C-01 | Equations | `question-banks/equations/` | 28 | 28 December 2026, evening: **+5** (what x stands for, which equation fits a story, what the answer means, how many solutions x² = c has, formulas that lead to x² = c), and bar models with the number beside every x. 28 December 2026 (`tools/stage4-equations.mjs`): two inequality types moved out (they are Stage 5, Equations B); **+2** for exact and decimal answers to x² = c and ax² = c; pronumerals on both sides take 2 steps; formulas mostly leave an equation to solve |
 | MA4-LIN-C-01 | Cartesian Plane and Linear Relationships | `question-banks/linear-relationships/` | 32 | December 2026: + figure 0, which figure, the start and the step, which one doesn’t belong, points between two points, step races, lines that never meet, an equation with two graphs, two deals. The five gradient and intercept types are Stage 5 content: `extension: true`, off until ticked |
 | MA4-LEN-C-01 | Length | `question-banks/length/` | 21 | unchanged |

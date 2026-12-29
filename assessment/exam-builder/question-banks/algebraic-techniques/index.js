@@ -16,6 +16,8 @@
   - Expand and simplify
   - Simplify algebraic fractions
   - Complete a table of values
+  and seven more in letters-laws-factors.js: one value, every value or none; changing the order; brackets;
+  words; factors of a term; a pronumeral in common; checking a factorisation
 */
 
 import {
@@ -27,6 +29,11 @@ import {
 import {
   attachQuestionTranslations
 } from "../../utils/translation.js";
+
+import {
+  LETTER_LAW_TYPES,
+  LETTER_LAW_GENERATORS
+} from "./letters-laws-factors.js";
 
 const TOPIC = "Algebraic Techniques";
 
@@ -51,7 +58,8 @@ const TYPE_LIST = [
   { id: "worded-expression", label: "Write an expression for a context" },
   { id: "error-spot-algebra", label: "Spot the error (reasoning)" },
   { id: "true-false-equivalent", label: "Equivalent expressions: true or false" },
-  { id: "multi-part-algebra", label: "Multi-part algebra problem" }
+  { id: "multi-part-algebra", label: "Multi-part algebra problem" },
+  ...LETTER_LAW_TYPES
 ];
 
 const VARS = ["x", "a", "b", "m", "n", "p", "y"];
@@ -1430,7 +1438,8 @@ const GENERATORS = {
   "worded-expression": wordedExpressionQuestion,
   "error-spot-algebra": errorSpotAlgebraQuestion,
   "true-false-equivalent": trueFalseEquivalentQuestion,
-  "multi-part-algebra": multiPartAlgebraQuestion
+  "multi-part-algebra": multiPartAlgebraQuestion,
+  ...LETTER_LAW_GENERATORS
 };
 
 export function getAlgebraicTechniquesQuestionTypes() {

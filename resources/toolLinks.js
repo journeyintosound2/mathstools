@@ -2296,6 +2296,70 @@ window.MMT_TOOL_LINKS = {
       tags: ["expanding brackets", "expand", "distributive law", "area model", "grouping symbols", "pronumeral", "stage 4"]
     },
     {
+      title: "Letters, Words and Patterns — Worksheet Creator",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-4/algebra/letters-words-and-patterns.html",
+      ideas: ["pronumerals", "expressions-substitution"],
+      note: "Printable, Sweet to Spicy, from the What Can n Be? and How Would You Say It? teaching tools, with an answer key: what the letter stands for, tables for one number, every number or none, write it short, put the signs back, name the parts, try a number and then use the letter, the same two steps in two orders, say it back, stories, make a pattern, is it one of the numbers, mistakes to put right, and make one to fit. Two optional pages: quick ones, and cards to cut out that match a sentence, its expression, and what it is worth when n is 5.",
+      tags: ["worksheet generator", "printable", "pronumerals", "variables", "algebraic notation", "expressions", "terms", "coefficient", "constant", "words to algebra", "stories", "number patterns", "substitution", "matching cards", "cut out", "hands-on", "fluency", "find the mistake", "answer key", "stage 4"]
+    },
+    {
+      title: "Laws, Multiplying and Dividing — Worksheet Creator",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-4/algebra/laws-multiplying-and-dividing.html",
+      ideas: ["laws-properties"],
+      note: "Printable, Sweet to Spicy, from the Does the Order Matter? teaching tool, with an answer key: turn a rectangle, what can be swapped, an easier order, does the grouping matter, rows of a term, a rectangle to cut into tiles with a ruler, multiply terms, 3a × 2a beside 3a + 2a, rings round the same blocks for 12x ÷ 4 and 12x ÷ 4x, factor tiles with pairs that are 1, what comes first, missing terms and signs, tables to test what people say with a number, mistakes to put right, and make one to fit. One optional page of quick ones.",
+      tags: ["worksheet generator", "printable", "multiplying terms", "dividing terms", "commutative", "associative", "laws of arithmetic", "area model", "tiles", "algebraic fractions", "mixed operations", "order of operations", "missing terms", "test with a number", "fluency", "find the mistake", "answer key", "stage 4"]
+    },
+    {
+      title: "Brackets and Factorising — Worksheet Creator",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-4/algebra/brackets-and-factorising.html",
+      ideas: ["distributive", "factorise"],
+      note: "Printable, Sweet to Spicy, from the Groups of What? and What Goes Into Every Term? teaching tools, with an answer key: rows of a group, which expression is always the same, a rectangle in parts, expand, expand then collect, quick multiplying in your head, what a term is made of, is it a factor, equal rows, take out a number, take out a letter, is it right and is it finished, both ways, one law with numbers and letters, mistakes to put right, and make one to fit. Three optional pages: quick ones, bars to cut out and deal into equal rows, and cards that match an expression with brackets, the same one without, and what it is worth when x is 5.",
+      tags: ["worksheet generator", "printable", "brackets", "expanding", "expand and simplify", "distributive law", "area model", "factorising", "highest common factor", "common factor", "factors of a term", "expand to check", "matching cards", "cut out", "hands-on", "fluency", "find the mistake", "answer key", "stage 4"]
+    },
+    {
+      title: "Pronumerals, Words and Patterns — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-4/algebra/letters-and-terms/pronumerals-words-and-patterns.html",
+      ideas: ["pronumerals", "expressions-substitution"],
+      note: "Ten questions, Sweet to Spicy, from the What Can n Be? and How Would You Say It? teaching tools: what a letter stands for, one number, any number or none, writing it the short way and in full, terms, coefficients and constants, words as an expression with a number tried first, which step comes first, saying it back, stories, and the numbers an expression makes. Answers are chosen at Sweet and Mild and typed in a maths box from Medium: any right expression is right. The students and teachers problem is at Spicy. The teaching tool's picture beside the question at Sweet and Mild, on request at Medium. Saves to the student dashboard.",
+      tags: ["student quiz", "pronumerals", "variables", "algebraic notation", "expressions", "terms", "coefficient", "constant", "words to algebra", "translate words to algebra", "order of steps", "number patterns", "substitution", "always sometimes never", "find the mistake", "equation editor", "saves to dashboard", "stage 4"]
+    },
+    {
+      title: "Multiplying, Dividing and Mixed Operations — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-4/algebra/letters-and-terms/multiplying-dividing-and-mixed-operations.html",
+      ideas: ["laws-properties"],
+      note: "Ten questions, Sweet to Spicy, from the Does the Order Matter? teaching tool: what can be swapped and what can't, an easier order, grouping that matters, 2 × 3x, 3a × 2b, 3a × 2a beside 3a + 2a, 12x ÷ 4 and 12x ÷ 4x, simple algebraic fractions, × and ÷ before + and −, testing a claim with a number, missing terms, and put a mistake right. Answers are chosen at Sweet and Mild and typed in a maths box from Medium: any right expression is right. The teaching tool's picture beside the question at Sweet and Mild, on request at Medium. Saves to the student dashboard.",
+      tags: ["student quiz", "multiplying terms", "dividing terms", "algebraic terms", "commutative", "associative", "laws of arithmetic", "mixed operations", "order of operations", "algebraic fractions", "simplify", "missing terms", "test with a number", "always sometimes never", "find the mistake", "equation editor", "saves to dashboard", "stage 4"]
+    },
+    {
+      title: "Brackets and Expanding — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-4/algebra/letters-and-terms/brackets-and-expanding.html",
+      ideas: ["distributive"],
+      note: "Ten questions, Sweet to Spicy, from the Groups of What? teaching tool: what the number in front of the brackets multiplies, groups of a sum and of a difference, a rectangle in parts, testing with a number, what is missing, a letter in front, expanding and then collecting like terms, and brackets to work out 7 × 98 in your head. Answers are chosen at Sweet and Mild and typed in a maths box from Medium: any right expression is right. Two pairs of brackets, and a negative number in front, are at Spicy. The teaching tool's picture beside the question at Sweet and Mild, on request at Medium. Saves to the student dashboard.",
+      tags: ["student quiz", "brackets", "expanding", "expand", "distributive law", "groups of", "area model", "collect like terms", "expand and simplify", "mental multiplication", "test with a number", "always sometimes never", "find the mistake", "equation editor", "saves to dashboard", "stage 4"]
+    },
+    {
+      title: "Factorising — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-4/algebra/letters-and-terms/factorising.html",
+      ideas: ["factorise"],
+      note: "Ten questions, Sweet to Spicy, from the What Goes Into Every Term? teaching tool: what a term is made of, factors of a term, equal rows, the highest common factor of two terms, a letter in every term, the 1 that is left, expanding to check, whether an answer is right and whether it is finished. Answers are chosen at Sweet and Mild and typed in a maths box from Medium. An answer such as 2(6x + 9) gets a nudge, right but not finished, and another try. The teaching tool's picture beside the question at Sweet and Mild, on request at Medium. Saves to the student dashboard.",
+      tags: ["student quiz", "factorising", "factorise", "common factor", "highest common factor", "HCF", "factors of a term", "factors of an algebraic term", "equal rows", "expand to check", "fully factorised", "always sometimes never", "find the mistake", "equation editor", "saves to dashboard", "stage 4"]
+    },
+    {
+      title: "Algebraic Techniques: Mixed — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-4/algebra/letters-and-terms/algebraic-techniques-mixed.html",
+      ideas: ["pronumerals", "expressions-substitution", "laws-properties", "distributive", "factorise"],
+      note: "Ten questions, Sweet to Spicy, from the whole topic: two on letters, words and patterns, two on multiplying and dividing terms, two on brackets, two on factorising, one on collecting like terms and one on substitution. Answers are chosen at Sweet and Mild and typed in a maths box from Medium: any right expression is right. The teaching tool's picture beside the question at Sweet and Mild, on request at Medium. Saves to the student dashboard.",
+      tags: ["student quiz", "mixed", "revision", "pronumerals", "words to algebra", "multiplying terms", "dividing terms", "brackets", "expanding", "factorising", "collecting like terms", "substitution", "equation editor", "saves to dashboard", "stage 4"]
+    },
+    {
       title: "Expanding Brackets: One Bracket — Student Quiz",
       kind: "Student quiz",
       url: "/online-quizzes/stage-5/algebra/expanding-brackets/one-bracket.html",
@@ -2312,20 +2376,11 @@ window.MMT_TOOL_LINKS = {
       tags: ["worksheet generator", "printable", "expanding brackets", "expand", "distributive law", "area model", "collect like terms", "binomial products", "negative coefficients", "difference of two squares", "squares of binomials", "substitution", "working backwards", "spot the mistake", "answer key", "stage 4"]
     },
     {
-      title: "Factorising: Common Factor — Student Quiz",
-      kind: "Student quiz",
-      url: "/online-quizzes/stage-5/algebra/factorising/common-factor.html",
-      ideas: ["factorise"],
-      note: "For Stage 4, set it at Sweet (a number or the pronumeral in common, everything positive) or Mild (6x² + 9x, a negative inside). Ten questions, Sweet to Spicy, on taking out the highest common factor: 12x + 18 and x² + 5x, then 6x² + 9x, 12x − 18 and three terms, a negative common factor, indices and two pronumerals (−6x − 9, 12x³ + 8x², 6ab + 9a), then 12a²b − 18ab², a bracket in both terms and grouping in pairs. The highest common factor on its own too. The teaching tool's board beside the question at Sweet and Mild (the algebra tiles to build, the factor tiles, or the pairs and the grid) and on request at Medium and Spicy; it stops before the sides, which stay hidden until checked. A frame of boxes at Sweet and Mild, typed from Medium (not fully factorised is a free nudge; a wrong answer is expanded back). Read the area model, fill the missing values in a worked solution, true for every value, one side given, work backwards, does it factorise and spot the mistake. Saves to the student dashboard.",
-      tags: ["student quiz", "factorising", "factorise", "common factor", "highest common factor", "HCF", "area model", "factor tiles", "spot the mistake", "stage 4"]
-    },
-    {
-      title: "Factorising — Worksheet Creator",
-      kind: "Worksheet maker",
-      url: "/worksheet-creators/stage-5/algebra/factorising.html",
-      ideas: ["factorise"],
-      note: "For Stage 4, tick Common factor only, at Sweet and Mild. Printable A4 worksheets, Sweet to Spicy, on the teaching tool's area model: read the sides of an area model (every piece printed, then the corners only, then none), the highest common factor, take out the common factor, monic and non-monic quadratics, perfect squares and the difference of two squares, fill the missing values in a worked solution, true for every value (Spicy: a wrong factorisation that works for one value), work backwards (Spicy: every number that makes it factorise), spot the mistake, and an area with one side given (a garden bed, a rug, a poster) with its perimeter. Does it factorise, grouping, two pronumerals and powers, and fluency to add. Choose the kinds; answer space faded by level (area model with the pair to find, the frame of the answer, lines). Answer key with every area model filled and the working.",
-      tags: ["worksheet generator", "printable", "factorising", "factorise", "common factor", "highest common factor", "HCF", "monic quadratics", "non-monic quadratics", "split the middle", "grouping", "area model", "perfect squares", "difference of two squares", "special products", "fully factorise", "substitution", "working backwards", "spot the mistake", "answer key", "stage 4"]
+      title: "Stage 4 Algebraic Techniques: What to Open, and When",
+      kind: "Lesson plan",
+      url: "/interactive-tools/stage-4/algebra/what-can-n-be/teaching-order.html",
+      note: "One page to print: a teaching order for the whole of Stage 4 algebraic techniques in twelve steps. Each step has a question for the class, the tool to open and the tabs not to skip, the quiz and worksheet sections that go with it, and what to listen for before you move on. Also: what to do if you are short of time, what to print for hands-on work, which level to choose, and the words to say every time.",
+      tags: ["teaching order", "teaching sequence", "unit plan", "scope and sequence", "lesson plan", "printable", "one page", "algebra", "algebraic techniques", "pronumerals", "like terms", "expanding", "factorising", "hands-on", "stage 4"]
     },
     {
       title: "Collecting Like Terms – Bubbles — ELPSA Lesson Plan",
@@ -3979,6 +4034,22 @@ window.MMT_TOOL_LINKS = {
       ideas: ["circles"],
       note: "Ten questions, Sweet to Spicy: name the parts of a circle, radius and diameter, wrap and roll a circle along a ruler, circumference with \u03c0 \u2248 3.14, then the \u03c0 button and rounding, answers in terms of \u03c0, working backwards and wheels; Spicy is arc length and the perimeter of semicircles, quadrants, sectors and a running track. A circle to roll and wrap on Sweet and Mild, walk round the edge on Spicy, and a built-in calculator with a \u03c0 key. Saves to the student dashboard.",
       tags: ["quiz", "circumference", "circle", "parts of a circle", "radius", "diameter", "pi", "calculator", "rounding", "in terms of pi", "arc length", "perimeter", "sector", "semicircle", "quadrant", "differentiated"]
+    },
+    {
+      title: "Is There a Quicker Way? Perimeter, Cuts and Methods",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-4/measurement-space/is-there-a-quicker-way/",
+      ideas: ["perimeter"],
+      note: "Every perimeter is one line, bent. Roll it out: a kite, a rhombus or a trapezium turns along the ground and leaves its edge behind as one straight line, with equal sides in the same colour, so the class can see how few sides they need to measure. Cut and push: a string fits exactly round a card, and then a corner, a notch or a straight snip is cut out. Is the string too long, too short or just right? Which way is quicker?: two people find the same perimeter in different ways. Do both work, how many lengths did each need, and when would the other way win? Nibble: take one square from a block and the edge gets longer, stays the same or gets shorter. Perimeter golf, a string challenge and Long v Short to play, alone or in two teams, and your own shapes and cuts.",
+      tags: ["perimeter", "compare methods", "compare methods of solution", "efficient method", "efficiency", "which way is quicker", "parallelogram", "trapezium", "rhombus", "kite", "regular polygon", "composite shapes", "composite figures", "L-shape", "T-shape", "notch", "cut out a corner", "string", "edge", "area and perimeter", "misconception", "missing side", "work backwards", "formula", "in terms of a and b", "find the mistake", "game", "perimeter golf", "two teams", "explore", "challenge", "stage 4"]
+    },
+    {
+      title: "Is There a Quicker Way? — Pages to Print: String and Scissors",
+      kind: "Lesson plan",
+      url: "/interactive-tools/stage-4/measurement-space/is-there-a-quicker-way/pages.html",
+      ideas: ["perimeter"],
+      note: "A string fits exactly round a card. A piece is cut out, and everyone says what will happen before they cut. Half the card can go and the string is still just right; five squares can go and it is 10 cm too short. Six real-size cards to cut at four levels (on Spicy the class designs the cut to fit a target), a record sheet, six cards that compare two ways to find a perimeter, boards for the game Long v Short, an exit slip, how to run it and the answers.",
+      tags: ["printable", "hands-on", "string", "scissors", "cutting", "paper", "perimeter", "area and perimeter", "compare methods", "composite shapes", "misconception", "game", "pairs", "exit slip", "lesson plan", "stage 4"]
     },
     {
       title: "Perimeter of Plane Shapes",

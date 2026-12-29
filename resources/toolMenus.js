@@ -194,6 +194,7 @@ window.MMT_SERIES = {
     "name": "Perimeter and circumference",
     "tools": [
       "/interactive-tools/stage-4/measurement-space/perimeter-plane-shapes/",
+      "/interactive-tools/stage-4/measurement-space/is-there-a-quicker-way/",
       "/interactive-tools/stage-4/measurement-space/circumference-of-a-circle/"
     ]
   },
@@ -1124,6 +1125,13 @@ window.MMT_TOOL_RELATED = {
       "/interactive-tools/stage-5/algebra/expanding-brackets/",
       "/interactive-tools/stage-5/algebra/factorising/",
       "/interactive-tools/stage-4/algebra/multi-step-double-numberline/"
+    ],
+    "teach": [
+      {
+        "href": "/interactive-tools/stage-4/algebra/what-can-n-be/teaching-order.html",
+        "label": "Stage 4 algebra: what to open, and when",
+        "small": "One page to print: 12 steps, the tabs not to skip, and what to listen for"
+      }
     ]
   },
   "/interactive-tools/stage-4/algebra/counting-strategies-linear/": {
@@ -1267,6 +1275,13 @@ window.MMT_TOOL_RELATED = {
       "/interactive-tools/stage-4/number/what-is-it-made-of/",
       "/interactive-tools/stage-5/algebra/factorising/",
       "/interactive-tools/stage-5/algebra/expanding-brackets/"
+    ],
+    "teach": [
+      {
+        "href": "/interactive-tools/stage-4/algebra/what-can-n-be/teaching-order.html",
+        "label": "Stage 4 algebra: what to open, and when",
+        "small": "One page to print: 12 steps, the tabs not to skip, and what to listen for"
+      }
     ]
   },
   "/interactive-tools/stage-4/algebra/groups-of-what/": {
@@ -1275,6 +1290,13 @@ window.MMT_TOOL_RELATED = {
       "/interactive-tools/stage-4/number/where-do-the-brackets-go/",
       "/interactive-tools/stage-4/algebra/keep-it-level/",
       "/interactive-tools/stage-4/number/why-is-it-positive/"
+    ],
+    "teach": [
+      {
+        "href": "/interactive-tools/stage-4/algebra/what-can-n-be/teaching-order.html",
+        "label": "Stage 4 algebra: what to open, and when",
+        "small": "One page to print: 12 steps, the tabs not to skip, and what to listen for"
+      }
     ]
   },
   "/interactive-tools/stage-4/algebra/does-the-order-matter/": {
@@ -1283,6 +1305,13 @@ window.MMT_TOOL_RELATED = {
       "/interactive-tools/stage-4/number/what-is-it-made-of/",
       "/interactive-tools/stage-4/number/multiplying-fractions-area-model/",
       "/interactive-tools/stage-5/algebra/simplifying-algebraic-fractions/"
+    ],
+    "teach": [
+      {
+        "href": "/interactive-tools/stage-4/algebra/what-can-n-be/teaching-order.html",
+        "label": "Stage 4 algebra: what to open, and when",
+        "small": "One page to print: 12 steps, the tabs not to skip, and what to listen for"
+      }
     ]
   },
   "/interactive-tools/stage-4/algebra/how-would-you-say-it/": {
@@ -1292,6 +1321,13 @@ window.MMT_TOOL_RELATED = {
       "/interactive-tools/stage-4/number/order-of-operations-in-words/",
       "/interactive-tools/stage-4/number/where-do-the-brackets-go/",
       "/interactive-tools/stage-4/algebra/visual-patterns/"
+    ],
+    "teach": [
+      {
+        "href": "/interactive-tools/stage-4/algebra/what-can-n-be/teaching-order.html",
+        "label": "Stage 4 algebra: what to open, and when",
+        "small": "One page to print: 12 steps, the tabs not to skip, and what to listen for"
+      }
     ]
   },
   "/interactive-tools/stage-4/algebra/what-can-n-be/": {
@@ -1301,12 +1337,26 @@ window.MMT_TOOL_RELATED = {
       "/interactive-tools/stage-4/number/what-is-the-little-number-doing/",
       "/interactive-tools/stage-4/algebra/visual-patterns/",
       "/interactive-tools/stage-4/number/where-do-the-brackets-go/"
+    ],
+    "teach": [
+      {
+        "href": "/interactive-tools/stage-4/algebra/what-can-n-be/teaching-order.html",
+        "label": "Stage 4 algebra: what to open, and when",
+        "small": "One page to print: 12 steps, the tabs not to skip, and what to listen for"
+      }
     ]
   },
   "/interactive-tools/stage-4/algebra/number-groups/": {
     "related": [
       "/interactive-tools/stage-4/algebra/visual-patterns/",
       "/interactive-tools/stage-4/algebra/substitution/"
+    ],
+    "teach": [
+      {
+        "href": "/interactive-tools/stage-4/algebra/what-can-n-be/teaching-order.html",
+        "label": "Stage 4 algebra: what to open, and when",
+        "small": "One page to print: 12 steps, the tabs not to skip, and what to listen for"
+      }
     ]
   },
   "/interactive-tools/stage-4/algebra/substitution/": {
@@ -1322,6 +1372,13 @@ window.MMT_TOOL_RELATED = {
         "href": "https://polypad.amplify.com/p#functions",
         "label": "Polypad Function Machines",
         "small": "By Amplify (opens a new tab)"
+      }
+    ],
+    "teach": [
+      {
+        "href": "/interactive-tools/stage-4/algebra/what-can-n-be/teaching-order.html",
+        "label": "Stage 4 algebra: what to open, and when",
+        "small": "One page to print: 12 steps, the tabs not to skip, and what to listen for"
       }
     ]
   },
@@ -1462,6 +1519,12 @@ window.MMT_TOOL_RELATED = {
       "/interactive-tools/stage-3/number/timestable-chart/",
       "/interactive-tools/stage-5/algebra/expanding-brackets/",
       "/interactive-tools/stage-5/algebra/factorising/"
+    ]
+  },
+  "/interactive-tools/stage-4/measurement-space/is-there-a-quicker-way/": {
+    "related": [
+      "/interactive-tools/stage-4/measurement-space/perimeter-area-rectangle/",
+      "/interactive-tools/stage-4/measurement-space/is-a-square-a-rectangle/"
     ]
   },
   "/interactive-tools/stage-4/measurement-space/perimeter-plane-shapes/": {
@@ -3426,6 +3489,14 @@ window.MMT_MENU_TEXT = {
     "label": "Lines and Where They Meet",
     "small": "Printable: five ways of saying one thing, solve with a graph, two lines; cards to cut out and grid paper"
   },
+  "/interactive-tools/stage-4/measurement-space/is-there-a-quicker-way/": {
+    "label": "Is There a Quicker Way? Perimeter, Cuts and Methods",
+    "small": "Every perimeter is one line, bent. Roll a shape out, cut a card and see if the string still fits, compare two ways, and nibble a block"
+  },
+  "/interactive-tools/stage-4/measurement-space/is-there-a-quicker-way/pages.html": {
+    "label": "Pages to print: String and Scissors",
+    "small": "Real-size cards to cut, a record sheet, two ways to compare, a game, exit slips and the answers"
+  },
   "/interactive-tools/stage-4/algebra/whos-in-front/": {
     "label": "Who’s in Front? Comparing Lines and Where They Meet",
     "small": "A race on floor tiles becomes two lines. Compare them, find where they meet, check the point in both equations, and choose the better deal"
@@ -3877,6 +3948,38 @@ window.MMT_MENU_TEXT = {
   "/interactive-tools/stage-4/algebra/how-would-you-say-it/": {
     "label": "How Would You Say It?",
     "small": "From words to an expression and back, and the pattern it makes"
+  },
+  "/worksheet-creators/stage-4/algebra/letters-words-and-patterns.html": {
+    "label": "Letters, Words and Patterns",
+    "small": "Letters, words and patterns on paper; cards to match a sentence and its expression"
+  },
+  "/worksheet-creators/stage-4/algebra/laws-multiplying-and-dividing.html": {
+    "label": "Laws, Multiplying and Dividing",
+    "small": "Turn a rectangle, cut it into tiles, ring the groups, cross out pairs that are 1"
+  },
+  "/online-quizzes/stage-4/algebra/letters-and-terms/pronumerals-words-and-patterns.html": {
+    "label": "Pronumerals, Words and Patterns",
+    "small": "What a letter stands for, writing it short, words, stories and patterns"
+  },
+  "/online-quizzes/stage-4/algebra/letters-and-terms/multiplying-dividing-and-mixed-operations.html": {
+    "label": "Multiplying, Dividing and Mixed Operations",
+    "small": "What can be swapped, 3a × 2b, 12x ÷ 4x, and what comes first"
+  },
+  "/worksheet-creators/stage-4/algebra/brackets-and-factorising.html": {
+    "label": "Brackets and Factorising",
+    "small": "Rows to draw, areas in parts, equal rows; bars to deal out and cards to match"
+  },
+  "/online-quizzes/stage-4/algebra/letters-and-terms/brackets-and-expanding.html": {
+    "label": "Brackets and Expanding",
+    "small": "3(x + 4) as 3 groups, test it with a number, then collect like terms"
+  },
+  "/online-quizzes/stage-4/algebra/letters-and-terms/factorising.html": {
+    "label": "Factorising",
+    "small": "Equal rows, the highest common factor, a letter in every term, and is it finished?"
+  },
+  "/online-quizzes/stage-4/algebra/letters-and-terms/algebraic-techniques-mixed.html": {
+    "label": "Algebraic Techniques: Mixed",
+    "small": "Two questions from each quiz, one on like terms and one on substitution"
   },
   "/interactive-tools/stage-4/algebra/what-can-n-be/": {
     "label": "What Can n Be?",
