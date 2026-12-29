@@ -4055,6 +4055,22 @@ window.MMT_TOOL_LINKS = {
       tags: ["quiz", "whole topic", "subset builder", "cartesian plane", "plotting points", "linear", "table of values", "graphs", "intersection"]
     },
     {
+      title: "What's Between? Points on the Plane",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-4/algebra/whats-between/",
+      ideas: ["plot-points"],
+      note: "Points that aren't on whole numbers. Four tabs, and a floor lesson to print. Where is it?: read a point between the lines, and zoom in until its square opens out into halves, quarters or tenths; then axes where one square isn't 1. Put it there: place a point, tell (3, 0) from (0, 3) and (2, 5) from (5, 2), finish a rectangle, or work out what one square has to be so the points fit. The hidden point: a game for two teams; the board only says further left or further up, so −1.2 and −1.5 have to go in the right order. What do they share?: the points a rule gives, and the points in between that fit it too. An Explore with challenges on every tab, and your own points.",
+      tags: ["Cartesian plane", "number plane", "coordinates", "ordered pairs", "plotting points", "decimals", "fractions", "negative decimals", "between the lines", "zoom", "tenths", "scale", "axes", "quadrants", "origin", "rectangle", "game", "two teams", "hidden point", "rule", "explore", "challenge", "stage 4"]
+    },
+    {
+      title: "What's Between? — Pages to Print: The Floor Is a Plane (Floor Lesson)",
+      kind: "Lesson plan",
+      url: "/interactive-tools/stage-4/algebra/whats-between/pages.html",
+      ideas: ["plot-points"],
+      note: "A lesson with two ropes and masking tape, Sweet to Spicy: everyone gets a point, walks to it and stands there. Who swapped the two numbers? Who is standing on an axis? Who is between the lines, and by how much? 24 point cards in partners that are easy to mix up, numbers for the axes, the hidden-point game on paper, a page to read and plot, and an exit slip. With a page on how to run it, what to say when you hear a common mistake, and the answers.",
+      tags: ["printable", "worksheet", "hands-on", "floor", "rope", "human graph", "cards", "Cartesian plane", "coordinates", "plotting points", "decimals", "fractions", "game", "exit slip", "group work", "lesson plan", "stage 4"]
+    },
+    {
       title: "Visual Patterns",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-4/algebra/visual-patterns/",

@@ -1,0 +1,623 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>What&rsquo;s Between? Points on the Plane | Mills Maths Tools</title>
+  <meta name="description" content="Plot and read points on the Cartesian plane when the coordinates aren&rsquo;t whole numbers. Look closer between two lines and count the halves, quarters and tenths, put a point where it belongs, find a hidden point in as few guesses as you can, and see what the points of a rule have in common." />
+  <style>
+/*@SHELL_CSS@*/
+/*@INC relate/stage.css@*/
+/*@INC relate/bits.css@*/
+/*@INC relate/steps.css@*/
+/*@INC relate/parts.css@*/
+
+    /* ================= What's Between? (2026-12-29) ================= */
+    .cX{ color:#0f766e; font-weight:inherit; } .cY{ color:#6d28d9; font-weight:inherit; } .fr, .nw{ font-family:var(--mathFont); font-weight:700; } .pr{ white-space:nowrap; } .wl.sentL .nw{ font-size:1.14em; }
+    .ovCard .askL .ovChip .nw, .ovRow .ovChip .nw{ font-size:1.14em; } .bigP{ font-family:var(--mathFont); font-weight:700; font-size:min(1.62em, max(32px, 2.1vw)); line-height:1.3; text-align:center; margin:.02em 0 .18em; white-space:nowrap; } .bigP.sm{ font-size:1.28em; }
+    .ovRow .ovChip{ white-space:normal; max-width:100%; text-align:left; line-height:1.25; }
+    .chal{ border:1.5px solid #f9a8d4; background:#fdf2f8; color:#831843; border-radius:.8em; padding:.4em .65em; font-weight:850; font-size:.94em; line-height:1.4; margin-top:.5em; } .chal.done{ border-color:#86efac; background:#dcfce7; color:#14532d; }
+    .taskL{ font-weight:850; font-size:.98em; line-height:1.35; color:var(--ink); } .qSlot .taskL{ font-size:.9em; line-height:1.4; } .qSlot .two2{ display:flex; flex-wrap:wrap; gap:.1em 1.1em; justify-content:center; }
+    /* the four arrows: left and right move x, down and up move y */
+    .padB{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:.4em; margin:.4em 0; } .padB > div{ display:flex; align-items:center; justify-content:space-evenly; border:1.5px solid var(--border); border-radius:.8em; padding:.22em 2px; background:#fff; } .padB > div > b{ font:italic 700 1.1em/1 var(--mathFont); } .app .ovCard .padB .ovChip{ flex:0 1 min(2.3em, 40px); min-width:0; justify-content:center; padding:.34em .2em; box-shadow:none; font-size:.95em; }
+    .goL{ display:flex; flex-wrap:wrap; gap:.36em; align-items:center; margin:.1em 0 .3em; } .app .ovCard .goL .ovChip{ box-shadow:none; padding:.34em .6em; justify-content:center; } .goL .ovChip.on{ border-color:#be185d; background:#fdf2f8; color:#9d174d; } .goL .ovChip.got{ border-color:#86efac; background:#dcfce7; color:#14532d; }
+    .cks{ list-style:none; margin:.4em 0 0; padding:0; font-weight:800; font-size:.92em; line-height:1.32; color:var(--line); } .cks li{ display:flex; gap:.45em; padding:.13em 0; } .cks li::before{ content:"\25CB"; color:var(--muted); font-weight:900; } .cks li.y{ color:#166534; } .cks li.y::before{ content:"\2713"; color:#16a34a; }
+    /* the hidden point */
+    .teamR{ display:flex; gap:.4em; margin-bottom:.35em; } .teamR span{ flex:1; display:flex; justify-content:space-between; gap:.4em; border:2px solid var(--border); border-radius:.7em; padding:.22em .6em; font-weight:850; font-size:.92em; color:var(--muted); background:#fff; } .teamR .t0{ color:#1d4ed8; } .teamR .t1{ color:#b45309; } .teamR .now.t0{ border-color:#1d4ed8; background:#eff6ff; } .teamR .now.t1{ border-color:#d97706; background:#fffbeb; }
+    .clue{ display:grid; grid-template-columns:1fr 1fr; gap:.4em; margin:.35em 0; } .clue > div{ border-radius:.8em; padding:.3em .4em; text-align:center; font-weight:850; font-size:.95em; line-height:1.22; background:#f1f5f9; } .clue > div{ min-height:4.9em; display:grid; align-content:center; } .clue .no{ color:#64748b; } .clue .ar{ display:block; font:900 1.6em/1.05 var(--uiFont); } .clue .x{ color:#0f766e; } .clue .y{ color:#6d28d9; } .clue .hit{ background:#dcfce7; color:#14532d; }
+    .logB{ display:flex; flex-direction:column; gap:.12em; margin-top:.3em; font-size:.92em; font-weight:750; color:var(--line); } .logB div{ display:flex; gap:.5em; align-items:center; white-space:nowrap; } .logB i{ font:900 .78em/1 var(--uiFont); font-style:normal; color:#fff; border-radius:999px; min-width:1.7em; text-align:center; padding:.3em .2em; background:#9d174d; } .logB i.t0{ background:#1d4ed8; } .logB i.t1{ background:#b45309; } .logB small{ font-weight:800; color:var(--muted); font-size:.92em; }
+    .knowL{ font-weight:800; font-size:.94em; line-height:1.4; margin-top:.3em; }
+    .rec2{ border-collapse:collapse; font-size:.92em; } .rec2 th{ font:italic 700 .9em/1.2 var(--mathFont); padding:.1em .9em .2em; } .rec2 td{ border-top:1.5px solid #e2e8f0; padding:.14em .9em; text-align:center; white-space:nowrap; }
+    @media (max-width:1000px){ .menuWrap:has(> #settingsMenu){ position:static; } .settingsMenu.open{ left:8px; right:auto; transform:none; min-width:0; max-width:calc(100vw - 16px); } .settingsMenu .selRow select{ min-width:0; max-width:64vw; } }
+    @media (max-width:760px){ .app .modeSwitch{ grid-template-columns:repeat(4,minmax(0,1fr)); } .app .modeBtn{ padding-left:3px; padding-right:3px; justify-content:center; text-align:center; } }
+    .ovCard .ovBtns .ovChip{ max-width:100%; white-space:normal; line-height:1.2; } .ovCard .stepr{ margin:.3em 0; gap:.3em; } .ovCard .stepr > span{ flex:1 0 min-content; line-height:1.15; } .ovCard .stepr b{ min-width:1.5em; } .ovCard .stepr b{ white-space:nowrap; }
+</style>
+<!--@HEAD@-->
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="mmtTopbar">
+      <!--@BRAND@-->
+      <div class="mmtTopTitle">What&rsquo;s Between?</div>
+      <div class="topActions">
+        <div class="menuWrap">
+          <button class="btn" id="settingsBtn" type="button" aria-haspopup="true" aria-expanded="false">Settings &#9662;</button>
+          <nav class="dropMenu settingsMenu" id="settingsMenu" aria-label="Settings">
+            <div class="settingsHead">New questions</div>
+            <label class="selRow" id="levRow"><span>Level</span>
+              <select id="levSel" aria-label="Level"><option value="mix">Mixed</option><option value="sweet">Sweet: to the right and up, halves</option><option value="mild">Mild: on every side of zero, halves</option><option value="med">Medium: tenths and quarters</option><option value="spicy">Spicy: scales, thirds and hundredths</option></select></label>
+            <label class="selRow" id="formRow"><span>Write parts as</span>
+              <select id="formSel" aria-label="Write parts as"><option value="auto">Decimals or fractions</option><option value="dec">Decimals</option><option value="frac">Fractions, when we can</option></select></label>
+            <label class="selRow" id="teamRow"><span>Who is guessing</span>
+              <select id="teamSel" aria-label="Who is guessing"><option value="one">The class together</option><option value="two">Two teams, taking turns</option></select></label>
+            <div class="settingsRule" role="separator"></div>
+            <div class="settingsHead">Steps</div>
+            <label class="sw" id="whatRow"><input type="checkbox" id="whatToggle"><span class="track"></span><span>The extra questions</span></label>
+            <div class="settingsRule" role="separator"></div>
+            <div class="settingsHead">On screen</div>
+            <!--@FSZ@-->
+          </nav>
+        </div>
+        <!-- mmt-links -->
+        <!-- /mmt-links -->
+        <button class="btn btn-primary" id="newBtn" type="button" title="New question (Enter)">New question</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="card boardCard" id="boardCard">
+        <div class="boardTop">
+          <div class="modeSwitch" id="modeSw" role="tablist" aria-label="Part">
+            <button class="modeBtn" id="mode1" role="tab" aria-selected="true" type="button" title="Where is it? (1)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3v17h17"/><circle cx="14" cy="9.500" r="2" fill="currentColor"/><path d="M14 13.500V20M10 9.500H4" stroke-dasharray="2.200 2.400"/></svg></span>
+              <span class="txt">Where is it?<small>read the point</small></span>
+            </button>
+            <button class="modeBtn" id="mode2" role="tab" aria-selected="false" type="button" title="Put it there (2)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h9V7"/><path d="M9.500 10.500 13 7l3.500 3.500"/><circle cx="13" cy="3.800" r="1.300" fill="currentColor"/></svg></span>
+              <span class="txt">Put it there<small>plot the point</small></span>
+            </button>
+            <button class="modeBtn" id="mode3" role="tab" aria-selected="false" type="button" title="The hidden point (3)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.500" y="3.500" width="17" height="17" rx="2.500" stroke-dasharray="3 2.600"/><path d="M9.600 9.400a2.500 2.500 0 1 1 3.500 2.600c-.8.400-1.100.9-1.100 1.700M12 16.600v.01"/></svg></span>
+              <span class="txt">The hidden point<small>a guessing game</small></span>
+            </button>
+            <button class="modeBtn" id="mode4" role="tab" aria-selected="false" type="button" title="What do they share? (4)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3v17h17"/><g fill="currentColor"><circle cx="8" cy="16" r="1.300"/><circle cx="11" cy="13" r="1.300"/><circle cx="14" cy="10" r="1.300"/><circle cx="18" cy="6" r="1.300"/></g></svg></span>
+              <span class="txt">What do they share?<small>points with a rule</small></span>
+            </button>
+          </div>
+          <!--@INC relate/topright.html@-->
+        </div>
+        <!--@INC relate/boardmain.html@-->
+      </section>
+
+      <!--@INC relate/side.html@-->
+    </main>
+  </div>
+
+  <!--@INC relate/qcard.html@-->
+
+<script>
+/*@SHELL_JS@*/
+</script>
+<script>
+(function(){
+  "use strict";
+/*@INC relate/util.js@*/
+
+/*@INC relate/bits.js@*/
+
+  /* =====================================================================
+     WHAT'S BETWEEN?: settings
+     ===================================================================== */
+  const STORE = "mmt.whatsBetween.v1";
+  const TABS = [1, 2, 3, 4];
+  const TAG = { 1:"Where is it?", 2:"Put it there", 3:"The hidden point", 4:"What do they share?" };
+  const SET0 = { tab:1, lev:"mix", form:"auto", team:"one", what:true };
+
+/*@INC relate/stage.js@*/
+
+/*@INC relate/steps.js@*/
+
+/*@INC relate/graph.js@*/
+
+/*@INC relate/plane.js@*/
+
+/*@INC relate/parts.js@*/
+
+/*@INC relate/between.js@*/
+
+  /* =====================================================================
+     THE QUESTIONS.  A coordinate is rat(n, d), kept exactly
+     ===================================================================== */
+  const LMIX = ["sweet", "mild", "mild", "med", "med", "spicy"], LEVS = ["sweet", "mild", "med", "spicy"], W = n => rat(n, 1), hf = Math.random, sgn = () => hf() < .5 ? -1 : 1;
+  const same = (a, b) => Math.abs(a - b) < 1e-5, sameP = (p, q) => same(p[0], q[0]) && same(p[1], q[1]), val = P => P.map(r => r.v);
+  /* a number with parts of size 1/c that isn't a whole number, from lo to hi, never too close to zero */
+  const btw = (c, lo, hi, neg) => { for(;;){ const n = rnd(lo * c, hi * c); if(n % c) return rat(neg && hf() < .55 ? -n : n, c); } }, wh = (lo, hi, neg) => W(rnd(lo, hi) * (neg && hf() < .5 ? -1 : 1));
+  const FR3 = { f:1 };
+
+  /* ---------------- tab 1: read a point ---------------- */
+  function mk1(l){
+    const P = (x, y, o) => Object.assign({ kind:"rd", p:hf() < .5 ? [x, y] : [y, x] }, o), away = f => { let q; do q = f(); while(same(Math.abs(q.p[0].v), Math.abs(q.p[1].v))); return q; };
+    const F = () => hf() < .5 ? 1 : 0;
+    const s1 = () => away(() => P(btw(2, 1, 7), wh(1, 5), { q1:1, f:F() })), s2 = () => away(() => P(btw(2, 1, 5), btw(2, 1, 5), { q1:1, f:F() })), s3 = () => P(btw(2, 1, 5), W(0), { q1:1, f:F() });
+    const m1 = () => away(() => P(btw(2, 1, 5, 1), btw(2, 1, 5, 1), { f:F() })), m2 = () => { let q; do q = m1(); while(q.p[0].v > 0 && q.p[1].v > 0); return q; }, m3 = () => P(btw(2, 1, 5, 1), W(0), { f:F() }), m4 = () => away(() => P(btw(2, 1, 5, 1), wh(1, 5, 1), { f:F() }));
+    const d1 = () => { let q; do q = away(() => P(btw(10, 1, 5, 1), btw(10, 1, 5, 1))); while(q.p[0].v > 0 && q.p[1].v > 0 || q.p.some(r => r.d < 5)); return q; }, d2 = () => { let q; do q = away(() => P(btw(4, 1, 5, 1), btw(4, 1, 5, 1), { f:1 })); while(!q.p.some(r => r.d === 4)); return q; }, d3 = () => P(btw(10, 1, 5, 1), W(0));
+    const t1 = () => { let q; do q = away(() => P(btw(3, 1, 5, 1), btw(3, 1, 5, 1), FR3)); while(q.p[0].v > 0 && q.p[1].v > 0); return q; }, t2 = () => ({ kind:"rd", p:shuffle([hun(), btw(10, 1, 4, 1)]) });
+    const sc = d => () => { const S2 = [[2, 5], [5, 5], [20, 5], [4, 5], [50, 2], [10, 2], [.5, 2], [.2, 5]], a = pick(S2), b = d ? pick(S2.filter(z => z !== a)) : a, h = () => { let n; do n = rnd(2, 11); while(n === 10); return rat(n * sgn(), 2); }; let p; do p = [h(), h()]; while(same(Math.abs(p[0].v), Math.abs(p[1].v)) || p.every(r => r.d === 1)); return { kind:"sc", p, s:[a[0], b[0]], ev:a[1] === b[1] ? a[1] : 5, }; };
+    return { sweet:[s1, s1, s2, s3], mild:[m2, m2, m4, m3], med:[d1, d1, d2, d3], spicy:[t1, t2, t2, sc(0), sc(1)] }[l];
+  }
+  /* 2.74: hundredths, not close to a tenth's end */
+  const hun = () => rat((rnd(1, 4) * 100 + rnd(1, 8) * 10 + pick([2, 3, 4, 6, 7, 8])) * sgn(), 100);
+  /* ---------------- tab 2: plot a point ---------------- */
+  function mk2(l){
+    const pl = (L, o) => () => { const q = pick(L)(); return Object.assign({}, q, { kind:"pl" }, o); }, one = f => () => Object.assign(f(), { kind:"pl" });
+    const base = mk1(l === "spicy" ? "med" : l), tw = (lo, hi, neg) => () => { let a, b; do { a = rnd(lo, hi) * (neg ? sgn() : 1); b = rnd(lo, hi) * (neg ? sgn() : 1); } while(Math.abs(a) === Math.abs(b)); return { kind:"tw", p:[W(a), W(b)], q1:neg ? 0 : 1 }; }, ax = neg => () => { const a = rnd(2, 5) * (neg ? -1 : 1); return { kind:"tw", ax:1, p:[W(0), W(a)], q1:neg ? 0 : 1 }; };
+    const rc = c => () => { let x0, x1, y0, y1; do { x0 = rnd(-5 * c, 2 * c); x1 = x0 + rnd(3 * c, 7 * c); y0 = rnd(-5 * c, 2 * c); y1 = y0 + rnd(2 * c, 6 * c); } while(x1 > 5 * c || y1 > 5 * c || x0 % c === 0 || y0 % c === 0 || x0 * x1 >= 0 || y0 * y1 >= 0 || x0 === y0); return { kind:"rc", r:[x0, x1, y0, y1].map(n => rat(n, c)), w:rnd(0, 3) }; };
+    const ft = () => { const SC = [.2, .5, 1, 2, 5, 10, 20, 50], i = pick([1, 2, 3, 4, 5, 6, 6, 5]), s = SC[i], lo = 6 * SC[i - 1] / s, big = pick([8, 9, 11, 12].filter(n => n / 2 > lo + .01)); let T; do { T = [[big * sgn(), rnd(2, 9) * sgn()], [rnd(2, 9) * sgn(), rnd(3, 11) * sgn()], [rnd(1, 11) * sgn(), rnd(2, 8) * sgn()]].map(z => hf() < .5 ? z : [z[1], z[0]]); } while(new Set(T.map(z => Math.sign(z[0]) + "/" + Math.sign(z[1]))).size < 3 || T.every(z => z[0] % 2 === 0 && z[1] % 2 === 0) || T.some(z => Math.abs(z[0]) === Math.abs(z[1]))); return { kind:"ft", s:[s, s], P:shuffle(T).map(z => z.map(n => rat(n, 2))) }; };
+    return { sweet:[one(base[0]), one(base[0]), tw(1, 6), ax(0)], mild:[one(base[0]), one(base[0]), tw(1, 5, 1), ax(1)], med:[one(base[0]), one(base[0]), one(base[2]), rc(2), rc(10)], spicy:[ft, ft, rc(10), () => Object.assign(pick(mk1("spicy").slice(0, 2))(), { kind:"pl" })] }[l];
+  }
+  /* ---------------- tab 3: the hidden point ---------------- */
+  const mk3 = l => ({ sweet:[() => ({ kind:"hu", c:1, q1:1, p:[W(rnd(0, 8)), W(rnd(0, 8))] })], mild:[() => ({ kind:"hu", c:2, p:[rat(rnd(-9, 9), 2), rat(rnd(-9, 9), 2)] })], med:[() => ({ kind:"hu", c:10, p:[btw(10, 0, 4, 1), btw(10, 0, 4, 1)] })], spicy:[() => ({ kind:"hu", c:10, bare:1, p:[btw(10, 0, 4, 1), btw(10, 0, 4, 1)] })] })[l];
+  /* ---------------- tab 4: points with a rule.  y = mx + b, or x is always a ---------------- */
+  const RL = (n, d, b) => ({ m:[n, d], b }), VR = a => ({ v:a }), mOf = r => r.m[0] / r.m[1], yAt = (r, x) => r6(r.m[0] * x / r.m[1] + r.b), fitsR = (r, p) => r.v != null ? same(p[0], r.v) : Math.abs(yAt(r, p[0]) - p[1]) < 1e-5;
+  const xI = `<span class="cX lvv">x</span>`, yI = `<span class="cY lvv">y</span>`, N = v => `<span class="nw">${vs(v, 3)}</span>`;
+  function sayR(r){
+    if(r.v != null) return `${xI} is always ${N(r.v)}`; const m = mOf(r), b = r.b, mo = b > 0 ? "more" : "less", a = N(Math.abs(b));
+    if(m === 0) return `${yI} is always ${N(b)}`; if(m === 1) return b ? `${yI} is ${a} ${mo} than ${xI}` : `${yI} is the same as ${xI}`; if(m === -1) return b ? `${xI} and ${yI} add to ${N(b)}` : `${yI} is the opposite of ${xI}`;
+    const t = m === 2 ? `double ${xI}` : m === .5 ? `half of ${xI}` : `${N(m)} times ${xI}`; return b ? `${yI} is ${a} ${mo} than ${t}` : `${yI} is ${t}`;
+  }
+  /* how y is worked out from x, in a sentence that is true */
+  function calcR(r, x){
+    if(r.v != null) return `${xI} is always ${N(r.v)}, whatever ${yI} is`; const m = mOf(r), b = r.b, y = yAt(r, x), X = N(x), Y = N(y), a = N(Math.abs(b)), mo = b > 0 ? "more" : "less";
+    if(m === 0) return `${yI} is always ${N(b)}, whatever ${xI} is`; if(m === 1) return b ? `${a} ${mo} than ${X} is ${Y}` : `${yI} is the same as ${xI}, so it is ${Y}`; if(m === -1) return b ? `${X} and ${Y} add to ${N(b)}` : `the opposite of ${X} is ${Y}`;
+    const t = m === 2 ? `double ${X}` : m === .5 ? `half of ${X}` : `${N(m)} times ${X}`; return b ? `${t} is ${N(r6(m * x))}, and ${a} ${mo} than that is ${Y}` : `${t} is ${Y}`;
+  }
+  function mk4(l){
+    const R1 = (L, o) => () => Object.assign({ kind:"ru", r:pick(L)() }, o), k = (a, b) => rnd(a, b) * sgn();
+    const wt = () => { const r = pick([() => RL(1, 1, k(1, 3)), () => RL(-1, 1, pick([-2, 1, 2, 3, 4])), () => RL(2, 1, k(0, 2) || 0), () => RL(1, 2, k(0, 2) || 0), () => RL(-1, 1, 0), () => RL(2, 1, 1)])(); return { kind:"wh", r, n:rnd(0, 1e6) }; };
+    return { sweet:[R1([() => RL(0, 1, rnd(2, 5)), () => RL(1, 1, 0), () => VR(rnd(2, 6)), () => RL(1, 1, rnd(1, 3))], { q1:1 })], mild:[R1([() => RL(1, 1, k(1, 3)), () => RL(1, 1, k(1, 3)), () => VR(-rnd(1, 4)), () => RL(0, 1, -rnd(1, 4))])], med:[R1([() => RL(-1, 1, rnd(1, 5)), () => RL(-1, 1, 0), () => RL(2, 1, 0), () => RL(1, 2, 0), () => RL(-1, 1, rnd(1, 5))])], spicy:[wt, wt, R1([() => RL(2, 1, pick([1, -1, 2, -2])), () => RL(1, 2, k(1, 2)), () => RL(-1, 1, -rnd(1, 3))])] }[l];
+  }
+
+  let lastL = "", lastK = "";
+  const FIRST = {
+    1:{ sweet:{ kind:"rd", p:[rat(5, 2), W(4)], q1:1 }, mild:{ kind:"rd", p:[rat(-7, 2), rat(3, 2)] }, med:{ kind:"rd", p:[rat(27, 10), rat(-14, 10)] }, spicy:{ kind:"rd", p:[rat(274, 100), rat(16, 10)] } },
+    2:{ sweet:{ kind:"tw", p:[W(2), W(5)], q1:1 }, mild:{ kind:"pl", p:[rat(-3, 2), rat(5, 2)] }, med:{ kind:"pl", p:[rat(-23, 10), rat(17, 10)] }, spicy:{ kind:"ft", s:[10, 10], P:[[rat(-8, 2), rat(3, 2)], [rat(6, 2), rat(-5, 2)], [rat(2, 2), rat(9, 2)]] } },
+    3:{ sweet:{ kind:"hu", c:1, q1:1, p:[W(6), W(3)] }, mild:{ kind:"hu", c:2, p:[rat(-5, 2), rat(7, 2)] }, med:{ kind:"hu", c:10, p:[rat(-17, 10), rat(32, 10)] }, spicy:{ kind:"hu", c:10, bare:1, p:[rat(23, 10), rat(-38, 10)] } },
+    4:{ sweet:{ kind:"ru", r:RL(1, 1, 2), q1:1 }, mild:{ kind:"ru", r:RL(1, 1, 2) }, med:{ kind:"ru", r:RL(-1, 1, 4) }, spicy:{ kind:"wh", r:RL(-1, 1, 3), n:5 } }
+  };
+  function atLev(t, l, i){ if(!LEVS.includes(l)) l = "sweet"; const q = i === 0 ? JSON.parse(JSON.stringify(FIRST[t][l])) : pick({ 1:mk1, 2:mk2, 3:mk3, 4:mk4 }[t](l))(); return Object.assign({ tab:t, l }, q); }
+  function makeQ(t, set){ let l = set.lev; if(l === "mix"){ do l = pick(LMIX); while(l === lastL && hf() < .8); } lastL = l; let q; for(let i = 0; i < 4; i++){ q = atLev(t, l); if(q.kind !== lastK) break; } lastK = q.kind; return q; }
+  const DEFQ = {}; TABS.forEach(t => { DEFQ[t] = () => atLev(t, S.set.lev === "mix" ? t === 1 || t === 2 ? "sweet" : "mild" : S.set.lev, 0); });
+  const qSig = q => q.kind + JSON.stringify([q.p, q.P, q.r, q.s, q.f, q.w, q.n]);
+  const okQ = () => ({ ok:true, msg:"" });
+  const outcomeOf = () => ["MA4-LIN-C-01", "Creates and displays number patterns and finds graphical solutions to problems involving linear relationships", false];
+
+  /* ---------------- what follows from the question ---------------- */
+  /* how many parts each square is cut into: the same both ways, unless the two numbers need different parts */
+  const joinC = (a, b) => a === 1 ? b : b === 1 ? a : a % b === 0 ? a : b % a === 0 ? b : a * b === 10 ? 10 : 0;
+  function cutsOf(L){ const [a, b] = [0, 1].map(i => L.reduce((m, p) => joinC(m, cutOf(p[i])) || Math.max(m, cutOf(p[i])), 1)); if(a === 100 || b === 100) return [100, 100]; const j = joinC(a, b); return j ? [j, j] : [a, b]; }
+  const winQ = (P, q1) => { const M = i => Math.ceil(Math.max(5, ...P.map(p => Math.abs(p[i])))); if(q1) return { x0:-.75, x1:Math.max(8, M(0)) + .7, y0:-.75, y1:Math.max(6, M(1)) + .7, ax:0, ay:0 }; const m = Math.max(M(0), M(1)); return { x0:-m - .6, x1:m + .6, y0:-m - .6, y1:m + .6 }; };
+  /* the square a point is in, with a little of what is around it */
+  const mid = v => isInt(v) ? v : Math.floor(v) + .5, winZ = p => ({ x0:mid(p[0]) - .72, x1:mid(p[0]) + .72, y0:mid(p[1]) - .72, y1:mid(p[1]) + .72 });
+  const mid10 = v => isInt(r6(v * 10)) ? v : (Math.floor(r6(v * 10)) + .5) / 10, winH = p => ({ x0:mid10(p[0]) - .078, x1:mid10(p[0]) + .078, y0:mid10(p[1]) - .078, y1:mid10(p[1]) + .078 });
+  const frac = q => S.set.form === "dec" ? 0 : S.set.form === "frac" || q.f ? 1 : 0;
+  function derive(q){
+    const R = { sx:1, sy:1 }, K = q.kind; const f0 = L => frac(q) && L.flat().every(r => r.d === 1 || VF2[r.d]) || L.flat().some(r => r.d === 3) ? 1 : 0;
+    if(K === "rd" || K === "pl" || K === "hu"){ const p = val(q.p), [cx, cy] = K === "hu" ? [q.c, q.c] : cutsOf([q.p]); Object.assign(R, { p, cx:Math.min(cx, 10), cy:Math.min(cy, 10), hun:cx === 100, f:f0([q.p]), w0:K === "hu" ? q.q1 ? { x0:-.75, x1:8.7, y0:-.75, y1:8.7, ax:0, ay:0 } : { x0:-5.6, x1:5.6, y0:-5.6, y1:5.6 } : winQ([p], q.q1 || q.own && p[0] >= 0 && p[1] >= 0 && Math.max(...p) <= 10), wz:winZ(p), zoom:cx > 1 }); if(R.hun) R.wh = winH(p); R.put = [{ n:"A", r:q.p, p }]; }
+    if(K === "tw"){ const p = val(q.p); Object.assign(R, { p, cx:1, cy:1, f:0, w0:winQ([p, [p[1], p[0]]], q.q1), put:[{ n:"A", r:q.p, p }, { n:"B", r:[q.p[1], q.p[0]], p:[p[1], p[0]] }] }); }
+    if(K === "rc"){ const [x0, x1, y0, y1] = q.r, C = [[x0, y1], [x1, y1], [x1, y0], [x0, y0]], o = [3, 0, 1, 2].map(i => C[(i + 1 + q.w) % 4]), c = cutsOf(C); Object.assign(R, { C:[o[0], o[1], o[2], o[3]], cx:c[0], cy:c[1], f:f0(C) }); R.put = [{ n:"D", r:o[3], p:val(o[3]) }]; R.p = R.put[0].p; R.w0 = winQ(C.map(val)); R.wz = winZ(R.p); R.zoom = true; R.gx = R.C.findIndex((z, i) => i < 3 && same(z[0].v, o[3][0].v)); R.gy = R.C.findIndex((z, i) => i < 3 && same(z[1].v, o[3][1].v)); }
+    if(K === "sc" || K === "ft"){ const L = K === "sc" ? [q.p] : q.P; Object.assign(R, { sx:q.s[0], sy:q.s[1], cx:2, cy:2, f:0, w0:{ x0:-6.45, x1:6.45, y0:-6.45, y1:6.45 }, put:L.map((r, i) => ({ n:"ABC"[i], r, p:val(r) })) }); R.p = R.put[0].p; R.T = L.map(r => [0, 1].map(i => rat(r6(r[i].n * q.s[i]), r[i].d))); R.T.forEach(z => z.forEach(r => { r.v = r6(r.v); })); if(K === "ft") R.big = Math.max(...R.put.flatMap(z => z.p.map(Math.abs))); }
+    if(K === "ru" || K === "wh"){ Object.assign(R, { r:q.r, cx:2, cy:2, f:0, w0:q.q1 ? { x0:-.75, x1:8.7, y0:-.75, y1:8.7, ax:0, ay:0 } : { x0:-6.45, x1:6.45, y0:-6.45, y1:6.45 }, rg:q.q1 ? [0, 8] : [-6, 6] }); Object.assign(R, midQ(q, R), oddQ(q, R)); if(K === "wh") Object.assign(R, whQ(q, R)); }
+    if(K === "hu"){ R.rg = q.q1 ? [0, 8] : [-5, 5]; R.N = (R.rg[1] - R.rg[0]) * q.c + 1; R.par = Math.floor(Math.log2(R.N)) + 1; }
+    if(!R.rg){ const m = Math.max(Math.floor(R.w0.x1), Math.floor(R.w0.y1)); R.rg = q.q1 || R.w0.x0 > -1 ? [0, m] : [-m, m]; }
+    if(K !== "hu" && K !== "ru" && K !== "wh" && !R.T) R.T = R.put.map(z => z.r);
+    return R;
+  }
+  const rgX = R => R.rg, rgY = R => [R.rg[0], Math.min(R.rg[1], Math.floor(R.w0.y1))];
+  /* a place between the whole numbers for the question about 1.3, and a point to test */
+  function seedOf(q){ let h = 11; for(const c of JSON.stringify(q.r) + (q.n || 0) + q.l) h = (h * 31 + c.charCodeAt(0)) >>> 0; return n => { h = (Math.imul(h, 1103515245) + 12345) >>> 0; return (h >>> 7) % n; }; }
+  function inW(R, p){ return p[0] >= R.rg[0] && p[0] <= R.rg[1] && p[1] >= R.rg[0] && p[1] <= R.rg[1]; }
+  function midQ(q, R){
+    const g = seedOf(q), r = q.r; for(let i = 0; i < 400; i++){ const t = (R.rg[0] * 10 + g((R.rg[1] - R.rg[0]) * 10)) / 10, x = r6(t); if(isInt(x) || isInt(2 * x) || Math.abs(x) < .6) continue; if(r.v != null){ if(x > R.rg[0] && x < R.rg[1]) return { mx:x, mp:[r.v, x] }; continue; } if(mOf(r) === .5 && !isInt(r6(x * 5))) continue; const p = [x, yAt(r, x)]; if(inW(R, p) && Math.abs(p[1]) > .15 && (mOf(r) === 0 || !same(p[0], p[1]) || mOf(r) === 1 && !r.b)) return { mx:x, mp:p }; } return { mx:1.3, mp:[1.3, yAt(r, 1.3)] };
+  }
+  function oddQ(q, R){
+    const g = seedOf(Object.assign({}, q, { n:77 })), r = q.r, yes = g(2) === 0; for(let i = 0; i < 600; i++){
+      const x = r6(R.rg[0] + g((R.rg[1] - R.rg[0]) * 2 + 1) / 2); if(r.v != null){ if(isInt(x) || !x) continue; const o = yes ? [r.v, x] : [x, r.v]; if(inW(R, o) && fitsR(r, o) === yes) return { op:o, oy:yes }; continue; }
+      if(isInt(x)) continue; const y = yAt(r, x), o = yes ? [x, y] : g(3) === 0 && mOf(r) !== -1 ? [y, x] : [x, mOf(r) === 1 && r.b ? r6(x - r.b) : mOf(r) === -1 && r.b ? r6(r.b + x) : mOf(r) === 2 ? r6(x + 2 + r.b) : r6(y + (g(2) ? 1 : -1))]; if(inW(R, o) && fitsR(r, o) === yes && !(R.mp && sameP(o, R.mp)) && isInt(r6(o[1] * 4)) && isInt(r6(o[0] * 4))) return { op:o, oy:yes };
+    } const o = [R.rg[0] + 1.5, r.v != null ? 1 : yAt(r, R.rg[0] + 1.5)]; return { op:o, oy:fitsR(r, o) };
+  }
+  /* the points to look at, and three rules that each fit one of them but not all of them */
+  function whQ(q, R){
+    const g = seedOf(q), r = q.r, P = []; for(let i = 0; i < 3000 && P.length < 5; i++){ if(i % 60 === 59) P.length = 0; const x = r6(R.rg[0] + g(25) / 2), p = [x, yAt(r, x)]; const w = isInt(p[0]) && isInt(p[1]); if(inW(R, p) && isInt(2 * p[1]) && !P.some(z => Math.abs(z[0] - x) < 1) && P.filter(z => (isInt(z[0]) && isInt(z[1])) === w).length < 3 && Math.abs(p[1]) <= 6) P.push(p); } P.sort((a, b) => a[0] - b[0]);
+    const C = []; P.forEach(p => { const d = r6(p[1] - p[0]), s = r6(p[0] + p[1]); if(isInt(d)) C.push(RL(1, 1, d)); if(isInt(s)) C.push(RL(-1, 1, s)); if(isInt(p[1])) C.push(RL(0, 1, p[1])); if(isInt(p[0])) C.push(VR(p[0])); if(same(p[1], 2 * p[0]) && p[0]) C.push(RL(2, 1, 0)); if(same(p[1], p[0] / 2) && p[0]) C.push(RL(1, 2, 0)); const e = r6(p[1] - 2 * p[0]); if(isInt(e) && Math.abs(e) <= 3) C.push(RL(2, 1, e)); });
+    const L = [], key = z => sayR(z), sd = new Set([key(r)]); C.sort((a, b) => (JSON.stringify(a) < JSON.stringify(b) ? -1 : 1)); for(let i = 0; i < 200 && L.length < 3; i++){ const z = C[g(C.length)], k = key(z); if(sd.has(k) || P.every(p => fitsR(z, p)) || L.some(w => (w.v != null) === (z.v != null) && (w.v != null || mOf(w) === mOf(z)) && i < 120)) continue; sd.add(k); L.push(z); }
+    return { P, L };
+  }
+
+  /* =====================================================================
+     THE STEPS
+     ===================================================================== */
+  const REVEAL = ["btw", "tn", "x", "y", "pair", "sq", "sqy", "way", "swap", "eq", "onax", "dx", "dy", "sc", "line", "mid", "odd", "whr"];
+  const STEPS = { rd:stepsRd, sc:stepsSc, pl:stepsPl, tw:stepsTw, rc:stepsRc, ft:stepsFt, hu:stepsHu, ru:stepsRu, wh:stepsRu };
+  function stepsFor(add0, q, R, set){ STEPS[q.kind](mixAdd(add0, q), q, R, set); }
+  const holdA = (q1, opts) => ({ q:q1, opts, ok:"", hold:true, keep:true, why:{} }), liveS = tip => liveD({});
+  const RLw = v => v > 0 ? "right" : "left", UDw = v => v > 0 ? "up" : "down", between = (a, b) => `${N(a)} and ${N(b)}`;
+  /* wrong readings that people really make, each with what went wrong */
+  function wrongC(r, c, f, i){
+    const v = r.v, T = x => cH(x, f), L = [], put = (z, why) => { if(z && !same(z.v, v) && !L.some(w => same(w[2], z.v))) L.push([T(z), why, z.v]); }, side = i ? "above" : "to the right of", oth = i ? "below" : "to the left of", back = i ? "lower" : "further left";
+    if(c === 100){ const t = Math.trunc(r6(v * 10)) / 10, s = Math.sign(v), k = Math.round(Math.abs(v - t) * 100), T3 = x => rat(Math.round(x * 1000), 1000); put(T3(t + s * k / 1000), `That is ${k} thousandths past ${N(t)}. These small parts are hundredths.`); if(k !== 5) put(T3(t + s * (10 - k) / 100), `That counts from ${N(r6(t + s * .1))}. Count from ${N(t)}.`); put(T3(t + s * k / 10), `That is ${k} tenths past ${N(t)}. It has to be before ${N(r6(t + s * .1))}.`); return L.map(z => z.slice(0, 2)); }
+    if(isInt(v)){ if(v) put(W(-v), `The point is ${v > 0 ? side : oth} zero.`); put(W(v + 1), "Count the squares from zero again."); put(W(v - 1), "Count the squares from zero again."); return L.map(z => z.slice(0, 2)); }
+    const a = Math.trunc(v), s = Math.sign(v), k = Math.round(Math.abs(v - a) * c), far = a + s, R_ = (n, d) => rat(n, d);
+    const tenth = () => { if(c < 10 && c > 1) put(R_(a * 10 + s * k, 10), c === 2 ? `${N(r6(a + s * .1))} is only just past ${N(a)}. This is halfway to ${N(far)}.` : `That says ${k} ${k === 1 ? "tenth" : "tenths"}. The square is cut into ${c}, so each part is ${stepW(c, f)}.`); };
+    tenth(); if(v < 0) put(R_((far) * c - (c - k), c), `${T(R_(far * c - (c - k), c))} is ${back} than ${N(far)}. This point is between ${between(far, a)}.`); if(k * 2 !== c) put(R_(a * c + s * (c - k), c), `That counts the parts from ${N(far)}. Count from ${N(a)}, the one closer to zero.`); if(v > 0) put(R_(far * c + k, c), `It hasn’t reached ${N(far)} yet, so it can’t be more than ${N(far)}.`); else put(R_(-r.n, r.d), `The point is ${oth} zero.`); if(k > 1) put(R_(a * c + s * (k - 1), c), "Count the parts again: the hops, not the lines."); put(R_(a * c + s * (k + 1), c), "Count the parts again: the hops, not the lines.");
+    return L.map(z => z.slice(0, 2));
+  }
+  /* why the right reading is right */
+  function whyC(r, c, f, i){ const v = r.v; if(!v) return i ? `it is on the x‑axis, so it isn’t up or down at all.` : `it is on the y‑axis, so it doesn’t go across at all.`; if(c === 100){ const t = Math.trunc(r6(v * 10)) / 10, k = Math.round(Math.abs(v - t) * 100); return `${k} hundredths past ${N(t)}.`; } if(isInt(v)) return `it is on the line for ${N(v)}.`; const a = Math.trunc(v), k = Math.round(Math.abs(v - a) * c); return c === 2 ? `halfway between ${between(Math.min(a, a + Math.sign(v)), Math.max(a, a + Math.sign(v)))}.` : `${k} ${k === 1 ? PARTW[c] : PARTS[c]} past ${N(a)}${v < 0 ? `, going ${i ? "down" : "left"}` : ""}.`; }
+  const askC = (R, r, i, c, q1) => { const y0 = R.q1; return askD(i ? y0 ? `How far up? What is ${yI}?` : `Up or down? What is ${yI}?` : `Across first. What is ${xI}?`, [[cH(r, R.f), Yes(whyC(r, c, R.f, i))], ...wrongC(r, c, R.f, i)], { n:r.d > 2 ? 4 : 3 }); };
+  function pairA(T, R, p){ const [x, y] = T, f = R.f, o = r => rat(-r.n, r.d), L = [[plH(T, f), Yes(`across comes first, then ${p[1] < 0 ? "down" : "up"}.`)]]; if(!same(x.v, y.v)) L.push([plH([y, x], f), `${xI} comes first: how far across. Then ${yI}.`]); if(x.v && !R.q1) L.push([plH([o(x), y], f), "That is on the other side of the y‑axis."]); if(y.v && !R.q1) L.push([plH([x, o(y)], f), "That is on the other side of the x‑axis."]); if(R.q1) L.push(["Either way round", `${plH(T, f)} and ${plH([y, x], f)} are two different places.`]); return askD("How do we write it?", L); }
+  const wayW = (T, f) => { const [x, y] = T, a = x.v ? `${cX(cH(rat(Math.abs(x.n), x.d), f))} to the ${RLw(x.v)}` : "", b = y.v ? `${cY(cH(rat(Math.abs(y.n), y.d), f))} ${UDw(y.v)}` : ""; return a && b ? `${a}, then ${b}` : a || b; };
+  const PLUS = (n, T, f) => `<b>${n}</b>${pH(T, f)}`;
+
+  function stepsRd(add, q, R, set){
+    const T = q.p, p = R.p, ex = set.what, i0 = isInt(p[0]) ? 1 : 0, c = [R.cx, R.cy], w = i => i ? yI : xI; R.q1 = q.q1; R.zi = "zoom"; R.zo = "out";
+    if(ex && R.zoom && (q.l !== "sweet" || q.own)){ const v = p[i0], a = Math.floor(v), L = [[between(a, a + 1), Yes(i0 ? "follow it across to the y‑axis." : "follow it to the x‑axis.")]]; if(a !== -1) L.push([between(-a - 1, -a), `That is on the other side of zero.`]); L.push([between(a + 1, a + 2), `It is ${i0 ? "below" : "to the left of"} ${N(a + 1)}.`], [between(a - 1, a), `It is ${i0 ? "above" : "to the right of"} ${N(a)}.`]); add("btw", "Between the lines", "It isn’t where two lines cross. That’s fine: there are numbers in between too.", { ask:askD(i0 ? "Which two whole numbers is it between, up and down?" : "Which two whole numbers is it between, across?", L), w:[LINE(`${w(i0)} is between ${between(a, a + 1)}`, { gate:"btw" })] }); }
+    if(R.zoom){ const one = R.cx === R.cy ? `The squares are cut into <b>${R.cx}</b> equal parts, so each small part is ${R.f ? `one ${PARTW[R.cx]}` : N(1 / R.cx)}.` : `The squares are cut into <b>${R.cx}</b> equal parts across, and <b>${R.cy}</b> up.`; add("zoom", "Look closer", R.cx === 2 ? "Halfway across each square there is another line." : "There are more lines between the lines.", { dur:2200, say:`From one line to the next is 1. ${one}` }); }
+    if(R.hun){ const j = p.findIndex(v => !isInt(r6(v * 10))), v = p[j], t = Math.floor(r6(v * 10)) / 10, D = x => N(r6(x)), bt = x => `${D(x)} and ${D(x + .1)}`; add("tn", "Still between", "It isn’t on a small line either.", { ask:askD(j ? "Which two tenths is it between, up and down?" : "Which two tenths is it between, across?", [[bt(t), Yes("count the tenths from the whole number.")], [bt(t + .1), `It is ${j ? "below" : "to the left of"} ${D(t + .1)}.`], [bt(t - .1), `It is ${j ? "above" : "to the right of"} ${D(t)}.`]]), w:[LINE(`${w(j)} is between ${bt(t)}`, { gate:"tn" })] }); add("zoom2", "Look closer again", "Every small part can be cut into 10 as well.", { dur:2200, say:`From one tenth to the next is 0.1. Cut it into <b>10</b> equal parts, and each one is 0.01.` }); }
+    [0, 1].forEach(i => { const cc = R.hun ? isInt(r6(p[i] * 10)) ? 10 : 100 : c[i]; let A = askC(R, T[i], i, cc); if(R.hun && cc === 10) A = askD(i ? `Up or down? What is ${yI}?` : `Across first. What is ${xI}?`, [[cH(T[i]), Yes(whyC(T[i], 10, 0, i))], ...wrongC(T[i], 10, 0, i)], { n:4 }); add(i ? "y" : "x", i ? R.q1 ? "Then up" : "Then up or down" : "Across first", i ? "Follow it to the y‑axis." : "Follow it to the x‑axis.", { ask:A, w:[LINE(`${w(i)} = ${cH(T[i], R.f)}`, { gate:i ? "y" : "x" })] }); });
+    add("pair", "Write it down", "The x‑coordinate, then the y‑coordinate, in brackets, with a comma between them.", { ask:pairA(T, R, p), w:[LINE(PLUS("P", T, R.f), { ans:true, gate:"pair" })] });
+    add("out", R.zoom ? "Step back" : "From zero", "Always from zero, and across first.", { dur:2200, say:`${PLUS("P", T, R.f)}: ${wayW(T, R.f)}.` });
+    add("live", "Explore", "Move the point, and watch the two numbers.", liveS());
+  }
+  const EVW = q => `${vs(r6(q.ev * q.s[0]), 3)}`;
+  function stepsSc(add, q, R, set){
+    const T = R.T[0], p = R.p, two = !same(R.sx, R.sy), sq = i => { const s = q.s[i], ev = q.ev, lab = N(r6(ev * s)); return askD(two ? `What is each square worth ${i ? "going up" : "going across"}?` : "What is each square worth?", [[N(s), Yes(`${ev} squares make ${lab}, so each one is ${lab} ÷ ${ev}.`)], [N(r6(ev * s)), `${lab} is ${ev} squares from zero, not one.`], [N(1), `Then ${ev} squares would be ${ev}, not ${lab}.`], [N(ev), `That is how many squares there are, not what each one is worth.`], [N(r6(s * 2)), `Then ${ev} squares would be ${N(r6(ev * s * 2))}.`]].filter((z, j) => !j || z[0] !== N(s))); }; R.zi = R.zo = null;
+    add("sq", "Read the scale", "Look at the numbers on the axis, not only at the squares.", { ask:sq(0), w:[LINE(two ? `1 square across is ${N(R.sx)}` : `1 square is ${N(R.sx)}`, { gate:"sq" })] }); if(two) add("sqy", "The other scale", "The two axes don’t have to be the same.", { ask:sq(1), w:[LINE(`1 square up is ${N(R.sy)}`, { gate:"sqy" })] });
+    [0, 1].forEach(i => { const v = T[i].v, s = q.s[i], n = p[i], L = [], put = (x, why) => { x = r6(x); if(!same(x, v) && !L.some(z => same(z[2], x))) L.push([N(x), why, x]); }; put(n, `That counts the squares. Each square is worth ${N(s)}.`); if(!isInt(n)){ put(Math.trunc(n) * s + Math.sign(n) * .5, `Half of a square is half of ${N(s)}, not a half.`); put((Math.trunc(n) + Math.sign(n)) * s, `It is halfway between ${N(r6(Math.floor(n) * s))} and ${N(r6(Math.ceil(n) * s))}.`); } put(-v, `The point is ${i ? v > 0 ? "above" : "below" : v > 0 ? "to the right of" : "to the left of"} zero.`); put((n + 1) * s, "Count the squares from zero again."); add(i ? "y" : "x", i ? "Then up or down" : "Across first", i ? "Follow it to the y‑axis." : "Follow it to the x‑axis.", { ask:askD(i ? `Up or down? What is ${yI}?` : `Across first. What is ${xI}?`, [[N(v), Yes(`${N(Math.abs(n))} squares, and each one is ${N(s)}.`)], ...L.map(z => z.slice(0, 2))], { n:4 }), w:[LINE(`${i ? yI : xI} = ${N(v)}`, { gate:i ? "y" : "x" })] }); });
+    add("pair", "Write it down", "The x‑coordinate, then the y‑coordinate, in brackets, with a comma between them.", { ask:pairA(T, R, p), w:[LINE(PLUS("P", T, 0), { ans:true, gate:"pair" })] });
+    add("out", "From zero", "The numbers on the axes say how far, not the squares.", { dur:1900, say:`${PLUS("P", T, 0)}: ${wayW(T, 0)}.` }); add("live", "Explore", "Move the point, and watch the two numbers.", liveS());
+  }
+
+  /* ---------------- tab 2 ---------------- */
+  function dirA(T, R){
+    const [x, y] = T, Wd = (a, b) => `${cap(RLw(a))}, then ${UDw(b)}`, L = [];
+    if(R.q1 || !x.v || !y.v){ return askD(`<b>A</b>${plH(T, R.f)}. Which number says how far across?`, [[`The first one, ${cH(x, R.f)}`, Yes("across, then up or down.")], [`The second one, ${cH(y, R.f)}`, "The second number says how far up or down."], ["The bigger one", "It doesn’t matter which is bigger. The first number is always across."]]); }
+    L.push([Wd(x.v, y.v), Yes(`${cH(x, R.f)} is to the ${RLw(x.v)} of zero, and ${cH(y, R.f)} is ${y.v > 0 ? "above" : "below"} it.`)], [Wd(-x.v, y.v), `${cH(x, R.f)} is ${x.v > 0 ? "positive" : "negative"}, so it is to the ${RLw(x.v)} of zero.`], [Wd(x.v, -y.v), `${cH(y, R.f)} is ${y.v > 0 ? "positive" : "negative"}, so it is ${y.v > 0 ? "above" : "below"} zero.`], [Wd(-x.v, -y.v), "Check the sign of each number."]); return askD(`<b>A</b>${plH(T, R.f)}. Which way do we go from zero?`, L, { n:4 });
+  }
+  const putStep = (add, tip) => add("put", "Put it there", tip || "Tap the plane, or drag. The arrows move it one small part at a time.", { dur:700, hands:true, sideKey:"put", side:() => putCard() });
+  /* how the class's own point compares, in words */
+  const pastW = (r, c, f, i) => isInt(r.v) ? "" : c === 2 ? `${cH(r, f)} is halfway between ${between(Math.floor(r.v), Math.ceil(r.v))}.` : `${cH(r, f)} is ${whyC(r, c, f, i)}`;
+  function swapA(T, R){ const [x, y] = [T[0].v, T[1].v], a = y > x, w = z => z ? "Further right, and lower down" : "Further left, and higher up"; return askD(`Swap the numbers: ${plH([T[1], T[0]], R.f)}. Where would that be?`, [[w(a), Yes(`${cH(T[1], R.f)} across is ${a ? "further right" : "further left"} than ${cH(T[0], R.f)}, and ${cH(T[0], R.f)} is ${a ? "lower" : "higher"} than ${cH(T[1], R.f)}.`)], [w(!a), `Compare the first numbers: is ${cH(T[1], R.f)} further right than ${cH(T[0], R.f)}, or not?`], ["In the same place", "The first number is always across, so the order matters."]]); }
+  const eqA = () => askD("When would swapping the numbers make no difference?", [["When they are equal", Yes("then it is the same distance across and up.")], ["When they are both positive", `Try (2, 5) and (5, 2). They are two different places.`], ["Never", "Try (3, 3). What happens when you swap them?"]]);
+  function stepsPl(add, q, R, set){
+    const T = q.p, ex = set.what, cs = R.hun ? [10, 10] : [R.cx, R.cy], hu = i => R.hun && !isInt(r6(T[i].v * 10)); R.q1 = q.q1 || R.w0.x0 > -1; R.zi = R.zoom ? "close" : null; R.zo = ex && !same(T[0].v, T[1].v) ? "swap" : "live";
+    if(ex) add("way", "Which way?", "Always from zero, and across first.", { ask:dirA(T, R) });
+    putStep(add); add("see", "From zero", "Across first, then up or down.", { dur:2400, say:`${PLUS("A", T, R.f)}: ${wayW(T, R.f)}.`, w:[LINE(PLUS("A", T, R.f), { ans:true })] });
+    if(R.zoom){ const say = [0, 1].map(i => pastW(T[i], hu(i) ? 100 : cs[i], R.f, i)).filter(Boolean).join(" "); add("close", "Look closer", "Count the small parts from the whole number.", { dur:2600, say, w:[0, 1].filter(i => !isInt(T[i].v)).map(i => SENT(pastW(T[i], hu(i) ? 100 : cs[i], R.f, i))) }); }
+    if(ex && !same(T[0].v, T[1].v)) add("swap", "Does the order matter?", "The same two numbers, the other way round.", { ask:swapA(T, R), w:[SENT(`${plH([T[1], T[0]], R.f)} is a different place.`, { gate:"swap" })] });
+    add("live", "Explore", "Move the point, and watch the two numbers.", liveS());
+  }
+  function stepsTw(add, q, R, set){
+    const [A, B] = R.put, ax = q.ax; R.q1 = q.q1; R.zi = R.zo = null;
+    add("guess", "Decide first", "The same two numbers, in a different order.", { ask:holdA(`Are ${plH(A.r, 0)} and ${plH(B.r, 0)} the same place?`, [["s", "The same place"], ["d", "Two different places"]]) });
+    putStep(add, "Choose A or B, then tap the plane."); add("see", "From zero", "The first number is always across.", { tipNow:() => `The first number is always across.${verdict("guess", { s:"they are the same place", d:"they are two different places" }, "d")}`, dur:2800, say:`${PLUS("A", A.r, 0)}: ${wayW(A.r, 0)}. ${PLUS("B", B.r, 0)}: ${wayW(B.r, 0)}.`, w:[LINE(PLUS("A", A.r, 0)), LINE(PLUS("B", B.r, 0), { ans:true })] });
+    if(ax) add("onax", "On an axis", "One of its numbers is zero.", { ask:askD("Which one is on the y‑axis?", [[`${PLUS("A", A.r, 0)}`, Yes(`its ${xI} is 0, so it doesn’t go across at all.`)], [`${PLUS("B", B.r, 0)}`, `B goes ${RLw(B.p[0])} and then stays there: its ${yI} is 0. It is on the x‑axis.`], ["Neither of them", "One of them doesn’t go across at all. Which one?"]]), w:[SENT(`On the y‑axis, ${xI} is 0. On the x‑axis, ${yI} is 0.`, { gate:"onax" })] });
+    if(set.what) add("eq", "Swapping them", "Try a few pairs in your head.", { ask:eqA(), w:[SENT("The order matters, unless the two numbers are equal.", { gate:"eq" })] }); add("live", "Explore", "Move the point. Turn on its swap, and watch them both.", liveS());
+  }
+  function stepsRc(add, q, R, set){
+    const D = R.C[3], nx = "ABC"[R.gx], ny = "ABC"[R.gy], f = R.f, T = i => PLUS("ABCD"[i], R.C[i], f), oth = "ABC".split("").find(n => n !== nx && n !== ny), io = "ABC".indexOf(oth), low = D[1].v < R.C[R.gx][1].v; R.zi = R.zo = null;
+    putStep(add, "Where does D have to go to make a rectangle?");
+    add("dx", "Straight up and down", `D is straight ${low ? "below" : "above"} ${nx}.`, { ask:askD(`What is the ${xI}‑coordinate of D?`, [[cH(D[0], f), Yes(`it is straight ${low ? "below" : "above"} ${nx}, so it is just as far across.`)], [cH(R.C[io][0], f), `That is ${oth}, on the other side of the rectangle.`], [cH(R.C[R.gx][1], f), `That is how far up ${nx} is. Which number says how far across?`]]), w:[SENT(`${nx} and D have the same ${xI}‑coordinate.`, { gate:"dx" })] });
+    add("dy", "Straight across", `D is level with ${ny}.`, { ask:askD(`What is the ${yI}‑coordinate of D?`, [[cH(D[1], f), Yes(`it is level with ${ny}, so it is just as far ${D[1].v < 0 ? "down" : "up"}.`)], [cH(R.C[io][1], f), `That is ${oth}, on the other side of the rectangle.`], [cH(R.C[R.gy][0], f), `That is how far across ${ny} is.`]]), w:[SENT(`${ny} and D have the same ${yI}‑coordinate.`, { gate:"dy" })] });
+    add("see", "The rectangle", "Points in a line up and down have the same x‑coordinate. Points in a line across have the same y‑coordinate.", { dur:1700, say:`${T(3)}: the ${xI}‑coordinate of ${nx}, and the ${yI}‑coordinate of ${ny}.`, w:[LINE(T(3), { ans:true })] }); add("live", "Explore", "Move the point, and watch the two numbers.", liveS());
+  }
+  const SCL = [.1, .2, .5, 1, 2, 5, 10, 20, 50, 100];
+  function stepsFt(add, q, R, set){
+    const s = q.s[0], i = SCL.indexOf(s), lo = SCL[i - 1], hi = SCL[i + 1], F = z => R.put.some(w => w.p.some(v => Math.abs(v * s) > 6 * z + 1e-9)), off = z => R.T.flat().map(r => r.v).sort((a, b) => Math.abs(b) - Math.abs(a))[0], big = off(); R.zi = R.zo = null; R.nz = 1;
+    add("sc", "Choose a scale", "The plane goes 6 squares each way.", { ask:askD(`${R.put.map((z, j) => `<b>${z.n}</b>${plH(R.T[j], 0)}`).join(", ")}. What should each square be worth?`, [[N(s), Yes(`6 squares reach ${N(r6(6 * s))}, and ${N(big)} fits.`)], [N(lo), `6 squares would only reach ${N(r6(6 * lo))}, so ${N(big)} would be off the plane.`], [N(hi), `They fit, but they are crowded into the middle, where they are harder to read. Is there a better one?`]]), w:[LINE(`1 square is ${N(s)}`, { gate:"sc" })] });
+    putStep(add, "Choose a point, then tap the plane. Some of them are between the lines."); add("see", "All three", "Each one from zero, and across first.", { dur:1900, say:R.put.map((z, j) => PLUS(z.n, R.T[j], 0)).join(", ") + ".", w:R.put.map((z, j) => LINE(PLUS(z.n, R.T[j], 0), j === 2 ? { ans:true } : {})) }); add("live", "Explore", "Move the point, and watch the two numbers.", liveS());
+  }
+
+  /* ---------------- tab 3 ---------------- */
+  function stepsHu(add, q, R, set){
+    const T = q.p; R.zi = R.zo = null; R.q1 = q.q1; const m = (R.rg[0] + R.rg[1]) / 2, half = "It halves what is left, across and up, whichever way the answer goes.";
+    add("hunt", "Find it", "Tap the plane to choose a place. Then press Guess.", { dur:700, hands:true, sideKey:"hunt", side:() => huntCard() });
+    add("found", "There it is", "", { tipNow:() => { const L = S.live && S.live.G, n = L ? L.length : 0; return L && L.won ? `Found in ${n} ${n === 1 ? "guess" : "guesses"}. It can always be done in ${R.par}.` : `It can always be done in ${R.par} guesses.`; }, dur:1300, say:`It was at ${plH(T, R.f)}: ${wayW(T, R.f)}.`, w:[LINE(plH(T, R.f), { ans:true }), SENT(`It can always be done in ${R.par} guesses.`)] });
+    if(set.what) add("best", "The best way to guess", "Think about how much each guess rules out.", { ask:askD("Which first guess rules out the most, for sure?", [[`The middle, ${plH([rat(m, 1), rat(m, 1)], 0)}`, Yes(half.charAt(0).toLowerCase() + half.slice(1))], [`A corner, ${plH([W(R.rg[1]), W(R.rg[1])], 0)}`, "If it isn’t there, nearly everything is still left."], ["It makes no difference", "Try it: after a guess in the middle, how much of the plane is left?"]]), w:[SENT(`Guess in the middle of what is left. ${half}`, { gate:"best" })] });
+  }
+
+  /* ---------------- tab 4 ---------------- */
+  function midA(r, R){
+    const x = R.mx, v = r.v != null; if(v) return askD(`${yI} is ${N(x)}. What is ${xI}?`, [[N(r.v), Yes(calcR(r, x) + ".")], [N(x), `That is ${yI}. ${cap(xI)} is always ${N(r.v)}.`], [N(r6(r.v + x)), "Nothing is added here."]]);
+    const m = mOf(r), b = r.b, y = R.mp[1], a = Math.abs(b), t = Math.trunc(x), L = [], put = (z, why) => { z = r6(z); if(!same(z, y) && !L.some(w => same(w[2], z))) L.push([N(z), why, z]); };
+    if(m === 0){ put(x, `That is ${xI}. ${cap(yI)} is always ${N(b)}, whatever ${xI} is.`); put(b + x, `Nothing is added. ${cap(yI)} is always ${N(b)}.`); }
+    else if(m === 1){ if(b){ put(t + b, `That is ${N(a)} ${b > 0 ? "more" : "less"} than ${N(t)}, not ${N(x)}.`); put(x - b, `That is ${N(a)} ${b > 0 ? "less" : "more"} than ${N(x)}.`); put(x * b, `That is ${N(b)} times ${N(x)}.`); } else { put(-x, "That is the opposite."); put(t, `The same number, so not only ${N(t)}.`); } }
+    else if(m === -1){ if(b){ put(x + b, `${N(x)} and ${N(r6(x + b))} don’t add to ${N(b)}.`); put(b - t, `${N(x)} and ${N(b - t)} add to ${N(r6(x + b - t))}, not ${N(b)}.`); put(x - b, `${N(x)} and ${N(r6(x - b))} add to ${N(r6(2 * x - b))}, not ${N(b)}.`); } else { put(x, "That is the same number, not its opposite."); put(0, "Only 0 has 0 as its opposite."); put(-t, `The opposite of ${N(x)}, not of ${N(t)}.`); } }
+    else { const md = m === 2 ? "double" : "half of"; put(m * x, `That is ${md} ${N(x)}. There is still ${N(a)} ${b > 0 ? "more" : "less"} to go.`); if(b) put(m * (x + b), `${m === 2 ? "Double" : "Halve"} ${xI} first, and then find ${N(a)} ${b > 0 ? "more" : "less"}.`); put(m === 2 ? x + 2 + b : x - .5 + b, m === 2 ? "Double is 2 times, not 2 more." : "Half of it, not a half less."); put(x / m + b, m === 2 ? "That is half, not double." : "That is double, not half."); put(m * t + b, `That starts from ${N(t)}, not ${N(x)}.`); }
+    return askD(`${xI} is ${N(x)}. What is ${yI}?`, [[N(y), Yes(calcR(r, x) + ".")], ...L.map(z => z.slice(0, 2))], { n:4 });
+  }
+  const PXN = p => `<span class="nw pr">(${vs(p[0], 3)}, ${vs(p[1], 3)})</span>`;
+  /* does this point fit? said with its own numbers */
+  function oddW(r, o, yes){ if(r.v != null) return yes ? `${xI} is ${N(o[0])}, and that is all it needs` : `${xI} has to be ${N(r.v)}, and here it is ${N(o[0])}`; const m = mOf(r), y = N(o[1]); if(m === 0) return yes ? `${yI} is ${y}, and that is all it needs` : `${yI} has to be ${N(r.b)}, and here it is ${y}`; if(m === -1 && r.b) return `${N(o[0])} and ${y} add to ${N(r6(o[0] + o[1]))}${yes ? "" : `, not ${N(r.b)}`}`; return calcR(r, o[0]) + (yes ? "" : `, not ${y}`); }
+  function stepsRu(add, q, R, set){
+    const r = q.r, wh_ = q.kind === "wh"; R.q1 = q.q1; R.zi = R.zo = null;
+    if(wh_){ const bad = z => { const y = R.P.find(p => fitsR(z, p)), n = R.P.find(p => !fitsR(z, p)); return `True for ${PXN(y)}, but not for ${PXN(n)}.`; }; add("whr", "What do they share?", "Try each rule on every point, not only on the first one.", { ask:askD("Which rule fits all of them?", [[cap(sayR(r)), Yes("it works for every one of them.")], ...R.L.map(z => [cap(sayR(z)), bad(z)])], { n:4 }), w:[LINE(`<span class="ruT">${cap(sayR(r))}</span>`, { gate:"whr" }), LINE(tabP(R.P), { tab:true, gate:"whr" })] }); }
+    else add("try", "Find some points", "Tap the plane to put a point there. Tap it again to take it away.", { dur:700, hands:true, sideKey:"try", side:() => tryCard(), w:[LINE(`<span class="ruT">${cap(sayR(r))}</span>`)] });
+    add("line", "Look at them all", wh_ ? "Here are some more that fit the rule." : "", { dur:1700, tipNow:wh_ ? null : () => S.live && S.live.pts && S.live.pts.some(p => fitsR(r, p)) ? "Here are yours, and some more that fit the rule." : "Here are some that fit the rule.", ask:askD("What do you notice?", [["They are all on one straight line", Yes("every one of them, whole numbers or not.")], ["They are scattered anywhere", "Look along them from one end to the other."], ["They make a curve", "Hold a ruler against the board."]]), w:[SENT("All of the points are on one straight line.", { gate:"line" })] });
+    add("mid", "Between the whole numbers", "The rule works for every number, not only for whole ones.", { ask:midA(r, R), w:[LINE(`${PXN(R.mp)} fits the rule`, { gate:"mid" })] });
+    if(set.what){ const o = R.op, no = oddW(r, o, R.oy); add("odd", "Is this one of them?", "Use the rule first. Then look at the line.", { ask:askD(`Is ${PXN(o)} one of them?`, R.oy ? [["Yes", `Right: ${no}.`], ["No", `Check with the rule: ${no}.`]] : [["No", `Right: ${no}.`], ["Yes", `Check with the rule: ${no}.`]], { n:2 }), w:[SENT(`${PXN(o)} ${R.oy ? "is" : "isn’t"} one of them.`, { gate:"odd", ans:true })] }); }
+    add("live", "Explore", "Move the point. It turns green when it fits the rule.", liveS());
+  }
+  const tabP = L => `<table class="rec2"><tr><th class="cX">x</th><th class="cY">y</th></tr>${L.map(p => `<tr><td>${vs(p[0], 3)}</td><td>${vs(p[1], 3)}</td></tr>`).join("")}</table>`;
+
+  /* =====================================================================
+     THE PICTURES
+     ===================================================================== */
+  function sceneRaw(k){ const sp = [], b = roomK(k); G.hits = []; G.H1 = null; if(!G.card) G.F0 = planeF(b, S.R.w0); ({ rd:pRd, sc:pRd, pl:pPl, tw:pPl, rc:pPl, ft:pPl, hu:pHu, ru:pRu, wh:pRu })[S.q.kind](sp, k, b); return sp; }
+  /* how wide the numbers up the side are: on the whole plane, and close in */
+  function sideWd(R, i, c, z, p){ const fs = clamp(G.u * .84, 11.5, 21), m = Math.max(Math.abs(Math.ceil(R.w0.y0)), Math.floor(R.w0.y1)), w0 = Math.max(txW(vs(r6((R.w0.y0 < -1 ? -m : m) * (R.sy || 1)), 3), fs), txW("5", fs)); if(z <= 0) return w0; const a = Math.floor(p), W1 = Math.max(txW(vs(a), fs), txW(vs(a + 1), fs), ...(c === 100 ? [-.07, 0, .07].map(e => txW(vs(r6(Math.round((p + e) * 100) / 100)), fs * .92)) : [...Array(c).keys()].map(j => txW(cT(rat(a * c + j, c), R.f && VF2[c]), fs * .92)))); return lerp(w0, W1, z); }
+  /* a plane that is as wide as it is high, and no wider: when there is nothing to find outside it */
+  const sqB = b => { const s = Math.min(b.w, b.h); return { x:b.x + (b.w - s) / 2, y:b.y + (b.h - s) / 2, w:s, h:s }; };
+  const optOf = (R, o) => Object.assign({ cx:R.cx, cy:R.cy, f:R.f, sx:R.sx, sy:R.sy }, o);
+  const partsT = (n, c) => `${n} ${n === 1 ? PARTW[c] : PARTS[c]}`;
+  /* the hops from a whole number (or, for hundredths, from a tenth) to a coordinate */
+  function hopsTo(sp, key, F, D, i, v, c, t, o){ if(t <= 0 || S.R.hun && c < 100) return; if(c === 100){ const a = Math.trunc(r6(v * 10)) / 10, n = Math.round(Math.abs(v - a) * 100); if(n) hopS(sp, key, F, D, i, a, n, Math.sign(v), 100, t, partsT(n, 100), { o }); return; } if(isInt(v)) return; const a = Math.trunc(v), n = Math.round(Math.abs(v - a) * c); hopS(sp, key, F, D, i, a, n, Math.sign(v), c, t, partsT(n, c), { o }); }
+
+  /* ---------------- tab 1 ---------------- */
+  function pRd(sp, k, b){
+    const q = S.q, R = S.R, u = G.u, L = liveAt(k); if(L) return pLive(sp, b, L);
+    const sc = q.kind === "sc", p = R.p, F0 = planeF(b, R.w0), z1 = R.zoom && !G.card ? pg(k, "zoom", 0, .95) : 0, z2 = R.hun ? pg(k, "zoom2", 0, .95) : 0, out = R.zoom ? pg(k, "out", 0, .62) : 0, pa = pg(k, "out", R.zoom ? .6 : .1, 1); let F = F0;
+    if(z1 > 0 && out < 1){ const Fz = planeF(b, R.wz), Fh = R.hun ? planeF(b, R.wh) : null; F = out > 0 ? zmF(R.hun ? Fh : Fz, F0, out) : z2 > 0 ? zmF(Fz, Fh, z2) : zmF(F0, Fz, z1); }
+    const z = z1 * (1 - out), hd = z2 * (1 - out), x = rv(k, "x"), y = rv(k, "y"), known = rv(k, "pair") > .5, cc = i => R.hun ? isInt(r6(p[i] * 10)) ? 10 : 100 : i ? R.cy : R.cx, D = bwS(sp, F, optOf(R, { ct:sc ? 0 : z, hd, tn:R.hun, fx:R.hun && cc(0) < 100 ? x * z1 * (1 - z2) * (1 - out) : x * z, fy:R.hun && cc(1) < 100 ? y * z1 * (1 - z2) * (1 - out) : y * z, ev:sc && rv(k, "sq") < .5 ? q.ev : 1, w:sideWd(R, 1, R.hun && z2 > .5 ? 100 : R.cy, z, p[1]) }));
+    if(!G.card){
+      const px = pg(k, "x", 0, .75), py = pg(k, "y", 0, .75), bt = !isInt(p[0]) || !R.zoom ? 0 : 1, bw = rv(k, "btw"); if(k >= (IDX.x == null ? 99 : IDX.x) || bw > 0 && IDX.btw != null){ const lead = k < IDX.x ? bw * (1 - z1) : 1; dropS(sp, "d", F, D, p, { px:k < IDX.x ? bt ? 0 : lead : px, py:k < IDX.x ? bt ? lead : 0 : py }); }
+      const T = R.T[0]; if(x > 0) chipA(sp, "cx", F, D, 0, p[0], cT(T[0], R.f), { at:p, o:seg(x, .75, 1) }); if(y > 0) chipA(sp, "cy", F, D, 1, p[1], cT(T[1], R.f), { at:p, o:seg(y, .75, 1) });
+      if(z > .5){ hopsTo(sp, "hx", F, D, 0, p[0], cc(0), isS(k, "x") ? seg(x, 0, .8) : x, (1 - out) * z); hopsTo(sp, "hy", F, D, 1, p[1], cc(1), isS(k, "y") ? seg(y, 0, .8) : y, (1 - out) * z); }
+      if(pa > 0) pathS(sp, "pa", F, p, pa);
+      miniP(sp, F, D, R.w0, [D.rt ? -1 : 1, D.up ? 1 : -1], seg(z, .7, 1));
+    }
+    ptB(sp, "P", F, p, "P", known && !G.card ? pT(R.T[0], R.f) : "", COL.ink, { off:z > .5 ? [p[0] >= F.x0 + (F.x1 - F.x0) / 2 ? -1 : 1, D.up ? 1 : -1] : undefined });
+  }
+
+  /* ---------------- tab 2 ---------------- */
+  /* the part of the plane on the board while a point is put there, or in Explore */
+  const frL = (b, L) => { const F0 = planeF(b, S.R.w0); return L.zt > 0 ? zmF(F0, planeF(b, winZ(L.zc)), L.zt) : F0; };
+  function pPl(sp, k, b){
+    if(S.q.kind === "ft") b = sqB(b); const q = S.q, R = S.R, u = G.u, K = q.kind, L = liveAt(k); if(L) return pLive(sp, b, L);
+    const F0 = planeF(b, R.w0), put = isS(k, "put"), M = put || k > (IDX.put == null ? 99 : IDX.put) ? needLive() : null; let F = F0, z = 0; if(put && M.at !== "put"){ M.at = "put"; M.zt = 0; }
+    if(put) { F = frL(b, M); z = M.zt; } else if(isS(k, "see") && M && M.zt > 0){ const e = seg(G.e, 0, .4); z = M.zt * (1 - e); F = z > 0 ? zmF(planeF(b, winZ(M.zc)), F0, e) : F0; }
+    const inn = pg(k, "close", 0, .5), out = R.zo === "swap" ? pg(k, "swap", 0, .85) : 0, cz = R.hun ? planeF(b, R.wh) : planeF(b, R.wz || R.w0); if(inn > 0 && out < 1){ F = out > 0 ? zmF(cz, F0, out) : zmF(F0, cz, inn); z = inn * (1 - out); }
+    const see = pg(k, "see", .25, 1), nu = R.nz ? rv(k, "sc") : 1, ct = put ? 1 : inn > 0 ? z : R.cx === 2 || K === "ft" ? .9 : z, hop = pg(k, "close", .55, 1) * (1 - out), fz = put ? M.zt : z, D = bwS(sp, F, optOf(R, { ct, hd:R.hun && inn > 0 ? z : 0, tn:R.hun, fx:fz, fy:fz, nu, w:sideWd(R, 1, R.hun && inn > .5 ? 100 : R.cy, fz, put || z && !inn ? M.zc[1] : R.p[1]), under:K === "rc" && !G.card ? (F, D) => rcLines(k, F, R) : null }));
+    if(K === "rc") rcPts(sp, k, F, R); if(G.card) return;
+    if(put || M && k > IDX.put){
+      const H = []; R.put.forEach((Z, i) => {
+        const at = M.P[i], ok = at && sameP(at, Z.p), sel = put && M.sel === i; if(!at) return; const past = put ? 0 : see; if(past >= 1 && (!ok || k > IDX.see)) { if(!ok && isS(k, "see")) sp.push(dotS("g" + i, F.P(at), CPT, u * .3, { o:.45, z:3 })); return; }
+        const T = at.map((v, j) => rat(r6(Math.round(v * (j ? R.cy : R.cx) * 1e3) / 1e3 * (j ? R.sy : R.sx) / 1), j ? R.cy : R.cx)); if(sel) dropS(sp, "d", F, D, at, { o:.75 });
+        const g = put && M.chk && ok; if(sel && !g) sp.push(hdlS("m" + i, F.P(at), CPT, u * .52)); else sp.push(dotS("m" + i, F.P(at), g ? COL.ans : CPT, u * .42, { z:4, o:1 - past * (ok ? 0 : .55) }));
+        const P = F.P(at), nm = Z.n + (g ? pT(R.T[i], R.f) : ""), C = roundP(P, txW(nm, u * 1.16), u * 1.16, u * .62, [at[0] >= 0 ? 1 : -1, at[1] >= 0 ? -1 : 1]); if(past < .5) sp.push(txS("mt" + i, C[0].x, C[0].y, nm, { fs:u * 1.16, c:g ? COL.ans : CPT, pri:8, alts:C.slice(1), z:4 })); H.push({ i, p:P });
+      }); G.H1 = { F, pts:H };
+    }
+    if(see > 0 && K !== "rc"){
+      const n = R.put.length; R.put.forEach((Z, i) => { const t = isS(k, "see") ? seg(see, i / n * .9, (i + 1) / n * .9 + .1) : 1, dim = isS(k, "see") || n === 1 && !(inn > 0) && !(IDX.swap != null && k >= IDX.swap) ? 1 : 0; if(t <= 0) return; if(K !== "ft" && dim && (isS(k, "see") || k < (IDX.close == null ? 99 : IDX.close))) pathS(sp, "pa" + i, F, Z.p, t, { o:i && n > 1 ? .8 : 1 }); if(t > .85) ptB(sp, "Z" + i, F, Z.p, Z.n, inn > 0 && z > .4 ? "" : pT(R.T[i], R.f), COL.ans, { o:seg(t, .85, 1) }); });
+      if(K === "tw" && IDX.onax != null && k === IDX.onax && rv(k, "onax") > 0){ const e = rv(k, "onax"); sp.push(lnS("ay", F.P([0, F.y0 + .3]), F.P([0, F.y1 - .3]), CY, { sw:u * .55, o:.22 * e, z:1 })); }
+      if(z > .5){ const c = i => R.hun ? isInt(r6(R.p[i] * 10)) ? 10 : 100 : i ? R.cy : R.cx; dropS(sp, "d", F, D, R.p, { o:hop > 0 ? 1 : 0, px:seg(hop, 0, .2), py:seg(hop, .45, .65) }); hopsTo(sp, "hx", F, D, 0, R.p[0], c(0), seg(hop, .15, .5), 1 - out); hopsTo(sp, "hy", F, D, 1, R.p[1], c(1), seg(hop, .6, 1), 1 - out); if(hop > .45) chipA(sp, "cx", F, D, 0, R.p[0], cT(R.T[0][0], R.f), { at:R.p, o:seg(hop, .45, .55) }); if(hop > .9) chipA(sp, "cy", F, D, 1, R.p[1], cT(R.T[0][1], R.f), { at:R.p, o:seg(hop, .9, 1) }); miniP(sp, F, D, R.w0, [D.rt ? -1 : 1, D.up ? 1 : -1], seg(z, .7, 1)); }
+      const sw = rv(k, "swap"); if(sw > 0){ const s = [R.p[1], R.p[0]]; pathS(sp, "ps", F, s, seg(sw, 0, .8), { o:.75, dim:.8 }); if(sw > .8) ptB(sp, "SW", F, s, "", pT([R.T[0][1], R.T[0][0]], R.f), COL.ink, { o:seg(sw, .8, 1) }); }
+    }
+  }
+  /* the rectangle's corners */
+  function rcPts(sp, k, F, R){ const see = pg(k, "see", 0, 1), V = R.C.map(val); V.slice(0, 3).forEach((p, i) => ptB(sp, "C" + i, F, p, "ABC"[i], G.card ? "" : pT(R.C[i], R.f), COL.ink, { r:G.u * .34, fs:G.u * 1.02, off:[p[0] * 2 > V[0][0] + V[2][0] ? 1 : -1, p[1] * 2 > V[0][1] + V[2][1] ? -1 : 1] })); if(see > .3){ const p = V[3]; ptB(sp, "C3", F, p, "D", pT(R.C[3], R.f), COL.ans, { o:seg(see, .3, .7), off:[p[0] * 2 > V[0][0] + V[2][0] ? 1 : -1, p[1] * 2 > V[0][1] + V[2][1] ? -1 : 1] }); } }
+  function rcLines(k, F, R){ const V = R.C.map(val), dx = rv(k, "dx"), dy = rv(k, "dy"), see = pg(k, "see", .2, .9); let h = ""; const ln = (a, b, c) => { const p = F.P(a), q = F.P(b); return `<line x1="${f1(p[0])}" y1="${f1(p[1])}" x2="${f1(q[0])}" y2="${f1(q[1])}" stroke="${c}" stroke-width="${f1(G.u * .16)}" stroke-dasharray="7 5"/>`; };
+    if(see > 0) h += `<polygon points="${V.map(p => F.P(p).map(f1).join(",")).join(" ")}" fill="#dcfce7" stroke="${COL.ans}" stroke-width="${f1(G.u * .16)}" opacity="${see.toFixed(2)}"/>`;
+    if(dx > 0 && see < 1){ const a = V[R.gx], y = lerp(a[1], a[1] < V[3][1] ? F.y1 : F.y0, dx); h += ln(a, [a[0], y], CX); } if(dy > 0 && see < 1){ const a = V[R.gy], x = lerp(a[0], a[0] < V[3][0] ? F.x1 : F.x0, dy); h += ln(a, [x, a[1]], CY); } return h; }
+
+  /* Explore on tabs 1 and 2 */
+  const ratL = (L, v, s) => rat(r6(Math.round(v * L.c) * (s || 1)), L.c), TL = L => [ratL(L, L.x, S.R.sx), ratL(L, L.y, S.R.sy)], fL = L => S.set.form === "dec" && L.c !== 3 ? 0 : L.f || L.c === 3 ? 1 : 0;
+  function pLive(sp, b, L){
+    if(L.at !== "live"){ L.at = "live"; L.zt = 0; } const R = S.R, u = G.u, F = frL(b, L), p = [L.x, L.y], T = TL(L), f = fL(L), D = bwS(sp, F, optOf(R, { cx:L.c, cy:L.c, f, ct:1, fx:L.zt, fy:L.zt, w:Math.max(sideWd(R, 1, L.c, L.zt, L.zc[1]), txW(cT(T[1], f), clamp(u * .84, 11.5, 21) * 1.08)) }));
+    dropS(sp, "d", F, D, p, { x:cT(T[0], f), y:cT(T[1], f) }); miniP(sp, F, D, R.w0, [D.rt ? -1 : 1, D.up ? 1 : -1], seg(L.zt, .7, 1));
+    if(L.sw && L.zt < .5 && !same(L.x, L.y)){ const s = [L.y, L.x]; sp.push(dotS("sw", F.P(s), COL.ink, u * .36, { fill:"#fff", z:3 })); const C = roundP(F.P(s), txW(plain(pT([T[1], T[0]], f)), u), u, u * .5, [s[0] >= s[1] ? 1 : -1, s[0] >= s[1] ? 1 : -1]); sp.push(txS("swt", C[0].x, C[0].y, pT([T[1], T[0]], f), { fs:u, alts:C.slice(1), pri:5, z:4 })); }
+    sp.push(hdlS("mk", F.P(p), CPT, u * .56)); const C = roundP(F.P(p), txW(plain(pT(T, f)), u * 1.16), u * 1.16, u * .7, [p[0] >= (F.x0 + F.x1) / 2 && L.zt > .5 ? -1 : p[0] >= 0 ? 1 : -1, p[1] >= 0 ? -1 : 1]); sp.push(txS("mkt", C[0].x, C[0].y, pT(T, f), { fs:u * 1.16, c:CPT, alts:C.slice(1), pri:9, z:4 })); G.H1 = { F, one:F.P(p) };
+  }
+
+  /* ---------------- tab 3 ---------------- */
+  const TC = ["#1d4ed8", "#b45309"], gC = g => g.t == null ? "#9d174d" : TC[g.t];
+  /* the part that is left, with a little round it, and room for the strip of numbers when an axis is off the board */
+  function winK(K, R){
+    const lo = R.rg[0], hi = R.rg[1], A = [K.x, K.y].map(z => [Math.max(lo, z[0]), Math.min(hi, z[1])]), s = Math.max(1.1, A[0][1] - A[0][0], A[1][1] - A[1][0]) * 1.14, w = s * 1.2, W = A.map(a => { const m = (a[0] + a[1]) / 2, l = m - s / 2, h = m + s / 2; return l > .02 * s ? [h - w, h] : h < -.02 * s ? [l, l + w] : [m - w / 2, m + w / 2]; }); return { x0:W[0][0], x1:W[0][1], y0:W[1][0], y1:W[1][1] };
+  }
+  function pHu(sp, k, b){
+    b = sqB(b); const q = S.q, R = S.R, u = G.u, F0 = planeF(b, R.w0), hunt = isS(k, "hunt"), L = k >= IDX.hunt && !G.card ? needLive() : null, past = pg(k, "found", 0, .5), bs = rv(k, "best"); let F = F0, z = 0; if(L && L.zt > 0 && past < 1){ z = L.zt * (1 - past); F = past > 0 ? zmF(planeF(b, L.zw), F0, past) : zmF(F0, planeF(b, L.zw), z); }
+    const show = L && L.show && L.G.length ? 1 - past : 0, m = (R.rg[0] + R.rg[1]) / 2, Kb = { x:R.p[0] >= m ? [m, 99] : [-99, m], y:R.p[1] >= m ? [m, 99] : [-99, m] };
+    const D = bwS(sp, F, optOf(R, { ct:G.card ? 0 : 1, fx:z, fy:z, w:Math.max(sideWd(R, 1, 1, 0, 0), z > 0 || L ? txW(q.c === 1 ? "8" : "\u22124.5", clamp(u * .84, 11.5, 21) * 1.08) : 0), under:F_ => (show > 0 ? `<g opacity="${show.toFixed(2)}">${shadB(F_, L.K)}</g>` : "") + (bs > 0 ? `<g opacity="${bs.toFixed(2)}">${shadB(F_, Kb)}</g>` : "") }));
+    if(G.card){ const P = F.P([m || .5, m || .5]); sp.push(txS("q", F.x + F.w * .74, F.y + F.h * .36, "?", { fs:u * 3, c:CPT, cls:"ui", fix:true, own:true })); return; } if(!L) return;
+    const n = L.G.length, o = isS(k, "best") ? 0 : 1; if(o) L.G.forEach((g, i) => { const P = F.P(g.p); if(P[0] < F.x || P[0] > F.R || P[1] < F.y || P[1] > F.B) return; const last = i === n - 1 && hunt; sp.push(dotS("g" + i, P, gC(g), Math.max(7.4, u * .5), { z:3, o:last ? 1 : .85 })); if(!(L.won && i === n - 1)) sp.push(txS("gn" + i, P[0], P[1] + Math.max(10.6, u * .74) * .36, String(i + 1), { fs:Math.max(10.6, u * .74), c:"#fff", cls:"ui", halo:false, fix:true, own:true, z:4, o:last ? 1 : .9 })); });
+    if(hunt && n && !L.won){ const g = L.G[n - 1], P = F.P(g.p), ln_ = u * 3, r = u * .7; if(g.x) sp.push(linS("ax", [P[0] + g.x * r, P[1]], [clamp(P[0] + g.x * (r + ln_), F.x + 4, F.R - 4), P[1]], CX, { sw:u * .26, z:3 })); if(g.y) sp.push(linS("ay", [P[0], P[1] - g.y * r], [P[0], clamp(P[1] - g.y * (r + ln_), F.y + 4, F.B - 4)], CY, { sw:u * .26, z:3 })); }
+    if(hunt && !L.won){ const p = L.cur, T = p.map(v => rat(Math.round(v * q.c), q.c)); dropS(sp, "d", F, D, p, { x:cT(T[0], R.f), y:cT(T[1], R.f), o:.85 }); sp.push(hdlS("mk", F.P(p), CPT, u * .54)); G.H1 = { F, one:F.P(p) }; }
+    if(L.won && hunt || past > 0){ const t = past > 0 ? isS(k, "found") ? seg(G.e, .3, 1) : 1 : 0; if(isS(k, "found")) pathS(sp, "pa", F, R.p, t); if(!isS(k, "best")) ptB(sp, "P", F, R.p, "", pT(q.p, R.f), COL.ans, { o:L.won ? 1 : seg(t, .5, 1), z:4, r:u * .5 }); }
+    if(bs > 0) sp.push(dotS("mm", F.P([m, m]), "#9d174d", u * .44, { o:bs, z:4 })); 
+  }
+
+  /* ---------------- tab 4 ---------------- */
+  /* where the line of a rule goes into and out of the plane */
+  function ends4(r, F){ const e = .25; if(r.v != null) return [[r.v, F.y0 + e], [r.v, F.y1 - e]]; const m = mOf(r); let a = F.x0 + e, z = F.x1 - e; if(m){ const X = [(F.y0 + e - r.b) / m, (F.y1 - e - r.b) / m].sort((p, q) => p - q); a = Math.max(a, X[0]); z = Math.min(z, X[1]); } return [[a, r.m[0] * a / r.m[1] + r.b], [z, r.m[0] * z / r.m[1] + r.b]]; }
+  /* points of the rule all along it, whole numbers or not */
+  function many4(r, R){ const L = [], g = S.R === R && !G.card ? rngs() : [R.rg, R.rg], [lo, hi] = r.v != null ? g[1] : g[0], inG = p => p.every((v, i) => v >= g[i][0] && v <= g[i][1]); for(let i = lo * 2; i <= hi * 2; i++){ const t = i / 2 + (i % 3 === 0 ? 0 : i % 3 === 1 ? .1 : -.1), v = clamp(r6(t), lo, hi), p = r.v != null ? [r.v, v] : [v, yAt(r, v)]; if(inG(p)) L.push(p); } return L; }
+  function pRu(sp, k, b){
+    const q = S.q, R = S.R, u = G.u, L = liveAt(k), F = planeF(b, R.w0), r = L ? L.r : q.r, wh_ = q.kind === "wh", D = bwS(sp, F, optOf(R, { ct:.9, w:Math.max(sideWd(R, 1, 2, 0, 0), txW("\u22124.5", clamp(u * .84, 11.5, 21) * 1.08)) })); if(G.card){ if(wh_) R.P.forEach((p, i) => sp.push(dotS("w" + i, F.P(p), COL.ink, u * .36))); return; }
+    const M = k >= (IDX.try == null ? 99 : IDX.try) ? needLive() : null, li = rv(k, "line"), more = isS(k, "line") ? seg(G.e, .1, .95) : IDX.line != null && k > IDX.line ? 1 : 0, big = u * .36, E = ends4(r, F);
+    if(L){
+      if(L.ln) sp.push(plS("rule", [F.P(E[0]), F.P(E[1])], COL.ans, { sw:u * .3, o:.4, soft:true, z:1 })); L.hit.forEach((p, i) => sp.push(dotS("h" + i, F.P(p), COL.ans, u * .28, { z:2, o:.75 }))); const p = [L.x, L.y], ok = fitsR(r, p); dropS(sp, "d", F, D, p, { x:vs(p[0], 3), y:vs(p[1], 3) }); sp.push(hdlS("mk", F.P(p), ok ? COL.ans : CPT, u * .56)); const h = `([t]${vs(p[0], 3)}[/], [p]${vs(p[1], 3)}[/])`, C = roundP(F.P(p), txW(plain(h), u * 1.12), u * 1.12, u * .7, [1, -1]); sp.push(txS("mkt", C[0].x, C[0].y, h, { fs:u * 1.12, c:ok ? COL.ans : CPT, alts:C.slice(1), pri:9, z:4 })); G.H1 = { F, one:F.P(p) }; return;
+    }
+    if(li > 0) sp.push(plS("rule", [F.P(E[0]), F.P(lerp2(E[0], E[1], li))], COL.ans, { sw:u * .3, o:.34, soft:true, z:1 }));
+    if(more > 0){ const A = many4(r, R), n = A.length; A.forEach((p, i) => { const o = seg(more, i / n * .8, i / n * .8 + .2); if(o > 0) sp.push(dotS("a" + i, F.P(p), COL.ans, u * .2, { o:o * .8, z:2 })); }); }
+    if(wh_) R.P.forEach((p, i) => { const on = isS(k, "whr") ? rv(k, "whr") : 1; sp.push(dotS("w" + i, F.P(p), on > .5 ? COL.ans : COL.ink, big, { z:3 })); if(k <= IDX.whr){ const h = `(${vs(p[0], 3)}, ${vs(p[1], 3)})`, C = roundP(F.P(p), txW(h, u * .92), u * .92, big, [1, 1]); sp.push(txS("wt" + i, C[0].x, C[0].y, h, { fs:u * .92, alts:C.slice(1), pri:6, z:4 })); } });
+    if(M && !wh_) M.pts.forEach((p, i) => { const ok = fitsR(r, p), last = isS(k, "try") && i === M.pts.length - 1; if(!ok && !isS(k, "try")) return; const P = F.P(p); if(ok) sp.push(dotS("p" + i, P, COL.ans, big * (last ? 1.2 : 1), { z:3 })); else sp.push(rawS("p" + i, `<path d="M${f1(P[0] - big)} ${f1(P[1] - big)}l${f1(2 * big)} ${f1(2 * big)}M${f1(P[0] + big)} ${f1(P[1] - big)}l${f1(-2 * big)} ${f1(2 * big)}" stroke="#e11d48" stroke-width="${f1(u * .22)}" stroke-linecap="round"/>`, { z:3 })); if(last){ dropS(sp, "d", F, D, p, { x:vs(p[0], 3), y:vs(p[1], 3) }); } });
+    if(isS(k, "try")) G.H1 = { F, tap:true };
+    const mi = rv(k, "mid"); if(isS(k, "mid")){ const p = R.mp, v = r.v != null; if(v){ if(mi > 0) sp.push(dotS("mp", F.P(p), CPT, u * .42, { o:seg(mi, .4, .7), z:4 })); dropS(sp, "d", F, D, p, { py:0, px:0 }); chipA(sp, "dcy", F, D, 1, p[1], vs(p[1], 3), { at:p }); if(mi > 0) sp.push(lnS("m1", [D.iy, F.Y(p[1])], [lerp(D.iy, F.X(p[0]), seg(mi, 0, .5)), F.Y(p[1])], CY, { sw:u * .16, dash:"7 5" }), lnS("m2", F.P(p), [F.X(p[0]), lerp(F.Y(p[1]), D.ix, seg(mi, .5, .9))], CX, { sw:u * .16, dash:"7 5" })); if(mi > .9) chipA(sp, "dcx", F, D, 0, p[0], vs(p[0], 3), { at:p, o:seg(mi, .9, 1) }); }
+      else { chipA(sp, "dcx", F, D, 0, p[0], vs(p[0], 3), { at:p }); if(mi > 0){ sp.push(lnS("m1", [F.X(p[0]), D.ix], [F.X(p[0]), lerp(D.ix, F.Y(p[1]), seg(mi, 0, .5))], CX, { sw:u * .16, dash:"7 5" }), lnS("m2", F.P(p), [lerp(F.X(p[0]), D.iy, seg(mi, .5, .9)), F.Y(p[1])], CY, { sw:u * .16, dash:"7 5", o:mi > .5 ? 1 : 0 })); if(mi > .4) sp.push(dotS("mp", F.P(p), CPT, u * .42, { o:seg(mi, .4, .6), z:4 })); if(mi > .9) chipA(sp, "dcy", F, D, 1, p[1], vs(p[1], 3), { at:p, o:seg(mi, .9, 1) }); } } }
+    const od = rv(k, "odd"); if(isS(k, "odd") && od > 0) ptB(sp, "op", F, R.op, "", `(${vs(R.op[0], 3)}, ${vs(R.op[1], 3)})`, R.oy ? COL.ans : "#e11d48", { o:od });
+  }
+
+  /* =====================================================================
+     THE QUESTION CARD
+     ===================================================================== */
+  function cardParts(){
+    const q = S.q, R = S.R, K = q.kind, big = h => `<div class="num bigQ">${h}</div>`, T = h => `<div class="taskL">${h}</div>`, fig = (w, h, u) => cardFig(w, h, u), nm = (n, r) => `<span class="nw"><b>${n}</b>${pH(r, R.f)}</span>`;
+    if(K === "rd") return { t:"Where is it?", s:R.zoom ? "It isn’t where two lines cross" : "Read the point", slot:T("What are the coordinates of P?"), fig:fig(420, 300, 13) };
+    if(K === "sc") return { t:"Where is it?", s:"Look at the scale first", slot:T("What are the coordinates of P?"), fig:fig(400, 290, 13) };
+    if(K === "pl") return { t:"Put it there", s:"Plot a point", slot:big(nm("A", R.T[0])), note:"Point to where it goes. Then we’ll put it there." };
+    if(K === "tw") return { t:"Put them there", s:"The same two numbers", slot:`<div class="num bigQ two2">${R.put.map((z, i) => nm(z.n, z.r)).join("")}</div>`, note:"Is it the same place both times?" };
+    if(K === "rc") return { t:"The fourth corner", s:"A rectangle with one corner missing", slot:T("Where does D go to make the rectangle ABCD?"), fig:fig(420, 300, 13) };
+    if(K === "ft") return { t:"Make them fit", s:"Three points and an empty plane", slot:`<div class="num bigQ two2" style="font-size:.86em">${R.put.map((z, i) => nm(z.n, R.T[i])).join("")}</div>`, note:"The plane goes 6 squares each way. What should each square be worth?" };
+    if(K === "hu") return { t:"The hidden point", s:TEAM.on ? "Two teams, taking turns" : "How few guesses do you need?", slot:T("There is a point hiding on this plane. Guess where it is."), fig:fig(372, 222, 12), note:`After every guess, the board only says which way to go. ${q.own ? "Someone in the room has hidden it." : q.c === 1 ? "Both of its coordinates are whole numbers." : q.c === 2 ? "Its coordinates can be halves." : "Its coordinates have one decimal place."}` };
+    if(K === "wh") return { t:"What do they share?", s:"Five points and one rule", slot:T("All of these points fit the same rule. What is it?"), fig:fig(410, 300, 13) };
+    return { t:"What do they share?", s:"Points with a rule", slot:big(cap(sayR(q.r))), note:"Find some points that fit the rule. They don’t have to be whole numbers." };
+  }
+
+  /* =====================================================================
+     EXPLORE, AND THE OTHER STEPS WHERE THINGS ARE MOVED
+     ===================================================================== */
+  const TEAM = { n:[0, 0], turn:0, on:false };
+  function firstLive(){
+    const q = S.q, R = S.R, K = q.kind; if(K === "hu"){ const m = Math.round((R.rg[0] + R.rg[1]) / 2 * q.c) / q.c; return { G:[], K:{ x:[-99, 99], y:[-99, 99] }, cur:[m, m], won:false, show:!q.bare, zt:0, zw:R.w0, log:false }; }
+    if(K === "ru" || K === "wh") return { pts:[], r:q.r, x:q.q1 ? 1 : -1, y:q.q1 ? 1 : -1, hit:[], ln:false, ch:null };
+    const c = R.hun ? 10 : R.cx === R.cy ? Math.max(R.cx, 2) : R.cx, p = R.p.map(v => Math.round(v * c) / c); return { P:R.put.map(() => null), sel:0, chk:false, zt:0, zc:R.p.map((v, i) => 0), x:p[0], y:p[1], c, f:R.f, sw:K === "tw", ch:null };
+  }
+  function needLive(){ if(S.live && S.live.key === qKey) return S.live; S.live = Object.assign({ key:qKey }, firstLive()); return S.live; }
+  const steps2 = L => curId() === "put" ? S.R.hun ? [100, 100] : [S.R.cx, S.R.cy] : S.q.kind === "hu" ? [S.q.c, S.q.c] : S.q.tab === 4 ? [2, 2] : [L.c, L.c];
+  /* how far a point can go: to the edge of the plane on the board */
+  const rngs = () => { const R = S.R, F = G.F0 || R.w0, m = i => [Math.ceil((i ? F.y0 : F.x0) + .15), Math.floor((i ? F.y1 : F.x1) - .15)]; return S.q.kind === "hu" ? [R.rg, R.rg] : S.q.kind === "ft" ? [[-6, 6], [-6, 6]] : [m(0), m(1)]; };
+  const snap2 = (L, p) => { const c = steps2(L), r = rngs(); return p.map((v, i) => r6(clamp(Math.round(v * c[i]) / c[i], r[i][0], r[i][1]))); };
+  /* four arrows: left and right change x, down and up change y */
+  const padB = p => { const r = rngs(), z = p || [null, null], at = (i, d) => z[i] != null && (d < 0 ? z[i] <= r[i][0] + 1e-5 : z[i] >= r[i][1] - 1e-5); return `<div class="padB"><div>${chip("mx", -1, "◂", "", at(0, -1))}<b class="cX">x</b>${chip("mx", 1, "▸", "", at(0, 1))}</div><div>${chip("my", -1, "▾", "", at(1, -1))}<b class="cY">y</b>${chip("my", 1, "▴", "", at(1, 1))}</div></div>`; };
+  const zoomB = L => chip("zoom", 1, L.zt > .5 ? "The whole plane" : "Look closer");
+  function putMsg(L){
+    const R = S.R, q = S.q, n = R.put.length, ok = R.put.map((z, i) => L.P[i] && sameP(L.P[i], z.p)), all = ok.every(Boolean); if(all) return vsay(n > 1 ? "Yes: all of them." : q.kind === "rc" ? "Yes: that makes a rectangle." : "Yes: that is the place.", "good");
+    const i = ok[L.sel] || !L.P[L.sel] ? L.P.findIndex((z, j) => z && !ok[j]) : L.sel; if(i < 0) return vsay(`${ok.filter(Boolean).length} of ${n} so far. ${R.put.filter((z, j) => !L.P[j]).map(z => z.n).join(" and ")} still to go.`, "ask");
+    const at = L.P[i], z = R.put[i], c = [R.cx, R.cy].map(c => R.hun ? 100 : c), T = at.map((v, j) => rat(r6(Math.round(v * c[j]) * (j ? R.sy : R.sx)), c[j])), here = `Your point is at ${plH(T, R.f)}.`, ox = same(at[0], z.p[0]), oy = same(at[1], z.p[1]);
+    if(q.kind === "rc"){ const nx = "ABC"[R.gx], ny = "ABC"[R.gy]; return vsay(`${here} ${ox ? `It is in line with ${nx}, up and down. Is it level with ${ny}?` : oy ? `It is level with ${ny}. Is it in line with ${nx}, up and down?` : "Which corner is it straight above or below? Which one is it level with?"}`, "ask"); }
+    if(sameP(at, [z.p[1], z.p[0]])) return vsay(`${here} Which number comes first, across or up?`, "ask"); const ax = same(Math.abs(at[0]), Math.abs(z.p[0])), ay = same(Math.abs(at[1]), Math.abs(z.p[1])); if(ax && ay) return vsay(`${here} Check the sign of ${ox ? yI : oy ? xI : "each number"}: which side of zero is it?`, "ask"); if(ox || oy) return vsay(`${here} ${ox ? xI : yI} is right. Look again at ${ox ? yI : xI}.`, "ask"); return vsay(`${here} Start again from zero: across first.`, "ask");
+  }
+  function putCard(){
+    const L = needLive(), R = S.R, n = R.put.length, any = L.P.some(Boolean), z = R.put[L.sel], rc = S.q.kind === "rc";
+    const head = n > 1 ? `<div class="goL">${R.put.map((w, i) => chip("sel", i, `<span class="nw"><b>${w.n}</b>${plH(R.T[i], R.f)}</span>`, (L.sel === i ? " on" : "") + (L.chk && L.P[i] && sameP(L.P[i], w.p) ? " got" : ""))).join("")}</div>` : `<div class="bigP">${rc ? "Where is D?" : `${z.n}${pH(R.T[0], R.f)}`}</div>`;
+    return `${head}${padB(L.P[L.sel])}<div class="ovBtns">${chip("chk", 1, "Check", " go", !any)}${Math.max(R.cx, R.cy) > 2 || R.hun ? zoomB(L) : ""}</div>${L.chk ? putMsg(L) : `<div class="tryL">${any ? "Drag it, or use the arrows." : "Tap the plane to put it there."}</div>`}`;
+  }
+
+  /* the game */
+  function clueOf(p){ const P = S.R.p; return [0, 1].map(i => same(p[i], P[i]) ? 0 : P[i] > p[i] ? 1 : -1); }
+  function guess(){
+    const L = needLive(); if(L.won) return; const p = L.cur.slice(), [x, y] = clueOf(p); L.G.push({ p, x, y, t:TEAM.on ? TEAM.turn : null }); [["x", x, 0], ["y", y, 1]].forEach(([k, d, i]) => { L.K[k] = d === 0 ? [p[i], p[i]] : d > 0 ? [Math.max(L.K[k][0], p[i]), L.K[k][1]] : [L.K[k][0], Math.min(L.K[k][1], p[i])]; });
+    if(!x && !y){ L.won = true; if(TEAM.on) TEAM.n[TEAM.turn]++; } if(TEAM.on) TEAM.turn = 1 - TEAM.turn; REST.clear();
+  }
+  const knowS = (L, i) => { const K = i ? L.K.y : L.K.x, w = i ? yI : xI, a = K[0] > -90, b = K[1] < 90; return K[0] === K[1] ? `${w} is ${N(K[0])}.` : a && b ? `${w} is between ${between(K[0], K[1])}.` : a ? `${w} is greater than ${N(K[0])}.` : b ? `${w} is less than ${N(K[1])}.` : ""; };
+  const TN = ["Blue", "Orange"];
+  function huntCard(){
+    const L = needLive(), q = S.q, R = S.R, n = L.G.length, g = L.G[n - 1], T = L.cur.map(v => rat(Math.round(v * q.c), q.c));
+    const tm = TEAM.on ? `<div class="teamR">${[0, 1].map(i => `<span class="t${i}${!L.won && TEAM.turn === i ? " now" : ""}">${TN[i]}<b>${TEAM.n[i]}</b></span>`).join("")}</div>` : "";
+    if(L.won){ const w = g.t == null ? "" : `${TN[g.t]} found it. `; return `${tm}<div class="bigP">${pH(q.p, R.f)}</div>${vsay(`${w}${n} ${n === 1 ? "guess" : "guesses"}. ${n <= R.par ? `It can always be done in ${R.par}, so that is good going.` : `It can always be done in ${R.par}. How?`}`, "good")}<div class="ovBtns">${chip("again", 1, "Hide another one", " go")}</div>`; }
+    /* the clues: an arrow for the way to go from the last guess, and what is known. The card keeps its size from the first guess to the last */
+    const cl = [0, 1].map(i => { const d = g ? i ? g.y : g.x : null, w = i ? yI : xI, last = d ? `${w} is ${d > 0 ? "greater" : "less"} than ${N(g.p[i])}` : `${w} is ${g ? N(g.p[i]) : "?"}`, ar = d == null ? "?" : !d ? "✓" : i ? d > 0 ? "▲" : "▼" : d > 0 ? "▶" : "◀"; return `<div class="${d === 0 ? "hit" : d == null ? "no" : i ? "y" : "x"}"><span class="ar">${ar}</span><span>${L.show && g ? knowS(L, i).slice(0, -1) : last}</span></div>`; }).join("");
+    return `${tm}<div class="bigP${TEAM.on ? " sm" : ""}">${pH(T, R.f)}</div>${padB(L.cur)}<div class="ovBtns">${chip("guess", 1, n ? `Guess ${n + 1}` : "Guess", " go")}${q.c > 2 || L.zt > 0 ? zoomB(L) : ""}</div><div class="clue">${cl}</div><div class="ovBtns">${tog("shade", L.show, "Show what is ruled out")}</div>`;
+  }
+
+  /* points for a rule */
+  function goals4(L){ const r = S.q.r, G_ = L.pts.filter(p => fitsR(r, p)), v = r.v != null, i = v ? 1 : 0, w = v ? yI : xI, q1 = S.q.q1, sc = p => !isInt(p[i]); return [["Three that fit", G_.length >= 3], [`One where ${w} isn’t a whole number`, G_.some(sc)], q1 ? ["Five that fit", G_.length >= 5] : [`One where ${w} is less than zero`, G_.some(p => p[i] < 0)]]; }
+  function tryCard(){
+    const L = needLive(), r = S.q.r, n = L.pts.length, p = L.pts[n - 1], ok = p && fitsR(r, p), g = goals4(L), all = g.every(z => z[1]); let m = `<div class="tryL">Tap the plane where you think a point fits.</div>`;
+    if(p) m = vsay(ok ? `${PXN(p)}: ${calcR(r, r.v != null ? p[1] : p[0])}. It fits.` : `${PXN(p)}: ${r.v != null ? `${xI} is ${N(p[0])} here, and it has to be ${N(r.v)}` : mOf(r) === -1 && r.b ? `${N(p[0])} and ${N(p[1])} add to ${N(r6(p[0] + p[1]))}, not ${N(r.b)}` : mOf(r) === 0 ? `${yI} is ${N(p[1])} here, and it has to be ${N(r.b)}` : `${calcR(r, p[0])}, not ${N(p[1])}`}.`, ok ? "good" : "ask");
+    return `<div class="stm taskL">${cap(sayR(r))}.</div><ul class="cks">${g.map(z => `<li class="${z[1] ? "y" : ""}"><span>${z[0]}</span></li>`).join("")}</ul>${m}<div class="ovBtns">${chip("undo", 1, "Take the last one away", "", !n)}${chip("clr", 1, "Clear", "", !n)}</div>${all ? `<div class="tryL">You have what you need. What do you notice?</div>` : ""}`;
+  }
+
+  /* things to make in Explore. Each one can be done with the parts and the plane that are there */
+  function chals(L){
+    const R = S.R, c = L.c, r = rngs(), neg = r[0][0] < 0, sx = R.sx, sy = R.sy, f = fL(L), X = n => cH(ratL({ c }, n / c, sx), f), Y = n => cH(ratL({ c }, n / c, sy), f), P = (a, b) => `<span class="nw">(${X(a)}, ${Y(b)})</span>`, rn = i => { let n; do n = rnd(r[i][0] * c + 1, r[i][1] * c - 1); while(n % c === 0 && c > 1); return n; }, at = (a, b) => (x, y) => same(x * c, a) && same(y * c, b), C = [];
+    C.push(() => { const a = rn(0), b = rn(1); return { h:`Put it at ${P(a, b)}.`, ok:at(a, b) }; }, () => { const b = rn(1), a = rnd(r[0][0], r[0][1] - 3) * c, d = pick([1, 3, 5].filter(z => a / c + z <= r[0][1])) * (c % 2 ? 2 : 1) * c; if(a + d > r[0][1] * c || (d / 2) % 1) return null; return { h:`Put it halfway between ${P(a, b)} and ${P(a + d, b)}.`, ok:at(a + d / 2, b) }; });
+    C.push(() => { const a = rnd(r[0][0] + 2, r[0][1]) * c, b = rnd(r[1][0], r[1][1]) * c, n = rnd(1, 2 * c - 1); if(n === c) return null; return { h:`Put it ${X(n)} to the left of ${P(a, b)}.`, ok:at(a - n, b) }; }, () => { const a = rnd(r[0][0], r[0][1]) * c, b = rnd(r[1][0] + 2, r[1][1]) * c, n = rnd(1, 2 * c - 1); if(n === c) return null; return { h:`Put it ${Y(n)} below ${P(a, b)}.`, ok:at(a, b - n) }; });
+    C.push(() => ({ h:"Put it where swapping the two numbers makes no difference.", ok:(x, y) => same(x * sx, y * sy) }), () => isInt(r6(sx / c)) ? null : { h:`Put it on the x‑axis, where ${xI} isn’t a whole number.`, ok:(x, y) => same(y, 0) && !isInt(r6(x * sx)) });
+    if(neg) C.push(() => { const a = -rnd(2, 4), b = rnd(1, 3); return { h:`Make ${xI} less than ${X(a * c)}, and ${yI} greater than ${Y(b * c)}.`, ok:(x, y) => x < a - 1e-5 && y > b + 1e-5 }; }, () => ({ h:"Put it on the y‑axis, below the x‑axis.", ok:(x, y) => same(x, 0) && y < 0 }), () => { const a = -rnd(1, 4); return { h:`Put it on the left of ${X(a * c)}, but on the right of ${X((a - 1) * c)}.`, ok:x => x < a - 1e-5 && x > a - 1 + 1e-5 }; }); else C.push(() => { const a = rnd(2, 5); return { h:`Put it on the right of ${X(a * c)}, but on the left of ${X((a + 1) * c)}.`, ok:x => x > a + 1e-5 && x < a + 1 - 1e-5 }; });
+    return C;
+  }
+  function chals4(L){ const r = L.r, [lo, hi] = S.R.rg, C = []; for(let x = lo * 2; x <= hi * 2; x++){ const y = x / 2; if(r.v != null) C.push([r.v, y]); else { const z = [y, yAt(r, y)]; if(isInt(2 * z[1])) C.push(z); } } const V = C.filter(p => inW(S.R, p)), T = [], add = (h, ok) => { if(V.some(ok)) T.push({ h, ok:(x, y) => fitsR(r, [x, y]) && ok([x, y]) }); }; add(`Find one where ${yI} is 0.`, p => same(p[1], 0)); const p1 = pick(V), p2 = pick(V.filter(p => !isInt(p[0]) || !isInt(p[1])).concat([p1])); if(r.v == null) add(`Find the one where ${xI} is ${N(p2[0])}.`, p => same(p[0], p2[0])); if(r.v != null || mOf(r)) add(`Find the one where ${yI} is ${N(p1[1])}.`, p => same(p[1], p1[1])); add("Find one where both numbers are less than zero.", p => p[0] < 0 && p[1] < 0); add(`Find one where ${xI} is less than zero and ${yI} is greater than zero.`, p => p[0] < 0 && p[1] > 0); if(!(r.v == null && mOf(r) === 1)) add("Find the one where the two numbers are equal.", p => same(p[0], p[1])); add("Find one where neither number is a whole number.", p => !isInt(p[0]) && !isInt(p[1])); return T; }
+  const okCh = (c, L) => !!(c && c.ok(L.x, L.y));
+  function newChal(L){ for(let i = 0; i < 80; i++){ const c = S.q.tab === 4 ? pick(chals4(L)) : pick(chals(L))(); if(c && !okCh(c, L) && !(L.ch && L.ch.h === c.h)) return c; } return null; }
+  const RULES = [RL(1, 1, 2), RL(1, 1, -3), RL(-1, 1, 4), RL(2, 1, 0), RL(0, 1, 3), VR(4), RL(1, 2, 0), RL(-1, 1, 0), RL(2, 1, 1), RL(1, 1, 0), RL(0, 1, -2), VR(-3), RL(-1, 1, 1)];
+  const CUTS = [1, 2, 3, 4, 5, 10];
+  function liveCard(){
+    const L = needLive(), c = L.ch, done = okCh(c, L);
+    if(S.q.tab === 4){ const p = [L.x, L.y], ok = fitsR(L.r, p); return `<div class="stm taskL">${cap(sayR(L.r))}.</div>${padB(p)}${vsay(ok ? `${PXN(p)} fits.` : L.r.v != null ? `${xI} is ${N(p[0])}, and it has to be ${N(L.r.v)}.` : `${xI} is ${N(p[0])}, so ${yI} has to be ${N(yAt(L.r, p[0]))}.`, ok ? "good" : "ask")}<div class="ovBtns">${chip("rule", 1, "Another rule")}${tog("ln", L.ln, "Show the line")}${chip("grapher", 1, "On the grapher")}</div>${chalB(L, c && c.h, done)}`; }
+    const T = TL(L), f = fL(L), sc = S.R.sx !== 1 || S.R.sy !== 1; return `<div class="bigP">${pH(T, f)}</div>${padB([L.x, L.y])}${sc ? "" : stepr("cut", "Parts in each square", L.c, L.c <= 1, L.c >= 10)}<div class="ovBtns">${sc ? "" : zoomB(L)}${tog("swp", L.sw, "Show its swap")}</div>${chalB(L, c && c.h, done)}`;
+  }
+
+  /* ---------------- hands on the board ---------------- */
+  const inF = (F, p) => p[0] > F.x - 6 && p[0] < F.R + 6 && p[1] > F.y - 6 && p[1] < F.B + 6;
+  function setCur(p){ const L = needLive(), id = curId(), v = snap2(L, p); if(id === "put"){ if(L.sel == null) L.sel = 0; L.P[L.sel] = v; L.chk = false; } else if(id === "hunt") L.cur = v; else { L.x = v[0]; L.y = v[1]; if(S.q.tab === 4 && fitsR(L.r, v) && !L.hit.some(z => sameP(z, v))) L.hit.push(v); } }
+  const curP = () => { const L = needLive(), id = curId(); return id === "put" ? L.P[L.sel] : id === "hunt" ? L.cur : [L.x, L.y]; };
+  /* a hand can't take a point off the part that is on the board. The arrows can, and the board goes with it */
+  const inFr = (F, v) => { const c = steps2(needLive()), lim = [[F.x0, F.x1], [F.y0, F.y1]]; return v.map((z, i) => clamp(z, Math.ceil(lim[i][0] * c[i]) / c[i], Math.floor(lim[i][1] * c[i]) / c[i])); };
+  function handDown(p){
+    if(!liveOn() || S.go) return false; const Z = G.H1, F = Z && Z.F, L = needLive(); if(!F || !inF(F, p)) return false; const id = curId(), v = [F.ix(p[0]), F.iy(p[1])], nr = Math.max(G.u * 1.7, 26);
+    if(id === "try"){ const s = snap2(L, v), i = L.pts.findIndex(z => sameP(z, s)); if(i >= 0) L.pts.splice(i, 1); else { if(L.pts.length >= 24) L.pts.shift(); L.pts.push(s); } hintKey = ""; draw(); return false; }
+    if(id === "put"){ const h = Z.pts.map(z => ({ z, d:dist(z.p, p) })).filter(z => z.d < nr).sort((a, b) => a.d - b.d || (a.z.i === L.sel ? -1 : 1))[0]; if(h){ const was = L.sel === h.z.i; L.sel = h.z.i; const at = L.P[h.z.i]; S.drag = { off:[at[0] - v[0], at[1] - v[1]], tap:was ? inFr(F, v) : null, p }; } else { setCur(inFr(F, v)); S.drag = { off:[0, 0] }; } return true; }
+    if(id === "hunt" && L.won) return false; const c = curP(), d = Z.one && dist(Z.one, p) < nr; S.drag = { off:d ? [c[0] - v[0], c[1] - v[1]] : [0, 0], tap:d ? inFr(F, v) : null, p }; if(!d) setCur(inFr(F, v)); return true;
+  }
+  function handMove(p){ const D = S.drag, Z = G.H1; if(!D || !Z) return; if(D.tap){ if(dist(D.p, p) < 5) return; D.tap = null; } const F = Z.F; setCur(inFr(F, [F.ix(clamp(p[0], F.x, F.R)) + D.off[0], F.iy(clamp(p[1], F.y, F.B)) + D.off[1]])); }
+  function handUp(){ const L = needLive(), id = curId(), D = S.drag; if(D && D.tap){ setCur(D.tap); draw(); }   // a tap beside the point moves it there; taking hold of it and dragging doesn't make it jump
+    if(id === "put"){ const j = L.P.findIndex(z => !z); if(j >= 0 && S.q.kind !== "rc") L.nx = j; } follow(L); }
+  function handOver(p){ if(!liveOn() || !G.H1) return ""; const Z = G.H1, id = curId(); if(!inF(Z.F, p)) return ""; if(id === "hunt" && needLive().won) return ""; const nr = Math.max(G.u * 1.7, 26); return Z.one && dist(Z.one, p) < nr || Z.pts && Z.pts.some(z => dist(z.p, p) < nr) ? "grab" : "cross"; }
+  /* close in, the board goes with the point when it is moved to another square */
+  function follow(L){ const p = curP(); if(!p || !(L.zt >= 1)) return; if(S.q.kind === "hu"){ const w = L.zw; if(p[0] < w.x0 || p[0] > w.x1 || p[1] < w.y0 || p[1] > w.y1) goLive({ zt:0 }, 900); return; } const m = p.map((v, i) => Math.abs(v - L.zc[i]) > .73 ? isInt(v) ? v + (v > L.zc[i] ? .5 : -.5) : Math.floor(v) + .5 : L.zc[i]); if(!sameP(m, L.zc)) goLive({ zc:m }, 420); }
+  const zcOf = p => p.map((v, i) => { const r = rngs()[i]; return clamp(isInt(v) ? v + .5 : Math.floor(v) + .5, r[0] + .5, r[1] - .5); });
+
+  function onAct(act, v){
+    if(!liveOn() || S.go) return; const L = needLive(), d = +v, id = curId();
+    if(act === "mx" || act === "my"){ const i = act === "my" ? 1 : 0, c = steps2(L), p = (curP() || [0, 0]).slice(), first = id === "put" && !L.P[L.sel]; if(!first) p[i] = r6(p[i] + d / c[i]); setCur(p); REST.clear(); draw(); follow(L); return; }
+    if(act === "zoom"){ if(L.zt > .5){ goLive({ zt:0 }, 1100); return; } if(id === "hunt"){ const w = L.zw = winK(L.K, S.R), p = L.cur; if(p[0] < w.x0 || p[0] > w.x1 || p[1] < w.y0 || p[1] > w.y1) setCur([(w.x0 + w.x1) / 2, (w.y0 + w.y1) / 2]); } else L.zc = zcOf(curP() || [0, 0]); if(L.sw) L.sw = false; goLive({ zt:1 }, 1300); return; }
+    if(act === "sel"){ L.sel = d; } else if(act === "chk"){ L.chk = true; REST.clear(); }
+    else if(act === "guess") guess(); else if(act === "again"){ newQ(); return; } else if(act === "shade") L.show = !L.show;
+    else if(act === "undo") L.pts.pop(); else if(act === "clr") L.pts = [];
+    else if(act === "rule"){ const R0 = RULES.filter(r => sayR(r) !== sayR(L.r) && (!S.q.q1 || many4(r, S.R).length > 6)); L.r = pick(R0); L.hit = []; L.ch = null; if(fitsR(L.r, [L.x, L.y])) L.hit.push([L.x, L.y]); } else if(act === "ln") L.ln = !L.ln;
+    else if(act === "grapher"){ const r = L.r, t = r.v != null ? `x = ${r.v}` : `y = ${mOf(r) === 0 ? r.b : `${mOf(r) === 1 ? "" : mOf(r) === -1 ? "-" : mOf(r)}x${r.b ? (r.b > 0 ? " + " : " - ") + Math.abs(r.b) : ""}`}`; if(window.MMTBeside) MMTBeside.open("grapher", [t]); else window.open("../../../../grapher/", "_blank"); return; }
+    else if(act === "cut"){ const i = clamp(CUTS.indexOf(L.c) + d, 0, CUTS.length - 1); L.c = CUTS[i]; L.f = S.R.f; L.x = r6(Math.round(L.x * L.c) / L.c); L.y = r6(Math.round(L.y * L.c) / L.c); if(L.ch && !done0(L)) L.ch = null; REST.clear(); }
+    else if(act === "swp"){ L.sw = !L.sw; if(L.sw && L.zt > 0){ goLive({ zt:0 }, 900); return; } }
+    else if(act === "chal") L.ch = newChal(L);
+    draw();
+  }
+  const done0 = L => okCh(L.ch, L);
+  function dynText(){ return null; }
+
+  /* ---------------- your own ---------------- */
+  const OWN = { 1:["-2.7", "1.4"], 2:["1.5", "-3.5"], 3:["", ""], 4:["+", "2"] }, canOwn = () => true;
+  function ownForm(t){
+    const O_ = OWN[t], i1 = (id, v, w, x) => `<input id="${id}" value="${esc(v)}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="${w}"${x || ""}>`, pr = x => `<span class="lab">x</span>${i1("oA", O_[0], "x", x)}<span class="lab">y</span>${i1("oB", O_[1], "y", x)}`;
+    if(t < 3) return { title:t === 1 ? "Your own point to read" : "Your own point to plot", html:pr(), note:`Decimals such as ${vs(-2.7)}, or fractions such as 1 1/2. From ${vs(-10)} to 10.` };
+    if(t === 3) return { title:"Hide a point", html:pr(` type="password"`), note:`The others look away. Whole numbers, halves or tenths, from ${vs(-5)} to 5.` };
+    return { title:"Your own rule", html:`<span class="lab">Rule</span><select id="oA" aria-label="The kind of rule">${[["+", "y is … more than x"], ["s", "x and y add to …"], ["*", "y is … times x"], ["c", "y is always …"], ["v", "x is always …"]].map(z => `<option value="${z[0]}"${z[0] === O_[0] ? " selected" : ""}>${z[1]}</option>`).join("")}</select><span class="lab">Number</span>${i1("oB", O_[1], "The number in the rule")}`, note:`Use a negative number for “less than”. From ${vs(-5)} to 5.` };
+  }
+  function ownWire(){}
+  function readC(s){ if(!String(s).trim()) return { err:"Type both numbers." }; const z = readNum(s); if(z.err || z.x.k === "p" || z.x.k === "r") return { err:`I can’t read “${String(s).trim()}”. Try ${vs(-2.7)} or 1 1/2.` }; return { q:rat(z.x.q.n + 0, z.x.q.d) }; }
+  function ownParse(t){
+    const g = id => { const e = $(id); return e ? e.value : ""; }, a = g("oA"), b = g("oB"), bad = m => ({ err:m }), base = { tab:t, l:"own", own:1 }; if(t !== 3) OWN[t] = [a, b];
+    if(t === 4){ const z = readC(b); if(z.err) return bad("Type a number for the rule."); const v = z.q.v, n = z.q; if(Math.abs(v) > 5) return bad(`Use a number from ${vs(-5)} to 5.`); if(!isInt(v * 2)) return bad("Use a whole number or a half here."); if(a === "*" && ![2, 3, .5, 1, 0, -1].includes(v)) return bad(`For this rule, use ${vs(.5)}, 2 or 3.`); const r = a === "+" ? RL(1, 1, v) : a === "s" ? RL(-1, 1, v) : a === "*" ? RL(n.n, n.d, 0) : a === "c" ? RL(0, 1, v) : VR(v); return { q:Object.assign(base, { kind:"ru", r }) }; }
+    const X = readC(a), Y = readC(b); if(X.err) return bad(X.err); if(Y.err) return bad(Y.err); const p = [X.q, Y.q];
+    if(t === 3){ if(p.some(r => Math.abs(r.v) > 5)) return bad(`Use numbers from ${vs(-5)} to 5.`); if(p.some(r => !isInt(r6(r.v * 10)))) return bad("Use whole numbers, halves or tenths."); const c = p.every(r => r.d === 1) ? 1 : p.every(r => r.d < 3) ? 2 : 10; return { q:Object.assign(base, { kind:"hu", c, p }) }; }
+    if(p.some(r => Math.abs(r.v) > 10)) return bad(`Use numbers from ${vs(-10)} to 10.`); if(p.some(r => ![1, 2, 3, 4, 5, 10].includes(r.d) && !isInt(r6(r.v * 100)))) return bad("Use halves, thirds, quarters, fifths, tenths or hundredths."); if(p.some(r => r.d === 3) && p.some(r => cutOf(r) === 100)) return bad("Use thirds or hundredths, not both.");
+    return { q:Object.assign(base, { kind:t === 1 ? "rd" : "pl", p, f:/\//.test(a + b) ? 1 : 0 }) };
+  }
+
+  /* ---------------- settings, and the start ---------------- */
+  function paintRows(t){ $("workTitle").textContent = "The record"; $("teamRow").hidden = t !== 3; $("formRow").hidden = t > 2; }
+  const setTeam = () => { TEAM.on = S.set.team === "two"; TEAM.n = [0, 0]; TEAM.turn = 0; };
+  { const l = new URLSearchParams(location.search).get("level"), el = $("levSel"); if(l && [...el.options].some(o => o.value === l)) urlSet("lev", l); }
+  wireSet("levSel", "lev", "new"); wireSet("formSel", "form", () => { setQuestion(S.q); }); wireSet("teamSel", "team", () => { setTeam(); if(S.set.tab === 3) newQ(); }); wireSet("whatToggle", "what"); setTeam();
+  startStage({});
+
+  window.__WB__ = {
+    S, get ST(){ return ST; }, get IDX(){ return IDX; }, get WL(){ return WL; }, G, REST, REVEAL, TEAM, get RV(){ return RV; }, setRV(id, t){ RV = { id, key:qKey, t }; },
+    derive, makeQ, okQ, qSig, DEFQ, outcomeOf, sceneAt, sceneRaw, frame, ovFor, resFor, boxOf, hitB, txW, needLive, onAct, handDown, handMove, handUp, handOver, liveOn, boxAt, rowHTML, tipOf, atLev, ownParse, newChal, okCh, chals, chals4, inFr, fitsR, yAt, sayR, calcR, wrongC, cutOf, many4, goals4, clueOf, curP, setCur, rngs, rat,
+    setQuestion, next, back, again, showAll, newQ, draw, setMode, rework, openOwn, closeOwn, useOwn, setCalc, setLens, vote, get shell(){ return shell; }
+  };
+})();
+</script>
+</body>
+</html>

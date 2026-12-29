@@ -149,6 +149,7 @@ window.MMT_SERIES = {
   "linear": {
     "name": "Linear and non-linear relationships",
     "tools": [
+      "/interactive-tools/stage-4/algebra/whats-between/",
       "/interactive-tools/stage-4/algebra/visual-patterns/",
       "/interactive-tools/stage-4/algebra/counting-strategies-linear/",
       "/interactive-tools/stage-5/algebra/walk-the-graph/",
@@ -1257,6 +1258,24 @@ window.MMT_TOOL_RELATED = {
         "href": "https://polypad.amplify.com/p#functions",
         "label": "Polypad Function Machines",
         "small": "By Amplify (opens a new tab)"
+      }
+    ]
+  },
+  "/interactive-tools/stage-4/algebra/whats-between/": {
+    "related": [
+      "/interactive-tools/stage-4/number/fraction-bar-number-line/",
+      "/interactive-tools/stage-5/algebra/slide-flip-turn/"
+    ],
+    "teach": [
+      {
+        "href": "/games/battleships.html",
+        "label": "Coordinate Battleships",
+        "small": "Name the point to fire at it: whole numbers, in one quadrant or in four"
+      },
+      {
+        "href": "/games/cartesian-capture.html",
+        "label": "Capture the Grid",
+        "small": "Claim points by their coordinates"
       }
     ]
   },
@@ -3248,6 +3267,14 @@ window.MMT_MENU_TEXT = {
   "/interactive-tools/stage-4/measurement-space/is-the-corner-right/pages.html": {
     "label": "Pages to print: Square Up, outside",
     "small": "Six triangles to test, a tape and chalk outside, cards that make triads, an exit slip, and the answers"
+  },
+  "/interactive-tools/stage-4/algebra/whats-between/": {
+    "label": "What's Between? Points on the Plane",
+    "small": "Points between the lines: zoom in to read them, place them, hunt for a hidden one, and find what a set of points share"
+  },
+  "/interactive-tools/stage-4/algebra/whats-between/pages.html": {
+    "label": "Pages to print: The Floor Is a Plane",
+    "small": "Stand on your point. Cards, a game on paper, a page to read and plot, an exit slip, and the answers"
   },
   "/interactive-tools/stage-4/measurement-space/the-short-cut/": {
     "label": "The Short Cut: Problems",

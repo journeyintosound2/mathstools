@@ -467,6 +467,9 @@ window.MMT_TOOL_FAMILIES = {
     "/online-quizzes/stage-4/algebra/substitution.html",
     "/interactive-tools/stage-4/algebra/substitution/lesson-plan.html"
   ],
+  "/interactive-tools/stage-4/algebra/whats-between/": [
+    "/interactive-tools/stage-4/algebra/whats-between/pages.html"
+  ],
   "/interactive-tools/stage-4/algebra/visual-patterns/": [
     "/worksheet-creators/stage-4/algebra/visual-patterns.html"
   ],
