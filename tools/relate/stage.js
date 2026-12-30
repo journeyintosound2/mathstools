@@ -563,6 +563,8 @@
   $("bOv").addEventListener("click", e => {
     const b = e.target.closest("[data-act]"); if(!b || b.disabled) return;
     e.stopPropagation();
+    /* pressed while the picture is still arriving: finish the movement, then act, or the press is lost */
+    if(S.tw && S.tw.dir > 0){ S.pr = 1; S.tw = null; stepDone(); draw(); }
     if(b.dataset.act === "vote"){ vote(b.dataset.v); return; }
     onAct(b.dataset.act, b.dataset.v, b);
   });

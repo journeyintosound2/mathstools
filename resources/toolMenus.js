@@ -184,9 +184,12 @@ window.MMT_SERIES = {
     "name": "Area",
     "tools": [
       "/interactive-tools/stage-4/measurement-space/perimeter-area-rectangle/",
+      "/interactive-tools/stage-4/measurement-space/how-big-is-a-hectare/",
       "/interactive-tools/stage-4/measurement-space/area-of-a-triangle/",
       "/interactive-tools/stage-4/measurement-space/area-of-a-parallelogram/",
+      "/interactive-tools/stage-4/measurement-space/which-height-goes-with-it/",
       "/interactive-tools/stage-4/measurement-space/area-of-a-trapezium/",
+      "/interactive-tools/stage-4/measurement-space/how-many-formulas/",
       "/interactive-tools/stage-4/measurement-space/area-of-a-circle/"
     ]
   },
@@ -195,7 +198,10 @@ window.MMT_SERIES = {
     "tools": [
       "/interactive-tools/stage-4/measurement-space/perimeter-plane-shapes/",
       "/interactive-tools/stage-4/measurement-space/is-there-a-quicker-way/",
-      "/interactive-tools/stage-4/measurement-space/circumference-of-a-circle/"
+      "/interactive-tools/stage-4/measurement-space/how-far-from-the-middle/",
+      "/interactive-tools/stage-4/measurement-space/is-it-always-3-and-a-bit/",
+      "/interactive-tools/stage-4/measurement-space/circumference-of-a-circle/",
+      "/interactive-tools/stage-4/measurement-space/how-many-turns/"
     ]
   },
   "angles": {
@@ -1512,6 +1518,29 @@ window.MMT_TOOL_RELATED = {
       "/interactive-tools/stage-4/measurement-space/unit-conversion-number-line/"
     ]
   },
+  "/interactive-tools/stage-4/measurement-space/how-big-is-a-hectare/": {
+    "related": [
+      "/interactive-tools/stage-4/measurement-space/unit-conversion-number-line/",
+      "/interactive-tools/stage-4/measurement-space/stack-and-fill/",
+      "/interactive-tools/stage-3/number/multiply-divide-by-ten/"
+    ]
+  },
+  "/interactive-tools/stage-4/measurement-space/which-height-goes-with-it/": {
+    "related": [
+      "/interactive-tools/stage-4/measurement-space/is-there-a-quicker-way/",
+      "/interactive-tools/stage-4/measurement-space/where-can-c-go/",
+      "/interactive-tools/stage-4/measurement-space/stack-and-fill/",
+      "/interactive-tools/stage-5/measurement-space/any-triangle/"
+    ]
+  },
+  "/interactive-tools/stage-4/measurement-space/how-many-formulas/": {
+    "related": [
+      "/interactive-tools/stage-4/measurement-space/is-a-square-a-rectangle/",
+      "/interactive-tools/stage-4/measurement-space/how-big-is-the-square/",
+      "/interactive-tools/stage-4/algebra/does-the-order-matter/",
+      "/interactive-tools/stage-4/algebra/substitution/"
+    ]
+  },
   "/interactive-tools/stage-4/measurement-space/perimeter-area-rectangle/": {
     "related": [
       "/interactive-tools/stage-4/measurement-space/perimeter-plane-shapes/",
@@ -1519,6 +1548,23 @@ window.MMT_TOOL_RELATED = {
       "/interactive-tools/stage-3/number/timestable-chart/",
       "/interactive-tools/stage-5/algebra/expanding-brackets/",
       "/interactive-tools/stage-5/algebra/factorising/"
+    ]
+  },
+  "/interactive-tools/stage-4/measurement-space/how-many-turns/": {
+    "related": [
+      "/interactive-tools/stage-4/measurement-space/unit-conversion-number-line/",
+      "/interactive-tools/stage-4/measurement-space/area-of-a-circle/"
+    ]
+  },
+  "/interactive-tools/stage-4/measurement-space/is-it-always-3-and-a-bit/": {
+    "related": [
+      "/interactive-tools/stage-4/measurement-space/area-of-a-circle/"
+    ]
+  },
+  "/interactive-tools/stage-4/measurement-space/how-far-from-the-middle/": {
+    "related": [
+      "/interactive-tools/stage-5/measurement-space/find-the-centre/?tab=1&stage=4",
+      "/interactive-tools/stage-4/measurement-space/area-of-a-circle/"
     ]
   },
   "/interactive-tools/stage-4/measurement-space/is-there-a-quicker-way/": {
@@ -2325,6 +2371,34 @@ window.MMT_TOOL_RELATED = {
 };
 
 window.MMT_MENU_TEXT = {
+  "/interactive-tools/stage-4/measurement-space/how-many-formulas/": {
+    "label": "How Many Formulas Do You Need? Kites, Trapeziums and One Idea",
+    "small": "A kite is half of its box. Slide the crossing, shrink the top, and find the one idea behind every formula"
+  },
+  "/interactive-tools/stage-4/measurement-space/how-many-formulas/pages.html": {
+    "label": "Pages to print: One Fold, Two Cuts",
+    "small": "Everyone cuts a different kite with the same area; four shapes that turn into rectangles, a sheet, exit slips and the answers"
+  },
+  "/interactive-tools/stage-4/measurement-space/which-height-goes-with-it/": {
+    "label": "Which Height Goes with It? Base, Height and Area",
+    "small": "Lean a frame and a stack of paper. Any side can be the base, and each one has its own height. Which two lengths do you need?"
+  },
+  "/interactive-tools/stage-4/measurement-space/which-height-goes-with-it/pages.html": {
+    "label": "Pages to print: Push It, Slide It",
+    "small": "A card frame, ten strips of paper and a true-size shape to measure; a grid, a sheet, exit slips and the answers"
+  },
+  "/interactive-tools/stage-4/measurement-space/how-big-is-a-hectare/": {
+    "label": "How Big Is a Hectare? Units of Area",
+    "small": "Why 1 m² is 10 000 cm²: one row, then all of the rows. Which unit, and why? How many netball courts fit in a hectare?"
+  },
+  "/interactive-tools/stage-4/measurement-space/how-big-is-a-hectare/pages.html": {
+    "label": "Pages to print: Our Square Metre",
+    "small": "Make 1 m² from newspaper, fill the first row, and stand at the corners of a hectare; strips, a sheet, the game Closest, exit slips and the answers"
+  },
+  "/interactive-tools/stage-4/measurement-space/how-big-is-a-hectare/?tab=1&level=med&stage=3": {
+    "label": "Fill a Hectare (Stage 3)",
+    "small": "Fill a hectare with square metres, row by row, and then 1 km² with hectares"
+  },
   "/interactive-tools/stage-4/measurement-space/how-big-is-the-square/": {
     "label": "How Big Is the Square?",
     "small": "Square numbers are areas, square roots are sides, and squares that lean"
@@ -3488,6 +3562,30 @@ window.MMT_MENU_TEXT = {
   "/worksheet-creators/stage-4/algebra/lines-and-where-they-meet.html": {
     "label": "Lines and Where They Meet",
     "small": "Printable: five ways of saying one thing, solve with a graph, two lines; cards to cut out and grid paper"
+  },
+  "/interactive-tools/stage-4/measurement-space/how-many-turns/": {
+    "label": "How Many Turns? Using the Circumference",
+    "small": "One turn of a wheel, many turns, back to the diameter, and one more metre of rope round the Earth"
+  },
+  "/interactive-tools/stage-4/measurement-space/how-many-turns/pages.html": {
+    "label": "Pages to print: Five Turns",
+    "small": "A yard lesson with a bike and chalk, job cards, wheel cards to sort, Stop on the Line, exit slips and the answers"
+  },
+  "/interactive-tools/stage-4/measurement-space/is-it-always-3-and-a-bit/": {
+    "label": "Is It Always 3 and a Bit? π for Every Circle",
+    "small": "Guess round or up, trap round between 3 and 4 diameters, measure real circles, and say it two ways: πd and 2πr"
+  },
+  "/interactive-tools/stage-4/measurement-space/is-it-always-3-and-a-bit/pages.html": {
+    "label": "Pages to print: Round and Across",
+    "small": "Round or up? cards, a measuring sheet with a graph, Between 3 and 4, matching cards, exit slips and the answers"
+  },
+  "/interactive-tools/stage-4/measurement-space/how-far-from-the-middle/": {
+    "label": "How Far from the Middle? The Parts of a Circle",
+    "small": "Everyone the same distance from one post makes a circle. Test what is always true, see what is on an edge, and describe a picture"
+  },
+  "/interactive-tools/stage-4/measurement-space/how-far-from-the-middle/pages.html": {
+    "label": "Pages to print: Fold a Circle",
+    "small": "Circles to fold, always, sometimes or never cards, back to back drawing cards, an edges sheet, exit slips and the answers"
   },
   "/interactive-tools/stage-4/measurement-space/is-there-a-quicker-way/": {
     "label": "Is There a Quicker Way? Perimeter, Cuts and Methods",

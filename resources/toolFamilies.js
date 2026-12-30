@@ -660,11 +660,29 @@ window.MMT_TOOL_FAMILIES = {
     "/worksheet-creators/stage-4/measurement-space/area-of-a-triangle.html",
     "/online-quizzes/stage-4/measurement-space/area-of-a-triangle.html"
   ],
+  "/interactive-tools/stage-4/measurement-space/how-big-is-a-hectare/": [
+    "/interactive-tools/stage-4/measurement-space/how-big-is-a-hectare/pages.html"
+  ],
+  "/interactive-tools/stage-4/measurement-space/which-height-goes-with-it/": [
+    "/interactive-tools/stage-4/measurement-space/which-height-goes-with-it/pages.html"
+  ],
+  "/interactive-tools/stage-4/measurement-space/how-many-formulas/": [
+    "/interactive-tools/stage-4/measurement-space/how-many-formulas/pages.html"
+  ],
   "/interactive-tools/stage-4/measurement-space/perimeter-area-rectangle/": [
     "/worksheet-creators/stage-4/measurement-space/perimeter-area-rectangle.html",
     "/online-quizzes/stage-4/measurement-space/area-model.html",
     "/online-quizzes/stage-4/measurement-space/perimeter-area-rectangle.html",
     "/interactive-tools/stage-4/measurement-space/perimeter-area-rectangle/lesson-plan.html"
+  ],
+  "/interactive-tools/stage-4/measurement-space/how-many-turns/": [
+    "/interactive-tools/stage-4/measurement-space/how-many-turns/pages.html"
+  ],
+  "/interactive-tools/stage-4/measurement-space/is-it-always-3-and-a-bit/": [
+    "/interactive-tools/stage-4/measurement-space/is-it-always-3-and-a-bit/pages.html"
+  ],
+  "/interactive-tools/stage-4/measurement-space/how-far-from-the-middle/": [
+    "/interactive-tools/stage-4/measurement-space/how-far-from-the-middle/pages.html"
   ],
   "/interactive-tools/stage-4/measurement-space/is-there-a-quicker-way/": [
     "/interactive-tools/stage-4/measurement-space/is-there-a-quicker-way/pages.html"

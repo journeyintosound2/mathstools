@@ -1207,6 +1207,14 @@ window.MMT_TOOL_LINKS = {
       tags: ["worksheet generator", "printable", "whole topic", "area", "rectangles", "hectares", "square kilometres"]
     },
     {
+      title: "How Big Is a Hectare?",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-4/measurement-space/how-big-is-a-hectare/?tab=1&level=med&stage=3",
+      ideas: ["hectares"],
+      note: "A hectare is a square with sides of 100 m. Fill one row with square metres, then all of the rows, and see why it is 10 000 m². Then km² and hectares. For the Stage 3 idea of using hectares and square kilometres.",
+      tags: ["hectare", "hectares", "square kilometre", "square metre", "units of area", "rows of squares", "stage 3"]
+    },
+    {
       title: "Area of a Parallelogram & Rhombus",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-4/measurement-space/area-of-a-parallelogram/",
@@ -2604,6 +2612,22 @@ window.MMT_TOOL_LINKS = {
       tags: ["quiz", "whole topic", "subset builder", "area", "circle", "sector", "trapezium", "kite", "units of area"]
     },
     {
+      title: "How Big Is a Hectare? Units of Area",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-4/measurement-space/how-big-is-a-hectare/",
+      ideas: ["units"],
+      note: "Why is 1 m² equal to 10 000 cm² and not 100? Four tabs. Fill it: start up close in one corner, fill one row with small squares, zoom out, and then fill all of the rows: from mm² to cm², m², hectares and km². Sides first: change the sides, then find the area, and check it the other way; two different units; one side missing, because a hectare is an amount and not a shape. Which unit?: the same phone is 10 500 mm², 105 cm² and 0.0105 m², so who is asking, and what for? More than one can be right. The reason decides. How big is it?: estimate with a row and then the rows, find out how many netball courts fit in a hectare, and how many MCGs would cover Centennial Park. With the game Closest for two teams, challenges, and your own areas such as 4500 cm² or 3 m by 2 m.",
+      tags: ["units of area", "area", "square metre", "square centimetre", "square millimetre", "hectare", "hectares", "square kilometre", "convert units of area", "converting units", "mm² cm² m² ha km²", "10 000", "choose a unit", "justify", "estimate area", "estimation", "benchmarks", "netball court", "rows of squares", "change the sides first", "misconceptions", "error analysis", "game", "Closest", "two teams", "explore", "challenge", "your own", "stage 4"]
+    },
+    {
+      title: "How Big Is a Hectare? — Pages to Print: Our Square Metre",
+      kind: "Lesson plan",
+      url: "/interactive-tools/stage-4/measurement-space/how-big-is-a-hectare/pages.html",
+      ideas: ["units"],
+      note: "Tape newspaper into 1 m² and vote: how many square centimetres is that, 100, 1000 or 10 000? Fill one row with strips of 1 cm squares, then ask how many rows. Find out how many of us can stand on it, and go outside to stand at the four corners of a hectare. Strips to cut at their true size, a student sheet, the game Closest for things in your room, exit slips, how to run it (with a job for everyone, and what to do if it is wet) and the answers, at four levels.",
+      tags: ["printable", "hands-on", "outside", "oval", "square metre", "hectare", "newspaper", "strips", "estimate area", "units of area", "game", "exit slip", "lesson plan", "groups of four", "stage 4"]
+    },
+    {
       title: "Area of a Parallelogram & Rhombus",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-4/measurement-space/area-of-a-parallelogram/",
@@ -2652,12 +2676,44 @@ window.MMT_TOOL_LINKS = {
       tags: ["area", "triangles", "rectangles", "parallelograms", "half base times height", "derivation", "obtuse", "same base same height", "visual"]
     },
     {
+      title: "Which Height Goes with It? Base, Height and Area",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-4/measurement-space/which-height-goes-with-it/",
+      ideas: ["rectangles-triangles-parallelograms"],
+      note: "A frame made of strips and a stack of paper are both 10 cm by 6 cm. Lean them over: one keeps its perimeter, and the other keeps its area. Why? Four tabs. Lean it: push the frame, slide the stack, and find out that half of the area is not halfway over. Any side: use a set square to choose the line that is the height, turn the page and use another side as the base; heights outside the shape from Medium. Same area: slide the top along a line, find every place its corner could go, double the base or the height, and see why a triangle has to be twice as high. What do you need?: three lengths and you only need two, 15 × 8 = 10 × ? backwards from Medium, and a path that cuts across a lawn. With the game Enough? for two teams, challenges, and your own triangle or parallelogram from its lengths.",
+      tags: ["base and height", "perpendicular height", "height", "slant height", "area of a parallelogram", "area of a triangle", "area", "perimeter", "shearing", "leaning", "frame", "stack of paper", "set square", "right angle", "which height", "any side can be the base", "height outside the triangle", "obtuse triangle", "same base same height", "equal areas", "unneeded lengths", "extra information", "working backwards", "missing height", "misconceptions", "error analysis", "game", "Enough?", "two teams", "explore", "challenge", "your own", "stage 4"]
+    },
+    {
+      title: "Which Height Goes with It? — Pages to Print: Push It, Slide It",
+      kind: "Lesson plan",
+      url: "/interactive-tools/stage-4/measurement-space/which-height-goes-with-it/pages.html",
+      ideas: ["rectangles-triangles-parallelograms"],
+      note: "Vote first: a card frame and a stack of paper are both 15 cm by 10 cm, so what stays the same when each one leans? Pin four card strips together and push the frame over on a grid. Slide ten strips of paper, and draw on the edge of a real stack. Then use the corner of a page to find the height for every side of a shape drawn at its true size, and see how close the areas are. Strips to cut, a grid, a two-page student sheet, exit slips, how to run it (with a job for everyone, and what to do without split pins) and the answers, at four levels.",
+      tags: ["printable", "hands-on", "card strips", "split pins", "frame", "stack of paper", "scrap paper", "set square", "height", "base and height", "area", "perimeter", "measuring", "true size", "exit slip", "lesson plan", "groups of three", "stage 4"]
+    },
+    {
       title: "Area of a Trapezium",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-4/measurement-space/area-of-a-trapezium/",
       ideas: ["trapeziums-rhombuses-kites"],
       note: "Three animated reasons for the trapezium's area. Average base: cut at the middle of each sloping side and swing the corners round into a rectangle as long as the average of the parallel sides. Half a parallelogram: a turned copy makes a parallelogram with base a + b, chopped into the rectangle and halved. Halve the height: cut across halfway up and turn the top half round, making a parallelogram a + b long and half as high. Each counts the rows and comes back to the trapezium. Isosceles, right-angled and leaning trapeziums; the formula stays hidden unless the teacher turns it on.",
       tags: ["area", "trapeziums", "average of the parallel sides", "half a parallelogram", "halve the height", "half the sum of the parallel sides times the height", "derivation", "rearrangement", "midline", "visual"]
+    },
+    {
+      title: "How Many Formulas Do You Need? Kites, Trapeziums and One Idea",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-4/measurement-space/how-many-formulas/",
+      ideas: ["trapeziums-rhombuses-kites"],
+      note: "Turn the corners of a box in, and they cover the kite exactly: it is half of its box. Four tabs. Half the box: ½ × one diagonal × the other, the parts of the diagonals, a missing diagonal, and at Spicy a shape that isn’t a kite. A rhombus: slide the place where the diagonals cross, from a kite to a rhombus to a triangle, and the area never changes; a side you don’t need; one rhombus with two formulas; a square from its diagonal. Shrink the top: cut a trapezium at the middles of its sides and turn the corners up, so the middle width × the height, with ½ × (a + b) × h beside it; shrink the top until it is a triangle. One idea: which rectangle has the same area, too many lengths, three shapes with one area, a kite cut from fabric and a garden bed. With the game Same or Not? for two teams, challenges, and your own kite or trapezium.",
+      tags: ["area of a kite", "area of a rhombus", "area of a trapezium", "kite", "rhombus", "trapezium", "diagonals", "half of a box", "middle width", "average of the parallel sides", "½xy", "½(a + b)h", "one formula", "width times height", "decompose and rearrange", "cut and turn", "square from its diagonal", "unneeded lengths", "extra information", "missing diagonal", "missing side", "working backwards", "perpendicular diagonals", "equal areas", "misconceptions", "error analysis", "game", "Same or Not?", "two teams", "explore", "challenge", "your own", "stage 4"]
+    },
+    {
+      title: "How Many Formulas Do You Need? — Pages to Print: One Fold, Two Cuts",
+      kind: "Lesson plan",
+      url: "/interactive-tools/stage-4/measurement-space/how-many-formulas/pages.html",
+      ideas: ["trapeziums-rhombuses-kites"],
+      note: "Fold a sheet in half, mark any point, and cut twice: everyone has a different kite. Lay the four corners on it, and they cover it exactly, so every kite in the room is half of the same sheet. Then each person in a group cuts a parallelogram, a trapezium or a triangle through the middles of its sides, and turns it into a rectangle. How many formulas did you need? Pages to cut at their true size, a two-page student sheet, exit slips, how to run it (with a job for everyone) and the answers, at four levels.",
+      tags: ["printable", "hands-on", "fold and cut", "paper kite", "area of a kite", "area of a trapezium", "middle width", "cut and turn", "rectangle", "one formula", "scissors", "true size", "exit slip", "lesson plan", "groups of four", "stage 4"]
     },
     {
       title: "Area of a Circle",
@@ -3996,6 +4052,22 @@ window.MMT_TOOL_LINKS = {
 
   "MA4-LEN-C-01": [
     {
+      title: "How Far from the Middle? The Parts of a Circle",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-4/measurement-space/how-far-from-the-middle/",
+      ideas: ["circles"],
+      note: "A circle is every place that is the same distance from one point. Start in the yard: everyone stands exactly 5 m from a post, and a circle appears. Then a goat on a rope, tins in a box, two posts at once, and three circles that touch. Is it always?: twenty statements about radii, diameters, chords, arcs, sectors and segments to test by dragging, and then to explain, because a hundred tries is not a reason. What is on its edge?: cut a sector, a segment or part of a ring out of a circle and lay its edge along a line, so nobody forgets the straight parts. Say it, draw it: describe a picture so well that somebody who can’t see it can draw it. Treasure hunt, Make it (some of them can’t be made), Which piece? and Back to back to play, alone or in two teams, and your own questions.",
+      tags: ["circle", "parts of a circle", "features of circles", "centre", "center", "radius", "radii", "diameter", "chord", "arc", "sector", "segment", "semicircle", "quadrant", "circumference", "locus", "same distance", "equidistant", "compass", "always sometimes never", "true or false", "justify", "reasoning", "isosceles triangle", "touching circles", "perimeter of a sector", "edge", "vocabulary", "language", "describe and draw", "barrier game", "back to back", "treasure hunt", "game", "two teams", "explore", "challenge", "stage 4"]
+    },
+    {
+      title: "How Far from the Middle? — Pages to Print: Fold a Circle",
+      kind: "Lesson plan",
+      url: "/interactive-tools/stage-4/measurement-space/how-far-from-the-middle/pages.html",
+      ideas: ["circles"],
+      note: "Nobody has marked the centre. Fold the circle in half two ways and there it is. Fold the edge in to the centre and you have a chord and a segment; fold six slices, or three folds in, and an equilateral triangle appears. A starter for the yard, circles to fold, a record sheet, eight always, sometimes or never cards, four back to back drawing cards, a sheet about what is on the edge of six pieces, an exit slip, how to run it and the answers, at four levels.",
+      tags: ["printable", "hands-on", "paper folding", "folding", "circle", "parts of a circle", "find the centre", "radius", "diameter", "chord", "arc", "sector", "segment", "always sometimes never", "sorting cards", "barrier game", "outside", "yard", "pairs", "exit slip", "lesson plan", "stage 4"]
+    },
+    {
       title: "Find the Centre: Parts of a Circle",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-5/measurement-space/find-the-centre/?tab=1&stage=4",
@@ -4010,6 +4082,22 @@ window.MMT_TOOL_LINKS = {
       ideas: ["perimeter", "circles"],
       note: "Whole-topic quiz: perimeter of quadrilaterals and composite shapes, parts of a circle, circumference, arc length and perimeters of sectors. Basic and Expected levels; question types can be chosen.",
       tags: ["quiz", "whole topic", "subset builder", "perimeter", "circumference", "circle", "arc length", "sector", "units"]
+    },
+    {
+      title: "Is It Always 3 and a Bit? π for Every Circle",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-4/measurement-space/is-it-always-3-and-a-bit/",
+      ideas: ["circles"],
+      note: "Is it further round the top of a can, or up its side? Guess, then see the string come off. Round or up?: tins, glasses, tubes and rolled-up paper, where nearly everybody is wrong. Between 3 and 4: a hexagon inside and a square outside show that round has to be more than 3 diameters and less than 4, for any circle, before anybody measures; then more sides squeeze it. Any circle?: a table of real measurements, a graph through zero, the one that was measured badly, why a bigger circle can’t change it, and the class’s own measurements. Two ways to say it: π diameters or 2π radii, exact and to one decimal place, back from the circumference to the diameter, and two small circles in a big one. Cut the string, Squeeze it, Could it be?, Odd one out, Circles in a circle and Match it to play, alone or in two teams, and your own questions.",
+      tags: ["pi", "π", "circumference", "diameter", "radius", "circle", "constant", "ratio", "3.14", "3 and a bit", "measure circles", "measuring", "string", "tin can", "tennis ball can", "estimate", "guess", "hexagon", "square", "Archimedes", "polygons", "inscribed", "circumscribed", "between 3 and 4", "scatter", "graph", "straight line through zero", "proportional", "enlarge", "outlier", "nearest millimetre", "accuracy", "2πr", "πd", "formula", "exact answer", "in terms of π", "tree", "find the diameter", "game", "two teams", "explore", "challenge", "stage 4"]
+    },
+    {
+      title: "Is It Always 3 and a Bit? — Pages to Print: Round and Across",
+      kind: "Lesson plan",
+      url: "/interactive-tools/stage-4/measurement-space/is-it-always-3-and-a-bit/pages.html",
+      ideas: ["circles"],
+      note: "Everybody measures, and the whole class’s circles go on one graph. Eight round or up? cards to argue about first, a measuring sheet with a table and its own graph, Between 3 and 4 (a circle printed 10 cm across, to squeeze between two shapes), matching cards (a picture, a sum and a length), exit slips, how to run it and the answers, at four levels. Bring string, rulers and things with a round edge.",
+      tags: ["printable", "hands-on", "practical", "measuring", "string", "pi", "circumference", "diameter", "class graph", "scatter graph", "round objects", "cans", "plates", "matching cards", "sorting cards", "hexagon", "groups", "pairs", "exit slip", "lesson plan", "stage 4"]
     },
     {
       title: "Circumference of a Circle",
@@ -4034,6 +4122,22 @@ window.MMT_TOOL_LINKS = {
       ideas: ["circles"],
       note: "Ten questions, Sweet to Spicy: name the parts of a circle, radius and diameter, wrap and roll a circle along a ruler, circumference with \u03c0 \u2248 3.14, then the \u03c0 button and rounding, answers in terms of \u03c0, working backwards and wheels; Spicy is arc length and the perimeter of semicircles, quadrants, sectors and a running track. A circle to roll and wrap on Sweet and Mild, walk round the edge on Spicy, and a built-in calculator with a \u03c0 key. Saves to the student dashboard.",
       tags: ["quiz", "circumference", "circle", "parts of a circle", "radius", "diameter", "pi", "calculator", "rounding", "in terms of pi", "arc length", "perimeter", "sector", "semicircle", "quadrant", "differentiated"]
+    },
+    {
+      title: "How Many Turns? Using the Circumference",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-4/measurement-space/how-many-turns/",
+      ideas: ["circles"],
+      note: "Chalk a mark on a bike tyre. Where will it touch the ground again? One turn: guess with flags, estimate with 3 widths, then work it out exactly (66π cm) and roughly (207.3 cm), and say when each one is the better answer. Many turns: how far in 20 turns, how many turns in 200 m, what happens when somebody rounds too early, and a bike computer that was told the wrong wheel. Back to the middle: will the ball go through the gap, how wide is a tree with a tape round it, and how big a table do 8 people need. One more metre: a rope round a ball and a rope round the Earth, each made 1 metre longer. Which gap is bigger? Hardly anyone gets it right, and the reason is there to find. Roll it, Where will it land?, Turns, Stop on the Line, The tape, Will it go through?, Let it out and Who fits under? to play, alone or in two teams, and your own questions.",
+      tags: ["circumference", "circumference of a circle", "using the circumference", "problems", "word problems", "wheel", "bike wheel", "bicycle", "trundle wheel", "turns", "rotations", "revolutions", "rolling", "distance", "how far", "pi", "π", "πd", "2πr", "diameter", "radius", "find the diameter", "find the radius", "work backwards", "exact answer", "in terms of π", "rounding", "rounding too early", "units", "centimetres to metres", "tree", "tape measure", "round table", "penny-farthing", "bike computer", "rope round the Earth", "one more metre", "running track", "lanes", "double number line", "estimate", "game", "stop on the line", "two teams", "explore", "challenge", "stage 4"]
+    },
+    {
+      title: "How Many Turns? — Pages to Print: Five Turns",
+      kind: "Lesson plan",
+      url: "/interactive-tools/stage-4/measurement-space/how-many-turns/pages.html",
+      ideas: ["circles"],
+      note: "A lesson in the yard. Chalk a mark on a bike tyre (or use a trundle wheel), stand where you think five turns will finish, then roll it and measure. A yard sheet, eight job cards so that everybody has something to do, sitting down or standing up, eight wheel cards to sort before anybody calculates, the game Stop on the Line, One more metre with string, a ball and a hoop, exit slips, how to run it and the answers, at four levels.",
+      tags: ["printable", "outside", "yard", "outdoor maths", "hands-on", "practical", "bike", "chalk", "trundle wheel", "tape measure", "measuring", "circumference", "wheel", "turns", "job cards", "roles", "group work", "sorting cards", "problem types", "game", "stop on the line", "string", "exit slip", "lesson plan", "stage 4"]
     },
     {
       title: "Is There a Quicker Way? Perimeter, Cuts and Methods",

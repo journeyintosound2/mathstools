@@ -1,0 +1,645 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Which Height Goes with It? Base, Height and Area | Mills Maths Tools</title>
+  <meta name="description" content="Push a frame over and slide a stack of paper: one keeps its edge, the other keeps its area. Use any side of a triangle or a parallelogram as the base, find the height that goes with it, and work backwards from the area." />
+  <style>
+/*@SHELL_CSS@*/
+/*@INC relate/stage.css@*/
+/*@INC relate/bits.css@*/
+/*@INC relate/steps.css@*/
+/*@INC relate/parts.css@*/
+
+    /* ================= Which Height Goes with It? (2026-12-30) ================= */
+    .xL, .xV{ color:#6d28d9; } .yL, .xV.yL{ color:#0f766e; } .xV{ font-weight:800; } .ovChip .lv, .ovChip .xV{ color:inherit; }
+    .fr, .nw{ font-family:var(--mathFont); font-weight:700; } .ovCard .lv, .sayT .lv{ font-family:var(--mathFont); font-weight:700; }
+    .ovCard .ovBtns .ovChip{ white-space:normal; max-width:100%; text-align:left; line-height:1.25; }
+    .lab4{ font-weight:850; font-size:.92em; line-height:1.3; margin:.35em 0 .1em; }
+    .tkR{ display:flex; flex-wrap:wrap; gap:.35em; margin:.3em 0; } .tkR .ovChip{ min-width:2.4em; justify-content:center; padding:.34em .5em; box-shadow:none; font-family:var(--mathFont); font-size:1.08em; } .rwT{ flex:1 1 100%; font-weight:750; font-size:.92em; line-height:1.35; color:var(--muted); min-height:2.7em; } .ownKb sup{ font-size:.8em; }
+    /* the story, across the top of the board */
+    .storyBar{ flex:none; display:grid; margin:.35em 0 .1em; padding:.42em .85em; border:1.5px solid var(--border); border-left:6px solid #7c3aed; border-radius:.75em; background:#fff; font:750 clamp(15.5px, 1.32vw, 25px)/1.5 var(--uiFont); color:var(--ink); } .app[data-fsz="m"] .storyBar{ font-size:clamp(17px, 1.46vw, 28px); } .app[data-fsz="l"] .storyBar{ font-size:clamp(18.5px, 1.62vw, 31px); }
+    .storyBar .stV, .qSlot .prb, #askCard{ overflow-wrap:anywhere; min-width:0; }
+    .storyBar .stV{ grid-area:1/1; visibility:hidden; opacity:0; transition:opacity .35s; align-self:center; } .storyBar .stV.on{ visibility:visible; opacity:1; }
+    .ph{ border-radius:.3em; padding:.06em .22em; margin:0 -.1em; box-decoration-break:clone; -webkit-box-decoration-break:clone; } .ph.lit{ transition:background .4s; } .ph.px.lit{ background:#ede9fe; } .ph.pb.lit{ background:#dbeafe; } .ph.pc.lit{ background:#e2e8f0; }
+    .stQ{ color:#6d28d9; font-weight:850; } .stN{ display:inline-block; font:900 .74em/1.35 var(--uiFont); border-radius:999px; padding:.12em .62em; margin-right:.5em; color:#fff; vertical-align:.08em; } .stN.a{ background:#b45309; } .stN.b{ background:#0f766e; } .storyBar .two{ display:flex; flex-wrap:wrap; gap:.1em 1.4em; }
+    .gapS{ display:inline-block; min-width:5em; text-align:center; border-bottom:.14em solid #db2777; color:#db2777; font-weight:900; line-height:1.2; }
+    .qSlot .prb{ font-family:var(--uiFont); font-weight:800; font-size:.62em; line-height:1.5; color:var(--ink); text-align:center; text-wrap:balance; } .qSlot .prb .eqn{ font-size:1.18em; } #qSlot .prb + .prb{ margin-top:.55em; } .qSlot .stQ{ display:block; margin-top:.25em; }
+    .rz{ display:none; }
+    .qSlot .prb.bigE{ font-size:1.25em; line-height:1.3; }
+    .chal{ border:1.5px solid #f9a8d4; background:#fdf2f8; color:#831843; border-radius:.8em; padding:.4em .65em; font-weight:850; font-size:.94em; line-height:1.4; margin-top:.5em; } .chal.done{ border-color:#86efac; background:#dcfce7; color:#14532d; }
+    .ovRow .ovChip{ white-space:normal; max-width:100%; text-align:left; line-height:1.25; }
+    .ovCard .stepr{ margin:.3em 0; } .eqBig{ font-family:var(--mathFont); font-weight:700; font-size:1.36em; text-align:center; padding:.1em 0 .25em; }
+    .sgB{ display:flex; gap:.35em; margin:.35em 0; } .sgB .ovChip{ flex:1 1 0; justify-content:center; text-align:center; padding:.34em .3em; white-space:normal; line-height:1.15; box-shadow:none; } .sgB .ovChip{ min-width:0; } .sgB:has(> :nth-child(4)){ gap:.22em; } .sgB:has(> :nth-child(4)) .ovChip{ font-size:.86em; padding-left:.15em; padding-right:.15em; } .kn{ display:flex; align-items:center; gap:.5em; font-weight:800; } .kn .sgB{ flex:1; } .kn .ovChip{ font-size:1.08em; }
+    .askL .ovChip.gph{ width:100%; } .askL .gphs, .ovCard .gphs{ grid-template-columns:1fr; } .ovRow .gphs{ grid-template-columns:1fr; gap:5px; } .ovRow .ovChip.gph{ padding:.1em .3em; } .ovRow .ovChip.gph svg{ height:58px; } .ovChip.gph svg{ padding:0 0 0 1.1em; box-sizing:border-box; }
+    .bTip, .bMsg{ font-weight:700; font-size:.92em; line-height:1.4; color:var(--muted); margin-top:.35em; min-height:1.4em; } .bMsg{ color:#9d174d; background:#fdf2f8; border:1.5px solid #f9a8d4; border-radius:.7em; padding:.35em .6em; } .bBtn{ margin-top:.5em; }
+    .ovChip.ok[data-v="done"]{ display:none; }
+    @media (max-width:1000px){ .menuWrap:has(> #settingsMenu){ position:static; } .settingsMenu.open{ left:8px; right:auto; transform:none; min-width:0; max-width:calc(100vw - 16px); } .settingsMenu .selRow select{ min-width:0; max-width:64vw; } }
+    .gapB{ display:inline-block; width:1.15em; height:1.05em; border:.11em dashed #db2777; border-radius:.24em; vertical-align:-.16em; margin:0 .08em; } .eqn sup{ font-size:.72em; }
+    .gapB{ display:inline-block; width:1.15em; height:1.05em; border:.11em dashed #db2777; border-radius:.24em; vertical-align:-.16em; margin:0 .08em; } .gapB.sm{ width:1em; height:1em; vertical-align:baseline; }
+    .eqn.lg{ white-space:normal; } .wl .eqn.lg{ white-space:nowrap; } .gphs .ovChip.gph svg, .ovRow .ovChip.gph svg{ height:4.7em; width:100%; padding:0 0 0 1em; box-sizing:border-box; } .ovRow .gphs{ grid-template-columns:repeat(3,1fr); } .ovRow .ovChip.gph svg{ height:66px; padding:0 0 0 .5em; }
+    .sgF{ display:grid; grid-template-columns:1fr 1fr; gap:.32em; margin:.1em 0 .3em; } .sgF .ovChip{ min-width:0; justify-content:center; padding:.34em .3em; box-shadow:none; white-space:nowrap; } .stepr .lv{ font-size:1.15em; }
+    .nw0{ white-space:nowrap; } .wnC{ display:inline-block; font-size:.78em; background:#f5f3ff; border:1px solid #ddd6fe; border-radius:.5em; padding:.02em .45em; margin-right:.35em; } .upR{ font-family:var(--mathFont); font-weight:700; font-style:normal; white-space:nowrap; }
+    .sdH{ font-weight:850; font-size:.94em; margin:.15em 0 -.05em; } .twoS > div + div{ margin-top:.25em; } .sgB.sm3 .ovChip{ font-size:.8em; flex:1 1 auto; padding-left:.35em; padding-right:.35em; } .knR{ display:flex; flex-wrap:wrap; gap:.3em .8em; margin:.35em 0 0; } .knB{ display:inline-flex; align-items:center; gap:.4em; font-weight:800; } .knB button{ appearance:none; border:1.5px solid var(--border); background:#fff; color:var(--ink); border-radius:9px; font:900 1em/1 var(--uiFont); width:2em; height:2em; cursor:pointer; } .knB button:hover{ background:#f1f5f9; } .knB span{ min-width:3.6em; text-align:center; } .ovRow .knR{ display:none; } .ovRow .knR.rwK{ display:flex; justify-content:center; font-size:.92em; } .ovRow .rwT{ text-align:center; min-height:1.35em; } .rwK .knB span{ min-width:4.2em; }
+    @media (max-width:700px){ .twoS{ display:grid; grid-template-columns:1fr 1fr; gap:0 1em; } .twoS > div + div{ margin-top:0; } .twoS{ gap:0 .7em; } .twoS > div{ min-width:0; } .twoS .stepr{ gap:.12em; } .twoS .stepr span{ min-width:0; } .twoS .stepr b{ min-width:1.7em; } }
+    .tk{ color:#15803d; } .bigP{ text-align:center; font-size:2.3em; line-height:1.15; padding:.05em 0 .12em; } .bigP .eqn{ font-size:1em; }
+    @media (max-width:700px){ .ovCard .rack{ display:grid; grid-template-columns:1fr 1fr; gap:0 .9em; } .ovCard .bigP{ display:none; } } .prG{ display:grid; grid-template-columns:repeat(2, 1fr); gap:.32em; margin:.35em 0; } .prG .ovChip{ justify-content:center; padding:.34em .3em; box-shadow:none; white-space:nowrap; min-width:0; } .prG.k{ grid-template-columns:repeat(auto-fit, minmax(2.7em, 1fr)); }
+    .tst{ width:100%; border-collapse:collapse; font-weight:750; margin:.1em 0; } .tst td{ padding:.16em .3em; border-bottom:1px solid var(--border); vertical-align:top; } .tst td:first-child{ font-family:var(--mathFont); font-size:1.1em; } .tst .y{ color:#15803d; font-weight:900; } .tst .n{ color:#b91c1c; font-weight:900; }
+    .ownGrid select, .ownGrid textarea{ width:100%; min-width:0; box-sizing:border-box; } .ownGrid textarea{ font:600 15px/1.4 var(--uiFont); padding:.5em .65em; border:1.5px solid var(--border); border-radius:10px; resize:vertical; } .oVs{ grid-column:1/-1; display:grid; grid-template-columns:1fr 1fr; gap:.5em .9em; } .oV{ display:flex; flex-direction:column; gap:.2em; font-weight:800; font-size:14px; } .oV small{ font-weight:650; color:var(--muted); } .oV input{ width:100%; box-sizing:border-box; }
+    .exA{ font-size:1.05em; } .bigP .rad{ font-size:.94em; } .bigE .rad{ font-size:.96em; }
+    .rnd{ display:grid; gap:0; margin:.2em 0; } .rnd .stepr{ margin:.12em 0; } .opR{ display:flex; align-items:center; gap:.5em; font-weight:800; margin:.25em 0; } .opR span{ flex:1; } .opR .opB{ min-width:3em; justify-content:center; padding:.2em .5em; box-shadow:none; font:800 1.25em/1 var(--mathFont); } .kc.sf{ background:#b45309; }
+    @media (max-width:700px){ .rnd{ grid-template-columns:1fr 1fr; gap:0 1em; } .rnd .stepr{ gap:.3em; } .opR .opB{ min-width:2.3em; } } @media (max-width:385px){ .rnd{ grid-template-columns:1fr; } }
+    .ownK{ display:flex; flex-wrap:wrap; gap:6px; } .ownKb{ appearance:none; border:1.5px solid #c7d2fe; background:#eef2ff; color:#3730a3; border-radius:9px; font:800 17px/1 var(--mathFont); min-width:38px; min-height:38px; padding:0 8px; cursor:pointer; } .ownKb:hover{ background:#e0e7ff; }
+    @media (max-height:480px) and (orientation:landscape){ #qFigBox{ display:none; } #qSlot .prb{ font-size:.5em; line-height:1.36; } #qSlot .prb + .prb{ margin-top:.3em; } .ownPop{ gap:6px; padding:10px 14px; } .qSlotWrap{ padding-top:0; } }
+    /* in larger text the choices in a card grow with the card, not on their own, or they run past its edge on an iPad */
+    .ovCard .eqE{ display:inline-block; max-width:100%; white-space:normal; vertical-align:baseline; } .app:is([data-fsz="m"],[data-fsz="l"]) .ovCard .sgB{ flex-wrap:wrap; } .app:is([data-fsz="m"],[data-fsz="l"]) .ovCard .sgB .ovChip{ min-width:min-content; } .app[data-fsz="m"] .ovCard .stepr, .app[data-fsz="m"] .ovCard .vSay, .app[data-fsz="m"] .ovCard .vHead{ font-size:.93em; } .app[data-fsz="l"] .ovCard .stepr, .app[data-fsz="l"] .ovCard .vHead{ font-size:.85em; } .app[data-fsz="l"] .ovCard .vSay{ font-size:.76em; overflow-wrap:anywhere; } .app[data-fsz="l"] .ovCard .askL.two .ovChip, .app[data-fsz="l"] .ovCard .prG .ovChip{ font-size:.8em; padding-left:.4em; padding-right:.4em; min-width:0; }
+    @media (max-width:700px){ .boardMain .boardWrap{ height:clamp(470px,132vw,600px); } .boardMain .boardWrap.liveB{ height:clamp(610px,166vw,700px); } }
+    @media (max-width:700px){ .app[data-fsz="m"] .ovRow .ovChip{ font-size:.92em; } .app[data-fsz="l"] .ovRow .ovChip{ font-size:.84em; padding-top:.3em; padding-bottom:.3em; } }
+    .app[data-fsz="m"] .ovCard .ovChip, .app[data-fsz="l"] .ovCard .ovChip{ font-size:.95em; } .app[data-fsz="m"] .ovCard .ovBtns .ovChip, .app[data-fsz="l"] .ovCard .ovBtns .ovChip{ font-size:.86em; }
+    .bigS{ font-size:1.7em; line-height:1.35; }
+    .eqBig.sm{ font-size:.88em; padding:.45em 0 .55em; }
+    .scr{ display:flex; flex-wrap:wrap; gap:.3em .5em; margin:.1em 0 .4em; font-weight:850; } .scr span{ flex:1 1 5.4em; min-width:0; box-sizing:border-box; border:2px solid; border-radius:.7em; padding:.2em .6em; display:flex; justify-content:space-between; } .scr b{ font-size:1.15em; } .tO{ color:#9a3412; } .tT{ color:#0f766e; } .tP{ color:#5b21b6; } .scr .tO{ background:#ffedd5; border-color:#ea580c; } .scr .tP{ background:#ede9fe; border-color:#7c3aed; } .scr .tT{ background:#ccfbf1; border-color:#0d9488; }
+    .thS{ display:flex; align-items:center; } .ovCard .thS b{ flex:1; text-align:center; min-width:0; line-height:1.2; white-space:normal; font-size:.98em; } .lab4.c{ text-align:center; color:var(--muted); font-weight:750; } .prG .ovChip{ font-size:.92em; }
+</style>
+<!--@HEAD@-->
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="mmtTopbar">
+      <!--@BRAND@-->
+      <div class="mmtTopTitle">Which Height Goes with It?</div>
+      <div class="topActions">
+        <div class="menuWrap">
+          <button class="btn" id="settingsBtn" type="button" aria-haspopup="true" aria-expanded="false">Settings &#9662;</button>
+          <nav class="dropMenu settingsMenu" id="settingsMenu" aria-label="Settings">
+            <div class="settingsHead">New questions</div>
+            <label class="selRow" id="levRow"><span>Level</span>
+              <select id="levSel" aria-label="Level"><option value="mix">Mixed</option><option value="sweet">Sweet: the height is drawn</option><option value="mild">Mild: choose the height</option><option value="med">Medium: heights outside, and backwards</option><option value="spicy">Spicy: three ways, and problems</option></select></label>
+            <div class="settingsRule" role="separator"></div>
+            <div class="settingsHead">Steps</div>
+            <label class="sw" id="whatRow"><input type="checkbox" id="whatToggle"><span class="track"></span><span>The extra questions</span></label>
+            <label class="sw" id="temRow"><input type="checkbox" id="temToggle"><span class="track"></span><span>Tempting mistakes</span></label>
+            <div class="settingsRule" role="separator"></div>
+            <div class="settingsHead">On screen</div>
+            <!--@FSZ@-->
+          </nav>
+        </div>
+        <!-- mmt-links -->
+        <!-- /mmt-links -->
+        <button class="btn btn-primary" id="newBtn" type="button" title="New question (Enter)">New question</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="card boardCard" id="boardCard">
+        <div class="boardTop">
+          <div class="modeSwitch" id="modeSw" role="tablist" aria-label="Part">
+            <button class="modeBtn" id="mode1" role="tab" aria-selected="true" type="button" title="Lean it (1)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19h12l6-13H9z"/><path d="M3 6v13" stroke-dasharray="2.500 3"/></svg></span>
+              <span class="txt">Lean it<small>a frame, and a stack</small></span>
+            </button>
+            <button class="modeBtn" id="mode2" role="tab" aria-selected="false" type="button" title="Any side (2)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19h18L9 5z"/><path d="M9 5v14" stroke-dasharray="2.500 3"/><path d="M9 16h3v3"/></svg></span>
+              <span class="txt">Any side<small>can be the base</small></span>
+            </button>
+            <button class="modeBtn" id="mode3" role="tab" aria-selected="false" type="button" title="Same area (3)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19h12L6 6z"/><path d="M16 19l4-13" stroke-dasharray="2.500 3"/><path d="M3 6h18"/></svg></span>
+              <span class="txt">Same area<small>another shape</small></span>
+            </button>
+            <button class="modeBtn" id="mode4" role="tab" aria-selected="false" type="button" title="What do you need? (4)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18h12l6-11H9z"/><path d="M9 7v11" stroke-dasharray="2.500 3"/><path d="M6 22h6M4.500 12.500l-2-1"/></svg></span>
+              <span class="txt">What do you need?<small>and backwards</small></span>
+            </button>
+          </div>
+          <!--@INC relate/topright.html@-->
+        </div>
+        <div class="storyBar" id="storyBar" aria-live="polite"></div>
+        <!--@INC relate/boardmain.html@-->
+      </section>
+
+      <!--@INC relate/side.html@-->
+    </main>
+  </div>
+
+  <!--@INC relate/qcard.html@-->
+
+<script>
+/*@SHELL_JS@*/
+</script>
+<script>
+(function(){
+  "use strict";
+/*@INC relate/util.js@*/
+
+/*@INC relate/bits.js@*/
+
+  /* =====================================================================
+     WHICH HEIGHT GOES WITH IT?: settings
+     ===================================================================== */
+  const STORE = "mmt.whichHeight.v1";
+  const TABS = [1, 2, 3, 4];
+  const TAG = { 1:"Lean it", 2:"Any side", 3:"Same area", 4:"What do you need?" };
+  const SET0 = { tab:1, lev:"mix", what:true, tem:false };
+
+/*@INC relate/stage.js@*/
+
+/*@INC relate/steps.js@*/
+
+/*@INC relate/parts.js@*/
+
+/*@INC relate/heights.js@*/
+
+  /* =====================================================================
+     WORDS AND SMALL PARTS
+     ===================================================================== */
+  const near = (a, b) => Math.abs(a - b) < 1e-6 * Math.max(1, Math.abs(a)), up1 = z => z.charAt(0).toUpperCase() + z.slice(1), jcp = z => JSON.parse(JSON.stringify(z)), hyp = Math.hypot;
+  const hsh = s => { let h = 7; for(const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
+  /* a number to 2 decimal places. exN: is that all of it? eqW: the sign to put before it. AR: an area that isn’t exact goes to 3 figures */
+  const N = v => { const s = String(+(+v).toFixed(2)), [a, b] = s.replace("-", "").split("."), q = a.length > 4 ? a.replace(/\B(?=(\d{3})+$)/g, "\u202F") : a; return (s[0] === "-" ? "\u2212" : "") + q + (b ? "." + b : ""); };
+  const exN = v => Math.abs(v * 100 - Math.round(v * 100)) < 1e-6, AR = v => exN(v) ? N(v) : N(+(+v).toPrecision(3)), eqW = v => exN(v) ? "=" : "≈";
+  let UL_ = "cm"; const cm = v => `${N(v)}\u00a0${UL_}`, cm2 = v => `${AR(v)}\u00a0${UL_}²`;
+  /* a short sum stays on one line, and a number stays beside its unit */
+  const nwS = h => String(h).split(/(<[^>]*>)/).map(z => z[0] === "<" ? z : z.replace(/[\d½][\d\u202F.]*(?: [+\u2212×÷=≈] [\d?][\d\u202F.]*)+/g, m => m.length < 24 ? `<span class="nw0">${m}</span>` : m)).join("");
+  const NU = z => typeof z === "string" ? z.replace(/(\d) (cm|m)(?=²|\b)/g, "$1\u00a0$2") : z;
+  const EL = t => `<span class="nw eqn eqE">${String(t).replace(" = ", " = <wbr>").replace(" ≈ ", " ≈ <wbr>")}</span>`;
+  /* base × height, with the half for a triangle */
+  const BHs = (t, b, h) => t === "t" ? `½ × ${N(b)} × ${N(h)}` : `${N(b)} × ${N(h)}`, ARv = (t, b, h) => t === "t" ? b * h / 2 : b * h, nmSh = t => t === "t" ? "triangle" : "parallelogram";
+  const ARq = (t, b, h) => { const v = ARv(t, b, h); return `${BHs(t, b, h)} ${exN(b) && exN(h) ? eqW(v) : "≈"} ${cm2(v)}`; };
+
+  /* =====================================================================
+     THE QUESTIONS. Every length is worked out from the corners, never typed in
+     1  { k:"fr", w, s, h } a frame pushed down until it is h high · { k:"pk", w, h, d } a stack that slides d across · { k:"bo", w, s, h, d } both, from the same size · { k:"st", w, q, h } what was it before? · { k:"ha", w, s } half of its area
+     2  { k:"hl", t, b, h, x } which line is the height? · { k:"an", p, q, hp } two sides, two heights · { k:"ou", t, b, h, x } a height outside · { k:"th", s:[a, b, c] } three sides, three heights
+     3  { k:"pr", A, a:[b, h], b:[b, h] } which would do? · { k:"tp", b, h, out } where can the top corner go? · { k:"db", t, b, h } double it · { k:"tb", b, h } a triangle and a parallelogram
+     4  { k:"nd", t, b, h, x } a length you don’t need · { k:"nr", s:[c, b, a], r } a right-angled triangle, turned · { k:"nt", p, q, hp, r } a parallelogram, turned · { k:"bk", p, q, hp } backwards · { k:"bt", a, b, ha } backwards, with a triangle · { k:"pa", W, off, al } a path across a lawn
+     t: "t" a triangle, "p" a parallelogram
+     ===================================================================== */
+  const BANK = {
+    fr:[[8, 5, 4], [6, 5, 4], [9, 5, 3], [10, 5, 4], [7, 5, 3]], pk:[[8, 4, 3], [6, 4, 3], [7, 3, 4], [9, 4, 3], [5, 3, 4]],
+    bo:[[10, 6, 3, 8], [9, 8, 6, 6], [12, 4, 3, 3], [10, 8, 4, 6], [12, 6, 4, 8], [8, 4, 2, 3], [10, 12, 9, 5]],
+    st:[[10, 5, 4], [12, 5, 3], [8, 10, 6], [9, 10, 8], [6, 5, 4], [12, 13, 5]], ha:[[10, 6], [12, 8], [8, 5], [10, 10], [9, 4]],
+    hl:[["t", 8, 5, 3], ["t", 10, 6, 4], ["t", 9, 4, 6], ["p", 8, 4, 2], ["p", 9, 5, 3], ["t", 7, 6, 5], ["p", 7, 6, 2]],
+    an:[[15, 10, 8], [12, 9, 6], [15, 12, 8], [12, 8, 6], [20, 15, 12], [18, 15, 10], [18, 12, 10]],
+    ou:[["t", 6, 4, 9], ["t", 5, 6, 13], ["t", 4, 3, 8], ["t", 6, 8, 12], ["p", 4, 6, 8], ["p", 3, 3, 4], ["p", 5, 8, 6]],
+    thm:[[12, 10, 10], [25, 20, 15], [18, 15, 15], [10, 8, 6], [6, 5, 5], [15, 12, 9], [50, 40, 30]], ths:[[16, 10, 10], [30, 25, 11], [24, 15, 15], [8, 5, 5], [40, 39, 25]],
+    pr:[[12, [4, 3], [6, 2]], [20, [5, 4], [10, 2]], [18, [6, 3], [9, 2]], [24, [6, 4], [8, 3]], [16, [4, 4], [8, 2]]],
+    tp:[[6, 4], [8, 3], [10, 4], [5, 4], [12, 3]], db:[["t", 6, 4], ["p", 5, 3], ["t", 8, 3], ["p", 4, 3], ["t", 4, 5]], tb:[[8, 5], [6, 4], [10, 3], [5, 4], [12, 4.5]],
+    nd:[["p", 8, 4, 3], ["t", 9, 4, 3], ["p", 10, 3, 4], ["p", 12, 8, 6], ["t", 14, 8, 6], ["t", 12, 4, 3], ["p", 7, 4, 3]],
+    nr:[[10, 8, 6], [5, 4, 3], [13, 12, 5], [25, 20, 15], [15, 12, 9]], nt:[[12, 9, 6], [15, 10, 8], [20, 15, 12], [15, 12, 8]],
+    bk:[[15, 10, 8], [12, 10, 8], [12, 8, 6], [6, 5, 4], [20, 15, 12], [10, 8, 6], [9, 6, 5]], bt:[[15, 12, 8], [12, 10, 8], [10, 8, 6], [20, 15, 12], [14, 10, 8]],
+    pa:[[8, 6, 5], [12, 9, 5], [4, 3, 2.5], [20, 15, 5], [12, 16, 5], [12, 5, 2.6]] };
+  const RT = [90, 200, -60, 130, -90], MKQ = {
+    fr:z => ({ k:"fr", w:z[0], s:z[1], h:z[2] }), pk:z => ({ k:"pk", w:z[0], h:z[1], d:z[2] }), bo:z => ({ k:"bo", w:z[0], s:z[1], h:z[2], d:z[3] }), st:z => ({ k:"st", w:z[0], q:z[1], h:z[2] }), ha:z => ({ k:"ha", w:z[0], s:z[1] }),
+    hl:z => ({ k:"hl", t:z[0], b:z[1], h:z[2], x:z[3] }), an:z => ({ k:"an", p:z[0], q:z[1], hp:z[2] }), ou:z => ({ k:"ou", t:z[0], b:z[1], h:z[2], x:z[3] }), th:z => ({ k:"th", s:z.slice() }),
+    pr:z => ({ k:"pr", A:z[0], a:z[1].slice(), b:z[2].slice() }), tp:z => ({ k:"tp", b:z[0], h:z[1], out:0 }), db:z => ({ k:"db", t:z[0], b:z[1], h:z[2] }), tb:z => ({ k:"tb", b:z[0], h:z[1] }),
+    nd:z => ({ k:"nd", t:z[0], b:z[1], h:z[2], x:z[3] }), nr:z => ({ k:"nr", s:z.slice(), r:pick(RT) }), nt:z => ({ k:"nt", p:z[0], q:z[1], hp:z[2], r:pick(RT) }), bk:z => ({ k:"bk", p:z[0], q:z[1], hp:z[2] }), bt:z => ({ k:"bt", a:z[0], b:z[1], ha:z[2] }), pa:z => ({ k:"pa", W:z[0], off:z[1], al:z[2] }) };
+  const from = (k, bank) => MKQ[k](pick(BANK[bank || k]));
+  const MIX = {
+    1:{ sweet:() => from(pick(["fr", "pk"])), mild:() => from("bo"), med:() => from("st"), spicy:() => from("ha") },
+    2:{ sweet:() => from("hl"), mild:() => from("an"), med:() => Math.random() < .5 ? from("ou") : from("th", "thm"), spicy:() => from("th", "ths") },
+    3:{ sweet:() => from("pr"), mild:() => from("tp"), med:() => Math.random() < .5 ? from("db") : Object.assign(from("tp"), { out:1 }), spicy:() => from("tb") },
+    4:{ sweet:() => from("nd"), mild:() => from(pick(["nr", "nt"])), med:() => from("bk"), spicy:() => from(pick(["bt", "pa"])) } };
+  const LEVS = ["sweet", "mild", "med", "spicy"];
+  function makeQ(tab, set){ const l = set.lev === "mix" ? pick(LEVS) : set.lev, q = MIX[tab][l](); q.tab = tab; q.l = l; return q; }
+  const FIRST = {
+    1:{ sweet:MKQ.fr(BANK.fr[0]), mild:MKQ.bo(BANK.bo[0]), med:MKQ.st(BANK.st[0]), spicy:MKQ.ha(BANK.ha[0]) },
+    2:{ sweet:MKQ.hl(BANK.hl[0]), mild:MKQ.an(BANK.an[0]), med:MKQ.ou(BANK.ou[0]), spicy:MKQ.th(BANK.ths[0]) },
+    3:{ sweet:MKQ.pr(BANK.pr[0]), mild:MKQ.tp(BANK.tp[0]), med:MKQ.db(BANK.db[0]), spicy:MKQ.tb(BANK.tb[0]) },
+    4:{ sweet:MKQ.nd(BANK.nd[0]), mild:Object.assign(MKQ.nr(BANK.nr[0]), { r:200 }), med:MKQ.bk(BANK.bk[0]), spicy:MKQ.pa(BANK.pa[0]) } };
+  const OPEN = { 1:"mild", 2:"mild", 3:"mild", 4:"med" }, DEFQ = {}; TABS.forEach(t => { DEFQ[t] = () => { const l = S.set.lev === "mix" ? OPEN[t] : S.set.lev; return Object.assign(jcp(FIRST[t][l]), { tab:t, l }); }; });
+  const qSig = q => JSON.stringify(Object.assign({}, q, { l:0, own:0, r:0 })), okQ = () => ({ ok:true });
+  const outcomeOf = () => ["MA4-ARE-C-01", "Applies knowledge of area and composite area involving triangles, quadrilaterals and circles to solve problems"];
+  /* a triangle with sides a and b that meet at the bottom right corner, ha high above a */
+  const triAB = (a, b, ha) => [[0, 0], [a, 0], [a - Math.sqrt(Math.max(0, b * b - ha * ha)), ha]];
+  /* what a question comes to: every picture, answer and check uses these */
+  function derive(q){
+    const R = {}; UL_ = q.k === "pa" ? "m" : "cm";
+    switch(q.k){
+      case "fr": R.E = 2 * (q.w + q.s); R.A0 = q.w * q.s; R.A1 = q.w * q.h; R.mx = Math.sqrt(q.s * q.s - q.h * q.h); break;
+      case "pk": R.q1 = r6(hyp(q.h, q.d)); R.E0 = 2 * (q.w + q.h); R.E1 = 2 * (q.w + R.q1); R.A = q.w * q.h; break;
+      case "bo": R.E = 2 * (q.w + q.s); R.A0 = q.w * q.s; R.A1 = q.w * q.h; R.mx = Math.sqrt(q.s * q.s - q.h * q.h); R.q1 = r6(hyp(q.s, q.d)); R.E1 = 2 * (q.w + R.q1); break;
+      case "st": R.x = r6(Math.sqrt(q.q * q.q - q.h * q.h)); R.P = parB(q.w, q.h, R.x); R.A = q.w * q.h; R.A0 = q.w * q.q; break;
+      case "ha": R.A0 = q.w * q.s; R.h = q.s / 2; R.A = R.A0 / 2; R.E = 2 * (q.w + q.s); R.mx = q.s; break;
+      case "hl": case "ou": case "nd": { R.P = q.t === "t" ? triB(q.b, q.h, q.x) : parB(q.b, q.h, q.x); R.A = ARv(q.t, q.b, q.h); R.sl = r6(q.t === "t" ? q.k === "ou" ? hyp(q.x - q.b, q.h) : hyp(q.x, q.h) : hyp(q.x, q.h)); break; }
+      case "an": case "nt": case "bk": R.P = parS(q.p, q.q, q.hp); R.A = q.p * q.hp; R.hq = R.A / q.q; R.r1 = rtP(R.P, 1); break;
+      case "th": R.P = triS3(q.s); R.A = areaP(R.P); R.H = [0, 1, 2].map(i => hiP(R.P, i)); R.r = [0, 1, 2].map(i => { let z = rtP(R.P, i); if(i === 2 && z > 0) z -= 360; return z; }); R.o = [0, 1, 2].map(i => { const f = ftP(R.P, i); return f < -1e-6 || f > q.s[i] + 1e-6; }); { const s = q.s, m = Math.max(...s); R.rt = near(2 * m * m, s[0] * s[0] + s[1] * s[1] + s[2] * s[2]); } break;
+      case "pr": R.a = q.a; R.b = q.b; R.big = q.A / 2; break;
+      case "tp": R.A = q.b * q.h / 2; { const b = q.b, h = q.h; R.p = q.out ? [[r6(b * .3), h], [b + 3, h], [r6(b * .6), h + 1]] : [[1, h], [b - 1, h], [Math.round(b / 2), h + 1]]; } break;
+      case "db": R.A = ARv(q.t, q.b, q.h); break;
+      case "tb": R.A = q.b * q.h; break;
+      case "nr": R.P = triS3(q.s); R.A = q.s[1] * q.s[2] / 2; R.h = r6(2 * R.A / q.s[0]); break;
+      case "bt": R.P = triAB(q.a, q.b, q.ha); R.A = q.a * q.ha / 2; R.hb = q.a * q.ha / q.b; R.r1 = rtP(R.P, 1); break;
+      case "pa": R.e = r6(hyp(q.W, q.off)); R.P = parB(q.al, q.W, q.off); R.A = q.al * q.W; R.w = R.A / R.e; R.r1 = rtP(R.P, 1); break;
+    }
+    return R;
+  }
+
+  /* =====================================================================
+     THE STEPS. st0: the picture when a step arrives (else as it was) · stV(v): the picture after that choice · fin: the picture when nobody chose
+     ===================================================================== */
+  const REVEAL = [];
+  const Y = (words, why, svg) => svg ? [words, Yes(why), svg] : [words, Yes(why)];
+  const live = (add, tip) => add("live", "Explore", tip, liveD()), ms = (n, o) => Object.assign(o, { ms:n });
+  const callS = (add, q0, tip, st0, q, W) => add("gs", "What do you think?", tip || "There is no need to be sure yet.", { dur:700, st0, ask:{ q, keep:true, hold:true, ok:"a", why:{}, opts:shufBy(q0, Object.keys(W).map(k => [k, W[k]]), "gs") } });
+  const temS = (add, q, opts, o) => add("tm", "What would you say?", "A student has a reason.", Object.assign({ ask:askD(q, opts) }, o || {}));
+  const TIP = { 1:"Push the frame over, and slide the stack.", 2:"Drag the corners. Any side can be the base.", 3:"Drag the top corner, and look for the same area.", 4:"Play Enough? Two teams uncover as few lengths as they can." };
+  /* one or two words before the answer: right goes green */
+  const gd = (v, z) => v === "a" ? z : null;
+
+  /* ---------------- the pictures of tab 1 ---------------- */
+  const fA = (s, h) => Math.asin(clamp(h / s, 0, 1)) * 180 / Math.PI;
+  const FRw = (w, s, mx, o) => Object.assign({ s, h0:s, a:90, mx, bl:cm(w), sl:cm(s), we:`${N(2 * (w + s))} cm round`, wk:`${N(w * s)} cm² inside`, wh:cm(12.5), slw:1 }, o || {}), SK = (w, h, mx, o) => Object.assign({ h0:h, d:0, mx, bl:cm(w), sl:cm(h), we:`${N(2 * (w + hyp(h, mx)))} cm round`, wk:`${N(w * h)} cm² inside`, wh:cm(12.5), slw:1 }, o || {}), LE = (w, o) => Object.assign({ m:"le", w, tx:[""] }, o);
+  const rd = v => `${N(v)} cm round`, ins = v => `${N(v)} cm² inside`;
+
+  /* ---------------- tab 1, Mild: both of them lean ---------------- */
+  function stepsBo(add, q, R, set){
+    const { w, s, h, d } = q, { E, A0, A1, q1, E1 } = R, F0 = FRw(w, s, R.mx, { e:rd(E), k:ins(A0) }), S0 = SK(w, s, d, { e:rd(E), k:ins(A0) }), P0 = LE(w, { fr:F0, st:S0 }), a = fA(s, h), F1 = o => Object.assign({}, F0, { a, e:null, k:null }, o || {}), S1 = o => Object.assign({}, S0, { d, sl:cm(q1), e:null, k:null }, o || {}), W = { a:"Only the stack", b:"Only the frame", c:"Both of them", d:"Neither of them" }, G1 = [rd(E), "g"], K1 = [ins(A0), "g"], f2 = F1({ e:G1, k:ins(A1), hl:cm(h) });
+    if(set.what) callS(add, q, `They are both ${cm(w)} by ${cm(s)}.`, P0, "Push the frame over, and slide the stack so that it leans. Which one still has the same area?", W);
+    add("pf", "Push the frame over", "The strips don’t bend or stretch.", { dur:1300, st0:LE(w, { fr:F1(), st:S0 }), ask:askD("The frame leans now. What is the same as before?", [Y("The distance round it: its perimeter", `it is the same four strips: ${N(w)} + ${N(s)} + ${N(w)} + ${N(s)} = ${cm(E)}.`), ["The area inside it", "Look under the dashed line. There is a gap that used to be inside."], ["How high it is", `The top has come down. It was ${cm(s)} high.`]]), stV:v => LE(w, { fr:F1(v === "a" ? { e:G1 } : {}), st:S0 }), fin:() => LE(w, { fr:F1({ e:G1 }), st:S0 }), w:[LINE(`Frame: perimeter ${cm(E)}, before and after`, { gate:"pf" })] });
+    add("af", "How much is inside it now?", `It is ${cm(w)} along the bottom, and ${cm(h)} high.`, { dur:500, st0:LE(w, { fr:F1({ e:G1, hl:cm(h) }), st:S0 }), ask:askD("What is the area inside the frame now?", [Y(cm2(A1), `${N(w)} × ${N(h)}. It isn’t as high as it was.`), [cm2(A0), `That was before, when it was ${cm(s)} high.`], [cm2(E), `${cm(E)} is the distance round it.`]]), stV:v => LE(w, { fr:v === "a" ? f2 : F1({ e:G1, hl:cm(h) }), st:S0 }), fin:() => LE(w, { fr:f2, st:S0 }), w:[LINE(EL(`${N(w)} × ${N(h)} = ${cm2(A1)}`), { gate:"af" })] });
+    add("ss", "Now slide the stack", "Push the top sheets across, and leave the bottom one where it is.", { dur:1300, st0:LE(w, { fr:f2, st:S1() }), ask:askD("The stack leans now. What is the same as before?", [Y("Its area", "it is the same sheets of paper. Nothing was added or taken away."), ["The distance round it", "The two sides lean now, so they are longer."], ["Nothing", "Count the sheets. They are all still there."]]), stV:v => LE(w, { fr:f2, st:S1(v === "a" ? { k:K1, hl:cm(s) } : {}) }), fin:() => LE(w, { fr:f2, st:S1({ k:K1, hl:cm(s) }) }), w:[LINE(`Stack: ${cm2(A0)}, before and after`, { gate:"ss" })] });
+    const s2 = S1({ k:K1, hl:cm(s), e:rd(E1) }); if(set.what) add("es", "How far is it round the stack?", `Its sloping sides are ${cm(q1)} now.`, { st0:LE(w, { fr:f2, st:S1({ k:K1, hl:cm(s) }) }), ask:askD("How far is it round the stack now?", [Y(cm(E1), `${N(w)} + ${N(q1)} + ${N(w)} + ${N(q1)}.`), [cm(E), `That was before, when the sides were ${cm(s)}.`], [cm(w + q1), "That is only two of the sides."]]), stV:v => LE(w, { fr:f2, st:v === "a" ? s2 : S1({ k:K1, hl:cm(s) }) }), fin:() => LE(w, { fr:f2, st:s2 }), w:[LINE(`Perimeter: ${EL(`${N(w)} + ${N(q1)} + ${N(w)} + ${N(q1)} = ${cm(E1)}`)}`, { gate:"es" })] });
+    const last = LE(w, { fr:f2, st:set.what ? s2 : S1({ k:K1, hl:cm(s) }) }); add("wy", "Why?", "Look at how high each one is.", { st0:last, back:set.what ? calledBack("gs", W, "a") : undefined, ask:askD("They both lean. Why does only the stack keep its area?", [Y("It is as high as it was at the start", "the base and the height are the same, so the area is the same."), ["It doesn’t lean as much", "It could lean much more than this, and still be as high."], ["Its sides are longer now", "They are, but that isn’t why. The area is the base × the height."]]), w:[SENT("Same base and same height, so the same area.", { gate:"wy", ans:true })] });
+    if(set.tem) temS(add, "A student says that if the distance round a shape stays the same, its area stays the same too. What would you say?", [Y(`The frame shows that isn’t true`, `it was ${cm(E)} round both times, and its area went from ${cm2(A0)} to ${cm2(A1)}.`), ["That is right", `Look at the frame. It is still ${cm(E)} round. Is its area the same?`], ["It is only true for stacks", "It is the area that stays the same for the stack. The distance round it changed."]]);
+    live(add, TIP[1]);
+  }
+  /* ---------------- tab 1, Sweet: a frame ---------------- */
+  function stepsFr(add, q, R, set){
+    const { w, s, h } = q, { E, A0, A1 } = R, a = fA(s, h), F = (o, g) => LE(w, Object.assign({ fr:FRw(w, s, R.mx, o) }, g || {})), P0 = F({ e:rd(E), k:ins(A0), hl:cm(s) }, { gr:1 }), L = (o, g) => F(Object.assign({ a, e:[rd(E), "g"], hl:cm(h) }, o || {}), g), W = { a:"Less", b:"The same", c:"More" };
+    if(set.what) callS(add, q, `It has ${N(s)} rows of ${N(w)} squares inside it.`, P0, "Push the frame over. What will happen to the area inside it?", { a:"There will be less", b:"It will stay the same", c:"There will be more" });
+    add("ed", "Push it over", "The strips don’t bend or stretch.", { dur:1300, st0:L({ e:null, hl:null }), ask:askD("What is the same as before?", [Y("The distance round it: its perimeter", `it is the same four strips: ${N(w)} + ${N(s)} + ${N(w)} + ${N(s)} = ${cm(E)}.`), ["How high it is", `The top has come down. It was ${cm(s)} high.`], ["The corners", "They were square corners. They aren’t now."]]), stV:v => L(v === "a" ? { hl:null } : { e:null, hl:null }), fin:() => L({ hl:null }), w:[LINE(`Perimeter: ${cm(E)}, before and after`, { gate:"ed" })] });
+    add("ct", "Cut and slide", "Cut off the end, and slide it across. Then count the squares.", { dur:1700, st0:L({ sl:null }, { cut:1, gr:1 }), ask:askD("How many squares are there now?", [Y(N(A1), `${N(h)} rows of ${N(w)}.`), [N(A0), `That was before. There are only ${N(h)} rows now.`], [N(E), `${N(E)} is the distance round the frame.`]]), stV:v => L({ sl:null, k:v === "a" ? ins(A1) : null }, { cut:1, gr:1 }), fin:() => L({ sl:null, k:ins(A1) }, { cut:1, gr:1 }), w:[LINE(EL(`${N(w)} × ${N(h)} = ${cm2(A1)}`), { gate:"ct", ans:true })] });
+    add("wy", "Where did it go?", `It had ${N(A0)} squares inside, and now it has ${N(A1)}.`, { dur:900, st0:L({ k:ins(A1) }), back:set.what ? calledBack("gs", { a:"There will be less", b:"It will stay the same", c:"There will be more" }, "a") : undefined, ask:askD("The strips are all still there. So why is there less inside?", [Y("It isn’t as high as it was", `there are ${N(h)} rows now, not ${N(s)}.`), ["Some of it was cut off", "The end was only moved across. It was all counted."], ["The strips got shorter", "They are the same strips."]]), w:[SENT("Same edge, but not as high, so less area.", { gate:"wy" })] });
+    if(set.what) add("mr", "How can you get it back?", "Think about when there is the most inside.", { ask:askD("When does the frame have the most area inside it?", [Y("When it stands straight up", "then it is as high as it can be."), ["When it leans a little", "Every time it leans, the top comes down."], ["It is always the same", `It was ${cm2(A0)}, and now it is ${cm2(A1)}.`]]) });
+    if(set.tem) temS(add, "A student says the area can’t change, because the frame is the same frame. What would you say?", [Y("The strips are the same, but the space inside isn’t", "the top came down, so there is less room."), ["That is right", `Count the squares: ${N(A0)} before, and ${N(A1)} now.`], ["The frame isn’t the same", "It is the same four strips."]]);
+    live(add, TIP[1]);
+  }
+  /* ---------------- tab 1, Sweet: a stack ---------------- */
+  function stepsPk(add, q, R, set){
+    const { w, h, d } = q, { q1, E0, E1, A } = R, F = (o, g) => LE(w, Object.assign({ st:SK(w, h, d, o) }, g || {})), P0 = F({ e:rd(E0), k:ins(A), hl:cm(h) }, { gr:1 }), L = (o, g) => F(Object.assign({ d, sl:cm(q1), hl:cm(h) }, o || {}), g), W = { a:"It will stay the same", b:"There will be more", c:"There will be less" }, K = [ins(A), "g"];
+    if(set.what) callS(add, q, `This is the front of a stack of paper. It has ${N(h)} rows of ${N(w)} squares on it.`, P0, "Slide the stack so that it leans. What will happen to the area?", W);
+    add("sm", "Slide it over", "Push the top sheets across, and leave the bottom one where it is.", { dur:1300, st0:L({ hl:null }), ask:askD("What is the same as before?", [Y("How high it is", `it is the same sheets, one on top of the other: ${cm(h)}.`), ["The distance round it", "The two sides lean now, so they are longer."], ["The corners", "They were square corners. They aren’t now."]]), stV:v => L(v === "a" ? {} : { hl:null }), fin:() => L(), w:[LINE(`${cm(h)} high, before and after`, { gate:"sm" })] });
+    add("ct", "Cut and slide", "Cut off the end, and slide it across. Then count the squares.", { dur:1700, st0:L({ sl:null }, { cut:1, gr:1 }), back:set.what ? calledBack("gs", W, "a") : undefined, ask:askD("How many squares are there now?", [Y(N(A), `${N(h)} rows of ${N(w)}, the same as before.`), [N(w * q1), `That is ${N(w)} × ${N(q1)}. The sloping side isn’t how high it is.`], [N(E1), `${N(E1)} is the distance round it now.`]]), stV:v => L({ sl:null, k:v === "a" ? K : null }, { cut:1, gr:1 }), fin:() => L({ sl:null, k:K }, { cut:1, gr:1 }), w:[LINE(EL(`${N(w)} × ${N(h)} = ${cm2(A)}`), { gate:"ct", ans:true })] });
+    add("ed", "What about the edge?", `Its sloping sides are ${cm(q1)} now. They were ${cm(h)}.`, { dur:900, st0:L({ k:K }), ask:askD("How far is it round the stack now?", [Y(cm(E1), `${N(w)} + ${N(q1)} + ${N(w)} + ${N(q1)}. It was ${cm(E0)}.`), [cm(E0), `That was before, when the sides were ${cm(h)}.`], [cm(w + q1), "That is only two of the sides."]]), stV:v => L({ k:K, e:v === "a" ? rd(E1) : null }), fin:() => L({ k:K, e:rd(E1) }), w:[LINE(`Perimeter: ${EL(`${N(w)} + ${N(q1)} + ${N(w)} + ${N(q1)} = ${cm(E1)}`)}`, { gate:"ed" })] });
+    if(set.what) add("fu", "What if it slides further?", "Imagine pushing the top a long way across.", { ask:askD("If you slide it even further, what happens to the area?", [Y("It stays the same", "the base and the height don’t change, however far it leans."), ["It gets bigger", "It gets longer round the edge. The same sheets cover the same area."], ["It gets smaller", "The same sheets are all still there."]]), w:[SENT("Same base and same height, so the same area.", { gate:"fu" })] });
+    if(set.tem) temS(add, `A student says the area is ${N(w)} × ${N(q1)}, because those are its two sides. What would you say?`, [Y(`Use how high it is: ${cm(h)}`, "the sloping side is longer than the height."), ["That is right", `${N(w)} × ${N(q1)} is ${N(w * q1)}. It only had ${N(A)} squares.`], ["Add the sides instead", "That gives half of the distance round it."]]);
+    live(add, TIP[1]);
+  }
+  /* ---------------- tab 1, Medium: what was it before? ---------------- */
+  function stepsSt(add, q, R, set){
+    const { w, q:sd, h } = q, { P, A, A0, x } = R, u1 = [[0, 0], [w, 0], [w, sd], [0, sd]], u2 = [[0, 0], [w, 0], [w, h], [0, h]], F = o => Object.assign({ m:"bh", P, b:0, h:1, hl:cm(h), sl:[cm(w), cm(sd)], wl:cm(12.5), inc:[[0, 0], [w + x, Math.max(sd, h)]], tx:[""] }, o || {});
+    add("ar", "Its area now", "Base × height.", { dur:700, st0:F(), ask:askD("What is the area of this parallelogram?", [Y(cm2(A), `${N(w)} × ${N(h)}.`), [cm2(w * sd), `${cm(sd)} is the sloping side. It is only ${cm(h)} high.`], [cm2(2 * (w + sd)), `${cm(2 * (w + sd))} is its perimeter: the distance round it.`]]), stV:v => F({ mid:v === "a" ? cm2(A) : null }), fin:() => F({ mid:cm2(A) }), w:[LINE(EL(`${N(w)} × ${N(h)} = ${cm2(A)}`), { gate:"ar" })] });
+    add("fr", "If it was a frame", "A frame keeps its strips.", { ask:askD("Someone pushed a frame over to make this. What size was it before?", [Y(`${cm(w)} by ${cm(sd)}`, "the strips don’t change their length."), [`${cm(w)} by ${cm(h)}`, `The strips at the sides are ${cm(sd)} long, so it was ${cm(sd)} high.`], [`${cm(w + x)} by ${cm(h)}`, `The bottom strip is ${cm(w)} long.`]]), stV:v => F({ mid:cm2(A), gh:v === "a" ? [u1] : null }), fin:() => F({ mid:cm2(A), gh:[u1] }), w:[LINE(EL(`Frame: ${N(w)} × ${N(sd)} = ${cm2(A0)} before`), { gate:"fr" })] });
+    add("pk", "If it was a stack", "A stack keeps its sheets.", { st0:F({ mid:cm2(A) }), ask:askD("Someone slid a stack of paper to make this. What size was it before?", [Y(`${cm(w)} by ${cm(h)}`, "the stack is as high as it was."), [`${cm(w)} by ${cm(sd)}`, `Then it would still be ${cm(sd)} high. Sliding doesn’t change the height.`], [`${cm(w + x)} by ${cm(h)}`, `Each sheet is ${cm(w)} long.`]]), stV:v => F({ mid:cm2(A), gh:v === "a" ? [u2] : null }), fin:() => F({ mid:cm2(A), gh:[u2] }), w:[LINE(EL(`Stack: ${N(w)} × ${N(h)} = ${cm2(A)} before`), { gate:"pk" })] });
+    add("ch", "Which one changed?", `The frame was ${cm2(A0)}, and the stack was ${cm2(A)}.`, { st0:F({ mid:cm2(A), gh:[u1, u2] }), ask:askD("Which one has a different area now?", [Y("The frame", `it lost ${cm2(A0 - A)}. The stack is the same as it was.`), ["The stack", `It was ${N(w)} × ${N(h)}, and it is ${N(w)} × ${N(h)} now.`], ["Both of them", `The stack is still ${cm(h)} high.`]]), w:[SENT(`The frame lost ${cm2(A0 - A)}. The stack lost nothing.`, { gate:"ch", ans:true })] });
+    if(set.what) add("tl", "Can you tell which it was?", "Nobody told you how it was made.", { ask:askD("You only see the leaning shape. Can you tell if it was a frame or a stack?", [Y("No. Either one can make it", "they started at different heights, and they look the same now."), ["Yes. It was a stack, because the area is the same", "The same as what? You didn’t see it before."], ["Yes. It was a frame, because it leans", "A stack can lean as well."]]) });
+    if(set.tem) temS(add, `A student says a parallelogram with sides of ${cm(w)} and ${cm(sd)} always has an area of ${cm2(A0)}. What would you say?`, [Y(`Only when it stands straight up`, "the more it leans, the lower it is, and the less area it has."), ["That is right", `This one has those sides, and its area is ${cm2(A)}.`], [`It is always ${cm2(A)}`, "Lean it more and it gets lower. The sides don’t tell you how high it is."]]);
+    live(add, TIP[1]);
+  }
+  /* ---------------- tab 1, Spicy: half of its area ---------------- */
+  function stepsHa(add, q, R, set){
+    const { w, s } = q, { A0, A, h, E } = R, F = o => LE(w, { fr:FRw(w, s, s, Object.assign({ we:rd(E), wk:`≈ ${ins(99.9)}` }, o || {})) }), P0 = F({ e:rd(E), k:ins(A0), hl:cm(s) }), W = { a:"More than halfway to the ground", b:"Exactly halfway to the ground, at 45°", c:"Less than halfway to the ground" }, H = F({ a:30, e:rd(E), k:[ins(A), "g"], hl:cm(h) }), s45 = Math.round(A0 * Math.SQRT1_2 * 10) / 10;
+    if(set.what) callS(add, q, `It is ${cm(w)} by ${cm(s)}.`, P0, "You push the frame over until it has half of its area. How far over is it?", W);
+    add("hi", "How high is it then?", `Half of ${cm2(A0)} is ${cm2(A)}.`, { dur:700, st0:P0, ask:ms(1500, askD(`The base is still ${cm(w)}. How high is it when the area is ${cm2(A)}?`, [Y(cm(h), `${N(w)} × ${N(h)} = ${N(A)}.`), [cm(s), `${N(w)} × ${N(s)} is all of the area.`], [cm(h / 2), `${N(w)} × ${N(h / 2)} is only ${N(w * h / 2)}.`]])), stV:v => v === "a" ? H : P0, fin:() => H, w:[LINE(EL(`${N(A)} ÷ ${N(w)} = ${cm(h)}`), { gate:"hi", ans:true })] });
+    add("an", "How far over is that?", "The side makes an angle with the ground.", { st0:F({ a:30, e:rd(E), k:ins(A), hl:cm(h), ag:"30°" }), back:set.what ? calledBack("gs", W, "a") : undefined, ask:askD("Now its side makes 30° with the ground. It started at 90°. Is that halfway over?", [Y("No, it is further than halfway", "it was pushed through 60°. Halfway is 45°."), ["Yes, because half of the area is left", "Half of the height is left. The angle went from 90° to 30°."], ["No, it isn’t halfway yet", "Halfway is 45°. At 30° it is closer to the ground than that."]]), w:[LINE("Half of the area: 30° from the ground", { gate:"an" })] });
+    if(set.what) add("hf", "What about halfway?", "Now its side makes 45° with the ground.", { dur:1100, st0:F({ a:45, e:rd(E), ag:"45°" }), ask:askD("Halfway over, at 45°, how much of its area does it still have?", [Y("More than half", `about ${cm2(s45)} of the ${cm2(A0)}.`), ["Half", `It is still about ${cm(Math.round(s * Math.SQRT1_2 * 10) / 10)} high, and that is more than half of ${cm(s)}.`], ["Less than half", `It is still about ${cm(Math.round(s * Math.SQRT1_2 * 10) / 10)} high.`]]), stV:v => F({ a:45, e:rd(E), ag:"45°", k:v === "a" ? `≈ ${cm2(s45)} inside` : null }), fin:() => F({ a:45, e:rd(E), ag:"45°", k:`≈ ${cm2(s45)} inside` }), w:[LINE(`At 45°: about ${cm2(s45)}`, { gate:"hf" })] });
+    add("fl", "All the way down", "Push it until it is flat.", { dur:1200, st0:F({ a:0, hl:null, sl:null }), ask:askD("The frame is flat on the ground. What are its area and the distance round it?", [Y(`No area, and ${cm(E)} round`, "the strips are all still there, but there is no room between them."), [`No area, and nothing round it`, `The four strips are still ${cm(E)} long altogether.`], [`${cm2(A0)}, and ${cm(E)} round`, "It has no height, so there is nothing inside it."]]), stV:v => F({ a:0, hl:null, sl:null, e:v === "a" ? [rd(E), "g"] : null, k:v === "a" ? ins(0) : null }), fin:() => F({ a:0, hl:null, sl:null, e:[rd(E), "g"], k:ins(0) }), w:[SENT(`It is ${cm(E)} round the whole time. The area goes from ${cm2(A0)} to 0.`, { gate:"fl" })] });
+    if(set.tem) temS(add, "A student says two shapes that are the same distance round must have the same area. What would you say?", [Y(`This frame is always ${cm(E)} round, and its area can be anything up to ${cm2(A0)}`, "the area depends on how high it is."), ["That is right", "Push the frame flat. The distance round it hasn’t changed."], ["That is only true for rectangles", `Rectangles can be different too. ${cm(1)} by ${cm(E / 2 - 1)} is ${cm(E)} round.`]]);
+    live(add, TIP[1]);
+  }
+
+  /* ---------------- the pictures of the other tabs ---------------- */
+  const BH = (P, o) => Object.assign({ m:"bh", P, b:0, rot:0, h:0, sl:null, hl:null, wl:cm(12.5), tx:[""] }, o || {});
+  /* the height for side i as a line that can be labelled */
+  const hLn = (P, i, w, c) => { const s = bsP(P, i), f = ftP(P, i), H = hiP(P, i), F = [s.p[0] + s.d[0] * f, s.p[1] + s.d[1] * f], sd = f > s.L * .6 ? -1 : 1, e = f < -1e-6 ? [s.p, F] : f > s.L + 1e-6 ? [s.q, F] : null; return { e, p:F, q:[F[0] + s.n[0] * H, F[1] + s.n[1] * H], w, c, r:{ p:F, d:[s.d[0] * sd, s.d[1] * sd], n:s.n }, sg:f > s.L * .5 ? 1 : -1 }; };
+  const sq0 = (P, i) => ({ at:0 }), sqF = (P, i) => ({ at:ftP(P, i) });
+
+  /* ---------------- tab 2, Sweet: which line is the height? ---------------- */
+  function stepsHl(add, q, R, set){
+    const { t, b, h, x } = q, { P, A, sl } = R, nm = nmSh(t), T = [x, h], side = x > b / 2 ? [b, 0] : [0, 0], sF = t === "p" ? [0, 0] : side, fx = r6(clamp(x + (x > b / 2 ? -1 : 1) * Math.max(1.6, h * .42), .5, b - .5)), perm = [[0, 1, 2], [1, 2, 0], [2, 0, 1], [1, 0, 2]][hsh(t + b + h + x) % 4], LT = ["A", "B", "C"], ends = [[x, 0], [fx, 0], sF];
+    /* line perm[i] has letter i: 0 the height, 1 a line that leans, 2 a side */
+    const let_ = k => LT[perm.indexOf(k)], idk = k => "abc"[perm.indexOf(k)], ofV = v => perm["abc".indexOf(v)], rots = [90, 180, -60, 140], r1 = rots[hsh("r" + b + h + x) % 4], F = o => BH(P, Object.assign({ fit:[0, r1], inc:[[x, 0]] }, o || {})), X = LT.map((n, i) => { const e = ends[perm[i]]; return { p:e, q:T, n, k:perm[i] === 2 ? .36 : .5, sd:perm[i] === 2 ? 1 : 0 }; }), P0 = F({ xl:X }), PV = v => { const k = ofV(v); return k === 0 ? F({ h:1, xl:X.map((z, i) => perm[i] === 0 ? null : z), sq:{ at:x } }) : F({ xl:X, sq:{ at:ends[k][0] } }); }, WY = { 0:Yes("it goes straight up from the base, at a right angle."), 1:"That line leans. The edge of the set square goes straight up, and the line doesn’t follow it.", 2:"That is a side, and it leans. Hold the set square against it." };
+    add("ln", "Which line is the height?", "The base is blue. Use the set square to check.", { dur:700, st0:P0, ask:{ q:"Which line is the height for the blue base?", keep:true, ms:1500, ok:idk(0), opts:LT.map((n, i) => ["abc"[i], `Line ${n}`]), why:Object.fromEntries([0, 1, 2].map(i => ["abc"[i], WY[perm[i]]])) }, stV:PV, fin:() => PV(idk(0)), w:[LINE(`Line ${let_(0)} is the height`, { gate:"ln" })] });
+    if(set.what) add("wh", "How do you know?", "Look at where each line meets the base.", { ask:askD("What makes a line the height?", [Y("It meets the base at a right angle", "so it says how far the top is from the base."), ["It goes from the base to the top", "All three lines do that."], ["It is inside the shape", `Line ${let_(1)} is inside it too, but it leans.`]]), w:[SENT("The height meets the base at a right angle.", { gate:"wh" })] });
+    const H1 = o => F(Object.assign({ h:1 }, o || {})); add("tu", "Turn the page", "The triangle hasn’t changed. Only the page has.".replace("triangle", nm), { dur:1300, st0:H1({ rot:r1 }), ask:askD("Is the orange line still the height for the blue base?", [Y("Yes", "it still meets the base at a right angle."), ["No, because the base has to be at the bottom", "Turn your head. It is the same shape, and the same base."], ["No, because the height has to go up the page", "It has to meet the base at a right angle. That can be in any direction."]]), w:[SENT("Turning the page doesn’t change the height.", { gate:"tu" })] });
+    add("ar", "Now the area", `The base is ${cm(b)}, and the height is ${cm(h)}.`, { dur:1200, st0:H1({ sl:[cm(b)], hl:cm(h) }), ask:askD(`What is the area of the ${nm}?`, t === "t" ? [Y(cm2(A), `half of ${N(b)} × ${N(h)}.`), [cm2(b * h), `That is ${N(b)} × ${N(h)}. The triangle is half of that.`], [cm2(b + h), "That adds the two lengths. Multiply, and then halve it."]] : [Y(cm2(A), `${N(b)} × ${N(h)}.`), [cm2(A / 2), "That would be a triangle. This is all of the parallelogram."], [cm2(b + h), "That adds the two lengths. Multiply them."]]), stV:v => H1({ sl:[cm(b)], hl:cm(h), mid:v === "a" ? cm2(A) : null }), fin:() => H1({ sl:[cm(b)], hl:cm(h), mid:cm2(A) }), w:[LINE(EL(ARq(t, b, h)), { gate:"ar", ans:true })] });
+    if(set.tem) temS(add, `A student used line ${let_(2)}, because it goes along the edge of the ${nm}. What would you say?`, [Y(`That line leans, so it is longer than the height`, `the height is ${cm(h)}, and that side is ${exN(sl) ? "" : "about "}${cm(+sl.toFixed(1))}.`), ["That is right", "Hold the corner of a page against the base. The side doesn’t follow it."], ["You can use any of the three lines", "They are different lengths, so they would give different areas."]]);
+    live(add, TIP[2]);
+  }
+  /* ---------------- tab 2, Mild: two sides, two heights ---------------- */
+  function stepsAn(add, q, R, set){
+    const { p, q:s, hp } = q, { P, A, hq, r1 } = R, sl = [cm(p), cm(s)], ap = !exN(hq), F = o => BH(P, Object.assign({ fit:[0, r1], sl }, o || {})), L0 = c => hLn(P, 0, cm(hp), c), L1 = c => hLn(P, 1, cm(hq), c), G = "#64748b", A0 = F({ xl:[L0(), L1()] }), A1 = o => F(Object.assign({ h:1, hl:cm(hp), xl:[null, L1(G)] }, o || {})), B0 = F({ b:1, rot:r1, xl:[L0(), L1()] }), B1 = o => F(Object.assign({ b:1, rot:r1, h:1, hl:cm(hq), xl:[L0(G), null] }, o || {}));
+    add("b1", "Choose a base", "The base is blue. Two heights are marked.", { dur:700, st0:A0, ask:ms(1500, askD("Which height goes with the blue base?", [Y(cm(hp), "it meets the blue side at a right angle."), [cm(hq), "It meets the other side at a right angle, not the blue one."], [cm(s), "That is a side, and it leans. It isn’t a height."]])), stV:v => v === "a" ? A1({ sq:sqF(P, 0) }) : A0, fin:() => A1({ sq:sqF(P, 0) }), w:[LINE(`Base ${cm(p)}, height ${cm(hp)}`, { gate:"b1" })] });
+    add("a1", "The area", "Base × height.", { st0:A1(), ask:askD("What is the area?", [Y(cm2(A), `${N(p)} × ${N(hp)}.`), [cm2(p * s), `That is ${N(p)} × ${N(s)}. ${cm(s)} is a side, not a height.`], [cm2(p * hq), `${cm(hq)} goes with the other side.`], ...(near(p, s) ? [[cm2(A / 2), "That would be a triangle. This is all of the parallelogram."]] : [])]), stV:v => A1({ mid:v === "a" ? cm2(A) : null }), fin:() => A1({ mid:cm2(A) }), w:[LINE(EL(ARq("p", p, hp)), { gate:"a1" })] });
+    add("b2", "Now use the other side", "Turn the page, so that the other side is at the bottom.", { dur:1500, st0:B0, ask:ms(1500, askD("The base is the other side now. Which height goes with it?", [Y(cm(hq), "it meets the blue side at a right angle."), [cm(hp), "That one goes with the other side."], [cm(p), "That is a side, and it leans. It isn’t a height."]])), stV:v => v === "a" ? B1({ sq:sqF(P, 1) }) : B0, fin:() => B1({ sq:sqF(P, 1) }), w:[LINE(`Base ${cm(s)}, height ${cm(hq)}`, { gate:"b2" })] });
+    add("a2", "The area again", `This time it is ${N(s)} × ${N(hq)}.`, { st0:B1(), ask:askD("What is the area this time?", [Y(cm2(A), `${N(s)} × ${N(hq)}. It is the same as before.`), [cm2(s * hp), `${cm(hp)} goes with the other side.`], [cm2(p * hq), `${cm(p)} isn’t the base now.`], ...(near(p, s) ? [[cm2(p * s), `That is ${N(p)} × ${N(s)}. One of them is a side that leans.`], [cm2(A / 2), "That would be a triangle. This is all of the parallelogram."]] : [])]), stV:v => B1({ mid:v === "a" ? cm2(A) : null }), fin:() => B1({ mid:cm2(A) }), w:[LINE(EL(ARq("p", s, hq)), { gate:"a2", ans:true })] });
+    if(set.what) add("wy", "Why is it the same?", `${N(p)} × ${N(hp)}, and ${N(s)} × ${N(hq)}.`, { ask:askD(`Both of them make ${cm2(A)}. Why?`, [Y("It is the same shape", "it covers the same amount, whichever side you call the base."), ["It is only luck", "Try another one in Explore. It happens every time."], near(p, s) ? ["Each one is half of the shape", "Each of them covers all of it."] : ["The two heights are the same", `One is ${cm(hp)}, and the other is ${cm(hq)}.`]]), w:[SENT("Any side can be the base. Then use the height that meets it at a right angle.", { gate:"wy" })] });
+    if(set.tem) temS(add, "A student says the base is always the side at the bottom of the page. What would you say?", [Y("Any side can be the base", "turn the page, and another side is at the bottom."), ["That is right", "Then the area would depend on how you hold the page."], ["The base is always the longest side", `You used ${cm(p)} and then ${cm(s)}. Both of them worked.`]]);
+    live(add, TIP[2]);
+  }
+  /* ---------------- tab 2, Medium: the height is outside ---------------- */
+  function stepsOu(add, q, R, set){
+    const { t, b, h, x } = q, { P, A, sl } = R, nm = nmSh(t), xb = t === "t" ? x : x, SL = t === "t" ? [cm(b), cm(sl)] : [cm(b), null, null, cm(sl)], F = o => BH(P, Object.assign({ inc:[[0, 0], [x + (t === "t" ? 1 : 0), 0], [-h * .66, 0]], sl:[cm(b)] }, o || {})), ar = ARv(t, b, x), up = t === "t" ? triB(b, h, r6(b * .4)) : parB(b, h, 0), S1 = at => F({ sq:{ at } }), E1 = F({ h:1, sq:{ at:x } }), L = o => F(Object.assign({ h:1, sl:SL, hl:cm(h) }, o || {}));
+    add("sq", "Slide the set square", "Slide it along the base, until its upright edge touches the top corner.", { dur:700, st0:F({ sq:{ at:0 } }), ask:ms(1700, askD(`Where will the set square be when it touches the top corner${t === "p" ? " on the left" : ""}?`, [Y("Past the end of the base", "the top corner isn’t above the base."), ["At the end of the base", "The top corner is further along than that."], ["In the middle of the base", "The top corner is a long way past the middle."]])), stV:v => v === "a" ? S1(x) : v === "b" ? S1(b) : S1(b / 2), fin:() => S1(x), w:[SENT("It goes past the end of the base.", { gate:"sq" })] });
+    add("he", "Is that the height?", "Make the base line longer with a dashed line, so that they meet.", { dur:1100, st0:E1, ask:askD(`The orange line is outside the ${nm}. Is it the height?`, [Y("Yes. It is how far the top is from the base line", "it meets the line that the base is on at a right angle."), [`No. The height has to be inside the ${nm}`, "It doesn’t. It says how high the top is, wherever the top is."], [`No. The height is the ${cm(+sl.toFixed(1))} side`, "That side leans, so it is longer than the height."]]), w:[SENT("A height can be outside the shape.", { gate:"he" })] });
+    add("ar", "Now the area", `The base is still ${cm(b)}.`, { st0:L(), ask:askD(`What is the area of the ${nm}?`, [Y(EL(ARq(t, b, h)), "the base, and the height that goes with it."), [EL(ARq(t, x, h)), `The base is only the side of the ${nm}: ${cm(b)}. The dashed part isn’t part of it.`], [EL(ARq(t, b, +sl.toFixed(1))), `${cm(+sl.toFixed(1))} is a side that leans. The height is ${cm(h)}.`]]), stV:v => L({ mid:v === "a" ? cm2(A) : null }), fin:() => L({ mid:cm2(A) }), w:[LINE(EL(ARq(t, b, h)), { gate:"ar", ans:true })] });
+    if(set.what) add("cm", "Compare", `The dashed ${t === "t" ? "triangle" : "rectangle"} has the same base and the same height.`, { dur:800, st0:L({ mid:cm2(A), gh:[up] }), ask:askD(`Is the area of the dashed ${t === "t" ? "triangle" : "rectangle"} more, less or the same?`, [Y("The same", "same base and same height."), ["More, because its height is inside", "It doesn’t matter where the height is."], ["Less, because it isn’t as long", `It isn’t as long, but it has the same base and is as high.`]]), w:[SENT("Same base and same height, so the same area.", { gate:"cm" })] });
+    if(set.tem) temS(add, `A student says that this ${nm} is ${cm(x)} along the bottom, because that is how far the dashed line goes. What would you say?`, [Y(`The base is a side of the ${nm}, so it is ${cm(b)}`, "the dashed line only shows where the height is."), ["That is right", `Put your finger on the ${nm}. How much of the line does it touch?`], [`The base is the ${cm(+sl.toFixed(1))} side`, "It could be, but then you would need the height that goes with it."]]);
+    live(add, TIP[2]);
+  }
+  /* ---------------- tab 2, Medium and Spicy: three sides, three heights ---------------- */
+  function stepsTh(add, q, R, set){
+    const ab = v => exN(v) ? "" : "about ";
+    const s = q.s, { P, A, H, r, o, rt } = R, D = 2 * A, sl = s.map(cm), fit = r.slice(), F = (i, z) => BH(P, Object.assign({ b:i, rot:r[i], fit, sl }, z || {})), same = i => [0, 1, 2].find(j => j < i && near(s[j], s[i])), big = s.indexOf(Math.max(...s)), low = s.indexOf(Math.min(...s)), hside = i => rt && i !== big ? [0, 1, 2].find(j => j !== big && j !== i) : null, Z = (i, z) => F(i, Object.assign({ h:1, hl:hside(i) != null ? null : cm(H[i]), hs:hside(i) }, z || {})), q0 = i => `${N(s[i])} × ${N(H[i])}`;
+    const cmpW = (a, b) => near(a, b) ? "c" : b < a ? "a" : "b";
+    add("t1", "The first side", `The base is ${cm(s[0])}, and the height is ${cm(H[0])}.`, { dur:700, st0:Z(0), ask:askD("What is the area of the triangle?", [Y(cm2(A), `half of ${q0(0)}.`), [cm2(D), `That is ${q0(0)}. The triangle is half of that.`], [cm2(s[0] * s[1] / 2), `That uses the ${cm(s[1])} side. It leans, so it isn’t the height.`]]), stV:v => Z(0, { mid:v === "a" ? cm2(A) : null }), fin:() => Z(0, { mid:cm2(A) }), w:[LINE(EL(ARq("t", s[0], H[0])), { gate:"t1" })] });
+    const w1 = cmpW(s[0], s[1]), rz = { a:"A shorter base needs a longer height to make the same area.", b:"A longer base needs a shorter height to make the same area.", c:"The same base and the same area need the same height." }, op = [["a", `More than ${cm(H[0])}`], ["b", `Less than ${cm(H[0])}`], ["c", `${cm(H[0])}, the same as before`]];
+    add("p2", "Another side", "It is the same triangle, with another side at the bottom.", { dur:1500, st0:F(1), ask:{ q:`Now the base is ${cm(s[1])}. What will its height be?`, keep:true, ok:w1, opts:op, why:Object.fromEntries(["a", "b", "c"].map(k => [k, k === w1 ? `Yes: ${rz[w1].charAt(0).toLowerCase() + rz[w1].slice(1)}` : rz[w1]])) } });
+    const fd = (id, i, t, pre) => { const sm = same(i), hh = hside(i), b1 = N(s[i]); add(id, t, o[i] ? "Its height is outside the triangle this time." : hh != null ? "Look at how the other sides meet it." : `The area is still ${ab(A)}${cm2(A)}.`, { dur:i === 1 ? 900 : 1500, st0:hh != null ? F(i) : F(i, { hl:"?", h:1 }), ask:ms(1700, askD(`${EL(`½ × ${b1} × ? ${exN(A) ? "=" : "≈"} ${AR(A)}`)}. What is the height for this side?`, [Y(cm(H[i]), hh != null ? `half of ${b1} × ${N(H[i])}. It is the other side, because those two sides meet at a right angle.` : sm != null ? `this side is ${cm(s[i])}, the same as ${sm === 0 ? "the first one" : "the one before"}, so its height is the same too.` : `half of ${b1} × ${N(H[i])}.`), [cm(H[i] / 2), `Half of ${b1} × ${N(H[i] / 2)} is only ${exN(H[i]) ? ab(A / 2) : "about "}${cm2(A / 2)}. Remember the half.`], [cm(near(H[big], H[i]) ? H[i] * 2 : H[i === big ? low : big]), near(H[big], H[i]) ? `That would make twice the area.` : `That one goes with the ${cm(s[i === big ? low : big])} side.`]])), stV:v => v === "a" ? Z(i, { sq:sqF(P, i) }) : hh != null ? F(i) : F(i, { hl:"?", h:1 }), fin:() => Z(i, { sq:sqF(P, i) }), w:[LINE(EL(ARq("t", s[i], H[i])), { gate:id, ans:i === 2 })] }); };
+    fd("h2", 1, "Find its height"); fd("h3", 2, "And the last side");
+    if(set.what) add("pt", "Three bases, three heights", `The area is ${ab(A)}${cm2(A)} each time.`, { st0:Z(2, { mid:cm2(A) }), ask:askD("What do you notice about the three bases and their heights?", [Y("The longest side has the shortest height", `base × height is ${exN(D) ? "" : "about "}${AR(D)} every time, so when one is longer the other is shorter.`), ["The longest side has the longest height", `The longest side is ${cm(s[big])}, and its height is only ${cm(H[big])}.`], ["All of the heights are the same", `They are ${listAnd([...new Set(H.map(z => cm(z)))])}.`].map((z, i) => near(H[0], H[1]) && near(H[1], H[2]) && i ? "They are here, because the sides are all the same too." : z)]), w:[SENT("One triangle has three bases, three heights and one area.", { gate:"pt" })] });
+    if(set.tem) temS(add, rt ? "A student says a right-angled triangle only has two heights, because two of them are its sides. What would you say?" : o.some(z => z) ? "A student says two of these sides can’t be the base, because their heights are outside. What would you say?" : "A student says a triangle has only one height, because it is as tall as it is. What would you say?", rt ? [Y("It has three. Each side has its own height", "two of them are sides, and the third one is inside."), ["That is right", `The ${cm(s[big])} side is a base too. Its height is ${cm(H[big])}.`], ["It only has one", "Turn the page, and another side is at the bottom."]] : o.some(z => z) ? [Y("They can. The height is still how far the top is from the base line", "make the base line longer, and they meet at a right angle."), ["That is right", "You used them, and the area came out the same."], ["Only the longest side can be the base", `All three gave ${cm2(A)}.`]] : [Y("It depends on which side is the base", `this one has heights of ${listAnd([...new Set(H.map(z => cm(z)))])}.`), ["That is right", "Turn it onto another side. Is it as tall as before?"], ["It has as many as you like", "It has three sides, so it has three heights."]]);
+    live(add, TIP[2]);
+  }
+
+  /* ---------------- tab 3, Sweet: which ones make 12? ---------------- */
+  function stepsPr(add, q, R, set){
+    const { A, a, b } = q, g = R.big, [w, h] = a, mx = Math.max(a[0], b[0], g), Pz = (z, x) => parB(z[0], z[1], x == null ? 1 : x), inc = [[0, 0], [mx + 2, Math.max(2 * h, b[1])]], F = (P, o) => BH(P, Object.assign({ gr:1, h:1, inc }, o || {})), one = (z, x, o) => F(Pz(z, x), Object.assign({ sl:[cm(z[0])], hl:cm(z[1]) }, o || {})), pV = v => v === "b" ? one(b) : v === "c" ? BH(Pz([g, g]), { gr:1, h:1, inc:[[0, 0], [Math.max(mx + 2, g + 1), Math.max(2 * h, g)]], sl:[cm(g)], hl:cm(g) }) : one(a), T = (k, o) => F(triB(w, k, w - 1), Object.assign({ sl:[cm(w)], hl:cm(k) }, o || {}));
+    add("wh", `Which ones make ${cm2(A)}?`, "More than one can be right.", { dur:700, st0:BH(Pz(a), { gr:1, inc }), ask:Object.assign(ms(900, askD(`You want a parallelogram with an area of ${cm2(A)}. Which base and height would you use? More than one can be right.`, [Y(`${cm(a[0])} and ${cm(a[1])}`, `${N(a[0])} × ${N(a[1])} = ${N(A)}.`, shT(Pz(a), { h:1, lb:cm(a[0]), lh:cm(a[1]) })), Y(`${cm(b[0])} and ${cm(b[1])}`, `${N(b[0])} × ${N(b[1])} = ${N(A)}.`, shT(Pz(b), { h:1, lb:cm(b[0]), lh:cm(b[1]) })), [`${cm(g)} and ${cm(g)}`, `${N(g)} + ${N(g)} = ${N(A)}, but the area is ${N(g)} × ${N(g)}, and that is ${N(g * g)}.`, shT(Pz([g, g]), { h:1, lb:cm(g), lh:cm(g) })]])), { also:["b"] }), stV:pV, fin:() => one(a), w:[LINE(() => { const z = S.votes.wh === "b" ? b : a; return EL(`${N(z[0])} × ${N(z[1])} = ${cm2(A)}`); }, { gate:"wh" })] });
+    add("ln", "Make it lean more", `Take the one with a base of ${cm(w)}. Slide its top across.`, { dur:1400, st0:one(a, w, { gh:[Pz(a)] }), ask:askD("The top slides across. Does the area change?", [Y("No", "the base and the height are the same."), ["Yes, it gets bigger", "Its sides are longer now, but the base and the height are the same."], ["Yes, it gets smaller", "It leans more, but the base and the height are the same."]]), w:[SENT("Same base and same height, so the same area.", { gate:"ln" })] });
+    add("tr", "Now a triangle", "It has the same base and the same height.", { dur:900, st0:T(h, { gh:[Pz(a, w - 1)] }), ask:askD("What is the area of the triangle?", [Y(cm2(A / 2), "it is half of the parallelogram."), [cm2(A), "That is the parallelogram. Two of these triangles would make it."], [cm2(A * 2), "Then it would be bigger than the parallelogram."]]), stV:v => T(h, { gh:[Pz(a, w - 1)], mid:v === "a" ? cm2(A / 2) : null }), fin:() => T(h, { gh:[Pz(a, w - 1)], mid:cm2(A / 2) }), w:[LINE(EL(ARq("t", w, h)), { gate:"tr" })] });
+    if(set.what) add("tw", `A triangle that makes ${cm2(A)}`, `Keep the base of ${cm(w)}.`, { st0:T(h), ask:ms(1500, askD(`How high does the triangle have to be, to make ${cm2(A)}?`, [Y(cm(2 * h), `half of ${N(w)} × ${N(2 * h)} is ${N(A)}. It has to be twice as high as the parallelogram.`), [cm(h), `Half of ${N(w)} × ${N(h)} is only ${N(A / 2)}.`], [cm(4 * h), `Half of ${N(w)} × ${N(4 * h)} is ${N(2 * A)}.`]])), stV:v => v === "a" ? T(2 * h, { mid:cm2(A) }) : T(h), fin:() => T(2 * h, { mid:cm2(A) }), w:[LINE(EL(ARq("t", w, 2 * h)), { gate:"tw", ans:true })] });
+    if(set.tem) temS(add, `A student says every parallelogram with an area of ${cm2(A)} is the same shape. What would you say?`, [Y("They can look very different", "they can be long or short, and lean a little or a lot."), ["That is right", "You have made two already that look different."], ["They are all the same distance round", "The more it leans, the further it is round it."]]);
+    live(add, TIP[3]);
+  }
+  /* ---------------- tab 3: where can the top corner go? ---------------- */
+  function stepsTp(add, q, R, set){
+    const { b, h, out } = q, { A, p } = R, inc = [[Math.min(0, -1), -h], [b + (out ? 3 : 1), h + 1]], F = (x, y, o) => BH([[0, 0], [b, 0], [x, y]], Object.assign({ gr:1, inc, sl:[cm(b)] }, o || {})), T0 = p[0], pt = (g, z) => p.map((c, i) => ({ p:c, n:"ABC"[i], st:g ? i < 2 ? "g" : z === "c" && i === 2 ? "r" : "" : "" })), mark = Math.floor(b / 2), LT = o => F(T0[0], T0[1], Object.assign({ h:1, hl:cm(h) }, o || {}));
+    /* with nothing chosen yet the board shows only the base */
+    const Z0 = BH([[0, 0], [b, 0], [T0[0], .02]], { gr:1, inc, sl:[cm(b)] });
+    add("hi", "How high is it?", `The base is ${cm(b)}. The area has to be ${cm2(A)}.`, { dur:700, st0:Z0, ask:ms(1200, askD(`${EL(`½ × ${N(b)} × ? = ${N(A)}`)}. How high does the triangle have to be?`, [Y(cm(h), `half of ${N(b)} × ${N(h)} is ${N(A)}.`), [cm(h / 2), `${N(b)} × ${N(h / 2)} is ${N(A)}, but the triangle is only half of that.`], [cm(h * 2), `Half of ${N(b)} × ${N(2 * h)} is ${N(2 * A)}.`]])), stV:v => v === "a" ? LT() : Z0, fin:() => LT(), w:[LINE(EL(ARq("t", b, h)), { gate:"hi", ans:true })] });
+    add("wh", "Where can the top corner go?", `It has to make ${cm2(A)}.`, { dur:800, st0:F(T0[0], T0[1], { pt:pt(0) }), ask:Object.assign(ms(1100, { q:"The top corner is at A now. Where could you move it, and still have the same area?", keep:true, ok:"b", opts:[["b", "To B only"], ["c", "To C only"], ["d", "To B or C"], ["n", "Nowhere else"]], why:{ b:Yes(`B is ${cm(h)} from the base${out ? ". The height is outside, and that is fine" : ""}. C is ${cm(h + 1)} from it.`), c:`C is ${cm(h + 1)} from the base, so the area is ${cm2(b * (h + 1) / 2)}.`, d:`B is right. But C is ${cm(h + 1)} from the base, so the area is ${cm2(b * (h + 1) / 2)}.`, n:`Try B. It is ${cm(h)} from the base too.` } })), stV:v => v === "b" ? F(p[1][0], p[1][1], { h:1, hl:cm(h), pt:pt(1) }) : v === "c" ? F(p[2][0], p[2][1], { h:1, hl:cm(h + 1), pt:pt(1, "c") }) : F(T0[0], T0[1], { pt:pt(0) }), fin:() => F(p[1][0], p[1][1], { h:1, hl:cm(h), pt:pt(1) }), w:[LINE(`A and B: ${cm2(A)}`, { gate:"wh" }), LINE(EL(`C: ½ × ${N(b)} × ${N(h + 1)} = ${cm2(b * (h + 1) / 2)}`), { gate:"wh" })] });
+    const M = [[-.5, h], [b * .5, h], [b + (out ? 1.6 : .4), h]].map(c => ({ p:c, st:"g", sm:1 })), AB = p.slice(0, 2).map((c, i) => ({ p:c, n:"AB"[i], st:"g" }));
+    add("al", "Where else?", "Think of every place that would work.", { st0:F(p[1][0], p[1][1], { pt:AB }), ask:ms(1300, askD(`Where are all of the places that make ${cm2(A)}?`, [Y("Anywhere on a line that is level with the base", `then it is always ${cm(h)} from it.`), ["Only above the middle of the base", "A and B aren’t above the middle, and they both work."], ["Anywhere on a circle", `Then it wouldn’t always be ${cm(h)} from the base.`]])), stV:v => F(p[1][0], p[1][1], { pt:AB.concat(v === "a" ? M : []), loc:v === "a" ? [h] : null }), fin:() => F(p[1][0], p[1][1], { pt:AB.concat(M), loc:[h] }), w:[SENT(`Anywhere on the line, ${cm(h)} from the base.`, { gate:"al" })] });
+    if(set.what){ add("be", "What about the other side?", "The triangle could go under the base.", { st0:F(p[1][0], p[1][1], { loc:[h] }), ask:ms(1500, askD(`Is there anywhere under the base that makes ${cm2(A)}?`, [Y(`Yes, on a line ${cm(h)} under it`, "turn the page round, and it is the same triangle."), ["No, because the height would be less than 0", `The height is a distance. It is ${cm(h)} from the base, on the other side.`], ["Yes, but only right under the base", `It can go further along as well. It only has to be ${cm(h)} from the line that the base is on.`]])), stV:v => v === "a" ? BH([[0, 0], [b, 0], [r6(b * .6), -h]], { gr:1, inc, sl:[cm(b)], loc:[h, -h], h:1, hl:cm(h) }) : F(p[1][0], p[1][1], { loc:[h] }), fin:() => BH([[0, 0], [b, 0], [r6(b * .6), -h]], { gr:1, inc, sl:[cm(b)], loc:[h, -h], h:1, hl:cm(h) }), w:[LINE("There are two lines: one on each side.", { gate:"be" })] }); }
+    if(set.tem) temS(add, "A student says that the triangle gets bigger as its top corner moves further along the line, because it gets longer. What would you say?", [Y("It gets longer, but it gets thinner too", "the base and the height don’t change, so the area doesn’t."), ["That is right", `Work it out: half of ${N(b)} × ${N(h)}, wherever the top is.`], ["It gets smaller", "The base and the height don’t change."]]);
+    live(add, TIP[3]);
+  }
+  /* ---------------- tab 3, Medium: double it ---------------- */
+  function stepsDb(add, q, R, set){
+    const { t, b, h } = q, { A } = R, x = t === "t" ? r6(b * .3) : 1, sh = (B, H, X) => t === "t" ? triB(B, H, X) : parB(B, H, X), nm = nmSh(t), x2 = 2 * x, inc = [[0, 0], [2 * b + (t === "t" ? 0 : x2), 2 * h]], F = (P, o) => BH(P, Object.assign({ inc, h:1 }, o || {})), P1 = sh(b, h, x), Pb = sh(2 * b, h, x), Ph = sh(b, 2 * h, x2), P4 = sh(2 * b, 2 * h, x2), lb = (B, H, o) => Object.assign({ sl:[cm(B)], hl:cm(H) }, o || {}), W = { a:"4 times as big", b:"Twice as big", c:"8 times as big" }, mv = (P, d) => P.map(p => [p[0] + d[0], p[1] + d[1]]);
+    const dvB = t === "t" ? [[[b, 0], [x, h]]] : [[[b, 0], [b + x, h]]], dvH = t === "t" ? null : [[[x, h], [b + x, h]]], dv4 = t === "t" ? [[[b, 0], [x, h]], [[x, h], [b + x, h]], [[b, 0], [b + x, h]]] : [[[b, 0], [b + x2, 2 * h]], [[x, h], [2 * b + x, h]]];
+    if(set.what) callS(add, q, "", F(P1, lb(b, h)), "You double the base, and you double the height. What happens to the area?", W);
+    add("db", "Double the base", "Keep the same height.", { dur:1200, st0:F(Pb, lb(2 * b, h)), ask:askD("What happens to the area?", [Y("It is twice as big", t === "t" ? "the line cuts it into two triangles. They have the same base and the same height." : "two of the old ones fit in it, side by side."), ["It is 4 times as big", `Work it out: ${BHs(t, 2 * b, h)} = ${cm2(2 * A)}. It was ${cm2(A)}.`], [`It is ${cm2(b)} bigger`, `Work it out: ${BHs(t, 2 * b, h)} = ${cm2(2 * A)}. It was ${cm2(A)}.`]]), stV:v => F(Pb, lb(2 * b, h, { dv:v === "a" ? dvB : null })), fin:() => F(Pb, lb(2 * b, h, { dv:dvB })), w:[LINE(EL(ARq(t, b, h))), LINE(EL(ARq(t, 2 * b, h)), { gate:"db" })] });
+    add("dh", "Double the height", "Go back to the first base.", { dur:1200, st0:F(Ph, lb(b, 2 * h)), ask:askD("What happens to the area this time?", [Y("It is twice as big", t === "t" ? `${BHs(t, b, 2 * h)} = ${cm2(2 * A)}.` : "two of the old ones fit in it, one on top of the other."), ["It stays the same", `It is twice as high now: ${BHs(t, b, 2 * h)} = ${cm2(2 * A)}.`], ["It is 4 times as big", `Work it out: ${BHs(t, b, 2 * h)} = ${cm2(2 * A)}. It was ${cm2(A)}.`]]), stV:v => F(Ph, lb(b, 2 * h, { dv:v === "a" ? dvH : null })), fin:() => F(Ph, lb(b, 2 * h, { dv:dvH })), w:[LINE(EL(ARq(t, b, 2 * h)), { gate:"dh" })] });
+    add("bo", "Double both", "Twice the base, and twice the height.", { dur:1200, st0:F(P4, lb(2 * b, 2 * h)), back:set.what ? calledBack("gs", W, "a") : undefined, ask:askD("And now?", [Y("It is 4 times as big", "twice as big, and then twice as big again. 4 of the old ones fit in it."), ["It is twice as big", `Work it out: ${BHs(t, 2 * b, 2 * h)} = ${cm2(4 * A)}. It was ${cm2(A)}.`], ["It is 8 times as big", `Work it out: ${BHs(t, 2 * b, 2 * h)} = ${cm2(4 * A)}. It was ${cm2(A)}.`]]), stV:v => F(P4, lb(2 * b, 2 * h, { dv:v === "a" ? dv4 : null })), fin:() => F(P4, lb(2 * b, 2 * h, { dv:dv4 })), w:[LINE(EL(ARq(t, 2 * b, 2 * h)), { gate:"bo", ans:true })] });
+    if(set.what){ const P5 = sh(2 * b, h / 2, x); add("on", "Double one, halve the other", "Twice the base, and half of the height.", { dur:1200, st0:F(P5, lb(2 * b, h / 2)), ask:askD(`Compare it with the first ${nm}. What has happened to the area?`, [Y("It stays the same", `${BHs(t, 2 * b, h / 2)} = ${cm2(A)}.`), ["It is twice as big", `The base is, but the height is only half: ${BHs(t, 2 * b, h / 2)} = ${cm2(A)}.`], ["It is half as big", `The height is, but the base is twice as long: ${BHs(t, 2 * b, h / 2)} = ${cm2(A)}.`]]), w:[LINE(EL(ARq(t, 2 * b, h / 2)), { gate:"on" })] }); }
+    if(set.tem) temS(add, `A student wants twice the area, so they double every length of the ${nm}. What would you say?`, [Y("That makes 4 times the area", "double the base or the height, but not both."), ["That is right", "Look at the big one. 4 of the old ones fit in it."], ["That doesn’t change the area", "It does. It is longer and higher."]]);
+    live(add, TIP[3]);
+  }
+  /* ---------------- tab 3, Spicy: a triangle and a parallelogram ---------------- */
+  function stepsTb(add, q, R, set){
+    const { b, h } = q, { A } = R, Q = parB(b, h, 1), inc = [[0, 0], [2 * b, 2 * h]], F = (P, o) => BH(P, Object.assign({ inc, h:1 }, o || {})), T = (B, H, o) => F(triB(B, H, r6(B * .3)), Object.assign({ sl:[cm(B)], hl:cm(H) }, o || {})), P0 = F(Q, { sl:[cm(b)], hl:cm(h) });
+    add("ar", "The parallelogram first", "Base × height.", { dur:700, st0:P0, ask:askD("What is its area?", [Y(cm2(A), `${N(b)} × ${N(h)}.`), [cm2(A / 2), "That would be a triangle with this base and height."], [cm2(b + h), "That adds the two lengths. Multiply them."]]), stV:v => F(Q, { sl:[cm(b)], hl:cm(h), mid:v === "a" ? cm2(A) : null }), fin:() => F(Q, { sl:[cm(b)], hl:cm(h), mid:cm2(A) }), w:[LINE(EL(ARq("p", b, h)), { gate:"ar" })] });
+    add("hi", "A triangle on the same base", `Its area is ${cm2(A)} too.`, { dur:900, st0:T(b, h, { gh:[Q], hl:"?" }), ask:ms(1500, askD(`A triangle has the same base, ${cm(b)}, and the same area, ${cm2(A)}. How high is it?`, [Y(cm(2 * h), `half of ${N(b)} × ${N(2 * h)} is ${N(A)}.`), [cm(h), `Half of ${N(b)} × ${N(h)} is only ${N(A / 2)}.`], [cm(h / 2), "Then it would be even smaller."]])), stV:v => v === "a" ? T(b, 2 * h, { gh:[Q], mid:cm2(A) }) : T(b, h, { gh:[Q], hl:"?" }), fin:() => T(b, 2 * h, { gh:[Q], mid:cm2(A) }), w:[LINE(EL(ARq("t", b, 2 * h)), { gate:"hi", ans:true })] });
+    add("ba", "Or with the same height", `Now it is ${cm(h)} high, and its area is still ${cm2(A)}.`, { dur:900, st0:T(b, h, { gh:[Q], sl:["?"] }), ask:ms(1500, askD(`A triangle has the same height, ${cm(h)}, and the same area, ${cm2(A)}. How long is its base?`, [Y(cm(2 * b), `half of ${N(2 * b)} × ${N(h)} is ${N(A)}.`), [cm(b), `Half of ${N(b)} × ${N(h)} is only ${N(A / 2)}.`], [cm(4 * b), `Half of ${N(4 * b)} × ${N(h)} is ${N(2 * A)}.`]])), stV:v => v === "a" ? T(2 * b, h, { gh:[Q], mid:cm2(A) }) : T(b, h, { gh:[Q], sl:["?"] }), fin:() => T(2 * b, h, { gh:[Q], mid:cm2(A) }), w:[LINE(EL(ARq("t", 2 * b, h)), { gate:"ba", ans:true })] });
+    if(set.what) add("wy", "Does it always work?", "Try it with other numbers.", { ask:askD("A triangle and a parallelogram have the same area and the same base. What is always true?", [Y("The triangle is twice as high", "a triangle is half of its base × its height, so it needs twice the height."), ["The triangle is half as high", "Then its area would be a quarter of the other one."], ["They are the same height", "Then the triangle would have half of the area."]]), w:[SENT("Same base and same area: the triangle is twice as high.", { gate:"wy" })] });
+    if(set.tem) temS(add, "A student says the triangle has to be half as high, because its rule has a half in it. What would you say?", [Y("It has to be twice as high, to make up for the half", `half of ${N(b)} × ${N(2 * h)} is ${N(A)}.`), ["That is right", `Work it out: half of ${N(b)} × ${N(h / 2)} is only ${N(A / 4)}.`], ["It should be the same height", `Half of ${N(b)} × ${N(h)} is ${N(A / 2)}.`]]);
+    live(add, TIP[3]);
+  }
+
+  /* ---------------- tab 4, Sweet: a length you don’t need ---------------- */
+  function stepsNd(add, q, R, set){
+    const { t, b, h, x } = q, { P, A, sl } = R, nm = nmSh(t), F = o => BH(P, Object.assign({ b:null, sl:t === "t" ? [cm(b), null, cm(sl)] : [cm(b), null, null, cm(sl)], xl:[hLn(P, 0, cm(h), "#475569")] }, o || {})), Hh = o => BH(P, Object.assign({ h:1, hl:cm(h), sl:t === "t" ? [cm(b), null, cm(sl)] : [cm(b), null, null, cm(sl)] }, o || {})), E = 2 * (b + sl);
+    add("wh", "Which two lengths?", "There are three lengths, and you only need two.", { dur:700, st0:F(), ask:ms(900, askD(`Which two lengths do you need for the area of the ${nm}?`, [Y(`${cm(b)} and ${cm(h)}`, "they meet at a right angle: the base, and its height."), [`${cm(b)} and ${cm(sl)}`, `The ${cm(sl)} side leans. It isn’t how high the ${nm} is.`], [`${cm(h)} and ${cm(sl)}`, "They don’t meet at a right angle."]])), stV:v => v === "a" ? Hh() : F(), fin:() => Hh(), w:[LINE(`Base ${cm(b)}, height ${cm(h)}`, { gate:"wh" })] });
+    add("ar", "Now the area", t === "t" ? "Half of the base × the height." : "Base × height.", { st0:Hh(), ask:askD(`What is the area of the ${nm}?`, t === "t" ? [Y(cm2(A), `half of ${N(b)} × ${N(h)}.`), [cm2(b * h), `That is ${N(b)} × ${N(h)}. The triangle is half of that.`], [cm2(b * sl / 2), `That uses the ${cm(sl)} side, and it leans.`]] : [Y(cm2(A), `${N(b)} × ${N(h)}.`), [cm2(b * sl), `That uses the ${cm(sl)} side, and it leans.`], [cm2(A / 2), "That would be a triangle."]]), stV:v => Hh({ mid:v === "a" ? cm2(A) : null }), fin:() => Hh({ mid:cm2(A) }), w:[LINE(EL(ARq(t, b, h)), { gate:"ar", ans:true })] });
+    add("ex", `What is the ${cm(sl)} for?`, "It is a real length. You just didn’t need it for the area.", { st0:Hh({ mid:cm2(A) }), ask:askD(`When would you need the ${cm(sl)} side?`, [Y(`To find how far it is round the ${nm}`, t === "p" ? `its perimeter is ${N(b)} + ${N(sl)} + ${N(b)} + ${N(sl)} = ${cm(E)}.` : "the edge goes along that side."), ["To find the area more exactly", `${BHs(t, b, h)} is exact already.`], ["Never. It is a mistake", "It is a real length of the shape. It is for a different question."]]), w:t === "p" ? [LINE(EL(`${N(b)} + ${N(sl)} + ${N(b)} + ${N(sl)} = ${cm(E)}`), { gate:"ex" })] : [] });
+    if(set.what) add("sp", "How can you spot them?", "Next time, there might be more than one extra length.", { ask:askD("How can you spot the two lengths that you need?", [Y("Look for a right angle", "the base and its height always meet at one."), ["Choose the two biggest numbers", `Here that is ${cm(Math.max(b, sl))} and ${cm(sl === Math.max(b, sl) ? b : Math.max(sl, h))}, and that doesn’t work.`], ["Choose the two sides", "The sides are for the distance round it."]]) });
+    if(set.tem) temS(add, `A student multiplies all three lengths. What would you say?`, [Y("An area only needs two: the base and its height", "it is how long, and how high."), ["That is right, because they are all there", "You can be given more than you need."], ["Add them instead", "That doesn’t count squares."]]);
+    live(add, TIP[4]);
+  }
+  /* ---------------- tab 4, Mild: a right-angled triangle, turned ---------------- */
+  function stepsNr(add, q, R, set){
+    const [c, a, b] = q.s, { P, A, h } = R, r2 = rtP(P, 1), r0 = q.r, F = o => BH(P, Object.assign({ b:null, rot:r0, fit:[r0, r2, 0], sl:[cm(c), cm(a), cm(b)], ra:[2] }, o || {})), T = o => F(Object.assign({ rot:r2, b:1, h:1, hs:2 }, o || {})), k = hsh(q.s.join() + "k") % 2, H0 = o => F(Object.assign({ rot:0, b:0, h:1, hl:"?" }, o || {}));
+    add("wh", "Which two lengths?", "You know all three sides, and you only need two of them.", { dur:700, st0:F(), ask:ms(1500, askD("Which two sides are a base and its height?", [Y(`${cm(a)} and ${cm(b)}`, "they meet at the right angle."), [`${cm(c)} and ${cm(a)}`, "They don’t meet at a right angle."], [`${cm(c)} and ${cm(b)}`, "They don’t meet at a right angle."]])), stV:v => v === "a" ? T() : F(), fin:() => T(), w:[LINE(`Base ${cm(a)}, height ${cm(b)}`, { gate:"wh" })] });
+    add("ar", "Now the area", "Half of the base × the height.", { st0:T(), ask:askD("What is the area of the triangle?", [Y(cm2(A), `half of ${N(a)} × ${N(b)}.`), [cm2(a * b), `That is ${N(a)} × ${N(b)}. The triangle is half of that.`], [cm2(c * a / 2), `That uses the ${cm(c)} side. It doesn’t meet the ${cm(a)} side at a right angle.`]]), stV:v => T({ mid:v === "a" ? cm2(A) : null }), fin:() => T({ mid:cm2(A) }), w:[LINE(EL(ARq("t", a, b)), { gate:"ar", ans:true })] });
+    if(set.what){ add("sw", "Swap them", "Turn the page, so that the other one is at the bottom.", { dur:1400, st0:F({ rot:rtP(P, 2), fit:[r0, r2, 0], b:2, h:1, hs:1, mid:cm2(A) }), ask:askD(`Now ${cm(b)} is the base, and ${cm(a)} is the height. Does the area change?`, [Y("No", `half of ${N(b)} × ${N(a)} is the same as half of ${N(a)} × ${N(b)}.`), ["Yes, because the triangle is taller now", "It is taller, but its base is shorter."], ["Yes, because the base is different", "The base is different, and so is the height. The triangle is the same."]]) });
+      add("lo", "What about the longest side?", `The base is ${cm(c)} now.`, { dur:1400, st0:H0(), ask:ms(1300, askD(`Can the ${cm(c)} side be the base as well?`, [Y("Yes, but its height isn’t one of the sides", `it is inside, and it is ${exN(h) ? "" : "about "}${cm(h)}. Half of ${N(c)} × ${N(h)} is ${exN(h) ? "" : "about "}${N(A)} too.`), ["No, because it leans", "Turn the page, and it is at the bottom."], [`Yes, and its height is ${cm(a)}`, `The ${cm(a)} side doesn’t meet it at a right angle.`]])), stV:v => H0(v === "a" ? { hl:cm(h), sq:sqF(P, 0) } : {}), fin:() => H0({ hl:cm(h), sq:sqF(P, 0) }), w:[LINE(EL(ARq("t", c, h)), { gate:"lo" })] }); }
+    if(set.tem) temS(add, `A student says the base is ${cm(c)}, because it is the longest side. What would you say?`, [Y("It can be, but then you need the height that goes with it", `the other two sides are easier, because they meet at a right angle.`), ["That is right, and the height is the next longest side", "Do they meet at a right angle?"], ["The longest side can’t be the base", "Any side can be the base."]]);
+    live(add, TIP[4]);
+  }
+  /* ---------------- tab 4, Mild: a parallelogram, turned ---------------- */
+  function stepsNt(add, q, R, set){
+    const { p, q:s, hp, r:r0 } = q, { P, A, hq, r1 } = R, sl = [cm(p), cm(s)], F = o => BH(P, Object.assign({ b:null, rot:r0, fit:[r0, 0, r1], sl, xl:[hLn(P, 0, cm(hp), "#475569")] }, o || {})), T = o => BH(P, Object.assign({ fit:[r0, 0, r1], sl, h:1, hl:cm(hp) }, o || {})), U = o => BH(P, Object.assign({ fit:[r0, 0, r1], sl, b:1, rot:r1 }, o || {}));
+    add("wh", "Which two lengths?", "There are three lengths, and you only need two.", { dur:700, st0:F(), ask:ms(1400, askD("Which two lengths do you need for the area?", [Y(`${cm(p)} and ${cm(hp)}`, "they meet at a right angle: a base, and its height."), [`${cm(p)} and ${cm(s)}`, "Those are the two sides. They don’t meet at a right angle."], [`${cm(s)} and ${cm(hp)}`, `The ${cm(hp)} line meets the ${cm(p)} side at a right angle, not the ${cm(s)} side.`]])), stV:v => v === "a" ? T() : F(), fin:() => T(), w:[LINE(`Base ${cm(p)}, height ${cm(hp)}`, { gate:"wh" })] });
+    add("ar", "Now the area", "Base × height.", { st0:T(), ask:askD("What is the area of the parallelogram?", [Y(cm2(A), `${N(p)} × ${N(hp)}.`), [cm2(p * s), `That is ${N(p)} × ${N(s)}, and those are the two sides.`], [cm2(s * hp), `The ${cm(hp)} height doesn’t go with the ${cm(s)} side.`]]), stV:v => T({ mid:v === "a" ? cm2(A) : null }), fin:() => T({ mid:cm2(A) }), w:[LINE(EL(ARq("p", p, hp)), { gate:"ar", ans:true })] });
+    if(set.what) add("ot", `What if ${cm(s)} is the base?`, "Turn the page, so that it is at the bottom.", { dur:1400, st0:U(), ask:ms(1300, askD(`Can you use the ${cm(s)} side as the base?`, [Y("Yes, with a different height", `its height is ${cm(hq)}, and ${N(s)} × ${N(hq)} is ${N(A)} as well.`), [`Yes, with the same height, ${cm(hp)}`, `Then the area would be ${cm2(s * hp)}. The ${cm(hp)} height goes with the other side.`], ["No. There is only one base", "Any side can be the base."]])), stV:v => U(v === "a" ? { h:1, hl:cm(hq), sq:sqF(P, 1) } : {}), fin:() => U({ h:1, hl:cm(hq), sq:sqF(P, 1) }), w:[LINE(EL(ARq("p", s, hq)), { gate:"ot" })] });
+    if(set.tem) temS(add, "A student says you can’t tell which one is the height, because the page has been turned. What would you say?", [Y("Look for the right angle", "it doesn’t move when you turn the page."), ["That is right", "Turn your head, or turn the page back."], ["It is always the shortest length", `Here it is. But for the ${cm(s)} side the height is ${cm(hq)}, and that is longer than ${cm(hp)}.`]]);
+    live(add, TIP[4]);
+  }
+  /* ---------------- tab 4, Medium: backwards ---------------- */
+  function stepsBk(add, q, R, set){
+    const { p, q:s, hp } = q, { P, A, hq, r1 } = R, sl = [cm(p), cm(s)], F = o => BH(P, Object.assign({ fit:[0, r1], sl, h:1, hl:cm(hp) }, o || {})), T = o => BH(P, Object.assign({ fit:[0, r1], sl, b:1, rot:r1, h:1, hl:"?" }, o || {})), qE = eqW(hq);
+    add("ar", "Start with the pair you know", `The ${cm(p)} side has a height of ${cm(hp)}.`, { dur:700, st0:F(), ask:askD("What is the area?", [Y(cm2(A), `${N(p)} × ${N(hp)}.`), [cm2(p * s), `That is ${N(p)} × ${N(s)}, and those are the two sides.`], [cm2(s * hp), `The ${cm(hp)} height goes with the ${cm(p)} side.`]]), stV:v => F({ mid:v === "a" ? cm2(A) : null }), fin:() => F({ mid:cm2(A) }), w:[LINE(EL(ARq("p", p, hp)), { gate:"ar" })] });
+    if(set.what) add("mo", "Longer, or shorter?", `The ${cm(s)} side is shorter than the ${cm(p)} side.`, { dur:1400, st0:T({ mid:cm2(A) }), ask:askD(`Now the ${cm(s)} side is the base. Will its height be more or less than ${cm(hp)}?`, [Y("More", "the base is shorter, so it needs a longer height to make the same area."), ["Less, because this side is shorter", "Then the area would be smaller. It is the same shape."], ["The same", `Then the area would be only ${cm2(s * hp)}.`]]) });
+    add("hq", "Same area, other base", `${N(p)} × ${N(hp)} and ${N(s)} × ? make the same area.`, { dur:1400, st0:T({ mid:cm2(A) }), ask:ms(1600, askD(`${EL(`${N(p)} × ${N(hp)} = ${N(s)} × ?`)}. How long is the other height?`, [Y(cm(hq), `${N(s)} × ${N(hq)} ${qE} ${N(A)}.`), [cm(hp), `${N(s)} × ${N(hp)} is only ${N(s * hp)}. It has to make ${N(A)}.`], [cm(hp + (p - s)), `That adds the difference. ${N(s)} × ${N(hp + p - s)} is ${N(s * (hp + p - s))}, not ${N(A)}.`]])), stV:v => v === "a" ? T({ h:1, hl:cm(hq), sq:sqF(P, 1), mid:cm2(A) }) : T({ mid:cm2(A) }), fin:() => T({ h:1, hl:cm(hq), sq:sqF(P, 1), mid:cm2(A) }), w:[LINE(EL(`${N(s)} × ? = ${N(A)}`)), LINE(EL(`${N(A)} ÷ ${N(s)} ${qE} ${cm(hq)}`), { gate:"hq", ans:true })] });
+    if(set.what) add("wy", "Why does it work?", "You didn’t need a new formula.", { st0:T({ h:1, hl:cm(hq), mid:cm2(A) }), ask:askD(`Why does ${N(p)} × ${N(hp)} have to equal ${N(s)} × ${N(hq)}?`, [Y("They are both the area of the same shape", "it has two bases, and only one area."), ["The numbers happen to work out", "They always do. Try your own."], ["The two sides are the same length", `One is ${cm(p)}, and the other is ${cm(s)}.`]]), w:[SENT("One shape has one area, whichever side is the base.", { gate:"wy" })] });
+    if(set.tem) temS(add, `A student says the other height is ${cm(hp)} as well, because it is the same parallelogram. What would you say?`, [Y("The area is the same, but the height goes with the base", "change the base, and the height changes too."), ["That is right", `Then the area would be ${cm2(p * hp)} one way, and ${cm2(s * hp)} the other way.`], [`The other height is ${cm(p)}`, `${cm(p)} is a side, and it leans.`]]);
+    live(add, TIP[4]);
+  }
+  /* ---------------- tab 4, Spicy: backwards, with a triangle ---------------- */
+  function stepsBt(add, q, R, set){
+    const { a, b, ha } = q, { P, A, hb, r1 } = R, sl = [cm(a), cm(b)], F = o => BH(P, Object.assign({ fit:[0, r1], sl, h:1, hl:cm(ha) }, o || {})), T = o => BH(P, Object.assign({ fit:[0, r1], sl, b:1, rot:r1, h:1, hl:"?" }, o || {})), D = a * ha;
+    add("ar", "Start with the pair you know", `The ${cm(a)} side has a height of ${cm(ha)}.`, { dur:700, st0:F(), ask:askD("What is the area?", [Y(cm2(A), `half of ${N(a)} × ${N(ha)}.`), [cm2(D), `That is ${N(a)} × ${N(ha)}. The triangle is half of that.`], [cm2(a * b / 2), `That uses the ${cm(b)} side, and it leans.`]]), stV:v => F({ mid:v === "a" ? cm2(A) : null }), fin:() => F({ mid:cm2(A) }), w:[LINE(EL(ARq("t", a, ha)), { gate:"ar" })] });
+    add("hb", "Same area, other base", `Now the ${cm(b)} side is the base.`, { dur:1400, st0:T({ mid:cm2(A) }), ask:ms(1600, askD(`${EL(`½ × ${N(b)} × ? = ${N(A)}`)}. How long is the other height?`, [Y(cm(hb), `half of ${N(b)} × ${N(hb)} is ${N(A)}.`), [cm(hb / 2), `Half of ${N(b)} × ${N(hb / 2)} is only ${N(A / 2)}. Remember the half.`], [cm(ha), `That one goes with the ${cm(a)} side.`]])), stV:v => v === "a" ? T({ h:1, hl:cm(hb), sq:sqF(P, 1), mid:cm2(A) }) : T({ mid:cm2(A) }), fin:() => T({ h:1, hl:cm(hb), sq:sqF(P, 1), mid:cm2(A) }), w:[LINE(EL(`½ × ${N(b)} × ? = ${N(A)}`)), LINE(`Other height: ${cm(hb)}`, { gate:"hb", ans:true })] });
+    if(set.what) add("hf", "Do you need the half?", `${`½ × ${N(a)} × ${N(ha)} = ½ × ${N(b)} × ?`}`, { st0:T({ h:1, hl:cm(hb), mid:cm2(A) }), ask:askD("Could you find the other height without the ½?", [Y(`Yes. ${EL(`${N(a)} × ${N(ha)} = ${N(b)} × ?`)}`, `if the halves are the same, the wholes are the same. ${N(D)} ÷ ${N(b)} = ${N(hb)}.`), ["No. A triangle always needs the half", "It does for its area. Here both sides are halved, so the wholes are equal as well."], [`Yes. ${EL(`${N(a)} + ${N(ha)} = ${N(b)} + ?`)}`, "The base and the height are multiplied, not added."]]), w:[LINE(EL(`${N(a)} × ${N(ha)} = ${N(b)} × ${N(hb)}`), { gate:"hf" })] });
+    if(set.what) add("ck", "Does it make sense?", `${cm(b)} is shorter than ${cm(a)}.`, { ask:askD(`The base is shorter, and its height is ${cm(hb)}, not ${cm(ha)}. Does that make sense?`, [Y("Yes. A shorter base needs a longer height", "the area has to stay the same."), ["No. A shorter base should have a shorter height", "Then the area would be smaller, and it is the same triangle."], ["No. A triangle has only one height", "It has three: one for each side."]]) });
+    if(set.tem) temS(add, "A student says you have to know the third side too. What would you say?", [Y("You don’t need it", "one base and its height give the area, and that is enough to work back."), ["That is right", "You found the other height without it."], ["You need all three angles", "You found the other height without any angles."]]);
+    live(add, TIP[4]);
+  }
+  /* ---------------- tab 4, Spicy: a path across a lawn ---------------- */
+  function stepsPa(add, q, R, set){
+    const { W, off, al } = q, { e, P, A, w, r1 } = R, m1 = Math.max(.6, W * .13), LW = [[-m1, 0], [al + off + m1, 0], [al + off + m1, W], [-m1, W]], F = o => BH(P, Object.assign({ fc:"path", lawn:LW, inc:LW, fit:[0, r1], sl:[cm(al), cm(e)], wl:cm(12.5) }, o || {})), a1 = F({ h:1, hl:cm(W) }), T = o => F(Object.assign({ b:1, rot:r1, h:1, hl:"?" }, o || {}));
+    add("wh", "Which two lengths?", `The lawn is ${cm(W)} wide. The path cuts across it.`, { dur:700, st0:F({ b:null, xl:[hLn(P, 0, cm(W), "#475569")] }), ask:ms(1000, askD("Which two lengths give the area of the path?", [Y(`${cm(al)} and ${cm(W)}`, "the part along the edge of the lawn is a base, and the width of the lawn is its height."), [`${cm(al)} and ${cm(e)}`, "Those are the two sides of the path. They don’t meet at a right angle."], [`${cm(e)} and ${cm(W)}`, `The width of the lawn doesn’t meet the ${cm(e)} side at a right angle.`]])), stV:v => v === "a" ? a1 : F({ b:null, xl:[hLn(P, 0, cm(W), "#475569")] }), fin:() => a1, w:[LINE(`Base ${cm(al)}, height ${cm(W)}`, { gate:"wh" })] });
+    add("ar", "The area of the path", "It is a parallelogram.", { st0:a1, ask:askD("What is the area of the path?", [Y(cm2(A), `${N(al)} × ${N(W)}.`), [cm2(al * e), `That is ${N(al)} × ${N(e)}, and those are its two sides.`], [cm2(A / 2), "That would be a triangle."]]), stV:v => F({ h:1, hl:cm(W), tx:[v === "a" ? [ARq("p", al, W), "g"] : ""] }), fin:() => F({ h:1, hl:cm(W), tx:[[ARq("p", al, W), "g"]] }), w:[LINE(EL(ARq("p", al, W)), { gate:"ar", ans:true })] });
+    add("wi", "How wide is the path?", "Measure straight across it, the way you would walk over it.", { dur:1500, st0:T(), ask:ms(1500, askD(`The path is ${cm(e)} along each edge. ${EL(`${N(e)} × ? = ${N(A)}`)}. How wide is it, straight across?`, [Y(cm(w), `${N(A)} ÷ ${N(e)}.`), [cm(al), `${cm(al)} is along the edge of the lawn. That cuts across the path on a slant.`], [cm(W), "That is the width of the lawn."]])), stV:v => v === "a" ? T({ hl:cm(w), sq:sqF(P, 1), tx:[[`${N(e)} × ${N(w)} = ${cm2(A)}`, "g"]] }) : T(), fin:() => T({ hl:cm(w), sq:sqF(P, 1), tx:[[`${N(e)} × ${N(w)} = ${cm2(A)}`, "g"]] }), w:[LINE(EL(`${N(A)} ÷ ${N(e)} = ${cm(w)}`), { gate:"wi", ans:true })] });
+    if(set.what) add("st", "What if it went straight across?", `A path that is ${cm(al)} wide, and goes straight across the lawn.`, { dur:1400, st0:F({ P:parB(al, W, 0).map(p => [p[0] + off / 2, p[1]]), gh:[P], sl:[cm(al)], h:1, hl:cm(W) }), ask:askD("Would a straight path need more paving, less, or the same?", [Y("The same", `it is ${cm(al)} along the edge and ${cm(W)} across, like the first one.`), ["Less, because it is shorter", "It is shorter, but it is wider: they have the same base and the same height."], ["More, because it is wider", "It is wider, but it is shorter: they have the same base and the same height."]]), w:[SENT("Same base and same height, so the same area.", { gate:"st" })] });
+    if(set.tem) temS(add, `A student says a path that is ${cm(al)} along the edge of the lawn is ${cm(al)} wide. What would you say?`, [Y("Only if it goes straight across", "the more it slants, the narrower it is to walk on."), ["That is right", `Measure straight across it. It is ${cm(w)}.`], [`It is wider than ${cm(al)}`, `Straight across is the shortest way, so it is less than ${cm(al)}.`]]);
+    live(add, TIP[4]);
+  }
+  const STEPS = { fr:stepsFr, pk:stepsPk, bo:stepsBo, st:stepsSt, ha:stepsHa, hl:stepsHl, an:stepsAn, ou:stepsOu, th:stepsTh, pr:stepsPr, tp:stepsTp, db:stepsDb, tb:stepsTb, nd:stepsNd, nr:stepsNr, nt:stepsNt, bk:stepsBk, bt:stepsBt, pa:stepsPa };
+  function stepsFor(add0, q, R, set){ const add1 = mixAdd(add0, q), nd = z => NU(nwS(z)).replace(/<\/span><\/span>([.,?])/g, "$1</span></span>"), add = (id, t, tip, o) => { const a = o && o.ask; if(a){ a.q = nd(a.q); if(a.why) Object.keys(a.why).forEach(k => { a.why[k] = nd(a.why[k]); }); } add1(id, NU(t), NU(tip), o); }; UL_ = q.k === "pa" ? "m" : "cm"; STEPS[q.k](add, q, R, set); }
+
+  /* ---------------- which picture, on which step ---------------- */
+  const askOf = (s, v) => s.ask && s.stV && v != null ? s.stV(v) : null, f0 = z => typeof z === "function" ? z() : z;
+  const cardSt = () => { const s = ST[1]; return s && s.st0 ? f0(s.st0) : BH(triB(8, 5, 3)); };
+  const preS = k => k <= 0 ? cardSt() : ST[k].st0 ? f0(ST[k].st0) : finS(k - 1), finS = k => k <= 0 ? cardSt() : ST[k].fin ? ST[k].fin() : askOf(ST[k], ST[k].ask && ST[k].ask.ok) || preS(k), disS = k => k <= 0 ? cardSt() : askOf(ST[k], S.votes[ST[k].id]) || preS(k);
+  /* one picture on its way to the next. Two of different kinds fade; between two steps the stage does the fading */
+  function shS(sp, b, A, B, t){ const D = Z => Z.m === "le" ? leS : bhS; if(A.m === B.m) return D(B)(sp, b, A, B, t); if(G.e >= 1 && t < 1) D(A)(sp, b, A, A, 1, { o:1 - seg(t, 0, .45) }); D(B)(sp, b, B, B, 1, G.e >= 1 && t < 1 ? { o:seg(t, .5, 1) } : null); }
+  function sceneRaw(k){
+    G.bh = G.le = null; const sp = [], b = G.card ? { x:G.u * .5, y:G.u * .3, w:G.W - G.u, h:G.H - G.u * .6 } : roomK(k); if(innerHeight < 500 && !G.card) b.h = Math.min(b.h, Math.max(230, innerHeight - 40));
+    if(G.card || k === 0){ G.rc = { x0:b.x, x1:b.x + b.w, y0:b.y, y1:b.y + b.h }; const c = cardSt(); shS(sp, b, c, c, 1); return sp; }
+    const s = ST[k]; G.rc = { x0:b.x - 2, x1:b.x + b.w + 2, y0:b.y, y1:b.y + b.h }; if(G.e < 1){ shS(sp, b, disS(k - 1), isS(k, "live") ? liveSt(needLive()) : preS(k), G.e); return sp; }
+    const L = liveAt(k); if(L){ const B = liveSt(L), lm = S.lm && S.run && S.run.lm ? S.lm : null; shS(sp, b, lm ? lm.A : B, B, lm ? ease(lm.t) : 1); return sp; }
+    const B = preS(k);
+    const v = S.votes[s.id], C = askOf(s, v); if(!C){ shS(sp, b, B, B, 1); return sp; }
+    const t = RV.id === s.id && RV.key === qKey ? RV.t : 1; if(t < 1) shS(sp, b, RV.st || (RV.from != null ? askOf(s, RV.from) || B : B), C, ease(t)); else shS(sp, b, C, C, 1); return sp;
+  }
+
+  /* ---------------- hands ---------------- */
+  const moved = () => { REST.clear(); topSig = ""; };
+  const nearH = p => {
+    if(!liveOn() || !isS(S.step, "live") || !atRest() || S.run && S.run.lm) return null; const H = G.handles.find(h => dist(p, [h.x, h.y]) < Math.max(26, G.u * 1.5)); if(H) return { w:H.k, dx:H.x - p[0], dy:H.y - p[1] };
+    if(S.set.tab === 4 && G.bh){ const L = needLive(); if(L.ph < 1){ const D = L.it.map((z, j) => L.up.includes(j) ? 1e9 : dist(p, G.bh.M(itM(L, z)))), i = D.indexOf(Math.min(...D)); if(D[i] < Math.max(30, G.u * 2)) return { w:"un" + i, tap:1 }; } }
+    if(S.set.tab === 2 && G.bh){ const L = needLive(), n = L.t === "t" ? 3 : 2, D = [...Array(n).keys()].map(i => { const s = bsP(L.P, i), a = G.bh.M(s.p), b = G.bh.M(s.q), l = dist(a, b) || 1, t = clamp(((p[0] - a[0]) * (b[0] - a[0]) + (p[1] - a[1]) * (b[1] - a[1])) / l / l, 0, 1); return dist(p, [lerp(a[0], b[0], t), lerp(a[1], b[1], t)]); }), i = D.indexOf(Math.min(...D)); if(D[i] < Math.max(18, G.u)) return { w:"sd" + i, tap:1 }; }
+    return null;
+  };
+  function handDown(p){ const h = nearH(p); if(!h) return false; S.lm = null; if(h.tap){ if(h.w.slice(0, 2) === "un") onAct("un", h.w.slice(2)); else onAct("bs", h.w.slice(2)); return true; } S.drag = h; return true; }
+  function handMove(p){
+    if(!S.drag) return; const L = needLive(), w = S.drag.w, x = p[0] + S.drag.dx, y = p[1] + S.drag.dy;
+    if(w === "lgfr" && G.le && G.le.fr){ const z = G.le.fr, a = clamp(Math.atan2(z.y0 - y, Math.max(.001, x - z.x0)), 0, Math.PI / 2); L.hf = clamp(Math.round(L.s * Math.sin(a) * 2) / 2, 0, L.s); moved(); }
+    if(w === "lgst" && G.le && G.le.st){ const z = G.le.st; L.ds = clamp(Math.round((x - z.x0) / z.S * 2) / 2, 0, L.dm); moved(); }
+    if(!G.bh) return; const q = G.bh.inv([x, y]).map(Math.round);
+    if(w === "bdv0" || w === "bdv1" || w === "bdv2" || w === "bdv3"){ const i = +w[3]; setC(L, i, [clamp(q[0], 0, 12), clamp(q[1], 0, 8)]); moved(); }
+    if(w === "bdt"){ top3(L, q[0], q[1]); moved(); } if(w === "bdb"){ const b = clamp(q[0], 1, 10); if(b !== L.b){ L.b = b; L.tr = []; if(L.t === "p") L.x = clamp(L.x, -3, 11 - b); note3(L); moved(); } }
+  }
+  function handUp(){} function handOver(p){ const h = nearH(p); return h ? "grab" : ""; }
+  const glide = (A, B, ms) => { moved(); if(!reduceMotion && JSON.stringify(A) !== JSON.stringify(B)){ S.lm = { A, t:0, ms }; S.run = { lm:true }; wake(); } };
+
+  /* ---------------- the question card, and the line across the top ---------------- */
+  const sQ = h => `<b class="stQ">${h}</b>`, by = (a, b) => `${cm(a)} by ${cm(b)}`;
+  function qLine(q, R){
+    switch(q.k){
+      case "bo": return `A frame and a stack of paper, both ${by(q.w, q.s)}. ${sQ("What changes when they lean?")}`; case "fr": return `A frame is ${by(q.w, q.s)}. ${sQ("What happens to its area when you push it over?")}`; case "pk": return `The front of a stack of paper is ${by(q.w, q.h)}. ${sQ("What happens to its area when it slides?")}`;
+      case "st": return `A leaning shape. ${sQ("What was it before it leaned?")}`; case "ha": return `A frame is ${by(q.w, q.s)}. ${sQ("How far do you push it to halve its area?")}`;
+      case "hl": return `A ${nmSh(q.t)}, and three lines. ${sQ("Which one is the height for the blue base?")}`; case "an": return `A parallelogram has sides of ${cm(q.p)} and ${cm(q.q)}. ${sQ("Which height goes with which side?")}`; case "ou": return `A ${nmSh(q.t)} that leans a long way. ${sQ("Where is its height?")}`; case "th": return `A triangle has sides of ${cm(q.s[0])}, ${cm(q.s[1])} and ${cm(q.s[2])}. ${sQ("What if you use each side as the base?")}`;
+      case "pr": return `A shape has an area of ${cm2(q.A)}. ${sQ("What could it look like?")}`; case "tp": return `A triangle has a base of ${cm(q.b)} and an area of ${cm2(R.A)}. ${sQ("Where can its top corner go?")}`; case "db": return `A ${nmSh(q.t)} has a base of ${cm(q.b)} and a height of ${cm(q.h)}. ${sQ("What if you double them?")}`; case "tb": return `A parallelogram has a base of ${cm(q.b)} and a height of ${cm(q.h)}. ${sQ("Which triangles have the same area?")}`;
+      case "nd": case "nr": case "nt": return `A ${q.k === "nr" ? "triangle" : q.k === "nt" ? "parallelogram" : nmSh(q.t)} with three lengths. ${sQ("Which two do you need for its area?")}`; case "bk": return `A parallelogram has sides of ${cm(q.p)} and ${cm(q.q)}. The height for the ${cm(q.p)} side is ${cm(q.hp)}. ${sQ("What is the other height?")}`; case "bt": return `A triangle has sides of ${cm(q.a)} and ${cm(q.b)}. The height for the ${cm(q.a)} side is ${cm(q.ha)}. ${sQ(`What is the height for the ${cm(q.b)} side?`)}`; case "pa": return `A path cuts across a lawn that is ${cm(q.W)} wide. ${sQ("How wide is the path?")}`;
+    } return "";
+  }
+  const CT = { bo:["Push one, slide the other", "What stays the same?"], fr:["Push it over", "What stays the same, and what changes?"], pk:["Slide it over", "What stays the same, and what changes?"], st:["What was it before?", "Two different things can make this shape."], ha:["Half of the area", "Think about how high it is."], hl:["Three lines", "Look at where each one meets the base."], an:["Two sides, two heights", "Look for the right angles."], ou:["Slide the set square", "How far along the base does it go?"], th:["Every side has a turn", "It is the same triangle each time."], pr:["More than one answer", "Think about the base and the height."], tp:["Move the top corner", "The area has to stay the same."], db:["Double it", "Say what you think first."], tb:["A triangle and a parallelogram", "Remember the half."], nd:["Three lengths", "You don’t need all of them."], nr:["Three lengths", "Look for the right angle."], nt:["Three lengths", "Look for the right angle."], bk:["Work backwards", "One shape has one area."], bt:["Work backwards", "One triangle has one area."], pa:["A path across a lawn", "What shape is the path?"] };
+  function cardParts(){ const q = S.q, R = S.R, T = CT[q.k]; return { t:T[0], s:TAG[q.tab], slot:`<div class="prb">${qLine(q, R)}</div>`, fig:cardFig(440, 200, 10.5), note:T[1] }; }
+  let stSig = "";
+  function showStory(){ const live = isS(S.step, "live"), h = live ? liveStory() : qLine(S.q, S.R); if(h === stSig) return; stSig = h; $("storyBar").innerHTML = `<div class="stV on">${NB(h)}</div>`; if(Math.abs($("boardWrap").clientHeight - G.H) > 1) requestAnimationFrame(() => draw()); }      // a longer or shorter line changes the room for the board
+
+  /* =====================================================================
+     EXPLORE
+     1 { w, s, hf, ds } the frame is hf high, the stack has slid ds · 2 { t, P, b, up } corners on a grid, base b, up: turned so that it is at the bottom · 3 { t, b, x, h, A, tr } the top corner, the area to look for, and the places found · 4 the game: { t, P, r, it, up, pk, ph, tm }
+     ===================================================================== */
+  const inCm = f => { const u = UL_; UL_ = "cm"; try { return f(); } finally { UL_ = u; } };
+  const about = v => `${exN(v) ? "" : "≈ "}${N(+v.toFixed(1))}`, aCm = v => { const z = +v.toFixed(1); return `${near(z, v) ? "" : "≈ "}${N(z)}\u00a0cm`; };
+  const AL3 = [6, 8, 10, 12, 15, 16, 18, 20, 24];
+  function firstLive(){
+    const q = S.q, R = S.R, t = q.tab;
+    if(t === 1){ const w = q.w || 10, s = q.s || q.q || q.h || 6; const s2 = Math.min(s, 12), w2 = Math.min(w, 12); return { w:w2, s:s2, hf:s2, ds:0, dm:Math.max(6, Math.min(12, Math.round(s2 * 1.4))), ch:null }; }
+    if(t === 2) return q.k === "an" || q.t === "p" ? { t:"p", P:[[1, 1], [8, 1], [11, 5], [4, 5]], b:0, up:0, ch:null } : { t:"t", P:[[1, 1], [9, 1], [4, 7]], b:0, up:0, ch:null };
+    if(t === 3){ const A = R.A && AL3.includes(R.A) ? R.A : 12, L = { t:q.k === "pr" || q.t === "p" ? "p" : "t", b:q.b >= 1 && q.b <= 10 && isInt(q.b) ? q.b : 6, x:2, h:3, A, tr:[], ch:null }; if(L.t === "p") L.x = clamp(2, -3, 11 - L.b); note3(L); return L; }
+    return newGame({ g:0 });
+  }
+  function needLive(){ if(S.live && S.live.key === qKey) return S.live; S.live = Object.assign({ key:qKey }, inCm(firstLive)); return S.live; }
+  /* tab 2: move a corner, and keep it a shape */
+  function setC(L, i, c){ const P = L.P.map(p => p.slice()); if(L.t === "t") P[i] = c; else { if(i === 0){ const d = [c[0] - P[0][0], c[1] - P[0][1]]; P[0] = c; P[1] = [P[1][0], P[1][1]]; P[2] = [P[1][0] + P[3][0] - c[0], P[1][1] + P[3][1] - c[1]]; } else if(i === 1) { P[1] = c; P[2] = [P[3][0] + c[0] - P[0][0], P[3][1] + c[1] - P[0][1]]; } else if(i === 3){ P[3] = c; P[2] = [P[1][0] + c[0] - P[0][0], P[1][1] + c[1] - P[0][1]]; } } let s = 0; P.forEach((p, j) => { const z = P[(j + 1) % P.length]; s += p[0] * z[1] - z[0] * p[1]; }); if(s / 2 < (L.t === "t" ? 2 : 4) - 1e-9 || P.some(p => p[0] < 0 || p[0] > 12 || p[1] < 0 || p[1] > 8)) return; L.P = P; }
+  /* tab 3: the top corner. It can be under the base, but not on it */
+  function top3(L, x, h){ h = clamp(h, -6, 6); if(h === 0) h = L.h > 0 ? 1 : -1; L.x = clamp(x, -3, L.t === "p" ? 11 - L.b : 11); L.h = h; note3(L); }
+  const ar3 = L => ARv(L.t, L.b, Math.abs(L.h)), note3 = L => { if(near(ar3(L), L.A) && !L.tr.some(z => z[0] === L.x && z[1] === L.h)) L.tr.push([L.x, L.h]); };
+  const P3 = L => L.t === "t" ? [[0, 0], [L.b, 0], [L.x, L.h]] : [[0, 0], [L.b, 0], [L.b + L.x, L.h], [L.x, L.h]];
+  /* the game: a shape with every length covered. The base and its height are the two that you need */
+  const SC = { p:0, t:0 }, GS = [["t", 12, 10, 10], ["p", 15, 10, 8], ["t", 25, 20, 15], ["p", 12, 9, 6], ["t", 16, 10, 10], ["p", 12, 10, 8], ["t", 10, 8, 6], ["p", 20, 15, 12], ["t", 18, 15, 15], ["p", 16, 12, 9], ["t", 15, 12, 9], ["p", 15, 12, 8], ["t", 24, 15, 15]];
+  function newGame(L){ let i = rnd(0, GS.length - 1); const seen = L.seen || []; const F = GS.map((_, j) => j).filter(j => !seen.includes(j)); if(F.length) i = pick(F); L.seen = F.length > 1 ? seen.concat([i]) : [i]; const z = GS[i]; L.t = z[0]; L.P = z[0] === "t" ? triS3(z.slice(1)) : parS(z[1], z[2], z[3]); L.r = pick([0, 90, -60, 150, 200, 40]); const rt = z[0] === "t" && near(z[1] * z[1], z[2] * z[2] + z[3] * z[3]); L.rt = rt;
+    const it = z[0] === "t" ? rt ? [["s", 0], ["s", 1], ["s", 2], ["h", 0]] : [["s", 0], ["s", 1], ["s", 2], ["h", 0], ["h", 1]] : [["s", 0], ["s", 1], ["h", 0], ["h", 1]]; L.it = shuffle(it.slice()); L.up = []; L.pk = []; L.ph = 0; L.g = (L.g || 0) + 1; L.tm = L.tm ? L.tm === "p" ? "t" : "p" : "p"; L.ch = null; return L; }
+  const itV = (L, z) => z[0] === "s" ? bsP(L.P, z[1]).L : hiP(L.P, z[1]), itM = (L, z) => { const s = bsP(L.P, z[1]); if(z[0] === "s") return [(s.p[0] + s.q[0]) / 2, (s.p[1] + s.q[1]) / 2]; const l = hLn(L.P, z[1], ""); return [(l.p[0] + l.q[0]) / 2, (l.p[1] + l.q[1]) / 2]; };
+  /* do these two go together? gives the base, or null */
+  const goes = (L, a, b) => { const x = L.it[a], y = L.it[b]; if(!x || !y) return null; if(x[0] !== y[0]) return x[1] === y[1] ? x[1] : null; if(x[0] === "s" && L.rt && x[1] !== 0 && y[1] !== 0) return x[1]; return null; };
+  function liveSt(L){ return inCm(() => liveS0(L)); }
+  function liveS0(L){
+    const t = S.set.tab, wl = "≈ 12.5\u00a0cm";
+    if(t === 1){ const e = 2 * (L.w + L.s), q1 = hyp(L.s, L.ds), e1 = 2 * (L.w + q1); return LE(L.w, { hd:1, fr:FRw(L.w, L.s, L.s, { a:fA(L.s, L.hf), sl:null, slw:0, e:rd(e), k:ins(L.w * L.hf), hl:cm(L.hf), we:`≈ ${N(99.9)} cm round` }), st:SK(L.w, L.s, L.dm, { d:L.ds, sl:null, slw:0, e:`${near(+e1.toFixed(1), e1) ? "" : "≈ "}${N(+e1.toFixed(1))} cm round`, k:ins(L.w * L.s), hl:cm(L.s), we:`≈ ${N(99.9)} cm round` }) }); }
+    if(t === 2){ const n = L.t === "t" ? 3 : 2, P = L.P, r = L.up ? rtP(P, L.b) : 0, c = P.reduce((s, p) => [s[0] + p[0] / P.length, s[1] + p[1] / P.length], [0, 0]), wn = [[0, 0], [12, 8]], inc = L.up ? [[-6, -4], [6, -4], [6, 4], [-6, 4]].map(p => { const z = roP(p, -r); return [z[0] + c[0], z[1] + c[1]]; }) : wn; return BH(P, { b:L.b, h:1, rot:r, gr:1, inc, wl, sl:[0, 1, 2].map(i => i < n ? `~${"abc"[i]}~${i === L.b ? ` ${near(+bsP(P, i).L.toFixed(1), bsP(P, i).L) ? "=" : "≈"} ${N(+bsP(P, i).L.toFixed(1))}\u00a0cm` : ""}` : null), hl:aCm(hiP(P, L.b)), hd:L.up ? [] : (L.t === "t" ? [0, 1, 2] : [0, 1, 3]).map(i => ({ k:"v" + i, p:P[i] })), fit:[r] }); }
+    if(t === 3){ const P = P3(L), A = ar3(L), ok = near(A, L.A); return BH(P, { b:0, h:1, gr:1, wl, inc:[[-3, -6], [11, 6]], sl:[cm(L.b)], hl:cm(Math.abs(L.h)), pt:L.tr.map(z => ({ p:z, st:"g", sm:1 })), hd:[{ k:"t", p:[L.x, L.h] }, { k:"b", p:[L.b, 0], c:HTC.base }], tx:[[ARq(L.t, L.b, Math.abs(L.h)), ok ? "g" : ""]] }); }
+    const lb = (z, j) => `${"ABCDE"[j]}: ${L.up.includes(j) || L.ph > 1 ? cm(itV(L, z)) : "?"}`, sl = [null, null, null], xl = [null, null], B = L.ph > 1 ? goes(L, L.pk[0], L.pk[1]) : null, A = areaP(L.P); L.it.forEach((z, j) => { if(z[0] === "s") sl[z[1]] = lb(z, j); else if(!(B === z[1])) xl[z[1]] = hLn(L.P, z[1], lb(z, j), HTC.oth); });
+    const hj = B == null ? -1 : L.it.findIndex(z => z[0] === "h" && z[1] === B); return BH(L.P, { b:B, h:B == null ? 0 : 1, hl:hj >= 0 ? lb(L.it[hj], hj) : null, hs:B != null && hj < 0 ? (B === 1 ? 2 : 1) : null, rot:L.r, fit:[L.r], wl:"A: 12.5\u00a0cm", sl, xl, ra:L.rt ? [2] : null, mid:B == null ? null : cm2(A) });
+  }
+  function liveStory(){ const L = needLive(), t = S.set.tab; return inCm(() => t === 1 ? `A frame and a stack, both ${by(L.w, L.s)}. ${sQ("Lean them. What changes?")}` : t === 2 ? `Any ${nmSh(L.t)}. ${sQ("What if another side is the base?")}` : t === 3 ? `An area of ${cm2(L.A)}. ${sQ("Where can the top corner go?")}` : `Enough? ${sQ("How few lengths do you need?")}`); }
+  const seg2 = (act, opts, cur, cls) => `<div class="${cls || "sgB"}">${opts.map(([v, w]) => `<button type="button" class="ovChip${v === cur ? " on" : ""}" data-act="${act}" data-v="${v}" aria-pressed="${v === cur}">${w}</button>`).join("")}</div>`;
+  const gchip = (act, words, on, dis, v) => `<button type="button" class="ovChip${on ? " on" : ""}" data-act="${act}" data-v="${v == null ? 1 : v}" aria-pressed="${!!on}"${dis ? " disabled" : ""}>${words}</button>`;
+  const NMT = { p:"Purple", t:"Teal" };
+  function liveCard(){ return inCm(liveC0); }
+  function liveC0(){
+    const L = needLive(), t = S.set.tab, c = L.ch, done = !!(c && c.chk(L)); let h = "";
+    if(t === 1){ const e = 2 * (L.w + L.s); h = `${stepr("hf", "Frame: height", cm(L.hf), L.hf <= 0, L.hf >= L.s)}${stepr("ds", "Stack: slide", cm(L.ds), L.ds <= 0, L.ds >= L.dm)}${vsay(L.hf >= L.s && !L.ds ? "Drag a pink dot to push the frame over, or to slide the stack." : `The frame is always ${cm(e)} round. The stack always has ${cm2(L.w * L.s)}.`)}`; }
+    else if(t === 2){ const n = L.t === "t" ? 3 : 2, s = bsP(L.P, L.b), H = hiP(L.P, L.b), f = ftP(L.P, L.b), A = areaP(L.P), r1 = v => +v.toFixed(1), ex = near(r1(s.L), s.L) && near(r1(H), H), out = f < -1e-6 || f > s.L + 1e-6; h = `${seg2("sh", [["t", "Triangle"], ["p", "Parallelogram"]], L.t, "sgB sm3")}<div class="lab4">Base</div>${seg2("bs", [...Array(n).keys()].map(i => [i, `<i class="upR">${"abc"[i]}</i>`]), L.b)}${vsay(EL(`${L.t === "t" ? "½ × " : ""}${N(r1(s.L))} × ${N(r1(H))} ${ex ? "=" : "≈"} ${cm2(A)}`), "good")}${out ? vsay("The height is outside the shape.") : ""}<div class="ovBtns">${gchip("up", L.up ? "Turn it back" : "Turn the page", L.up)}</div>`; }
+    else if(t === 3){ const A = ar3(L), ok = near(A, L.A), n = L.tr.length, i = AL3.indexOf(L.A); h = `${seg2("sh", [["t", "Triangle"], ["p", "Parallelogram"]], L.t, "sgB sm3")}${stepr("A", "Area", cm2(L.A), i <= 0, i >= AL3.length - 1)}${stepr("b", "Base", cm(L.b), L.b <= 1, L.b >= 10)}${vsay(ok ? `That makes ${cm2(L.A)}. ${n === 1 ? "1 place" : `${n} places`} so far.` : `This is ${cm2(A)}, not ${cm2(L.A)} yet.${n ? ` ${n === 1 ? "1 place" : `${n} places`} so far.` : ""}`, ok ? "good" : "")}`; }
+    else {
+      const nm = `<b class="t${L.tm.toUpperCase()}">${NMT[L.tm]}</b>`, LT = j => "ABCDE"[j]; h = `<div class="scr"><span class="tP">Purple <b>${SC.p}</b></span><span class="tT">Teal <b>${SC.t}</b></span></div>`;
+      if(L.ph === 0) h += `${vsay(`${nm}: uncover as few lengths as you can. Stop when you have enough to find the area.`)}<div class="tkR">${L.it.map((z, j) => L.up.includes(j) ? `<button type="button" class="ovChip on" disabled>${LT(j)}: ${cm(itV(L, z))}</button>` : gchip("un", LT(j), 0, 0, j)).join("")}</div><div class="ovBtns">${gchip("en", "That’s enough", 1, L.up.length < 2)}</div>`;
+      else if(L.ph === 1) h += `${vsay(`${nm}: which two go together? ${L.t === "t" ? "The half is done for you." : ""}`)}<div class="tkR">${L.up.slice().sort().map(j => gchip("pk", `${LT(j)}: ${cm(itV(L, L.it[j]))}`, L.pk.includes(j), 0, j)).join("")}</div><div class="ovBtns">${gchip("ck", "Check", 1, L.pk.length !== 2)}${L.up.length < L.it.length ? gchip("bk", "Uncover another", 0) : ""}</div>`;
+      else { const a = L.pk[0], b = L.pk[1], B = goes(L, a, b), x = itV(L, L.it[a]), y = itV(L, L.it[b]), ps = ptsG(L), sb = L.it[a][0] === "s" ? [x, y] : [y, x]; h += `${B != null ? `${vsay(`${EL(ARq(L.t, sb[0], sb[1]))}<br>They meet at a right angle.`, "good")}${vsay(`${nm} used ${L.up.length} lengths: <b>${ps} ${ps === 1 ? "point" : "points"}</b>.`)}` : `${vsay(`${LT(a)} and ${LT(b)} don’t go together. ${L.it[a][0] === "s" && L.it[b][0] === "s" ? "They are two sides, and they don’t meet at a right angle." : L.it[a][0] === "h" && L.it[b][0] === "h" ? "They are two heights. You need a base." : `That height goes with side ${LT(L.it.findIndex(z => z[0] === "s" && z[1] === (L.it[a][0] === "h" ? L.it[a] : L.it[b])[1]))}.`}`)}${vsay("No points this time.")}`}<div class="ovBtns">${gchip("ng", `Next one: ${NMT[L.tm === "p" ? "t" : "p"]}`, 1)}${SC.p + SC.t ? gchip("z0", "Start the score again", 0) : ""}</div>`; }
+      return h;
+    }
+    return `${h}${chalB(L, c && c.h, done, "")}`;
+  }
+  const ptsG = L => L.up.length <= 2 ? 3 : L.up.length === 3 ? 2 : 1;
+  /* things to do. Every one can be met: the test plays them all */
+  const outL = L => { const s = bsP(L.P, L.b), f = ftP(L.P, L.b); return f < -1e-6 || f > s.L + 1e-6; }, rtL = P => P.length === 3 && [0, 1, 2].some(i => { const a = P[(i + 1) % 3], b = P[(i + 2) % 3], p = P[i]; return (a[0] - p[0]) * (b[0] - p[0]) + (a[1] - p[1]) * (b[1] - p[1]) === 0; }), isL = P => P.length === 3 && [0, 1, 2].some(i => near(bsP(P, i).L, bsP(P, (i + 1) % 3).L));
+  const CH = {
+    1:[L => ({ h:"Push the frame until it has <b>half of its area</b>.", chk:z => near(z.hf, z.s / 2) }), L => { const k = pick([.25, .75]); const v = L.s * k; return isInt(v * 2) ? { h:`Make the area of the frame <b>${cm2(L.w * v)}</b>.`, chk:z => near(z.hf, v) } : null; }, L => { const g = Math.ceil(2 * (L.w + hyp(L.s, L.dm * .7))); return { h:`Slide the stack until it is more than <b>${cm(g)}</b> round.`, chk:z => 2 * (z.w + hyp(z.s, z.ds)) > g }; }, () => ({ h:"Make the area of the frame <b>0</b>. How far is it round it then?", chk:z => z.hf === 0 })],
+    2:[() => ({ h:"Find a base with its height <b>outside</b> the shape.", chk:outL }), () => ({ h:"Make a triangle where <b>two of the heights are sides</b>.", chk:L => rtL(L.P) }), () => ({ h:"Make a triangle with <b>two heights that are the same</b>.", chk:L => isL(L.P) }), () => ({ h:"Make a <b>parallelogram</b> with an area of <b>20\u00a0cm²</b>.", chk:L => L.t === "p" && near(areaP(L.P), 20) }), () => ({ h:"Make a <b>triangle</b> with an area of <b>12\u00a0cm²</b>, and use a base that isn’t level.", chk:L => L.t === "t" && near(areaP(L.P), 12) && Math.abs(bsP(L.P, L.b).d[1]) > 1e-9 })],
+    3:[() => ({ h:"Find <b>4 places</b> for the top corner that make the same area.", chk:L => L.tr.length >= 4 }), L => { const b = pick([3, 4, 6, 8].filter(b => b !== L.b && isInt((L.t === "t" ? 2 : 1) * L.A / b) && (L.t === "t" ? 2 : 1) * L.A / b <= 6)); return b ? { h:`Make <b>${cm2(L.A)}</b> with a base of <b>${cm(b)}</b>.`, chk:z => z.b === b && near(ar3(z), z.A) } : null; }, () => ({ h:"Make the right area with the height <b>outside</b>.", chk:L => near(ar3(L), L.A) && (L.x < 0 || L.x > L.b) }), () => ({ h:"Make the right area with the top corner <b>under</b> the base.", chk:L => near(ar3(L), L.A) && L.h < 0 })], 4:[]
+  };
+  function newChal(L){ const P = CH[S.set.tab]; for(let i = 0; i < 60 && P.length; i++){ const c = inCm(() => pick(P)(L)); if(c && c.h && !(L.ch && L.ch.h === c.h) && !c.chk(L)) return c; } return null; }
+  function onAct(act, v){
+    if(!liveOn() || !isS(S.step, "live")) return; const t = S.set.tab, L = needLive(), A = liveSt(L); REST.clear(); S.lm = null; let ms = 700;
+    if(act === "chal") L.ch = newChal(L);
+    else if(t === 1){ if(act === "hf"){ L.hf = clamp(L.hf + +v * .5, 0, L.s); ms = 350; } else if(act === "ds"){ L.ds = clamp(L.ds + +v * .5, 0, L.dm); ms = 350; } }
+    else if(t === 2){ if(act === "sh" && v !== L.t){ L.t = v; L.P = v === "t" ? [[1, 1], [9, 1], [4, 7]] : [[1, 1], [8, 1], [11, 5], [4, 5]]; L.b = 0; L.up = 0; } else if(act === "bs"){ L.b = +v; ms = L.up ? 1200 : 600; } else if(act === "up"){ L.up = L.up ? 0 : 1; ms = 1200; } }
+    else if(t === 3){ if(act === "sh" && v !== L.t){ L.t = v; L.tr = []; L.x = clamp(L.x, -3, v === "p" ? 11 - L.b : 11); note3(L); } else if(act === "A"){ L.A = AL3[clamp(AL3.indexOf(L.A) + +v, 0, AL3.length - 1)]; L.tr = []; note3(L); } else if(act === "b"){ L.b = clamp(L.b + +v, 1, 10); L.tr = []; if(L.t === "p") L.x = clamp(L.x, -3, 11 - L.b); note3(L); ms = 400; } }
+    else {
+      if(act === "un" && L.ph === 0 && !L.up.includes(+v)) L.up.push(+v); else if(act === "en" && L.up.length >= 2){ L.ph = 1; L.pk = L.up.length === 2 ? L.up.slice() : []; } else if(act === "bk") { L.ph = 0; L.pk = []; } else if(act === "pk"){ const j = +v; L.pk = L.pk.includes(j) ? L.pk.filter(z => z !== j) : L.pk.concat([j]).slice(-2); } else if(act === "ck" && L.pk.length === 2 && L.ph === 1){ L.ph = 2; if(goes(L, L.pk[0], L.pk[1]) != null) SC[L.tm] += ptsG(L); } else if(act === "ng"){ newGame(L); ms = 1; } else if(act === "z0") SC.p = SC.t = 0;
+    }
+    glide(A, liveSt(L), ms); draw();
+  }
+  let voteWas = {}; const runStep0 = runStep;
+  onVote = function(id, v, first){
+    const w = voteWas[id + qKey]; workFit = ""; voteWas = { [id + qKey]:v }; const s = ST[IDX[id]]; if(!s) return; topSig = ""; let st = null; if(first && s.st0) st = Object.assign({}, f0(s.st0));
+    if(!reduceMotion && s.stV){ RV = { id, key:qKey, t:0, from:first ? null : w, st }; S.run = { rv:true }; wake(); } else RV = { id, key:qKey, t:1 };
+  };
+  runStep = function(dt){ if(S.run && S.run.lm){ if(!S.lm) return false; S.lm.t = Math.min(1, S.lm.t + dt / S.lm.ms); REST.clear(); if(S.lm.t >= 1){ S.lm = null; return false; } return true; } return runStep0(dt); };
+  /* with the calculator open on an iPad or a small laptop there isn't room for the board, the calculator and the working: the working steps aside, and comes back when the calculator is closed (the teacher's own choice of panel is kept) */
+  const setCalc0 = setCalc; let aside = false;
+  setCalc = function(on){
+    const was = S.calc; setCalc0(on); if(was === S.calc || !shell) return; const K = STORE + ":shell", put = v => { let k = null; try { k = localStorage.getItem(K); } catch(e){} shell.setPanel(v); try { if(k) localStorage.setItem(K, k); } catch(e){} };
+    if(S.calc && shell.panel && $("boardWrap").clientWidth < (shell.S.fsz === "s" ? 560 : 760)){ aside = true; put(false); } else if(!S.calc && aside){ aside = false; if(!shell.panel) put(true); }
+  };
+  function onDraw(){ showStory(); }
+  function dynText(){ return null; }
+
+  /* =====================================================================
+     YOUR OWN: a triangle from three sides, or a parallelogram from two sides and a height
+     ===================================================================== */
+  const OWN = { t:"t", v:"9, 8, 7" }, canOwn = () => true;
+  function ownForm(){ return { title:"Your own shape", html:`<span class="lab">Shape</span><select id="oT" aria-label="Shape"><option value="t"${OWN.t === "t" ? " selected" : ""}>Triangle: three sides</option><option value="p"${OWN.t === "p" ? " selected" : ""}>Parallelogram: two sides, and the height for the first</option></select><span class="lab">Lengths in cm</span>${inp("oV", OWN.v, "Lengths in centimetres")}`, note:"Three lengths with commas between them, such as 9, 8, 7. It opens on Any side. What you type stays on this page. It isn’t saved." }; }
+  function ownWire(){ $("oT").addEventListener("change", () => { const i = $("oV"), z = i.value.replace(/\s/g, ""); if(z === "9,8,7" && $("oT").value === "p") i.value = "10, 8, 6"; else if(z === "10,8,6" && $("oT").value === "t") i.value = "9, 8, 7"; $("ownMsg").textContent = ""; }); }
+  function ownParse(){
+    const bad = err => ({ err }); OWN.t = $("oT").value; OWN.v = $("oV").value; const raw = String(OWN.v).replace(/\u00a0/g, " ").replace(/\bcm\b/gi, " ").trim(), L = raw.split(/[,;\s]+|\band\b/).filter(z => z), tri = OWN.t === "t", eg = tri ? "9, 8, 7" : "10, 8, 6";
+    if(!L.length) return bad(`Put in three lengths, such as ${eg}.`); if(L.some(z => !/^\d*\.?\d+$|^\d+\.$/.test(z))) return bad(`Use numbers only, with commas between them, such as ${eg}.`); if(L.length !== 3) return bad(tri ? `A triangle has three sides. Put in three lengths, such as ${eg}.` : `Put in three lengths: two sides, and then the height for the first one, such as ${eg}.`);
+    const V = L.map(Number); if(V.some(v => !(v > 0) || v > 1000)) return bad("Use lengths that are more than 0, and no more than 1000."); if(L.some(z => (z.split(".")[1] || "").length > 2)) return bad("Use up to 2 decimal places.");
+    if(tri){ const s = V.slice().sort((a, b) => b - a); if(s[0] >= s[1] + s[2] - 1e-9) return bad(near(s[0], s[1] + s[2]) ? `${N(s[1])} and ${N(s[2])} together are only as long as ${N(s[0])}, so the triangle would be flat.` : `${N(s[1])} and ${N(s[2])} together are shorter than ${N(s[0])}, so the sides don’t meet.`); if(hiP(triS3(s), 0) < s[0] * .12) return bad("That triangle is too thin to draw. Make the two shorter sides a bit longer."); return { q:{ tab:2, k:"th", s, l:"med" } }; }
+    const [p, s, h] = V; if(h > s + 1e-9) return bad(`The height can’t be longer than the other side. Use ${N(s)} or less for the last one.`); if(near(h, s)) return bad("That is a rectangle: its height is its other side. Make the height a bit shorter, so that it leans."); if(h < s * .2 || h < p * .1 || p * h / s < s * .1) return bad("That shape is too thin to draw. Try a longer height."); return { q:{ tab:2, k:"an", p, q:s, hp:h, l:"med" } };
+  }
+
+  /* ---------------- settings, and the start ---------------- */
+  function paintRows(){ $("workTitle").textContent = "The working"; }
+  { const P = new URLSearchParams(location.search), l = P.get("level"), el = $("levSel"); if(l && [...el.options].some(o => o.value === l)) urlSet("lev", l); }
+  wireSet("levSel", "lev", "new"); wireSet("whatToggle", "what"); wireSet("temToggle", "tem");
+  startStage({});
+
+  window.__WHG__ = {
+    S, get ST(){ return ST; }, get IDX(){ return IDX; }, get WL(){ return WL; }, G, REST, get RV(){ return RV; }, FIRST, CH, BANK, MKQ, GS, SC, STEPS,
+    derive, makeQ, okQ, qSig, DEFQ, sceneAt, sceneRaw, frame, ovFor, resFor, boxOf, hitB, txW, needLive, onAct, liveOn, boxAt, rowHTML, tipOf, ownParse, newChal, liveSt, liveCard, liveStory, preS, finS, disS, qLine, glide, moved, areaP, bsP, hiP, ftP, rtP, triS3, parS, goes, setC, top3, newGame,
+    setQuestion, next, back, again, showAll, newQ, draw, setMode, rework, openOwn, closeOwn, useOwn, setCalc, setLens, vote, get shell(){ return shell; }
+  };
+})();
+</script>
+</body>
+</html>
