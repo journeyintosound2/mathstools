@@ -102,6 +102,9 @@ def bundle(scope):
     assert src.count("/*@ENGINES@*/") == 1
     names = re.findall(r"^(?:function|const|let) ([A-Za-z_$][\w$]*)", src, re.M); twice = sorted({n for n in names if names.count(n) > 1})
     if twice: sys.exit(f"build.py: {scope}: two things called {twice}")
+    msg = "No calculator for this one. Fractions are quicker here."   # the probability quizzes' words
+    assert src.count(msg) == 1
+    src = src.replace(msg, "No calculator for this one. You can do it without.")
     return src.replace("/*@ENGINES@*/", "const ENG = {};\n" + engines(eng))
 
 # ---------- the worksheets: their banks, then their pages ----------

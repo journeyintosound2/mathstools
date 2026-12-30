@@ -5,6 +5,8 @@
      Pythagoras — identify the hypotenuse / state the theorem
             (December 2026: areas of squares, tilted squares, squares that fit, exact lengths)
      Linear relationships — figure 0, the start and the step, step races, two deals (December 2026)
+     Length — fewest sides, cuts, two methods, joined shapes, 3 and a bit, part of the way round,
+            exact perimeters with a curve, further out all the way round (December 2026)
    Each answer is re-derived here with independent arithmetic. */
 import { fileURLToPath } from "node:url";
 const base = fileURLToPath(new URL("..", import.meta.url));
@@ -12,6 +14,7 @@ const fdp = await import(base + "question-banks/fdp/index.js");
 const ind = await import(base + "question-banks/indices/index.js");
 const pyt = await import(base + "question-banks/pythagoras/index.js");
 const lin = await import(base + "question-banks/linear-relationships/index.js");
+const len = await import(base + "question-banks/length/index.js");
 const { makeMultipleChoiceQuestion } = await import(base + "utils/multiple-choice.js");
 let fail = 0;
 const t = (l, ok, x = "") => { console.log((ok ? "  ✓ " : "  ✗ ") + l + (x ? ` — ${x}` : "")); if (!ok) fail++; };
@@ -209,8 +212,39 @@ const newOnes = [];
 }
 const linOnes = ["figure-zero", "which-figure", "start-and-step", "which-doesnt-belong", "points-between", "step-race", "same-step-lines", "solve-two-graphs", "compare-deals"].flatMap(id => lin.generateLinearRelationshipsQuestions({ count: 60, allowedTypes: [id] }));
 
+/* ---- Length: what is on the edge? The drawings are measured. ---- */
+const lenOnes = [];
+{
+  t("Length lists 30 types, and the originals still generate", len.getLengthQuestionTypes().length === 30 && len.generateLengthQuestions({ count: 90 }).length === 90);
+  const num = s => [...String(s).matchAll(/\d+(?:\.\d+)?/g)].map(z => +z[0]);
+  const P = (q, i = 0) => q.diagram.config.polygons[i].pts.map(k => q.diagram.config.points[k]);
+  const per = L => L.reduce((s, p, i) => { const r = L[(i + 1) % L.length]; return s + Math.hypot(p[0] - r[0], p[1] - r[1]); }, 0);
+  const ev = s => Function("return " + s.replace(/(\d+(?:\.\d+)?)π/g, "$1*Math.PI").replace(/×/g, "*").replace(/−/g, "-").replace(/ (cm|m)\b/g, ""))();
+  for (const t2 of ["fewest-lengths", "cut-and-perimeter", "which-method", "joined-shapes-edge", "always-sometimes-length", "once-round-or-up", "part-way-round", "exact-curved-edge", "further-out"]) {
+    let wrong = 0;
+    const L0 = len.generateLengthQuestions({ count: 200, allowedTypes: [t2] });
+    lenOnes.push(...L0);
+    for (const q of L0) {
+      const A = num(q.answer);
+      const t = t2;
+      let g = !/undefined|NaN/.test(JSON.stringify(q));
+      if(t==='fewest-lengths'){const L=P(q),D=L.map((p,i)=>{const r=L[(i+1)%L.length];return Math.hypot(p[0]-r[0],p[1]-r[1])});const S=[];D.forEach(d=>{if(!S.some(x=>Math.abs(x-d)<2))S.push(d)});g=S.length===A[0]}
+      if(t==='cut-and-perimeter'){const L=P(q);if(/notch/.test(q.prompt)){const W=num(q.prompt)[1],xs=L.map(p=>p[0]);g=Math.abs(per(L)*W/(Math.max(...xs)-Math.min(...xs))-A[0])<.1}else{const c=q.diagram.config,all=Object.values(c.points),xs=all.map(p=>p[0]),ys=all.map(p=>p[1]),old=2*(Math.max(...xs)-Math.min(...xs)+Math.max(...ys)-Math.min(...ys));g=/^The same/.test(q.answer)?Math.abs(per(L)-old)<1:per(L)<old-5}}
+      if(t==='which-method'){const L=P(q),got=num(q.prompt.split('gets ')[1])[0],W=num(q.diagram.config.texts[0].text)[0],xs=L.map(p=>p[0]),true_=per(L)*W/(Math.max(...xs)-Math.min(...xs));const e=/works out (2 ×.*?)\. (Is|What)/.exec(q.prompt)[1];g=Math.abs(true_-got)<.1&&(Math.abs(ev(e)-got)<.01)===/^Yes/.test(q.answer)}
+      if(t==='joined-shapes-edge'){const a=P(q,0),b=P(q,1),s=num(q.prompt)[0],k=74/s;let sh=0;const E=L=>L.map((p,i)=>[p,L[(i+1)%L.length]]);const near=(x,y)=>Math.hypot(x[0]-y[0],x[1]-y[1])<1;E(a).forEach(x=>E(b).forEach(y=>{if((near(x[0],y[0])&&near(x[1],y[1]))||(near(x[0],y[1])&&near(x[1],y[0])))sh++}));g=sh===1&&Math.abs((per(a)+per(b)-2*74)/k-A[0])<.2}
+      if(t==='once-round-or-up'){if(/estimate/.test(q.prompt)){const d=num(q.prompt)[0],O=num(q.prompt.split(': ')[1]);const best=O.reduce((x,y)=>Math.abs(y-Math.PI*d)<Math.abs(x-Math.PI*d)?y:x);g=O.length===4&&new Set(O).size===4&&best===A[0]}else{const [d,h]=num(q.prompt);g=(Math.PI*d>h)===/^Once/.test(q.answer)&&(h<3*d||h>3.3*d)}}
+      if(t==='part-way-round'){const c=q.diagram.config,O=c.points.O,a=c.points.A,b=c.points.B;let w=(Math.atan2(-(b[1]-O[1]),b[0]-O[0])-Math.atan2(-(a[1]-O[1]),a[0]-O[0]))*180/Math.PI;w=(w%360+360)%360;const v=num(q.prompt)[0];g=/^The marked/.test(q.prompt)?Math.abs(v*360/w-A[0])<A[0]*.01:Math.abs(v*w/360-A[0])<.1}
+      if(t==='exact-curved-edge'){const L=P(q),T=q.diagram.config.texts.map(z=>num(z.text)[0]),e=ev(q.answer);let k;if(/track/.test(q.prompt)){const ys=L.map(p=>p[1]);k=T[0]/(Math.max(...ys)-Math.min(...ys))}else{const xs=L.map(p=>p[0]);k=T[0]/(Math.max(...xs)-Math.min(...xs))}g=/track/.test(q.prompt)?Math.abs(Math.PI*T[0]+2*T[1]-e)<1e-6:Math.abs(per(L)*k-e)<e*.006}
+      if(t==='further-out'){const r=num(q.prompt)[0];g=Math.abs(2*Math.PI*r-A[0])<=.0501}
+      if (q.mcDistractors && (new Set(q.mcDistractors).size < 3 || q.mcDistractors.includes(q.answer))) g = false;
+      if (!g) { wrong++; if (process.env.DBG) console.log(q.prompt, q.answer); }
+    }
+    t(`length: ${t2}`, wrong === 0, `${L0.length} checked`);
+  }
+}
+
 let ok = 0, tried = 0;
-for (const q of [...rec, ...pct, ...pl, ...hl, ...hy, ...newOnes, ...linOnes].filter(q => q.marks === 1 && q.mcEligible !== false)) { tried++; const m = makeMultipleChoiceQuestion(q); if (m && m.choices.length === 4) ok++; else if (process.env.DBG) console.log(q.prompt, q.answer, q.mcDistractors); }
+for (const q of [...rec, ...pct, ...pl, ...hl, ...hy, ...newOnes, ...linOnes, ...lenOnes].filter(q => q.marks === 1 && q.mcEligible !== false)) { tried++; const m = makeMultipleChoiceQuestion(q); if (m && m.choices.length === 4) ok++; else if (process.env.DBG) console.log(q.prompt, q.answer, q.mcDistractors); }
 t("one-mark questions convert to multiple choice", ok === tried, `${ok}/${tried}`);
 console.log(fail ? `\n✗ ${fail} check(s) failed` : "\n✓ all gap-fill checks passed");
 process.exit(fail ? 1 : 0);

@@ -1024,6 +1024,14 @@ function translateAreaPrompt(text, lang) {
       : "مساحت سایه‌زده را محاسبه کنید.";
   }
 
+  match = text.match(/^Find the (total )?shaded area(?: of (.+))?\.$/i);
+  if (match) {
+    const of = match[2] ? translateObject(match[2], lang) : "";
+    return lang === "ar"
+      ? `أوجد المساحة المظلّلة${of ? ` من ${of}` : ""}.`
+      : `مساحت سایه‌زده${of ? `‌ی ${of}` : ""} را پیدا کنید.`;
+  }
+
   match = text.match(/^Calculate the surface area of (.+)\.$/i);
   if (match) {
     return lang === "ar"

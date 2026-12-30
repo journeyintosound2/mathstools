@@ -19,6 +19,11 @@ import {
   attachQuestionTranslations
 } from "../../utils/translation.js";
 
+import {
+  EXTRA_LENGTH_TYPES,
+  EXTRA_LENGTH_GENERATORS
+} from "./extra-types.js";
+
 const TOPIC = "Length";
 
 const TYPE_LIST = [
@@ -45,7 +50,9 @@ const TYPE_LIST = [
   { id: "multi-part-circle", label: "Multi-part circle problem" },
   { id: "error-spot-length", label: "Spot the error (reasoning)" },
   { id: "true-false-circle", label: "Circle facts: true or false (reasoning)" },
-  { id: "multi-part-perimeter", label: "Multi-part perimeter problem" }
+  { id: "multi-part-perimeter", label: "Multi-part perimeter problem" },
+
+  ...EXTRA_LENGTH_TYPES
 ];
 
 const UNITS = ["cm", "m", "mm"];
@@ -1594,7 +1601,8 @@ const GENERATORS = {
   "multi-part-circle": multiPartCircleQuestion,
   "error-spot-length": errorSpotLengthQuestion,
   "true-false-circle": trueFalseCircleQuestion,
-  "multi-part-perimeter": multiPartPerimeterQuestion
+  "multi-part-perimeter": multiPartPerimeterQuestion,
+  ...EXTRA_LENGTH_GENERATORS
 };
 
 export function getLengthQuestionTypes() {

@@ -39,7 +39,7 @@ const TYPE_LIST = [
   { id: "area-trapeziums", label: "Area of trapeziums" },
   { id: "area-rhombuses", label: "Area of rhombuses" },
   { id: "area-kites", label: "Area of kites" },
-  { id: "choose-area-units", label: "Choose appropriate area units" },
+  { id: "choose-area-units", label: "Area units: which one can’t be right?" },
   { id: "convert-area-units", label: "Convert metric units of area" },
 
   { id: "grid-count-area", label: "Find area by counting squares" },
@@ -149,6 +149,33 @@ function promptSuffix(exact) {
   return exact ? "Give your answer in terms of π." : "Give your answer correct to 1 decimal place.";
 }
 
+/* thin gaps between thousands, as in 10 000 */
+function spaced(value) {
+  return String(value).replace(/^\d{5,}/, m => m.replace(/\B(?=(\d{3})+$)/g, " "));
+}
+
+/* triangles with a right angle and whole sides: [height, how far along the foot is, sloping side] */
+const SLOPES = [[4, 3, 5], [3, 4, 5], [8, 6, 10], [6, 8, 10], [12, 5, 13], [12, 9, 15], [15, 8, 17], [8, 15, 17], [12, 16, 20], [5, 12, 13]];
+
+/* one from the list, and not the same one again until the others have been used */
+const DECKS = new Map();
+function deal(items) {
+  let d = DECKS.get(items);
+  if (!d || !d.length) DECKS.set(items, d = shuffle(items));
+  return d.pop();
+}
+
+/* choices for a multiple-choice question: the right one, then the others while they are different and more than 0 */
+function fourChoices(right, others) {
+  const out = [right];
+  others.forEach(x => { if (out.length < 4 && !out.includes(x) && parseFloat(x) > 0) out.push(x); });
+  return shuffle(out);
+}
+
+function fourWrong(right, others) {
+  return others.filter((v, i) => v !== right && v > 0 && others.indexOf(v) === i).slice(0, 3);
+}
+
 function areaDiagram(diagramType, config = {}) {
   return {
     engine: "area-engine",
@@ -238,6 +265,26 @@ function areaRectanglesQuestion() {
 
 function areaTrianglesQuestion() {
   const unit = choice(["cm", "m", "mm"]);
+  if (Math.random() < 0.5) {
+    const [height, along, side] = choice(SLOPES);
+    const base = along + randInt(2, 12);
+    const area = base * height / 2;
+
+    return areaQuestion({
+      type: "area-triangles",
+      marks: 2,
+      prompt: `Find the area of the triangle.`,
+      diagram: areaDiagram("triangle", {
+        baseLabel: unitLabel(base, unit),
+        heightLabel: unitLabel(height, unit),
+        sideLabel: unitLabel(side, unit),
+        foot: along / base
+      }),
+      answer: areaLabel(area, unit),
+      working: [`A = ½ × b × h`, `A = ½ × ${base} × ${height} = ${area} ${squareUnit(unit)}.`, `The sloping side, ${unitLabel(side, unit)}, isn’t needed.`],
+      space: SPACE_SIZES.MEDIUM
+    });
+  }
   const base = randInt(6, 24);
   const height = randInt(4, 16);
   const area = base * height / 2;
@@ -259,6 +306,26 @@ function areaTrianglesQuestion() {
 
 function areaParallelogramsQuestion() {
   const unit = choice(["cm", "m", "mm"]);
+  if (Math.random() < 0.5) {
+    const [height, along, side] = choice(SLOPES.filter(z => z[1] <= z[0]));
+    const base = Math.max(6, along + randInt(3, 14));
+    const area = base * height;
+
+    return Object.assign(areaQuestion({
+      type: "area-parallelograms",
+      marks: 1,
+      prompt: `Find the area of the parallelogram.`,
+      diagram: areaDiagram("parallelogram", {
+        baseLabel: unitLabel(base, unit),
+        heightLabel: unitLabel(height, unit),
+        sideLabel: unitLabel(side, unit),
+        lean: along / base
+      }),
+      answer: areaLabel(area, unit),
+      working: [`A = b × h`, `A = ${base} × ${height} = ${area} ${squareUnit(unit)}.`, `The sloping side, ${unitLabel(side, unit)}, isn’t needed.`],
+      space: SPACE_SIZES.SMALL
+    }), { mcDistractors: fourWrong(area, [base * side, area / 2, 2 * (base + side), side * height, area + base]).map(v => areaLabel(v, unit)) });
+  }
   const base = randInt(6, 24);
   const height = randInt(4, 16);
   const area = base * height;
@@ -293,12 +360,81 @@ function compositeRectanglesTrianglesQuestion() {
     "bowtie",
     "trapezium-plus-triangle",
     "rhombus-diagonals",
-    "kite-diagonals"
+    "kite-diagonals",
+    "kite-cutout",
+    "parallelogram-rectangle"
   ]);
+
+  if (shape === "kite-cutout") {
+    const width = choice([14, 16, 18, 20]);
+    const height = choice([10, 12]);
+    const across = choice([6, 8, 10]);
+    const up = choice([6, 8]);
+    const area = width * height - across * up / 2;
+    const s = 380 / width, x = 170, y = 90, cx = x + width * s / 2, y0 = y + (height - up) * s / 2, cy = y0 + up * s * 0.38;
+
+    return areaQuestion({
+      type: "composite-rectangles-triangles",
+      marks: 2,
+      prompt: `Find the shaded area.`,
+      diagram: areaDiagram("composite-straight", {
+        points: [{ x, y }, { x: x + width * s, y }, { x: x + width * s, y: y + height * s }, { x, y: y + height * s }],
+        holes: [[{ x: cx, y: y0 }, { x: cx + across * s / 2, y: cy }, { x: cx, y: y0 + up * s }, { x: cx - across * s / 2, y: cy }]],
+        internalLines: [internalLine({ x: cx - across * s / 2, y: cy }, { x: cx + across * s / 2, y: cy }), internalLine({ x: cx, y: y0 }, { x: cx, y: y0 + up * s })],
+        edgeLabels: [
+          edgeLabel([0, 1], unitLabel(width, unit), 0, -26),
+          edgeLabel([1, 2], unitLabel(height, unit), 42, 0)
+        ],
+        pointLabels: [
+          { x: cx - across * s / 4 + 2, y: cy - 12, text: String(across) },
+          { x: cx + 14, y: y0 + up * s * 0.68, text: String(up) }
+        ]
+      }),
+      answer: areaLabel(area, unit),
+      working: [
+        `Rectangle area = ${width} × ${height} = ${width * height} ${squareUnit(unit)}.`,
+        `Kite area = ½ × ${across} × ${up} = ${across * up / 2} ${squareUnit(unit)}.`,
+        `Shaded area = ${width * height} − ${across * up / 2} = ${area} ${squareUnit(unit)}.`
+      ],
+      space: SPACE_SIZES.MEDIUM
+    });
+  }
+
+  if (shape === "parallelogram-rectangle") {
+    const width = choice([10, 12, 14, 16]);
+    const rectHeight = choice([4, 5, 6]);
+    const slantHeight = choice([4, 5, 6]);
+    const lean = choice([3, 4]);
+    const area = width * rectHeight + width * slantHeight;
+    const s = Math.min(330 / (width + lean), 250 / (rectHeight + slantHeight)), x = 230, y = 80 + slantHeight * s, h1 = rectHeight * s, h2 = slantHeight * s, w = width * s, k = lean * s;
+
+    return areaQuestion({
+      type: "composite-rectangles-triangles",
+      marks: 2,
+      prompt: `Find the area of the composite figure.`,
+      diagram: customCompositeDiagram([
+        { x: x + k, y: y - h2 }, { x: x + k + w, y: y - h2 }, { x: x + w, y }, { x: x + w, y: y + h1 }, { x, y: y + h1 }, { x, y }
+      ], [
+        edgeLabel([3, 4], unitLabel(width, unit), 0, 30)
+      ], [
+        internalLine({ x, y }, { x: x + w, y })
+      ], [], [
+        { from: { x: x - 34, y: y - h2 }, to: { x: x - 34, y }, text: unitLabel(slantHeight, unit), offset: -14, vertical: true },
+        { from: { x: x - 34, y }, to: { x: x - 34, y: y + h1 }, text: unitLabel(rectHeight, unit), offset: -14, vertical: true }
+      ]),
+      answer: areaLabel(area, unit),
+      working: [
+        `Rectangle area = ${width} × ${rectHeight} = ${width * rectHeight} ${squareUnit(unit)}.`,
+        `Parallelogram area = ${width} × ${slantHeight} = ${width * slantHeight} ${squareUnit(unit)}.`,
+        `Total area = ${area} ${squareUnit(unit)}.`
+      ],
+      space: SPACE_SIZES.MEDIUM
+    });
+  }
 
   if (shape === "trapezium-strip") {
     const left = choice([18, 20, 22, 25]);
-    const right = choice([12, 16, 18, 20]);
+    const right = choice([10, 12, 14, 16]);
     const distance = choice([8, 10, 12, 14]);
     const area = (left + right) / 2 * distance;
     const pts = [
@@ -316,6 +452,9 @@ function compositeRectanglesTrianglesQuestion() {
         edgeLabel([3, 0], unitLabel(distance, unit), 0, 32),
         edgeLabel([0, 1], unitLabel(left, unit), -44, 0),
         edgeLabel([2, 3], unitLabel(right, unit), 44, 0)
+      ], [], [
+        rightAngleMark(170, 315, "bottom-right"),
+        rightAngleMark(520, 315, "bottom-left")
       ]),
       answer: areaLabel(area, unit),
       working: [
@@ -412,7 +551,7 @@ function compositeRectanglesTrianglesQuestion() {
     const area = width * height - width * notchDepth / 2;
     const pts = [
       { x: 215, y: 90 }, { x: 505, y: 90 }, { x: 505, y: 320 },
-      { x: 360, y: 320 - notchDepth * 15 }, { x: 215, y: 320 }
+      { x: 360, y: 320 - notchDepth * 230 / height }, { x: 215, y: 320 }
     ];
 
     return areaQuestion({
@@ -423,7 +562,8 @@ function compositeRectanglesTrianglesQuestion() {
         edgeLabel([0, 1], unitLabel(width, unit), 0, -24),
         edgeLabel([1, 2], unitLabel(height, unit), 40, 0)
       ], [], [], [
-        { from: { x: 360, y: 90 }, to: { x: 360, y: 320 - notchDepth * 15 }, text: unitLabel(notchDepth, unit), offset: 26, vertical: true }
+        // How far the cut goes in, from the bottom edge. (It was drawn from the top edge down to the cut, which is a different length.)
+        { from: { x: 360, y: 320 - notchDepth * 230 / height }, to: { x: 360, y: 320 }, text: unitLabel(notchDepth, unit), offset: 26, vertical: true }
       ]),
       answer: areaLabel(area, unit),
       working: [
@@ -675,10 +815,12 @@ function compositeRectanglesTrianglesQuestion() {
       prompt: `Find the area of the composite figure.`,
       diagram: customCompositeDiagram(pts, [
         edgeLabel([0, 1], unitLabel(rectLength, unit), 0, -28),
-        edgeLabel([4, 0], unitLabel(height, unit), -42, 0),
-        edgeLabel([1, 2], unitLabel(triangleLength, unit), 40, -18)
+        edgeLabel([4, 0], unitLabel(height, unit), -42, 0)
       ], [
         internalLine({ x: x + rectLength * sx, y }, { x: x + rectLength * sx, y: y + height * sy })
+      ], [], [
+        // How far the point sticks out, not the length of its sloping side.
+        { from: { x: x + rectLength * sx, y: y + height * sy + 36 }, to: { x: x + (rectLength + triangleLength) * sx, y: y + height * sy + 36 }, text: unitLabel(triangleLength, unit), offset: 18 }
       ]),
       answer: areaLabel(area, unit),
       working: [
@@ -724,10 +866,10 @@ function areaWordedProblemsQuestion() {
   const mode = choice(["tiling", "path-around-garden", "wall-cutout", "concrete-path", "perimeter-to-area"]);
 
   if (mode === "tiling") {
-    const length = choice([4, 5, 6, 8, 10]);
+    const length = choice([5, 6, 8, 10]);
     const width = choice([2.5, 3, 3.5, 4, 4.5]);
-    const cost = choice([32.85, 40, 48, 72.45, 74]);
     const area = length * width;
+    const cost = choice([32.85, 40, 48, 72.45, 74].filter(c => Math.abs(area * c * 100 - Math.round(area * c * 100)) < 1e-6));
     const total = area * cost;
 
     return areaQuestion({
@@ -741,7 +883,7 @@ function areaWordedProblemsQuestion() {
   }
 
   if (mode === "path-around-garden") {
-    const length = choice([4, 6, 8, 10, 12]);
+    const length = choice([7, 8, 9, 10, 12]);
     const width = choice([3, 4, 5, 6]);
     const path = choice([1, 1.5, 2]);
     const outerLength = length + 2 * path;
@@ -760,7 +902,7 @@ function areaWordedProblemsQuestion() {
 
   if (mode === "wall-cutout") {
     const length = choice([4.8, 5.2, 6, 7.5]);
-    const width = choice([3, 3.2, 3.5, 4]);
+    const width = choice([2.4, 2.7, 3, 3.2]);
     const doorHeight = choice([2, 2.1, 2.2]);
     const doorWidth = choice([0.8, 0.9, 1]);
     const area = length * width - doorHeight * doorWidth;
@@ -863,10 +1005,14 @@ function areaCirclesDiameterQuestion() {
 
 function areaSectorsQuestion() {
   const unit = choice(["cm", "m"]);
-  const angle = choice([30, 45, 60, 90, 120, 180, 270]);
-  const radius = randInt(4, 14);
-  const coefficient = angle / 360 * radius * radius;
   const exact = exactMode();
+  let angle, radius, coefficient;
+  // An exact answer has to be exact: 30° and a radius of 4 is 4/3 of π, and 1.333π isn't that.
+  do {
+    angle = choice([30, 45, 60, 90, 120, 180, 270, 40, 72, 100, 135, 150, 200, 240]);
+    radius = randInt(4, 14);
+    coefficient = angle / 360 * radius * radius;
+  } while (exact && Math.abs(coefficient * 100 - Math.round(coefficient * 100)) > 1e-9);
   const exactAnswer = piAreaTerm(coefficient, unit);
   const decimalAnswer = decimalArea(coefficient * Math.PI, unit);
 
@@ -947,7 +1093,7 @@ function curvedCompositeAreaQuestion() {
   if (shape === "square-minus-quadrant") {
     const side = choice([6, 8, 10, 12, 14]);
     const exact = exactMode();
-    const exactAnswer = `${side * side} − ${piAreaTerm(side * side / 4, unit)}`;
+    const exactAnswer = `(${side * side} − ${piAreaTerm(side * side / 4)}) ${squareUnit(unit)}`;
     const decimalAnswer = decimalArea(side * side - Math.PI * side * side / 4, unit);
 
     return areaQuestion({
@@ -1025,7 +1171,7 @@ function curvedCompositeAreaQuestion() {
     const radius = diameter / 2;
     const exact = exactMode();
     const rectangleArea = straightLength * diameter;
-    const exactAnswer = `${rectangleArea} + ${piAreaTerm(radius * radius, unit)}`;
+    const exactAnswer = `(${rectangleArea} + ${piAreaTerm(radius * radius)}) ${squareUnit(unit)}`;
     const decimalAnswer = decimalArea(rectangleArea + Math.PI * radius * radius, unit);
 
     return areaQuestion({
@@ -1053,7 +1199,7 @@ function curvedCompositeAreaQuestion() {
     const radius = notchDiameter / 2;
     const exact = exactMode();
     const rectangleArea = width * height;
-    const exactAnswer = `${rectangleArea} − ${piAreaTerm(radius * radius, unit)}`;
+    const exactAnswer = `(${rectangleArea} − ${piAreaTerm(radius * radius)}) ${squareUnit(unit)}`;
     const decimalAnswer = decimalArea(rectangleArea - Math.PI * radius * radius, unit);
 
     return areaQuestion({
@@ -1080,7 +1226,7 @@ function curvedCompositeAreaQuestion() {
   const radius = height / 2;
   const exact = exactMode();
   const rectangleArea = width * height;
-  const exactAnswer = `${rectangleArea} + ${piAreaTerm(radius * radius / 2, unit)}`;
+  const exactAnswer = `(${rectangleArea} + ${piAreaTerm(radius * radius / 2)}) ${squareUnit(unit)}`;
   const decimalAnswer = decimalArea(rectangleArea + Math.PI * radius * radius / 2, unit);
 
   return areaQuestion({
@@ -1109,6 +1255,27 @@ function curvedCompositeAreaQuestion() {
 
 function areaTrapeziumsQuestion() {
   const unit = choice(["cm", "m"]);
+  if (Math.random() < 0.5) {
+    const [height, along, side] = choice(SLOPES.filter(z => z[1] <= z[0]));
+    const top = randInt(5, 14), other = randInt(1, 6), bottom = top + along + other;
+    const area = height / 2 * (top + bottom);
+
+    return areaQuestion({
+      type: "area-trapeziums",
+      marks: 2,
+      prompt: `Find the area of the trapezium.`,
+      diagram: areaDiagram("trapezium", {
+        topLabel: unitLabel(top, unit),
+        bottomLabel: unitLabel(bottom, unit),
+        heightLabel: unitLabel(height, unit),
+        sideLabel: unitLabel(side, unit),
+        leftBy: along / bottom
+      }),
+      answer: areaLabel(area, unit),
+      working: [`A = h/2 × (a + b)`, `A = ${height}/2 × (${top} + ${bottom}) = ${area} ${squareUnit(unit)}.`, `The sloping side, ${unitLabel(side, unit)}, isn’t needed.`],
+      space: SPACE_SIZES.MEDIUM
+    });
+  }
   const a = randInt(6, 16);
   const b = a + randInt(4, 12);
   const h = randInt(4, 12);
@@ -1205,34 +1372,59 @@ function advancedCompositeAreaQuestion(forceType = "advanced-composite-area") {
    Units
 ----------------------------- */
 
+/* Real sizes, each said in three units, and one or two sizes that it can't be. No unit is wrong for a
+   thing (a desk top can be given in m² or in cm²): it is the size that can't be right. */
+const AREA_REAL = [
+  { item: "a postage stamp", ok: ["12 cm²", "1200 mm²", "0.0012 m²"], no: ["12 m²", "12 mm²"], size: "about 3 cm by 4 cm" },
+  { item: "a classroom floor", ok: ["60 m²", "600 000 cm²", "0.006 ha"], no: ["60 cm²", "6 ha"], size: "about 10 m by 6 m" },
+  { item: "a phone screen", ok: ["100 cm²", "10 000 mm²", "0.01 m²"], no: ["100 mm²", "1 m²"], size: "about 7 cm by 14 cm" },
+  { item: "a desk top", ok: ["0.7 m²", "7000 cm²", "700 000 mm²"], no: ["70 m²", "70 cm²"], size: "about 1.2 m by 0.6 m" },
+  { item: "a football field", ok: ["7000 m²", "0.7 ha", "0.007 km²"], no: ["70 m²", "7 km²"], size: "about 100 m by 70 m" },
+  { item: "a door", ok: ["1.6 m²", "16 000 cm²", "1 600 000 mm²"], no: ["16 m²", "160 cm²"], size: "about 2 m by 0.8 m" },
+  { item: "a sheet of A4 paper", ok: ["620 cm²", "62 000 mm²", "0.062 m²"], no: ["62 cm²", "6.2 m²"], size: "about 21 cm by 30 cm" },
+  { item: "a bank card", ok: ["46 cm²", "4600 mm²", "0.0046 m²"], no: ["46 mm²", "4.6 m²"], size: "about 8.5 cm by 5.5 cm" },
+  { item: "a netball court", ok: ["465 m²", "0.0465 ha", "4 650 000 cm²"], no: ["4.65 m²", "46 ha"], size: "about 30 m by 15 m" },
+  { item: "an Olympic swimming pool", ok: ["1250 m²", "0.125 ha", "12 500 000 cm²"], no: ["12.5 m²", "1250 ha"], size: "50 m by 25 m" },
+  { item: "a farm that is 2 km long and 2 km wide", ok: ["4 km²", "400 ha", "4 000 000 m²"], no: ["400 m²", "4 ha"], size: "2 km by 2 km" },
+  { item: "a park that is 300 m long and 200 m wide", ok: ["6 ha", "60 000 m²", "0.06 km²"], no: ["600 m²", "6 km²"], size: "300 m by 200 m" },
+  { item: "a rug that is 3 m long and 2 m wide", ok: ["6 m²", "60 000 cm²", "6 000 000 mm²"], no: ["600 cm²", "6 ha"], size: "3 m by 2 m" }
+];
+
 function chooseAreaUnitsQuestion() {
-  const contexts = [
-    { item: "a postage stamp", answer: "cm²", reason: "It is a small surface." },
-    { item: "a classroom floor", answer: "m²", reason: "It is a room-sized surface." },
-    { item: "a town park", answer: "ha", reason: "It is a large land area." },
-    { item: "a large farm", answer: "km²", reason: "It is a very large land area." },
-    { item: "a phone screen", answer: "cm²", reason: "It is a small surface." },
-    { item: "the surface of a desk", answer: "cm²", reason: "It is a moderately small surface." },
-    { item: "a football field", answer: "m²", reason: "It is a large surface but still best measured in square metres." }
-  ];
-  const context = choice(contexts);
-  const choices = ["mm²", "cm²", "m²", "ha", "km²"];
-  let options = shuffle([context.answer, ...choices.filter(unit => unit !== context.answer)]).slice(0, 4);
-  if (!options.includes(context.answer)) options[randInt(0, 3)] = context.answer;
+  const it = deal(AREA_REAL);
+  const wrong = choice(it.no);
 
   return areaQuestion({
     type: "choose-area-units",
     marks: 1,
-    prompt: `Circle the appropriate unit to measure the area of ${context.item}.`,
-    choices: options,
-    answer: context.answer,
-    working: [`${context.answer} is appropriate because ${context.reason}`],
+    prompt: `Three of these are about the area of ${it.item}. Which one can’t be right?`,
+    choices: shuffle([wrong, ...it.ok]),
+    answer: wrong,
+    working: [`It is ${it.size}, so its area is about ${it.ok[0]}.`, `${it.ok.join(", ").replace(/, ([^,]*)$/, " and $1")} are the same size. ${wrong} isn’t.`],
     space: SPACE_SIZES.NONE
   });
 }
 
 function convertAreaUnitsQuestion() {
-  const mode = choice(["cm2-to-mm2", "m2-to-cm2", "ha-to-m2", "km2-to-m2", "m2-to-ha"]);
+  const mode = choice(["cm2-to-mm2", "m2-to-cm2", "ha-to-m2", "km2-to-m2", "m2-to-ha", "back", "back"]);
+
+  if (mode === "back") {
+    // From the smaller unit to the bigger one, and hectares with square kilometres.
+    const [from, to, n, values] = choice([
+      ["mm²", "cm²", 100, [300, 450, 800, 1200, 2500, 75]],
+      ["cm²", "m²", 10000, [20000, 45000, 60000, 5000, 12000]],
+      ["ha", "km²", 100, [200, 350, 500, 80, 1200]]
+    ]);
+    const value = choice(values);
+    return areaQuestion({
+      type: "convert-area-units",
+      marks: 1,
+      prompt: `Convert ${spaced(value)} ${from} to ${to}.`,
+      answer: `${value / n} ${to}`,
+      working: [`1 ${to} = ${spaced(n)} ${from}`, `${spaced(value)} ÷ ${spaced(n)} = ${value / n}, so it is ${value / n} ${to}.`],
+      space: SPACE_SIZES.SMALL
+    });
+  }
 
   if (mode === "cm2-to-mm2") {
     const value = randInt(2, 30);
@@ -1252,8 +1444,8 @@ function convertAreaUnitsQuestion() {
       type: "convert-area-units",
       marks: 1,
       prompt: `Convert ${value} m² to cm².`,
-      answer: `${value * 10000} cm²`,
-      working: [`1 m² = 10 000 cm²`, `${value} m² = ${value * 10000} cm².`],
+      answer: `${spaced(value * 10000)} cm²`,
+      working: [`1 m² = 10 000 cm²`, `${value} m² = ${spaced(value * 10000)} cm².`],
       space: SPACE_SIZES.SMALL
     });
   }
@@ -1264,8 +1456,8 @@ function convertAreaUnitsQuestion() {
       type: "convert-area-units",
       marks: 1,
       prompt: `Convert ${value} ha to m².`,
-      answer: `${value * 10000} m²`,
-      working: [`1 ha = 10 000 m²`, `${value} ha = ${value * 10000} m².`],
+      answer: `${spaced(value * 10000)} m²`,
+      working: [`1 ha = 10 000 m²`, `${value} ha = ${spaced(value * 10000)} m².`],
       space: SPACE_SIZES.SMALL
     });
   }
@@ -1276,8 +1468,8 @@ function convertAreaUnitsQuestion() {
       type: "convert-area-units",
       marks: 1,
       prompt: `Convert ${value} km² to m².`,
-      answer: `${value * 1000000} m²`,
-      working: [`1 km² = 1 000 000 m²`, `${value} km² = ${value * 1000000} m².`],
+      answer: `${spaced(value * 1000000)} m²`,
+      working: [`1 km² = 1 000 000 m²`, `${value} km² = ${spaced(value * 1000000)} m².`],
       space: SPACE_SIZES.SMALL
     });
   }
@@ -1286,16 +1478,44 @@ function convertAreaUnitsQuestion() {
   return areaQuestion({
     type: "convert-area-units",
     marks: 1,
-    prompt: `Convert ${value} m² to ha.`,
+    prompt: `Convert ${spaced(value)} m² to ha.`,
     answer: `${value / 10000} ha`,
-    working: [`1 ha = 10 000 m²`, `${value} m² = ${value / 10000} ha.`],
+    working: [`1 ha = 10 000 m²`, `${spaced(value)} m² = ${value / 10000} ha.`],
     space: SPACE_SIZES.SMALL
   });
 }
 
 // ── Find area by counting squares on a grid (10E) ────────
 
+/* shapes on the squares, as [across, up] corners */
+const GRID_SHAPES = [
+  () => { const w = randInt(5, 8), h = randInt(4, 6), a = randInt(2, w - 2), b = randInt(1, h - 2); return { p: [[0, 0], [w, 0], [w, b], [a, b], [a, h], [0, h]], say: `Cut it into two rectangles: ${w} × ${b} and ${a} × ${h - b}.` }; },
+  () => { const w = randInt(3, 8), h = choice([2, 4, 6]); return { p: [[0, 0], [w, 0], [0, h]], say: `It is half of a rectangle that is ${w} by ${h}.` }; },
+  () => { const w = choice([4, 6, 8]), h = randInt(3, 6), x = randInt(1, w - 1); return { p: [[0, 0], [w, 0], [x, h]], say: `It is half of a rectangle that is ${w} by ${h}.` }; },
+  () => { const w = randInt(3, 6), h = randInt(2, 5), x = randInt(1, 3); return { p: [[0, 0], [w, 0], [w + x, h], [x, h]], say: `Move the triangle at one end to the other end. It is ${w} by ${h}.` }; },
+  () => { const a = randInt(2, 4), h = choice([2, 4]), x = randInt(1, 2), y = randInt(1, 2); return { p: [[0, 0], [a + x + y, 0], [x + a, h], [x, h]], say: `Halfway up it is ${a + (x + y) / 2} squares wide, and it is ${h} squares high.` }; }
+];
+
 function gridCountAreaQuestion() {
+  if (Math.random() < 0.7) {
+    const { p, say } = choice(GRID_SHAPES)();
+    const area = Math.abs(p.reduce((s, c, i) => { const d = p[(i + 1) % p.length]; return s + c[0] * d[1] - d[0] * c[1]; }, 0)) / 2;
+
+    return createQuestion({
+      id: randomId(),
+      topic: TOPIC,
+      level: "mixed",
+      type: "grid-count-area",
+      marks: 1,
+      prompt: `Each square on the grid is 1 cm². Find the area of the shaded shape.`,
+      diagram: areaDiagram("grid-count", { cols: Math.max(...p.map(c => c[0])) + 1, rows: Math.max(...p.map(c => c[1])) + 1, shape: p }),
+      answer: `${area} cm²`,
+      working: [say, `Area = ${area} cm².`],
+      space: SPACE_SIZES.SMALL,
+      mcEligible: false,
+      tags: ["area", "grid", "counting squares", "diagram"]
+    });
+  }
   const cols = randInt(3, 9);
   const rows = randInt(2, 6);
   const area = cols * rows;
@@ -1368,7 +1588,7 @@ function areaFindDimensionQuestion() {
 function annulusAreaQuestion() {
   const inner = randInt(2, 6);
   const outer = inner + randInt(1, 4);
-  const unit = choice(["m", "cm"]);
+  const unit = "m";
   const exact = exactMode();
   const coeff = outer * outer - inner * inner;
   const decimalVal = approx(Math.PI * coeff, 1);
@@ -1389,10 +1609,10 @@ function annulusAreaQuestion() {
 }
 
 function areaCoverageQuestion() {
-  const l = randInt(4, 12);
-  const w = randInt(3, 10);
-  const area = l * w;
-  const coverage = choice([4, 5, 8, 10]);
+  const l = randInt(4, 15);
+  const w = choice([2.4, 2.5, 2.7, 3, 3.5]);
+  const area = Number(cleanNumber(l * w));
+  const coverage = choice([10, 12, 16]);
   const litres = Math.ceil(area / coverage);
   const cost = choice([12, 15, 18]);
 
@@ -1402,11 +1622,11 @@ function areaCoverageQuestion() {
     level: "mixed",
     type: "area-coverage",
     marks: 3,
-    prompt: `A wall is ${l} m long and ${w} m high.`,
+    prompt: `A wall is ${l} m long and ${w} m high. It has no doors or windows.`,
     diagram: areaDiagram("rectangle", { lengthLabel: `${l} m`, widthLabel: `${w} m` }),
     subparts: [
       { label: "(a)", prompt: `Find the area of the wall.`, marks: 1, answer: `${area} m²`, working: [`A = ${l} × ${w} = ${area} m².`] },
-      { label: "(b)", prompt: `One litre of paint covers ${coverage} m². How many litres are needed (whole litres)?`, marks: 1, answer: `${litres} litres`, working: [`${area} ÷ ${coverage} = ${approx(area / coverage, 2)}, round up to ${litres} litres.`] },
+      { label: "(b)", prompt: `One litre of paint covers ${coverage} m². How many litres are needed (whole litres)?`, marks: 1, answer: `${litres} litres`, working: [Number.isInteger(area / coverage) ? `${area} ÷ ${coverage} = ${litres}, so ${litres} litres.` : `${area} ÷ ${coverage} ≈ ${(area / coverage).toFixed(2)}, so round up to ${litres} litres.`] },
       { label: "(c)", prompt: `Paint costs $${cost} per litre. Find the total cost.`, marks: 1, answer: `$${litres * cost}`, working: [`${litres} × $${cost} = $${litres * cost}.`] }
     ],
     answer: `(a) ${area} m²; (b) ${litres} litres; (c) $${litres * cost}`,
@@ -1418,16 +1638,21 @@ function areaCoverageQuestion() {
 }
 
 function errorSpotAreaQuestion() {
+  // Each one: what the student wrote, what is wrong with it, the right number and the wrong one, and other slips.
   const scenarios = [
-    () => { const b = randInt(4, 12), h = randInt(3, 9); return { wrong: `Area of a triangle with base ${b} and height ${h} = ${b * h} cm²`, issue: "the area of a triangle is ½ × b × h", correct: `${b * h / 2} cm²` }; },
-    () => { const s = randInt(3, 9); return { wrong: `Area of a square with side ${s} cm = ${4 * s} cm²`, issue: "that is the perimeter; area = side × side", correct: `${s * s} cm²` }; },
-    () => { const l = randInt(4, 10), w = randInt(2, 8); return { wrong: `Area of a ${l} cm by ${w} cm rectangle = ${2 * (l + w)} cm²`, issue: "that is the perimeter; area = length × width", correct: `${l * w} cm²` }; }
+    () => { const b = randInt(4, 12), h = randInt(3, 9); return { what: `Area of a triangle with a base of ${b} cm and a height of ${h} cm`, bad: b * h, issue: "the area of a triangle is ½ × b × h", good: b * h / 2, more: [b * h / 4, b + h] }; },
+    () => { const s = randInt(3, 12); return { what: `Area of a square with sides of ${s} cm`, bad: 4 * s, issue: "that is the perimeter; area = side × side", good: s * s, more: [2 * s, s * s * 2] }; },
+    () => { const l = randInt(5, 12), w = randInt(2, 8); return { what: `Area of a ${l} cm by ${w} cm rectangle`, bad: 2 * (l + w), issue: "that is the perimeter; area = length × width", good: l * w, more: [l + w, l * w * 2] }; },
+    () => { const [h, , s] = choice(SLOPES), b = s + randInt(1, 6); return { what: `Area of a parallelogram with a base of ${b} cm, a sloping side of ${s} cm and a height of ${h} cm`, bad: b * s, issue: "the sloping side isn’t the height; area = b × h", good: b * h, more: [b * h / 2, 2 * (b + s)] }; },
+    () => { const x = randInt(4, 12), y = randInt(4, 12); return { what: `Area of a kite with diagonals of ${x} cm and ${y} cm`, bad: x * y, issue: "that is the rectangle round the kite; the area of a kite is ½ × x × y", good: x * y / 2, more: [x + y, x * y / 4] }; },
+    () => { const a = randInt(3, 8), b = a + 2 * randInt(1, 4), h = randInt(3, 8); return { what: `Area of a trapezium with parallel sides of ${a} cm and ${b} cm and a height of ${h} cm`, bad: (a + b) * h, issue: "the two parallel sides together have to be halved", good: (a + b) * h / 2, more: [b * h, a * h] }; },
+    () => { const p = choice([4, 6, 8]), q = choice([3, 5]), a = choice([2, 3]), b = choice([2, 4]); return { what: `Area of a shape made of two rectangles, ${p} cm by ${q} cm and ${a} cm by ${b} cm`, bad: p * q * a * b, issue: "the rectangles are joined, so their areas are added", good: p * q + a * b, more: [Math.abs(p * q - a * b), 2 * (p + q + a + b)] }; }
   ];
-  const s = choice(scenarios)();
-  const correctNum = parseFloat(s.correct);
-  const distractors = shuffle([s.correct, parseFloat(s.wrong.match(/=\s*([\d.]+)/)[1]) + " cm²", (correctNum * 2) + " cm²", (correctNum + 4) + " cm²"])
-    .filter((d, i, arr) => arr.indexOf(d) === i).slice(0, 4);
-  if (!distractors.includes(s.correct)) distractors[0] = s.correct;
+  let s;
+  do { s = choice(scenarios)(); } while (s.bad === s.good);
+  s.wrong = `${s.what} = ${s.bad} cm²`;
+  s.correct = `${s.good} cm²`;
+  const distractors = fourChoices(s.correct, [s.bad, ...s.more, s.good + 4, s.good + 7].map(v => `${v} cm²`));
 
   return createQuestion({
     id: randomId(),
@@ -1437,7 +1662,7 @@ function errorSpotAreaQuestion() {
     kind: QUESTION_KINDS.MULTIPLE_CHOICE,
     marks: 1,
     prompt: `A student wrote:  ${s.wrong}\nThis is incorrect. What is the correct answer?`,
-    choices: shuffle(distractors),
+    choices: distractors,
     answer: s.correct,
     working: [`The error: ${s.issue}.`, `Correct answer: ${s.correct}.`],
     space: SPACE_SIZES.NONE,
@@ -1445,15 +1670,30 @@ function errorSpotAreaQuestion() {
   });
 }
 
+const AREA_FACTS = [
+  { stmt: "The area of a rectangle is length × width.", val: true, reason: "A = l × w." },
+  { stmt: "The area of a triangle is base × height.", val: false, reason: "It is ½ × base × height." },
+  { stmt: "1 m² = 100 cm².", val: false, reason: "1 m² = 10 000 cm² (100 × 100)." },
+  { stmt: "A parallelogram with base b and perpendicular height h has area bh.", val: true, reason: "A = b × h." },
+  { stmt: "Doubling the side length of a square doubles its area.", val: false, reason: "It multiplies the area by 4." },
+  { stmt: "1 cm² = 100 mm².", val: true, reason: "1 cm is 10 mm, and 10 × 10 = 100." },
+  { stmt: "1 hectare = 1000 m².", val: false, reason: "A hectare is 100 m by 100 m, so it is 10 000 m²." },
+  { stmt: "There are 100 hectares in 1 km².", val: true, reason: "1 km is 1000 m, so 10 hectares fit along each side, and 10 × 10 = 100." },
+  { stmt: "Any side of a triangle can be used as its base.", val: true, reason: "Each side has its own height." },
+  { stmt: "The height of a triangle can be outside the triangle.", val: true, reason: "It is outside when one angle at the base is more than 90°." },
+  { stmt: "The sloping side of a parallelogram is its height.", val: false, reason: "The height meets the base at a right angle." },
+  { stmt: "A triangle and a parallelogram have the same base and the same height. The triangle has half of the area of the parallelogram.", val: true, reason: "Two of the triangles make the parallelogram." },
+  { stmt: "The area of a kite is one diagonal × the other diagonal.", val: false, reason: "That is the rectangle round it. The kite is half of that." },
+  { stmt: "The area of a trapezium is its height × the length that is halfway between its two parallel sides.", val: true, reason: "½ × (a + b) is halfway between a and b." },
+  { stmt: "Two shapes with the same perimeter always have the same area.", val: false, reason: "5 cm by 1 cm and 3 cm by 3 cm both have a perimeter of 12 cm. Their areas are 5 cm² and 9 cm²." },
+  { stmt: "Cutting a shape into more pieces makes its total area bigger.", val: false, reason: "The pieces still cover the same amount." },
+  { stmt: "A sector with an angle of 90° is a quarter of its circle.", val: true, reason: "90 out of 360 is a quarter." },
+  { stmt: "Doubling the radius of a circle doubles its area.", val: false, reason: "It multiplies the area by 4." },
+  { stmt: "A semicircle that is 10 cm right across has a radius of 10 cm.", val: false, reason: "Its radius is half of that: 5 cm." }
+];
+
 function trueFalseAreaQuestion() {
-  const items = [
-    { stmt: "The area of a rectangle is length × width.", val: true, reason: "A = l × w." },
-    { stmt: "The area of a triangle is base × height.", val: false, reason: "It is ½ × base × height." },
-    { stmt: "1 m² = 100 cm².", val: false, reason: "1 m² = 10 000 cm² (100 × 100)." },
-    { stmt: "A parallelogram with base b and perpendicular height h has area bh.", val: true, reason: "A = b × h." },
-    { stmt: "Doubling the side length of a square doubles its area.", val: false, reason: "It multiplies the area by 4." }
-  ];
-  const it = choice(items);
+  const it = deal(AREA_FACTS);
 
   return createQuestion({
     id: randomId(),
@@ -1472,12 +1712,12 @@ function trueFalseAreaQuestion() {
 
 function multiPartAreaQuestion() {
   const l = randInt(6, 14);
-  const w = randInt(4, 10);
+  const w = randInt(4, Math.min(10, l - 1));
   const area = l * w;
-  const tileSide = choice([1, 2]);
-  const tileArea = tileSide * tileSide;
-  const tiles = Math.ceil(area / tileArea);
-  const costPer = choice([3, 4, 5]);
+  // Square pavers that fit exactly along both sides, at prices that pavers are sold for.
+  const [tileSide, tileArea, costPer] = choice([[0.5, 0.25, 9], [0.5, 0.25, 12], [0.4, 0.16, 7], [0.2, 0.04, 2]].filter(z => [l, w].every(v => Math.abs(v / z[0] - Math.round(v / z[0])) < 1e-9)));
+  const along = Math.round(l / tileSide), across = Math.round(w / tileSide);
+  const tiles = along * across;
 
   return createQuestion({
     id: randomId(),
@@ -1489,10 +1729,10 @@ function multiPartAreaQuestion() {
     diagram: areaDiagram("rectangle", { lengthLabel: `${l} m`, widthLabel: `${w} m` }),
     subparts: [
       { label: "(a)", prompt: `Find the area of the courtyard.`, marks: 1, answer: `${area} m²`, working: [`A = ${l} × ${w} = ${area} m².`] },
-      { label: "(b)", prompt: `Paving tiles are ${tileSide} m by ${tileSide} m. How many tiles are needed to cover the courtyard?`, marks: 1, answer: `${tiles} tiles`, working: [`Each tile covers ${tileArea} m².`, `${area} ÷ ${tileArea} = ${tiles} tiles.`] },
-      { label: "(c)", prompt: `Each tile costs $${costPer}. Find the total cost of the tiles.`, marks: 1, answer: `$${tiles * costPer}`, working: [`${tiles} × $${costPer} = $${tiles * costPer}.`] }
+      { label: "(b)", prompt: `Pavers are ${tileSide} m by ${tileSide} m. How many pavers cover the courtyard?`, marks: 1, answer: `${tiles} pavers`, working: [`${along} fit along the length and ${across} fit along the width.`, `${along} × ${across} = ${tiles} pavers. Or ${area} ÷ ${tileArea} = ${tiles}.`] },
+      { label: "(c)", prompt: `Each paver costs $${costPer}. Find the total cost of the pavers.`, marks: 1, answer: `$${tiles * costPer}`, working: [`${tiles} × $${costPer} = $${tiles * costPer}.`] }
     ],
-    answer: `(a) ${area} m²; (b) ${tiles} tiles; (c) $${tiles * costPer}`,
+    answer: `(a) ${area} m²; (b) ${tiles} pavers; (c) $${tiles * costPer}`,
     working: [],
     space: SPACE_SIZES.NONE,
     mcEligible: false,

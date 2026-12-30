@@ -30,21 +30,37 @@
     };
   }
 
+  function threeHeights() {
+    const [a, b, c, h] = pick([[13, 14, 15, 12], [15, 14, 13, 12], [10, 21, 17, 8], [17, 21, 10, 8], [17, 28, 25, 15], [13, 20, 21, 12.6]].slice(0, 5)), S = b * h / 2;
+    const is = v => `${Math.abs(20 * S / v - Math.round(20 * S / v)) < 1e-9 ? '=' : '≈'} ${C.round(2 * S / v, 1).toFixed(1)}`;
+    return {
+      prompt: `This triangle has sides of ${a} cm, ${b} cm and ${c} cm. Its height to the ${b} cm side is ${h} cm. Find its area. Then find its height to the ${a} cm side and to the ${c} cm side, correct to 1 decimal place.`,
+      diagram: A({ diagramType: 'triangle', baseLabel: `${b} cm`, heightLabel: `${h} cm`, sideLabel: `${a} cm`, foot: Math.sqrt(a * a - h * h) / b }),
+      mode: 'none', drawSpace: 26, noAnswerBox: true,
+      answerHTML: `Area ${fmt(S)} cm². Height to the ${a} cm side ${C.round(2 * S / a, 1).toFixed(1)} cm, and to the ${c} cm side ${C.round(2 * S / c, 1).toFixed(1)} cm.`,
+      why: `½ × ${b} × ${h} = ${fmt(S)}. Whichever side is the base, ½ × base × height is ${fmt(S)}: ${2 * S} ÷ ${a} ${is(a)} and ${2 * S} ÷ ${c} ${is(c)}.`
+    };
+  }
+
   WSF.page({
     topic: 'Area', outcome: 'MA4-ARE-C-01', langKey: 'mmt-are-ws-lang', bank: true,
     translateTopic: 'Area', defaultCount: 12, statements: STATEMENTS,
     stmtOf: {
       'b-rectangle': 'rectangles-triangles-parallelograms', 'b-triangle': 'rectangles-triangles-parallelograms',
       'b-parallelogram': 'rectangles-triangles-parallelograms', 'b-circle-pi': 'circles-sectors', 'b-units': 'units',
+      'b-extra-length': 'rectangles-triangles-parallelograms', 'b-same-area': 'rectangles-triangles-parallelograms', 'b-fraction-circle': 'circles-sectors',
+      'e-any-side': 'rectangles-triangles-parallelograms', 'e-which-sum': 'trapeziums-rhombuses-kites', 'e-why': 'trapeziums-rhombuses-kites',
+      'e-sector-angle': 'circles-sectors', 'e-scale': 'circles-sectors', 'e-units-wrong': 'units',
       'b-missing': 'rectangles-triangles-parallelograms',
       'e-trapezium': 'trapeziums-rhombuses-kites', 'e-rhombus-kite': 'trapeziums-rhombuses-kites', 'e-circle-dp': 'circles-sectors',
       'e-sector': 'circles-sectors', 'e-semi-quad': 'circles-sectors', 'e-composite': 'rectangles-triangles-parallelograms',
       'e-convert': 'units', 'e-missing': 'rectangles-triangles-parallelograms'
     },
-    order: ['b-rectangle', 'b-triangle', 'b-parallelogram', 'p-draw-area', 'b-missing', 'b-circle-pi', 'b-units',
-      'e-trapezium', 'p-trap-why', 'e-rhombus-kite', 'e-circle-dp', 'e-sector', 'e-semi-quad', 'e-composite', 'e-missing', 'e-convert'],
+    order: ['b-rectangle', 'b-triangle', 'b-parallelogram', 'b-extra-length', 'b-same-area', 'p-draw-area', 'b-missing', 'b-circle-pi', 'b-fraction-circle', 'b-units',
+      'e-any-side', 'p-heights', 'e-trapezium', 'p-trap-why', 'e-rhombus-kite', 'e-why', 'e-circle-dp', 'e-sector', 'e-semi-quad', 'e-sector-angle', 'e-composite', 'e-which-sum', 'e-scale', 'e-missing', 'e-convert', 'e-units-wrong'],
     paperTypes: [
       { id: 'p-draw-area', level: 'basic', stmt: 'rectangles-triangles-parallelograms', label: 'Draw shapes with a given area', gen: drawToArea },
+      { id: 'p-heights', level: 'expected', stmt: 'rectangles-triangles-parallelograms', label: 'One triangle, three heights', gen: threeHeights },
       { id: 'p-trap-why', level: 'expected', stmt: 'trapeziums-rhombuses-kites', label: 'Explain the trapezium formula', gen: trapeziumWhy }
     ]
   });

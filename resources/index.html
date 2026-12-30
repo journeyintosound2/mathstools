@@ -226,7 +226,8 @@
     .pill,.ctl-btn{display:inline-flex;align-items:center;height:2.05rem;border:1px solid var(--line);background:#fff;border-radius:999px;padding:0 .75rem;font-size:.8rem;font-weight:800;color:#334155;cursor:pointer;transition:all .15s ease}
     .pill:hover,.ctl-btn:hover{border-color:var(--line-strong);background:var(--surface-soft)}
     .pill[aria-pressed="true"]{background:#0f2a78;border-color:#0f2a78;color:#fff}
-    .pill[hidden]{display:none}
+    .pill[hidden],.ctl-btn[hidden]{display:none}
+    .orders-link{text-decoration:none;color:#6b21a8;border-color:#e9d5ff;background:#faf5ff}.orders-link:hover{background:#f3e8ff;border-color:#d8b4fe}
     .strand-jump{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:.35rem}
     .strand-jump span{color:var(--muted);font-size:.8rem;font-weight:800;margin-right:.1rem;white-space:nowrap;flex:none}
     .strand-jump a{display:inline-flex;align-items:center;gap:.4rem;height:1.9rem;padding:0 .65rem;border-radius:999px;background:#fff;border:1px solid var(--line);color:#334155;font-size:.78rem;font-weight:800;text-decoration:none}
@@ -392,7 +393,7 @@
     .fam-menu .fam-head{padding:.35rem .5rem .25rem;font-size:.66rem;font-weight:950;text-transform:uppercase;letter-spacing:.07em;color:var(--muted-light)}
 
     /* the whole topic, at the foot of an outcome (outside the content statements): one banner, shared equally by the quiz (yellow),
-       the worksheet creator (light blue) and the teaching order (purple, where a topic has one) */
+       the worksheet creator (light blue) and the suggested teaching order (purple: every Stage 4 and 5 outcome has one) */
     .wt-band{margin-top:.6rem;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2px;border-radius:12px;overflow:hidden}
     .wt-seg{--bg:#fef9c3;--on:#fef08a;--ink:#92400e;--ico:#a16207;--ln:#fde68a;display:flex;align-items:center;min-width:0;background:var(--bg);transition:background .13s ease}
     .wt-seg.ws{--bg:#e0f2fe;--on:#bae6fd;--ink:#075985;--ico:#0369a1;--ln:#bae6fd}
@@ -614,6 +615,7 @@
         <button class="pill" data-path="Path" aria-pressed="false">Path</button>
         <button class="pill" data-has="1" aria-pressed="false" id="hasResPill">Has resources</button>
       </div>
+      <a class="ctl-btn orders-link" id="ordersLink" href="/teaching-orders/" hidden>All suggested teaching orders</a>
       <button class="ctl-btn" id="expandAll" type="button">Expand all</button>
       <button class="ctl-btn" id="collapseAll" type="button">Collapse all</button>
     </div>
@@ -804,7 +806,7 @@
 
   /* --- data ------------------------------------------------------------- */
 
-  /* A whole-topic quiz, worksheet creator or teaching order covers every content
+  /* A whole-topic quiz, worksheet creator or suggested teaching order covers every content
      statement, so it is not filed under any of them: it goes in the banner at the
      foot of its outcome (yellow, light blue, purple). */
   function wholeTopicName(r){
@@ -1035,7 +1037,7 @@
     });
     var wholeQ = (o._wtq || []).filter(function(r){
       if(state.type && r._g !== state.type) return false;
-      return !q || outcomeHit || ('whole topic ' + { quiz:'quiz ', worksheet:'worksheet ', lesson:'teaching order ' }[r._g] + r._wtq + ' ' + resHay(r)).toLowerCase().indexOf(q) !== -1;
+      return !q || outcomeHit || ('whole topic ' + { quiz:'quiz ', worksheet:'worksheet ', lesson:'suggested teaching order ' }[r._g] + r._wtq + ' ' + resHay(r)).toLowerCase().indexOf(q) !== -1;
     }).sort(function(a, b){ var W = ['quiz', 'worksheet', 'lesson']; return W.indexOf(a._g) - W.indexOf(b._g); });
     if(!rows.length && !wholeQ.length) return null;
 
@@ -1063,11 +1065,11 @@
       '</div>' };
   }
 
-  /* the whole topic in one banner: quiz, worksheet, teaching order, each an equal share (thirds, or halves where a topic has two) */
+  /* the whole topic in one banner: quiz, worksheet, suggested teaching order, each an equal share (thirds, or halves where a topic has two) */
   var WHOLE = {
     quiz:      { cls:'qz', name:'Whole Topic Quiz',      note:'Every content statement',  icon:GROUP_ICON.quiz },
     worksheet: { cls:'ws', name:'Whole Topic Worksheet', note:'With an answer key', icon:GROUP_ICON.worksheet },
-    lesson:    { cls:'to', name:'Teaching Order',        note:'What to open, and when',   icon:svg('<circle cx="7" cy="8" r="3"/><circle cx="7" cy="16" r="3"/><circle cx="7" cy="24" r="3"/><path d="M14.5 8h12M14.5 16h12M14.5 24h8"/>') }
+    lesson:    { cls:'to', name:'Suggested Teaching Order', note:'What to open, and when',   icon:svg('<circle cx="7" cy="8" r="3"/><circle cx="7" cy="16" r="3"/><circle cx="7" cy="24" r="3"/><path d="M14.5 8h12M14.5 16h12M14.5 24h8"/>') }
   };
   function wholeBandHTML(list){
     if(!list.length) return '';
@@ -1160,6 +1162,8 @@
       var h = sec.querySelector('h2'), n = sec.querySelectorAll('details.topic').length;
       return '<a href="#' + sec.id + '" data-colour="' + esc(sec.dataset.colour) + '">' + esc(h ? h.textContent : '') + ' <small>' + n + '</small></a>';
     });
+    var ol = document.getElementById('ordersLink'), sn = stage.replace('stage', '');
+    ol.hidden = sn !== '4' && sn !== '5'; ol.href = '/teaching-orders/#stage-' + sn;
     strandJump.innerHTML = jumps.length > 1 ? '<span>Jump to</span>' + jumps.join('') : '';
     clearBtn.hidden = !search.value; kbd.hidden = !!search.value;
   }

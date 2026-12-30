@@ -1,0 +1,54 @@
+/* =====================================================================
+   CUTS DRAWN BY HAND (bd cu). The shape is on a pad. Drag from one edge
+   to another, or tap two places: each end goes to a corner, or to a whole
+   number. The pieces, their names and their lengths come from the
+   teaching tool's own cutting engine (ENG.hd).
+     CUQ(o, { P, segs lengths written on it, gr squares, sn how far apart the places on an edge are, un, max cuts, sol:[cuts], need:"all" every piece has a formula · "sum" the pieces of sol, F a number box (the area) or null })
+   With a number box, the mark is for the number: the cuts are there to help,
+   unless need is given as well. Any cut that works is right.
+   ===================================================================== */
+const { smP, splitP, fmP, exSum, chOK, freeC, onE, inP, bbP, aP } = ENG.hd;
+const CUK = ["a", "b", "c", "d", "e"], cutAll = (P, C) => { let L = [smP(P)]; for(const c of C){ let done = false; L = L.flatMap(p => { if(done) return [p]; const q = splitP(p, c[0], c[1]); if(q){ done = true; return q; } return [p]; }); if(!done) return null; } return L; };
+const pcKey = f => f.nm + ":" + f.L.slice().sort((a, b) => a - b).map(v => r6(v)).join(), setKey = F => F.map(pcKey).sort().join("|"), exU = f => f.ex.replace(/\b\d{4,}\b/g, m => vs(+m)), arS = F => F.map(f => nLen(f.A)).join(" + ");
+const CUQ = (o, z) => { const it = BDQ(Object.assign({ sig:"cu" + JSON.stringify([z.P, z.need, z.F && z.F.ans]) }, o), Object.assign({ mode:"cu", cuts:[], from:null, cur:null, vals:[""], sn:1, max:4, un:"cm" }, z)), s = it.steps[0], w0 = s.why; s.why = () => w0(isDone(s) && s.last && s.cuts.length ? cutAll(s.P, s.cuts).map(p => fmP(p)) : cutAll(s.P, s.sol).map(p => fmP(p)), isDone(s) && s.last && !!s.cuts.length); it.calc = !!o.calc; return it; };
+const cuPts = s => { const L = []; s.P.forEach((p, i) => { const q = s.P[(i + 1) % s.P.length], d = Math.hypot(q[0] - p[0], q[1] - p[1]); L.push(p); const E = upTo(200).slice(1).map(k => [0, 1].map(j => ({ j, v:Math.min(p[j], q[j]) + k * s.sn }))).flat().filter(e => absI(q[e.j] - p[e.j]) > 1e-9 && e.v < Math.max(p[e.j], q[e.j]) - 1e-9 && near(e.v / s.sn, Math.round(e.v / s.sn))).map(e => (e.v - p[e.j]) / (q[e.j] - p[e.j])).filter(t => t > 1e-6 && t < 1 - 1e-6).sort((a, b) => a - b).filter((t, k, X) => !k || t - X[k - 1] > 1e-6); void d; E.forEach(t => L.push([r6(p[0] + (q[0] - p[0]) * t), r6(p[1] + (q[1] - p[1]) * t)])); }); return L; };
+function cuSvg(s){
+  const done = isDone(s), h = CMP({ it:[{ P:s.P, f:"g" }], ln:s.segs || [], gr:s.gr || null, W:430, H:s.gr ? 260 : 250, fs:18, slot:"cuP", aria:s.words, more:() => `<g id="cuG"></g>` }); s.M = CMP.last.M;
+  return h.replace('<g id="cuP"></g>', () => `<g id="cuP">${cuIn(s)}</g>`).replace(/^<svg class="/, `<svg id="cuS" ${done ? "" : 'tabindex="0" '}class="cuS `).replace(/role="img" aria-label="([^"]*)"/, (m, a) => done ? m : `role="group" aria-label="${a}. Use the left and right arrow keys to go round the edge, and Enter to start and to finish a cut."`);
+}
+function cuIn(s){
+  const done = isDone(s), own = !done || s.last && s.cuts.length, C = own ? s.cuts : s.sol, L = cutAll(s.P, C) || [s.P], M = s.M, pt = p => M(p).map(pxQ).join(","); if(!C.length) return "";
+  let h = L.map((p, i) => `<polygon points="${p.map(pt).join(" ")}" fill="${CMC[CUK[i % 5]][0]}" fill-opacity="${s.gr ? .72 : 1}" stroke="${CMC[CUK[i % 5]][1]}" stroke-width="2.2" stroke-linejoin="round"/>`).join("") + C.map(c => `<path d="M${pt(c[0]).replace(",", " ")}L${pt(c[1]).replace(",", " ")}" stroke="#fff" stroke-width="6"/><path d="M${pt(c[0]).replace(",", " ")}L${pt(c[1]).replace(",", " ")}" stroke="${done ? "#15803d" : "#db2777"}" stroke-width="3.6" stroke-dasharray="8 5"/>`).join("");
+  if(done) L.forEach((p, i) => { const f = fmP(p), c = cenP(p); if(f.ok && c) h += `<text x="${pxQ(M(c)[0])}" y="${pxQ(M(c)[1] + 6)}" font-size="17" text-anchor="middle" fill="${CMC[CUK[i % 5]][1]}" class="mtx halo">${nLen(f.A)}</text>`; });
+  return h;
+}
+/* the middle of a piece, for a number: the place that is furthest from its edges */
+const cenP = P => { const b = bbP(P); let B = null; for(let i = 1; i < 16; i++) for(let j = 1; j < 16; j++){ const z = [b[0] + (b[2] - b[0]) * i / 16, b[1] + (b[3] - b[1]) * j / 16]; if(!inP(P, z)) continue; const d = onE(P, z).d; if(!B || d > B.d + 1e-9) B = { d, z }; } return B && B.z; };
+const cuHTML = (it, s) => { const done = isDone(s), m = s.marks && s.F ? s.marks[0] ? " right" : " wrong" : ""; return `<div class="plotQ cuQ${done ? " done" : ""}" id="cuQ">${cuSvg(s)}${done ? "" : `<div class="cuB"><span id="cuM">${s.F && !s.need ? "Draw your cuts here, if they help." : "Drag from edge to edge, or tap two places."}</span><button type="button" class="plotX" data-cu="u"${s.cuts.length ? "" : " disabled"}>Undo</button></div>`}${s.F ? `<div class="eqLine cuA"><span class="ansW">${s.F.al}</span><input class="cell ans${m}" data-v="0" inputmode="decimal" autocomplete="off" autocorrect="off" spellcheck="false" value="${esc(s.vals[0] || "")}"${done ? " readonly" : ""} aria-label="${esc(s.F.al)}"><span class="unitS">${s.F.unit}</span></div>` : ""}</div>`; };
+/* what stops a piece: “has five sides, and there is no formula for that”, or “is a trapezium, and its sides lean, …” */
+const noW = f => /^shape with /.test(f.nm) ? `has ${f.nm.slice(11)}, and ${String(f.why || "you can’t measure it").replace(/^it has \S+ sides, and /, "")}` : `is ${aP(f.nm)}, and ${f.why || "you can’t measure it"}`;
+const CUERR = { one:"Cut one piece at a time: start and finish on the edge of the same piece.", out:"That line isn’t inside the shape. Start on one edge, and finish on another.", short:"Drag all the way from one edge to another." };
+function bindCu(it, s){
+  const box = $("cuQ"); if(!box) return; const svg = $("cuS"), GP = $("cuP"), GL = $("cuG"), fill = () => { GP.innerHTML = cuIn(s); const b = box.querySelector("[data-cu]"); if(b) b.disabled = !s.cuts.length; }; fill(); if(isDone(s)) return;
+  const M = s.M, O = M([0, 0]), I = M([1, 0]), J = M([0, 1]), a = I[0] - O[0], b = J[0] - O[0], c = I[1] - O[1], d = J[1] - O[1], D = a * d - b * c, inv = q => { const x = q[0] - O[0], y = q[1] - O[1]; return [(d * x - b * y) / D, (a * y - c * x) / D]; };
+  const at = e => { const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse()); return inv([p.x, p.y]); }, px = () => { const r = svg.getScreenCTM(); return Math.hypot(a, c) * Math.hypot(r.a, r.b); }, PT = cuPts(s), hot = p => inP(s.P, p) || onE(s.P, p).d * px() < 34;
+  const line = (p, q) => { const A = M(p), B = M(q); return `<path d="M${A.map(pxQ).join(" ")}L${B.map(pxQ).join(" ")}" stroke="#db2777" stroke-width="3.6" stroke-dasharray="8 5"/>`; }, ring = (p, r, f) => { const A = M(p); return `<circle cx="${pxQ(A[0])}" cy="${pxQ(A[1])}" r="${r}" fill="${f || "#fff"}" stroke="#db2777" stroke-width="3"/>`; }, show = h => { GL.innerHTML = h || ""; };
+  const clr = () => { const f = $("fb"); if(f && f.classList.contains("warn")) setPrompt("", ""); }, idle = () => show((s.from ? ring(s.from, 7) : "") + (s.cur != null && document.activeElement === svg ? ring(PT[s.cur], 9, "none") : ""));
+  const L0 = () => cutAll(s.P, s.cuts) || [s.P], nr = p => { let B = null; L0().forEach(P => { const e = onE(P, p); if(!B || e.d < B.d) B = Object.assign({ P }, e); }); return B; };
+  const put = (p, q) => { const L = L0(), R = freeC(L, p, q, Math.min(.75 * s.sn, 26 / px()) , s.sn); if(R.err){ setPrompt(CUERR[R.err] || CUERR.out, "warn"); return false; } if(s.cuts.length >= s.max){ setPrompt(s.max === 1 ? "One cut is enough here. Press Undo to change it." : "That is enough cuts. Press Undo to change one.", "warn"); return false; } s.cuts.push([R.a, R.b]); s.marks = null; box.querySelectorAll("input").forEach(x => x.classList.remove("right", "wrong")); fill(); clr(); return true; };
+  let G = null; svg.addEventListener("pointerdown", e => { if(e.button) return; const p = at(e); if(!hot(p)) return; G = { p, q:p, x:e.clientX, y:e.clientY, mv:false }; try{ svg.setPointerCapture(e.pointerId); } catch(z){} });
+  svg.addEventListener("pointermove", e => { if(!G) return; if(Math.hypot(e.clientX - G.x, e.clientY - G.y) > 9) G.mv = true; G.q = at(e); if(G.mv){ s.from = null; show(line(G.p, G.q) + ring(G.p, 6)); } });
+  svg.addEventListener("pointerup", e => { if(!G) return; const g = G; G = null; g.q = at(e); if(g.mv){ show(""); put(g.p, g.q); return; } const n = nr(g.q), z = PT.slice().sort((u, v) => Math.hypot(u[0] - n.q[0], u[1] - n.q[1]) - Math.hypot(v[0] - n.q[0], v[1] - n.q[1]))[0], onCut = s.cuts.some(k => k.some(w => Math.hypot(w[0] - g.q[0], w[1] - g.q[1]) * px() < 20)) ? s.cuts.flat().sort((u, v) => Math.hypot(u[0] - g.q[0], u[1] - g.q[1]) - Math.hypot(v[0] - g.q[0], v[1] - g.q[1]))[0] : null, w = onCut || (n.d * px() < 40 && Math.hypot(z[0] - n.q[0], z[1] - n.q[1]) < .8 * s.sn ? z : n.q); if(!s.from){ s.from = w; clr(); idle(); return; } const f = s.from; s.from = null; show(""); if(Math.hypot(f[0] - w[0], f[1] - w[1]) < 1e-6) return; put(f, w); });
+  svg.addEventListener("pointercancel", () => { G = null; show(""); });
+  svg.addEventListener("touchstart", e => { const t = e.touches[0]; if(e.touches.length === 1 && e.cancelable && hot(at(t))) e.preventDefault(); }, { passive:false });
+  svg.addEventListener("keydown", e => { const k = { ArrowRight:1, ArrowDown:1, ArrowLeft:-1, ArrowUp:-1 }[e.key]; if(k){ e.preventDefault(); e.stopPropagation(); s.cur = s.cur == null ? 0 : (s.cur + k + PT.length) % PT.length; idle(); return; } if((e.key === "Enter" || e.key === " ") && s.cur != null){ e.preventDefault(); e.stopPropagation(); const p = PT[s.cur]; if(!s.from){ s.from = p; idle(); return; } const f = s.from; s.from = null; if(f !== p) put(f, p); idle(); } });
+  svg.addEventListener("focus", idle); svg.addEventListener("blur", idle); box.querySelector("[data-cu]").addEventListener("click", () => { s.cuts.pop(); s.from = null; s.marks = null; show(""); fill(); clr(); }); idle();
+}
+function markCu(it, s){
+  const bad = m => ({ ok:false, marks:[false], fix:`${m ? m + " " : ""}${s.why()}` }), L = s.cuts.length ? cutAll(s.P, s.cuts).map(p => fmP(p)) : null;
+  if(s.need){ if(!L) return { invalid:"Draw a cut first: drag from one edge to another." };
+    const no = L.find(f => !f.ok); if(s.need === "all" && no) return s.F ? { nudge:`One of your pieces ${noW(no)}. Undo it, or cut again.` } : bad(`One of your pieces ${noW(no)}.`);
+    if(s.need === "sum"){ const want = cutAll(s.P, s.sol).map(p => fmP(p)); if(setKey(L) !== setKey(want)) return bad(no ? `One of your pieces ${noW(no)}.` : `Your cut goes with ${SQE(L.map(exU).join(" + "))}. It is another good way, but it isn’t this one.`); } }
+  if(s.F){ const m = markNum(s.F, s.vals[0]); if(m.invalid || m.nudge) return m; return m.ok ? { ok:true, marks:[true] } : bad(m.why); }
+  return { ok:true, marks:[true] };
+}

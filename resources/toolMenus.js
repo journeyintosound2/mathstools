@@ -26,6 +26,7 @@
      practise  extra practice that belongs to this tool: { href, kind:"quiz"|
                "worksheet"|"practice", group?, label, small }.
      teach     extra Teach it rows (games, cards, PDFs): { href, label, small }.
+               Not the suggested teaching orders: build-links.mjs adds those itself.
      links     Useful links outside the site: { href, label, small }.
 
    MMT_MENU_TEXT  "<url>": { label, small }  the words a menu shows for a page.
@@ -191,7 +192,8 @@ window.MMT_SERIES = {
       "/interactive-tools/stage-4/measurement-space/area-of-a-trapezium/",
       "/interactive-tools/stage-4/measurement-space/how-many-formulas/",
       "/interactive-tools/stage-4/measurement-space/how-do-you-see-it/",
-      "/interactive-tools/stage-4/measurement-space/area-of-a-circle/"
+      "/interactive-tools/stage-4/measurement-space/area-of-a-circle/",
+      "/interactive-tools/stage-4/measurement-space/how-much-of-the-circle/"
     ]
   },
   "perimeter": {
@@ -203,7 +205,8 @@ window.MMT_SERIES = {
       "/interactive-tools/stage-4/measurement-space/is-it-always-3-and-a-bit/",
       "/interactive-tools/stage-4/measurement-space/circumference-of-a-circle/",
       "/interactive-tools/stage-4/measurement-space/how-many-turns/",
-      "/interactive-tools/stage-4/measurement-space/what-fraction-of-the-way-round/"
+      "/interactive-tools/stage-4/measurement-space/what-fraction-of-the-way-round/",
+      "/interactive-tools/stage-4/measurement-space/what-is-on-the-edge/"
     ]
   },
   "angles": {
@@ -816,11 +819,6 @@ window.MMT_TOOL_RELATED = {
     ],
     "teach": [
       {
-        "href": "/interactive-tools/stage-4/measurement-space/squares-on-the-sides/teaching-order.html",
-        "label": "Stage 4 Pythagoras: what to open, and when",
-        "small": "One page to print: 9 steps, the tabs not to skip, and what to listen for"
-      },
-      {
         "href": "/calculator/",
         "label": "Scientific Calculator (MMT-100AU)",
         "small": "The calculator the board uses: x² from a side to its area, √ from an area to its side"
@@ -835,11 +833,6 @@ window.MMT_TOOL_RELATED = {
     ],
     "teach": [
       {
-        "href": "/interactive-tools/stage-4/measurement-space/squares-on-the-sides/teaching-order.html",
-        "label": "Stage 4 Pythagoras: what to open, and when",
-        "small": "One page to print: 9 steps, the tabs not to skip, and what to listen for"
-      },
-      {
         "href": "/calculator/",
         "label": "Scientific Calculator (MMT-100AU)",
         "small": "x² for the areas of squares whose sides aren't whole numbers"
@@ -852,11 +845,6 @@ window.MMT_TOOL_RELATED = {
       "/interactive-tools/stage-5/number/surds/"
     ],
     "teach": [
-      {
-        "href": "/interactive-tools/stage-4/measurement-space/squares-on-the-sides/teaching-order.html",
-        "label": "Stage 4 Pythagoras: what to open, and when",
-        "small": "One page to print: 9 steps, the tabs not to skip, and what to listen for"
-      },
       {
         "href": "/calculator/",
         "label": "Scientific Calculator (MMT-100AU)",
@@ -872,11 +860,6 @@ window.MMT_TOOL_RELATED = {
     ],
     "teach": [
       {
-        "href": "/interactive-tools/stage-4/measurement-space/squares-on-the-sides/teaching-order.html",
-        "label": "Stage 4 Pythagoras: what to open, and when",
-        "small": "One page to print: 9 steps, the tabs not to skip, and what to listen for"
-      },
-      {
         "href": "/calculator/",
         "label": "Scientific Calculator (MMT-100AU)",
         "small": "The calculator the board uses: x² for each side, then compare"
@@ -889,11 +872,6 @@ window.MMT_TOOL_RELATED = {
       "/interactive-tools/stage-5/measurement-space/inside-the-box/"
     ],
     "teach": [
-      {
-        "href": "/interactive-tools/stage-4/measurement-space/squares-on-the-sides/teaching-order.html",
-        "label": "Stage 4 Pythagoras: what to open, and when",
-        "small": "One page to print: 9 steps, the tabs not to skip, and what to listen for"
-      },
       {
         "href": "/calculator/",
         "label": "Scientific Calculator (MMT-100AU)",
@@ -1134,13 +1112,6 @@ window.MMT_TOOL_RELATED = {
       "/interactive-tools/stage-5/algebra/expanding-brackets/",
       "/interactive-tools/stage-5/algebra/factorising/",
       "/interactive-tools/stage-4/algebra/multi-step-double-numberline/"
-    ],
-    "teach": [
-      {
-        "href": "/interactive-tools/stage-4/algebra/what-can-n-be/teaching-order.html",
-        "label": "Stage 4 algebra: what to open, and when",
-        "small": "One page to print: 12 steps, the tabs not to skip, and what to listen for"
-      }
     ]
   },
   "/interactive-tools/stage-4/algebra/counting-strategies-linear/": {
@@ -1150,13 +1121,6 @@ window.MMT_TOOL_RELATED = {
       "/interactive-tools/stage-4/algebra/substitution/",
       "/interactive-tools/stage-5/number/income-tax/",
       "/interactive-tools/stage-5/statistics-probability/two-variables/"
-    ],
-    "teach": [
-      {
-        "href": "/interactive-tools/stage-4/algebra/whats-between/teaching-order.html",
-        "label": "Stage 4 linear relationships: what to open, and when",
-        "small": "One page to print: 10 steps, the tabs not to skip, and what to listen for"
-      }
     ]
   },
   "/interactive-tools/stage-4/algebra/two-ways-back/": {
@@ -1165,13 +1129,6 @@ window.MMT_TOOL_RELATED = {
       "/interactive-tools/stage-4/measurement-space/squares-on-the-sides/",
       "/interactive-tools/stage-4/measurement-space/area-of-a-circle/",
       "/interactive-tools/stage-5/number/real-numbers/"
-    ],
-    "teach": [
-      {
-        "href": "/interactive-tools/stage-4/algebra/is-it-true/teaching-order.html",
-        "label": "Stage 4 equations: what to open, and when",
-        "small": "One page to print: 10 steps, the tabs not to skip, and what to listen for"
-      }
     ]
   },
   "/interactive-tools/stage-4/algebra/whats-the-equation/": {
@@ -1179,13 +1136,6 @@ window.MMT_TOOL_RELATED = {
       "/interactive-tools/stage-4/algebra/substitution/",
       "/interactive-tools/stage-4/ratios-rates/stacked-bar-ratio/",
       "/interactive-tools/stage-4/number/where-do-the-brackets-go/"
-    ],
-    "teach": [
-      {
-        "href": "/interactive-tools/stage-4/algebra/is-it-true/teaching-order.html",
-        "label": "Stage 4 equations: what to open, and when",
-        "small": "One page to print: 10 steps, the tabs not to skip, and what to listen for"
-      }
     ]
   },
   "/interactive-tools/stage-4/algebra/keep-it-level/": {
@@ -1193,13 +1143,6 @@ window.MMT_TOOL_RELATED = {
       "/interactive-tools/stage-4/number/what-is-the-minus-doing/",
       "/interactive-tools/stage-4/algebra/collecting-like-terms/",
       "/interactive-tools/stage-4/algebra/substitution/"
-    ],
-    "teach": [
-      {
-        "href": "/interactive-tools/stage-4/algebra/is-it-true/teaching-order.html",
-        "label": "Stage 4 equations: what to open, and when",
-        "small": "One page to print: 10 steps, the tabs not to skip, and what to listen for"
-      }
     ]
   },
   "/interactive-tools/stage-4/algebra/is-it-true/": {
@@ -1207,26 +1150,12 @@ window.MMT_TOOL_RELATED = {
       "/interactive-tools/stage-4/algebra/substitution/",
       "/interactive-tools/stage-4/algebra/collecting-like-terms/",
       "/interactive-tools/stage-4/number/where-do-the-brackets-go/"
-    ],
-    "teach": [
-      {
-        "href": "/interactive-tools/stage-4/algebra/is-it-true/teaching-order.html",
-        "label": "Stage 4 equations: what to open, and when",
-        "small": "One page to print: 10 steps, the tabs not to skip, and what to listen for"
-      }
     ]
   },
   "/interactive-tools/stage-4/algebra/double-numberline/": {
     "related": [
       "/interactive-tools/stage-4/algebra/substitution/",
       "/interactive-tools/stage-4/number/negatives-on-the-number-line/"
-    ],
-    "teach": [
-      {
-        "href": "/interactive-tools/stage-4/algebra/is-it-true/teaching-order.html",
-        "label": "Stage 4 equations: what to open, and when",
-        "small": "One page to print: 10 steps, the tabs not to skip, and what to listen for"
-      }
     ]
   },
   "/interactive-tools/stage-4/algebra/multi-step-double-numberline/": {
@@ -1235,13 +1164,6 @@ window.MMT_TOOL_RELATED = {
       "/interactive-tools/stage-4/algebra/substitution/",
       "/interactive-tools/stage-5/algebra/complete-the-square/",
       "/interactive-tools/stage-5/algebra/expanding-brackets/"
-    ],
-    "teach": [
-      {
-        "href": "/interactive-tools/stage-4/algebra/is-it-true/teaching-order.html",
-        "label": "Stage 4 equations: what to open, and when",
-        "small": "One page to print: 10 steps, the tabs not to skip, and what to listen for"
-      }
     ]
   },
   "/interactive-tools/stage-5/algebra/keep-it-true/": {
@@ -1284,13 +1206,6 @@ window.MMT_TOOL_RELATED = {
       "/interactive-tools/stage-4/number/what-is-it-made-of/",
       "/interactive-tools/stage-5/algebra/factorising/",
       "/interactive-tools/stage-5/algebra/expanding-brackets/"
-    ],
-    "teach": [
-      {
-        "href": "/interactive-tools/stage-4/algebra/what-can-n-be/teaching-order.html",
-        "label": "Stage 4 algebra: what to open, and when",
-        "small": "One page to print: 12 steps, the tabs not to skip, and what to listen for"
-      }
     ]
   },
   "/interactive-tools/stage-4/algebra/groups-of-what/": {
@@ -1299,13 +1214,6 @@ window.MMT_TOOL_RELATED = {
       "/interactive-tools/stage-4/number/where-do-the-brackets-go/",
       "/interactive-tools/stage-4/algebra/keep-it-level/",
       "/interactive-tools/stage-4/number/why-is-it-positive/"
-    ],
-    "teach": [
-      {
-        "href": "/interactive-tools/stage-4/algebra/what-can-n-be/teaching-order.html",
-        "label": "Stage 4 algebra: what to open, and when",
-        "small": "One page to print: 12 steps, the tabs not to skip, and what to listen for"
-      }
     ]
   },
   "/interactive-tools/stage-4/algebra/does-the-order-matter/": {
@@ -1314,13 +1222,6 @@ window.MMT_TOOL_RELATED = {
       "/interactive-tools/stage-4/number/what-is-it-made-of/",
       "/interactive-tools/stage-4/number/multiplying-fractions-area-model/",
       "/interactive-tools/stage-5/algebra/simplifying-algebraic-fractions/"
-    ],
-    "teach": [
-      {
-        "href": "/interactive-tools/stage-4/algebra/what-can-n-be/teaching-order.html",
-        "label": "Stage 4 algebra: what to open, and when",
-        "small": "One page to print: 12 steps, the tabs not to skip, and what to listen for"
-      }
     ]
   },
   "/interactive-tools/stage-4/algebra/how-would-you-say-it/": {
@@ -1330,13 +1231,6 @@ window.MMT_TOOL_RELATED = {
       "/interactive-tools/stage-4/number/order-of-operations-in-words/",
       "/interactive-tools/stage-4/number/where-do-the-brackets-go/",
       "/interactive-tools/stage-4/algebra/visual-patterns/"
-    ],
-    "teach": [
-      {
-        "href": "/interactive-tools/stage-4/algebra/what-can-n-be/teaching-order.html",
-        "label": "Stage 4 algebra: what to open, and when",
-        "small": "One page to print: 12 steps, the tabs not to skip, and what to listen for"
-      }
     ]
   },
   "/interactive-tools/stage-4/algebra/what-can-n-be/": {
@@ -1346,26 +1240,12 @@ window.MMT_TOOL_RELATED = {
       "/interactive-tools/stage-4/number/what-is-the-little-number-doing/",
       "/interactive-tools/stage-4/algebra/visual-patterns/",
       "/interactive-tools/stage-4/number/where-do-the-brackets-go/"
-    ],
-    "teach": [
-      {
-        "href": "/interactive-tools/stage-4/algebra/what-can-n-be/teaching-order.html",
-        "label": "Stage 4 algebra: what to open, and when",
-        "small": "One page to print: 12 steps, the tabs not to skip, and what to listen for"
-      }
     ]
   },
   "/interactive-tools/stage-4/algebra/number-groups/": {
     "related": [
       "/interactive-tools/stage-4/algebra/visual-patterns/",
       "/interactive-tools/stage-4/algebra/substitution/"
-    ],
-    "teach": [
-      {
-        "href": "/interactive-tools/stage-4/algebra/what-can-n-be/teaching-order.html",
-        "label": "Stage 4 algebra: what to open, and when",
-        "small": "One page to print: 12 steps, the tabs not to skip, and what to listen for"
-      }
     ]
   },
   "/interactive-tools/stage-4/algebra/substitution/": {
@@ -1382,13 +1262,6 @@ window.MMT_TOOL_RELATED = {
         "label": "Polypad Function Machines",
         "small": "By Amplify (opens a new tab)"
       }
-    ],
-    "teach": [
-      {
-        "href": "/interactive-tools/stage-4/algebra/what-can-n-be/teaching-order.html",
-        "label": "Stage 4 algebra: what to open, and when",
-        "small": "One page to print: 12 steps, the tabs not to skip, and what to listen for"
-      }
     ]
   },
   "/interactive-tools/stage-4/algebra/what-is-figure-0/": {
@@ -1397,52 +1270,24 @@ window.MMT_TOOL_RELATED = {
       "/interactive-tools/stage-5/algebra/growing-steps/",
       "/interactive-tools/stage-4/algebra/substitution/",
       "/interactive-tools/stage-4/algebra/what-can-n-be/"
-    ],
-    "teach": [
-      {
-        "href": "/interactive-tools/stage-4/algebra/whats-between/teaching-order.html",
-        "label": "Stage 4 linear relationships: what to open, and when",
-        "small": "One page to print: 10 steps, the tabs not to skip, and what to listen for"
-      }
     ]
   },
   "/interactive-tools/stage-4/algebra/where-is-the-3/": {
     "related": [
       "/interactive-tools/stage-5/algebra/start-and-step/",
       "/interactive-tools/stage-4/algebra/substitution/"
-    ],
-    "teach": [
-      {
-        "href": "/interactive-tools/stage-4/algebra/whats-between/teaching-order.html",
-        "label": "Stage 4 linear relationships: what to open, and when",
-        "small": "One page to print: 10 steps, the tabs not to skip, and what to listen for"
-      }
     ]
   },
   "/interactive-tools/stage-4/algebra/room-for-one-more/": {
     "related": [
       "/interactive-tools/stage-4/algebra/keep-it-level/",
       "/interactive-tools/stage-5/algebra/start-and-step/"
-    ],
-    "teach": [
-      {
-        "href": "/interactive-tools/stage-4/algebra/whats-between/teaching-order.html",
-        "label": "Stage 4 linear relationships: what to open, and when",
-        "small": "One page to print: 10 steps, the tabs not to skip, and what to listen for"
-      }
     ]
   },
   "/interactive-tools/stage-4/algebra/whos-in-front/": {
     "related": [
       "/interactive-tools/stage-5/algebra/two-lines-one-point/",
       "/interactive-tools/stage-4/algebra/keep-it-level/"
-    ],
-    "teach": [
-      {
-        "href": "/interactive-tools/stage-4/algebra/whats-between/teaching-order.html",
-        "label": "Stage 4 linear relationships: what to open, and when",
-        "small": "One page to print: 10 steps, the tabs not to skip, and what to listen for"
-      }
     ]
   },
   "/interactive-tools/stage-4/algebra/whats-between/": {
@@ -1451,11 +1296,6 @@ window.MMT_TOOL_RELATED = {
       "/interactive-tools/stage-5/algebra/slide-flip-turn/"
     ],
     "teach": [
-      {
-        "href": "/interactive-tools/stage-4/algebra/whats-between/teaching-order.html",
-        "label": "Stage 4 linear relationships: what to open, and when",
-        "small": "One page to print: 10 steps, the tabs not to skip, and what to listen for"
-      },
       {
         "href": "/games/battleships.html",
         "label": "Coordinate Battleships",
@@ -1473,13 +1313,6 @@ window.MMT_TOOL_RELATED = {
       "/interactive-tools/stage-4/algebra/substitution/",
       "/interactive-tools/stage-4/algebra/collecting-like-terms/",
       "/interactive-tools/stage-4/algebra/number-groups/"
-    ],
-    "teach": [
-      {
-        "href": "/interactive-tools/stage-4/algebra/whats-between/teaching-order.html",
-        "label": "Stage 4 linear relationships: what to open, and when",
-        "small": "One page to print: 10 steps, the tabs not to skip, and what to listen for"
-      }
     ]
   },
   "/interactive-tools/stage-4/measurement-space/angles-parallel-lines/": {
@@ -1489,6 +1322,15 @@ window.MMT_TOOL_RELATED = {
         "label": "Flip cards: parallel lines",
         "small": "Name the angle pair, then flip"
       }
+    ]
+  },
+  "/interactive-tools/stage-4/measurement-space/how-much-of-the-circle/": {
+    "related": [
+      "/interactive-tools/stage-4/measurement-space/what-fraction-of-the-way-round/",
+      "/interactive-tools/stage-4/measurement-space/what-is-on-the-edge/",
+      "/interactive-tools/stage-4/measurement-space/is-it-always-3-and-a-bit/",
+      "/interactive-tools/stage-5/measurement-space/cut-it-up/",
+      "/interactive-tools/stage-4/number/how-long-is-the-edge/"
     ]
   },
   "/interactive-tools/stage-4/measurement-space/area-of-a-circle/": {
@@ -1561,6 +1403,12 @@ window.MMT_TOOL_RELATED = {
       "/interactive-tools/stage-5/algebra/factorising/"
     ]
   },
+  "/interactive-tools/stage-4/measurement-space/what-is-on-the-edge/": {
+    "related": [
+      "/interactive-tools/stage-4/measurement-space/how-much-of-the-circle/",
+      "/interactive-tools/stage-4/measurement-space/how-do-you-see-it/"
+    ]
+  },
   "/interactive-tools/stage-4/measurement-space/what-fraction-of-the-way-round/": {
     "related": [
       "/interactive-tools/stage-4/measurement-space/area-of-a-circle/",
@@ -1623,13 +1471,6 @@ window.MMT_TOOL_RELATED = {
       "/interactive-tools/stage-4/measurement-space/how-big-is-the-square/",
       "/interactive-tools/stage-4/number/where-do-the-brackets-go/",
       "/interactive-tools/stage-4/algebra/substitution/"
-    ],
-    "teach": [
-      {
-        "href": "/interactive-tools/stage-4/number/what-is-the-little-number-doing/teaching-order.html",
-        "label": "Stage 4 indices: what to open, and when",
-        "small": "One page to print: 10 steps, the tabs not to skip, and what to listen for"
-      }
     ]
   },
   "/interactive-tools/stage-4/number/what-is-it-made-of/": {
@@ -1638,13 +1479,6 @@ window.MMT_TOOL_RELATED = {
       "/interactive-tools/stage-4/measurement-space/how-big-is-the-square/",
       "/interactive-tools/stage-3/number/timestable-chart/",
       "/interactive-tools/stage-5/algebra/factorising/"
-    ],
-    "teach": [
-      {
-        "href": "/interactive-tools/stage-4/number/what-is-the-little-number-doing/teaching-order.html",
-        "label": "Stage 4 indices: what to open, and when",
-        "small": "One page to print: 10 steps, the tabs not to skip, and what to listen for"
-      }
     ]
   },
   "/interactive-tools/stage-4/number/how-long-is-the-edge/": {
@@ -1656,11 +1490,6 @@ window.MMT_TOOL_RELATED = {
       "/interactive-tools/stage-3/number/timestable-chart/"
     ],
     "teach": [
-      {
-        "href": "/interactive-tools/stage-4/number/what-is-the-little-number-doing/teaching-order.html",
-        "label": "Stage 4 indices: what to open, and when",
-        "small": "One page to print: 10 steps, the tabs not to skip, and what to listen for"
-      },
       {
         "href": "/calculator/",
         "label": "Scientific Calculator (MMT-100AU)",
@@ -1869,13 +1698,6 @@ window.MMT_TOOL_RELATED = {
       "/interactive-tools/stage-4/statistics-probability/what-can-we-conclude/",
       "/interactive-tools/stage-4/statistics-probability/build-the-graph/",
       "/interactive-tools/stage-4/number/percent-of-what/"
-    ],
-    "teach": [
-      {
-        "href": "/interactive-tools/stage-4/statistics-probability/bin-toss/teaching-order.html",
-        "label": "Stage 4 probability: what to open, and when",
-        "small": "One page to print: 8 steps, the tabs not to skip, and what to listen for"
-      }
     ]
   },
   "/interactive-tools/stage-4/statistics-probability/count-it-or-try-it/": {
@@ -1883,13 +1705,6 @@ window.MMT_TOOL_RELATED = {
       "/interactive-tools/stage-5/statistics-probability/stand-in/",
       "/interactive-tools/stage-4/statistics-probability/what-can-we-conclude/",
       "/interactive-tools/stage-4/number/percent-of-what/"
-    ],
-    "teach": [
-      {
-        "href": "/interactive-tools/stage-4/statistics-probability/bin-toss/teaching-order.html",
-        "label": "Stage 4 probability: what to open, and when",
-        "small": "One page to print: 8 steps, the tabs not to skip, and what to listen for"
-      }
     ]
   },
   "/interactive-tools/stage-4/statistics-probability/everyone-else/": {
@@ -1897,13 +1712,6 @@ window.MMT_TOOL_RELATED = {
       "/interactive-tools/stage-4/number/percent-of-what/",
       "/interactive-tools/stage-4/number/which-is-bigger/",
       "/interactive-tools/stage-5/statistics-probability/at-least-one/"
-    ],
-    "teach": [
-      {
-        "href": "/interactive-tools/stage-4/statistics-probability/bin-toss/teaching-order.html",
-        "label": "Stage 4 probability: what to open, and when",
-        "small": "One page to print: 8 steps, the tabs not to skip, and what to listen for"
-      }
     ]
   },
   "/interactive-tools/stage-4/statistics-probability/which-bag/": {
@@ -1911,13 +1719,6 @@ window.MMT_TOOL_RELATED = {
       "/interactive-tools/stage-4/number/which-is-bigger/",
       "/interactive-tools/stage-4/number/percent-of-what/",
       "/interactive-tools/stage-5/statistics-probability/does-it-remember/"
-    ],
-    "teach": [
-      {
-        "href": "/interactive-tools/stage-4/statistics-probability/bin-toss/teaching-order.html",
-        "label": "Stage 4 probability: what to open, and when",
-        "small": "One page to print: 8 steps, the tabs not to skip, and what to listen for"
-      }
     ]
   },
   "/interactive-tools/stage-4/statistics-probability/are-you-in/": {
@@ -1925,13 +1726,6 @@ window.MMT_TOOL_RELATED = {
       "/interactive-tools/stage-4/number/factor-circles/",
       "/interactive-tools/stage-4/number/which-is-bigger/",
       "/interactive-tools/stage-5/statistics-probability/two-shots/"
-    ],
-    "teach": [
-      {
-        "href": "/interactive-tools/stage-4/statistics-probability/bin-toss/teaching-order.html",
-        "label": "Stage 4 probability: what to open, and when",
-        "small": "One page to print: 8 steps, the tabs not to skip, and what to listen for"
-      }
     ]
   },
   "/interactive-tools/stage-4/statistics-probability/bin-toss/": {
@@ -1952,13 +1746,6 @@ window.MMT_TOOL_RELATED = {
         "kind": "worksheet",
         "label": "Student worksheet (PDF)",
         "small": "Predict, record 30 throws, set a price, play for money"
-      }
-    ],
-    "teach": [
-      {
-        "href": "/interactive-tools/stage-4/statistics-probability/bin-toss/teaching-order.html",
-        "label": "Stage 4 probability: what to open, and when",
-        "small": "One page to print: 8 steps, the tabs not to skip, and what to listen for"
       }
     ]
   },
@@ -2068,13 +1855,6 @@ window.MMT_TOOL_RELATED = {
       "/interactive-tools/stage-4/number/where-do-the-brackets-go/",
       "/interactive-tools/stage-4/algebra/substitution/",
       "/interactive-tools/stage-5/algebra/simplifying-algebraic-fractions/"
-    ],
-    "teach": [
-      {
-        "href": "/interactive-tools/stage-4/number/what-is-the-little-number-doing/teaching-order.html",
-        "label": "Stage 4 indices: what to open, and when",
-        "small": "One page to print: 10 steps, the tabs not to skip, and what to listen for"
-      }
     ]
   },
   "/interactive-tools/stage-5/number/powers-ladder/numbers.html": {
@@ -2082,13 +1862,6 @@ window.MMT_TOOL_RELATED = {
       "/interactive-tools/stage-3/number/multiply-divide-by-ten/",
       "/interactive-tools/stage-4/number/where-do-the-brackets-go/",
       "/interactive-tools/stage-3/number/halve-and-halve-again/"
-    ],
-    "teach": [
-      {
-        "href": "/interactive-tools/stage-4/number/what-is-the-little-number-doing/teaching-order.html",
-        "label": "Stage 4 indices: what to open, and when",
-        "small": "One page to print: 10 steps, the tabs not to skip, and what to listen for"
-      }
     ]
   },
   "/interactive-tools/stage-5/number/index-laws/": {
@@ -2199,11 +1972,6 @@ window.MMT_TOOL_RELATED = {
     ],
     "teach": [
       {
-        "href": "/interactive-tools/stage-5/statistics-probability/two-shots/teaching-order.html",
-        "label": "Stage 5 probability: what to open, and when",
-        "small": "One page to print: 11 steps, the tabs not to skip, and what to listen for"
-      },
-      {
         "href": "/interactive-tools/stage-5/statistics-probability/run-the-stall/teacher-guide.html",
         "label": "Run the Stall: teacher guide",
         "small": "One page to print: the lesson, the levels, and what to listen for"
@@ -2226,11 +1994,6 @@ window.MMT_TOOL_RELATED = {
       }
     ],
     "teach": [
-      {
-        "href": "/interactive-tools/stage-5/statistics-probability/two-shots/teaching-order.html",
-        "label": "Stage 5 probability: what to open, and when",
-        "small": "One page to print: 11 steps, the tabs not to skip, and what to listen for"
-      },
       {
         "href": "/interactive-tools/stage-5/statistics-probability/run-the-stall/teacher-guide.html",
         "label": "Run the Stall: teacher guide",
@@ -2255,11 +2018,6 @@ window.MMT_TOOL_RELATED = {
     ],
     "teach": [
       {
-        "href": "/interactive-tools/stage-5/statistics-probability/two-shots/teaching-order.html",
-        "label": "Stage 5 probability: what to open, and when",
-        "small": "One page to print: 11 steps, the tabs not to skip, and what to listen for"
-      },
-      {
         "href": "/interactive-tools/stage-5/statistics-probability/run-the-stall/teacher-guide.html",
         "label": "Run the Stall: teacher guide",
         "small": "One page to print: the lesson, the levels, and what to listen for"
@@ -2283,11 +2041,6 @@ window.MMT_TOOL_RELATED = {
       }
     ],
     "teach": [
-      {
-        "href": "/interactive-tools/stage-5/statistics-probability/two-shots/teaching-order.html",
-        "label": "Stage 5 probability: what to open, and when",
-        "small": "One page to print: 11 steps, the tabs not to skip, and what to listen for"
-      },
       {
         "href": "/interactive-tools/stage-5/statistics-probability/run-the-stall/teacher-guide.html",
         "label": "Run the Stall: teacher guide",
@@ -2319,13 +2072,6 @@ window.MMT_TOOL_RELATED = {
       "/interactive-tools/stage-5/statistics-probability/does-it-remember/",
       "/interactive-tools/stage-5/statistics-probability/two-shots/",
       "/interactive-tools/stage-5/statistics-probability/stand-in/"
-    ],
-    "teach": [
-      {
-        "href": "/interactive-tools/stage-5/statistics-probability/two-shots/teaching-order.html",
-        "label": "Stage 5 probability: what to open, and when",
-        "small": "One page to print: 11 steps, the tabs not to skip, and what to listen for"
-      }
     ]
   },
   "/interactive-tools/stage-5/statistics-probability/who-is-it/": {
@@ -2333,13 +2079,6 @@ window.MMT_TOOL_RELATED = {
       "/interactive-tools/stage-5/statistics-probability/does-it-remember/",
       "/interactive-tools/stage-5/statistics-probability/at-least-one/",
       "/interactive-tools/stage-4/statistics-probability/bin-toss/"
-    ],
-    "teach": [
-      {
-        "href": "/interactive-tools/stage-5/statistics-probability/two-shots/teaching-order.html",
-        "label": "Stage 5 probability: what to open, and when",
-        "small": "One page to print: 11 steps, the tabs not to skip, and what to listen for"
-      }
     ]
   },
   "/interactive-tools/stage-5/statistics-probability/this-that-or-both/": {
@@ -2347,13 +2086,6 @@ window.MMT_TOOL_RELATED = {
       "/interactive-tools/stage-5/statistics-probability/at-least-one/",
       "/interactive-tools/stage-5/statistics-probability/does-it-remember/",
       "/interactive-tools/stage-4/statistics-probability/bin-toss/"
-    ],
-    "teach": [
-      {
-        "href": "/interactive-tools/stage-5/statistics-probability/two-shots/teaching-order.html",
-        "label": "Stage 5 probability: what to open, and when",
-        "small": "One page to print: 11 steps, the tabs not to skip, and what to listen for"
-      }
     ]
   },
   "/interactive-tools/stage-5/statistics-probability/same-people-two-pictures/": {
@@ -2361,13 +2093,6 @@ window.MMT_TOOL_RELATED = {
       "/interactive-tools/stage-5/statistics-probability/at-least-one/",
       "/interactive-tools/stage-5/statistics-probability/samples-and-surveys/",
       "/interactive-tools/stage-4/statistics-probability/what-kind-of-data/"
-    ],
-    "teach": [
-      {
-        "href": "/interactive-tools/stage-5/statistics-probability/two-shots/teaching-order.html",
-        "label": "Stage 5 probability: what to open, and when",
-        "small": "One page to print: 11 steps, the tabs not to skip, and what to listen for"
-      }
     ]
   },
   "/interactive-tools/stage-5/statistics-probability/venn-diagrams/": {
@@ -2376,18 +2101,19 @@ window.MMT_TOOL_RELATED = {
       "/interactive-tools/stage-4/measurement-space/is-a-square-a-rectangle/",
       "/interactive-tools/stage-5/statistics-probability/at-least-one/",
       "/interactive-tools/stage-5/statistics-probability/financial-expectation-spinner/"
-    ],
-    "teach": [
-      {
-        "href": "/interactive-tools/stage-5/statistics-probability/two-shots/teaching-order.html",
-        "label": "Stage 5 probability: what to open, and when",
-        "small": "One page to print: 11 steps, the tabs not to skip, and what to listen for"
-      }
     ]
   }
 };
 
 window.MMT_MENU_TEXT = {
+  "/interactive-tools/stage-4/measurement-space/how-much-of-the-circle/": {
+    "label": "How Much of the Circle? Sectors and Joined Shapes",
+    "small": "Squares on the radius, a sprinkler that turns, a slice opened out, and shapes joined to parts of circles"
+  },
+  "/interactive-tools/stage-4/measurement-space/how-much-of-the-circle/pages.html": {
+    "label": "Pages to print: Cover the Circle",
+    "small": "Cut up squares to cover a circle, and open out a slice, with a student sheet, exit slips and the answers"
+  },
   "/interactive-tools/stage-4/measurement-space/how-do-you-see-it/": {
     "label": "How Do You See It? Composite Shapes",
     "small": "Draw your own cuts, take a piece away, or move one: one shape has one area, however you see it"
@@ -2411,6 +2137,38 @@ window.MMT_MENU_TEXT = {
   "/interactive-tools/stage-4/measurement-space/which-height-goes-with-it/pages.html": {
     "label": "Pages to print: Push It, Slide It",
     "small": "A card frame, ten strips of paper and a true-size shape to measure; a grid, a sheet, exit slips and the answers"
+  },
+  "/worksheet-creators/stage-4/measurement-space/units-and-heights.html": {
+    "label": "Units and Heights",
+    "small": "Squares to fill, a unit and a reason, heights to draw with a set square, true-size shapes to measure"
+  },
+  "/worksheet-creators/stage-4/measurement-space/kites-and-composite-shapes.html": {
+    "label": "Kites and Composite Shapes",
+    "small": "Draw the box round a kite, draw your own cuts, here is the sum so draw the cut, jobs with a cost"
+  },
+  "/online-quizzes/stage-4/measurement-space/area-of-shapes/composite-shapes.html": {
+    "label": "Composite Shapes",
+    "small": "Match a sum with a cut, find a length that isn't written, take a piece away, draw your own cuts"
+  },
+  "/online-quizzes/stage-4/measurement-space/area-of-shapes/sectors-and-joined-shapes.html": {
+    "label": "Sectors and Joined Shapes",
+    "small": "What fraction of the circle, half of the arc × the radius, round tops, fields and wipers"
+  },
+  "/online-quizzes/stage-4/measurement-space/area-of-shapes/area-mixed.html": {
+    "label": "Area: Mixed",
+    "small": "Two questions from each of the five area quizzes"
+  },
+  "/online-quizzes/stage-4/measurement-space/area-of-shapes/units-of-area.html": {
+    "label": "Units of Area",
+    "small": "1 m² is 10 000 cm², hectares, about how big, and which unit to use and why"
+  },
+  "/online-quizzes/stage-4/measurement-space/area-of-shapes/base-height-and-any-side.html": {
+    "label": "Base, Height and Any Side",
+    "small": "Slide a set square to find a height; any side can be the base; lengths you don't need"
+  },
+  "/online-quizzes/stage-4/measurement-space/area-of-shapes/kites-rhombuses-and-trapeziums.html": {
+    "label": "Kites, Rhombuses and Trapeziums",
+    "small": "A kite is half of its box; a trapezium is its middle width × its height"
   },
   "/interactive-tools/stage-4/measurement-space/how-big-is-a-hectare/": {
     "label": "How Big Is a Hectare? Units of Area",
@@ -3588,6 +3346,14 @@ window.MMT_MENU_TEXT = {
     "label": "Lines and Where They Meet",
     "small": "Printable: five ways of saying one thing, solve with a graph, two lines; cards to cut out and grid paper"
   },
+  "/interactive-tools/stage-4/measurement-space/what-is-on-the-edge/": {
+    "label": "What Is on the Edge? Perimeters of Sectors and Joined Shapes",
+    "small": "Walk an ant round slices, joined shapes and running tracks, exactly and roughly, then design a garden with 50 m of edging"
+  },
+  "/interactive-tools/stage-4/measurement-space/what-is-on-the-edge/pages.html": {
+    "label": "Pages to print: Fair Start",
+    "small": "Two lanes on the oval and a fair start, the real 400 m track, shape and edge cards, a garden to design, exit slips and the answers"
+  },
   "/interactive-tools/stage-4/measurement-space/what-fraction-of-the-way-round/": {
     "label": "What Fraction of the Way Round? Arc Length",
     "small": "Swing a gate, find what fraction of the circle an arc is, build the rule, and work back to the angle or the radius"
@@ -4412,6 +4178,22 @@ window.MMT_MENU_TEXT = {
     "label": "Student quiz",
     "small": "Parts of a circle, circumference and the perimeter of sectors — Sweet to Spicy"
   },
+  "/online-quizzes/stage-4/measurement-space/length/cuts-and-methods.html": {
+    "label": "Cuts and Methods",
+    "small": "Which lengths do you need, what a cut does to the edge, and which method is quicker"
+  },
+  "/online-quizzes/stage-4/measurement-space/length/circles-and-pi.html": {
+    "label": "Circles and π",
+    "small": "Parts of a circle, 3 and a bit times across, wheels, and back from round to across"
+  },
+  "/online-quizzes/stage-4/measurement-space/length/arcs-and-edges.html": {
+    "label": "Arcs and Edges",
+    "small": "Fractions of the way round, arcs, and the edge of sectors, joined shapes and running tracks"
+  },
+  "/online-quizzes/stage-4/measurement-space/length/mixed.html": {
+    "label": "Length: Mixed",
+    "small": "The whole topic, with some that need two ideas"
+  },
   "/online-quizzes/stage-4/measurement-space/perimeter-area-rectangle.html": {
     "label": "Area & Perimeter",
     "small": "Pieces, adding the edges, cut-outs, saves to the dashboard"
@@ -4842,7 +4624,7 @@ window.MMT_MENU_TEXT = {
   },
   "/worksheet-creators/stage-4/measurement-space/circumference-of-a-circle.html": {
     "label": "Worksheet creator",
-    "small": "Circumference, arcs and the perimeter of sectors — printable, with an answer key"
+    "small": "Printable: circumference, arcs, sectors, wheels, tracks and measuring your own circles, with an answer key"
   },
   "/worksheet-creators/stage-4/measurement-space/perimeter-area-rectangle.html": {
     "label": "Worksheet creator",
@@ -4850,7 +4632,7 @@ window.MMT_MENU_TEXT = {
   },
   "/worksheet-creators/stage-4/measurement-space/perimeter-plane-shapes.html": {
     "label": "Worksheet creator",
-    "small": "Printable A4: find the side, perimeter, sides missing, work backwards, use it"
+    "small": "Printable A4: find the side, perimeter, work backwards, two methods, cuts and a game"
   },
   "/worksheet-creators/stage-4/measurement-space/unit-conversion.html": {
     "label": "Worksheet creator",

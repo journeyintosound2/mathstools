@@ -29,8 +29,10 @@
 
    MMT_WHOLE_TOPIC_ORDERS
      "<page url>": "<topic name>"
-     A teaching order: one page that says what to open for a topic, and when.
-     Purple, third in the same banner (quiz, worksheet, teaching order). The
+     A suggested teaching order: what to open for a topic, when, and why in that
+     order. Every Stage 4 and 5 outcome has one (30 Dec 2026). The pages in
+     /teaching-orders/ are built by tools/teaching-orders/build.mjs. Purple,
+     third in the same banner (quiz, worksheet, suggested teaching order). The
      page needs a "Lesson plan" row in toolLinks.js under every outcome it
      covers (with no ideas), and it shows in the banner of each of them.
    ========================================================================== */
@@ -652,6 +654,12 @@ window.MMT_TOOL_FAMILIES = {
     "/worksheet-creators/stage-4/measurement-space/area-of-a-circle.html",
     "/online-quizzes/stage-4/measurement-space/area-of-a-circle.html"
   ],
+  "/interactive-tools/stage-4/measurement-space/how-much-of-the-circle/": [
+    "/interactive-tools/stage-4/measurement-space/how-much-of-the-circle/pages.html",
+    "/worksheet-creators/stage-4/measurement-space/area-of-a-circle.html",
+    "/online-quizzes/stage-4/measurement-space/area-of-shapes/sectors-and-joined-shapes.html",
+    "/online-quizzes/stage-4/measurement-space/area-of-shapes/area-mixed.html"
+  ],
   "/interactive-tools/stage-4/measurement-space/circumference-of-a-circle/": [
     "/worksheet-creators/stage-4/measurement-space/circumference-of-a-circle.html",
     "/online-quizzes/stage-4/measurement-space/circumference.html"
@@ -661,16 +669,28 @@ window.MMT_TOOL_FAMILIES = {
     "/online-quizzes/stage-4/measurement-space/area-of-a-triangle.html"
   ],
   "/interactive-tools/stage-4/measurement-space/how-big-is-a-hectare/": [
-    "/interactive-tools/stage-4/measurement-space/how-big-is-a-hectare/pages.html"
+    "/interactive-tools/stage-4/measurement-space/how-big-is-a-hectare/pages.html",
+    "/worksheet-creators/stage-4/measurement-space/units-and-heights.html",
+    "/online-quizzes/stage-4/measurement-space/area-of-shapes/units-of-area.html",
+    "/online-quizzes/stage-4/measurement-space/area-of-shapes/area-mixed.html"
   ],
   "/interactive-tools/stage-4/measurement-space/which-height-goes-with-it/": [
-    "/interactive-tools/stage-4/measurement-space/which-height-goes-with-it/pages.html"
+    "/interactive-tools/stage-4/measurement-space/which-height-goes-with-it/pages.html",
+    "/worksheet-creators/stage-4/measurement-space/units-and-heights.html",
+    "/online-quizzes/stage-4/measurement-space/area-of-shapes/base-height-and-any-side.html",
+    "/online-quizzes/stage-4/measurement-space/area-of-shapes/area-mixed.html"
   ],
   "/interactive-tools/stage-4/measurement-space/how-many-formulas/": [
-    "/interactive-tools/stage-4/measurement-space/how-many-formulas/pages.html"
+    "/interactive-tools/stage-4/measurement-space/how-many-formulas/pages.html",
+    "/worksheet-creators/stage-4/measurement-space/kites-and-composite-shapes.html",
+    "/online-quizzes/stage-4/measurement-space/area-of-shapes/kites-rhombuses-and-trapeziums.html",
+    "/online-quizzes/stage-4/measurement-space/area-of-shapes/area-mixed.html"
   ],
   "/interactive-tools/stage-4/measurement-space/how-do-you-see-it/": [
-    "/interactive-tools/stage-4/measurement-space/how-do-you-see-it/pages.html"
+    "/interactive-tools/stage-4/measurement-space/how-do-you-see-it/pages.html",
+    "/worksheet-creators/stage-4/measurement-space/kites-and-composite-shapes.html",
+    "/online-quizzes/stage-4/measurement-space/area-of-shapes/composite-shapes.html",
+    "/online-quizzes/stage-4/measurement-space/area-of-shapes/area-mixed.html"
   ],
   "/interactive-tools/stage-4/measurement-space/perimeter-area-rectangle/": [
     "/worksheet-creators/stage-4/measurement-space/perimeter-area-rectangle.html",
@@ -678,20 +698,36 @@ window.MMT_TOOL_FAMILIES = {
     "/online-quizzes/stage-4/measurement-space/perimeter-area-rectangle.html",
     "/interactive-tools/stage-4/measurement-space/perimeter-area-rectangle/lesson-plan.html"
   ],
+  "/interactive-tools/stage-4/measurement-space/what-is-on-the-edge/": [
+    "/interactive-tools/stage-4/measurement-space/what-is-on-the-edge/pages.html",
+    "/worksheet-creators/stage-4/measurement-space/circumference-of-a-circle.html",
+    "/online-quizzes/stage-4/measurement-space/length/arcs-and-edges.html",
+    "/online-quizzes/stage-4/measurement-space/length/mixed.html"
+  ],
   "/interactive-tools/stage-4/measurement-space/what-fraction-of-the-way-round/": [
-    "/interactive-tools/stage-4/measurement-space/what-fraction-of-the-way-round/pages.html"
+    "/interactive-tools/stage-4/measurement-space/what-fraction-of-the-way-round/pages.html",
+    "/worksheet-creators/stage-4/measurement-space/circumference-of-a-circle.html",
+    "/online-quizzes/stage-4/measurement-space/length/arcs-and-edges.html"
   ],
   "/interactive-tools/stage-4/measurement-space/how-many-turns/": [
-    "/interactive-tools/stage-4/measurement-space/how-many-turns/pages.html"
+    "/interactive-tools/stage-4/measurement-space/how-many-turns/pages.html",
+    "/worksheet-creators/stage-4/measurement-space/circumference-of-a-circle.html",
+    "/online-quizzes/stage-4/measurement-space/length/circles-and-pi.html"
   ],
   "/interactive-tools/stage-4/measurement-space/is-it-always-3-and-a-bit/": [
-    "/interactive-tools/stage-4/measurement-space/is-it-always-3-and-a-bit/pages.html"
+    "/interactive-tools/stage-4/measurement-space/is-it-always-3-and-a-bit/pages.html",
+    "/worksheet-creators/stage-4/measurement-space/circumference-of-a-circle.html",
+    "/online-quizzes/stage-4/measurement-space/length/circles-and-pi.html"
   ],
   "/interactive-tools/stage-4/measurement-space/how-far-from-the-middle/": [
-    "/interactive-tools/stage-4/measurement-space/how-far-from-the-middle/pages.html"
+    "/interactive-tools/stage-4/measurement-space/how-far-from-the-middle/pages.html",
+    "/worksheet-creators/stage-4/measurement-space/circumference-of-a-circle.html",
+    "/online-quizzes/stage-4/measurement-space/length/circles-and-pi.html"
   ],
   "/interactive-tools/stage-4/measurement-space/is-there-a-quicker-way/": [
-    "/interactive-tools/stage-4/measurement-space/is-there-a-quicker-way/pages.html"
+    "/interactive-tools/stage-4/measurement-space/is-there-a-quicker-way/pages.html",
+    "/worksheet-creators/stage-4/measurement-space/perimeter-plane-shapes.html",
+    "/online-quizzes/stage-4/measurement-space/length/cuts-and-methods.html"
   ],
   "/interactive-tools/stage-4/measurement-space/perimeter-plane-shapes/": [
     "/worksheet-creators/stage-4/measurement-space/perimeter-plane-shapes.html",
@@ -1415,8 +1451,57 @@ window.MMT_WHOLE_TOPIC_ORDERS = {
   "/interactive-tools/stage-4/algebra/what-can-n-be/teaching-order.html": "Stage 4 Algebraic Techniques",
   "/interactive-tools/stage-4/algebra/is-it-true/teaching-order.html": "Stage 4 Equations",
   "/interactive-tools/stage-4/algebra/whats-between/teaching-order.html": "Stage 4 Linear Relationships",
+  "/interactive-tools/stage-4/measurement-space/is-there-a-quicker-way/teaching-order.html": "Stage 4 Length",
   "/interactive-tools/stage-4/measurement-space/squares-on-the-sides/teaching-order.html": "Stage 4 Pythagoras",
   "/interactive-tools/stage-4/number/what-is-the-little-number-doing/teaching-order.html": "Stage 4 Indices",
   "/interactive-tools/stage-4/statistics-probability/bin-toss/teaching-order.html": "Stage 4 Probability",
   "/interactive-tools/stage-5/statistics-probability/two-shots/teaching-order.html": "Stage 5 Probability",
+  "/teaching-orders/stage-4/data-classification-and-visualisation.html": "Stage 4 Data Classification and Visualisation",
+  "/teaching-orders/stage-4/data-analysis.html": "Stage 4 Data Analysis",
+  "/teaching-orders/stage-4/integers.html": "Stage 4 Computation with Integers",
+  "/teaching-orders/stage-4/fractions-decimals-percentages.html": "Stage 4 Fractions, Decimals and Percentages",
+  "/teaching-orders/stage-4/ratios-and-rates.html": "Stage 4 Ratios and Rates",
+  "/teaching-orders/stage-4/area.html": "Stage 4 Area",
+  "/teaching-orders/stage-4/volume.html": "Stage 4 Volume",
+  "/teaching-orders/stage-4/angle-relationships.html": "Stage 4 Angle Relationships",
+  "/teaching-orders/stage-4/properties-of-geometrical-figures.html": "Stage 4 Properties of Geometrical Figures",
+  "/teaching-orders/stage-5/data-analysis-a.html": "Stage 5 Data Analysis A",
+  "/teaching-orders/stage-5/data-analysis-b.html": "Stage 5 Data Analysis B",
+  "/teaching-orders/stage-5/data-analysis-c.html": "Stage 5 Data Analysis C",
+  "/teaching-orders/stage-5/trigonometry-a.html": "Stage 5 Trigonometry A",
+  "/teaching-orders/stage-5/trigonometry-b.html": "Stage 5 Trigonometry B",
+  "/teaching-orders/stage-5/trigonometry-c.html": "Stage 5 Trigonometry C",
+  "/teaching-orders/stage-5/trigonometry-d.html": "Stage 5 Trigonometry D",
+  "/teaching-orders/stage-5/area-and-surface-area-a.html": "Stage 5 Area and Surface Area A",
+  "/teaching-orders/stage-5/area-and-surface-area-b.html": "Stage 5 Area and Surface Area B",
+  "/teaching-orders/stage-5/volume-a.html": "Stage 5 Volume A",
+  "/teaching-orders/stage-5/volume-b.html": "Stage 5 Volume B",
+  "/teaching-orders/stage-5/properties-of-geometrical-figures-a.html": "Stage 5 Properties of Geometrical Figures A",
+  "/teaching-orders/stage-5/properties-of-geometrical-figures-b.html": "Stage 5 Properties of Geometrical Figures B",
+  "/teaching-orders/stage-5/properties-of-geometrical-figures-c.html": "Stage 5 Properties of Geometrical Figures C",
+  "/teaching-orders/stage-5/circle-geometry.html": "Stage 5 Circle Geometry",
+  "/teaching-orders/stage-5/introduction-to-networks.html": "Stage 5 Introduction to Networks",
+  "/teaching-orders/stage-5/financial-mathematics-a.html": "Stage 5 Financial Mathematics A",
+  "/teaching-orders/stage-5/financial-mathematics-b.html": "Stage 5 Financial Mathematics B",
+  "/teaching-orders/stage-5/algebraic-techniques-a.html": "Stage 5 Algebraic Techniques A",
+  "/teaching-orders/stage-5/algebraic-techniques-b.html": "Stage 5 Algebraic Techniques B",
+  "/teaching-orders/stage-5/algebraic-techniques-c.html": "Stage 5 Algebraic Techniques C",
+  "/teaching-orders/stage-5/indices-a.html": "Stage 5 Indices A",
+  "/teaching-orders/stage-5/indices-b.html": "Stage 5 Indices B",
+  "/teaching-orders/stage-5/indices-c.html": "Stage 5 Indices C",
+  "/teaching-orders/stage-5/equations-a.html": "Stage 5 Equations A",
+  "/teaching-orders/stage-5/equations-b.html": "Stage 5 Equations B",
+  "/teaching-orders/stage-5/equations-c.html": "Stage 5 Equations C",
+  "/teaching-orders/stage-5/numbers-of-any-magnitude.html": "Stage 5 Numbers of Any Magnitude",
+  "/teaching-orders/stage-5/polynomials.html": "Stage 5 Polynomials",
+  "/teaching-orders/stage-5/logarithms.html": "Stage 5 Logarithms",
+  "/teaching-orders/stage-5/functions-and-other-graphs.html": "Stage 5 Functions and Other Graphs",
+  "/teaching-orders/stage-5/linear-relationships-a.html": "Stage 5 Linear Relationships A",
+  "/teaching-orders/stage-5/linear-relationships-b.html": "Stage 5 Linear Relationships B",
+  "/teaching-orders/stage-5/linear-relationships-c.html": "Stage 5 Linear Relationships C",
+  "/teaching-orders/stage-5/non-linear-relationships-a.html": "Stage 5 Non-linear Relationships A",
+  "/teaching-orders/stage-5/non-linear-relationships-b.html": "Stage 5 Non-linear Relationships B",
+  "/teaching-orders/stage-5/non-linear-relationships-c.html": "Stage 5 Non-linear Relationships C",
+  "/teaching-orders/stage-5/variation-and-rates-of-change-a.html": "Stage 5 Variation and Rates of Change A",
+  "/teaching-orders/stage-5/variation-and-rates-of-change-b.html": "Stage 5 Variation and Rates of Change B",
 };

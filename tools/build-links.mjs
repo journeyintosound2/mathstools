@@ -14,7 +14,7 @@
                                      Set as task / Add to lesson for a signed-in teacher (plan.js)
                          Calculator and grapher  opens either one beside the tool (grapher/beside.js)
                          assets/phone-labels.js   makes small labels bigger on a phone (no button)
-                         Explore more ▾  Teach it · Other versions · In this series · Related tools ·
+                         Explore more ▾  Teach it (with the suggested teaching orders that open this tool) · Other versions · In this series · Related tools ·
                                      Whole topic · Useful links · All resources for the outcome
      student quizzes     <!-- mmt-links:quiz --> … <!-- /mmt-links:quiz -->
                          Explore more ▾  Learn it (the teaching tools) · More quizzes. No worksheets:
@@ -195,6 +195,21 @@ function wholeFor(outcomes, stage, kinds, max){
   return out.sort((a, b) => ord.indexOf(a.oc) - ord.indexOf(b.oc) || (a.kind === "quiz" ? -1 : 1));
 }
 
+/* the suggested teaching orders (MMT_WHOLE_TOPIC_ORDERS) that open a tool, read from the order pages themselves, so nothing is
+   typed twice; a tool that no order opens gets the order of its main outcome (30 Dec 2026) */
+const ORD = W.MMT_WHOLE_TOPIC_ORDERS || {}, OPENED_BY = new Map();
+for(const u of Object.keys(ORD)) if(exists(u)) for(const m of fs.readFileSync(fileOf(u), "utf8").matchAll(/href="([^"#]+)/g)){
+  if(isExt(m[1]) || !/interactive-tools\/|^\.\.?\//.test(m[1])) continue;
+  const t = key(m[1].startsWith("/") ? m[1] : path.posix.join(path.posix.dirname(pathOf(u)), m[1].split("?")[0]));
+  if(!OPENED_BY.has(t)) OPENED_BY.set(t, new Set()); OPENED_BY.get(t).add(u);
+}
+const orderStage = u => (ORD[u].match(/^Stage (\d)/) || [])[1] || "9";
+function ordersFor(base, T){
+  let l = [...(OPENED_BY.get(base) || [])];
+  if(!l.length){ const oc = byStage(T.own.length ? T.own : T.outcomes, stageOf(base))[0]; l = [...new Set((LINKS[oc] || []).map(r => r.url).filter(u => ORD[u] && exists(u)))]; }
+  return l.sort((a, b) => (orderStage(a) === stageOf(base) ? 0 : 1) - (orderStage(b) === stageOf(base) ? 0 : 1) || orderStage(a) - orderStage(b));
+}
+
 /* ---- an interactive tool: Practise + Explore more */
 const GROUPS = [["quiz", "Student quizzes"], ["game", "Student game"], ["practice", "Student practice"], ["worksheet", "Worksheets"]];
 function toolMenus(base){
@@ -241,7 +256,8 @@ function toolMenus(base){
   const G = [];
   const teach = [];
   for(const m of members){ const k = kindOf(m.url); if(["lesson", "cards", "game", "pdf", "other"].includes(k) && !shown.has(key(m.url))) teach.push(link(m.url, labelOf(m.url, fam), smallOf(m.url))); }
-  for(const o of re.teach || []) if(exists(o.href) && !shown.has(key(o.href))) teach.push(link(o.href, o.label || labelOf(o.href, fam), o.small != null ? o.small : smallOf(o.href)));
+  for(const o of re.teach || []) if(exists(o.href) && !shown.has(key(o.href)) && !Object.keys(ORD).some(u => key(u) === key(o.href))) teach.push(link(o.href, o.label || labelOf(o.href, fam), o.small != null ? o.small : smallOf(o.href)));
+  for(const u of ordersFor(base, T)) if(!shown.has(key(u))) teach.push(link(u, "Suggested teaching order", ORD[u]));
   if(teach.length) G.push(head("Teach it") + teach.join(""));
   if(T.versions.length) G.push(head("Other versions") + T.versions.filter(v => exists(v.url)).map(v => link(v.url, textOf(v.url).label || cleanTitle(v.title, fam, "tool"), textOf(v.url).small || v.oc)).join(""));
   const sid = SERIES_OF.get(base);

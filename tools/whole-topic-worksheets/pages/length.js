@@ -544,7 +544,13 @@
   const T = (id, level, stmt, label) => ({ id: `${level === 'basic' ? 'b' : 'e'}-${id}`, level, stmt, label, gen: wrapType(id), paper: false });
 
   WSF.page({
-    topic: 'Length', outcome: 'MA4-LEN-C-01', langKey: 'mmt-len-ws-lang', bank: false, defaultCount: 12,
+    topic: 'Length', outcome: 'MA4-LEN-C-01', langKey: 'mmt-len-ws-lang', bank: true, defaultCount: 12,
+    /* the quiz's older types have a generator of their own here, with this page's options; the newer ones come from the bank */
+    skip: ['b-perim-shape', 'b-composite', 'b-circle-parts', 'b-radius-diameter', 'b-circumference-pi', 'b-convert', 'e-composite-missing', 'e-missing-side', 'e-circumference', 'e-from-circumference', 'e-arc', 'e-semi-quad', 'e-sector-perimeter', 'e-wheel'],
+    stmtOf: { 'b-fewest': 'perimeter', 'b-cut': 'perimeter', 'b-not-on-edge': 'perimeter', 'e-notch': 'perimeter', 'e-which-sum': 'perimeter',
+      'b-round-or-up': 'circles', 'b-three-bit': 'circles', 'b-part-round': 'circles', 'b-slice': 'circles', 'e-always': 'circles', 'e-exact-edge': 'circles', 'e-whole-turns': 'circles', 'e-further-out': 'circles' },
+    order: ['b-paraPerim', 'b-trapPerim', 'b-rhombusPerim', 'b-kitePerim', 'b-fewest', 'b-compositeRect', 'b-cut', 'b-not-on-edge', 'e-compositeMissing', 'e-notch', 'e-which-sum',
+      'b-circleParts', 'b-round-or-up', 'b-three-bit', 'b-circumference', 'b-part-round', 'b-slice', 'e-whole-turns', 'e-arcLength', 'e-sectorPerim', 'e-semiQuadrant', 'e-compositeCurved', 'e-exact-edge', 'e-further-out', 'e-reverseCircle', 'e-always'],
     statements: STATEMENTS,
     css: `
 .lenViz .shape{fill:rgba(37,99,235,.06);stroke:#111827;stroke-width:3.2;stroke-linejoin:round;stroke-linecap:round}

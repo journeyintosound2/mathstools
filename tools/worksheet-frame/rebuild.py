@@ -21,6 +21,8 @@ MAP = {
   'letters-words-and-patterns': ('worksheet-creators/stage-4/algebra/letters-words-and-patterns.html', 'lwp'),
   'laws-multiplying-and-dividing': ('worksheet-creators/stage-4/algebra/laws-multiplying-and-dividing.html', 'lmd'),
   'brackets-and-factorising': ('worksheet-creators/stage-4/algebra/brackets-and-factorising.html', 'bfz'),
+  'units-and-heights': ('worksheet-creators/stage-4/measurement-space/units-and-heights.html', 'uah'),
+  'kites-and-composite-shapes': ('worksheet-creators/stage-4/measurement-space/kites-and-composite-shapes.html', 'kcs'),
   'fraction-grid-number-line': ('worksheet-creators/stage-4/number/fraction-grid-number-line.html', 'fgnl'),
   'visual-patterns': ('worksheet-creators/stage-4/algebra/visual-patterns.html', 'vp'),
   'counting-strategies-linear': ('worksheet-creators/stage-4/algebra/counting-strategies-linear.html', 'csl'),

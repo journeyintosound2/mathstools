@@ -2384,11 +2384,11 @@ window.MMT_TOOL_LINKS = {
       tags: ["worksheet generator", "printable", "expanding brackets", "expand", "distributive law", "area model", "collect like terms", "binomial products", "negative coefficients", "difference of two squares", "squares of binomials", "substitution", "working backwards", "spot the mistake", "answer key", "stage 4"]
     },
     {
-      title: "Stage 4 Algebraic Techniques: What to Open, and When",
+      title: "Stage 4 Algebraic Techniques: Suggested Teaching Order",
       kind: "Lesson plan",
       url: "/interactive-tools/stage-4/algebra/what-can-n-be/teaching-order.html",
-      note: "One page to print: a teaching order for the whole of Stage 4 algebraic techniques in twelve steps. Each step has a question for the class, the tool to open and the tabs not to skip, the quiz and worksheet sections that go with it, and what to listen for before you move on. Also: what to do if you are short of time, what to print for hands-on work, which level to choose, and the words to say every time.",
-      tags: ["teaching order", "teaching sequence", "unit plan", "scope and sequence", "lesson plan", "printable", "one page", "algebra", "algebraic techniques", "pronumerals", "like terms", "expanding", "factorising", "hands-on", "stage 4"]
+      note: "One page to print: a suggested teaching order for the whole of Stage 4 algebraic techniques in twelve steps. Each step has a question for the class, the tool to open and the tabs not to skip, the quiz and worksheet sections that go with it, and what to listen for before you move on. Also: what to do if you are short of time, what to print for hands-on work, which level to choose, and the words to say every time.",
+      tags: ["suggested teaching order", "teaching order", "teaching sequence", "unit plan", "scope and sequence", "lesson plan", "printable", "one page", "algebra", "algebraic techniques", "pronumerals", "like terms", "expanding", "factorising", "hands-on", "stage 4"]
     },
     {
       title: "Collecting Like Terms – Bubbles — ELPSA Lesson Plan",
@@ -2592,6 +2592,13 @@ window.MMT_TOOL_LINKS = {
       ideas: ["language-notation"],
       note: "On-screen flip cards: name the angle relationship (complementary, supplementary, vertically opposite, angles at a point), or find the unknown angle and give the reason.",
       tags: ["flip cards", "fluency", "angle types", "classifying"]
+    },
+    {
+      title: "Stage 4 Angle Relationships: Suggested Teaching Order",
+      kind: "Lesson plan",
+      url: "/teaching-orders/stage-4/angle-relationships.html",
+      note: "One page to print, or to open and click: 8 steps for the whole outcome. Each has a question for the class, the tool to open together and the tabs not to skip, the quiz and worksheet sections that go with it, and what to listen for before you move on. Also why it goes in this order, what can move, a short version, what to do before the screen, support and stretch, and the words to say every time.",
+      tags: ["suggested teaching order", "teaching order", "teaching sequence", "scope and sequence", "unit plan", "planning", "printable", "angle relationships", "stage 4"]
     }
   ],
 
@@ -2626,6 +2633,22 @@ window.MMT_TOOL_LINKS = {
       ideas: ["units"],
       note: "Tape newspaper into 1 m² and vote: how many square centimetres is that, 100, 1000 or 10 000? Fill one row with strips of 1 cm squares, then ask how many rows. Find out how many of us can stand on it, and go outside to stand at the four corners of a hectare. Strips to cut at their true size, a student sheet, the game Closest for things in your room, exit slips, how to run it (with a job for everyone, and what to do if it is wet) and the answers, at four levels.",
       tags: ["printable", "hands-on", "outside", "oval", "square metre", "hectare", "newspaper", "strips", "estimate area", "units of area", "game", "exit slip", "lesson plan", "groups of four", "stage 4"]
+    },
+    {
+      title: "Units and Heights — Worksheet Creator",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-4/measurement-space/units-and-heights.html",
+      ideas: ["units", "rectangles-triangles-parallelograms"],
+      note: "Printable, Sweet to Spicy, from the How Big Is a Hectare? and Which Height Goes with It? teaching tools, with an answer key: fill a big square, draw an area at its true size, the same or not, change the sides first, change the unit, choose a unit and say why, about how big, compare, units in a job, draw the height with a set square, which line is the height, which lengths do you need, any side can be the base, a frame and a stack, triangles on a grid, work backwards, twice as big, mistakes to put right, and make one to fit. Two optional pages: quick ones, and shapes to cut out and fold to find their heights.",
+      tags: ["worksheet generator", "printable", "units of area", "convert units of area", "hectares", "10 000", "choose a unit", "estimate", "area of a triangle", "area of a parallelogram", "base and height", "perpendicular height", "set square", "ruler", "true size", "measure", "any side can be the base", "height outside", "lengths you don't need", "cut out", "fold", "hands-on", "fluency", "find the mistake", "answer key", "stage 4"]
+    },
+    {
+      title: "Units of Area — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-4/measurement-space/area-of-shapes/units-of-area.html",
+      ideas: ["units"],
+      note: "Ten questions, Sweet to Spicy, from the How Big Is a Hectare? teaching tool: what a square centimetre is, how many small squares fill a big one, changing the sides before the area, bigger and smaller units, sides in two different units, areas that are the same, areas in order, about how big things are, real places in hectares and km², and which unit to use. More than one unit can be right, so the mark goes to the reason. From Mild there are lengths that aren't needed. The teaching tool's picture beside the question at Sweet and Mild, on request at Medium. Saves to the student dashboard.",
+      tags: ["student quiz", "units of area", "convert units of area", "square millimetres", "square centimetres", "square metres", "hectares", "square kilometres", "mm²", "cm²", "m²", "ha", "km²", "10 000", "choose a unit", "estimate", "benchmarks", "change the sides first", "order areas", "find the mistake", "always sometimes never", "saves to dashboard", "stage 4"]
     },
     {
       title: "Area of a Parallelogram & Rhombus",
@@ -2692,6 +2715,14 @@ window.MMT_TOOL_LINKS = {
       tags: ["printable", "hands-on", "card strips", "split pins", "frame", "stack of paper", "scrap paper", "set square", "height", "base and height", "area", "perimeter", "measuring", "true size", "exit slip", "lesson plan", "groups of three", "stage 4"]
     },
     {
+      title: "Base, Height and Any Side — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-4/measurement-space/area-of-shapes/base-height-and-any-side.html",
+      ideas: ["rectangles-triangles-parallelograms"],
+      note: "Ten questions, Sweet to Spicy, from the Which Height Goes with It? teaching tool: slide a set square to find the height at Sweet and Mild, choose the right length from Medium, a base that isn't at the bottom, two sides with two heights, a frame that leans, triangles with the same area, a corner to drag, missing heights, doubling the base and the height, a path across a lawn, and always, sometimes or never. Heights are outside the triangle from Medium, and there are lengths that aren't needed from Mild. The teaching tool's picture beside the question at Sweet and Mild, on request at Medium. Saves to the student dashboard.",
+      tags: ["student quiz", "area of a triangle", "area of a parallelogram", "base and height", "perpendicular height", "any side can be the base", "set square", "right angle", "height outside", "lengths you don't need", "distractors", "same area", "work backwards", "missing height", "leaning frame", "double the base", "path across a lawn", "drag", "find the mistake", "always sometimes never", "saves to dashboard", "stage 4"]
+    },
+    {
       title: "Area of a Trapezium",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-4/measurement-space/area-of-a-trapezium/",
@@ -2716,6 +2747,14 @@ window.MMT_TOOL_LINKS = {
       tags: ["printable", "hands-on", "fold and cut", "paper kite", "area of a kite", "area of a trapezium", "middle width", "cut and turn", "rectangle", "one formula", "scissors", "true size", "exit slip", "lesson plan", "groups of four", "stage 4"]
     },
     {
+      title: "Kites, Rhombuses and Trapeziums — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-4/measurement-space/area-of-shapes/kites-rhombuses-and-trapeziums.html",
+      ideas: ["trapeziums-rhombuses-kites"],
+      note: "Ten questions, Sweet to Spicy, from the How Many Formulas Do You Need? teaching tool: a kite as half of its box, a rectangle with the same area, sliding the place where the diagonals cross, a trapezium turned into a rectangle, the middle width, which lengths to use, a rhombus in two ways, a missing diagonal or a missing top, a corner to drag, a garden bed, and always, sometimes or never. Lengths that aren't needed from Mild. Other shapes with diagonals at a right angle are at Spicy only. The teaching tool's picture beside the question at Sweet and Mild, on request at Medium. Saves to the student dashboard.",
+      tags: ["student quiz", "area of a kite", "area of a rhombus", "area of a trapezium", "diagonals", "half of the box", "middle width", "average of the parallel sides", "½xy", "½h(a + b)", "rhombus two ways", "missing diagonal", "missing side", "work backwards", "lengths you don't need", "same area", "drag", "find the mistake", "always sometimes never", "saves to dashboard", "stage 4"]
+    },
+    {
       title: "How Do You See It? Composite Shapes",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-4/measurement-space/how-do-you-see-it/",
@@ -2730,6 +2769,22 @@ window.MMT_TOOL_LINKS = {
       ideas: ["rectangles-triangles-parallelograms", "trapeziums-rhombuses-kites"],
       note: "Cut a square into the seven pieces of a tangram. Every piece can be measured in whole centimetres, so its area can be worked out. Everybody makes something different with all seven, and votes for the one with the most area: they are all the same. Then trace a shape, pass it on, and see how somebody else cuts it. Squares to cut at their true size, a two-page student sheet, exit slips, how to run it (with a job for everyone) and the answers, at four levels.",
       tags: ["printable", "hands-on", "tangram", "seven pieces", "composite shapes", "area", "cut out", "trace", "swap", "draw your own cut", "make 72", "scissors", "true size", "exit slip", "lesson plan", "stage 4"]
+    },
+    {
+      title: "Kites and Composite Shapes — Worksheet Creator",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-4/measurement-space/kites-and-composite-shapes.html",
+      ideas: ["trapeziums-rhombuses-kites", "rectangles-triangles-parallelograms"],
+      note: "Printable, Sweet to Spicy, from the How Many Formulas Do You Need? and How Do You See It? teaching tools, with an answer key: half of its box, the same area but a different shape, kites and rhombuses, trapeziums, which lengths do you need, which way will you use, draw one with this area, a length is missing, how did they see it, draw your cuts, cut it two ways, here is the sum so draw the cut, lengths that aren't written, join the pieces, take a piece away, move a piece, jobs, work backwards, counted twice, mistakes to put right, make one to fit, and an optional page of quick ones. Seven sections are on centimetre squares at their true size.",
+      tags: ["worksheet generator", "printable", "composite shapes", "composite area", "kites", "rhombuses", "trapeziums", "diagonals", "draw a cut", "take a piece away", "move a piece", "missing length", "lengths you don't need", "centimetre squares", "true size", "cost", "work backwards", "fluency", "find the mistake", "answer key", "stage 4"]
+    },
+    {
+      title: "Composite Shapes — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-4/measurement-space/area-of-shapes/composite-shapes.html",
+      ideas: ["rectangles-triangles-parallelograms", "trapeziums-rhombuses-kites"],
+      note: "Ten questions, Sweet to Spicy, from the How Do You See It? teaching tool: match a sum with a cut, choose a cut that helps, a side that isn't written on the picture, join pieces, take a piece away, move one, choose the lengths you need, the front of a house, jobs with a cost, a missing length, and always, sometimes or never. Cuts are drawn for you at Sweet and Mild. From Medium students draw their own, and any cut that works is right. Rectangles, triangles, parallelograms, trapeziums, kites and rhombuses. The teaching tool's picture beside the question at Sweet and Mild, on request at Medium. Saves to the student dashboard.",
+      tags: ["student quiz", "composite shapes", "composite area", "compound shapes", "L shape", "rectangles", "triangles", "parallelograms", "trapeziums", "kites", "cut into pieces", "take a piece away", "missing length", "lengths you don't need", "draw a cut", "cost", "work backwards", "counted twice", "find the mistake", "always sometimes never", "saves to dashboard", "stage 4"]
     },
     {
       title: "Area of a Circle",
@@ -2754,6 +2809,38 @@ window.MMT_TOOL_LINKS = {
       ideas: ["circles-sectors"],
       note: "Ten questions, Sweet to Spicy, from the teaching tool: the slices that make a rectangle, the circle as a bit more than three squares on its radius, the area from the radius or the diameter, semicircles, quarter circles and sectors, which working, spot the mistake, which pizza is bigger, rings and cut-outs, back from the area to the radius, and problems. Decimals, with some exact answers in terms of π at Spicy only. The model beside the question at Sweet and Mild, on request at Medium. Saves to the student dashboard.",
       tags: ["quiz", "area", "circle", "area of a circle", "pi r squared", "radius", "diameter", "semicircle", "quarter circle", "sector", "ring", "annulus", "composite area", "in terms of pi", "work backwards", "spot the mistake", "stage 4"]
+    },
+    {
+      title: "How Much of the Circle? Sectors and Joined Shapes",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-4/measurement-space/how-much-of-the-circle/",
+      ideas: ["circles-sectors"],
+      note: "A circle is 3 and a bit squares, each as wide as its radius: π of them. Four tabs. Radius squares: four are too many and two are too few, so count the small squares in one quarter; compare pizzas; does a round peg fit a square hole better than a square peg fits a round one? Sweep it: a sprinkler turns, so what fraction of the circle does it water? Start with one degree, build the rule, and work back to the angle or the reach. Unroll it: cut a slice into thin pieces and open it out, and its area is half of the arc × the radius, with no angle needed; then a curved path. Join and cut: a door with a round top, a piece cut from a square, turf for a field with round ends, a windscreen wiper, a dog on a rope, and a leaf. With a game for two teams (Stop!), challenges, and your own shape.",
+      tags: ["area of a circle", "circle", "radius squares", "πr²", "pi", "3 and a bit", "radius", "diameter", "sector", "area of a sector", "fraction of a circle", "angle at the centre", "degrees", "θ/360", "semicircle", "quarter circle", "half of the arc times the radius", "arc", "unroll", "slices", "annulus", "ring", "curved path", "composite shapes", "joined shapes", "shaded area", "pizza", "sprinkler", "round peg in a square hole", "door with a round top", "running track", "turf", "cost", "windscreen wiper", "dog on a rope", "leaf", "overlap", "in terms of π", "exact", "work backwards", "two teams", "game", "explore", "challenge", "misconceptions", "error analysis", "your own", "stage 4"]
+    },
+    {
+      title: "How Much of the Circle? — Pages to Print: Cover the Circle",
+      kind: "Lesson plan",
+      url: "/interactive-tools/stage-4/measurement-space/how-much-of-the-circle/pages.html",
+      ideas: ["circles-sectors"],
+      note: "How many squares, each as wide as the radius, does it take to cover a circle? The class guesses, then cuts them up and tries: four are too many, three aren’t quite enough, and about a seventh of the fourth one fills the gap. Then a slice is cut into thin pieces and opened out, to find its area without the angle. A circle and four squares, and slices, at their true size, a two-page student sheet, exit slips, how to run it (with a job for everyone) and the answers, at four levels.",
+      tags: ["printable", "hands-on", "cover the circle", "radius squares", "pi", "3 and a bit", "area of a circle", "area of a sector", "arc", "slices", "cut and paste", "guess first", "scissors", "glue", "true size", "exit slip", "lesson plan", "stage 4"]
+    },
+    {
+      title: "Sectors and Joined Shapes — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-4/measurement-space/area-of-shapes/sectors-and-joined-shapes.html",
+      ideas: ["circles-sectors"],
+      note: "Ten questions, Sweet to Spicy, from the How Much of the Circle? teaching tool: the square on the radius, what fraction of the circle a sector is, its area, half of the arc × the radius, shapes with a semicircle joined on, parts of circles cut out, twice the angle or twice the radius, jobs with sprinklers, wipers and fields, working back to the angle, the radius or the arc, and always, sometimes or never. Halves, quarters and three quarters at Sweet and Mild, any angle from Medium, answers in terms of π at Spicy only. The teaching tool's picture beside the question at Sweet and Mild, on request at Medium. Saves to the student dashboard.",
+      tags: ["student quiz", "area of a sector", "sector", "semicircle", "quadrant", "quarter circle", "fraction of a circle", "composite area with circles", "ring", "arc length", "in terms of π", "sprinkler", "wiper", "running track", "twice the radius", "work backwards", "missing angle", "find the mistake", "always sometimes never", "saves to dashboard", "stage 4"]
+    },
+    {
+      title: "Area: Mixed — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-4/measurement-space/area-of-shapes/area-mixed.html",
+      ideas: ["rectangles-triangles-parallelograms", "trapeziums-rhombuses-kites", "circles-sectors", "units"],
+      note: "Ten questions, Sweet to Spicy, two from each of the five Stage 4 area quizzes: units of area, base and height, kites, rhombuses and trapeziums, composite shapes, and sectors. Never the same kind of question twice. The teaching tool that goes with each question sits beside it. The teaching tool's picture beside the question at Sweet and Mild, on request at Medium. Saves to the student dashboard.",
+      tags: ["student quiz", "mixed", "revision", "area", "units of area", "base and height", "kites", "trapeziums", "composite shapes", "sectors", "interleaved", "saves to dashboard", "stage 4"]
     },
     {
       title: "Unit Conversion (Student Quiz)",
@@ -2810,6 +2897,13 @@ window.MMT_TOOL_LINKS = {
       ideas: ["rectangles-triangles-parallelograms"],
       note: "Divide the grid into rectangles whose areas match the clue numbers.",
       tags: ["game", "puzzle", "area", "rectangles", "factors", "logic"]
+    },
+    {
+      title: "Stage 4 Area: Suggested Teaching Order",
+      kind: "Lesson plan",
+      url: "/teaching-orders/stage-4/area.html",
+      note: "Two sides of A4 to print, or to open and click: 14 steps for the whole outcome. Each has a question for the class, the tool to open together and the tabs not to skip, the quiz and worksheet sections that go with it, and what to listen for before you move on. Also why it goes in this order, what can move, a short version, what to do before the screen, support and stretch, and the words to say every time.",
+      tags: ["suggested teaching order", "teaching order", "teaching sequence", "scope and sequence", "unit plan", "planning", "printable", "area", "stage 4"]
     }
   ],
 
@@ -2900,6 +2994,13 @@ window.MMT_TOOL_LINKS = {
       ideas: ["classify", "display", "interpret"],
       note: "Whole-topic quiz: classifying data, census and samples, and reading column, dot, stem-and-leaf, sector and divided bar graphs and histograms. Basic and Expected levels; question types can be chosen.",
       tags: ["quiz", "whole topic", "subset builder", "data", "statistics", "graphs", "census", "sample", "classify"]
+    },
+    {
+      title: "Stage 4 Data Classification and Visualisation: Suggested Teaching Order",
+      kind: "Lesson plan",
+      url: "/teaching-orders/stage-4/data-classification-and-visualisation.html",
+      note: "One page to print, or to open and click: 10 steps for the whole outcome. Each has a question for the class, the tool to open together and the tabs not to skip, the quiz and worksheet sections that go with it, and what to listen for before you move on. Also why it goes in this order, what can move, a short version, what to do before the screen, support and stretch, and the words to say every time.",
+      tags: ["suggested teaching order", "teaching order", "teaching sequence", "scope and sequence", "unit plan", "planning", "printable", "data classification and visualisation", "data classification", "visualisation", "stage 4"]
     }
   ],
   "MA4-DAT-C-02": [
@@ -2989,15 +3090,22 @@ window.MMT_TOOL_LINKS = {
       ideas: ["measures-of-centre", "effect-of-points", "analyse"],
       note: "Whole-topic quiz: mean, median, mode and range from lists, tables and plots, outliers, the effect of changes and comparing data. Basic and Expected levels; question types can be chosen.",
       tags: ["quiz", "whole topic", "subset builder", "mean", "median", "mode", "range", "outliers", "statistics"]
+    },
+    {
+      title: "Stage 4 Data Analysis: Suggested Teaching Order",
+      kind: "Lesson plan",
+      url: "/teaching-orders/stage-4/data-analysis.html",
+      note: "One page to print, or to open and click: 10 steps for the whole outcome. Each has a question for the class, the tool to open together and the tabs not to skip, the quiz and worksheet sections that go with it, and what to listen for before you move on. Also why it goes in this order, what can move, a short version, what to do before the screen, support and stretch, and the words to say every time.",
+      tags: ["suggested teaching order", "teaching order", "teaching sequence", "scope and sequence", "unit plan", "planning", "printable", "data analysis", "stage 4"]
     }
   ],
   "MA4-EQU-C-01": [
     {
-      title: "Stage 4 Equations: What to Open, and When",
+      title: "Stage 4 Equations: Suggested Teaching Order",
       kind: "Lesson plan",
       url: "/interactive-tools/stage-4/algebra/is-it-true/teaching-order.html",
-      note: "One page to print: a teaching order for the whole of Stage 4 equations in ten steps. Each step has a question for the class, the tool to open and the tabs not to skip, the quiz and worksheet that go with it, and what to listen for before you move on. Also: what to leave out if you are short of time, what to print for hands-on work, which level to choose, and the words to say every time.",
-      tags: ["teaching order", "teaching sequence", "unit plan", "scope and sequence", "lesson plan", "printable", "one page", "equations", "balance method", "word problems", "formulas", "quadratic", "hands-on", "stage 4"]
+      note: "One page to print: a suggested teaching order for the whole of Stage 4 equations in ten steps. Each step has a question for the class, the tool to open and the tabs not to skip, the quiz and worksheet that go with it, and what to listen for before you move on. Also: what to leave out if you are short of time, what to print for hands-on work, which level to choose, and the words to say every time.",
+      tags: ["suggested teaching order", "teaching order", "teaching sequence", "unit plan", "scope and sequence", "lesson plan", "printable", "one page", "equations", "balance method", "word problems", "formulas", "quadratic", "hands-on", "stage 4"]
     },
     {
       title: "Is It True? Expressions, Equations and Checking",
@@ -3521,6 +3629,13 @@ window.MMT_TOOL_LINKS = {
       ideas: ["fdp-conversions"],
       note: "Memory game matching each fraction to its decimal form.",
       tags: ["game", "memory", "equivalence", "fractions", "decimals", "matching"]
+    },
+    {
+      title: "Stage 4 Fractions, Decimals and Percentages: Suggested Teaching Order",
+      kind: "Lesson plan",
+      url: "/teaching-orders/stage-4/fractions-decimals-percentages.html",
+      note: "Two sides of A4 to print, or to open and click: 14 steps for the whole outcome. Each has a question for the class, the tool to open together and the tabs not to skip, the quiz and worksheet sections that go with it, and what to listen for before you move on. Also why it goes in this order, what can move, a short version, what to do before the screen, support and stretch, and the words to say every time.",
+      tags: ["suggested teaching order", "teaching order", "teaching sequence", "scope and sequence", "unit plan", "planning", "printable", "fractions, decimals and percentages", "fractions", "decimals", "percentages", "stage 4"]
     }
   ],
 
@@ -3635,6 +3750,13 @@ window.MMT_TOOL_LINKS = {
       ideas: ["classify-triangles", "classify-quadrilaterals"],
       note: "Memory game matching shapes with their names or properties.",
       tags: ["game", "memory", "2D shapes", "classifying", "triangles", "quadrilaterals"]
+    },
+    {
+      title: "Stage 4 Properties of Geometrical Figures: Suggested Teaching Order",
+      kind: "Lesson plan",
+      url: "/teaching-orders/stage-4/properties-of-geometrical-figures.html",
+      note: "One page to print, or to open and click: 10 steps for the whole outcome. Each has a question for the class, the tool to open together and the tabs not to skip, the quiz and worksheet sections that go with it, and what to listen for before you move on. Also why it goes in this order, what can move, a short version, what to do before the screen, support and stretch, and the words to say every time.",
+      tags: ["suggested teaching order", "teaching order", "teaching sequence", "scope and sequence", "unit plan", "planning", "printable", "properties of geometrical figures", "stage 4"]
     }
   ],
 
@@ -3792,11 +3914,11 @@ window.MMT_TOOL_LINKS = {
       tags: ["student quiz", "mixed", "review", "revision", "indices", "index notation", "powers", "exponents", "divisibility", "prime factors", "factor tree", "square roots", "cube roots", "index laws", "calculator", "saves to dashboard", "stage 4"]
     },
     {
-      title: "Stage 4 Indices: What to Open, and When",
+      title: "Stage 4 Indices: Suggested Teaching Order",
       kind: "Lesson plan",
       url: "/interactive-tools/stage-4/number/what-is-the-little-number-doing/teaching-order.html",
-      note: "One page to print: a teaching order for the whole of Stage 4 indices in ten steps. Each step has a question for the class, the tool to open and the tabs not to skip, the quiz and worksheet sections that go with it, and what to listen for before you move on. Also: what to do if you are short of time, what to print for hands-on work, which level to choose, and the words to say every time.",
-      tags: ["teaching order", "teaching sequence", "unit plan", "scope and sequence", "lesson plan", "printable", "one page", "indices", "index notation", "powers", "prime factors", "square roots", "cube roots", "index laws", "hands-on", "stage 4"]
+      note: "One page to print: a suggested teaching order for the whole of Stage 4 indices in ten steps. Each step has a question for the class, the tool to open and the tabs not to skip, the quiz and worksheet sections that go with it, and what to listen for before you move on. Also: what to do if you are short of time, what to print for hands-on work, which level to choose, and the words to say every time.",
+      tags: ["suggested teaching order", "teaching order", "teaching sequence", "unit plan", "scope and sequence", "lesson plan", "printable", "one page", "indices", "index notation", "powers", "prime factors", "square roots", "cube roots", "index laws", "hands-on", "stage 4"]
     },
     {
       title: "Indices — Whole Topic Worksheet",
@@ -4063,6 +4185,13 @@ window.MMT_TOOL_LINKS = {
       ideas: ["multiply-divide"],
       note: "On-screen flip cards: multiply and divide integers in five levels, positive numbers green and negative red, with an optional sign rule on the back.",
       tags: ["flip cards", "fluency", "integers", "multiplication", "division", "sign rules"]
+    },
+    {
+      title: "Stage 4 Computation with Integers: Suggested Teaching Order",
+      kind: "Lesson plan",
+      url: "/teaching-orders/stage-4/integers.html",
+      note: "Two sides of A4 to print, or to open and click: 12 steps for the whole outcome. Each has a question for the class, the tool to open together and the tabs not to skip, the quiz and worksheet sections that go with it, and what to listen for before you move on. Also why it goes in this order, what can move, a short version, what to do before the screen, support and stretch, and the words to say every time.",
+      tags: ["suggested teaching order", "teaching order", "teaching sequence", "scope and sequence", "unit plan", "planning", "printable", "computation with integers", "stage 4"]
     }
   ],
 
@@ -4092,12 +4221,51 @@ window.MMT_TOOL_LINKS = {
       tags: ["parts of a circle", "radius", "diameter", "chord", "tangent", "secant", "arc", "sector", "segment", "circle", "stage 4"]
     },
     {
+      title: "Stage 4 Length: Suggested Teaching Order",
+      kind: "Lesson plan",
+      url: "/interactive-tools/stage-4/measurement-space/is-there-a-quicker-way/teaching-order.html",
+      note: "One page to print, or to open and click: 12 steps, from tracing the edge of a shape to a fair start on a running track. For each step: a question for the class, the tool to open and the tabs not to skip, the quiz and the worksheet sections that go with it, and what to listen for before moving on. Also a short version, the hands-on lessons to print, the four levels, and the three questions to ask every time.",
+      tags: ["suggested teaching order", "teaching order", "sequence", "scope and sequence", "unit plan", "planning", "teacher notes", "printable", "length", "perimeter", "circumference", "circles", "arc length", "stage 4"]
+    },
+    {
+      title: "Cuts and Methods (Student Quiz)",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-4/measurement-space/length/cuts-and-methods.html",
+      ideas: ["perimeter"],
+      note: "Ten questions, Sweet to Spicy, from Is There a Quicker Way?: tap the lengths you need, kites, trapeziums and staircases, what a corner cut or a notch does to the perimeter and the area, take away a square, two students’ methods side by side, which sum, bend the same wire into a new shape, edging and its cost, back from a perimeter to a side, always, sometimes or never, and explain a mistake. The teaching tool’s model is beside the question at Sweet and Mild, and on request at Medium and Spicy. Saves to the student dashboard.",
+      tags: ["quiz", "perimeter", "compare methods", "efficient methods", "corner cut out", "notch", "staircase", "composite figures", "kite", "trapezium", "rhombus", "parallelogram", "work backwards", "cost", "wire", "always sometimes never", "spot the mistake", "stage 4"]
+    },
+    {
+      title: "Circles and π (Student Quiz)",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-4/measurement-space/length/circles-and-pi.html",
+      ideas: ["circles"],
+      note: "Ten questions, Sweet to Spicy, from How Far from the Middle?, Is It Always 3 and a Bit? and How Many Turns?: tap and name the parts of a circle, radius and diameter, is it further round or up?, between 3 and 4 diameters, a circle that grows, circumference exactly and roughly, back from round to across, turns of a wheel, a table with one bad measurement, one more metre of rope, always, sometimes or never, and explain a mistake. Whole numbers and no π at Sweet; a calculator from Mild. The teaching tool’s model is beside the question at Sweet and Mild, and on request at Medium and Spicy. Saves to the student dashboard.",
+      tags: ["quiz", "circle", "parts of a circle", "radius", "diameter", "chord", "circumference", "pi", "π", "3 and a bit", "exact answer", "in terms of π", "rounding", "find the diameter", "wheel", "turns", "always sometimes never", "spot the mistake", "stage 4"]
+    },
+    {
+      title: "Arcs and Edges (Student Quiz)",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-4/measurement-space/length/arcs-and-edges.html",
+      ideas: ["circles"],
+      note: "Ten questions, Sweet to Spicy, from What Fraction of the Way Round? and What Is on the Edge?: what fraction of the way round, the length of an arc exactly and roughly, back to the angle or the radius, the same turn further out, tap the lines that are on the edge, perimeters of sectors, half and quarter circles and joined shapes, stuck on or cut out, running tracks and a fair start, always, sometimes or never, and explain a mistake. The teaching tool’s model is beside the question at Sweet and Mild, and on request at Medium and Spicy. Saves to the student dashboard.",
+      tags: ["quiz", "arc length", "arc", "sector", "perimeter of a sector", "semicircle", "quadrant", "composite shapes", "joined shapes", "running track", "stagger", "angle at the centre", "exact answer", "in terms of π", "work backwards", "always sometimes never", "spot the mistake", "stage 4"]
+    },
+    {
+      title: "Length: Mixed (Student Quiz)",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-4/measurement-space/length/mixed.html",
+      ideas: ["perimeter", "circles"],
+      note: "Ten questions from the whole topic, Sweet to Spicy: perimeters with few measurements, cuts, circles and wheels, arcs, sectors and joined shapes. Some need two ideas: put perimeters in order, which length do you need, the same perimeter, match the rule, exact or about, and problems with a fence. The teaching tool’s model is beside the question at Sweet and Mild, and on request at Medium and Spicy. Saves to the student dashboard.",
+      tags: ["quiz", "mixed", "revision", "perimeter", "circumference", "arc length", "sector", "composite shapes", "choose the method", "stage 4"]
+    },
+    {
       title: "Length",
       kind: "Student quiz",
       url: "/online-quizzes/stage-4/measurement-space/length.html",
       ideas: ["perimeter", "circles"],
-      note: "Whole-topic quiz: perimeter of quadrilaterals and composite shapes, parts of a circle, circumference, arc length and perimeters of sectors. Basic and Expected levels; question types can be chosen.",
-      tags: ["quiz", "whole topic", "subset builder", "perimeter", "circumference", "circle", "arc length", "sector", "units"]
+      note: "Whole-topic quiz: perimeter of quadrilaterals and composite shapes, parts of a circle, circumference, arc length and perimeters of sectors, the fewest lengths you need, what a cut does to the edge, how many times across it is round, exact edges, and lines that aren’t on the edge. Basic and Expected levels; question types can be chosen.",
+      tags: ["quiz", "whole topic", "subset builder", "perimeter", "circumference", "circle", "arc length", "sector", "units", "compare methods", "exact answer", "always sometimes never"]
     },
     {
       title: "Is It Always 3 and a Bit? π for Every Circle",
@@ -4128,8 +4296,8 @@ window.MMT_TOOL_LINKS = {
       kind: "Worksheet maker",
       url: "/worksheet-creators/stage-4/measurement-space/circumference-of-a-circle.html",
       ideas: ["circles"],
-      note: "Differentiated A4 sheets from the circumference teaching tool: name the parts of a circle, C \u00f7 d is always \u03c0 from measured objects, circumference from the diameter or the radius, arc length, the perimeter of semicircles, quadrants, three-quarter circles and sectors, work backwards, spot the mistake, problems in context and composite shapes. Exact (in terms of \u03c0), \u03c0 \u2248 3.14, \u03c0 \u2248 3 or calculator \u03c0 for the same questions; fill-in steps, estimate first, Sweet to Spicy, answer key with working.",
-      tags: ["worksheet generator", "printable", "circumference", "circle", "perimeter", "arc length", "sector", "semicircle", "quadrant", "parts of a circle", "radius", "diameter", "chord", "tangent", "pi", "in terms of pi", "3.14", "running track", "composite shapes", "spot the mistake", "differentiated", "answer key"]
+      note: "Differentiated A4 sheets from the circumference teaching tool: name the parts of a circle, C \u00f7 d is always \u03c0 from measured objects, circumference from the diameter or the radius, arc length, the perimeter of semicircles, quadrants, three-quarter circles and sectors, work backwards, spot the mistake, problems in context and composite shapes. Then twelve sections from the other circle tools: how the parts are related, 3 and a bit, exactly and about, turns of a wheel, make it a bit bigger, what fraction of the way round, what is on the edge, running tracks, which is furthest round, whose mistake, always, sometimes or never, and measure your own circles. Exact (in terms of \u03c0), \u03c0 \u2248 3.14, \u03c0 \u2248 3 or calculator \u03c0 for the same questions; fill-in steps, estimate first, Sweet to Spicy, answer key with working.",
+      tags: ["worksheet generator", "printable", "circumference", "circle", "perimeter", "arc length", "sector", "semicircle", "quadrant", "parts of a circle", "radius", "diameter", "chord", "tangent", "pi", "in terms of pi", "3.14", "running track", "composite shapes", "spot the mistake", "differentiated", "answer key", "exact or approximate", "wheel", "turns", "rope round the Earth", "fraction of a circle", "stagger", "always sometimes never", "measure circles", "practical"]
     },
     {
       title: "Circumference and Sectors (Student Quiz)",
@@ -4172,6 +4340,22 @@ window.MMT_TOOL_LINKS = {
       tags: ["printable", "outside", "yard", "court", "outdoor maths", "hands-on", "practical", "rope", "gate", "chalk", "string", "paper strip", "folding", "arc", "arc length", "fraction of a circle", "angle", "cards", "ordering", "target", "game", "cut an arc", "exit slip", "lesson plan", "stage 4"]
     },
     {
+      title: "What Is on the Edge? Sectors, Semicircles and Joined Shapes",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-4/measurement-space/what-is-on-the-edge/",
+      ideas: ["circles"],
+      note: "An ant walks once round the edge of a shape. Which lines does it walk along, and how far is it? Walk the edge: the crust of a slice of pizza is not its whole edge, half a circle has more than half the edge, and twice the angle is not twice the edge. Join two: push two shapes together and see which line stops being on the edge, cut a half circle out and find that the edge stays the same. Round the bends: a running track, lanes, round corners, and the staggered start of a real 400 m race. Answers are exact (6π + 12 cm) and then rounded (30.8 cm). Design studio: design a garden with 50 metres of edging, on the board or on students’ own devices, and print the designs. Make a slice, Which edge?, Join it, Tap the edge, Two lanes and Fair start to play, alone or in two teams, and your own questions.",
+      tags: ["perimeter", "perimeter of a sector", "sector", "semicircle", "half circle", "quadrant", "quarter circle", "composite shapes", "composite figures", "joined shapes", "perimeter of composite shapes", "arc", "arc length", "radius", "diameter", "circumference", "curved edges", "pi", "π", "exact answer", "in terms of π", "rounding", "running track", "athletics track", "lanes", "stagger", "staggered start", "400 m", "round corners", "pizza", "window", "garden", "edging", "design", "design studio", "digital tools", "students' devices", "QR code", "spot the mistake", "game", "two teams", "explore", "challenge", "stage 4"]
+    },
+    {
+      title: "What Is on the Edge? — Pages to Print: Fair Start",
+      kind: "Lesson plan",
+      url: "/interactive-tools/stage-4/measurement-space/what-is-on-the-edge/pages.html",
+      ideas: ["circles"],
+      note: "A lesson for the oval and a table. Students mark two lanes round two posts with a knotted rope, race with trundle wheels, one click on every clap, and work out a fair start for the outside lane. Then: the real 400 m track and its eight lanes, cards that match shapes to their edges (two shapes share one, and one card is somebody’s mistake), a garden to design on squares with 50 metres of edging, exit slips, how to run it and the answers with what to do next, at four levels.",
+      tags: ["printable", "outside", "oval", "yard", "outdoor maths", "hands-on", "practical", "rope", "trundle wheel", "running track", "lanes", "stagger", "fair start", "race", "perimeter", "composite shapes", "semicircle", "sector", "matching cards", "garden", "design", "edging", "exit slip", "lesson plan", "stage 4"]
+    },
+    {
       title: "Is There a Quicker Way? Perimeter, Cuts and Methods",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-4/measurement-space/is-there-a-quicker-way/",
@@ -4208,8 +4392,8 @@ window.MMT_TOOL_LINKS = {
       kind: "Worksheet maker",
       url: "/worksheet-creators/stage-4/measurement-space/perimeter-plane-shapes.html",
       ideas: ["perimeter"],
-      note: "Five sections in the order the sides come before the adding: find a missing side, perimeter with everything labelled, perimeter with sides missing, work backwards from the perimeter, then short contexts. Every figure to scale; the answer key gives the reason, not just the number. Trilingual.",
-      tags: ["worksheet generator", "printable", "perimeter", "plane shapes", "missing side", "work backwards", "composite figures", "equal sides", "answer key", "trilingual"]
+      note: "Five sections in the order the sides come before the adding: find a missing side, perimeter with everything labelled, perimeter with sides missing, work backwards from the perimeter, then short contexts. Then ten sections from Is There a Quicker Way?: measure as few lengths as you can, what a cut does, shapes on centimetre squares, the short way to say it, two methods side by side, work back from the edge, spot the mistake, always, sometimes or never, a game for two, and one string with many rectangles. Every figure to scale; the answer key gives the reason, not just the number. Trilingual.",
+      tags: ["worksheet generator", "printable", "perimeter", "plane shapes", "missing side", "work backwards", "composite figures", "equal sides", "answer key", "trilingual", "compare methods", "corner cut out", "notch", "nibble", "game", "always sometimes never", "same perimeter", "centimetre grid"]
     },
     {
       title: "Converting Units of Measurement",
@@ -4272,8 +4456,8 @@ window.MMT_TOOL_LINKS = {
       kind: "Worksheet maker",
       url: "/worksheet-creators/stage-4/measurement-space/length/",
       ideas: ["perimeter", "circles"],
-      note: "Basic and Expected papers: perimeter of quadrilaterals and composite figures, the parts of a circle, circumference, arc length and sector perimeter. Trilingual, with an answer key.",
-      tags: ["worksheet generator", "printable", "perimeter", "circumference", "arc length", "sector", "circle", "quadrilaterals", "composite figures", "pi"]
+      note: "Basic and Expected papers: perimeter of quadrilaterals and composite figures, the parts of a circle, circumference, arc length and sector perimeter, the fewest lengths, cuts, exact edges and always, sometimes or never. Trilingual, with an answer key.",
+      tags: ["worksheet generator", "printable", "perimeter", "circumference", "arc length", "sector", "circle", "quadrilaterals", "composite figures", "pi", "compare methods", "exact answer", "always sometimes never"]
     }
   ],
 
@@ -4286,11 +4470,11 @@ window.MMT_TOOL_LINKS = {
       tags: ["worksheet generator", "printable", "whole topic", "linear relationships", "Cartesian plane", "plotting points", "table of values", "graphs", "gradient", "figure 0"]
     },
     {
-      title: "Stage 4 Linear Relationships: What to Open, and When (Teaching Order)",
+      title: "Stage 4 Linear Relationships: Suggested Teaching Order",
       kind: "Lesson plan",
       url: "/interactive-tools/stage-4/algebra/whats-between/teaching-order.html",
       note: "One page to print, or to open and click: 10 steps, from points between the lines to where two lines meet. For each step: a question for the class, the tool to open and the tabs not to skip, the quiz and the worksheet sections that go with it, and what to listen for before moving on. Also a short version, the hands-on lessons to print, the four levels, and the words to use every time.",
-      tags: ["teaching order", "sequence", "scope and sequence", "unit plan", "planning", "teacher notes", "printable", "linear relationships", "Cartesian plane", "stage 4"]
+      tags: ["suggested teaching order", "teaching order", "sequence", "scope and sequence", "unit plan", "planning", "teacher notes", "printable", "linear relationships", "Cartesian plane", "stage 4"]
     },
     {
       title: "Linear Relationships",
@@ -4528,11 +4712,11 @@ window.MMT_TOOL_LINKS = {
 
   "MA4-PRO-C-01": [
     {
-      title: "Stage 4 Probability: What to Open, and When",
+      title: "Stage 4 Probability: Suggested Teaching Order",
       kind: "Lesson plan",
       url: "/interactive-tools/stage-4/statistics-probability/bin-toss/teaching-order.html",
-      note: "One page to print: a teaching order for the whole of Stage 4 probability in eight steps, with something to do together in each one. Each step has a question for the class, the tool to open and the tabs not to skip, the quiz and worksheet that go with it, and what to listen for before you move on. Also: what to keep if you are short of time, which level to choose, and the words to say every time.",
-      tags: ["teaching order", "teaching sequence", "unit plan", "scope and sequence", "lesson plan", "printable", "one page", "probability", "chance", "complementary events", "expected probability", "observed probability", "hands-on", "stage 4"]
+      note: "One page to print: a suggested teaching order for the whole of Stage 4 probability in eight steps, with something to do together in each one. Each step has a question for the class, the tool to open and the tabs not to skip, the quiz and worksheet that go with it, and what to listen for before you move on. Also: what to keep if you are short of time, which level to choose, and the words to say every time.",
+      tags: ["suggested teaching order", "teaching order", "teaching sequence", "unit plan", "scope and sequence", "lesson plan", "printable", "one page", "probability", "chance", "complementary events", "expected probability", "observed probability", "hands-on", "stage 4"]
     },
     {
       title: "Bin Toss: Experimental Probability",
@@ -4873,11 +5057,11 @@ window.MMT_TOOL_LINKS = {
       tags: ["quiz", "Pythagoras", "mixed", "hypotenuse", "find a side", "converse", "triads", "stage 4", "squares", "square roots"]
     },
     {
-      title: "Stage 4 Pythagoras: What to Open, and When (Teaching Order)",
+      title: "Stage 4 Pythagoras: Suggested Teaching Order",
       kind: "Lesson plan",
       url: "/interactive-tools/stage-4/measurement-space/squares-on-the-sides/teaching-order.html",
       note: "One page to print, or to open and click: 9 steps, from the side of a 20 cm² square to a triangle hiding in a roof. For each step: a question for the class, the tool to open and the tabs not to skip, the quiz and the worksheet sections that go with it, and what to listen for before moving on. Also a short version, the pages to print, the four levels, and the words to use every time.",
-      tags: ["teaching order", "sequence", "scope and sequence", "unit plan", "planning", "teacher notes", "printable", "Pythagoras", "Pythagoras' theorem", "squares", "stage 4"]
+      tags: ["suggested teaching order", "teaching order", "sequence", "scope and sequence", "unit plan", "planning", "teacher notes", "printable", "Pythagoras", "Pythagoras' theorem", "squares", "stage 4"]
     },
     {
       title: "Right-Angled Triangles (Pythagoras)",
@@ -5082,6 +5266,13 @@ window.MMT_TOOL_LINKS = {
       ideas: ["ratio-problems", "simplify-rates"],
       note: "A \u201cplot it\u201d section prints the ratio table beside an empty first-quadrant grid with the target drawn on it, so the table and the straight line through the origin are met as the same six numbers.",
       tags: ["worksheet generator", "printable", "ratio table", "proportional reasoning", "rates", "linear relationship", "graphing", "Cartesian plane", "origin", "stage 3 to stage 4", "answer key", "trilingual"]
+    },
+    {
+      title: "Stage 4 Ratios and Rates: Suggested Teaching Order",
+      kind: "Lesson plan",
+      url: "/teaching-orders/stage-4/ratios-and-rates.html",
+      note: "Two sides of A4 to print, or to open and click: 12 steps for the whole outcome. Each has a question for the class, the tool to open together and the tabs not to skip, the quiz and worksheet sections that go with it, and what to listen for before you move on. Also why it goes in this order, what can move, a short version, what to do before the screen, support and stretch, and the words to say every time.",
+      tags: ["suggested teaching order", "teaching order", "teaching sequence", "scope and sequence", "unit plan", "planning", "printable", "ratios and rates", "ratios", "rates", "stage 4"]
     }
   ],
 
@@ -5148,6 +5339,13 @@ window.MMT_TOOL_LINKS = {
       ideas: ["views", "prisms", "cylinder", "units"],
       note: "Whole-topic quiz: views of solids, V = Ah, prisms and cylinders, capacity and converting units. Basic and Expected levels; question types can be chosen.",
       tags: ["quiz", "whole topic", "subset builder", "volume", "capacity", "prism", "cylinder", "views", "units"]
+    },
+    {
+      title: "Stage 4 Volume: Suggested Teaching Order",
+      kind: "Lesson plan",
+      url: "/teaching-orders/stage-4/volume.html",
+      note: "One page to print, or to open and click: 8 steps for the whole outcome. Each has a question for the class, the tool to open together and the tabs not to skip, the quiz and worksheet sections that go with it, and what to listen for before you move on. Also why it goes in this order, what can move, a short version, what to do before the screen, support and stretch, and the words to say every time.",
+      tags: ["suggested teaching order", "teaching order", "teaching sequence", "scope and sequence", "unit plan", "planning", "printable", "volume", "stage 4"]
     }
   ],
   "MA5-FIN-C-02": [
@@ -5205,6 +5403,13 @@ window.MMT_TOOL_LINKS = {
       ideas: ["compound-depreciation"],
       note: "Printable A4 worksheets, Sweet to Spicy, a textbook chapter's worth: year-by-year tables, the multiplier and its power, final amounts with A = P(1 + R)ⁿ, half-yearly, quarterly and monthly compounding, depreciation, compound and simple interest side by side, plotting the curve, working backwards (the principal, the time and the rate by trial), spot the mistake, comparing offers, population and inflation, and a fluency page. Worked example and answer key with working.",
       tags: ["worksheet generator", "printable", "compound interest", "depreciation", "multiplier", "year-by-year table", "compounding period", "quarterly", "monthly", "non-linear graph", "A = P(1 + R)^n", "working backwards", "answer key", "stage 5"]
+    },
+    {
+      title: "Stage 5 Financial Mathematics B: Suggested Teaching Order",
+      kind: "Lesson plan",
+      url: "/teaching-orders/stage-5/financial-mathematics-b.html",
+      note: "One page to print, or to open and click: 7 steps for the whole outcome. Each has a question for the class, the tool to open together and the tabs not to skip, the quiz and worksheet sections that go with it, and what to listen for before you move on. Also why it goes in this order, what can move, a short version, what to do before the screen, support and stretch, and the words to say every time.",
+      tags: ["suggested teaching order", "teaching order", "teaching sequence", "scope and sequence", "unit plan", "planning", "printable", "financial mathematics B", "financial mathematics", "stage 5"]
     }
   ],
 
@@ -5343,6 +5548,13 @@ window.MMT_TOOL_LINKS = {
       ideas: ["binomial-numerators"],
       note: "The Adding and Subtracting Algebraic Fractions worksheet creator with binomial tops chosen: what a binomial top means, rename the whole top (and the lowest common denominator), add and subtract (renamed, over one bottom with brackets, expanded, collected; boxes faded by level), true for every value (a classmate's sign slip as its own column; a check with x = −k), and spot the mistake. Sweet to Spicy, the two lanes in the worked example, an answer key with the working. Core and binomial sections can go on one paper.",
       tags: ["worksheet generator", "printable", "algebraic fractions", "binomial numerators", "adding algebraic fractions", "subtracting algebraic fractions", "numerical denominators", "lowest common denominator", "distributive law", "collect like terms", "simplest form", "substitution", "spot the mistake", "answer key", "stage 5", "path"]
+    },
+    {
+      title: "Stage 5 Algebraic Techniques C: Suggested Teaching Order",
+      kind: "Lesson plan",
+      url: "/teaching-orders/stage-5/algebraic-techniques-c.html",
+      note: "One page to print, or to open and click: 8 steps for the whole outcome. Each has a question for the class, the tool to open together and the tabs not to skip, the quiz and worksheet sections that go with it, and what to listen for before you move on. Also why it goes in this order, what can move, a short version, what to do before the screen, support and stretch, and the words to say every time.",
+      tags: ["suggested teaching order", "teaching order", "teaching sequence", "scope and sequence", "unit plan", "planning", "printable", "algebraic techniques C", "algebraic techniques", "stage 5"]
     }
   ],
 
@@ -5441,6 +5653,13 @@ window.MMT_TOOL_LINKS = {
       url: "/worksheet-creators/stage-5/number/indices-a/",
       note: "Core outcome. Covers extend and apply the index laws to variables, using positive-integer indices and the zero index; simplify algebraic products and quotients using index laws; apply index laws to numerical expressions with negative-integer indices. Basic keeps to the first steps of each content statement; Expected is the whole outcome. Every content statement, with an answer key and reasons. English only for now.",
       tags: ["worksheet generator", "printable", "whole topic", "index laws", "zero index", "negative indices"]
+    },
+    {
+      title: "Stage 5 Indices A: Suggested Teaching Order",
+      kind: "Lesson plan",
+      url: "/teaching-orders/stage-5/indices-a.html",
+      note: "One page to print, or to open and click: 8 steps for the whole outcome. Each has a question for the class, the tool to open together and the tabs not to skip, the quiz and worksheet sections that go with it, and what to listen for before you move on. Also why it goes in this order, what can move, a short version, what to do before the screen, support and stretch, and the words to say every time.",
+      tags: ["suggested teaching order", "teaching order", "teaching sequence", "scope and sequence", "unit plan", "planning", "printable", "indices A", "indices", "stage 5"]
     }
   ],
 
@@ -5491,6 +5710,13 @@ window.MMT_TOOL_LINKS = {
       url: "/worksheet-creators/stage-5/number/indices-b/",
       note: "Path outcome. Covers apply index laws to algebraic expressions involving negative-integer indices. Basic keeps to the first steps of each content statement; Expected is the whole outcome. Every content statement, with an answer key and reasons. English only for now.",
       tags: ["worksheet generator", "printable", "whole topic", "negative indices"]
+    },
+    {
+      title: "Stage 5 Indices B: Suggested Teaching Order",
+      kind: "Lesson plan",
+      url: "/teaching-orders/stage-5/indices-b.html",
+      note: "One page to print, or to open and click: 4 steps for the whole outcome. Each has a question for the class, the tool to open together and the tabs not to skip, the quiz and worksheet sections that go with it, and what to listen for before you move on. Also why it goes in this order, what can move, a short version, what to do before the screen, support and stretch, and the words to say every time.",
+      tags: ["suggested teaching order", "teaching order", "teaching sequence", "scope and sequence", "unit plan", "planning", "printable", "indices B", "indices", "stage 5"]
     }
   ],
 
@@ -5685,6 +5911,13 @@ window.MMT_TOOL_LINKS = {
       url: "/worksheet-creators/stage-5/number/indices-c/",
       note: "Path outcome. Covers describe surds; apply knowledge of surds to solve problems; describe and use fractional indices. Basic keeps to the first steps of each content statement; Expected is the whole outcome. Every content statement, with an answer key and reasons. English only for now.",
       tags: ["worksheet generator", "printable", "whole topic", "surds", "rationalising", "fractional indices"]
+    },
+    {
+      title: "Stage 5 Indices C: Suggested Teaching Order",
+      kind: "Lesson plan",
+      url: "/teaching-orders/stage-5/indices-c.html",
+      note: "One page to print, or to open and click: 9 steps for the whole outcome. Each has a question for the class, the tool to open together and the tabs not to skip, the quiz and worksheet sections that go with it, and what to listen for before you move on. Also why it goes in this order, what can move, a short version, what to do before the screen, support and stretch, and the words to say every time.",
+      tags: ["suggested teaching order", "teaching order", "teaching sequence", "scope and sequence", "unit plan", "planning", "printable", "indices C", "indices", "stage 5"]
     }
   ],
 
@@ -5807,6 +6040,13 @@ window.MMT_TOOL_LINKS = {
       ideas: ["graph-equations"],
       note: "Printable A4: tables of pairs, graph two lines and read where they cross, estimate then exact, and one, none or infinitely many solutions, Sweet to Spicy, with an answer key that draws the lines.",
       tags: ["worksheet generator", "printable", "graphing linear equations", "point of intersection", "stage 5"]
+    },
+    {
+      title: "Stage 5 Linear Relationships A: Suggested Teaching Order",
+      kind: "Lesson plan",
+      url: "/teaching-orders/stage-5/linear-relationships-a.html",
+      note: "One page to print, or to open and click: 9 steps for the whole outcome. Each has a question for the class, the tool to open together and the tabs not to skip, the quiz and worksheet sections that go with it, and what to listen for before you move on. Also why it goes in this order, what can move, a short version, what to do before the screen, support and stretch, and the words to say every time.",
+      tags: ["suggested teaching order", "teaching order", "teaching sequence", "scope and sequence", "unit plan", "planning", "printable", "linear relationships A", "linear relationships", "stage 5"]
     }
   ],
 
@@ -5897,6 +6137,13 @@ window.MMT_TOOL_LINKS = {
       url: "/worksheet-creators/stage-5/algebra/linear-relationships-b/",
       note: "Core outcome. Covers examine the gradient/slope-intercept form; find the equations of parallel and perpendicular lines. Basic keeps to the first steps of each content statement; Expected is the whole outcome. Every content statement, with an answer key and reasons. English only for now.",
       tags: ["worksheet generator", "printable", "whole topic", "y = mx + c", "parallel lines", "perpendicular lines"]
+    },
+    {
+      title: "Stage 5 Linear Relationships B: Suggested Teaching Order",
+      kind: "Lesson plan",
+      url: "/teaching-orders/stage-5/linear-relationships-b.html",
+      note: "One page to print, or to open and click: 7 steps for the whole outcome. Each has a question for the class, the tool to open together and the tabs not to skip, the quiz and worksheet sections that go with it, and what to listen for before you move on. Also why it goes in this order, what can move, a short version, what to do before the screen, support and stretch, and the words to say every time.",
+      tags: ["suggested teaching order", "teaching order", "teaching sequence", "scope and sequence", "unit plan", "planning", "printable", "linear relationships B", "linear relationships", "stage 5"]
     }
   ],
 
@@ -6027,6 +6274,13 @@ window.MMT_TOOL_LINKS = {
       url: "/worksheet-creators/stage-5/algebra/linear-relationships-c/",
       note: "Path outcome. Covers apply formulas to find the midpoint and gradient/slope of an interval on the Cartesian plane; apply the distance formula to find the distance between 2 points located on the Cartesian plane; use various forms of the equation of a straight line; solve problems by applying coordinate geometry formulas; identify line and rotational symmetries; describe translations, reflections in an axis, and rotations through multiples of 90 degrees on the Cartesian plane, using coordinates. Basic keeps to the first steps of each content statement; Expected is the whole outcome. Every content statement, with an answer key and reasons. English only for now.",
       tags: ["worksheet generator", "printable", "whole topic", "coordinate geometry", "general form", "transformations", "symmetry"]
+    },
+    {
+      title: "Stage 5 Linear Relationships C: Suggested Teaching Order",
+      kind: "Lesson plan",
+      url: "/teaching-orders/stage-5/linear-relationships-c.html",
+      note: "One page to print, or to open and click: 9 steps for the whole outcome. Each has a question for the class, the tool to open together and the tabs not to skip, the quiz and worksheet sections that go with it, and what to listen for before you move on. Also why it goes in this order, what can move, a short version, what to do before the screen, support and stretch, and the words to say every time.",
+      tags: ["suggested teaching order", "teaching order", "teaching sequence", "scope and sequence", "unit plan", "planning", "printable", "linear relationships C", "linear relationships", "stage 5"]
     }
   ],
 
@@ -6149,6 +6403,13 @@ window.MMT_TOOL_LINKS = {
       ideas: ["connections"],
       note: "Our own graphing app. Type y = x² − 4 or y = 2ˣ and see the table, the steps between its rows and the graph together, with a slider for any number in the equation.",
       tags: ["grapher", "graphing calculator", "quadratic", "parabola", "exponential", "table of values", "first differences", "sliders", "graph and equation", "stage 5"]
+    },
+    {
+      title: "Stage 5 Non-linear Relationships A: Suggested Teaching Order",
+      kind: "Lesson plan",
+      url: "/teaching-orders/stage-5/non-linear-relationships-a.html",
+      note: "One page to print, or to open and click: 7 steps for the whole outcome. Each has a question for the class, the tool to open together and the tabs not to skip, the quiz and worksheet sections that go with it, and what to listen for before you move on. Also why it goes in this order, what can move, a short version, what to do before the screen, support and stretch, and the words to say every time.",
+      tags: ["suggested teaching order", "teaching order", "teaching sequence", "scope and sequence", "unit plan", "planning", "printable", "non-linear relationships A", "non-linear relationships", "stage 5"]
     }
   ],
 
@@ -6303,6 +6564,13 @@ window.MMT_TOOL_LINKS = {
       ideas: ["quadratic", "exponential", "distinguish"],
       note: "Our own graphing app. Graph parabolas and exponential curves with their tables, compare them with a straight line on the same axes, and find where they cross. Make this graph has sets for parabolas and exponentials to match.",
       tags: ["grapher", "graphing calculator", "parabola", "exponential curve", "linear or quadratic or exponential", "turning point", "intercepts", "match the graph", "sliders", "stage 5"]
+    },
+    {
+      title: "Stage 5 Non-linear Relationships B: Suggested Teaching Order",
+      kind: "Lesson plan",
+      url: "/teaching-orders/stage-5/non-linear-relationships-b.html",
+      note: "One page to print, or to open and click: 8 steps for the whole outcome. Each has a question for the class, the tool to open together and the tabs not to skip, the quiz and worksheet sections that go with it, and what to listen for before you move on. Also why it goes in this order, what can move, a short version, what to do before the screen, support and stretch, and the words to say every time.",
+      tags: ["suggested teaching order", "teaching order", "teaching sequence", "scope and sequence", "unit plan", "planning", "printable", "non-linear relationships B", "non-linear relationships", "stage 5"]
     }
   ],
 
@@ -6433,6 +6701,13 @@ window.MMT_TOOL_LINKS = {
       ideas: ["parabolas"],
       note: "Ten questions, Sweet to Spicy, from the Move the Graph teaching tool: drag a graph to its new place, say which way and how far, choose the graph or the rule, and write the new equation of a parabola, |x| or √x. The same quiz is listed for functions, so some questions use f(x), domain and range. Saves to the student dashboard.",
       tags: ["quiz", "transformations", "translation", "dilation", "reflection", "shift", "stretch", "y = f(x) + c", "y = f(x - b)", "y = kf(x)", "parabola", "function notation", "spot the mistake", "stage 5", "path"]
+    },
+    {
+      title: "Stage 5 Non-linear Relationships C: Suggested Teaching Order",
+      kind: "Lesson plan",
+      url: "/teaching-orders/stage-5/non-linear-relationships-c.html",
+      note: "One page to print, or to open and click: 9 steps for the whole outcome. Each has a question for the class, the tool to open together and the tabs not to skip, the quiz and worksheet sections that go with it, and what to listen for before you move on. Also why it goes in this order, what can move, a short version, what to do before the screen, support and stretch, and the words to say every time.",
+      tags: ["suggested teaching order", "teaching order", "teaching sequence", "scope and sequence", "unit plan", "planning", "printable", "non-linear relationships C", "non-linear relationships", "stage 5"]
     }
   ],
 
@@ -6515,6 +6790,13 @@ window.MMT_TOOL_LINKS = {
       url: "/worksheet-creators/stage-5/ratios-rates/variation-and-rates-a/",
       note: "Path outcome. Covers identify and describe problems involving direct and inverse variation; identify and describe graphs involving direct and inverse variation; solve problems involving direct and inverse variation and examine the relationship between graphs and equations corresponding to proportionality. Basic keeps to the first steps of each content statement; Expected is the whole outcome. Every content statement, with an answer key and reasons. English only for now.",
       tags: ["worksheet generator", "printable", "whole topic", "direct variation", "inverse variation"]
+    },
+    {
+      title: "Stage 5 Variation and Rates of Change A: Suggested Teaching Order",
+      kind: "Lesson plan",
+      url: "/teaching-orders/stage-5/variation-and-rates-of-change-a.html",
+      note: "One page to print, or to open and click: 6 steps for the whole outcome. Each has a question for the class, the tool to open together and the tabs not to skip, the quiz and worksheet sections that go with it, and what to listen for before you move on. Also why it goes in this order, what can move, a short version, what to do before the screen, support and stretch, and the words to say every time.",
+      tags: ["suggested teaching order", "teaching order", "teaching sequence", "scope and sequence", "unit plan", "planning", "printable", "variation and rates of change A", "variation", "rates of change", "stage 5"]
     }
   ],
 
@@ -6605,6 +6887,13 @@ window.MMT_TOOL_LINKS = {
       url: "/worksheet-creators/stage-5/ratios-rates/variation-and-rates-b/",
       note: "Path outcome. Covers analyse graphs that are decreasing or increasing at a constant rate; analyse the relationship between graphs and variable rates of change; construct graphical representations of rates of change. Basic keeps to the first steps of each content statement; Expected is the whole outcome. Every content statement, with an answer key and reasons. English only for now.",
       tags: ["worksheet generator", "printable", "whole topic", "rates of change", "travel graphs"]
+    },
+    {
+      title: "Stage 5 Variation and Rates of Change B: Suggested Teaching Order",
+      kind: "Lesson plan",
+      url: "/teaching-orders/stage-5/variation-and-rates-of-change-b.html",
+      note: "One page to print, or to open and click: 6 steps for the whole outcome. Each has a question for the class, the tool to open together and the tabs not to skip, the quiz and worksheet sections that go with it, and what to listen for before you move on. Also why it goes in this order, what can move, a short version, what to do before the screen, support and stretch, and the words to say every time.",
+      tags: ["suggested teaching order", "teaching order", "teaching sequence", "scope and sequence", "unit plan", "planning", "printable", "variation and rates of change B", "variation", "rates of change", "stage 5"]
     }
   ],
 
@@ -6711,6 +7000,13 @@ window.MMT_TOOL_LINKS = {
       url: "/worksheet-creators/stage-5/algebra/polynomials/",
       note: "Path outcome. Covers define and operate with polynomials; divide polynomials; apply the factor and remainder theorems to solve problems; graph polynomials. Basic keeps to the first steps of each content statement; Expected is the whole outcome. Every content statement, with an answer key and reasons. English only for now.",
       tags: ["worksheet generator", "printable", "whole topic", "polynomials", "factor theorem", "remainder theorem"]
+    },
+    {
+      title: "Stage 5 Polynomials: Suggested Teaching Order",
+      kind: "Lesson plan",
+      url: "/teaching-orders/stage-5/polynomials.html",
+      note: "One page to print, or to open and click: 9 steps for the whole outcome. Each has a question for the class, the tool to open together and the tabs not to skip, the quiz and worksheet sections that go with it, and what to listen for before you move on. Also why it goes in this order, what can move, a short version, what to do before the screen, support and stretch, and the words to say every time.",
+      tags: ["suggested teaching order", "teaching order", "teaching sequence", "scope and sequence", "unit plan", "planning", "printable", "polynomials", "stage 5"]
     }
   ],
 
@@ -6801,6 +7097,13 @@ window.MMT_TOOL_LINKS = {
       url: "/worksheet-creators/stage-5/algebra/logarithms/",
       note: "Path outcome. Covers examine logarithms both numerically and graphically; establish and apply the laws of logarithms to solve problems. Basic keeps to the first steps of each content statement; Expected is the whole outcome. Every content statement, with an answer key and reasons. English only for now.",
       tags: ["worksheet generator", "printable", "whole topic", "logarithms", "log laws", "exponential equations"]
+    },
+    {
+      title: "Stage 5 Logarithms: Suggested Teaching Order",
+      kind: "Lesson plan",
+      url: "/teaching-orders/stage-5/logarithms.html",
+      note: "One page to print, or to open and click: 8 steps for the whole outcome. Each has a question for the class, the tool to open together and the tabs not to skip, the quiz and worksheet sections that go with it, and what to listen for before you move on. Also why it goes in this order, what can move, a short version, what to do before the screen, support and stretch, and the words to say every time.",
+      tags: ["suggested teaching order", "teaching order", "teaching sequence", "scope and sequence", "unit plan", "planning", "printable", "logarithms", "stage 5"]
     }
   ],
 
@@ -6899,6 +7202,13 @@ window.MMT_TOOL_LINKS = {
       url: "/worksheet-creators/stage-5/algebra/functions-and-other-graphs/",
       note: "Path outcome. Covers define relations and functions, and use function notation; find the domain and range of a function and graph functions; graph regions corresponding to linear inequalities in one and 2 variables. Basic keeps to the first steps of each content statement; Expected is the whole outcome. Every content statement, with an answer key and reasons. English only for now.",
       tags: ["worksheet generator", "printable", "whole topic", "functions", "domain and range", "inequality regions"]
+    },
+    {
+      title: "Stage 5 Functions and Other Graphs: Suggested Teaching Order",
+      kind: "Lesson plan",
+      url: "/teaching-orders/stage-5/functions-and-other-graphs.html",
+      note: "One page to print, or to open and click: 7 steps for the whole outcome. Each has a question for the class, the tool to open together and the tabs not to skip, the quiz and worksheet sections that go with it, and what to listen for before you move on. Also why it goes in this order, what can move, a short version, what to do before the screen, support and stretch, and the words to say every time.",
+      tags: ["suggested teaching order", "teaching order", "teaching sequence", "scope and sequence", "unit plan", "planning", "printable", "functions and other graphs", "functions", "other graphs", "stage 5"]
     }
   ],
 
@@ -6997,6 +7307,13 @@ window.MMT_TOOL_LINKS = {
       url: "/worksheet-creators/stage-5/number/numbers-of-any-magnitude/",
       note: "Core outcome. Covers identify and describe very small and very large measurements; find absolute and percentage error; estimate and round numbers to a specified degree of accuracy; express numbers in scientific notation. Basic keeps to the first steps of each content statement; Expected is the whole outcome. Every content statement, with an answer key and reasons. English only for now.",
       tags: ["worksheet generator", "printable", "whole topic", "scientific notation", "significant figures", "error", "SI prefixes"]
+    },
+    {
+      title: "Stage 5 Numbers of Any Magnitude: Suggested Teaching Order",
+      kind: "Lesson plan",
+      url: "/teaching-orders/stage-5/numbers-of-any-magnitude.html",
+      note: "One page to print, or to open and click: 8 steps for the whole outcome. Each has a question for the class, the tool to open together and the tabs not to skip, the quiz and worksheet sections that go with it, and what to listen for before you move on. Also why it goes in this order, what can move, a short version, what to do before the screen, support and stretch, and the words to say every time.",
+      tags: ["suggested teaching order", "teaching order", "teaching sequence", "scope and sequence", "unit plan", "planning", "printable", "numbers of any magnitude", "stage 5"]
     }
   ],
 
@@ -7063,6 +7380,13 @@ window.MMT_TOOL_LINKS = {
       url: "/worksheet-creators/stage-5/measurement-space/trigonometry-a/",
       note: "Core outcome. Covers demonstrate and explain the constancy of trigonometric ratios for a given angle in right-angled triangles; apply trigonometry to solve right-angled triangle problems. Basic keeps to the first steps of each content statement; Expected is the whole outcome. Every content statement, with an answer key and reasons. English only for now.",
       tags: ["worksheet generator", "printable", "whole topic", "trigonometry", "SOH CAH TOA", "right-angled triangles"]
+    },
+    {
+      title: "Stage 5 Trigonometry A: Suggested Teaching Order",
+      kind: "Lesson plan",
+      url: "/teaching-orders/stage-5/trigonometry-a.html",
+      note: "One page to print, or to open and click: 6 steps for the whole outcome. Each has a question for the class, the tool to open together and the tabs not to skip, the quiz and worksheet sections that go with it, and what to listen for before you move on. Also why it goes in this order, what can move, a short version, what to do before the screen, support and stretch, and the words to say every time.",
+      tags: ["suggested teaching order", "teaching order", "teaching sequence", "scope and sequence", "unit plan", "planning", "printable", "trigonometry A", "trigonometry", "stage 5"]
     }
   ],
 
@@ -7145,6 +7469,13 @@ window.MMT_TOOL_LINKS = {
       url: "/worksheet-creators/stage-5/measurement-space/trigonometry-b/",
       note: "Core outcome. Covers solve right-angled triangle problems involving angles of elevation and depression; solve right-angled triangle problems involving bearings. Basic keeps to the first steps of each content statement; Expected is the whole outcome. Every content statement, with an answer key and reasons. English only for now.",
       tags: ["worksheet generator", "printable", "whole topic", "elevation", "depression", "bearings"]
+    },
+    {
+      title: "Stage 5 Trigonometry B: Suggested Teaching Order",
+      kind: "Lesson plan",
+      url: "/teaching-orders/stage-5/trigonometry-b.html",
+      note: "One page to print, or to open and click: 7 steps for the whole outcome. Each has a question for the class, the tool to open together and the tabs not to skip, the quiz and worksheet sections that go with it, and what to listen for before you move on. Also why it goes in this order, what can move, a short version, what to do before the screen, support and stretch, and the words to say every time.",
+      tags: ["suggested teaching order", "teaching order", "teaching sequence", "scope and sequence", "unit plan", "planning", "printable", "trigonometry B", "trigonometry", "stage 5"]
     }
   ],
 
@@ -7235,6 +7566,13 @@ window.MMT_TOOL_LINKS = {
       url: "/worksheet-creators/stage-5/measurement-space/trigonometry-c/",
       note: "Path outcome. Covers solve 3-dimensional problems involving right-angled triangles; apply the sine, cosine and area rules to any triangle and solve related problems. Basic keeps to the first steps of each content statement; Expected is the whole outcome. Every content statement, with an answer key and reasons. English only for now.",
       tags: ["worksheet generator", "printable", "whole topic", "sine rule", "cosine rule", "area rule", "3D trigonometry"]
+    },
+    {
+      title: "Stage 5 Trigonometry C: Suggested Teaching Order",
+      kind: "Lesson plan",
+      url: "/teaching-orders/stage-5/trigonometry-c.html",
+      note: "One page to print, or to open and click: 7 steps for the whole outcome. Each has a question for the class, the tool to open together and the tabs not to skip, the quiz and worksheet sections that go with it, and what to listen for before you move on. Also why it goes in this order, what can move, a short version, what to do before the screen, support and stretch, and the words to say every time.",
+      tags: ["suggested teaching order", "teaching order", "teaching sequence", "scope and sequence", "unit plan", "planning", "printable", "trigonometry C", "trigonometry", "stage 5"]
     }
   ],
 
@@ -7325,6 +7663,13 @@ window.MMT_TOOL_LINKS = {
       url: "/worksheet-creators/stage-5/measurement-space/area-and-surface-area-a/",
       note: "Core outcome. Covers solve problems involving areas and surface areas; develop and apply the formula for surface areas of cylinders; solve problems involving surface areas of cylinders and related composite solids. Basic keeps to the first steps of each content statement; Expected is the whole outcome. Every content statement, with an answer key and reasons. English only for now.",
       tags: ["worksheet generator", "printable", "whole topic", "surface area", "prisms", "cylinders", "composite area"]
+    },
+    {
+      title: "Stage 5 Area and Surface Area A: Suggested Teaching Order",
+      kind: "Lesson plan",
+      url: "/teaching-orders/stage-5/area-and-surface-area-a.html",
+      note: "One page to print, or to open and click: 9 steps for the whole outcome. Each has a question for the class, the tool to open together and the tabs not to skip, the quiz and worksheet sections that go with it, and what to listen for before you move on. Also why it goes in this order, what can move, a short version, what to do before the screen, support and stretch, and the words to say every time.",
+      tags: ["suggested teaching order", "teaching order", "teaching sequence", "scope and sequence", "unit plan", "planning", "printable", "area and surface area A", "area", "surface area", "stage 5"]
     }
   ],
 
@@ -7391,6 +7736,13 @@ window.MMT_TOOL_LINKS = {
       url: "/worksheet-creators/stage-5/measurement-space/area-and-surface-area-b/",
       note: "Path outcome. Covers solve problems involving surface areas. Basic keeps to the first steps of each content statement; Expected is the whole outcome. Every content statement, with an answer key and reasons. English only for now.",
       tags: ["worksheet generator", "printable", "whole topic", "surface area", "pyramids", "cones", "spheres"]
+    },
+    {
+      title: "Stage 5 Area and Surface Area B: Suggested Teaching Order",
+      kind: "Lesson plan",
+      url: "/teaching-orders/stage-5/area-and-surface-area-b.html",
+      note: "One page to print, or to open and click: 6 steps for the whole outcome. Each has a question for the class, the tool to open together and the tabs not to skip, the quiz and worksheet sections that go with it, and what to listen for before you move on. Also why it goes in this order, what can move, a short version, what to do before the screen, support and stretch, and the words to say every time.",
+      tags: ["suggested teaching order", "teaching order", "teaching sequence", "scope and sequence", "unit plan", "planning", "printable", "area and surface area B", "area", "surface area", "stage 5"]
     }
   ],
 
@@ -7449,6 +7801,13 @@ window.MMT_TOOL_LINKS = {
       url: "/worksheet-creators/stage-5/measurement-space/volume-a/",
       note: "Core outcome. Covers solve problems involving composite solids consisting of right prisms and cylinders. Basic keeps to the first steps of each content statement; Expected is the whole outcome. Every content statement, with an answer key and reasons. English only for now.",
       tags: ["worksheet generator", "printable", "whole topic", "volume", "prisms", "cylinders", "capacity"]
+    },
+    {
+      title: "Stage 5 Volume A: Suggested Teaching Order",
+      kind: "Lesson plan",
+      url: "/teaching-orders/stage-5/volume-a.html",
+      note: "One page to print, or to open and click: 6 steps for the whole outcome. Each has a question for the class, the tool to open together and the tabs not to skip, the quiz and worksheet sections that go with it, and what to listen for before you move on. Also why it goes in this order, what can move, a short version, what to do before the screen, support and stretch, and the words to say every time.",
+      tags: ["suggested teaching order", "teaching order", "teaching sequence", "scope and sequence", "unit plan", "planning", "printable", "volume A", "volume", "stage 5"]
     }
   ],
 
@@ -7507,6 +7866,13 @@ window.MMT_TOOL_LINKS = {
       url: "/worksheet-creators/stage-5/measurement-space/volume-b/",
       note: "Path outcome. Covers solve problems involving volumes. Basic keeps to the first steps of each content statement; Expected is the whole outcome. Every content statement, with an answer key and reasons. English only for now.",
       tags: ["worksheet generator", "printable", "whole topic", "volume", "pyramids", "cones", "spheres"]
+    },
+    {
+      title: "Stage 5 Volume B: Suggested Teaching Order",
+      kind: "Lesson plan",
+      url: "/teaching-orders/stage-5/volume-b.html",
+      note: "One page to print, or to open and click: 6 steps for the whole outcome. Each has a question for the class, the tool to open together and the tabs not to skip, the quiz and worksheet sections that go with it, and what to listen for before you move on. Also why it goes in this order, what can move, a short version, what to do before the screen, support and stretch, and the words to say every time.",
+      tags: ["suggested teaching order", "teaching order", "teaching sequence", "scope and sequence", "unit plan", "planning", "printable", "volume B", "volume", "stage 5"]
     }
   ],
 
@@ -7581,6 +7947,13 @@ window.MMT_TOOL_LINKS = {
       url: "/worksheet-creators/stage-5/measurement-space/geometrical-figures-a/",
       note: "Core outcome. Covers identify and describe the properties of similar figures; solve problems using ratio and scale factors in similar figures. Basic keeps to the first steps of each content statement; Expected is the whole outcome. Every content statement, with an answer key and reasons. English only for now.",
       tags: ["worksheet generator", "printable", "whole topic", "similar figures", "scale factor", "scale drawings"]
+    },
+    {
+      title: "Stage 5 Properties of Geometrical Figures A: Suggested Teaching Order",
+      kind: "Lesson plan",
+      url: "/teaching-orders/stage-5/properties-of-geometrical-figures-a.html",
+      note: "One page to print, or to open and click: 5 steps for the whole outcome. Each has a question for the class, the tool to open together and the tabs not to skip, the quiz and worksheet sections that go with it, and what to listen for before you move on. Also why it goes in this order, what can move, a short version, what to do before the screen, support and stretch, and the words to say every time.",
+      tags: ["suggested teaching order", "teaching order", "teaching sequence", "scope and sequence", "unit plan", "planning", "printable", "properties of geometrical figures A", "properties of geometrical figures", "stage 5"]
     }
   ],
 
@@ -7679,6 +8052,13 @@ window.MMT_TOOL_LINKS = {
       url: "/worksheet-creators/stage-5/measurement-space/geometrical-figures-b/",
       note: "Path outcome. Covers identify and explain congruence; develop and use the conditions for congruent triangles; develop and apply the minimum conditions for triangles to be similar; establish and apply properties of similar shapes and solids; apply logical reasoning to numerical problems involving plane shapes. Basic keeps to the first steps of each content statement; Expected is the whole outcome. Every content statement, with an answer key and reasons. English only for now.",
       tags: ["worksheet generator", "printable", "whole topic", "congruence", "similarity", "geometric reasoning"]
+    },
+    {
+      title: "Stage 5 Properties of Geometrical Figures B: Suggested Teaching Order",
+      kind: "Lesson plan",
+      url: "/teaching-orders/stage-5/properties-of-geometrical-figures-b.html",
+      note: "One page to print, or to open and click: 8 steps for the whole outcome. Each has a question for the class, the tool to open together and the tabs not to skip, the quiz and worksheet sections that go with it, and what to listen for before you move on. Also why it goes in this order, what can move, a short version, what to do before the screen, support and stretch, and the words to say every time.",
+      tags: ["suggested teaching order", "teaching order", "teaching sequence", "scope and sequence", "unit plan", "planning", "printable", "properties of geometrical figures B", "properties of geometrical figures", "stage 5"]
     }
   ],
 
@@ -7762,6 +8142,13 @@ window.MMT_TOOL_LINKS = {
       ideas: ["formal-proofs", "proofs"],
       note: "Path outcome. Covers construct formal proofs involving congruent and similar triangles; apply logical reasoning to proofs involving plane shapes. Basic keeps to the first steps of each content statement; Expected is the whole outcome. Every content statement, with an answer key and reasons. English only for now.",
       tags: ["worksheet generator", "printable", "whole topic", "geometric proofs", "congruent triangles", "quadrilaterals"]
+    },
+    {
+      title: "Stage 5 Properties of Geometrical Figures C: Suggested Teaching Order",
+      kind: "Lesson plan",
+      url: "/teaching-orders/stage-5/properties-of-geometrical-figures-c.html",
+      note: "One page to print, or to open and click: 8 steps for the whole outcome. Each has a question for the class, the tool to open together and the tabs not to skip, the quiz and worksheet sections that go with it, and what to listen for before you move on. Also why it goes in this order, what can move, a short version, what to do before the screen, support and stretch, and the words to say every time.",
+      tags: ["suggested teaching order", "teaching order", "teaching sequence", "scope and sequence", "unit plan", "planning", "printable", "properties of geometrical figures C", "properties of geometrical figures", "stage 5"]
     }
   ],
 
@@ -7924,6 +8311,13 @@ window.MMT_TOOL_LINKS = {
       url: "/worksheet-creators/stage-5/measurement-space/circle-geometry/",
       note: "Path outcome. Covers prove and apply angle and chord properties of circles; prove and apply tangent and secant properties of circles. Basic keeps to the first steps of each content statement; Expected is the whole outcome. Every content statement, with an answer key and reasons. English only for now.",
       tags: ["worksheet generator", "printable", "whole topic", "circle geometry", "tangents", "chords", "cyclic quadrilaterals"]
+    },
+    {
+      title: "Stage 5 Circle Geometry: Suggested Teaching Order",
+      kind: "Lesson plan",
+      url: "/teaching-orders/stage-5/circle-geometry.html",
+      note: "Two sides of A4 to print, or to open and click: 12 steps for the whole outcome. Each has a question for the class, the tool to open together and the tabs not to skip, the quiz and worksheet sections that go with it, and what to listen for before you move on. Also why it goes in this order, what can move, a short version, what to do before the screen, support and stretch, and the words to say every time.",
+      tags: ["suggested teaching order", "teaching order", "teaching sequence", "scope and sequence", "unit plan", "planning", "printable", "circle geometry", "stage 5"]
     }
   ],
 
@@ -8030,6 +8424,13 @@ window.MMT_TOOL_LINKS = {
       url: "/worksheet-creators/stage-5/measurement-space/introduction-to-networks/",
       note: "Path outcome. Covers examine and describe a graph/network; define a planar graph and apply Euler’s formula for planar graphs; explain the concept of Eulerian trails and circuits in the context of the Königsberg bridges problem. Basic keeps to the first steps of each content statement; Expected is the whole outcome. Every content statement, with an answer key and reasons. English only for now.",
       tags: ["worksheet generator", "printable", "whole topic", "networks", "Euler", "planar graphs", "Eulerian trails"]
+    },
+    {
+      title: "Stage 5 Introduction to Networks: Suggested Teaching Order",
+      kind: "Lesson plan",
+      url: "/teaching-orders/stage-5/introduction-to-networks.html",
+      note: "One page to print, or to open and click: 10 steps for the whole outcome. Each has a question for the class, the tool to open together and the tabs not to skip, the quiz and worksheet sections that go with it, and what to listen for before you move on. Also why it goes in this order, what can move, a short version, what to do before the screen, support and stretch, and the words to say every time.",
+      tags: ["suggested teaching order", "teaching order", "teaching sequence", "scope and sequence", "unit plan", "planning", "printable", "introduction to networks", "stage 5"]
     }
   ],
 
@@ -8128,6 +8529,13 @@ window.MMT_TOOL_LINKS = {
       url: "/worksheet-creators/stage-5/statistics-probability/data-analysis-a/",
       note: "Core outcome. Covers examine standard deviation as a measure of spread; determine quartiles and interquartile range; represent datasets using box plots and use them to compare datasets. Basic keeps to the first steps of each content statement; Expected is the whole outcome. Every content statement, with an answer key and reasons. English only for now.",
       tags: ["worksheet generator", "printable", "whole topic", "box plots", "quartiles", "standard deviation"]
+    },
+    {
+      title: "Stage 5 Data Analysis A: Suggested Teaching Order",
+      kind: "Lesson plan",
+      url: "/teaching-orders/stage-5/data-analysis-a.html",
+      note: "One page to print, or to open and click: 9 steps for the whole outcome. Each has a question for the class, the tool to open together and the tabs not to skip, the quiz and worksheet sections that go with it, and what to listen for before you move on. Also why it goes in this order, what can move, a short version, what to do before the screen, support and stretch, and the words to say every time.",
+      tags: ["suggested teaching order", "teaching order", "teaching sequence", "scope and sequence", "unit plan", "planning", "printable", "data analysis A", "data analysis", "stage 5"]
     }
   ],
 
@@ -8194,6 +8602,13 @@ window.MMT_TOOL_LINKS = {
       url: "/worksheet-creators/stage-5/statistics-probability/data-analysis-b/",
       note: "Core outcome. Covers identify and describe numerical datasets involving 2 variables; represent datasets involving 2 numerical variables, using a scatter plot and a line of best fit, by eye; interpret data involving 2 numerical variables, using graphical representations. Basic keeps to the first steps of each content statement; Expected is the whole outcome. Every content statement, with an answer key and reasons. English only for now.",
       tags: ["worksheet generator", "printable", "whole topic", "bivariate data", "scatter plots", "line of best fit"]
+    },
+    {
+      title: "Stage 5 Data Analysis B: Suggested Teaching Order",
+      kind: "Lesson plan",
+      url: "/teaching-orders/stage-5/data-analysis-b.html",
+      note: "One page to print, or to open and click: 6 steps for the whole outcome. Each has a question for the class, the tool to open together and the tabs not to skip, the quiz and worksheet sections that go with it, and what to listen for before you move on. Also why it goes in this order, what can move, a short version, what to do before the screen, support and stretch, and the words to say every time.",
+      tags: ["suggested teaching order", "teaching order", "teaching sequence", "scope and sequence", "unit plan", "planning", "printable", "data analysis B", "data analysis", "stage 5"]
     }
   ],
 
@@ -8268,6 +8683,13 @@ window.MMT_TOOL_LINKS = {
       url: "/worksheet-creators/stage-5/statistics-probability/data-analysis-c/",
       note: "Path outcome. Covers plan and conduct a statistical inquiry into a question of interest; examine reports of studies in digital media and elsewhere for information on their planning and implementation. Basic keeps to the first steps of each content statement; Expected is the whole outcome. Every content statement, with an answer key and reasons. English only for now.",
       tags: ["worksheet generator", "printable", "whole topic", "sampling", "bias", "statistical inquiry"]
+    },
+    {
+      title: "Stage 5 Data Analysis C: Suggested Teaching Order",
+      kind: "Lesson plan",
+      url: "/teaching-orders/stage-5/data-analysis-c.html",
+      note: "One page to print, or to open and click: 7 steps for the whole outcome. Each has a question for the class, the tool to open together and the tabs not to skip, the quiz and worksheet sections that go with it, and what to listen for before you move on. Also why it goes in this order, what can move, a short version, what to do before the screen, support and stretch, and the words to say every time.",
+      tags: ["suggested teaching order", "teaching order", "teaching sequence", "scope and sequence", "unit plan", "planning", "printable", "data analysis C", "data analysis", "stage 5"]
     }
   ],
 
@@ -8391,6 +8813,13 @@ window.MMT_TOOL_LINKS = {
       note: "Printable A4 worksheets, Sweet to Spicy, on the teaching tool's area model: half the x term and the corner (the strips taken away for a negative x term), the perfect square identity, the corner filled from the ones, completed square form, solve with the two equal squares, the smallest value and turning point, spot the mistake, in context, and the proof of the quadratic formula (Spicy). Steps and pictures fade as the levels climb; positive areas by default, negative examples and a ≠ 1 as options. Exact answers, an answer key with the working, English, Arabic or Farsi.",
       tags: ["complete the square", "completing the square", "quadratic", "quadratic equations", "worksheet", "printable", "area model", "algebra tiles", "completed square form", "solving quadratics", "turning point", "minimum", "surds", "exact answers", "spot the mistake", "answer key", "differentiated", "arabic", "farsi", "stage 5", "path"]
     },
+    {
+      title: "Stage 5 Algebraic Techniques B: Suggested Teaching Order",
+      kind: "Lesson plan",
+      url: "/teaching-orders/stage-5/algebraic-techniques-b.html",
+      note: "One page to print, or to open and click: 9 steps for the whole outcome. Each has a question for the class, the tool to open together and the tabs not to skip, the quiz and worksheet sections that go with it, and what to listen for before you move on. Also why it goes in this order, what can move, a short version, what to do before the screen, support and stretch, and the words to say every time.",
+      tags: ["suggested teaching order", "teaching order", "teaching sequence", "scope and sequence", "unit plan", "planning", "printable", "algebraic techniques B", "algebraic techniques", "stage 5"]
+    }
   ],
 
   "MA5-ALG-C-01": [
@@ -8496,6 +8925,13 @@ window.MMT_TOOL_LINKS = {
       ideas: ["distributive"],
       note: "Printable worksheets: tick \u201cInvolving brackets\u201d and \u201cHarder\u201d for equations that need the brackets expanded and like terms collected, including the half-expanded bracket and lost-sign mistakes to spot. With an answer key.",
       tags: ["worksheet generator", "printable", "expand", "brackets", "collect like terms"]
+    },
+    {
+      title: "Stage 5 Algebraic Techniques A: Suggested Teaching Order",
+      kind: "Lesson plan",
+      url: "/teaching-orders/stage-5/algebraic-techniques-a.html",
+      note: "One page to print, or to open and click: 9 steps for the whole outcome. Each has a question for the class, the tool to open together and the tabs not to skip, the quiz and worksheet sections that go with it, and what to listen for before you move on. Also why it goes in this order, what can move, a short version, what to do before the screen, support and stretch, and the words to say every time.",
+      tags: ["suggested teaching order", "teaching order", "teaching sequence", "scope and sequence", "unit plan", "planning", "printable", "algebraic techniques A", "algebraic techniques", "stage 5"]
     }
   ],
   "MA5-EQU-C-01": [
@@ -8625,6 +9061,13 @@ window.MMT_TOOL_LINKS = {
       ideas: ["three-steps", "one-fraction", "word-problems"],
       note: "Every kind of multi-step equation, Sweet to Spicy: two-step, grouping, both sides, fractions and harder ones. Saves to the student dashboard.",
       tags: ["equations", "double number line", "student quiz"]
+    },
+    {
+      title: "Stage 5 Equations A: Suggested Teaching Order",
+      kind: "Lesson plan",
+      url: "/teaching-orders/stage-5/equations-a.html",
+      note: "One page to print, or to open and click: 7 steps for the whole outcome. Each has a question for the class, the tool to open together and the tabs not to skip, the quiz and worksheet sections that go with it, and what to listen for before you move on. Also why it goes in this order, what can move, a short version, what to do before the screen, support and stretch, and the words to say every time.",
+      tags: ["suggested teaching order", "teaching order", "teaching sequence", "scope and sequence", "unit plan", "planning", "printable", "equations A", "equations", "stage 5"]
     }
   ],
   "MA5-EQU-P-01": [
@@ -8771,6 +9214,13 @@ window.MMT_TOOL_LINKS = {
       note: "Printable A4 worksheets, Sweet to Spicy: the area model's grid (find the middle pieces and the sides), a product is 0 only if a factor is 0, factorise then solve, make one side 0 first, non-monic quadratics, the quick test b² − 4ac, the formula and completing the square (exact and 2 decimal places), word problems, spot the mistake, working backwards, equations that reduce to quadratics and fluency. Frames to fill at Sweet and Mild, lines at Medium and Spicy; the answer key fills the grid and sets out the working.",
       tags: ["worksheet generator", "printable", "quadratic equations", "zero product", "factorise", "area model", "non-monic", "quadratic formula", "completing the square", "discriminant", "answer key", "differentiated", "stage 5", "path"]
     },
+    {
+      title: "Stage 5 Equations B: Suggested Teaching Order",
+      kind: "Lesson plan",
+      url: "/teaching-orders/stage-5/equations-b.html",
+      note: "One page to print, or to open and click: 8 steps for the whole outcome. Each has a question for the class, the tool to open together and the tabs not to skip, the quiz and worksheet sections that go with it, and what to listen for before you move on. Also why it goes in this order, what can move, a short version, what to do before the screen, support and stretch, and the words to say every time.",
+      tags: ["suggested teaching order", "teaching order", "teaching sequence", "scope and sequence", "unit plan", "planning", "printable", "equations B", "equations", "stage 5"]
+    }
   ],
 
   "MA5-EQU-P-02": [
@@ -8997,6 +9447,13 @@ window.MMT_TOOL_LINKS = {
       note: "Ten questions at one level, Sweet to Spicy, on both halves of completing the square: completed square form and the smallest value, then solving with exact answers; Spicy adds the proof of the quadratic formula and the discriminant. The teaching tool's board beside the question at Sweet and Mild, and on request at Medium and Spicy (recorded); it never shows the answer before the question is checked. Only the first check scores. Saves to the student dashboard.",
       tags: ["student quiz", "complete the square", "completing the square", "completed square form", "quadratic equations", "quadratic formula", "proof", "discriminant", "mixed", "stage 5", "path"]
     },
+    {
+      title: "Stage 5 Equations C: Suggested Teaching Order",
+      kind: "Lesson plan",
+      url: "/teaching-orders/stage-5/equations-c.html",
+      note: "Two sides of A4 to print, or to open and click: 10 steps for the whole outcome. Each has a question for the class, the tool to open together and the tabs not to skip, the quiz and worksheet sections that go with it, and what to listen for before you move on. Also why it goes in this order, what can move, a short version, what to do before the screen, support and stretch, and the words to say every time.",
+      tags: ["suggested teaching order", "teaching order", "teaching sequence", "scope and sequence", "unit plan", "planning", "printable", "equations C", "equations", "stage 5"]
+    }
   ],
 
   "MA5-TRG-P-02": [
@@ -9094,6 +9551,13 @@ window.MMT_TOOL_LINKS = {
       ideas: ["unit-circle", "trig-equations"],
       note: "Ten questions taken in turn from The Unit Circle and Graphs, Exact Values and Trigonometric Equations quizzes at the level chosen, Sweet to Spicy. Saves to the student dashboard.",
       tags: ["quiz", "mixed", "unit circle", "exact values", "trigonometric equations", "stage 5", "path", "trigonometry d"]
+    },
+    {
+      title: "Stage 5 Trigonometry D: Suggested Teaching Order",
+      kind: "Lesson plan",
+      url: "/teaching-orders/stage-5/trigonometry-d.html",
+      note: "One page to print, or to open and click: 7 steps for the whole outcome. Each has a question for the class, the tool to open together and the tabs not to skip, the quiz and worksheet sections that go with it, and what to listen for before you move on. Also why it goes in this order, what can move, a short version, what to do before the screen, support and stretch, and the words to say every time.",
+      tags: ["suggested teaching order", "teaching order", "teaching sequence", "scope and sequence", "unit plan", "planning", "printable", "trigonometry D", "trigonometry", "stage 5"]
     }
   ],
 
@@ -9263,6 +9727,13 @@ window.MMT_TOOL_LINKS = {
       url: "/interactive-tools/stage-5/statistics-probability/financial-expectation-spinner/",
       note: "Spinner simulation framed around expected financial return over repeated trials.",
       tags: ["probability", "expected value", "financial", "simulation", "spinner"]
+    },
+    {
+      title: "Stage 5 Financial Mathematics A: Suggested Teaching Order",
+      kind: "Lesson plan",
+      url: "/teaching-orders/stage-5/financial-mathematics-a.html",
+      note: "One page to print, or to open and click: 10 steps for the whole outcome. Each has a question for the class, the tool to open together and the tabs not to skip, the quiz and worksheet sections that go with it, and what to listen for before you move on. Also why it goes in this order, what can move, a short version, what to do before the screen, support and stretch, and the words to say every time.",
+      tags: ["suggested teaching order", "teaching order", "teaching sequence", "scope and sequence", "unit plan", "planning", "printable", "financial mathematics A", "financial mathematics", "stage 5"]
     }
   ],
 
@@ -9283,11 +9754,11 @@ window.MMT_TOOL_LINKS = {
       tags: ["worksheet generator", "printable", "whole topic", "probability", "tree diagrams", "multistage"]
     },
     {
-      title: "Stage 5 Probability: What to Open, and When",
+      title: "Stage 5 Probability: Suggested Teaching Order",
       kind: "Lesson plan",
       url: "/interactive-tools/stage-5/statistics-probability/two-shots/teaching-order.html",
-      note: "One page to print: a teaching order for the whole of Stage 5 probability in 11 steps, Core then Path. Each step has a question for the class, the tool to open and the tabs not to skip, the quiz and worksheet that go with it, and what to listen for before you move on.",
-      tags: ["teaching order", "teaching sequence", "unit plan", "scope and sequence", "lesson plan", "printable", "one page", "probability", "multistage", "simulation", "venn diagram", "two-way table", "conditional probability"]
+      note: "One page to print: a suggested teaching order for the whole of Stage 5 probability in 11 steps, Core then Path. Each step has a question for the class, the tool to open and the tabs not to skip, the quiz and worksheet that go with it, and what to listen for before you move on.",
+      tags: ["suggested teaching order", "teaching order", "teaching sequence", "unit plan", "scope and sequence", "lesson plan", "printable", "one page", "probability", "multistage", "simulation", "venn diagram", "two-way table", "conditional probability"]
     },
     {
       title: "Two Shots: Both, One or None",
@@ -9500,11 +9971,11 @@ window.MMT_TOOL_LINKS = {
       tags: ["quiz", "probability", "mixed", "revision", "venn diagrams", "two-way tables", "and or not", "conditional probability", "mutually exclusive", "claims", "algebra", "equations", "stage 5", "path"]
     },
     {
-      title: "Stage 5 Probability: What to Open, and When",
+      title: "Stage 5 Probability: Suggested Teaching Order",
       kind: "Lesson plan",
       url: "/interactive-tools/stage-5/statistics-probability/two-shots/teaching-order.html",
-      note: "One page to print: a teaching order for the whole of Stage 5 probability in 11 steps, Core then Path. Each step has a question for the class, the tool to open and the tabs not to skip, the quiz and worksheet that go with it, and what to listen for before you move on.",
-      tags: ["teaching order", "teaching sequence", "unit plan", "scope and sequence", "lesson plan", "printable", "one page", "probability", "multistage", "simulation", "venn diagram", "two-way table", "conditional probability"]
+      note: "One page to print: a suggested teaching order for the whole of Stage 5 probability in 11 steps, Core then Path. Each step has a question for the class, the tool to open and the tabs not to skip, the quiz and worksheet that go with it, and what to listen for before you move on.",
+      tags: ["suggested teaching order", "teaching order", "teaching sequence", "unit plan", "scope and sequence", "lesson plan", "printable", "one page", "probability", "multistage", "simulation", "venn diagram", "two-way table", "conditional probability"]
     },
     {
       title: "Venn Diagrams: Guess My Rules",

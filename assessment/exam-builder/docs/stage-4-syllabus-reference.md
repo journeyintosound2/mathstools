@@ -20,8 +20,8 @@ codes for build planning; every prompt in the banks is original.
 | MA4-ALG-C-01 | Algebraic Techniques | `question-banks/algebraic-techniques/` | 28 | 7 types added 29 Dec 2026 (`letters-laws-factors.js`) |
 | MA4-EQU-C-01 | Equations | `question-banks/equations/` | 28 | 28 December 2026, evening: **+5** (what x stands for, which equation fits a story, what the answer means, how many solutions x² = c has, formulas that lead to x² = c), and bar models with the number beside every x. 28 December 2026 (`tools/stage4-equations.mjs`): two inequality types moved out (they are Stage 5, Equations B); **+2** for exact and decimal answers to x² = c and ax² = c; pronumerals on both sides take 2 steps; formulas mostly leave an equation to solve |
 | MA4-LIN-C-01 | Cartesian Plane and Linear Relationships | `question-banks/linear-relationships/` | 32 | December 2026: + figure 0, which figure, the start and the step, which one doesn’t belong, points between two points, step races, lines that never meet, an equation with two graphs, two deals. The five gradient and intercept types are Stage 5 content: `extension: true`, off until ticked |
-| MA4-LEN-C-01 | Length | `question-banks/length/` | 21 | unchanged |
-| MA4-ARE-C-01 | Area | `question-banks/area/` | 23 | unchanged |
+| MA4-LEN-C-01 | Length | `question-banks/length/` | 30 | 9 types added 30 Dec 2026 (`extra-types.js`) |
+| MA4-ARE-C-01 | Area | `question-banks/area/` | 23 | same types, 30 December 2026 (`tools/stage4-area.mjs`): “choose a unit” is now “which one can’t be right?”; lengths that aren’t needed; more shapes on squares; kites and parallelograms in composite figures; false lines of working and pictures that said another length put right; rings and joined shapes drawn to their own proportions |
 | MA4-VOL-C-01 | **Volume** | `question-banks/volume/` | 17 | **new** |
 | MA4-PYT-C-01 | Pythagoras Theorem | `question-banks/pythagoras/` | 17 | **+1**; 5 types about areas added 29 Dec 2026 (`extra-types.js`) |
 | MA4-ANG-C-01 | Angle Relationships | `question-banks/angles/` | 14 | **+7** |
@@ -30,7 +30,7 @@ codes for build planning; every prompt in the banks is original.
 | MA4-DAT-C-02 | **Data Analysis** | `question-banks/data-analysis/` | 16 | **new** |
 | MA4-PRO-C-01 | **Probability** | `question-banks/probability/` | 22 | **new**; 6 types added 28 Dec 2026 (`extra-types.js`) |
 
-320 Stage 4 question types in total (was 227).
+329 Stage 4 question types in total (was 227).
 
 The outcome statements are in `resources/resourcesManifest.js`. The content
 points below were checked against the Adventure's Stage 4 skill lists
@@ -129,6 +129,10 @@ experiments are Stage 5.
   percentage changes in a row, and the total price from the GST (in `gst-tax`,
   where the GST in a total is now found with ÷ 11).
 - **Indices** (`indices/extra-types.js`): HCF and LCM by prime factorisation (not in the dot points, so it starts unticked). Every base is a number: the four types with letters were taken out on 28 December 2026. `indices/roots-and-words.js` (29 December 2026): base, index and exponent; the square and the square root of a product; a root to one decimal place; exact or approximate; which powers can be joined.
+- **Length** (`length/extra-types.js`, 30 December 2026): the fewest lengths
+  you need, what a cut does to the perimeter, which of two methods is right,
+  the edge of joined shapes, always, sometimes or never, once round or up,
+  part of the way round, exact curved edges, and the same turn further out.
 - **Pythagoras** (`pythagoras/extra-types.js`): identify the hypotenuse and
   state the theorem for a labelled triangle. Added 29 December 2026, the theorem
   as a fact about areas: the area of a square and its side, the missing square,
@@ -188,6 +192,7 @@ short-answer version.
 | Harness | Checks |
 |---|---|
 | `stage4-geometry.mjs` | re-measures 5 000+ labelled angles; classifications from the drawn shape |
+| `stage4-area.mjs` | every area from the lengths on the picture; sizes turned into m²; no “=” between different numbers |
 | `stage4-volume.mjs` | V from the drawn dimensions; unit factors from definitions |
 | `stage4-data.mjs` | both data banks; recounts displays; recomputes statistics |
 | `stage4-probability.mjs` | recounts spinners, bags, cards; tables sum to 1 |

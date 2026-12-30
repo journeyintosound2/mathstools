@@ -277,7 +277,7 @@
 
   <div class="wrap"><div class="card">
     <h1 class="title">Area — Worksheet Generator</h1>
-    <p class="subtitle"><span class="code">MA4-ARE-C-01</span> Printable A4 worksheets covering every content statement in the outcome, with an answer key. <strong>Basic</strong> covers rectangles, triangles and parallelograms (including drawing shapes with a given area), missing lengths, the area of a circle in terms of π and choosing units. <strong>Expected</strong> adds trapeziums (and why the formula works), rhombuses and kites, circles, sectors, semicircles and quadrants, composite shapes, working backwards and converting units of area.</p>
+    <p class="subtitle"><span class="code">MA4-ARE-C-01</span> Printable A4 worksheets covering every content statement in the outcome, with an answer key. <strong>Basic</strong> covers rectangles, triangles and parallelograms (including lengths that aren’t needed and drawing shapes with a given area), missing lengths, the area of a circle in terms of π, fractions of a circle and the size of each unit. <strong>Expected</strong> adds trapeziums, rhombuses and kites (and why the formulas work), any side as the base, circles and sectors, joined and cut-out shapes, working backwards and converting units of area.</p>
       <!-- mmt-links:goes --><style id="mmtlGoesCss">.mmtlGoes{margin:6px 0 0;font-size:.86rem;font-weight:700;color:#475569;line-height:1.7}.mmtlGoes span{font-size:.66rem;letter-spacing:.08em;text-transform:uppercase;font-weight:900;color:#64748b;margin-right:5px}.mmtlGoes i{display:inline-block;width:16px}.mmtlGoes a{color:#1d4ed8;font-weight:800}@media print{.mmtlGoes{display:none}}</style><p class="mmtlGoes"><span>Teach it with</span> <a href="/interactive-tools/stage-4/measurement-space/how-big-is-a-hectare/">How Big Is a Hectare? Units of Area</a> · <a href="/interactive-tools/stage-4/measurement-space/area-of-a-parallelogram/">Area of a Parallelogram &amp; Rhombus</a> · <a href="/interactive-tools/stage-4/measurement-space/perimeter-area-rectangle/">Area Model — Multiplication &amp; Perimeter</a> · <a href="/interactive-tools/stage-4/measurement-space/area-of-a-triangle/">Area of a Triangle — Half the Rectangle</a> · <a href="/interactive-tools/stage-4/measurement-space/which-height-goes-with-it/">Which Height Goes with It? Base, Height and Area</a> · <a href="/interactive-tools/stage-4/measurement-space/area-of-a-trapezium/">Area of a Trapezium</a><i></i><span>Student quiz</span> <a href="/online-quizzes/stage-4/measurement-space/area.html">Whole-topic quiz: Area</a></p><!-- /mmt-links:goes -->
 
     <div class="band">
@@ -328,7 +328,7 @@
   <div class="mmtFooter">This tool and more can be found at&nbsp;<a href="https://www.millsmathstools.au">www.millsmathstools.au</a></div>
 
 <script src="/online-quizzes/stage-4/topic-quiz/core.js?v=a77c2f1b"></script>
-<script src="/assessment/exam-builder/engines/area/area-engine.js?v=c675a833"></script>
+<script src="/assessment/exam-builder/engines/area/area-engine.js?v=a0914d4b"></script>
 <script src="/assessment/exam-builder/engines/length/length-engine.js?v=1a11ef7a"></script>
 <script>
 /* ===================== WHOLE-TOPIC WORKSHEET FRAME (v2) ==================
@@ -1354,7 +1354,7 @@
   };
   window.MMTQ = { run(bank) { BANK = bank; (document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', boot) : boot()); }, grid, drawDiagram, core: C };
 
-  import('/assessment/exam-builder/utils/translation.js?v=bf99c012').then(m => { translate = m.translatePrompt; if (lastPaper && !isEn()) redraw(); }).catch(() => { translate = null; });
+  import('/assessment/exam-builder/utils/translation.js?v=45371dcb').then(m => { translate = m.translatePrompt; if (lastPaper && !isEn()) redraw(); }).catch(() => { translate = null; });
 
   levelSel.addEventListener('change', () => { out.innerHTML = ''; lastPaper = null; paintLevelChips(); renderChecks(); generate(); });
   languageSel.addEventListener('change', () => { try { localStorage.setItem(CFG.langKey, languageSel.value); } catch (e) {} redraw(); });
@@ -1403,27 +1403,43 @@ const STATEMENTS = [{"id": "rectangles-triangles-parallelograms", "text": "Devel
     };
   }
 
+  function threeHeights() {
+    const [a, b, c, h] = pick([[13, 14, 15, 12], [15, 14, 13, 12], [10, 21, 17, 8], [17, 21, 10, 8], [17, 28, 25, 15], [13, 20, 21, 12.6]].slice(0, 5)), S = b * h / 2;
+    const is = v => `${Math.abs(20 * S / v - Math.round(20 * S / v)) < 1e-9 ? '=' : '≈'} ${C.round(2 * S / v, 1).toFixed(1)}`;
+    return {
+      prompt: `This triangle has sides of ${a} cm, ${b} cm and ${c} cm. Its height to the ${b} cm side is ${h} cm. Find its area. Then find its height to the ${a} cm side and to the ${c} cm side, correct to 1 decimal place.`,
+      diagram: A({ diagramType: 'triangle', baseLabel: `${b} cm`, heightLabel: `${h} cm`, sideLabel: `${a} cm`, foot: Math.sqrt(a * a - h * h) / b }),
+      mode: 'none', drawSpace: 26, noAnswerBox: true,
+      answerHTML: `Area ${fmt(S)} cm². Height to the ${a} cm side ${C.round(2 * S / a, 1).toFixed(1)} cm, and to the ${c} cm side ${C.round(2 * S / c, 1).toFixed(1)} cm.`,
+      why: `½ × ${b} × ${h} = ${fmt(S)}. Whichever side is the base, ½ × base × height is ${fmt(S)}: ${2 * S} ÷ ${a} ${is(a)} and ${2 * S} ÷ ${c} ${is(c)}.`
+    };
+  }
+
   WSF.page({
     topic: 'Area', outcome: 'MA4-ARE-C-01', langKey: 'mmt-are-ws-lang', bank: true,
     translateTopic: 'Area', defaultCount: 12, statements: STATEMENTS,
     stmtOf: {
       'b-rectangle': 'rectangles-triangles-parallelograms', 'b-triangle': 'rectangles-triangles-parallelograms',
       'b-parallelogram': 'rectangles-triangles-parallelograms', 'b-circle-pi': 'circles-sectors', 'b-units': 'units',
+      'b-extra-length': 'rectangles-triangles-parallelograms', 'b-same-area': 'rectangles-triangles-parallelograms', 'b-fraction-circle': 'circles-sectors',
+      'e-any-side': 'rectangles-triangles-parallelograms', 'e-which-sum': 'trapeziums-rhombuses-kites', 'e-why': 'trapeziums-rhombuses-kites',
+      'e-sector-angle': 'circles-sectors', 'e-scale': 'circles-sectors', 'e-units-wrong': 'units',
       'b-missing': 'rectangles-triangles-parallelograms',
       'e-trapezium': 'trapeziums-rhombuses-kites', 'e-rhombus-kite': 'trapeziums-rhombuses-kites', 'e-circle-dp': 'circles-sectors',
       'e-sector': 'circles-sectors', 'e-semi-quad': 'circles-sectors', 'e-composite': 'rectangles-triangles-parallelograms',
       'e-convert': 'units', 'e-missing': 'rectangles-triangles-parallelograms'
     },
-    order: ['b-rectangle', 'b-triangle', 'b-parallelogram', 'p-draw-area', 'b-missing', 'b-circle-pi', 'b-units',
-      'e-trapezium', 'p-trap-why', 'e-rhombus-kite', 'e-circle-dp', 'e-sector', 'e-semi-quad', 'e-composite', 'e-missing', 'e-convert'],
+    order: ['b-rectangle', 'b-triangle', 'b-parallelogram', 'b-extra-length', 'b-same-area', 'p-draw-area', 'b-missing', 'b-circle-pi', 'b-fraction-circle', 'b-units',
+      'e-any-side', 'p-heights', 'e-trapezium', 'p-trap-why', 'e-rhombus-kite', 'e-why', 'e-circle-dp', 'e-sector', 'e-semi-quad', 'e-sector-angle', 'e-composite', 'e-which-sum', 'e-scale', 'e-missing', 'e-convert', 'e-units-wrong'],
     paperTypes: [
       { id: 'p-draw-area', level: 'basic', stmt: 'rectangles-triangles-parallelograms', label: 'Draw shapes with a given area', gen: drawToArea },
+      { id: 'p-heights', level: 'expected', stmt: 'rectangles-triangles-parallelograms', label: 'One triangle, three heights', gen: threeHeights },
       { id: 'p-trap-why', level: 'expected', stmt: 'trapeziums-rhombuses-kites', label: 'Explain the trapezium formula', gen: trapeziumWhy }
     ]
   });
 })();
 
 </script>
-<script type="module" src="/online-quizzes/stage-4/topic-quiz/banks/area.js?v=a36c05fc"></script>
+<script type="module" src="/online-quizzes/stage-4/topic-quiz/banks/area.js?v=b43f782b"></script>
 </body>
 </html>

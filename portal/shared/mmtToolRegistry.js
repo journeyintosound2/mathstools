@@ -281,6 +281,54 @@ export const MMT_TOOLS = Object.freeze([
     notes: "MA4-ARE-C-01. masteryTopic area-of-a-circle. Ten questions, Sweet to Spicy, from the teaching tool: the slices that make a rectangle, the circle as a bit more than three squares on its radius, the area from the radius or the diameter, semicircles, quarter circles and sectors, which working, spot the mistake, which pizza is bigger, rings and cut-outs, back from the area to the radius, and problems. Decimals, with some exact answers in terms of π at Spicy only. The teaching tool's model for THIS question beside it at Sweet and Mild, on request at Medium (recorded as model:n/total), its steps only after checking at Spicy; it stops before the answer, and a wrong first answer plays it to the end. The MMT-100AU scientific calculator docks beside the question (a switch in the top bar; calc:used/unused/off). First check scores; free nudges for an unrounded answer or an exact answer where a decimal was asked; each known slip gets its own feedback; nothing typed is saved. Built by tools/measurement-quiz/build.py."
   },
   {
+    toolId: "units-of-area-quiz", title: "Units of Area — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "units-of-area-student-quiz", topics: ["measurement-space"], stage: "Stage 4",
+    launchUrl: "/online-quizzes/stage-4/measurement-space/area-of-shapes/units-of-area.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA4-ARE-C-01. masteryTopic units-of-area. Ten questions, Sweet to Spicy, from the How Big Is a Hectare? teaching tool: what a square centimetre is, how many small squares fill a big one, changing the sides before the area, bigger and smaller units, sides in two different units, areas that are the same, areas in order, about how big things are, real places in hectares and km², and which unit to use. More than one unit can be right, so the mark goes to the reason. From Mild there are lengths that aren't needed. Ten questions, one mark each; first check scores. The model beside a question is the teaching tool's own picture and stops before the answer: free at Sweet and Mild, on request at Medium (recorded as model:n/total), only after checking at Spicy. The MMT-100AU from Medium on the questions that need it (calc:n). types[] carries a result for each kind of question, with level:x and scope:x. Nothing typed, moved or chosen is ever in the payload.",
+  },
+  {
+    toolId: "base-height-and-any-side-quiz", title: "Base, Height and Any Side — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "base-height-and-any-side-student-quiz", topics: ["measurement-space"], stage: "Stage 4",
+    launchUrl: "/online-quizzes/stage-4/measurement-space/area-of-shapes/base-height-and-any-side.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA4-ARE-C-01. masteryTopic base-height-and-any-side. Ten questions, Sweet to Spicy, from the Which Height Goes with It? teaching tool: slide a set square to find the height at Sweet and Mild, choose the right length from Medium, a base that isn't at the bottom, two sides with two heights, a frame that leans, triangles with the same area, a corner to drag, missing heights, doubling the base and the height, a path across a lawn, and always, sometimes or never. Heights are outside the triangle from Medium, and there are lengths that aren't needed from Mild. Ten questions, one mark each; first check scores. The model beside a question is the teaching tool's own picture and stops before the answer: free at Sweet and Mild, on request at Medium (recorded as model:n/total), only after checking at Spicy. The MMT-100AU from Medium on the questions that need it (calc:n). types[] carries a result for each kind of question, with level:x and scope:x. Nothing typed, moved or chosen is ever in the payload.",
+  },
+  {
+    toolId: "kites-rhombuses-and-trapeziums-quiz", title: "Kites, Rhombuses and Trapeziums — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "kites-rhombuses-and-trapeziums-student-quiz", topics: ["measurement-space"], stage: "Stage 4",
+    launchUrl: "/online-quizzes/stage-4/measurement-space/area-of-shapes/kites-rhombuses-and-trapeziums.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA4-ARE-C-01. masteryTopic kites-rhombuses-and-trapeziums. Ten questions, Sweet to Spicy, from the How Many Formulas Do You Need? teaching tool: a kite as half of its box, a rectangle with the same area, sliding the place where the diagonals cross, a trapezium turned into a rectangle, the middle width, which lengths to use, a rhombus in two ways, a missing diagonal or a missing top, a corner to drag, a garden bed, and always, sometimes or never. Lengths that aren't needed from Mild. Other shapes with diagonals at a right angle are at Spicy only. Ten questions, one mark each; first check scores. The model beside a question is the teaching tool's own picture and stops before the answer: free at Sweet and Mild, on request at Medium (recorded as model:n/total), only after checking at Spicy. The MMT-100AU from Medium on the questions that need it (calc:n). types[] carries a result for each kind of question, with level:x and scope:x. Nothing typed, moved or chosen is ever in the payload.",
+  },
+  {
+    toolId: "composite-shapes-quiz", title: "Composite Shapes — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "composite-shapes-student-quiz", topics: ["measurement-space"], stage: "Stage 4",
+    launchUrl: "/online-quizzes/stage-4/measurement-space/area-of-shapes/composite-shapes.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA4-ARE-C-01. masteryTopic composite-shapes. Ten questions, Sweet to Spicy, from the How Do You See It? teaching tool: match a sum with a cut, choose a cut that helps, a side that isn't written on the picture, join pieces, take a piece away, move one, choose the lengths you need, the front of a house, jobs with a cost, a missing length, and always, sometimes or never. Cuts are drawn for you at Sweet and Mild. From Medium students draw their own, and any cut that works is right. Rectangles, triangles, parallelograms, trapeziums, kites and rhombuses. Ten questions, one mark each; first check scores. The model beside a question is the teaching tool's own picture and stops before the answer: free at Sweet and Mild, on request at Medium (recorded as model:n/total), only after checking at Spicy. The MMT-100AU from Medium on the questions that need it (calc:n). types[] carries a result for each kind of question, with level:x and scope:x. Nothing typed, drawn or chosen is ever in the payload.",
+  },
+  {
+    toolId: "sectors-and-joined-shapes-quiz", title: "Sectors and Joined Shapes — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "sectors-and-joined-shapes-student-quiz", topics: ["measurement-space"], stage: "Stage 4",
+    launchUrl: "/online-quizzes/stage-4/measurement-space/area-of-shapes/sectors-and-joined-shapes.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA4-ARE-C-01. masteryTopic sectors-and-joined-shapes. Ten questions, Sweet to Spicy, from the How Much of the Circle? teaching tool: the square on the radius, what fraction of the circle a sector is, its area, half of the arc × the radius, shapes with a semicircle joined on, parts of circles cut out, twice the angle or twice the radius, jobs with sprinklers, wipers and fields, working back to the angle, the radius or the arc, and always, sometimes or never. Halves, quarters and three quarters at Sweet and Mild, any angle from Medium, answers in terms of π at Spicy only. Ten questions, one mark each; first check scores. The model beside a question is the teaching tool's own picture and stops before the answer: free at Sweet and Mild, on request at Medium (recorded as model:n/total), only after checking at Spicy. The MMT-100AU from Medium on the questions that need it (calc:n). types[] carries a result for each kind of question, with level:x and scope:x. Nothing typed, drawn or chosen is ever in the payload.",
+  },
+  {
+    toolId: "area-4-mixed-quiz", title: "Area: Mixed — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "area-4-mixed-student-quiz", topics: ["measurement-space"], stage: "Stage 4",
+    launchUrl: "/online-quizzes/stage-4/measurement-space/area-of-shapes/area-mixed.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA4-ARE-C-01. masteryTopic area-4-mixed. Ten questions, Sweet to Spicy, two from each of the five Stage 4 area quizzes: units of area, base and height, kites, rhombuses and trapeziums, composite shapes, and sectors. Never the same kind of question twice. The teaching tool that goes with each question sits beside it. Ten questions, one mark each; first check scores. The model beside a question is the teaching tool's own picture and stops before the answer: free at Sweet and Mild, on request at Medium (recorded as model:n/total), only after checking at Spicy. The MMT-100AU from Medium on the questions that need it (calc:n). types[] carries a result for each kind of question, with level:x and scope:x. Nothing typed, drawn or chosen is ever in the payload.",
+  },
+  {
     toolId: "unit-conversion-quiz", title: "Unit Conversion — Student Quiz", category: "Quiz",
     enabled: true, resultCollection: "achievements", richCollection: null,
     achievementToolName: "unit-conversion-student-quiz", topics: ["measurement-space"], stage: "Stage 4",
@@ -820,6 +868,38 @@ export const MMT_TOOLS = Object.freeze([
     launchUrl: "/online-quizzes/stage-4/algebra/linear-relationships.html",
     supportsAdventureAttempts: false, supportsSkillBreakdown: true,
     notes: "Whole-topic quiz (Basic + Expected), shared engine online-quizzes/stage-4/topic-quiz/. masteryTopic 'linear-relationships'.",
+  },
+  {
+    toolId: "length-cuts-and-methods-quiz", title: "Cuts and Methods — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "length-cuts-and-methods-student-quiz", topics: ["measurement-space"], stage: "Stage 4",
+    launchUrl: "/online-quizzes/stage-4/measurement-space/length/cuts-and-methods.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA4-LEN-C-01. masteryTopic length-cuts-and-methods. Perimeter from as few lengths as possible, cuts and notches, taking a square away, comparing two methods, the same wire bent again, cost, working back, always/sometimes/never, mistakes. Built by tools/length-quiz/build.py. The teaching tool's model is beside the question at Sweet and Mild, and on request at Medium and Spicy (recorded as model:n/total). First check scores. No typed answer saved."
+  },
+  {
+    toolId: "length-circles-and-pi-quiz", title: "Circles and π — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "length-circles-and-pi-student-quiz", topics: ["measurement-space"], stage: "Stage 4",
+    launchUrl: "/online-quizzes/stage-4/measurement-space/length/circles-and-pi.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA4-LEN-C-01. masteryTopic length-circles-and-pi. Parts of a circle and how they are related, round or up, between 3 and 4 diameters, scaling, circumference exact and approximate, finding the diameter, turns of a wheel, the rope problem, mistakes. Built by tools/length-quiz/build.py. The teaching tool's model is beside the question at Sweet and Mild, and on request at Medium and Spicy (recorded as model:n/total). First check scores. No typed answer saved."
+  },
+  {
+    toolId: "length-arcs-and-edges-quiz", title: "Arcs and Edges — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "length-arcs-and-edges-student-quiz", topics: ["measurement-space"], stage: "Stage 4",
+    launchUrl: "/online-quizzes/stage-4/measurement-space/length/arcs-and-edges.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA4-LEN-C-01. masteryTopic length-arcs-and-edges. Fraction of the way round, arc length exact and approximate, finding the angle or the radius, what is on the edge, perimeters of sectors and joined shapes, running tracks and the stagger, mistakes. Built by tools/length-quiz/build.py. The teaching tool's model is beside the question at Sweet and Mild, and on request at Medium and Spicy (recorded as model:n/total). First check scores. No typed answer saved."
+  },
+  {
+    toolId: "length-mixed-quiz", title: "Length: Mixed — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "length-mixed-student-quiz", topics: ["measurement-space"], stage: "Stage 4",
+    launchUrl: "/online-quizzes/stage-4/measurement-space/length/mixed.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA4-LEN-C-01. masteryTopic length-mixed. Perimeter, circles, arcs and joined shapes together, with ordering, choosing the length, matching rules, exact or about, and cost. Built by tools/length-quiz/build.py. The teaching tool's model is beside the question at Sweet and Mild, and on request at Medium and Spicy (recorded as model:n/total). First check scores. No typed answer saved."
   },
   {
     toolId: "length-quiz", title: "Length — Student Quiz", category: "Quiz",

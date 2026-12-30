@@ -252,7 +252,9 @@ window.MMT_AREA_ENGINE = (() => {
     const w = r1(Math.min(400, 245 / k)), h = r1(w * k);
     const a = { x: r1(365 - w / 2), y: 320 };
     const b = { x: r1(365 + w / 2), y: 320 };
-    const c = { x: r1(a.x + w * (config.oblique ? 0.66 : 0.5)), y: r1(320 - h) };
+    // foot: how far along the base the height stands (0 to 1). side: a sloping side with its length on it.
+    const foot0 = config.foot == null ? null : Math.max(0.12, Math.min(0.88, number(config.foot, 0.5)));
+    const c = { x: r1(a.x + w * (foot0 != null ? foot0 : config.oblique ? 0.66 : 0.5)), y: r1(320 - h) };
 
     svg.appendChild(el("path", {
       d: pathFromPoints([a, b, c]),
@@ -270,7 +272,14 @@ window.MMT_AREA_ENGINE = (() => {
     rightAngle(svg, foot.x, foot.y, "bottom-left", w < 260 ? 18 : 24);
 
     sideLabel(svg, config.baseLabel || "", a, b, 0, 36);
-    if (config.heightLabel) {
+    if (config.sideLabel) {
+      sideLabel(svg, config.sideLabel, a, c, -14, -14, "area-small-label");
+      svg.lastChild.setAttribute("style", "text-anchor:end");
+    }
+    if (config.heightLabel && config.sideLabel && foot0 < 0.5) {
+      label(svg, config.heightLabel, foot.x + 10, (c.y + foot.y) / 2 + h * 0.12, "area-small-label");
+      svg.lastChild.setAttribute("style", "text-anchor:start;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round");
+    } else if (config.heightLabel) {
       heightBeside(svg, foot.x, c.y, foot.y, config.heightLabel);
     }
 
@@ -281,7 +290,9 @@ window.MMT_AREA_ENGINE = (() => {
   function renderParallelogram(target, config = {}) {
     const svg = makeSvg(720, 430, "parallelogram area diagram");
     const k = ratioOf(config.heightLabel, config.baseLabel, 195 / 380, 0.36, 1);
-    const w = r1(Math.min(380, 235 / k)), h = r1(w * k), lean = r1(Math.min(85, h * 0.45));
+    // lean: how far the top is pushed along, as a part of the base. sideLabel: the length of a sloping side.
+    const leanBy = config.lean == null ? null : Math.max(0.1, Math.min(1, number(config.lean, 0.25)));
+    const w = r1(Math.min(leanBy == null ? 380 : 520 / (1 + leanBy), 235 / k, 380)), h = r1(w * k), lean = leanBy == null ? r1(Math.min(85, h * 0.45)) : r1(w * leanBy);
     const a = { x: r1(360 - (w - lean) / 2), y: 310 };
     const b = { x: r1(a.x + w), y: 310 };
     const c = { x: r1(b.x - lean), y: r1(310 - h) };
@@ -303,6 +314,10 @@ window.MMT_AREA_ENGINE = (() => {
     rightAngle(svg, foot.x, foot.y, "bottom-left");
 
     sideLabel(svg, config.baseLabel || "", a, b, 0, 38);
+    if (config.sideLabel) {
+      sideLabel(svg, config.sideLabel, a, d, -14, 14, "area-small-label");
+      svg.lastChild.setAttribute("style", "text-anchor:end");
+    }
     if (config.heightLabel) {
       heightBeside(svg, foot.x, c.y, foot.y, config.heightLabel);
     }
@@ -390,49 +405,42 @@ window.MMT_AREA_ENGINE = (() => {
     }
 
     if (config.shape === "rectangle-triangle") {
-      const pts = [
-        { x: 170, y: 315 },
-        { x: 550, y: 315 },
-        { x: 550, y: 160 },
-        { x: 360, y: 80 },
-        { x: 170, y: 160 }
-      ];
+      const wide = lengthOf(config.baseLabel) || 16, low = lengthOf(config.heightLabel) || 7, tip = lengthOf(config.triangleHeightLabel) || 4;
+      const s = Math.min(390 / wide, 255 / (low + tip)), w = r1(wide * s), y1 = r1(75 + tip * s), y2 = r1(75 + (low + tip) * s);
+      const x1 = r1(360 - w / 2), x2 = r1(360 + w / 2);
 
       svg.appendChild(el("path", {
-        d: pathFromPoints(pts),
+        d: pathFromPoints([{ x: x1, y: y2 }, { x: x2, y: y2 }, { x: x2, y: y1 }, { x: 360, y: 75 }, { x: x1, y: y1 }]),
         class: "area-fill area-line"
       }));
 
-      svg.appendChild(el("line", { x1: 170, y1: 160, x2: 550, y2: 160, class: "area-dash" }));
-      label(svg, config.baseLabel || "", 360, 347);
-      label(svg, config.heightLabel || "", 125, 236);
-      label(svg, config.triangleHeightLabel || "", 365, 118, "area-small-label");
+      svg.appendChild(el("line", { x1, y1, x2, y2: y1, class: "area-dash" }));
+      svg.appendChild(el("line", { x1: 360, y1: 75, x2: 360, y2: y1, class: "area-dash" }));
+      rightAngle(svg, 360, y1, "bottom-right", 16);
+      label(svg, config.baseLabel || "", 360, y2 + 34);
+      dimensionArrow(svg, { x: x1 - 34, y: y1 }, { x: x1 - 34, y: y2 }, config.heightLabel || "", -14, true);
+      heightBeside(svg, 360, 75 + (y1 - 75) * 0.35, y1, config.triangleHeightLabel || "");
 
       target.innerHTML = "";
       target.appendChild(svg);
       return;
     }
 
-    const pts = [
-      { x: 165, y: 105 },
-      { x: 555, y: 105 },
-      { x: 555, y: 245 },
-      { x: 400, y: 245 },
-      { x: 400, y: 325 },
-      { x: 165, y: 325 }
-    ];
+    const all = lengthOf(config.topLabel) || 20, tall = lengthOf(config.leftHeightLabel) || 11, short = lengthOf(config.rightHeightLabel) || 7, left = lengthOf(config.bottomLabel) || 12;
+    const s = Math.min(390 / all, 235 / tall), x1 = r1(360 - all * s / 2), x2 = r1(360 + all * s / 2), xm = r1(x1 + left * s), ya = 95, yb = r1(95 + short * s), yc = r1(95 + tall * s);
 
     svg.appendChild(el("path", {
-      d: pathFromPoints(pts),
+      d: pathFromPoints([{ x: x1, y: ya }, { x: x2, y: ya }, { x: x2, y: yb }, { x: xm, y: yb }, { x: xm, y: yc }, { x: x1, y: yc }]),
       class: "area-fill area-line"
     }));
 
-    svg.appendChild(el("line", { x1: 400, y1: 105, x2: 400, y2: 325, class: "area-dash" }));
+    svg.appendChild(el("line", { x1: xm, y1: ya, x2: xm, y2: yb, class: "area-dash" }));
     label(svg, config.topLabel || "", 360, 68);
-    label(svg, config.leftHeightLabel || "", 112, 215);
-    label(svg, config.rightHeightLabel || "", 592, 175);
-    label(svg, config.notchWidthLabel || "", 480, 278);
-    label(svg, config.bottomLabel || "", 285, 365);
+    const side = (text, x, y, anchor) => { label(svg, text || "", x, y); if (text) svg.lastChild.setAttribute("style", "text-anchor:" + anchor); };
+    side(config.leftHeightLabel, x1 - 14, (ya + yc) / 2, "end");
+    side(config.rightHeightLabel, x2 + 14, (ya + yb) / 2, "start");
+    label(svg, config.notchWidthLabel || "", (xm + x2) / 2 + 4, yb + 28);
+    label(svg, config.bottomLabel || "", (x1 + xm) / 2, yc + 34);
 
     target.innerHTML = "";
     target.appendChild(svg);
@@ -537,17 +545,23 @@ window.MMT_AREA_ENGINE = (() => {
     const shape = config.shape || "rectangle-semicircle";
 
     if (shape === "annulus") {
-      const cx = 360;
-      const cy = 215;
-      const outer = 135;
-      const inner = 62;
+      const cx = 340, cy = 215, outer = 140;
+      const inner = r1(outer * ratioOf(config.innerLabel, config.outerLabel, 0.46, 0.2, 0.92));
+      const end = polar(cx, cy, outer, 112);
       svg.appendChild(el("circle", { cx, cy, r: outer, class: "area-fill area-line" }));
       svg.appendChild(el("circle", { cx, cy, r: inner, class: "area-removed-fill area-line" }));
       svg.appendChild(el("circle", { cx, cy, r: 4, class: "area-point" }));
-      svg.appendChild(el("line", { x1: cx, y1: cy, x2: cx + outer, y2: cy + 42, class: "area-dimension" }));
-      svg.appendChild(el("line", { x1: cx, y1: cy, x2: cx + inner, y2: cy - 30, class: "area-dimension" }));
-      label(svg, config.outerLabel || "", cx + outer * 0.55, cy + 46, "area-small-label");
-      label(svg, config.innerLabel || "", cx + inner * 0.55, cy - 34, "area-small-label");
+      svg.appendChild(el("line", { x1: cx, y1: cy, x2: end.x, y2: end.y, class: "area-dimension" }));
+      svg.appendChild(el("line", { x1: cx, y1: cy, x2: cx - inner, y2: cy, class: "area-dimension" }));
+      // The radius of the outside circle is named where its line ends; the inside one sits on its own line when it fits.
+      label(svg, config.outerLabel || "", end.x + 12, end.y + 6, "area-small-label");
+      if (config.outerLabel) svg.lastChild.setAttribute("style", "text-anchor:start");
+      if (inner >= 58) label(svg, config.innerLabel || "", cx - inner / 2, cy - 10, "area-small-label");
+      else {
+        svg.appendChild(el("line", { x1: cx - inner / 2, y1: cy, x2: cx - outer - 14, y2: cy - outer * 0.72, class: "area-dash" }));
+        label(svg, config.innerLabel || "", cx - outer - 20, cy - outer * 0.72, "area-small-label");
+        if (config.innerLabel) svg.lastChild.setAttribute("style", "text-anchor:end");
+      }
       target.innerHTML = "";
       target.appendChild(svg);
       return;
@@ -567,54 +581,43 @@ window.MMT_AREA_ENGINE = (() => {
     }
 
     if (shape === "stadium") {
-      const x = 185;
-      const y = 145;
-      const w = 300;
-      const h = 150;
-      const r = h / 2;
+      const k = ratioOf(config.diameterLabel, config.lengthLabel, 0.5, 0.2, 1.4);
+      const w = r1(Math.min(400 / (1 + k), 190 / k)), h = r1(w * k), r = r1(h / 2), x = r1(360 - w / 2), y = r1(200 - r);
       const d = `M ${x} ${y} H ${x + w} A ${r} ${r} 0 0 1 ${x + w} ${y + h} H ${x} A ${r} ${r} 0 0 1 ${x} ${y} Z`;
       svg.appendChild(el("path", { d, class: "area-fill area-line" }));
-      svg.appendChild(el("line", { x1: x, y1: y + h / 2, x2: x + w, y2: y + h / 2, class: "area-dash" }));
+      [x, x + w].forEach(at => svg.appendChild(el("line", { x1: at, y1: y, x2: at, y2: y + h, class: "area-dash" })));
       dimensionArrow(svg, { x, y: y + h + 34 }, { x: x + w, y: y + h + 34 }, config.lengthLabel || "", 16);
-      dimensionArrow(svg, { x: x - 38, y }, { x: x - 38, y: y + h }, config.diameterLabel || "", -12, true);
+      dimensionArrow(svg, { x: x - r - 32, y }, { x: x - r - 32, y: y + h }, config.diameterLabel || "", -12, true);
       target.innerHTML = "";
       target.appendChild(svg);
       return;
     }
 
     if (shape === "rectangle-semicircle") {
-      const x = 170;
-      const y = 130;
-      const w = 310;
-      const h = 170;
-      const r = h / 2;
+      const k = ratioOf(config.heightLabel, config.widthLabel, 0.55, 0.2, 1.3);
+      const w = r1(Math.min(420 / (1 + k / 2), 220 / k)), h = r1(w * k), r = r1(h / 2), x = r1(360 - (w + r) / 2), y = r1(205 - r);
       const d = `M ${x} ${y} H ${x + w} A ${r} ${r} 0 0 1 ${x + w} ${y + h} H ${x} Z`;
       svg.appendChild(el("path", { d, class: "area-fill area-line" }));
       svg.appendChild(el("line", { x1: x + w, y1: y, x2: x + w, y2: y + h, class: "area-dash" }));
-      label(svg, config.widthLabel || "", x + w / 2, y - 30, "area-small-label");
-      label(svg, config.heightLabel || "", x - 44, y + h / 2, "area-small-label");
+      dimensionArrow(svg, { x, y: y + h + 32 }, { x: x + w, y: y + h + 32 }, config.widthLabel || "", 16);
+      dimensionArrow(svg, { x: x - 32, y }, { x: x - 32, y: y + h }, config.heightLabel || "", -12, true);
       target.innerHTML = "";
       target.appendChild(svg);
       return;
     }
 
     if (shape === "rectangle-semicircle-cutout") {
-      const x = 155;
-      const y = 125;
-      const w = 390;
-      const h = 180;
-      const r = h / 4;
-      svg.appendChild(el("rect", { x, y, width: w, height: h, class: "area-fill area-line" }));
-      const cy = y + h / 2;
-      [x, x + w].forEach((cx, i) => {
-        const sweep = i === 0 ? 1 : 0;
-        const startX = cx;
-        const endX = cx;
-        svg.appendChild(el("path", { d: `M ${startX} ${cy - r} A ${r} ${r} 0 0 ${sweep} ${endX} ${cy + r}`, class: "area-removed-fill area-line" }));
-      });
-      label(svg, config.widthLabel || "", x + w / 2, y + h + 32, "area-small-label");
-      label(svg, config.heightLabel || "", x - 40, y + h / 2, "area-small-label");
-      label(svg, config.notchLabel || "", x + w + 40, y + h / 2, "area-small-label");
+      const k = ratioOf(config.heightLabel, config.widthLabel, 0.46, 0.3, 1.4);
+      const w = r1(Math.min(400, 230 / k)), h = r1(w * k), x = r1(360 - w / 2), y = r1(200 - h / 2), cy = 200;
+      const r = r1(h * ratioOf(config.notchLabel, config.heightLabel, 0.5, 0.2, 0.9) / 2);
+      // The outline itself goes round the two half circles, so nothing is drawn where they were cut out.
+      svg.appendChild(el("path", {
+        d: `M ${x} ${y} H ${x + w} V ${cy - r} A ${r} ${r} 0 0 0 ${x + w} ${cy + r} V ${y + h} H ${x} V ${cy + r} A ${r} ${r} 0 0 0 ${x} ${cy - r} Z`,
+        class: "area-fill area-line"
+      }));
+      dimensionArrow(svg, { x, y: y + h + 32 }, { x: x + w, y: y + h + 32 }, config.widthLabel || "", 16);
+      dimensionArrow(svg, { x: x - 32, y }, { x: x - 32, y: y + h }, config.heightLabel || "", -12, true);
+      dimensionArrow(svg, { x: x + w + 24, y: cy - r }, { x: x + w + 24, y: cy + r }, config.notchLabel || "", 12, true);
       target.innerHTML = "";
       target.appendChild(svg);
       return;
@@ -645,15 +648,13 @@ window.MMT_AREA_ENGINE = (() => {
     }
 
     // default: rectangle with a semicircle attached
-    const x = 170;
-    const y = 130;
-    const w = 310;
-    const h = 170;
-    const r = h / 2;
+    const k = ratioOf(config.heightLabel, config.widthLabel, 0.55, 0.2, 1.3);
+    const w = r1(Math.min(420 / (1 + k / 2), 220 / k)), h = r1(w * k), r = r1(h / 2), x = r1(360 - (w + r) / 2), y = r1(205 - r);
     const d = `M ${x} ${y} H ${x + w} A ${r} ${r} 0 0 1 ${x + w} ${y + h} H ${x} Z`;
     svg.appendChild(el("path", { d, class: "area-fill area-line" }));
-    label(svg, config.widthLabel || "", x + w / 2, y - 30, "area-small-label");
-    label(svg, config.heightLabel || "", x - 44, y + h / 2, "area-small-label");
+    svg.appendChild(el("line", { x1: x + w, y1: y, x2: x + w, y2: y + h, class: "area-dash" }));
+    dimensionArrow(svg, { x, y: y + h + 32 }, { x: x + w, y: y + h + 32 }, config.widthLabel || "", 16);
+    dimensionArrow(svg, { x: x - 32, y }, { x: x - 32, y: y + h }, config.heightLabel || "", -12, true);
 
     target.innerHTML = "";
     target.appendChild(svg);
@@ -665,7 +666,8 @@ window.MMT_AREA_ENGINE = (() => {
     const kt = Math.max(0.3, ratioOf(config.topLabel, config.bottomLabel, 230 / 420, 0.3, 3));
     const kh = ratioOf(config.heightLabel, config.bottomLabel, 200 / 420, 0.3, 2);
     const wide = Math.max(1, kt), bw = r1(Math.min(420 / wide, 240 / kh)), tw = r1(bw * (kt > 0.9 && kt < 1.12 ? (kt < 1 ? 0.86 : 1.16) : kt)), ht = r1(bw * kh);
-    const bx = r1(360 - bw / 2), over = r1((bw - tw) * 0.47);
+    // leftBy: how far in the top starts, as a part of the bottom. sideLabel: the length of the sloping side on the left.
+    const bx = r1(360 - bw / 2), over = config.leftBy == null ? r1((bw - tw) * 0.47) : r1(bw - tw - bw * number(config.leftBy, 0));
     const pts = [
       { x: bx, y: 310 },
       { x: r1(bx + bw), y: 310 },
@@ -680,6 +682,10 @@ window.MMT_AREA_ENGINE = (() => {
 
     sideLabel(svg, config.bottomLabel || "", pts[0], pts[1], 0, 38);
     sideLabel(svg, config.topLabel || "", pts[2], pts[3], 0, -34);
+    if (config.sideLabel) {
+      sideLabel(svg, config.sideLabel, pts[0], pts[3], -14, -12, "area-small-label");
+      svg.lastChild.setAttribute("style", "text-anchor:end");
+    }
     if (config.heightLabel) {
       dimensionArrow(svg, { x: right + 30, y: pts[2].y }, { x: right + 30, y: 310 }, config.heightLabel, 16, true);
     }
@@ -705,7 +711,7 @@ window.MMT_AREA_ENGINE = (() => {
     // Each diagonal's length sits on that diagonal: the horizontal one above its left half,
     // the vertical one beside its lower half.
     label(svg, config.diagonalXLabel || "", 360 - hw / 2 + 8, 215 - 13, "area-small-label");
-    label(svg, config.diagonalYLabel || "", 370, 215 + hh / 2 + 2, "area-small-label");
+    label(svg, config.diagonalYLabel || "", 370, 215 + Math.max(28, hh * 0.34), "area-small-label");
     if (config.diagonalYLabel) svg.lastChild.setAttribute("style", "text-anchor:start");
 
     target.innerHTML = "";
@@ -734,7 +740,7 @@ window.MMT_AREA_ENGINE = (() => {
     // Each diagonal's length sits on that diagonal: the horizontal one above its left half,
     // the vertical one beside its lower half.
     label(svg, config.diagonalXLabel || "", 360 - hw / 2 + 8, cy - 13, "area-small-label");
-    label(svg, config.diagonalYLabel || "", 370, (cy + 65 + hh) / 2 - 8, "area-small-label");
+    label(svg, config.diagonalYLabel || "", 370, cy + Math.max(28, (65 + hh - cy) * 0.3), "area-small-label");
     if (config.diagonalYLabel) svg.lastChild.setAttribute("style", "text-anchor:start");
 
     target.innerHTML = "";
@@ -744,23 +750,19 @@ window.MMT_AREA_ENGINE = (() => {
   function renderAdvancedComposite(target, config = {}) {
     const svg = makeSvg(720, 430, "advanced composite area diagram");
 
-    const pts = [
-      { x: 155, y: 330 },
-      { x: 565, y: 330 },
-      { x: 505, y: 185 },
-      { x: 360, y: 85 },
-      { x: 215, y: 185 }
-    ];
+    const top = lengthOf(config.trapeziumTopLabel) || 16, base = lengthOf(config.trapeziumBottomLabel) || 20, low = lengthOf(config.trapeziumHeightLabel) || 8, tip = lengthOf(config.triangleHeightLabel) || 6;
+    const s = Math.min(410 / base, 270 / (low + tip)), y0 = 65, y1 = r1(65 + tip * s), y2 = r1(65 + (low + tip) * s);
+    const B = [r1(360 - base * s / 2), r1(360 + base * s / 2)], T = [r1(360 - top * s / 2), r1(360 + top * s / 2)];
 
-    svg.appendChild(el("path", { d: pathFromPoints(pts), class: "area-fill area-line" }));
-    svg.appendChild(el("line", { x1: 215, y1: 185, x2: 505, y2: 185, class: "area-dash" }));
-    svg.appendChild(el("line", { x1: 360, y1: 85, x2: 360, y2: 330, class: "area-dash" }));
-    rightAngle(svg, 360, 185, "bottom-right", 18);
+    svg.appendChild(el("path", { d: pathFromPoints([{ x: B[0], y: y2 }, { x: B[1], y: y2 }, { x: T[1], y: y1 }, { x: 360, y: y0 }, { x: T[0], y: y1 }]), class: "area-fill area-line" }));
+    svg.appendChild(el("line", { x1: T[0], y1, x2: T[1], y2: y1, class: "area-dash" }));
+    svg.appendChild(el("line", { x1: 360, y1: y0, x2: 360, y2: y1, class: "area-dash" }));
+    rightAngle(svg, 360, y1, "bottom-right", 16);
 
-    sideLabel(svg, config.trapeziumBottomLabel || "", pts[0], pts[1], 0, 36, "area-small-label");
-    dimensionArrow(svg, { x: 225, y: 165 }, { x: 495, y: 165 }, config.trapeziumTopLabel || "", -18);
-    dimensionArrow(svg, { x: 125, y: 185 }, { x: 125, y: 330 }, config.trapeziumHeightLabel || "", -12, true);
-    dimensionArrow(svg, { x: 395, y: 85 }, { x: 395, y: 185 }, config.triangleHeightLabel || "", 16, true);
+    label(svg, config.trapeziumBottomLabel || "", 360, y2 + 34, "area-small-label");
+    dimensionArrow(svg, { x: T[0], y: y1 + 16 }, { x: T[1], y: y1 + 16 }, config.trapeziumTopLabel || "", 16);
+    dimensionArrow(svg, { x: B[0] - 30, y: y1 }, { x: B[0] - 30, y: y2 }, config.trapeziumHeightLabel || "", -12, true);
+    heightBeside(svg, 360, y0 + (y1 - y0) * 0.35, y1, config.triangleHeightLabel || "");
 
     target.innerHTML = "";
     target.appendChild(svg);
@@ -769,21 +771,23 @@ window.MMT_AREA_ENGINE = (() => {
   function renderGridCount(target, config = {}) {
     const cols = Math.max(1, Math.min(14, number(config.cols, 5)));
     const rows = Math.max(1, Math.min(10, number(config.rows, 3)));
-    const svg = makeSvg(720, 460, "rectangle on a unit grid");
+    const svg = makeSvg(720, 460, Array.isArray(config.shape) ? "shape on a unit grid" : "rectangle on a unit grid");
 
     const cell = Math.min(56, Math.floor(560 / cols), Math.floor(320 / rows));
     const w = cols * cell, h = rows * cell;
     const x0 = (720 - w) / 2, y0 = (440 - h) / 2;
 
-    // Shaded rectangle.
-    svg.appendChild(el("rect", { x: x0, y: y0, width: w, height: h, class: "area-highlight-fill" }));
+    // A shape with its corners on the squares ([across, up]), or the whole rectangle.
+    const shape = Array.isArray(config.shape) ? config.shape.map(p => ({ x: x0 + p[0] * cell, y: y0 + h - p[1] * cell })) : null;
+    svg.appendChild(shape ? el("path", { d: pathFromPoints(shape), class: "area-highlight-fill" }) : el("rect", { x: x0, y: y0, width: w, height: h, class: "area-highlight-fill" }));
     // Grid lines.
     for (let c = 0; c <= cols; c++) {
-      svg.appendChild(el("line", { x1: x0 + c * cell, y1: y0, x2: x0 + c * cell, y2: y0 + h, class: c === 0 || c === cols ? "area-line" : "area-dimension" }));
+      svg.appendChild(el("line", { x1: x0 + c * cell, y1: y0, x2: x0 + c * cell, y2: y0 + h, class: !shape && (c === 0 || c === cols) ? "area-line" : "area-dimension" }));
     }
     for (let r = 0; r <= rows; r++) {
-      svg.appendChild(el("line", { x1: x0, y1: y0 + r * cell, x2: x0 + w, y2: y0 + r * cell, class: r === 0 || r === rows ? "area-line" : "area-dimension" }));
+      svg.appendChild(el("line", { x1: x0, y1: y0 + r * cell, x2: x0 + w, y2: y0 + r * cell, class: !shape && (r === 0 || r === rows) ? "area-line" : "area-dimension" }));
     }
+    if (shape) svg.appendChild(el("path", { d: pathFromPoints(shape), class: "area-line", fill: "none" }));
     label(svg, "Each square is 1 cm²", 360, y0 + h + 34, "area-small-label");
     return target.innerHTML = "", target.appendChild(svg);
   }
