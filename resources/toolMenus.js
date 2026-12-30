@@ -190,6 +190,7 @@ window.MMT_SERIES = {
       "/interactive-tools/stage-4/measurement-space/which-height-goes-with-it/",
       "/interactive-tools/stage-4/measurement-space/area-of-a-trapezium/",
       "/interactive-tools/stage-4/measurement-space/how-many-formulas/",
+      "/interactive-tools/stage-4/measurement-space/how-do-you-see-it/",
       "/interactive-tools/stage-4/measurement-space/area-of-a-circle/"
     ]
   },
@@ -201,7 +202,8 @@ window.MMT_SERIES = {
       "/interactive-tools/stage-4/measurement-space/how-far-from-the-middle/",
       "/interactive-tools/stage-4/measurement-space/is-it-always-3-and-a-bit/",
       "/interactive-tools/stage-4/measurement-space/circumference-of-a-circle/",
-      "/interactive-tools/stage-4/measurement-space/how-many-turns/"
+      "/interactive-tools/stage-4/measurement-space/how-many-turns/",
+      "/interactive-tools/stage-4/measurement-space/what-fraction-of-the-way-round/"
     ]
   },
   "angles": {
@@ -756,6 +758,7 @@ window.MMT_TOOL_RELATED = {
   },
   "/interactive-tools/stage-5/measurement-space/cut-it-up/": {
     "related": [
+      "/interactive-tools/stage-4/measurement-space/how-do-you-see-it/",
       "/interactive-tools/stage-4/measurement-space/area-of-a-circle/",
       "/interactive-tools/stage-4/measurement-space/area-of-a-trapezium/",
       "/interactive-tools/stage-4/measurement-space/area-of-a-triangle/",
@@ -1541,6 +1544,14 @@ window.MMT_TOOL_RELATED = {
       "/interactive-tools/stage-4/algebra/substitution/"
     ]
   },
+  "/interactive-tools/stage-4/measurement-space/how-do-you-see-it/": {
+    "related": [
+      "/interactive-tools/stage-5/measurement-space/cut-it-up/",
+      "/interactive-tools/stage-4/measurement-space/is-there-a-quicker-way/",
+      "/interactive-tools/stage-4/algebra/groups-of-what/",
+      "/interactive-tools/stage-5/algebra/slide-flip-turn/"
+    ]
+  },
   "/interactive-tools/stage-4/measurement-space/perimeter-area-rectangle/": {
     "related": [
       "/interactive-tools/stage-4/measurement-space/perimeter-plane-shapes/",
@@ -1548,6 +1559,12 @@ window.MMT_TOOL_RELATED = {
       "/interactive-tools/stage-3/number/timestable-chart/",
       "/interactive-tools/stage-5/algebra/expanding-brackets/",
       "/interactive-tools/stage-5/algebra/factorising/"
+    ]
+  },
+  "/interactive-tools/stage-4/measurement-space/what-fraction-of-the-way-round/": {
+    "related": [
+      "/interactive-tools/stage-4/measurement-space/area-of-a-circle/",
+      "/interactive-tools/stage-4/measurement-space/reading-a-protractor/"
     ]
   },
   "/interactive-tools/stage-4/measurement-space/how-many-turns/": {
@@ -2371,6 +2388,14 @@ window.MMT_TOOL_RELATED = {
 };
 
 window.MMT_MENU_TEXT = {
+  "/interactive-tools/stage-4/measurement-space/how-do-you-see-it/": {
+    "label": "How Do You See It? Composite Shapes",
+    "small": "Draw your own cuts, take a piece away, or move one: one shape has one area, however you see it"
+  },
+  "/interactive-tools/stage-4/measurement-space/how-do-you-see-it/pages.html": {
+    "label": "Pages to print: Seven Pieces",
+    "small": "A tangram to cut out, with every area from whole centimetres; trace a shape and pass it on, exit slips and the answers"
+  },
   "/interactive-tools/stage-4/measurement-space/how-many-formulas/": {
     "label": "How Many Formulas Do You Need? Kites, Trapeziums and One Idea",
     "small": "A kite is half of its box. Slide the crossing, shrink the top, and find the one idea behind every formula"
@@ -3562,6 +3587,14 @@ window.MMT_MENU_TEXT = {
   "/worksheet-creators/stage-4/algebra/lines-and-where-they-meet.html": {
     "label": "Lines and Where They Meet",
     "small": "Printable: five ways of saying one thing, solve with a graph, two lines; cards to cut out and grid paper"
+  },
+  "/interactive-tools/stage-4/measurement-space/what-fraction-of-the-way-round/": {
+    "label": "What Fraction of the Way Round? Arc Length",
+    "small": "Swing a gate, find what fraction of the circle an arc is, build the rule, and work back to the angle or the radius"
+  },
+  "/interactive-tools/stage-4/measurement-space/what-fraction-of-the-way-round/pages.html": {
+    "label": "Pages to print: The Gate",
+    "small": "A rope gate on the court, a strip folded round a tub, arc cards to put in order, Cut an Arc, exit slips and the answers"
   },
   "/interactive-tools/stage-4/measurement-space/how-many-turns/": {
     "label": "How Many Turns? Using the Circumference",

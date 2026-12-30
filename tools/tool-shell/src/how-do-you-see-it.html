@@ -1,0 +1,743 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>How Do You See It? Composite Shapes | Mills Maths Tools</title>
+  <meta name="description" content="A shape made of other shapes. Look at it for three seconds, say how you saw it, and match each way to a sum. Then draw your own cut, slide a piece until it is a rectangle, and use it to paint a house, mark a car park and turf a block of land." />
+  <style>
+/*@SHELL_CSS@*/
+/*@INC relate/stage.css@*/
+/*@INC relate/bits.css@*/
+/*@INC relate/steps.css@*/
+/*@INC relate/parts.css@*/
+
+    /* ================= How Do You See It? (2026-12-30) ================= */
+    .xL, .xV{ color:#6d28d9; } .yL, .xV.yL{ color:#0f766e; } .xV{ font-weight:800; } .ovChip .lv, .ovChip .xV{ color:inherit; }
+    .fr, .nw{ font-family:var(--mathFont); font-weight:700; } .ovCard .lv, .sayT .lv{ font-family:var(--mathFont); font-weight:700; }
+    .ovCard .ovBtns .ovChip{ white-space:normal; max-width:100%; text-align:left; line-height:1.25; }
+    .lab4{ font-weight:850; font-size:.92em; line-height:1.3; margin:.35em 0 .1em; }
+    .tkR{ display:flex; flex-wrap:wrap; gap:.35em; margin:.3em 0; } .tkR .ovChip{ min-width:2.4em; justify-content:center; padding:.34em .5em; box-shadow:none; font-family:var(--mathFont); font-size:1.08em; } .rwT{ flex:1 1 100%; font-weight:750; font-size:.92em; line-height:1.35; color:var(--muted); min-height:2.7em; } .ownKb sup{ font-size:.8em; }
+    /* the story, across the top of the board */
+    .storyBar{ flex:none; display:grid; margin:.35em 0 .1em; padding:.42em .85em; border:1.5px solid var(--border); border-left:6px solid #7c3aed; border-radius:.75em; background:#fff; font:750 clamp(15.5px, 1.32vw, 25px)/1.5 var(--uiFont); color:var(--ink); } .app[data-fsz="m"] .storyBar{ font-size:clamp(17px, 1.46vw, 28px); } .app[data-fsz="l"] .storyBar{ font-size:clamp(18.5px, 1.62vw, 31px); }
+    .storyBar .stV, .qSlot .prb, #askCard{ overflow-wrap:anywhere; min-width:0; }
+    .storyBar .stV{ grid-area:1/1; visibility:hidden; opacity:0; transition:opacity .35s; align-self:center; } .storyBar .stV.on{ visibility:visible; opacity:1; }
+    .ph{ border-radius:.3em; padding:.06em .22em; margin:0 -.1em; box-decoration-break:clone; -webkit-box-decoration-break:clone; } .ph.lit{ transition:background .4s; } .ph.px.lit{ background:#ede9fe; } .ph.pb.lit{ background:#dbeafe; } .ph.pc.lit{ background:#e2e8f0; }
+    .stQ{ color:#6d28d9; font-weight:850; } .stN{ display:inline-block; font:900 .74em/1.35 var(--uiFont); border-radius:999px; padding:.12em .62em; margin-right:.5em; color:#fff; vertical-align:.08em; } .stN.a{ background:#b45309; } .stN.b{ background:#0f766e; } .storyBar .two{ display:flex; flex-wrap:wrap; gap:.1em 1.4em; }
+    .gapS{ display:inline-block; min-width:5em; text-align:center; border-bottom:.14em solid #db2777; color:#db2777; font-weight:900; line-height:1.2; }
+    .qSlot .prb{ font-family:var(--uiFont); font-weight:800; font-size:.62em; line-height:1.5; color:var(--ink); text-align:center; text-wrap:balance; } .qSlot .prb .eqn{ font-size:1.18em; } #qSlot .prb + .prb{ margin-top:.55em; } .qSlot .stQ{ display:block; margin-top:.25em; }
+    .rz{ display:none; }
+    .qSlot .prb.bigE{ font-size:1.25em; line-height:1.3; }
+    .chal{ border:1.5px solid #f9a8d4; background:#fdf2f8; color:#831843; border-radius:.8em; padding:.4em .65em; font-weight:850; font-size:.94em; line-height:1.4; margin-top:.5em; } .chal.done{ border-color:#86efac; background:#dcfce7; color:#14532d; }
+    .ovRow .ovChip{ white-space:normal; max-width:100%; text-align:left; line-height:1.25; }
+    .ovCard .stepr{ margin:.3em 0; } .eqBig{ font-family:var(--mathFont); font-weight:700; font-size:1.36em; text-align:center; padding:.1em 0 .25em; }
+    .sgB{ display:flex; gap:.35em; margin:.35em 0; } .sgB .ovChip{ flex:1 1 0; justify-content:center; text-align:center; padding:.34em .3em; white-space:normal; line-height:1.15; box-shadow:none; } .sgB .ovChip{ min-width:0; } .sgB:has(> :nth-child(4)){ gap:.22em; } .sgB:has(> :nth-child(4)) .ovChip{ font-size:.86em; padding-left:.15em; padding-right:.15em; } .kn{ display:flex; align-items:center; gap:.5em; font-weight:800; } .kn .sgB{ flex:1; } .kn .ovChip{ font-size:1.08em; }
+    .askL .ovChip.gph{ width:100%; } .askL .gphs, .ovCard .gphs{ grid-template-columns:1fr; } .ovRow .gphs{ grid-template-columns:1fr; gap:5px; } .ovRow .ovChip.gph{ padding:.1em .3em; } .ovRow .ovChip.gph svg{ height:58px; } .ovChip.gph svg{ padding:0 0 0 1.1em; box-sizing:border-box; }
+    .bTip, .bMsg{ font-weight:700; font-size:.92em; line-height:1.4; color:var(--muted); margin-top:.35em; min-height:1.4em; } .bMsg{ color:#9d174d; background:#fdf2f8; border:1.5px solid #f9a8d4; border-radius:.7em; padding:.35em .6em; } .bBtn{ margin-top:.5em; }
+    .ovChip.ok[data-v="done"]{ display:none; }
+    @media (max-width:1000px){ .menuWrap:has(> #settingsMenu){ position:static; } .settingsMenu.open{ left:8px; right:auto; transform:none; min-width:0; max-width:calc(100vw - 16px); } .settingsMenu .selRow select{ min-width:0; max-width:64vw; } }
+    .gapB{ display:inline-block; width:1.15em; height:1.05em; border:.11em dashed #db2777; border-radius:.24em; vertical-align:-.16em; margin:0 .08em; } .eqn sup{ font-size:.72em; }
+    .gapB{ display:inline-block; width:1.15em; height:1.05em; border:.11em dashed #db2777; border-radius:.24em; vertical-align:-.16em; margin:0 .08em; } .gapB.sm{ width:1em; height:1em; vertical-align:baseline; }
+    .eqn.lg{ white-space:normal; } .wl .eqn.lg{ white-space:nowrap; } .gphs .ovChip.gph svg, .ovRow .ovChip.gph svg{ height:4.7em; width:100%; padding:0 0 0 1em; box-sizing:border-box; } .ovRow .gphs{ grid-template-columns:repeat(3,1fr); } .ovRow .ovChip.gph svg{ height:66px; padding:0 0 0 .5em; }
+    .sgF{ display:grid; grid-template-columns:1fr 1fr; gap:.32em; margin:.1em 0 .3em; } .sgF .ovChip{ min-width:0; justify-content:center; padding:.34em .3em; box-shadow:none; white-space:nowrap; } .stepr .lv{ font-size:1.15em; }
+    .nw0{ white-space:nowrap; } .wnC{ display:inline-block; font-size:.78em; background:#f5f3ff; border:1px solid #ddd6fe; border-radius:.5em; padding:.02em .45em; margin-right:.35em; } .upR{ font-family:var(--mathFont); font-weight:700; font-style:normal; white-space:nowrap; }
+    .sdH{ font-weight:850; font-size:.94em; margin:.15em 0 -.05em; } .twoS > div + div{ margin-top:.25em; } .sgB.sm3 .ovChip{ font-size:.8em; flex:1 1 auto; padding-left:.35em; padding-right:.35em; } .knR{ display:flex; flex-wrap:wrap; gap:.3em .8em; margin:.35em 0 0; } .knB{ display:inline-flex; align-items:center; gap:.4em; font-weight:800; } .knB button{ appearance:none; border:1.5px solid var(--border); background:#fff; color:var(--ink); border-radius:9px; font:900 1em/1 var(--uiFont); width:2em; height:2em; cursor:pointer; } .knB button:hover{ background:#f1f5f9; } .knB span{ min-width:3.6em; text-align:center; } .ovRow .knR{ display:none; } .ovRow .knR.rwK{ display:flex; justify-content:center; font-size:.92em; } .ovRow .rwT{ text-align:center; min-height:1.35em; } .rwK .knB span{ min-width:4.2em; }
+    @media (max-width:700px){ .twoS{ display:grid; grid-template-columns:1fr 1fr; gap:0 1em; } .twoS > div + div{ margin-top:0; } .twoS{ gap:0 .7em; } .twoS > div{ min-width:0; } .twoS .stepr{ gap:.12em; } .twoS .stepr span{ min-width:0; } .twoS .stepr b{ min-width:1.7em; } }
+    .tk{ color:#15803d; } .bigP{ text-align:center; font-size:2.3em; line-height:1.15; padding:.05em 0 .12em; } .bigP .eqn{ font-size:1em; }
+    @media (max-width:700px){ .ovCard .rack{ display:grid; grid-template-columns:1fr 1fr; gap:0 .9em; } .ovCard .bigP{ display:none; } } .prG{ display:grid; grid-template-columns:repeat(2, 1fr); gap:.32em; margin:.35em 0; } .prG .ovChip{ justify-content:center; padding:.34em .3em; box-shadow:none; white-space:nowrap; min-width:0; } .prG.k{ grid-template-columns:repeat(auto-fit, minmax(2.7em, 1fr)); }
+    .tst{ width:100%; border-collapse:collapse; font-weight:750; margin:.1em 0; } .tst td{ padding:.16em .3em; border-bottom:1px solid var(--border); vertical-align:top; } .tst td:first-child{ font-family:var(--mathFont); font-size:1.1em; } .tst .y{ color:#15803d; font-weight:900; } .tst .n{ color:#b91c1c; font-weight:900; }
+    .ownGrid select, .ownGrid textarea{ width:100%; min-width:0; box-sizing:border-box; } .ownGrid textarea{ font:600 15px/1.4 var(--uiFont); padding:.5em .65em; border:1.5px solid var(--border); border-radius:10px; resize:vertical; } .oVs{ grid-column:1/-1; display:grid; grid-template-columns:1fr 1fr; gap:.5em .9em; } .oV{ display:flex; flex-direction:column; gap:.2em; font-weight:800; font-size:14px; } .oV small{ font-weight:650; color:var(--muted); } .oV input{ width:100%; box-sizing:border-box; }
+    .exA{ font-size:1.05em; } .bigP .rad{ font-size:.94em; } .bigE .rad{ font-size:.96em; }
+    .rnd{ display:grid; gap:0; margin:.2em 0; } .rnd .stepr{ margin:.12em 0; } .opR{ display:flex; align-items:center; gap:.5em; font-weight:800; margin:.25em 0; } .opR span{ flex:1; } .opR .opB{ min-width:3em; justify-content:center; padding:.2em .5em; box-shadow:none; font:800 1.25em/1 var(--mathFont); } .kc.sf{ background:#b45309; }
+    @media (max-width:700px){ .rnd{ grid-template-columns:1fr 1fr; gap:0 1em; } .rnd .stepr{ gap:.3em; } .opR .opB{ min-width:2.3em; } } @media (max-width:385px){ .rnd{ grid-template-columns:1fr; } }
+    .ownK{ display:flex; flex-wrap:wrap; gap:6px; } .ownKb{ appearance:none; border:1.5px solid #c7d2fe; background:#eef2ff; color:#3730a3; border-radius:9px; font:800 17px/1 var(--mathFont); min-width:38px; min-height:38px; padding:0 8px; cursor:pointer; } .ownKb:hover{ background:#e0e7ff; }
+    @media (max-height:480px) and (orientation:landscape){ #qFigBox{ display:none; } #qSlot .prb{ font-size:.5em; line-height:1.36; } #qSlot .prb + .prb{ margin-top:.3em; } .ownPop{ gap:6px; padding:10px 14px; } .qSlotWrap{ padding-top:0; } }
+    /* in larger text the choices in a card grow with the card, not on their own, or they run past its edge on an iPad */
+    .ovCard .eqE{ display:inline-block; max-width:100%; white-space:normal; vertical-align:baseline; } .app:is([data-fsz="m"],[data-fsz="l"]) .ovCard .sgB{ flex-wrap:wrap; } .app:is([data-fsz="m"],[data-fsz="l"]) .ovCard .sgB .ovChip{ min-width:min-content; } .app[data-fsz="m"] .ovCard .stepr, .app[data-fsz="m"] .ovCard .vSay, .app[data-fsz="m"] .ovCard .vHead{ font-size:.93em; } .app[data-fsz="l"] .ovCard .stepr, .app[data-fsz="l"] .ovCard .vHead{ font-size:.85em; } .app[data-fsz="l"] .ovCard .vSay{ font-size:.76em; overflow-wrap:anywhere; } .app[data-fsz="l"] .ovCard .askL.two .ovChip, .app[data-fsz="l"] .ovCard .prG .ovChip{ font-size:.8em; padding-left:.4em; padding-right:.4em; min-width:0; }
+    @media (max-width:700px){ .boardMain .boardWrap{ height:clamp(470px,132vw,600px); } .boardMain .boardWrap.liveB{ height:clamp(610px,166vw,700px); } .app.handS .boardMain .boardWrap.liveB{ height:clamp(470px,132vw,600px); } }
+    @media (max-width:700px){ .app[data-fsz="m"] .ovRow .ovChip{ font-size:.92em; } .app[data-fsz="l"] .ovRow .ovChip{ font-size:.84em; padding-top:.3em; padding-bottom:.3em; } }
+    .app[data-fsz="m"] .ovCard .ovChip, .app[data-fsz="l"] .ovCard .ovChip{ font-size:.95em; } .app[data-fsz="m"] .ovCard .ovBtns .ovChip, .app[data-fsz="l"] .ovCard .ovBtns .ovChip{ font-size:.86em; }
+    .bigS{ font-size:1.7em; line-height:1.35; }
+    .eqBig.sm{ font-size:.88em; padding:.45em 0 .55em; }
+    .scr{ display:flex; flex-wrap:wrap; gap:.3em .5em; margin:.1em 0 .4em; font-weight:850; } .scr span{ flex:1 1 5.4em; min-width:0; box-sizing:border-box; border:2px solid; border-radius:.7em; padding:.2em .6em; display:flex; justify-content:space-between; } .scr b{ font-size:1.15em; } .tO{ color:#9a3412; } .tT{ color:#0f766e; } .tP{ color:#5b21b6; } .scr .tO{ background:#ffedd5; border-color:#ea580c; } .scr .tP{ background:#ede9fe; border-color:#7c3aed; } .scr .tT{ background:#ccfbf1; border-color:#0d9488; }
+    .thS{ display:flex; align-items:center; } .ovCard .thS b{ flex:1; text-align:center; min-width:0; line-height:1.2; white-space:normal; font-size:.98em; } .lab4.c{ text-align:center; color:var(--muted); font-weight:750; } .prG .ovChip{ font-size:.92em; }
+</style>
+<!--@HEAD@-->
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="mmtTopbar">
+      <!--@BRAND@-->
+      <div class="mmtTopTitle">How Do You See It?</div>
+      <div class="topActions">
+        <div class="menuWrap">
+          <button class="btn" id="settingsBtn" type="button" aria-haspopup="true" aria-expanded="false">Settings &#9662;</button>
+          <nav class="dropMenu settingsMenu" id="settingsMenu" aria-label="Settings">
+            <div class="settingsHead">New questions</div>
+            <label class="selRow" id="levRow"><span>Level</span>
+              <select id="levSel" aria-label="Level"><option value="mix">Mixed</option><option value="sweet">Sweet: join two pieces</option><option value="mild">Mild: take a piece away</option><option value="med">Medium: draw any cut, and costs</option><option value="spicy">Spicy: counted twice, and land</option></select></label>
+            <div class="settingsRule" role="separator"></div>
+            <div class="settingsHead">Steps</div>
+            <label class="sw" id="whatRow"><input type="checkbox" id="whatToggle"><span class="track"></span><span>The extra questions</span></label>
+            <label class="sw" id="temRow"><input type="checkbox" id="temToggle"><span class="track"></span><span>Tempting mistakes</span></label>
+            <div class="settingsRule" role="separator"></div>
+            <div class="settingsHead">On screen</div>
+            <!--@FSZ@-->
+          </nav>
+        </div>
+        <!-- mmt-links -->
+        <!-- /mmt-links -->
+        <button class="btn btn-primary" id="newBtn" type="button" title="New question (Enter)">New question</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="card boardCard" id="boardCard">
+        <div class="boardTop">
+          <div class="modeSwitch" id="modeSw" role="tablist" aria-label="Part">
+            <button class="modeBtn" id="mode1" role="tab" aria-selected="true" type="button" title="See it (1)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12Q12 2 22 12Q12 22 2 12Z"/><circle cx="12" cy="12" r="3.2"/></svg></span>
+              <span class="txt">See it<small>match it to a sum</small></span>
+            </button>
+            <button class="modeBtn" id="mode2" role="tab" aria-selected="false" type="button" title="Cut it (2)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3h7v9h9v9H4z"/><path d="M2 12h12" stroke-dasharray="2.5 3"/></svg></span>
+              <span class="txt">Cut it<small>draw your own</small></span>
+            </button>
+            <button class="modeBtn" id="mode3" role="tab" aria-selected="false" type="button" title="Move it (3)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h12l5 7-5 7H3l5-7z"/><path d="M21 3v4M23 5h-4"/></svg></span>
+              <span class="txt">Move it<small>make a rectangle</small></span>
+            </button>
+            <button class="modeBtn" id="mode4" role="tab" aria-selected="false" type="button" title="On the ground (4)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21V10l9-7 9 7v11z"/><path d="M3 10h18"/></svg></span>
+              <span class="txt">On the ground<small>paint, park and turf</small></span>
+            </button>
+          </div>
+          <!--@INC relate/topright.html@-->
+        </div>
+        <div class="storyBar" id="storyBar" aria-live="polite"></div>
+        <!--@INC relate/boardmain.html@-->
+      </section>
+
+      <!--@INC relate/side.html@-->
+    </main>
+  </div>
+
+  <!--@INC relate/qcard.html@-->
+
+<script>
+/*@SHELL_JS@*/
+</script>
+<script>
+(function(){
+  "use strict";
+/*@INC relate/util.js@*/
+
+/*@INC relate/bits.js@*/
+
+  /* =====================================================================
+     HOW DO YOU SEE IT?: settings
+     ===================================================================== */
+  const STORE = "mmt.howDoYouSeeIt.v1";
+  const TABS = [1, 2, 3, 4];
+  const TAG = { 1:"See it", 2:"Cut it", 3:"Move it", 4:"On the ground" };
+  const SET0 = { tab:1, lev:"mix", what:true, tem:false };
+
+/*@INC relate/stage.js@*/
+
+/*@INC relate/steps.js@*/
+
+/*@INC relate/parts.js@*/
+
+/*@INC relate/heights.js@*/
+
+/*@INC relate/halves.js@*/
+
+/*@INC relate/cuts.js@*/
+
+  /* =====================================================================
+     WORDS AND SMALL PARTS
+     ===================================================================== */
+  const near = (a, b) => Math.abs(a - b) < 1e-6 * Math.max(1, Math.abs(a)), up1 = z => z.charAt(0).toUpperCase() + z.slice(1), jcp = z => JSON.parse(JSON.stringify(z)), hyp = Math.hypot;
+  const hsh = s => { let h = 7; for(const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
+  const N2 = v => N(+(+v).toFixed(2)), N = v => { const s = String(+(+v).toFixed(4)), [a, b] = s.replace("-", "").split("."), q = a.length > 4 ? a.replace(/\B(?=(\d{3})+$)/g, "\u202F") : a; return (s[0] === "-" ? "\u2212" : "") + q + (b ? "." + b : ""); };
+  const exN = v => Math.abs(v * 100 - Math.round(v * 100)) < 1e-6, eqW = v => exN(v) ? "=" : "≈";
+  let UL_ = "cm"; const cm = v => `${N(v)}\u00a0${UL_}`, cm2 = v => `${N(v)}\u00a0${UL_}²`, $$ = v => { const c = Math.round(v * 100); return "$" + (c % 100 ? (c / 100).toFixed(2) : N(c / 100)); };
+  /* a short sum stays on one line, and a number stays beside its unit */
+  const nwS = h => String(h).split(/(<[^>]*>)/).map(z => z[0] === "<" ? z : z.replace(/[\d½$][\d\u202F.]*(?: [+\u2212×÷=≈] [\d?$][\d\u202F.]*)+/g, m => m.length < 24 ? `<span class="nw0">${m}</span>` : m)).join("");
+  const NU = z => typeof z === "string" ? z.replace(/(\d) (cm|m)(?=²|\b)/g, "$1\u00a0$2") : z;
+  /* a long sum breaks before a + or a −, and never inside brackets */
+  const EL = t => { let d = 0, o = "", c = "<span class=\"nw0\">"; const s = String(t); for(let i = 0; i < s.length; i++){ const h = s[i]; if(h === "(") d++; if(h === ")") d--; if(h === " " && !d && (/[+−=]/.test(s[i + 1]) && s[i + 2] === " " || s[i - 1] === ")")){ o += c + "</span> "; c = "<span class=\"nw0\">"; } else c += h; } return `<span class="eqn eqE">${o}${c}</span></span>`; };
+  const WH = (w, h) => `${N(w)} × ${N(h)}`, HB = (b, h) => `½ × ${N(b)} × ${N(h)}`, FT = (a, b, h) => `½ × (${N(a)} + ${N(b)}) × ${N(h)}`;
+
+  /* =====================================================================
+     THE SHAPES. Corners in order from the bottom left, going round to the right. Every area is worked out from the corners
+       lab: the sides whose lengths are written on it · dm: lengths written beside it, [p, q] · xk: lengths you can find another way, [p, q, how, the whole] · T: ways to cut it, each one a list of cuts, the first is the one we show
+     ===================================================================== */
+  const elP = (W, H, w, h, f) => { const L = [[0, 0], [W, 0], [W, H - h], [W - w, H - h], [W - w, H], [0, H]], x = p => f & 1 ? W - p[0] : p[0], y = p => f & 2 ? H - p[1] : p[1], Q = L.map(p => [x(p), y(p)]); return f === 1 || f === 2 ? Q.reverse() : Q; };
+  const CS = {
+    c1:[ { P:[[0, 0], [8, 0], [8, 3], [3, 3], [3, 7], [0, 7]], lab:[0, 1, 4, 5], T:[[[[0, 3], [3, 3]]], [[[3, 0], [3, 3]]]] },
+      { P:[[3, 0], [6, 0], [6, 4], [9, 4], [9, 6], [0, 6], [0, 4], [3, 4]], lab:[0, 3, 4, 6], dm:[[[-1.1, 0], [-1.1, 6]]], T:[[[[3, 4], [6, 4]]], [[[3, 4], [3, 6]], [[6, 4], [6, 6]]]] },
+      { P:[[0, 0], [9, 0], [9, 6], [5, 6], [5, 2], [0, 2]], lab:[0, 1, 2, 5], T:[[[[5, 2], [9, 2]]], [[[5, 0], [5, 2]]]] },
+      { P:[[4, 0], [7, 0], [7, 7], [0, 7], [0, 5], [4, 5]], lab:[0, 1, 2, 3], T:[[[[4, 5], [7, 5]]], [[[4, 5], [4, 7]]]] },
+      { P:[[0, 0], [6, 0], [6, 4], [10, 4], [10, 7], [0, 7]], lab:[0, 3, 4, 5], T:[[[[0, 4], [6, 4]]], [[[6, 4], [6, 7]]]] },
+      { P:[[0, 0], [5, 0], [5, 3], [8, 3], [8, 6], [3, 6], [3, 3], [0, 3]], lab:[0, 4, 7], dm:[[[9.1, 0], [9.1, 6]], [[0, 7.1], [8, 7.1]]], T:[[[[3, 3], [5, 3]]], [[[3, 0], [3, 3]], [[5, 3], [5, 6]]]] } ],
+    c2:[ { P:[[0, 0], [8, 0], [8, 4], [4, 7], [0, 4]], lab:[0, 1, 2], dm:[[[-1.2, 0], [-1.2, 7]]], xk:[[[0, 0], [4, 0], "8 ÷ 2", 8], [[4, 0], [8, 0], "8 ÷ 2", 8]], T:[[[[0, 4], [8, 4]]], [[[4, 0], [4, 7]]]] },
+      { P:[[0, 0], [6, 0], [10, 3], [6, 6], [0, 6]], lab:[0, 1, 4], dm:[[[0, 7.1], [10, 7.1]]], xk:[[[0, 0], [0, 3], "6 ÷ 2", 6], [[0, 3], [0, 6], "6 ÷ 2", 6]], T:[[[[6, 0], [6, 6]]], [[[0, 3], [10, 3]]]] },
+      { P:[[0, 0], [9, 0], [9, 4], [6, 8], [0, 8]], lab:[0, 1, 2, 3, 4], T:[[[[6, 0], [6, 8]]], [[[0, 4], [9, 4]]]] },
+      { P:[[0, 0], [5, 0], [9, 4], [9, 7], [0, 7]], lab:[0, 2, 3, 4], T:[[[[0, 4], [9, 4]]], [[[5, 0], [5, 7]]]] },
+      { P:[[0, 0], [5, 0], [5, 3], [8, 7], [3, 7], [0, 3]], lab:[0, 1, 2, 3], dm:[[[-1.2, 0], [-1.2, 7]], [[0, 8.1], [8, 8.1]]], T:[[[[0, 3], [5, 3]]], [[[3, 0], [3, 7]], [[5, 3], [5, 7]]]] },
+      { P:[[0, 0], [12, 0], [12, 5], [8, 8], [0, 8]], lab:[0, 1, 2, 3, 4], T:[[[[8, 0], [8, 8]]], [[[0, 5], [12, 5]]]] } ],
+    c3:[ { P:[[4, 0], [8, 5], [4, 8], [0, 8], [0, 5]], T:[[[[0, 5], [4, 8]]], [[[0, 5], [8, 5]]]] },
+      { P:[[0, 0], [8, 0], [10, 4], [4, 7], [0, 4]], T:[[[[0, 4], [10, 4]]], [[[4, 0], [4, 7]], [[4, 4], [10, 4]]]] },
+      { P:[[3, 0], [9, 0], [6, 4], [3, 8], [0, 4]], T:[[[[3, 0], [6, 4]]], [[[0, 4], [6, 4]]]] },
+      { P:[[0, 0], [7, 0], [10, 4], [7, 8], [0, 8]], T:[[[[7, 0], [7, 8]]], [[[0, 4], [10, 4]]]] },
+      { P:[[0, 0], [6, 0], [9, 6], [0, 4]], T:[[[[0, 4], [8, 4]]], [[[6, 0], [0, 4]], [[0, 4], [8, 4]]]] },
+      { P:[[0, 0], [3, 2], [6, 0], [10, 3], [6, 6], [3, 4], [0, 6]], T:[[[[3, 2], [3, 4]], [[6, 0], [6, 6]]], [[[3, 2], [3, 4]], [[6, 0], [6, 6]], [[6, 3], [10, 3]]]] },
+      { P:[[2, 0], [8, 0], [10, 3], [5, 3], [5, 9], [1, 3], [0, 3]], T:[[[[1, 3], [5, 3]]], [[[1, 3], [5, 3]], [[2, 0], [2, 3]], [[8, 0], [8, 3]]]] } ],
+    c4:[ { P:[[6, 0], [10, 3], [4, 8], [0, 3]], T:[[[[0, 3], [10, 3]]]] }, { P:[[3, 0], [8, 4], [3, 10], [0, 6]], T:[[[[3, 0], [3, 10]]]] }, { P:[[3, 0], [9, 4], [7, 8], [0, 4]], T:[[[[0, 4], [9, 4]]]] }, { P:[[7, 0], [12, 2], [5, 7], [0, 2]], T:[[[[0, 2], [12, 2]]]] }, { P:[[5, 0], [9, 6], [5, 8], [0, 3]], T:[[[[5, 0], [5, 8]]]] }, { P:[[2, 0], [11, 5], [6, 9], [0, 5]], T:[[[[0, 5], [11, 5]]]] } ],
+    s3:[ { P:[[0, 0], [8, 0], [5, 4], [0, 4]], T:[[[[5, 0], [5, 4]]], [[[8, 0], [0, 4]]]] }, { P:[[0, 0], [6, 0], [6, 4], [3, 7], [0, 4]], T:[[[[0, 4], [6, 4]]], [[[3, 0], [3, 7]]]] }, { P:[[0, 0], [6, 0], [9, 3], [6, 6], [0, 6]], T:[[[[6, 0], [6, 6]]], [[[0, 3], [9, 3]]]] },
+      { P:[[0, 0], [10, 0], [7, 4], [2, 4]], T:[[[[2, 0], [2, 4]], [[7, 0], [7, 4]]], [[[0, 0], [7, 4]]]] }, { P:[[0, 0], [9, 0], [9, 5], [6, 8], [0, 8]], T:[[[[6, 0], [6, 8]]], [[[0, 5], [9, 5]]]] }, { P:[[0, 0], [7, 0], [7, 3], [4, 7], [0, 3]], T:[[[[0, 3], [7, 3]]], [[[4, 0], [4, 7]]]] } ] };
+
+  /* =====================================================================
+     THE QUESTIONS
+     1  { k:"s1", W, H, w, h, f } an L, joined · { k:"s2", t:"L" or "U", … } take a piece from its box · { k:"s3", P, T } here is the sum: draw the cut · { k:"s4", W, H, x0, x1, y0, y1 } two bars that cross, counted twice
+     2  { k:"c1" … "c4", P, lab, dm, xk, T } draw your own cut
+     3  { k:"m1", w, h, a, b, c, d, t } a bump and a gap · { k:"m2", w, h, d } an arrow · { k:"m3", W, H, p, x, e, r, y } paths across a lawn · { k:"m4", s, j } a card turned about the centre of another
+     4  { k:"gh", W, h, T, s } a house front · { k:"gw", W, h, T, dr, wn } take away the door and window · { k:"gp", n, b, d, e, c } parking bays · { k:"gk", W, H, x, y, c } a kite on a banner · { k:"gl", a, b, h, hs, dr, c } a block of land · { k:"gb", L, W, b, c, v } a path round a pool
+     ===================================================================== */
+  const BANK = {
+    s1:[[8, 6, 5, 4, 0], [7, 6, 4, 3, 1], [9, 5, 6, 3, 0], [6, 7, 3, 5, 2], [8, 7, 5, 4, 3], [10, 6, 6, 4, 1], [9, 7, 5, 5, 2], [7, 8, 3, 6, 0]],
+    s2:[["L", 9, 7, 4, 3, 0], ["U", 9, 6, 3, 4, 4], ["L", 10, 6, 3, 4, 1], ["U", 10, 7, 4, 3, 5], ["L", 8, 9, 5, 4, 2], ["U", 11, 5, 3, 5, 3]],
+    s4:[[8, 6, 0, 3, 0, 2], [9, 9, 3, 6, 4, 6], [10, 7, 4, 6, 4, 7], [9, 8, 0, 4, 0, 3], [10, 8, 3, 6, 2, 4], [8, 7, 2, 5, 5, 7], [12, 9, 5, 7, 3, 6]],
+    m1:[[8, 5, 1, 4, 3, 2, "t"], [7, 6, 1, 5, 2, 3, "t"], [9, 4, 1, 3, 2, 1, "r"], [10, 6, 2, 5, 3, 2, "t"], [6, 7, 2, 5, 4, 2, "r"], [8, 6, 0, 4, 2, 3, "t"]],
+    m2:[[9, 6, 4], [7, 8, 3], [10, 6, 4], [12, 8, 3], [8, 10, 12], [11, 6, 4], [14, 10, 12]],
+    m3:[[20, 12, 2, 7, 4, 0, 0], [18, 10, 3, 5, 5, 0, 0], [16, 12, 2, 6, 4, 2, 5], [24, 14, 2, 9, 5, 2, 6], [20, 15, 3, 6, 4, 3, 5], [15, 10, 1, 6, 3, 1, 4]],
+    m4:[[8, 1], [12, 2], [8, 2], [20, 5], [16, 3], [12, 3]],
+    gh:[[6, 3, 7, 5], [8, 4, 7, 5], [16, 5, 11, 10], [12, 5, 9.5, 7.5], [24, 4, 9, 13]],
+    gw:[[8, 4, 7, [1, 1, 2], [[4, 1, 3, 2]]], [10, 4, 6, [2, 1, 2], [[5, 1, 3, 2]]], [12, 4, 7, [1, 2, 3], [[5, 1, 2, 2], [9, 1, 2, 2]]], [9, 3, 7, [1, 1, 2], [[4, 1, 4, 1]]]],
+    gp:[[4, 3, 6, 2.5, 12], [5, 3, 6, 4.5, 8], [6, 3, 5.2, 3.9, 10], [3, 4, 6, 2.5, 9], [8, 3, 6, 4.5, 15]],
+    gk:[[4, 3, 2, 3, 8], [5, 3, 4, 2, 12], [6, 4, 3, 4, 9], [3, 2, 2, 1, 15], [5, 4, 3, 4, 7]],
+    gl:[[20, 30, 24, [3, 10, 10, 9], [12, 4, 3, 10], 12], [16, 24, 20, [2, 8, 9, 8], [10, 3, 2, 8], 9], [18, 28, 25, [4, 11, 9, 10], [11, 4, 2, 11], 11]],
+    gb:[[8, 4, 1, 3, 95], [10, 5, 2, 4, 120], [12, 6, 1, 4, 80], [7, 4, 2, 5, 150], [9, 3, 1, 2, 60]] };
+  const jS = (k, z) => Object.assign({ k }, jcp(z));
+  const MKQ = { s1:z => ({ k:"s1", W:z[0], H:z[1], w:z[2], h:z[3], f:z[4] }), s2:z => z[0] === "L" ? { k:"s2", t:"L", W:z[1], H:z[2], w:z[3], h:z[4], f:z[5] } : { k:"s2", t:"U", W:z[1], H:z[2], x:z[3], w:z[4], h:z[5] }, s3:z => jS("s3", z), s4:z => ({ k:"s4", W:z[0], H:z[1], x0:z[2], x1:z[3], y0:z[4], y1:z[5] }),
+    c1:z => jS("c1", z), c2:z => jS("c2", z), c3:z => jS("c3", z), c4:z => jS("c4", z), m1:z => ({ k:"m1", w:z[0], h:z[1], a:z[2], b:z[3], c:z[4], d:z[5], t:z[6] }), m2:z => ({ k:"m2", w:z[0], h:z[1], d:z[2] }), m3:z => ({ k:"m3", W:z[0], H:z[1], p:z[2], x:z[3], e:z[4], r:z[5], y:z[6] }), m4:z => ({ k:"m4", s:z[0], j:z[1] }),
+    gh:z => ({ k:"gh", W:z[0], h:z[1], T:z[2], s:z[3] }), gw:z => ({ k:"gw", W:z[0], h:z[1], T:z[2], dr:z[3].slice(), wn:jcp(z[4]) }), gp:z => ({ k:"gp", n:z[0], b:z[1], d:z[2], e:z[3], c:z[4] }), gk:z => ({ k:"gk", W:z[0], H:z[1], x:z[2], y:z[3], c:z[4] }), gl:z => ({ k:"gl", a:z[0], b:z[1], h:z[2], hs:z[3].slice(), dr:z[4].slice(), c:z[5] }), gb:z => ({ k:"gb", L:z[0], W:z[1], b:z[2], c:z[3], v:z[4] }) };
+  const LS = k => CS[k] || BANK[k], from = k => MKQ[k](pick(LS(k)));
+  const MIX = { 1:{ sweet:["s1"], mild:["s2"], med:["s3"], spicy:["s4"] }, 2:{ sweet:["c1"], mild:["c2"], med:["c3"], spicy:["c4"] }, 3:{ sweet:["m1"], mild:["m2"], med:["m3"], spicy:["m4"] }, 4:{ sweet:["gh"], mild:["gw"], med:["gp", "gk"], spicy:["gl", "gb"] } };
+  const LEVS = ["sweet", "mild", "med", "spicy"];
+  function makeQ(tab, set){ const l = set.lev === "mix" ? pick(LEVS) : set.lev, q = from(pick(MIX[tab][l])); q.tab = tab; q.l = l; return q; }
+  const FIRST = {}; TABS.forEach(t => { FIRST[t] = {}; LEVS.forEach(l => { const k = MIX[t][l][0]; FIRST[t][l] = MKQ[k](LS(k)[0]); }); });
+  const OPEN = { 1:"sweet", 2:"sweet", 3:"sweet", 4:"sweet" }, DEFQ = {}; TABS.forEach(t => { DEFQ[t] = () => { const l = S.set.lev === "mix" ? OPEN[t] : S.set.lev; return Object.assign(jcp(FIRST[t][l]), { tab:t, l }); }; });
+  const qSig = q => JSON.stringify(Object.assign({}, q, { l:0, own:0 })), okQ = () => ({ ok:true });
+  const outcomeOf = () => ["MA4-ARE-C-01", "Applies knowledge of area and composite area involving triangles, quadrilaterals and circles to solve problems"];
+  const isG = q => q.k[0] === "g" || q.k === "m3", cutsOf = (P, C) => { let L = [smP(P)]; C.forEach(c => { for(let i = 0; i < L.length; i++){ const s = splitP(L[i], c[0], c[1]); if(s){ L.splice(i, 1, ...s); return; } } }); return L; };
+  const rcP = (x, y, w, h) => [[x, y], [x + w, y], [x + w, y + h], [x, y + h]], byP = (a, b) => { const p = bbP(a), q = bbP(b); return p[1] - q[1] || p[0] - q[0]; }, ways = (P, T) => T.map(C => cutsOf(P, C).sort(byP));
+  /* the same sum in another order is the same sum: 4 × 3 is 3 × 4 */
+  const sgF = f => f.nm === "triangle" ? "t" + f.L.slice().sort((a, b) => a - b) : f.nm === "trapezium" ? "z" + f.L.slice(0, 2).sort((a, b) => a - b) + ";" + f.L[2] : /kite|rhombus|four/.test(f.nm) ? "t" + f.L.slice().sort((a, b) => a - b) : "r" + f.L.slice().sort((a, b) => a - b), sgL = L => L.map(P => sgF(fmP(P, true))).sort().join("|");
+  /* what a question comes to: every picture, answer and check uses these */
+  function derive(q){
+    const R = {}; UL_ = isG(q) ? "m" : "cm";
+    switch(q.k){
+      case "s1": { const P = R.P = elP(q.W, q.H, q.w, q.h, q.f), v = P.find((p, i) => (crs(P[(i + 5) % 6], p, P[(i + 1) % 6]) > 0) === cwP(P)), fx = q.f & 1, fy = q.f & 2; R.v = v; const X = [v, [fx ? q.W : 0, v[1]]], Y = [v, [v[0], fy ? q.H : 0]]; R.W3 = ways(P, [[X], [Y], [X, Y]]); R.A = q.W * q.H - q.w * q.h; R.F = R.W3.map(L => L.map(z => fmP(z))); break; }
+      case "s2": { if(q.t === "L"){ const s = derive(Object.assign({}, q, { k:"s1" })); R.P = s.P; R.W3 = [s.W3[0], s.W3[1]]; const fx = q.f & 1, fy = q.f & 2; R.X = rcP(fx ? 0 : q.W - q.w, fy ? 0 : q.H - q.h, q.w, q.h); } else { const b = q.H - q.h, x1 = q.x + q.w; R.P = [[0, 0], [q.W, 0], [q.W, q.H], [x1, q.H], [x1, b], [q.x, b], [q.x, q.H], [0, q.H]]; R.X = rcP(q.x, b, q.w, q.h); R.W3 = ways(R.P, [[[[q.x, b], [0, b]], [[x1, b], [q.W, b]]], [[[q.x, 0], [q.x, b]], [[x1, 0], [x1, b]]]]); } R.A = q.W * q.H - q.w * q.h; R.F = R.W3.map(L => L.map(z => fmP(z))); break; }
+      case "s3": case "c1": case "c2": case "c3": case "c4": R.P = q.P; R.A = areaP(q.P); R.W = ways(q.P, q.T); R.F = R.W.map(L => L.map(z => fmP(z, q.k === "c4"))); R.bb = bbP(q.P); break;
+      case "s4": R.a = rcP(0, q.y0, q.W, q.y1 - q.y0); R.b = rcP(q.x0, 0, q.x1 - q.x0, q.H); R.o = rcP(q.x0, q.y0, q.x1 - q.x0, q.y1 - q.y0); R.ha = q.y1 - q.y0; R.wb = q.x1 - q.x0; R.S = q.W * R.ha + R.wb * q.H; R.O = R.ha * R.wb; R.A = R.S - R.O; { const { W, H, x0, x1, y0, y1 } = q; R.P = smP([[x0, 0], [x1, 0], [x1, y0], [W, y0], [W, y1], [x1, y1], [x1, H], [x0, H], [x0, y1], [0, y1], [0, y0], [x0, y0]]); } break;
+      case "m1": { const { w, h, a, b, c, d, t } = q, bp = x => t === "t" ? [[x, a], [x + d, c], [x, b]] : [[x, a], [x + d, a], [x + d, b], [x, b]]; R.pc = bp(w); R.gp = bp(0); R.bd = smP([[0, 0], [w, 0], [w, h], [0, h]].concat(bp(0).slice().reverse())); R.P = smP([[0, 0], [w, 0]].concat(bp(w), [[w, h], [0, h]], bp(0).slice().reverse())); R.A = w * h; break; }
+      case "m2": { const { w, h, d } = q; R.pc = [[w, 0], [w + d, h / 2], [w, h]]; R.gp = [[0, 0], [d, h / 2], [0, h]]; R.bd = [[0, 0], [w, 0], [w, h], [0, h], [d, h / 2]]; R.P = [[0, 0], [w, 0], [w + d, h / 2], [w, h], [0, h], [d, h / 2]]; R.s = hyp(d, h / 2); R.A = w * h; break; }
+      case "m3": { const { W, H, p, x, e, r, y } = q, at = v => x + e * v / H, y1 = r ? y : H, y2 = r ? y + r : H, L = (a, b) => [[0, a], [at(a), a], [at(b), b], [0, b]], Rr = (a, b) => [[at(a) + p, a], [W, a], [W, b], [at(b) + p, b]]; R.pc = r ? [L(0, y1), Rr(0, y1), L(y2, H), Rr(y2, H)] : [L(0, H), Rr(0, H)]; R.w = W - p; R.h = H - r; R.A = R.w * R.h; R.pa = [[x, 0], [x + p, 0], [x + e + p, H], [x + e, H]]; R.wa = W * H - p * H - W * r; break; }
+      case "m4": R.A = q.s * q.s / 4; R.m = q.s / 2; R.th = Math.atan2(q.j, R.m) * 180 / Math.PI; R.tr = R.m * q.j / 2; break;
+      case "gh": R.r = q.T - q.h; R.wl = q.W * q.h; R.ro = q.W * R.r / 2; R.A = R.wl + R.ro; R.P = [[0, 0], [q.W, 0], [q.W, q.h], [q.W / 2, q.T], [0, q.h]]; break;
+      case "gw": R.r = q.T - q.h; R.wl = q.W * q.h; R.ro = q.W * R.r / 2; R.fr = R.wl + R.ro; R.da = q.dr[1] * q.dr[2]; R.wa = q.wn.map(z => z[2] * z[3]); R.ho = R.da + R.wa.reduce((a, b) => a + b, 0); R.A = R.fr - R.ho; R.P = [[0, 0], [q.W, 0], [q.W, q.h], [q.W / 2, q.T], [0, q.h]]; break;
+      case "gp": R.one = q.b * q.d; R.A = q.n * R.one; R.co = R.A * q.c; R.sl = hyp(q.e, q.d); R.W = q.n * q.b + q.e; R.tr = q.e * q.d; R.bay = [...Array(q.n).keys()].map(i => [[i * q.b, 0], [(i + 1) * q.b, 0], [(i + 1) * q.b + q.e, q.d], [i * q.b + q.e, q.d]]); R.T1 = [[0, 0], [q.e, q.d], [0, q.d]]; R.T2 = [[q.n * q.b, 0], [R.W, 0], [R.W, q.d]]; break;
+      case "gk": R.bx = q.W * q.H; R.ka = q.x * q.y / 2; R.A = R.bx - R.ka; R.co = R.A * q.c; { const x = (q.W - q.x) / 2, y = (q.H - q.y) / 2, cy = q.y * .64; R.K = [[x + q.x / 2, y], [x + q.x, y + cy], [x + q.x / 2, y + q.y], [x, y + cy]]; } break;
+      case "gl": { const { a, b, h, hs, dr } = q; R.P = [[0, 0], [b, 0], [a, h], [0, h]]; R.bk = (a + b) / 2 * h; R.H = rcP(...hs); R.D = [[dr[0], 0], [dr[0] + dr[1], 0], [dr[0] + dr[1] - dr[2], dr[3]], [dr[0] - dr[2], dr[3]]]; R.ha = hs[2] * hs[3]; R.da = dr[1] * dr[3]; R.A = R.bk - R.ha - R.da; R.co = R.A * q.c; break; }
+      case "gb": R.ol = q.L + 2 * q.b; R.ow = q.W + 2 * q.b; R.ou = R.ol * R.ow; R.po = q.L * q.W; R.A = R.ou - R.po; R.g = R.A / q.c; R.n = Math.ceil(R.g - 1e-9); R.co = R.n * q.v; R.O = rcP(0, 0, R.ol, R.ow); R.I = rcP(q.b, q.b, q.L, q.W); break;
+    }
+    return R;
+  }
+
+  /* =====================================================================
+     THE STEPS. st0: the picture when a step arrives (else as it was) · stV(v): the picture after that choice · fin: the picture when nobody chose
+     hand: { show } something the class does on the board. show() does it for them
+     ===================================================================== */
+  const REVEAL = [];
+  const Y = (words, why, svg) => svg ? [words, Yes(why), svg] : [words, Yes(why)];
+  const live = (add, tip) => add("live", "Explore", tip, liveD()), ms = (n, o) => Object.assign(o, { ms:n }), gd = (v, z) => v === "a" ? z : null;
+  const callS = (add, q0, tip, st0, q, W, ok) => add("gs", "What do you think?", tip || "There is no need to be sure yet.", { dur:700, st0, ask:{ q, keep:true, hold:true, ok:ok || "a", why:{}, opts:shufBy(q0, Object.keys(W).map(k => [k, W[k]]), "gs") } });
+  const temS = (add, q, opts, o) => add("tm", "What would you say?", "A student has a reason.", Object.assign({ ask:askD(q, opts) }, o || {}));
+  const nd = z => NU(nwS(z)).replace(/<\/span><\/span>([.,?])/g, "$1</span></span>");
+  const TIP = { 1:"Drag the corner. Every way of seeing it gives the same area.", 2:"Two teams. Who can cut it into fewer pieces?", 3:"Make a tile, or build something from seven pieces.", 4:"Change the house front, and watch the cost." };
+  /* a question that depends on the cut the class drew: it is made again when the cut changes */
+  function dynA(id, make){ let K = null, V = null; const get = () => { const s = cutKey(); if(s !== K){ K = s; const D = make(), a = optsL(D.L.map(z => z && [noOrph(nd(z[0])), noOrph(nd(z[1]))])); V = { q:noOrph(nd(D.q)), opts:shufBy(S.q, a.opts, id + s), why:a.why, ok:"a" }; } return V; }, A = { keep:true, ms:1300 }; ["q", "opts", "why", "ok"].forEach(k => Object.defineProperty(A, k, { get:() => get()[k], set(){}, enumerable:true })); return A; }
+  /* something the class does with its hands. body: what to do, until it is done · after: what the card says then · why: what it means */
+  function handA(id, body, after, why){ const A = { ms:1200, keep:true, ok:"done" }, f = z => noOrph(nd(typeof z === "function" ? z() : z)); Object.defineProperty(A, "q", { get:() => S.votes[id] != null ? f(after) : f(body), set(){}, enumerable:true }); Object.defineProperty(A, "why", { get:() => ({ done:f(why) }), set(){}, enumerable:true }); Object.defineProperty(A, "opts", { get:() => [["done", "Show me"]], set(){}, enumerable:true }); return A; }
+  const BT = (act, w, v, dis) => `<button type="button" class="ovChip" data-act="${act}" data-v="${v == null ? 1 : v}"${dis ? " disabled" : ""}>${w}</button>`, TIPB = t => `<div class="bTip">${t}</div>`, MSGB = t => `<div class="bMsg" role="status">${t}</div>`;
+
+  /* ---------------- the cut that the class draws ---------------- */
+  const cutQ = q => /^c\d|^s3$/.test(q.k), anyF = q => q.k === "c4", FM = P => fmP(P, S.q && anyF(S.q));
+  /* S.fd keeps what the class has done on each step of this question. A drawing step is cu (tab 2), or d1 and d2 (here is the sum) */
+  const WAY = { cu:0, d1:0, d2:1 }, hdId = () => ST[S.step] && ST[S.step].hand ? ST[S.step].id : "";
+  function FD(id){ if(!S.fd || S.fd.q !== S.q) S.fd = { q:S.q, by:{} }; return S.fd.by[id] || (S.fd.by[id] = { pcs:id in WAY ? [{ P:smP(S.q.P), f:"a" }] : null, was:[], msg:"", st:null, d:0 }); }
+  const pcsOf = L => L.map((P, i) => ({ P, f:CUL[i] })), modelP = i => pcsOf(S.R.W[i || 0]), cutKey = () => S.q.k[0] === "c" ? JSON.stringify(cutNow().map(z => z.P)) : S.q.k;
+  const labsOf = q => (q.lab || []).map(i => { const s = sideP(q.P, i); return { p:s[0], q:s[1] }; }).concat((q.dm || []).map(z => ({ p:z[0], q:z[1] }))), xkOf = q => (q.xk || []).map(z => ({ p:z[0], q:z[1], how:z[2], big:z[3], cn:1 }));
+  const gridQ = q => q.k !== "c2" && !q.ng, knows = (q, m) => q.lab ? gvL(labsOf(q), m.p, m.q) || !!fnL(labsOf(q), m.p, m.q, xkOf(q)).how : [m.v].every(v => Math.abs(v * 2 - Math.round(v * 2)) < 1e-6);
+  const okP = (q, P) => { const F = FM(P); return F.ok && F.ms.every(m => knows(q, m)); }, doneF = (q, L) => L.length > 1 && L.every(z => okP(q, z.P));
+  const cutNow = id => { id = id || "cu"; const F = FD(id); return doneF(S.q, F.pcs) && okWay(S.q, F.pcs, id) ? F.pcs : modelP(WAY[id]); };
+  const okWay = (q, L, id) => q.k === "s3" ? sgL(L.map(z => z.P)) === sgL(S.R.W[WAY[id]]) : q.k === "c4" ? L.length === 2 : true;
+  const lstP = L => { const c = {}; L.forEach(z => { const n = FM(z.P).nm; c[n] = (c[n] || 0) + 1; }); return listAnd(Object.keys(c).map(n => c[n] === 1 ? aP(n) : `${wdN2(c[n])} ${n.endsWith("s") ? n : n === "rhombus" ? "rhombuses" : n + "s"}`)); }, wdN2 = n => ["no", "one", "two", "three", "four", "five", "six"][n] || String(n);
+  /* what a new cut means. → { done } or { msg } */
+  function judge(q, L, id){
+    const bad = L.find(z => !okP(q, z.P)); if(q.k === "c4" && L.length === 2 && bad) return { msg:"Two triangles, but no side is level or straight up, so you can’t count how long anything is. Take it back, and try the other way.", back:1 };
+    if(bad){ const F = FM(bad.P); return { msg:F.ok ? `You know a formula for each piece, but nobody has measured all the lengths of the ${CUN[bad.f]} one. Take it back, and try a different cut.` : `The ${CUN[bad.f]} piece: ${F.why}. ${L.length >= 5 ? "That is a lot of pieces. Start again?" : "Cut it again."}`, back:F.ok ? 1 : 0 }; }
+    if(!okWay(q, L, id)){ const t = S.R.W[WAY[id]].length; return { msg:L.length < t ? "Good so far. This sum has more pieces." : `That cut is ${EL(exSum(L.map(z => FM(z.P))))}. It is a good way, but it isn’t the one in the sum. Take it back.`, back:1 }; }
+    return { done:1 };
+  }
+  /* a line has been drawn on a set of pieces, from a to b in centimetres. F: { pcs, was, msg } · snap: a rough line means the nearest level or upright cut from a corner */
+  function addCut(F, a, b, snap, sz){
+    const L = F.pcs.map(z => z.P), c = snap ? snapC(L, a, b, sz * .3) : freeC(L, a, b, Math.max(.45, 16 / ((G.co && G.co.S) || 30)), 1); if(c.err === "short") return 0;
+    if(c.err){ F.msg = { off:"Start at a corner, and go straight across or straight up.", out:"Keep your line inside the shape, all the way from one edge to another.", one:"Cut one piece at a time, from edge to edge." }[c.err]; return 1; }
+    if(L.length >= 6){ F.msg = "That is a lot of pieces. Take one back first."; return 1; } const s = splitP(L[c.i], c.a, c.b); if(!s) return 0;
+    const old = F.pcs[c.i], f = CUL.concat(["s"]).find(k => !F.pcs.some(z => z.f === k)), w = s.sort(byP); F.was.push(jcp(F.pcs)); F.pcs = F.pcs.slice(); F.pcs.splice(c.i, 1, { P:w[0], f:old.f }); F.pcs.push({ P:w[1], f }); F.msg = ""; return 2;
+  }
+  function drawCut(a, b){ const id = hdId(), q = S.q, F = FD(id), sz = Math.max(S.R.bb[2] - S.R.bb[0], S.R.bb[3] - S.R.bb[1]), r = addCut(F, a, b, q.k === "c1" || q.k === "c2", sz); if(!r) return false; topSig = ""; REST.clear(); if(r === 2){ const J = judge(q, F.pcs, id); F.msg = J.msg || ""; if(J.done){ clrV(); vote("done"); } } return true; }
+  /* a new cut makes the answers that came after it out of date */
+  const clrV = () => { const i = S.step; ST.forEach((s, j) => { if(j > i && s.ask) delete S.votes[s.id]; }); };
+  /* ---------------- the pictures of a shape and its pieces ---------------- */
+  const CO = (it, ex, o) => Object.assign({ m:"co", it, ex, tx:[""] }, o || {}), sln = (P, i, w, o) => { const s = sideP(P, i); return Object.assign({ k:"s" + i, p:s[0], q:s[1], w, n:outN(P, i) }, o || {}); };
+  const dmL = (z, i, w, B, o) => { const v = upr(z[0], z[1]), n = v ? [z[0][0] < (B[0] + B[2]) / 2 ? -1 : 1, 0] : [0, z[0][1] < (B[1] + B[3]) / 2 ? 1 : -1]; return Object.assign({ k:"d" + i, p:z[0], q:z[1], w, dm:1, n }, o || {}); }, exO = (P, dm) => bbP(P.concat(...(dm || [])));
+  /* a side that a cut can start on has its length beside it, on a line of its own, so that it still means the whole side once it is in two pieces */
+  function dimsOf(q){ const B = bbP(q.P), g = Math.max(B[2] - B[0], B[3] - B[1]) * .13, C = candP(smP(q.P)); return (q.lab || []).filter(i => { const s = sideP(q.P, i); return axS(...s) && C.some(c => c.some(z => nrS(z, ...s).d < 1e-6 && !eq2(z, s[0]) && !eq2(z, s[1]))); }).map(i => { const s = sideP(q.P, i), n = outN(q.P, i); return { i, z:s.map(p => [p[0] + n[0] * g, p[1] - n[1] * g]) }; }); }
+  const labLn = q => { const D = dimsOf(q), B = bbP(q.P); return (q.lab || []).map(i => { const d = D.find(y => y.i === i), w = cm(dsP(...sideP(q.P, i))); return d ? dmL(d.z, "s" + i, w, B) : sln(q.P, i, w); }).concat((q.dm || []).map((z, i) => dmL(z, i, cm(dsP(z[0], z[1])), B))); }, exC = q => exO(q.P, (q.dm || []).concat(dimsOf(q).map(d => d.z)));
+  /* the lengths a piece needs, drawn in its colour. L: the pieces · any that is written on the shape already is left out */
+  function msLn(L, P, labs, o){
+    o = o || {}; const out = [], seen = [], ft = L.flatMap(z => { const F = fmP(z.P, o.any); return F.ok ? F.ms.filter(m => m.h).map(m => m.q) : []; }); L.forEach((z, j) => { const F = fmP(z.P, o.any); if(!F.ok) return; F.ms.forEach((m, i) => { if(labs && gvL(labs, m.p, m.q) || seen.some(y => eq2(y[0], m.p) && eq2(y[1], m.q) || eq2(y[0], m.q) && eq2(y[1], m.p))) return; seen.push([m.p, m.q]); const mid = [(m.p[0] + m.q[0]) / 2, (m.p[1] + m.q[1]) / 2], e = onE(P, mid), edge = e.d < 1e-5 && onE(P, m.p).d < 1e-5 && onE(P, m.q).d < 1e-5, inn = z.P.some((p, k) => { const s = sideP(z.P, k); return nrS(m.p, ...s).d < 1e-6 && nrS(m.q, ...s).d < 1e-6; }), c = bbP(z.P), hz = lvl(m.p, m.q);
+      const T = ft.filter(y => nrS(y, m.p, m.q).d < 1e-6).map(y => nrS(y, m.p, m.q).t), at = [.5, .4, .6, .3, .7, .2, .8].map((t, x) => [t, x + (T.some(y => Math.abs(y - t) < .17) ? 10 : 0)]).sort((a, b) => a[1] - b[1]).map(y => y[0]); out.push(Object.assign({ k:`m${z.f}${i}`, at, p:m.p, q:m.q, w:o.w ? o.w(m) : cm(m.v), c:CUC[z.f][1] }, edge ? { n:outN(P, e.i) } : {}, !edge && !inn ? { sw:.15, dash:1 } : {}, !inn && m.h ? { ra:[hz ? [0, m.q[1] < (c[1] + c[3]) / 2 ? 1 : -1] : [m.q[0] < (c[0] + c[2]) / 2 - 1e-6 ? 1 : -1, 0], [Math.sign(r6(m.p[0] - m.q[0])), Math.sign(r6(m.p[1] - m.q[1]))]] } : {})); }); }); return out;
+  }
+  /* the shape in question 2 or the drawing questions. o: L the pieces, ar areas in them, ms their lengths, mk the length that is asked for */
+  function cutSt(o){
+    o = o || {}; const q = S.q, R = S.R, L = o.L || cutNow(), whole = o.whole, it = whole ? [{ k:"W", P:q.P, f:"a" }] : L.map((z, i) => ({ k:"p" + z.f, P:z.P, f:z.f, t:o.ar ? cm2(areaP(z.P)) : null })), ln = labLn(q); if(o.ms && !whole) ln.push(...msLn(L, q.P, labsOf(q), { any:anyF(q) })); if(o.mk){ const i = ln.findIndex(z => eq2(z.p, o.mk.p) && eq2(z.q, o.mk.q)); if(i >= 0) ln.splice(i, 1); const e = onE(q.P, [(o.mk.p[0] + o.mk.q[0]) / 2, (o.mk.p[1] + o.mk.q[1]) / 2]); ln.push(Object.assign({ k:"mk", p:o.mk.p, q:o.mk.q, w:o.mkw || "?", c:COL.unk, sw:.3 }, e.d < 1e-5 ? { n:outN(q.P, e.i) } : {})); }
+    return CO(it, exC(q), Object.assign({ gr:gridQ(q) ? 1 : 0, gt:1, gz:bbP(q.P), ln, wl:cm(12) }, o.x || {}));
+  }
+
+  /* ================= TAB 1: SEE IT ================= */
+  /* a shape is on the board for three seconds. S.fl: { q, t the milliseconds left, n how many times } */
+  const flON = () => !!(S.fl && S.fl.q === S.q && S.fl.t > 0 && S.run && S.run.fl), flN = () => S.fl && S.fl.q === S.q ? S.fl.n : 0, FL = 3000;
+  const lpc = (P, f, k) => ({ k:k || "p" + f, P, f });
+  /* the shape, cut in one of the ways it can be seen: w = { it } */
+  function seeSt(o){
+    o = o || {}; const q = S.q, R = S.R, B = bbP(R.P), ln = (o.ln || []).concat(o.box ? [{ k:"bw", p:[B[0], B[1]], q:[B[2], B[1]], w:cm(q.W), n:[0, 1], c:HTC.oth }, { k:"bh", p:[B[2], B[1]], q:[B[2], B[3]], w:cm(q.H), n:[1, 0], c:HTC.oth }] : []);
+    return CO(o.it || [lpc(R.P, "a", "W")], B, Object.assign({ gr:1, gt:1, ln, wl:cm(12) }, o.x || {}));
+  }
+  const colP = L => L.map((P, i) => lpc(P, CUL[i])), wLn = (L, P) => msLn(L.map((P2, i) => ({ P:P2, f:CUL[i] })), P, null);
+  /* the choices come once the shape has been seen, or they would show it before anybody has looked */
+  const lookA = (q0, words, L) => { const A = askD(words, L, { also:["b", "c"], keep:true }), O2 = shufBy(q0, A.opts, "ls"), w = nd(words); Object.defineProperty(A, "opts", { get:() => S.votes.ls != null || flN() && !flON() ? O2 : [], set(){}, enumerable:true }); Object.defineProperty(A, "q", { get:() => `${flON() ? "Look." : flN() || S.votes.ls != null ? w : "Is everybody ready?"}<div class="ovBtns bBtn">${BT("fl", flN() ? "Show it again" : "Show it for 3 seconds", 1, flON())}</div>`, set(){}, enumerable:true }); return A; };
+  function wayPics(R, o){ const B = bbP(R.P); return L => thS(L, [B[0] - .15, B[1] - .15, B[2] + .15, B[3] + .15], 120, 78, o); }
+  /* ---------------- Sweet: join two pieces ---------------- */
+  function stepsS1(add, q, R, set){
+    const pic = wayPics(R), W = R.W3.map(colP), th = W.map(L => pic(L)), ex = R.F.map(exSum), cut = (i, o) => seeSt(Object.assign({ it:W[i], ln:wLn(R.W3[i], R.P) }, o || {})), nmW = ["Two rectangles, one on top of the other", "Two rectangles, side by side", "Three rectangles"];
+    add("ls", "Look for three seconds", "Then it is covered up.", { dur:700, flash:1, st0:() => seeSt({ nl:1, x:{ cv:flON() ? 0 : 1 } }), ask:lookA(q, "How did you see it?", [["Two rectangles, one on top of the other", "That is one way to see it. All three are right.", th[0]], ["Two rectangles, side by side", "That is one way to see it. All three are right.", th[1]], ["Three rectangles", "That is one way to see it. All three are right.", th[2]]]), stV:v => cut("abc".indexOf(v), { ln:[] }), fin:() => cut(0, { ln:[] }) });
+    add("px", "A sum for a picture", `Someone wrote ${EL(ex[0])}.`, { dur:700, st0:() => seeSt(), ask:askD(`Which way of seeing it is ${EL(ex[0])}?`, [[nmW[0], Yes(`the green piece is ${R.F[0][0].ex}, and the purple one is ${R.F[0][1].ex}.`), th[0]], [nmW[1], `That is ${EL(ex[1])}.`, th[1]], [nmW[2], `That is ${EL(ex[2])}.`, th[2]]]), stV:v => cut("abc".indexOf(v)), fin:() => cut(0), w:[LINE(EL(ex[0]), { gate:"px" })] });
+    add("ps", "A picture for a sum", "Now the other way round.", { dur:800, st0:() => cut(1), ask:askD("Which sum goes with this picture?", [Y(EL(ex[1]), `count the squares along each piece.`), [EL(ex[0]), "That is the first way, with one on top of the other. These are side by side."], [EL(`${N(R.F[1][0].L[0])} × ${N(R.F[1][0].L[1])} + ${N(q.W)} × ${N(R.F[1][1].L[1])}`), `${cm(q.W)} is all the way along. Each piece is only part of it.`]]), w:[LINE(EL(ex[1]), { gate:"ps" })] });
+    add("ar", "What do they come to?", "Two sums for one shape.", { st0:() => cut(1), ask:askD("Work out both sums. What do you get?", [Y(`${cm2(R.A)}, both times`, `${N(R.F[0][0].A)} + ${N(R.F[0][1].A)} = ${N(R.A)}, and ${N(R.F[1][0].A)} + ${N(R.F[1][1].A)} = ${N(R.A)}.`), [`${cm2(R.A)}, and then ${cm2(R.A + 2)}`, "Check the second one. The shape didn’t change."], [cm2(q.W * q.H), `That is ${WH(q.W, q.H)}: the box around it. There is a corner missing.`]]), stV:v => cut(1, v === "a" ? { it:W[1].map((z, i) => Object.assign({ t:cm2(R.F[1][i].A) }, z)) } : {}), fin:() => cut(1, { it:W[1].map((z, i) => Object.assign({ t:cm2(R.F[1][i].A) }, z)) }), w:[LINE(EL(`${N(R.F[0][0].A)} + ${N(R.F[0][1].A)} = ${cm2(R.A)}`), { gate:"ar", ans:true }), LINE(EL(`${N(R.F[1][0].A)} + ${N(R.F[1][1].A)} = ${cm2(R.A)}`), { gate:"ar" })] });
+    if(set.what) add("wy", "Why the same?", "Different pieces, and different sums.", { ask:askD("Why do both ways give the same area?", [Y("It is the same shape", "cutting it doesn’t add anything, and it doesn’t take anything away."), ["Both ways have two pieces", "Three pieces give the same area as well."], ["It is luck. Other shapes are different", "It works for every shape, because nothing is lost when you cut it."]]), w:[SENT("One shape has one area, however you see it.", { gate:"wy" })] });
+    if(set.tem) temS(add, `A student works out ${EL(WH(q.W, q.H))}, because it is ${cm(q.W)} along and ${cm(q.H)} up. What would you say?`, [Y("That is the box around it", "the shape doesn’t fill its box."), ["That is right", "Count the squares in the corner that is missing."], [`It is ${EL(`${N(q.W)} + ${N(q.H)}`)}`, "That adds two lengths. An area counts squares."]]);
+    live(add, TIP[1]);
+  }
+  /* ---------------- Mild: a box with a piece taken away ---------------- */
+  function stepsS2(add, q, R, set){
+    const pic = wayPics(R), W = R.W3.map(colP), B = rcP(0, 0, q.W, q.H), bxI = [{ k:"B", P:B, f:"a" }, { k:"X", P:R.X, f:"x", dash:1 }], th = [pic(W[0]), pic(W[1]), pic(bxI)], ex = R.F.map(exSum), U = q.t === "U", eb = `${WH(q.W, q.H)} − ${WH(q.w, q.h)}`, cut = (i, o) => seeSt(Object.assign({ it:W[i], ln:wLn(R.W3[i], R.P) }, o || {})), xl = () => { const x = bbP(R.X); return [{ k:"xw", p:[x[0], x[1]], q:[x[2], x[1]], w:cm(q.w), n:[0, 1], c:CUC.x[1] }, { k:"xh", p:[x[0], x[1]], q:[x[0], x[3]], w:cm(q.h), n:[-1, 0], c:CUC.x[1] }]; };
+    const bx = o => seeSt(Object.assign({ it:bxI, box:1, ln:xl() }, o || {}));
+    add("ls", "Look for three seconds", "Then it is covered up.", { dur:700, flash:1, st0:() => seeSt({ nl:1, x:{ cv:flON() ? 0 : 1 } }), ask:lookA(q, "How did you see it?", [["Pieces, joined one way", "That is one way to see it. All three are right.", th[0]], ["Pieces, joined another way", "That is one way to see it. All three are right.", th[1]], ["A box with a piece missing", "That is one way to see it. All three are right.", th[2]]]), stV:v => v === "c" ? bx({ ln:[], box:0 }) : cut("ab".indexOf(v), { ln:[] }), fin:() => bx({ ln:[], box:0 }) });
+    add("px", "A sum for a picture", `Someone wrote ${EL(eb)}.`, { dur:700, st0:() => seeSt(), ask:askD(`Which way of seeing it is ${EL(eb)}?`, [["A box with a piece missing", Yes("a whole box, and then a piece is taken away."), th[2]], ["Pieces, joined one way", `That joins pieces: ${EL(ex[0])}.`, th[0]], ["Pieces, joined another way", `That joins pieces: ${EL(ex[1])}.`, th[1]]]), stV:v => v === "a" ? bx() : cut(v === "b" ? 0 : 1), fin:() => bx(), w:[LINE(EL(eb), { gate:"px" })] });
+    add("mn", `What is the ${WH(q.w, q.h)}?`, "Look at the sum, and at the picture.", { st0:() => bx(), ask:askD(`What does ${EL(WH(q.w, q.h))} stand for?`, [Y("The piece that isn’t there", "it is part of the box, but it isn’t part of the shape."), ["A piece of the shape", "Look for it on the board. It is outside the shape."], ["The whole box", `The box is ${EL(WH(q.W, q.H))}.`]]) });
+    add("ar", "Now the area", `The box is ${cm2(q.W * q.H)}.`, { st0:() => bx(), ask:askD("What is the area of the shape?", [Y(cm2(R.A), `${N(q.W * q.H)} − ${N(q.w * q.h)}.`), [cm2(q.W * q.H + q.w * q.h), "That adds the missing piece. The shape is smaller than its box."], [cm2(q.w * q.h), "That is the piece that isn’t there."]]), stV:v => bx({ it:v === "a" ? [bxI[0], bxI[1], { k:"T", P:R.P, f:"a", t:cm2(R.A) }] : bxI }), fin:() => bx({ it:[bxI[0], bxI[1], { k:"T", P:R.P, f:"a", t:cm2(R.A) }] }), w:[LINE(EL(`${N(q.W * q.H)} − ${N(q.w * q.h)} = ${cm2(R.A)}`), { gate:"ar", ans:true })] });
+    if(set.what) add("sm", "Another class joined pieces", `They wrote ${EL(ex[0])}.`, { dur:900, st0:() => cut(0), ask:askD("What will they get?", [Y(`${cm2(R.A)} as well`, `${R.F[0].map(f => N(f.A)).join(" + ")} = ${N(R.A)}. It is the same shape.`), ["More, because they add", "They start with smaller pieces. You started with the whole box."], ["Less, because their pieces are smaller", "Together their pieces cover the same shape."]]), w:[LINE(EL(`${R.F[0].map(f => N(f.A)).join(" + ")} = ${cm2(R.A)}`), { gate:"sm" })] });
+    if(set.tem) temS(add, "A student says you can only add areas, because a shape is made of its pieces. What would you say?", [Y("You can take away too", "start with a bigger shape that you know, and take off what isn’t there."), ["That is right", `You took ${cm2(q.w * q.h)} away, and it worked.`], ["You can only take away", "Joining the pieces gave the same area."]]);
+    live(add, TIP[1]);
+  }
+  /* ---------------- Medium: here is the sum, now draw the cut ---------------- */
+  const cutTip = q => q.k === "c1" || q.k === "c2" ? "Start at a corner, and go straight across or straight up." : "Drag from edge to edge. Each end goes to a corner, or to a whole number.";
+  const cutBody = (id, words, tip) => () => { const F = FD(id); return `<b>${words}</b>${F.msg ? MSGB(F.msg) : TIPB(tip)}${F.was.length ? `<div class="ovBtns bBtn">${BT("undo", "Take it back")}</div>` : ""}`; };
+  const handCut = (id, o) => Object.assign({ hands:true, hand:{ show:() => { const F = FD(id); F.was = [[{ P:smP(S.q.P), f:"a" }]]; F.pcs = modelP(WAY[id]); F.msg = ""; } }, st0:() => S.votes[id] == null ? cutSt({ L:FD(id).pcs, x:{ ln:gridQ(S.q) && !S.q.lab ? [] : labLn(S.q), pt:S.q.k === "c1" || S.q.k === "c2" ? smP(S.q.P) : null } }) : cutSt({ L:cutNow(id), ms:1 }), stV:() => cutSt({ L:cutNow(id), ms:1 }), fin:() => cutSt({ L:cutNow(id), ms:1 }) }, o || {});
+  function stepsS3(add, q, R, set){
+    const ex = R.F.map(exSum), AS = i => R.F[i].map(f => N(f.A)).join(" + "), D = i => o => cutSt(Object.assign({ L:cutNow(i ? "d2" : "d1"), ms:1 }, o || {})), d1 = D(0), d2 = D(1), nT = R.F[0].filter(f => f.nm === "triangle").length;
+    add("d1", "Draw the cut", "Here is the sum. Where did they cut?", Object.assign({ dur:700 }, handCut("d1", { ask:handA("d1", cutBody("d1", `Someone wrote ${EL(ex[0])}. Draw where they cut.`, cutTip(q)), `${EL(ex[0])}`, () => Yes(`${lstP(cutNow("d1"))}.`)) }), { w:[LINE(EL(ex[0]), { gate:"d1" })] }));
+    const W = R.F[0].map(f => f.nm === "triangle" ? 2 * f.A : f.A), w1 = W.reduce((a, b) => a + b, 0);
+    add("a1", "What does it come to?", "Work out each piece.", { st0:() => d1(), ask:askD("What is the area of the shape?", [Y(cm2(R.A), `${AS(0)}.`), nT ? [cm2(w1), "That leaves out the ½. A triangle is half of its box."] : [cm2(R.A / 2), "That halves it twice."], [cm2(R.F[0][0].A), "That is only the green piece."], [cm2((R.bb[2] - R.bb[0]) * (R.bb[3] - R.bb[1])), "That is the box around it."]]), stV:v => d1({ ar:v === "a" }), fin:() => d1({ ar:1 }), w:[LINE(EL(`${AS(0)} = ${cm2(R.A)}`), { gate:"a1", ans:true })] });
+    add("d2", "Another way", "The same shape, cut by someone else.", Object.assign({ dur:700 }, handCut("d2", { ask:handA("d2", cutBody("d2", `Someone else wrote ${EL(ex[1])}. Draw where they cut.`, cutTip(q)), `${EL(ex[1])}`, () => Yes(`${lstP(cutNow("d2"))}.`)) }), { w:[LINE(EL(ex[1]), { gate:"d2" })] }));
+    add("a2", "Before you work it out", "The sums look very different.", { st0:() => d2(), ask:askD("What will the second sum come to?", [Y(`${cm2(R.A)} again`, `${AS(1)}. It is the same shape.`), ["Something different", "The numbers are different, but it is the same shape."], ["You can’t tell yet", "You can. Nobody added anything to the shape, or took anything away."]]), stV:v => d2({ ar:v === "a" }), fin:() => d2({ ar:1 }), w:[LINE(EL(`${AS(1)} = ${cm2(R.A)}`), { gate:"a2" })] });
+    if(set.what) add("wh", "Reading a sum", "You found two pictures from two sums.", { ask:askD("What does a sum tell you about how somebody saw a shape?", [Y("Each part of the sum is one piece", "a ½ means a triangle or a trapezium, and a + joins two pieces."), ["Nothing. It is only for the answer", "You drew where they cut, and all you had was the sum."], ["The first number is always the longest side", "Look at the two sums again. It isn’t."]]) });
+    if(set.tem) temS(add, "A student says there is only one correct way to cut a shape. What would you say?", [Y("Any cut works, if you know a formula for each piece", "some ways need fewer pieces, or fewer lengths."), ["That is right", "You drew two ways, and they came to the same area."], ["You have to use the longest cut", "Look for a cut that makes shapes you know."]]);
+    live(add, TIP[1]);
+  }
+  /* ---------------- Spicy: counted twice ---------------- */
+  function stepsS4(add, q, R, set){
+    const { W, H } = q, el = q.x0 === 0 && q.y0 === 0, pa = { k:"pa", P:R.a, f:"a" }, pb = { k:"pb", P:R.b, f:"b" }, po = { k:"po", P:R.o, f:"h" }, S1 = `${WH(W, R.ha)} + ${WH(R.wb, H)}`, ln = [{ k:"aw", p:[0, q.y0], q:[W, q.y0], w:cm(W), n:[0, 1], c:CUC.a[1] }, { k:"ah", p:[W, q.y0], q:[W, q.y1], w:cm(R.ha), n:[1, 0], c:CUC.a[1] }, { k:"bw", p:[q.x0, H], q:[q.x1, H], w:cm(R.wb), n:[0, -1], c:CUC.b[1] }, { k:"bh", p:[q.x0, 0], q:[q.x0, H], w:cm(H), n:[-1, 0], c:CUC.b[1] }]; if(q.x0 > 0 && q.y0 === 0) ln[3].n = [-1, 0];
+    const F = o => CO([{ k:"W", P:R.P, f:"a" }], [0, 0, W, H], Object.assign({ gr:1, gt:1, ln, wl:cm(12) }, o || {})), T = (o, i) => F(Object.assign({ it:i || [pa, pb] }, o || {})), TO = o => T(o, [pa, pb, po]);
+    add("tw", "Is it right?", `Somebody wrote ${EL(S1)}.`, { dur:700, st0:F(), ask:ms(1200, askD(`Does ${EL(S1)} give the area of this shape?`, [Y("No. It is too much", "part of the shape is in both rectangles."), ["Yes. It is made of those two rectangles", "Both rectangles are there. Do they share any squares?"], ["No. It isn’t enough", "The two rectangles cover all of the shape, and more."]])), stV:v => v === "a" ? TO() : T(), fin:() => TO(), w:[LINE(EL(`${N(W * R.ha)} + ${N(R.wb * H)} = ${N(R.S)}`), { gate:"tw" })] });
+    add("wh", "Which part?", "Look for the squares that are in both rectangles.", { st0:TO(), ask:askD("How much did they count twice?", [Y(cm2(R.O), `it is ${WH(R.wb, R.ha)}, where the two rectangles cross.`), [cm2(2 * R.O), `The part that they share is ${WH(R.wb, R.ha)}.`], [cm2(R.wb + R.ha), "That adds the two sides. Multiply them."], [cm2(R.O + 2), "Count the striped squares again."]]), stV:v => T({}, [pa, pb, Object.assign({}, po, { t:v === "a" ? cm2(R.O) : null })]), fin:() => T({}, [pa, pb, Object.assign({}, po, { t:cm2(R.O) })]), w:[LINE(`Counted twice: ${EL(`${WH(R.wb, R.ha)} = ${cm2(R.O)}`)}`, { gate:"wh" })] });
+    add("fx", "Can you save it?", "They don’t want to start again.", { ask:askD(`What can they do to ${EL(S1)}, to make it right?`, [Y(`Take ${EL(WH(R.wb, R.ha))} away once`, "those squares were counted twice, and then they are counted once."), [`Take ${EL(WH(R.wb, R.ha))} away twice`, "Then those squares aren’t counted at all, and they are part of the shape."], ["Nothing. You have to cut it first", "You can mend a sum. Count the extra, and take it off."]]) });
+    add("ar", "Now the area", `${EL(`${N(R.S)} − ${N(R.O)}`)}`, { st0:TO(), ask:askD("What is the area of the shape?", [Y(cm2(R.A), `${N(W * R.ha)} + ${N(R.wb * H)} − ${N(R.O)}.`), [cm2(R.S), "That still counts some squares twice."], [cm2(R.S - 2 * R.O), "That takes them away twice."]]), stV:v => F({ it:[{ k:"W", P:R.P, f:"a", t:v === "a" ? cm2(R.A) : null }] }), fin:() => F({ it:[{ k:"W", P:R.P, f:"a", t:cm2(R.A) }] }), w:[LINE(EL(`${N(R.S)} − ${N(R.O)} = ${cm2(R.A)}`), { gate:"ar", ans:true })] });
+    const Z = cutsOf(R.P, el || q.y1 === H && q.x0 > 0 ? [[[q.x0, el ? q.y1 : q.y0], [q.x1, el ? q.y1 : q.y0]]] : [[[q.x0, q.y0], [q.x1, q.y0]], [[q.x0, q.y1], [q.x1, q.y1]]]).sort(byP), ZF = Z.map(z => fmP(z));
+    if(set.what) add("ck", "Check it another way", "Cut it, so that nothing is shared.", { dur:900, st0:() => CO(colP(Z), [0, 0, W, H], { gr:1, gt:1, wl:cm(12), ln:wLn(Z, R.P) }), ask:askD(`What does ${EL(exSum(ZF))} come to?`, [Y(`${cm2(R.A)} as well`, `${ZF.map(f => N(f.A)).join(" + ")}. The pieces don’t overlap now.`), [`More than ${cm2(R.A)}`, `Work it out: ${ZF.map(f => N(f.A)).join(" + ")}.`], [`Less than ${cm2(R.A)}`, `Work it out: ${ZF.map(f => N(f.A)).join(" + ")}.`]]), w:[LINE(EL(`${ZF.map(f => N(f.A)).join(" + ")} = ${cm2(R.A)}`), { gate:"ck" })] });
+    if(set.tem) temS(add, "A student says it doesn’t matter if pieces overlap, as long as they cover the shape. What would you say?", [Y("It matters when you add them", "every square in the overlap is counted twice."), ["That is right", `The two rectangles cover it, and they come to ${cm2(R.S)}. The shape is ${cm2(R.A)}.`], ["Pieces can never overlap", "They can, if you take the overlap away afterwards."]]);
+    live(add, TIP[1]);
+  }
+
+  /* ================= TAB 2: CUT IT ================= */
+  const boxOfQ = R => (R.bb[2] - R.bb[0]) * (R.bb[3] - R.bb[1]);
+  /* wrong sums for a cut: a triangle without its half, one length used for the wrong piece, areas multiplied, the box */
+  function wrongS(q, R, F, MS){
+    const o = []; if(F.some(f => f.nm === "triangle")) o.push([F.map(f => f.nm === "triangle" ? WH(...f.L) : f.ex).join(" + "), "That leaves out the ½. A triangle is half of its box.", F.reduce((s, f) => s + (f.nm === "triangle" ? 2 : 1) * f.A, 0)]);
+    if(MS && MS.big){ let ch = false; const T = F.map(f => { const i = f.L.findIndex(v => near(v, MS.v)); if(ch || i < 0 || !f.ms.some(m => eq2(m.p, MS.p) && eq2(m.q, MS.q))) return [f.ex, f.A]; ch = true; const L = f.L.slice(); L[f.ms.findIndex(m => eq2(m.p, MS.p) && eq2(m.q, MS.q))] = MS.big; const A = f.nm === "triangle" ? L[0] * L[1] / 2 : f.nm === "trapezium" ? (L[0] + L[1]) / 2 * L[2] : /kite|rhombus|four/.test(f.nm) ? L[0] * L[1] / 2 : L[0] * L[1]; return [f.nm === "triangle" || /kite|rhombus|four/.test(f.nm) ? HB(...L) : f.nm === "trapezium" ? FT(...L) : WH(...L), A]; }); if(ch) o.push([T.map(z => z[0]).join(" + "), `That uses all ${cm(MS.big)} for one piece. The piece is only ${cm(MS.v)}.`, T.reduce((s, z) => s + z[1], 0)]); }
+    if(F.some(f => f.nm === "trapezium")) o.push([F.map(f => f.nm === "trapezium" ? `(${N(f.L[0])} + ${N(f.L[1])}) × ${N(f.L[2])}` : f.ex).join(" + "), "That leaves out the ½ for the trapezium.", F.reduce((s, f) => s + (f.nm === "trapezium" ? 2 : 1) * f.A, 0)]);
+    o.push([F.map(f => `(${f.ex})`).join(" × "), "That multiplies the areas. Join pieces by adding.", null]); o.push([WH(R.bb[2] - R.bb[0], R.bb[3] - R.bb[1]), "That is the box around the shape.", boxOfQ(R)]); return o;
+  }
+  /* the first length that nobody has written on the shape */
+  function missL(q, L){ const labs = labsOf(q), xk = xkOf(q); for(const z of L){ const F = FM(z.P); for(const m of F.ms){ if(gvL(labs, m.p, m.q)) continue; const w = fnL(labs, m.p, m.q, xk); if(w.how) return Object.assign({ f:z.f, p:m.p, q:m.q, hh:m.h }, w); } } return null; }
+  function stepsC(add, q, R, set){
+    const k = q.k, C = o => () => cutSt(Object.assign({ ms:1 }, typeof o === "function" ? o() : o || {})), FF = () => cutNow().map(z => FM(z.P)), AA = () => cutNow().map(z => N(areaP(z.P))).join(" + "), G9 = { c1:"Draw a line that cuts it into rectangles.", c2:"Draw a cut, so that you know a formula for every piece.", c3:"Draw cuts until you know a formula for every piece." }[k];
+    add("cu", "Draw your cut", k === "c3" ? "There is more than one good way." : "Use your finger, or the mouse.", Object.assign({ dur:700 }, handCut("cu", { ask:handA("cu", cutBody("cu", G9, cutTip(q)), () => `${up1(wdN2(cutNow().length))} pieces.<div class="ovBtns bBtn">${BT("redo", "Draw a different one")}</div>`, () => Yes(`${lstP(cutNow())}.`)) }), k === "c3" ? { ms:0 } : {}, { w:[SENT(() => `Our cut: ${lstP(cutNow())}.`, { gate:"cu" })] }));
+    if(k !== "c3") add("ml", "A length that isn’t written", "Look for lengths that you know.", { st0:() => { const M = missL(q, cutNow()); return cutSt({ mk:M, x:{} }); }, ask:dynA("ml", () => { const L = cutNow(), M = missL(q, L); if(!M){ const z = L[L.length - 1], F = FM(z.P); return { q:`Which lengths does the ${CUN[z.f]} piece need?`, L:[[listAnd(F.L.map(cm)), Yes(`it is ${aP(F.nm)}: ${EL(F.ex)}.`)], [listAnd(F.L.map(v => cm(v + 1))), "Look at the lengths beside that piece again."], [listAnd([R.bb[2] - R.bb[0], R.bb[3] - R.bb[1]].map(cm)), "Those are for the box around the whole shape."]] }; }
+      const half = /÷/.test(M.how), alt = M.sub ? M.oth : half ? M.big + M.v : M.big; return { q:"How long is the pink line?", L:[[cm(M.v), Yes(`${M.how} = ${N(M.v)}.`)], [cm(M.sub || half ? M.big : M.big), M.sub ? `${cm(M.big)} goes all the way. The pink line is only part of it.` : half ? `That is all of it. The cut is in the middle.` : "That is only one part of it."], [cm(near(alt, M.big) ? M.oth : alt), M.sub ? "That is the other part." : half ? "It is shorter than the whole side." : "That is only one part of it."], [cm(M.v + 1), `Check: ${M.how}.`], [cm(M.v + 2), `Check: ${M.how}.`]] }; }),
+      stV:v => { const M = missL(q, cutNow()); return cutSt({ mk:M, mkw:M && v === "a" ? cm(M.v) : "?" }); }, fin:() => { const M = missL(q, cutNow()); return cutSt({ mk:M, mkw:M ? cm(M.v) : "" }); }, w:[LINE(() => { const M = missL(q, cutNow()); return M ? EL(`${M.how} = ${cm(M.v)}`) : ""; }, { gate:"ml" })] });
+    add("su", "Write the sum", "One part for each piece.", { st0:C(), ask:dynA("su", () => { const F = FF(), M = q.lab ? missL(q, cutNow()) : null; return { q:"Which sum goes with your cut?", L:[[EL(exSum(F)), Yes("one part of the sum for each piece.")]].concat(wrongS(q, R, F, M).map(z => [EL(z[0]), z[1]])) }; }), w:[LINE(() => EL(exSum(FF())), { gate:"su" })] });
+    add("to", "The whole area", "Work out each piece, and join them.", { st0:C(), ask:dynA("to", () => { const F = FF(), M = q.lab ? missL(q, cutNow()) : null, W = wrongS(q, R, F, M).filter(z => z[2] != null && !near(z[2], R.A)); return { q:"What is the area of the shape?", L:[[cm2(R.A), Yes(`${AA()} = ${N(R.A)}.`)]].concat(W.map(z => [cm2(z[2]), z[1]]), [[cm2(F[0].A), `That is only the ${CUN[cutNow()[0].f]} piece.`], [cm2(F[1].A), `That is only the ${CUN[cutNow()[1].f]} piece.`]]) }; }), stV:v => cutSt({ ms:1, ar:v === "a" }), fin:() => cutSt({ ms:1, ar:1 }), w:[LINE(() => EL(`${AA()} = ${cm2(R.A)}`), { gate:"to", ans:true })] });
+    const alt = () => { const s = sgL(cutNow().map(z => z.P)), i = R.W.findIndex(L => sgL(L) !== s); return pcsOf(R.W[i < 0 ? 0 : i]); };
+    if(set.what) add("an", "Someone else’s cut", "They cut it a different way.", { dur:900, st0:() => { const L = alt(); return CO(L.map((z, i) => ({ k:"q" + z.f, P:z.P, f:z.f })), exC(q), { gz:bbP(q.P), gr:gridQ(q) ? 1 : 0, gt:1, wl:cm(12), ln:labLn(q).concat(msLn(L, q.P, labsOf(q))) }); }, ask:dynA("an", () => { const L = alt(), F = L.map(z => FM(z.P)); return { q:`They wrote<br>${EL(exSum(F))}<br>What will they get?`, L:[[`${cm2(R.A)}, the same as you`, Yes(`${F.map(f => N(f.A)).join(" + ")} = ${N(R.A)}. It is the same shape.`)], [L.length > cutNow().length ? "More, because they have more pieces" : L.length < cutNow().length ? "Less, because they have fewer pieces" : "Something different, because the pieces are different", "The pieces are different, and together they cover the same shape."], ["You can’t tell until you work it out", "You can. It is the same shape, so it has the same area."]] }; }), w:[LINE(() => EL(`${alt().map(z => N(areaP(z.P))).join(" + ")} = ${cm2(R.A)}`), { gate:"an" })] });
+    if(set.tem) temS(add, k === "c1" ? "A student multiplies the two areas, because the pieces are joined. What would you say?" : "A student cuts it into ten pieces, to be safe. What would you say?", k === "c1" ? [Y("Join pieces by adding", "put one beside the other, and count all the squares."), ["That is right", `Then the area would be ${N(R.F[0][0].A * R.F[0][1].A)}, and its box is only ${cm2(boxOfQ(R))}.`], ["Take one away from the other", "Both pieces are part of the shape."]] : [Y("It works, but there is more to go wrong", "look for the cut that makes the fewest pieces."), ["That is right. More pieces are more exact", "Two pieces are exact too."], ["Ten pieces give a bigger area", "It is the same shape, so it has the same area."]]);
+    live(add, TIP[2]);
+  }
+  /* ---------------- Spicy: no side is level ---------------- */
+  function stepsC4(add, q, R, set){
+    const lv = lvl(...q.T[0][0]), w = R.bb[2] - R.bb[0], h = R.bb[3] - R.bb[1], F = R.F[0], b = F[0].L[0], h1 = F[0].L[1], h2 = F[1].L[1], hs = h1 + h2, D = o => cutSt(Object.assign({ L:cutNow(), ms:1 }, o || {})), wd = lv ? "level" : "straight up", BX = rcP(R.bb[0], R.bb[1], w, h);
+    add("cu", "Draw your cut", "None of its sides is level or straight up.", Object.assign({ dur:700 }, handCut("cu", { ask:handA("cu", cutBody("cu", "Draw one cut that makes two triangles you can measure.", "You need a base that lies along the squares."), `Two triangles, and they share a base of ${cm(b)}.`, () => Yes(`the cut is ${wd}, so you can count along it.`)) }), { w:[SENT(`Two triangles with the same base: ${cm(b)}.`, { gate:"cu" })] }));
+    add("wy", "Why that cut?", "There was one other way to join two corners.", { st0:() => D(), ask:askD("What was wrong with the other cut?", [Y("It leans, so you can’t count how long it is", "neither triangle would have a base that you can read."), ["It makes triangles with a different area", "Together they still make the same shape. You just can’t measure them easily."], ["It makes the wrong number of triangles", "It makes two as well."]]) });
+    add("su", "Write the sum", "Each triangle has its own height.", { st0:() => D(), ask:askD("Which sum goes with your cut?", [Y(EL(exSum(F)), `the heights are ${cm(h1)} and ${cm(h2)}.`), [EL(`${WH(b, h1)} + ${WH(b, h2)}`), "That leaves out the ½. Each triangle is half of its box."], [EL(WH(b, hs)), "That is the box around the whole shape."]]), w:[LINE(EL(exSum(F)), { gate:"su" })] });
+    add("to", "The whole area", "Work out each piece, and join them.", { st0:() => D(), ask:askD("What is the area of the shape?", [Y(cm2(R.A), `${N(F[0].A)} + ${N(F[1].A)}.`), [cm2(2 * R.A), `That is ${WH(b, hs)}: the box around it.`], [cm2(Math.max(F[0].A, F[1].A)), "That is only one of the triangles."]]), stV:v => D({ ar:v === "a" }), fin:() => D({ ar:1 }), w:[LINE(EL(`${N(F[0].A)} + ${N(F[1].A)} = ${cm2(R.A)}`), { gate:"to", ans:true })] });
+    add("bx", "Look at its box", `The box is ${cm(w)} by ${cm(h)}.`, { dur:900, st0:() => D({ x:{ bx:BX, ln:msLn(cutNow(), q.P, null) } }), ask:askD("How much of the box does the shape cover?", [Y("Half of it", `${cm2(R.A)} out of ${cm2(w * h)}.`), ["More than half of it", `The box is ${cm2(w * h)}, and the shape is ${cm2(R.A)}.`], ["Less than half of it", `The box is ${cm2(w * h)}, and the shape is ${cm2(R.A)}.`]]), w:[LINE(`Box: ${EL(`${WH(w, h)} = ${cm2(w * h)}`)}`, { gate:"bx" })] });
+    if(set.what) add("al", "Is that luck?", "Its diagonals don’t meet at a right angle, and it isn’t a kite.", { ask:askD("Why is it exactly half?", [Y(`The two heights together go all the way across the box`, `${N(h1)} + ${N(h2)} = ${N(hs)}, so it is ½ × ${N(b)} × ${N(hs)}.`), ["Every shape with four sides is half of its box", "A rectangle that fills its box isn’t."], ["The two triangles are the same size", F[0].A === F[1].A ? "They are here, but it works when they aren’t as well." : `They aren’t: ${cm2(F[0].A)} and ${cm2(F[1].A)}.`]]), w:[LINE(EL(`½ × ${N(b)} × (${N(h1)} + ${N(h2)}) = ${cm2(R.A)}`), { gate:"al" })] });
+    if(set.tem) temS(add, "A student says it can’t be done, because there is no formula for this shape. What would you say?", [Y("Cut it into shapes that have one", "one cut was enough."), ["That is right", `You found that it is ${cm2(R.A)}.`], ["Use base × height", "It isn’t a parallelogram. Which side would be the base?"]]);
+    live(add, TIP[2]);
+  }
+
+  /* ================= TAB 3: MOVE IT ================= */
+  /* a piece that the class drags. id: the step · to: how far it has to go · mk(d): the picture with the piece moved by d */
+  const mvNow = (id, to) => S.votes[id] != null ? to : S.fd && S.fd.q === S.q && S.fd.by[id] && S.fd.by[id].d || [0, 0];
+  const handMv = (id, to, mk, words, after, why) => ({ hands:true, hand:{ to }, st0:() => mk(mvNow(id, to), S.votes[id] == null && S.step === IDX[id]), stV:() => mk(to), fin:() => mk(to), ask:handA(id, `<b>${words}</b>${TIPB("Use your finger, or the mouse.")}`, after, () => Yes(why)) });
+  /* ---------------- Sweet: a bump and a gap ---------------- */
+  function stepsM1(add, q, R, set){
+    const { w, h, d } = q, A = R.A, ex = [-1.2, 0, w + d, h], ln = [{ k:"w", p:[0, 0], q:[w, 0], w:cm(w), n:[0, 1] }, { k:"h", p:[-1.2, 0], q:[-1.2, h], w:cm(h), n:[-1, 0], dm:1 }], mk = (m, hd, t, f) => CO([{ k:"B", P:R.bd, f:"a" }, { k:"T", P:R.pc, f:f || "b", d:m }].concat(t ? [{ k:"A", P:rcP(0, 0, w, h), f:"n", t }] : []), ex, { gr:1, gt:1, ln, wl:cm(12), hd:hd ? [{ k:"T", p:cenP(R.pc, m) }] : [] }), P0 = () => CO([{ k:"W", P:R.P, f:"a" }], ex, { gr:1, gt:1, ln, wl:cm(12) }), nmP = q.t === "t" ? "triangle" : "rectangle", W = { a:`${cm(w)} by ${cm(h)}`, b:`${cm(w + d)} by ${cm(h)}`, c:`${cm(w - d)} by ${cm(h)}` };
+    if(set.what) callS(add, q, `It is ${cm(w)} along the bottom, and ${cm(h)} high.`, P0, "Which rectangle has the same area as this shape?", W);
+    add("mv", "Move a piece", `There is a gap on one side, and a bump on the other.`, Object.assign({ dur:700, back:set.what ? calledBack("gs", W, "a") : undefined, w:[SENT("The bump fills the gap, and it is a rectangle.", { gate:"mv" })] }, handMv("mv", [-w, 0], mk, "Drag the purple piece into the gap.", "It fits exactly.", "it is a rectangle now, and nothing was added or taken away.")));
+    add("ar", "Now the area", "It is a rectangle.", { st0:() => mk([-w, 0]), ask:askD("What is the area of the shape?", [Y(cm2(A), `${WH(w, h)}.`), [cm2((w + d) * h), `That is ${cm(w + d)} long. The bump has moved, so it is only ${cm(w)} long.`], [cm2(2 * (w + h)), "That is how far it is round the rectangle."], [cm2((w - d) * h), "That leaves out the piece that you moved."]]), stV:v => mk([-w, 0], false, v === "a" ? cm2(A) : null), fin:() => mk([-w, 0], false, cm2(A)), w:[LINE(EL(`${WH(w, h)} = ${cm2(A)}`), { gate:"ar", ans:true })] });
+    if(set.what) add("nd", "The piece that moved", `It is a ${nmP}.`, { st0:() => mk([0, 0], false, null, "b"), dur:1300, ask:askD(`Did you need to know how big the ${nmP} is?`, [Y("No, you only moved it", "what came off one side went on at the other."), ["Yes, to add it on", "You never added anything. You moved it."], ["Yes, to take it away", "Nothing was taken away. You moved it."]]), w:[SENT("Moving a piece doesn’t change the area.", { gate:"nd" })] });
+    if(set.tem) temS(add, `A student says it has more area than the rectangle, because it sticks out. What would you say?`, [Y("It goes in by as much as it sticks out", "the bump fills the gap exactly."), ["That is right", "Look at the other side. There is a gap."], ["It has less area", "The bump makes up for the gap."]]);
+    live(add, TIP[3]);
+  }
+  const cenP = (P, d) => { const n = P.length, x = P.reduce((a, p) => a + p[0], 0) / n, y = P.reduce((a, p) => a + p[1], 0) / n; return [x + (d ? d[0] : 0), y + (d ? d[1] : 0)]; };
+  /* ---------------- Mild: an arrow ---------------- */
+  function stepsM2(add, q, R, set){
+    const { w, h, d } = q, { A, s } = R, m = Math.max(w + d, h), o1 = m * .1, ex = [-o1, 0, w + d, h + o1], ln = [{ k:"w", p:[0, 0], q:[w, 0], w:cm(w), n:[0, 1] }, { k:"h", p:[-o1, 0], q:[-o1, h], w:cm(h), n:[-1, 0], dm:1 }], E = R.pc;
+    const mk = (mv, hd, t, f) => CO([{ k:"B", P:R.bd, f:"a" }, { k:"T", P:E, f:f || "b", d:mv }].concat(t ? [{ k:"A", P:rcP(0, 0, w, h), f:"n", t }] : []), ex, { ln:mv[0] ? ln : ln.concat([{ k:"s", p:[w, 0], q:[w + d, h / 2], w:cm(s), n:[.7, .7] }, { k:"t", p:[0, h + o1], q:[w + d, h + o1], w:cm(w + d), n:[0, -1], dm:1 }]), wl:cm(12), hd:hd ? [{ k:"T", p:cenP(E, mv) }] : [] });
+    const W0 = () => { const Z = mk([0, 0], false, null, "a"); Z.it = [{ k:"W", P:R.P, f:"a" }]; return Z; };
+    add("wp", "Which piece could you move?", "You want to finish with a rectangle.", { dur:700, st0:() => W0(), ask:askD("What could you move to make a rectangle?", [Y("The point, into the notch", "they are the same shape and the same size."), ["The top half, onto the bottom half", "Then you have two layers in one place. The area counts one layer."], ["Nothing. It can’t be done", "Look at the two ends. One goes in, and one sticks out."]]), stV:v => v === "a" ? mk([0, 0], false, null, "b") : W0(), fin:() => mk([0, 0], false, null, "b") });
+    add("mv", "Move it", "The point is purple now.", Object.assign({ w:[SENT("The point fills the notch, and it is a rectangle.", { gate:"mv" })] }, handMv("mv", [-w, 0], (z, hd) => mk(z, hd), "Drag the point into the notch.", "It fits exactly.", "it is a rectangle now.")));
+    add("wi", "How long is the rectangle?", `You have seen ${cm(w)}, ${cm(w + d)} and ${cm(s)}.`, { st0:() => mk([-w, 0]), ask:askD("How long is the rectangle?", [Y(cm(w), "it is as long as the bottom edge."), [cm(w + d), "That is all the way to the tip, and the tip has moved."], [cm(s), "That is one of the edges that lean."]]), stV:() => mk([-w, 0]), w:[LINE(`Rectangle: ${EL(`${cm(w)} by ${cm(h)}`)}`, { gate:"wi" })] });
+    add("ar", "Now the area", `It is ${cm(h)} high.`, { st0:() => mk([-w, 0]), ask:askD("What is the area of the arrow?", [Y(cm2(A), `${WH(w, h)}.`), [cm2((w + d) * h), `That is ${WH(w + d, h)}, all the way to the tip.`], [cm2(w * s), `That uses the ${cm(s)} edge. It leans, so it isn’t the height.`], [cm2(w * h / 2), "That halves it. It is a rectangle, so there is no half."]]), stV:v => v === "a" ? mk([-w, 0], false, cm2(A)) : mk([-w, 0]), fin:() => mk([-w, 0], false, cm2(A)), w:[LINE(EL(`${WH(w, h)} = ${cm2(A)}`), { gate:"ar", ans:true })] });
+    if(set.what) add("ot", "The long way", "Someone cuts it into pieces first.", { dur:1300, st0:() => mk([0, 0], false, null, "b"), ask:askD(`They work out the point on its own: ${EL(HB(h, d))}. Do they need it?`, [Y("No. The notch is the same size", `they would take ${cm2(h * d / 2)} away for the notch, and add ${cm2(h * d / 2)} for the point.`), ["Yes, to add it on", "Then they have to take the notch away as well."], ["Yes, because it is a triangle", "It is, but it only fills the notch."]]) });
+    if(set.tem) temS(add, `A student says the area is ${EL(WH(w + d, h))}, because the arrow is ${cm(w + d)} long. What would you say?`, [Y("It isn’t that long everywhere", `level with the notch, it is ${cm(w)} from edge to edge. It is ${cm(w)} at the top and the bottom too.`), ["That is right", "Move the point into the notch, and measure it again."], [`It is ½ × ${EL(WH(w + d, h))}`, "Move the point into the notch. It is a whole rectangle."]]);
+    live(add, TIP[3]);
+  }
+  /* ---------------- Medium: paths across a lawn ---------------- */
+  function stepsM3(add, q, R, set){
+    const { W, H, p, x, e, r, y } = q, { w, h, A } = R, ex = [-W * .06, 0, W, H], LW = rcP(0, 0, W, H), at = v => x + e * v / H;
+    const mk = (d, hd, u, o) => { o = o || {}; u = u || 0; return CO([{ k:"L", P:LW, f:"p" }].concat(R.pc.map((P, i) => ({ k:"g" + i, P, f:"g", d:[i % 2 ? d[0] : 0, (i > 1 ? u : 0) + (i % 2 ? d[1] : 0)] })), o.t ? [{ k:"A", P:rcP(0, 0, w, h), f:"n", t:o.t }] : [], o.it || []), ex, { ln:[{ k:"W", p:[0, 0], q:o.wd ? [w, 0] : [W, 0], w:cm(o.wd ? w : W), n:[0, 1] }, { k:"H", p:[-W * .06, 0], q:[-W * .06, o.hd ? h : H], w:cm(o.hd ? h : H), n:[-1, 0], dm:1 }].concat(d[0] ? [] : [{ k:"p", p:[at(H), H], q:[at(H) + p, H], w:cm(p), n:[0, -1], c:CUC.p[1] }], r && !u ? [{ k:"r", p:[W, y], q:[W, y + r], w:cm(r), n:[1, 0], c:CUC.p[1] }] : []), wl:cm(24), hd:hd ? [{ k:"T", p:o.at ? [w / 2, y + r + (H - y - r) / 2 + u] : [W * .82 + d[0], (r ? y : H) / 2 + d[1]] }] : [] }); };
+    add("mv", "Slide the lawn", r ? "Two paths cross the lawn." : "A path crosses the lawn.", Object.assign({ dur:700, w:[SENT("The lawn closes up, and there is no gap.", { gate:"mv" })] }, handMv("mv", [-p, 0], (z, hd) => mk(z, hd), "Drag the lawn on the right across the path.", "It fits exactly.", `the path is the same width all the way, so the two edges match.`)));
+    add("wi", "How long is the lawn now?", `It was ${cm(W)} long, with the path.`, { st0:() => mk([-p, 0]), ask:askD("How long is the lawn now?", [Y(cm(w), `${N(W)} − ${N(p)}.`), [cm(W), "That was with the path."], [cm(w - p), `The lawn only moved ${cm(p)}.`]]), stV:v => mk([-p, 0], false, 0, { wd:v === "a" }), fin:() => mk([-p, 0], false, 0, { wd:1 }), w:[LINE(EL(`${N(W)} − ${N(p)} = ${cm(w)}`), { gate:"wi" })] });
+    if(r) add("up", "Now the other path", `It is ${cm(r)} wide.`, Object.assign({ w:[LINE(EL(`${N(H)} − ${N(r)} = ${cm(h)}`), { gate:"up" })] }, handMv("up", [0, -r], (z, hd) => mk([-p, 0], hd, z[1], { wd:1, hd:z[1] <= -r, at:1 }), "Drag the top of the lawn down across the path.", `Now it is ${cm(h)} from front to back.`, `one rectangle, ${cm(w)} by ${cm(h)}. All of the path is at the edges.`)));
+    const F = o => mk([-p, 0], false, r ? -r : 0, Object.assign({ wd:1, hd:r ? 1 : 0 }, o || {}));
+    add("ar", "How much lawn is there?", "It is one rectangle.", { st0:() => F(), ask:askD("What is the area of the lawn?", [Y(cm2(A), `${WH(w, h)}.`), [cm2(W * H), "That is the lawn and the paths together."], [cm2(w * H === A ? W * H - p : w * H), w * H === A ? `That takes away ${cm(p)}. The path is an area: ${EL(WH(p, H))}.` : "That still has the second path in it."]]), stV:v => F({ t:v === "a" ? cm2(A) : null }), fin:() => F({ t:cm2(A) }), w:[LINE(EL(`${WH(w, h)} = ${cm2(A)}`), { gate:"ar", ans:true })] });
+    if(r) add("ds", "Another way", "Take the paths away from the whole block.", { dur:1300, st0:() => mk([0, 0], false, 0, {}), ask:askD(`A student works out ${EL(`${WH(W, H)} − ${WH(p, H)} − ${WH(W, r)}`)}, and gets ${cm2(R.wa)}. What went wrong?`, [Y("Where the paths cross was taken away twice", `that is ${WH(p, r)} = ${N(p * r)}, and ${N(R.wa)} + ${N(p * r)} = ${N(A)}.`), ["The paths should be added", "The paths aren’t lawn, so they have to go."], ["The path that leans is longer", `It is still ${cm(p)} wide when you measure straight across, and ${cm(H)} from front to back.`]]), w:[LINE(EL(`${N(R.wa)} + ${N(p * r)} = ${cm2(A)}`), { gate:"ds" })] });
+    else if(set.what) add("st", "What if the path went straight across?", `It is still ${cm(p)} wide.`, { dur:1300, st0:() => mk([0, 0], false, 0, {}), ask:askD("Would there be more lawn?", [Y("No, the same", `slide it together, and it is still ${cm(w)} by ${cm(h)}.`), ["Yes, because the path is shorter", "Slide the lawn together again. It only depends on how wide the path is, straight across."], ["No, there would be less", `It would still be ${cm(w)} by ${cm(h)}.`]]), w:[SENT("It doesn’t matter which way the path goes.", { gate:"st" })] });
+    if(set.tem) temS(add, "A student says you need the length of the path. What would you say?", [Y(`Its width is enough`, `the lawn is ${cm(p)} shorter, wherever the path goes.`), ["That is right", "You slid the lawn together, and nobody measured along the path."], ["You need its area first", `You can find it, but you don’t need it: ${EL(WH(w, h))}.`]]);
+    live(add, TIP[3]);
+  }
+  /* ---------------- Spicy: a card turned about the centre of another ---------------- */
+  function stepsM4(add, q, R, set){
+    const { s, j } = q, { m, A, th, tr } = R, L = s * .92, SQ = rcP(-m, -m, s, s), O0 = [0, 0], big = a => { const c = Math.cos(a * Math.PI / 180), k = Math.sin(a * Math.PI / 180); return [[0, 0], [L * c, L * k], [L * c - L * k, L * k + L * c], [-L * k, L * c]]; }, ov = z => [[0, 0], [m, z], [m, m], [-z, m]], T1 = [[0, 0], [m, 0], [m, j]], T2 = [[0, 0], [0, m], [-j, m]], ex = (B => [-m - s * .1, -m, B[2], B[3]])(bbP(SQ.concat(big(0), big(th)))), ln = [{ k:"s", p:[-m, -m], q:[m, -m], w:cm(s), n:[0, 1] }, { k:"t", p:[-m, -m], q:[-m, m], w:cm(s), n:[-1, 0] }];
+    const F = (t, it, o) => CO([{ k:"S", P:SQ, f:"a" }, { k:"V", P:ov(t ? j : 0), f:"b" }].concat(it || [], [{ k:"C", P:big(t ? th : 0), f:"n", sw:3 }]), ex, Object.assign({ ln, wl:cm(12) }, o || {})), W = { a:"It stays the same", b:"It gets bigger", c:"It gets smaller" };
+    const cv = (t, v) => F(t, [], {}).it.map(z => z.k === "V" ? Object.assign({}, z, { t:v }) : z), FV = (t, v, o) => Object.assign(F(t, [], o), { it:cv(t, v) });
+    add("st", "Two cards", "One corner of the clear card is at the centre of the green one.", { dur:700, st0:F(0), ask:askD("How much of the green square is covered?", [Y("A quarter of it", `${WH(m, m)} = ${cm2(A)}, out of ${cm2(s * s)}.`), ["Half of it", `Half of it is ${cm2(s * s / 2)}. How many purple squares would fit?`], ["A third of it", "How many purple squares would fit on the green one?"]]), stV:v => v === "a" ? FV(0, cm2(A)) : F(0), fin:() => FV(0, cm2(A)), w:[LINE(EL(`${WH(m, m)} = ${cm2(A)}`), { gate:"st" })] });
+    if(set.what) callS(add, q, "It turns about the centre of the green square.", () => FV(1, null), "The clear card has turned. What happens to the part that is covered?", W);
+    add("tw", "What went, and what came?", "Compare it with where it was.", { dur:1200, st0:() => F(1, [{ k:"T1", P:T1, f:"x", dash:1 }, { k:"T2", P:T2, f:"c" }]), ask:ms(1500, askD("The pink triangle isn’t covered any more. The yellow one is covered now. Which is bigger?", [Y("They are the same size", "give the pink one a quarter turn, and it lands on the yellow one."), ["The pink one", `Each of them is ${cm(m)} along one side and ${cm(j)} along another, with a right angle between.`], ["The yellow one", `Each of them is ${cm(m)} along one side and ${cm(j)} along another, with a right angle between.`]])), stV:v => F(1, [{ k:"T1", P:T1, f:"x", dash:1, r:v === "a" ? 90 : 0, c:[0, 0] }, { k:"T2", P:T2, f:"c" }]), fin:() => F(1, [{ k:"T1", P:T1, f:"x", dash:1, r:90, c:[0, 0] }, { k:"T2", P:T2, f:"c" }]), w:[SENT("What came on is the same size as what went off.", { gate:"tw" })] });
+    add("ar", "So how much is covered now?", "One piece went, and one piece came.", { dur:900, st0:() => FV(1, null), back:set.what ? calledBack("gs", W, "a") : undefined, ask:askD("What is the area of the purple shape?", [Y(cm2(A), `${N(A)} − ${N(tr)} + ${N(tr)}.`), [cm2(A - tr), "That only counts what went. The yellow piece came on."], [cm2(A + tr), "That only counts what came. The pink piece went."]]), stV:v => FV(1, v === "a" ? cm2(A) : null), fin:() => FV(1, cm2(A)), w:[LINE(EL(`${N(A)} − ${N(tr)} + ${N(tr)} = ${cm2(A)}`), { gate:"ar", ans:true })] });
+    if(set.what) add("an", "Turn it any way you like", "The corner stays at the centre.", { ask:askD("Is it always a quarter?", [Y("Yes", "whatever goes off at one edge comes on at the next, a quarter turn away."), ["Only when the card is straight", "It has turned, and it is still a quarter."], ["No. It depends how far it turns", "The two triangles change together, so they are always the same size."]]), w:[SENT("Always a quarter of the green square.", { gate:"an" })] });
+    if(set.tem) temS(add, "A student says there is no formula for the purple shape, so nobody can find its area. What would you say?", [Y("Move a piece, and it is a square", `then it is ${WH(m, m)}.`), ["That is right", `You found that it is ${cm2(A)}.`], ["Multiply its four sides", "That doesn’t give an area. Move a piece, and look again."]]);
+    live(add, TIP[3]);
+  }
+
+  /* ================= TAB 4: ON THE GROUND ================= */
+  const hsLn = (q, o) => { const u = q.W * .08; return [{ k:"W", p:[0, 0], q:[q.W, 0], w:cm(q.W), n:[0, 1] }, { k:"h", p:[q.W, 0], q:[q.W, q.h], w:cm(q.h), n:[1, 0] }, { k:"T", p:[-u, 0], q:[-u, q.T], w:cm(q.T), n:[-1, 0], dm:1 }].concat(q.s ? [{ k:"s", p:[q.W, q.h], q:[q.W / 2, q.T], w:cm(q.s), n:[.6, -.8] }] : [], o || []); }, hsX = q => [-q.W * .08, 0, q.W, q.T], hsR = (q, R, w) => ({ k:"rh", p:[q.W / 2, q.T], q:[q.W / 2, q.h], w, sw:.15, dash:1, c:CUC.b[1], ra:[[1, 0], [0, 1]] });
+  /* ---------------- Sweet: a house front ---------------- */
+  function stepsGh(add, q, R, set){
+    const { W, h, T, s } = q, { r, wl, ro, A } = R, it2 = t => [{ k:"R", P:rcP(0, 0, W, h), f:"a", t:t ? cm2(wl) : null }, { k:"F", P:[[0, h], [W, h], [W / 2, T]], f:"b", t:t ? cm2(ro) : null }], F = (o, i, l) => CO(i || [{ k:"W", P:R.P, f:"a" }], hsX(q), Object.assign({ ln:hsLn(q, l), wl:cm(12.5) }, o || {}));
+    add("pi", "How do you see it?", "It is the front of a house.", { dur:700, st0:F(), ask:askD("What shapes is it made of?", [Y("A rectangle, and a triangle on top", "the wall, and the part under the roof."), ["A square, and a kite on top", "Look at the top part. It has three sides."], ["Two triangles", "The walls go straight up, so the bottom part has four sides."]]), stV:v => v === "a" ? F({}, it2()) : F(), fin:() => F({}, it2()), w:[SENT("A rectangle and a triangle.", { gate:"pi" })] });
+    add("hi", "How high is the triangle?", `The wall is ${cm(h)}, and it is ${cm(T)} to the very top.`, { st0:() => F({}, it2(), [hsR(q, R, "?")]), ask:askD("How high is the triangle?", [Y(cm(r), `${N(T)} − ${N(h)}.`), [cm(T), "That is all the way from the ground."], [cm(s), "That is the edge of the roof. It leans."], [cm(h), "That is the wall."]]), stV:v => F({}, it2(), [hsR(q, R, v === "a" ? cm(r) : "?")]), fin:() => F({}, it2(), [hsR(q, R, cm(r))]), w:[LINE(EL(`${N(T)} − ${N(h)} = ${cm(r)}`), { gate:"hi" })] });
+    const G9 = o => F({}, it2(o), [hsR(q, R, cm(r))]);
+    add("su", "Write the sum", "One part for each piece.", { st0:() => G9(), ask:askD("Which sum goes with it?", [Y(EL(`${WH(W, h)} + ${HB(W, r)}`), "a rectangle, and a triangle."), [EL(`${WH(W, h)} + ${WH(W, r)}`), "That leaves out the ½. A triangle is half of its box."], [EL(`${WH(W, h)} + ${HB(W, T)}`), `The triangle is only ${cm(r)} high.`]]), w:[LINE(EL(`${WH(W, h)} + ${HB(W, r)}`), { gate:"su" })] });
+    add("to", "The whole front", "Work out each piece, and join them.", { st0:() => G9(), ask:askD("What is the area of the front?", [Y(cm2(A), `${N(wl)} + ${N(ro)}.`), [cm2(wl + 2 * ro), "That leaves out the ½ for the triangle."], [cm2(wl), "That is only the rectangle."]]), stV:v => G9(v === "a"), fin:() => G9(1), w:[LINE(EL(`${N(wl)} + ${N(ro)} = ${cm2(A)}`), { gate:"to", ans:true })] });
+    if(set.what) add("sl", `What is the ${cm(s)} for?`, "You didn’t use it.", { ask:askD(`When would you need the ${cm(s)}?`, [Y("To put lights along the edge of the roof", `two edges: 2 × ${N(s)} = ${cm(2 * s)}.`), ["To paint the front", "Painting is an area. You found it without this length."], ["Never. It is a mistake", "It is a real length. It answers a different question."]]) });
+    if(set.tem) temS(add, `A student says the area is ${EL(WH(W, T))}. What would you say?`, [Y("That is the box around the house", "it counts the sky on both sides of the roof."), ["That is right", "Draw that rectangle round the house. It has empty corners."], [`It is ½ × ${EL(WH(W, T))}`, "That is a triangle from the ground to the top."]]);
+    live(add, TIP[4]);
+  }
+  /* ---------------- Mild: take away the door and the windows ---------------- */
+  function stepsGw(add, q, R, set){
+    const { W, h, T, dr, wn } = q, { r, wl, ro, fr, da, wa, ho, A } = R, OP = (f, wn) => [{ k:"D", P:rcP(dr[0], 0, dr[1], dr[2]), f, dash:0 }].concat(wn.map((z, i) => ({ k:"N" + i, P:rcP(...z), f, dash:0 }))), dl = wn => [{ k:"dw", p:[dr[0] + dr[1], 0], q:[dr[0] + dr[1], dr[2]], w:cm(dr[2]), n:[1, 0], c:CUC.x[1] }, { k:"dv", p:[dr[0], dr[2]], q:[dr[0] + dr[1], dr[2]], w:cm(dr[1]), n:[0, -1], c:CUC.x[1] }].concat(wn.length < 2 ? [{ k:"nw", p:[wn[0][0], wn[0][1] + wn[0][3]], q:[wn[0][0] + wn[0][2], wn[0][1] + wn[0][3]], w:cm(wn[0][2]), n:[0, -1], c:CUC.x[1] }, { k:"nh", p:[wn[0][0], wn[0][1]], q:[wn[0][0], wn[0][1] + wn[0][3]], w:cm(wn[0][3]), n:[-1, 0], c:CUC.x[1] }] : [{ k:"nw", p:[wn[1][0], wn[1][1] + wn[1][3]], q:[wn[1][0] + wn[1][2], wn[1][1] + wn[1][3]], w:cm(wn[1][2]), n:[0, -1], c:CUC.x[1] }, { k:"nh", p:[wn[1][0], wn[1][1]], q:[wn[1][0], wn[1][1] + wn[1][3]], w:cm(wn[1][3]), n:[-1, 0], c:CUC.x[1] }]);
+    const F = (o, f, t, mv) => { const W2 = mv ? wn.map((z, i) => i ? z : [mv].concat(z.slice(1))) : wn; return CO([{ k:"W", P:R.P, f:"a", t:t || null, tp:[W / 2, h + r * .36] }].concat(OP(f || "w", W2)), hsX(q), Object.assign({ ln:hsLn(q, dl(W2).filter(z => !mv || nw > 1 || z.k[0] === "n").map(z => mv && nw < 2 && z.k === "nh" ? Object.assign(z, { p:[z.p[0] + W2[0][2], z.p[1]], q:[z.q[0] + W2[0][2], z.q[1]], n:[1, 0] }) : z)), wl:cm(12.5) }, o || {})); }, nx = dr[0] + dr[1] + (wn.length > 1 ? 1.1 : .6), nw = wn.length, two = nw > 1, HO = [WH(dr[1], dr[2])].concat(wn.map(z => WH(z[2], z[3]))).join(" + ");
+    add("fr", "The whole front first", `Under the roof there is a triangle, ${N(T)} − ${N(h)} = ${cm(r)} high.`, { dur:700, st0:F(), ask:askD("What is the area of the whole front, with the door and the glass?", [Y(cm2(fr), `${WH(W, h)} + ${HB(W, r)} = ${N(wl)} + ${N(ro)}.`), [cm2(wl + 2 * ro), "That leaves out the ½ for the triangle."], [cm2(wl), "That is only the rectangle."]]), w:[LINE(EL(`${N(wl)} + ${N(ro)} = ${cm2(fr)}`), { gate:"fr" })] });
+    add("ho", "What won’t you paint?", two ? "One door and two windows." : "One door and one window.", { st0:() => F({}, "x"), ask:askD(`How much of the front is door and glass?`, [Y(cm2(ho), `${HO}.`), [cm2(two ? da + wa[0] : wa[0] + da + 1), two ? "That is only one of the windows." : "Work out the door, and then the window."], [cm2(da), "That is only the door."]]), w:[LINE(EL(`${HO} = ${cm2(ho)}`), { gate:"ho" })] });
+    add("to", "How much is there to paint?", "Take away what you don’t paint.", { st0:() => F({}, "x"), ask:askD("How much is there to paint?", [Y(cm2(A), `${N(fr)} − ${N(ho)}.`), [cm2(fr + ho), "That adds the door and the glass. They are part of the front already."], [cm2(fr), "That paints the door and the glass as well."]]), stV:v => F({}, "x", v === "a" ? cm2(A) : null), fin:() => F({}, "x", cm2(A)), w:[LINE(EL(`${N(fr)} − ${N(ho)} = ${cm2(A)}`), { gate:"to", ans:true })] });
+    if(set.what) add("mo", "Move the window", "Somebody wants it closer to the door.", { ask:askD("How much is there to paint now?", [Y("The same", "the window takes away just as much, wherever it is."), ["More", "The window is the same size. It has only moved."], ["You have to measure everything again", "Nothing has changed size."]]), stV:v => F({}, "x", cm2(A), v === "a" ? nx : 0), fin:() => F({}, "x", cm2(A), nx), w:[SENT("It doesn’t matter where the piece that you take away is.", { gate:"mo" })] });
+    if(set.tem) temS(add, "A student cuts the wall into eight rectangles, all round the door and the window. What would you say?", [Y("It works, but taking away is quicker", "you only need the whole front, the door and the window."), ["It gives a different answer", "It is the same wall, so it has the same area."], ["That is the only way to do it", `You did ${EL(`${N(fr)} − ${N(ho)}`)}.`]]);
+    live(add, TIP[4]);
+  }
+  /* ---------------- Medium: parking bays ---------------- */
+  function stepsGp(add, q, R, set){
+    const { n, b, d, e, c } = q, { one, A, co, sl, tr } = R, W = R.W, ex = [0, 0, W, d], T = (k, P, o) => Object.assign({ k, P, f:"s" }, o || {}), F = (o, t, i2) => CO(R.bay.map((P, i) => ({ k:"y" + i, P, f:t && t.all || i === 0 && t && t.one ? "g" : "w", t:t && t.t && (t.all ? i === (n >> 1) : i === 0) ? t.t : null })).concat(i2 || [T("T1", R.T1), T("T2", R.T2)]), ex, Object.assign({ ln:[{ k:"b", p:[0, 0], q:[b, 0], w:cm(b), n:[0, 1] }, { k:"d", p:[W, 0], q:[W, d], w:cm(d), n:[1, 0] }, { k:"s", p:[(n - 1) * b, 0], q:[(n - 1) * b + e, d], w:cm(sl) }], wl:cm(12.5) }, o || {}));
+    add("on", "One parking bay", `It is ${cm(b)} wide along the kerb.`, { dur:700, st0:F({}, { one:1 }), ask:askD("What is the area of one bay?", [Y(cm2(one), `it is a parallelogram: ${WH(b, d)}.`), [cm2(b * sl), `${cm(sl)} is the line that leans. The bay is ${cm(d)} from the kerb to the back.`], [cm2(one / 2), "That halves it. A triangle would need the half."]]), stV:v => F({}, { one:1, t:v === "a" ? cm2(one) : null }), fin:() => F({}, { one:1, t:cm2(one) }), w:[LINE(`One bay: ${EL(`${WH(b, d)} = ${cm2(one)}`)}`, { gate:"on" })] });
+    add("al", `All ${wdN2(n) === String(n) ? n : wdN2(n)} of them`, "They are all the same.", { st0:F({}, { all:1 }), ask:askD(`What is the area of all ${n} bays?`, [Y(cm2(A), `${N(n)} × ${N(one)}.`), [cm2(W * d), "That is the whole strip. The two ends aren’t bays."], [cm2(A + one), "Count the bays again."]]), stV:v => F({}, { all:1, t:v === "a" ? cm2(A) : null }), fin:() => F({}, { all:1, t:cm2(A) }), w:[LINE(EL(`${N(n)} × ${N(one)} = ${cm2(A)}`), { gate:"al" })] });
+    add("co", "What will it cost?", `Green paint for the ground costs ${$$(c)} for each square metre.`, { ask:askD("How much will it cost to paint the bays?", [Y($$(co), `${N(A)} × ${$$(c)}.`), [$$(n * c), `That is ${$$(c)} for each bay. It is ${$$(c)} for each square metre.`], [$$(A + c), "That adds the price. Every square metre costs the same, so multiply."]]), w:[LINE(EL(`${N(A)} × ${$$(c)} = ${$$(co)}`), { gate:"co", ans:true })] });
+    if(set.what) add("en", "The two ends", "They aren’t painted. A garden could go there.", { dur:900, st0:F({}, { all:1 }, [T("T1", R.T1, { f:"c" }), T("T2", R.T2, { f:"c" })]), ask:ms(1700, askD("How much ground do the two ends take up together?", [Y(cm2(tr), `slide one of them along, and they make a rectangle: ${WH(e, d)}.`), [cm2(tr / 2), "That is only one of them."], [cm2(2 * tr), "Together they make one rectangle, not two."]])), stV:v => F({}, { all:1 }, [T("T1", R.T1, { f:"c", d:v === "a" ? [n * b, 0] : [0, 0], lift:v === "a" ? 0 : 0 }), T("T2", R.T2, { f:"c" })]), fin:() => F({}, { all:1 }, [T("T1", R.T1, { f:"c", d:[n * b, 0] }), T("T2", R.T2, { f:"c" })]), w:[LINE(`Both ends: ${EL(`${WH(e, d)} = ${cm2(tr)}`)}`, { gate:"en" })] });
+    if(set.tem) temS(add, `A student uses ${cm(sl)}, because that is how long the painted line is. What would you say?`, [Y("Use the height, straight across from the kerb", `it is ${cm(d)}. The line leans, so it is longer.`), ["That is right", "Push a bay up straight, and it is only as deep as the height."], ["Use half of it", "Half is for triangles."]]);
+    live(add, TIP[4]);
+  }
+  /* ---------------- Medium: a kite on a banner ---------------- */
+  function stepsGk(add, q, R, set){
+    const { W, H, x, y, c } = q, { bx, ka, A, co, K } = R, F = (f, t, tk) => CO([{ k:"B", P:rcP(0, 0, W, H), f:"d", t:t || null }, { k:"K", P:K, f:f || "c", t:tk || null }], [0, 0, W, H], { ln:[{ k:"W", p:[0, 0], q:[W, 0], w:cm(W), n:[0, 1] }, { k:"H", p:[W, 0], q:[W, H], w:cm(H), n:[1, 0] }, { k:"x", p:K[3], q:K[1], w:cm(x), c:CUC.c[1], sw:.15, dash:1 }, { k:"y", p:K[0], q:K[2], w:cm(y), c:CUC.c[1], sw:.15, dash:1 }], wl:cm(12.5) }), c2 = K.map((p, i) => i % 2 ? [p[0], K[0][1] + y * .4] : p);
+    add("ka", "The kite first", "It is painted yellow already.", { dur:700, st0:F(), ask:askD("What is the area of the kite?", [Y(cm2(ka), `it is half of its box: ${HB(x, y)}.`), [cm2(2 * ka), `That is ${WH(x, y)}: the box around the kite.`], [cm2(x + y), "That adds the two diagonals."], [cm2(ka / 2), "That halves it twice."]]), stV:v => F("c", null, v === "a" ? cm2(ka) : null), fin:() => F("c", null, cm2(ka)), w:[LINE(`Kite: ${EL(`${HB(x, y)} = ${cm2(ka)}`)}`, { gate:"ka" })] });
+    add("bg", "Now the blue", `The whole banner is ${WH(W, H)} = ${cm2(bx)}.`, { st0:F("c", null, cm2(ka)), ask:askD("How much blue can you see?", [Y(cm2(A), `${N(bx)} − ${N(ka)}.`), [cm2(bx), "That is the whole banner. The kite covers some of it."], [cm2(bx + ka), "That adds the kite. It is on top of the banner, not beside it."], [cm2(bx - 2 * ka), "That takes away the kite’s box. The kite is only half of it."]].filter(z => !/−|-\d/.test(z[0]))), stV:v => F("c", v === "a" ? cm2(A) : null, cm2(ka)), fin:() => F("c", cm2(A), cm2(ka)), w:[LINE(EL(`${N(bx)} − ${N(ka)} = ${cm2(A)}`), { gate:"bg" })] });
+    add("co", "What will it cost?", `Blue paint costs ${$$(c)} for each square metre.`, { ask:askD("How much will the blue paint cost?", [Y($$(co), `${N(A)} × ${$$(c)}.`), [$$(bx * c), "That paints under the kite as well."], [$$(A + c), "That adds the price. Every square metre costs the same, so multiply."], [$$(ka * c), "That is for the kite."]]), w:[LINE(EL(`${N(A)} × ${$$(c)} = ${$$(co)}`), { gate:"co", ans:true })] });
+    if(set.what) add("sh", "Change the kite", "Its diagonals stay the same, and they cross lower down.", { dur:1300, st0:() => { const Z = F("c"); Z.it[1] = Object.assign({}, Z.it[1], { P:c2 }); Z.ln[2] = Object.assign({}, Z.ln[2], { p:c2[3], q:c2[1] }); return Z; }, ask:askD("Do you need more blue paint now?", [Y("No, the same", `the kite is still ${HB(x, y)}, so it covers just as much.`), ["Yes, because the kite is shorter at the bottom", "It is longer at the top by the same amount."], ["No, you need less", "The kite covers the same amount as before."]]), w:[SENT("Same diagonals, so the same area.", { gate:"sh" })] });
+    if(set.tem) temS(add, "A student cuts the blue into four pieces, one at each corner. What would you say?", [Y("You don’t know how to measure those pieces", "take the kite away from the whole banner instead."), ["That is the best way", "Which lengths would you need for them? Nobody has measured those."], ["There is no blue at the corners", "Look at the banner. All four corners are blue."]]);
+    live(add, TIP[4]);
+  }
+  /* ---------------- Spicy: a block of land ---------------- */
+  function stepsGl(add, q, R, set){
+    const { a, b, h, hs, dr, c } = q, { bk, ha, da, A, co } = R, F = (o, t) => CO([{ k:"B", P:R.P, f:"g", t:t || null }, { k:"D", P:R.D, f:"s", t:o && o.t ? cm2(da) : null }, { k:"H", P:R.H, f:"e", t:o && o.t ? cm2(ha) : null }], [-b * .05, 0, b, h], { ln:[{ k:"b", p:[0, 0], q:[b, 0], w:cm(b), n:[0, 1] }, { k:"a", p:[0, h], q:[a, h], w:cm(a), n:[0, -1] }, { k:"h", p:[-b * .05, 0], q:[-b * .05, h], w:cm(h), n:[-1, 0], dm:1 }].concat(o && o.nl ? [] : [{ k:"x", p:[hs[0], hs[1] + hs[3]], q:[hs[0] + hs[2], hs[1] + hs[3]], w:cm(hs[2]), n:[0, -1], c:CUC.e[1] }, { k:"y", p:[hs[0], hs[1]], q:[hs[0], hs[1] + hs[3]], w:cm(hs[3]), n:[-1, 0], c:CUC.e[1] }, { k:"w", p:[dr[0], 0], q:[dr[0] + dr[1], 0], w:cm(dr[1]), n:[0, -1], c:CUC.s[1] }, { k:"d", p:[dr[0] + dr[1] + b * .05, 0], q:[dr[0] + dr[1] + b * .05, dr[3]], w:cm(dr[3]), n:[1, 0], dm:1, c:CUC.s[1] }]), wl:cm(12.5) });
+    add("bk", "The whole block first", "The front and the back are parallel.", { dur:700, st0:F(), ask:askD("What is the area of the whole block?", [Y(cm2(bk), `it is a trapezium: ${FT(a, b, h)}.`), [cm2((a + b) * h), "That leaves out the ½. It uses the front and the back together."], [cm2(b * h), "It is only that wide at the front."]]), w:[LINE(`Block: ${EL(`${FT(a, b, h)} = ${cm2(bk)}`)}`, { gate:"bk" })] });
+    add("dr", "The driveway", `It is ${cm(dr[1])} wide along the street, and it leans.`, { ask:askD("What is the area of the driveway?", [Y(cm2(da), `it is a parallelogram: ${WH(dr[1], dr[3])}.`), [cm2(da / 2), "That halves it. A triangle would need the half."], [cm2((dr[1] + dr[2]) * dr[3]), "Leaning doesn’t make it any wider."]]), stV:v => F({ t:v === "a" }), fin:() => F({ t:1 }), w:[LINE(`Driveway: ${EL(`${WH(dr[1], dr[3])} = ${cm2(da)}`)}`, { gate:"dr" }), LINE(`House: ${EL(`${WH(hs[2], hs[3])} = ${cm2(ha)}`)}`, { gate:"dr" })] });
+    add("gr", "How much grass?", `The house is ${WH(hs[2], hs[3])} = ${cm2(ha)}.`, { st0:F({ t:1 }), ask:askD("How much grass is there?", [Y(cm2(A), `${N(bk)} − ${N(ha)} − ${N(da)}.`), [cm2(bk - ha), "There is no grass on the driveway."], [cm2(bk - ha + da), "The driveway was added. Take it away as well."]]), stV:v => F({ t:1 }, v === "a" ? cm2(A) : null), fin:() => F({ t:1 }, cm2(A)), w:[LINE(EL(`${N(bk)} − ${N(ha)} − ${N(da)} = ${cm2(A)}`), { gate:"gr" })] });
+    add("co", "What will it cost?", `Turf costs ${$$(c)} for each square metre.`, { ask:askD("How much will the turf cost?", [Y($$(co), `${N(A)} × ${$$(c)}.`), [$$(bk * c), "That puts turf under the house and the driveway."], [$$(A + c), "That adds the price. Every square metre costs the same, so multiply."]]), w:[LINE(EL(`${N(A)} × ${$$(c)} = ${$$(co)}`), { gate:"co", ans:true })] });
+    if(set.what) add("st", "A straight driveway", `It is still ${cm(dr[1])} wide, and it still goes back ${cm(dr[3])}.`, { ask:askD("Would you need more turf if the driveway went straight back?", [Y("No, the same", `${WH(dr[1], dr[3])} again. Leaning doesn’t change its area.`), ["Yes, because it is shorter", "Its edges are shorter, but its base and its height are the same."], ["No, you would need less", "The driveway takes up the same amount of ground."]]) });
+    if(set.tem) temS(add, "A student cuts the grass into pieces, and finds each one. What would you say?", [Y("It can be done, but most of the pieces have lengths that nobody has measured", "take away what isn’t grass instead."), ["That is the only way", "You found it by taking two pieces away."], ["The answer would be different", "It is the same grass, so it has the same area."]]);
+    live(add, TIP[4]);
+  }
+  /* ---------------- Spicy: a path round a pool ---------------- */
+  function stepsGb(add, q, R, set){
+    const { L, W, b, c, v } = q, { ol, ow, ou, po, A, g, n, co } = R, cn = [[ol, b, 0, 0], [ol, b, 0, W + b], [b, W, 0, b], [b, W, L + b, b]].map((z, i) => ({ k:"s" + i, P:rcP(z[2], z[3], z[0], z[1]), f:i < 2 ? "p" : "c", t:null })), F = (o, it, t) => CO((it || [{ k:"O", P:R.O, f:"p", t:t || null, tp:[ol / 2, ow - b / 2] }]).concat([{ k:"I", P:R.I, f:"d" }]), [0, 0, ol, ow], { ln:[{ k:"L", p:[b, b], q:[b + L, b], w:cm(L), n:[0, -1], c:CUC.d[1] }, { k:"W", p:[b, b], q:[b, b + W], w:cm(W), n:[1, 0], c:CUC.d[1] }, { k:"b", p:[ol, b + W / 2], q:[b + L, b + W / 2], w:cm(b), sw:.14, c:CUC.p[1] }].concat(o && o.o ? [{ k:"ol", p:[0, 0], q:[ol, 0], w:cm(ol), n:[0, 1] }, { k:"ow", p:[0, 0], q:[0, ow], w:cm(ow), n:[-1, 0] }] : []), wl:cm(12.5) });
+    add("ou", "How big is the outside?", `The path is ${cm(b)} wide all the way round.`, { dur:700, st0:F(), ask:askD("How long and how wide is it, from outside to outside?", [Y(`${cm(ol)} by ${cm(ow)}`, `there is ${cm(b)} of path at both ends, so add ${N(2 * b)} each way.`), [`${cm(L + b)} by ${cm(W + b)}`, "There is path at both ends, not only at one."], [`${cm(L)} by ${cm(W)}`, "That is the pool."]]), stV:z => F({ o:z === "a" }), fin:() => F({ o:1 }), w:[LINE(`Outside: ${EL(`${cm(ol)} by ${cm(ow)}`)}`, { gate:"ou" })] });
+    add("pa", "Now the path", "The outside, without the pool.", { st0:F({ o:1 }), ask:askD("What is the area of the path?", [Y(cm2(A), `${WH(ol, ow)} − ${WH(L, W)} = ${N(ou)} − ${N(po)}.`), [cm2(ou), "That is the path and the pool together."], [cm2(2 * (L + W) * b), "That forgets the four corners."], [cm2(po), "That is the pool."]]), stV:z => F({ o:1 }, null, z === "a" ? cm2(A) : null), fin:() => F({ o:1 }, null, cm2(A)), w:[LINE(EL(`${N(ou)} − ${N(po)} = ${cm2(A)}`), { gate:"pa" })] });
+    add("bx", "How many boxes?", `One box of pavers covers ${cm2(c)}, and costs ${$$(v)}.`, { ask:askD("How many boxes do you have to buy?", [Y(`${n} boxes`, near(g, n) ? `${N(A)} ÷ ${N(c)} = ${N(n)}.` : `${N(A)} ÷ ${N(c)} ${eqW(g)} ${N2(g)}, and you can’t buy part of a box.`), [`${n - 1} boxes`, `${n - 1} boxes only cover ${cm2((n - 1) * c)}.`], [`${N(A)} boxes`, `That is one box for each square metre. Each box covers ${cm2(c)}.`]]), w:[LINE(EL(`${N(A)} ÷ ${N(c)} ${eqW(g)} ${N2(g)}`), { gate:"bx" })].concat(near(g, n) ? [] : [LINE(`${n} boxes`, { gate:"bx" })]) });
+    add("co", "What will it cost?", `${n} boxes, at ${$$(v)} each.`, { ask:askD("How much will the pavers cost?", [Y($$(co), `${n} × ${$$(v)}.`), [$$(A * v), "That is one box for each square metre."], [$$(n + v), "That adds. Each box costs the same, so multiply."]]), w:[LINE(EL(`${n} × ${$$(v)} = ${$$(co)}`), { gate:"co", ans:true })] });
+    if(set.what) add("ct", "Another way", "Cut the path into four strips.", { dur:900, st0:F({ o:1 }, cn), ask:askD("Which sum goes with these four strips?", [Y(EL(`2 × ${WH(ol, b)} + 2 × ${WH(W, b)}`), `${N(2 * ol * b)} + ${N(2 * W * b)} = ${N(A)} again.`), [EL(`2 × ${WH(ol, b)} + 2 × ${WH(ow, b)}`), "That counts the four corners twice."], [EL(`2 × ${WH(L, b)} + 2 × ${WH(W, b)}`), "That leaves out the four corners."]]), w:[LINE(EL(`${N(2 * ol * b)} + ${N(2 * W * b)} = ${cm2(A)}`), { gate:"ct" })] });
+    if(set.tem) temS(add, `A student says the path is ${EL(`2 × (${N(L)} + ${N(W)}) × ${N(b)}`)}, because that is how far it is round the pool. What would you say?`, [Y("It misses the four corners", `each one is ${WH(b, b)}, so it is ${cm2(4 * b * b)} short.`), ["That is right", `Then it would be ${cm2(2 * (L + W) * b)}, and it is ${cm2(A)}.`], ["Use how far it is round the outside", "Then the corners are counted twice."]]);
+    live(add, TIP[4]);
+  }
+  const STEPS = { s1:stepsS1, s2:stepsS2, s3:stepsS3, s4:stepsS4, c1:stepsC, c2:stepsC, c3:stepsC, c4:stepsC4, m1:stepsM1, m2:stepsM2, m3:stepsM3, m4:stepsM4, gh:stepsGh, gw:stepsGw, gp:stepsGp, gk:stepsGk, gl:stepsGl, gb:stepsGb };
+  function stepsFor(add0, q, R, set){ const add1 = mixAdd(add0, q), add = (id, t, tip, o) => { const a = o && o.ask; if(a){ a.q = nd(a.q); if(a.why) Object.keys(a.why).forEach(k => { a.why[k] = nd(a.why[k]); }); } add1(id, NU(t), NU(tip), o); }; UL_ = isG(q) ? "m" : "cm"; STEPS[q.k](add, q, R, set); }
+  /* ---------------- which picture, on which step ---------------- */
+  const askOf = (s, v) => s.ask && s.stV && v != null ? s.stV(v) : null, f0 = z => typeof z === "function" ? z() : z;
+  const cardSt = () => { const s = ST[1]; return s && s.st0 ? f0(s.st0) : CO([], [0, 0, 8, 6]); };
+  const preS = k => k <= 0 ? cardSt() : ST[k].st0 ? f0(ST[k].st0) : finS(k - 1), finS = k => k <= 0 ? cardSt() : S.votes[ST[k].id] == null && ST[k].fin ? ST[k].fin() : ST[k].fin ? ST[k].fin() : askOf(ST[k], ST[k].ask && ST[k].ask.ok) || preS(k), disS = k => k <= 0 ? cardSt() : askOf(ST[k], S.votes[ST[k].id]) || preS(k);
+  const shS = (sp, b, A, B, t) => coS(sp, b, A, B, t);
+  function sceneRaw(k){
+    G.co = null; const sp = [], b = G.card ? { x:G.u * .5, y:G.u * .3, w:G.W - G.u, h:G.H - G.u * .6 } : roomK(k); if(innerHeight < 500 && !G.card) b.h = Math.min(b.h, Math.max(230, innerHeight - 40));
+    if(G.card || k === 0){ G.rc = { x0:b.x, x1:b.x + b.w, y0:b.y, y1:b.y + b.h }; const c = cardSt(); shS(sp, b, c, c, 1); return sp; }
+    const s = ST[k]; G.rc = { x0:b.x - 2, x1:b.x + b.w + 2, y0:b.y, y1:b.y + b.h }; if(G.e < 1){ shS(sp, b, disS(k - 1), isS(k, "live") ? liveSt(needLive()) : preS(k), G.e); return sp; }
+    const L = liveAt(k); if(L){ const B = liveSt(L), lm = S.lm && S.run && S.run.lm ? S.lm : null; shS(sp, b, lm ? lm.A : B, B, lm ? ease(lm.t) : 1); lineS(sp, L.F); return sp; }
+    const B = preS(k), v = S.votes[s.id], C = askOf(s, v); if(!C){ shS(sp, b, B, B, 1); if(s.hand && WAY[s.id] != null) lineS(sp, FD(s.id)); return sp; }
+    const t = RV.id === s.id && RV.key === qKey ? RV.t : 1; if(t < 1) shS(sp, b, RV.st || (RV.from != null ? askOf(s, RV.from) || B : B), C, ease(t)); else shS(sp, b, C, C, 1); return sp;
+  }
+  /* the line that is being drawn, and the place where one starts */
+  function lineS(sp, F){ const D = S.drag; if(D && D.w === "cut") sp.push(rawS("dl", `<line x1="${f1(D.a[0])}" y1="${f1(D.a[1])}" x2="${f1(D.b[0])}" y2="${f1(D.b[1])}" stroke="#fff" stroke-width="8" stroke-linecap="round"/><line x1="${f1(D.a[0])}" y1="${f1(D.a[1])}" x2="${f1(D.b[0])}" y2="${f1(D.b[1])}" stroke="${HVC.mid}" stroke-width="4.5" stroke-linecap="round"/>`, { z:4 })); else if(F && F.st && G.co){ const p = G.co.M(F.st); sp.push(rawS("dl", `<circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="9" fill="${HVC.mid}" opacity=".35"/><circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="4.500" fill="${HVC.mid}"/>`, { z:4 })); } }
+
+  /* ---------------- hands ---------------- */
+  const moved = () => { REST.clear(); topSig = ""; }, handNow = () => { const s = ST[S.step]; return s && s.hand && atRest() && S.votes[s.id] == null && !(S.run && S.run.lm) ? s : null; }, gameOn = () => isS(S.step, "live") && S.set.tab === 2 && needLive().ph === "p";
+  const nearH = p => { if(!liveOn() || !atRest() || S.run && S.run.lm) return null; let best = null, D = Math.max(28, G.u * 1.6); G.handles.forEach(h => { const d = dist(p, [h.x, h.y]); if(d < D){ D = d; best = h; } }); return best ? { w:best.k, dx:best.x - p[0], dy:best.y - p[1] } : null; };
+  const tgHit = p => { const L = needLive(); if(!(S.set.tab === 3 && L.md === "p") || !G.co) return -1; const z = G.co.inv(p); let B = -1, D = .9; for(let i = L.pc.length - 1; i >= 0; i--){ const Q = tgP(L.pc[i]); if(inP(Q, z)) return i; const d = onE(Q, z).d; if(d < D){ D = d; B = i; } } return B; };
+  function handDown(p){
+    const s = handNow(); if(s && WAY[s.id] != null || gameOn() && !(S.run && S.run.lm)){ S.drag = { w:"cut", a:p, b:p }; return true; }
+    if(s){ if(!G.co) return false; const F = FD(s.id), z = G.co.inv(p), h = nearH(p), pc = s.id === "up" ? S.R.pc.slice(2).some(P => inP(P.map(c => [c[0], c[1] + (F.d[1] || 0)]), z)) : S.q.k === "m3" ? S.R.pc.some((P, i) => i % 2 && inP(P, [z[0] - (F.d[0] || 0), z[1]])) : inP(S.R.pc, [z[0] - (F.d[0] || 0), z[1]]); if(!h && !pc) return false; S.drag = { w:"mv", z, d:(F.d || [0, 0]).slice(), id:s.id }; return true; }
+    if(!liveOn() || !isS(S.step, "live")) return false; const t = tgHit(p); if(t >= 0){ const L = needLive(), z = G.co.inv(p); L.pc.push(L.pc.splice(t, 1)[0]); L.sel = L.pc[L.pc.length - 1].i; S.drag = { w:"tg", z, d:[L.pc[6].x, L.pc[6].y], at:p }; moved(); return true; }
+    const h = nearH(p); if(!h) return false; S.lm = null; S.drag = h; return true;
+  }
+  function handMove(p){
+    const D = S.drag; if(!D) return; if(D.w === "cut"){ D.b = p; moved(); return; } if(!G.co) return;
+    if(D.w === "mv"){ const s = ST[IDX[D.id]], to = s.hand.to, z = G.co.inv(p), i = to[0] ? 0 : 1, F = FD(D.id), v = clamp(D.d[i] + z[i] - D.z[i], Math.min(0, to[i]), Math.max(0, to[i])); F.d = i ? [0, v] : [v, 0]; moved(); return; }
+    if(D.w === "tg"){ const z = G.co.inv(p), L = needLive(), q = L.pc[6]; q.x = D.d[0] + z[0] - D.z[0]; q.y = D.d[1] + z[1] - D.z[1]; tgIn(q); moved(); return; }
+    const L = needLive(), z = G.co.inv([p[0] + D.dx, p[1] + D.dy]), hf = v => Math.round(v * 2) / 2;
+    if(D.w === "cdv"){ L.cx = clamp(Math.round(z[0]), 1, L.W - 1); L.cy = clamp(Math.round(z[1]), 1, L.H - 1); moved(); }
+    const m = /^cd([lt])(\d)$/.exec(D.w); if(m){ const i = +m[2]; if(m[1] === "l") L.dx[i] = clamp(hf(z[0]), -1, 1); else L.dy[i] = clamp(hf(z[1] - 4), -1, 1); moved(); }
+  }
+  function handUp(){
+    const D = S.drag; if(!D) return;
+    if(D.w === "cut"){ const L = gameOn() ? needLive() : null, F = L ? L.F : FD(hdId()); if(!G.co || !F) return; let a = G.co.inv(D.a), b = G.co.inv(D.b); S.drag = null; if(dist(D.a, D.b) < 14){ if(F.st){ a = F.st; F.st = null; } else { F.st = b; F.msg = ""; moved(); return; } } else F.st = null; if(L){ const B = bbP(L.P); if(addCut(F, a, b, false, Math.max(B[2] - B[0], B[3] - B[1])) === 2){ const bad = F.pcs.find(z => !gOK(z.P)); F.msg = bad ? `The ${CUN[bad.f]} piece: ${fmP(bad.P).why || "you can’t count its lengths"}. Cut it again, or take it back.` : ""; } moved(); return; } drawCut(a, b); return; }
+    if(D.w === "mv"){ const s = ST[IDX[D.id]], to = s.hand.to, F = FD(D.id), i = to[0] ? 0 : 1; if(Math.abs(F.d[i] - to[i]) < Math.max(.18 * Math.abs(to[i]), 9 / G.co.S)){ S.drag = null; vote("done"); } return; }
+    if(D.w === "tg"){ tgSnap(needLive()); tgIn(needLive().pc[6]); moved(); }
+  }
+  function handOver(p){ const s = handNow(); if(s && WAY[s.id] != null || gameOn()) return "cross"; if(s || isS(S.step, "live") && liveOn()) return nearH(p) || !s && tgHit(p) >= 0 ? "grab" : ""; return ""; }
+  const glide = (A, B, ms) => { moved(); if(!reduceMotion && JSON.stringify(A) !== JSON.stringify(B)){ S.lm = { A, t:0, ms }; S.run = { lm:true }; wake(); } };
+
+  /* ---------------- the question card, and the line across the top ---------------- */
+  const sQ = h => `<b class="stQ">${h}</b>`, by = (a, b) => `${cm(a)} by ${cm(b)}`;
+  function qLine(q, R){
+    switch(q.k){
+      case "s1": case "s2": return `A shape comes up for three seconds. ${sQ("How do you see it?")}`; case "s3": return `Here are two sums for one shape: ${EL(exSum(R.F[0]))}, and ${EL(exSum(R.F[1]))}. ${sQ("Where did they cut?")}`; case "s4": return `Somebody writes ${EL(`${WH(q.W, R.ha)} + ${WH(R.wb, q.H)}`)} for the area of this shape. ${sQ("Is it right?")}`;
+      case "c1": return `A shape made of rectangles. ${sQ("Where would you cut it, and what is its area?")}`; case "c2": return `A shape made of shapes that you know. ${sQ("Where would you cut it, and what is its area?")}`; case "c3": return `A shape on a grid of squares. ${sQ("Where would you cut it, and what is its area?")}`; case "c4": return `A shape with four sides, and none of them is level. ${sQ("Where would you cut it, and what is its area?")}`;
+      case "m1": return `A shape with a bump on one side, and a gap on the other. ${sQ("What is its area?")}`; case "m2": return `An arrow is painted on the road. ${sQ("What is its area?")}`; case "m3": return `A lawn is ${by(q.W, q.H)}. ${q.r ? `Two paths cross it, ${cm(q.p)} and ${cm(q.r)} wide.` : `A path crosses it, ${cm(q.p)} wide.`} ${sQ("How much lawn is there to mow?")}`; case "m4": return `Two square cards. One turns about the centre of the other. ${sQ("How much of the green card does it cover?")}`;
+      case "gh": return `The front of a house needs a coat of paint. ${sQ("How big is it?")}`; case "gw": return `The front of a house has a door and ${q.wn.length > 1 ? "two windows" : "a window"}. ${sQ("How much is there to paint?")}`; case "gp": return `${up1(wdN2(q.n) === String(q.n) ? wdN(q.n) : wdN2(q.n))} parking bays for electric cars will be painted green. ${sQ("What will the paint cost?")}`; case "gk": return `A yellow kite on a blue banner, ${by(q.W, q.H)}. ${sQ("What will the blue paint cost?")}`;
+      case "gl": return `A block of land has a house and a driveway. The rest is grass. ${sQ("What will the turf cost?")}`; case "gb": return `A pool is ${by(q.L, q.W)}, with a path ${cm(q.b)} wide all round it. ${sQ("What will the pavers cost?")}`;
+    } return "";
+  }
+  const CT = { s1:["Three seconds", "Get ready to look."], s2:["Three seconds", "Get ready to look."], s3:["Here is the sum", "You draw the cut."], s4:["Somebody’s sum", "Look at it carefully."], c1:["Your cut", "There is more than one way."], c2:["Your cut", "There is more than one way."], c3:["Your cut", "There is more than one way."], c4:["Four sides", "Only one cut is easy to measure."], m1:["Bump and gap", "You may not have to add anything."], m2:["An arrow", "You may not have to add anything."], m3:["Mow the lawn", "Nobody mows the path."], m4:["Turn the card", "Say what you think will happen."], gh:["A house front", "Look for shapes that you know."], gw:["Paint the front", "You don’t paint glass."], gp:["Green bays", "They all lean the same way."], gk:["A banner", "The kite is painted already."], gl:["Lay some turf", "Think about what isn’t grass."], gb:["Round the pool", "The path goes round all four sides."] };
+  function cardParts(){ const q = S.q, R = S.R, T = CT[q.k]; return { t:T[0], s:TAG[q.tab], slot:`<div class="prb">${qLine(q, R)}</div>`, fig:cardFig(440, 200, 10.5), note:T[1] }; }
+  let stSig = "";
+  function showStory(){ const live = isS(S.step, "live"), h = live ? liveStory() : qLine(S.q, S.R); if(h === stSig) return; stSig = h; $("storyBar").innerHTML = `<div class="stV on">${NB(h)}</div>`; if(Math.abs($("boardWrap").clientHeight - G.H) > 1) requestAnimationFrame(() => draw()); }      // a longer or shorter line changes the room for the board
+
+  /* =====================================================================
+     EXPLORE
+     1 { W, H, cx, cy, way } an L with a corner to drag, seen four ways · 2 the game: { P, T, F the cuts, tn whose turn, n:[pieces], ph } · 3 { md:"t", dx, dy, tl } a tile whose edges can be pulled, or { md:"p", pc, sel } seven pieces · 4 { W, h, r, n, c } a house front
+     ===================================================================== */
+  const inU = (u, f) => { const w = UL_; UL_ = u; try { return f(); } finally { UL_ = w; } }, unT = () => S.set.tab === 4 ? "m" : "cm";
+  const TG0 = [[[0, 0], [6, 6], [0, 12]], [[0, 12], [6, 6], [12, 12]], [[6, 0], [12, 0], [12, 6]], [[3, 3], [6, 0], [9, 3], [6, 6]], [[9, 3], [12, 6], [12, 12], [9, 9]], [[0, 0], [6, 0], [3, 3]], [[6, 6], [9, 3], [9, 9]]], TGF = ["a", "d", "c", "e", "b", "h2", "h3"], TGX = [-8, -4, 20, 16];
+  Object.assign(CUC, { h2:["#fbcfe8", "#be185d"], h3:["#e2e8f0", "#475569"] });
+  const TGC = TG0.map(P => cenP(P)), TGL = TG0.map((P, i) => P.map(p => [p[0] - TGC[i][0], p[1] - TGC[i][1]])), tgP = z => { const L = z.f ? TGL[z.i].map(p => [-p[0], p[1]]) : TGL[z.i]; return L.map(p => mvP({ r:z.r, c:[0, 0], d:[z.x, z.y] }, p)); };
+  const TGS = { s:() => TGC.map((c, i) => ({ i, x:c[0], y:c[1], r:0, f:0 })), p:() => TGC.map((c, i) => ({ i, x:c[0] + (i < 2 ? 6 : -6), y:c[1], r:0, f:0 })), t:() => TGC.map((c, i) => { if(i < 2) return { i, x:c[0] + 6, y:c[1], r:0, f:0 }; const q = [6 - c[1], c[0]]; return { i, x:q[0], y:q[1], r:90, f:0 }; }) };
+  const tgIn = z => { const B = bbP(tgP(z)); z.x += Math.max(0, TGX[0] - B[0]) - Math.max(0, B[2] - TGX[2]); z.y += Math.max(0, TGX[1] - B[1]) - Math.max(0, B[3] - TGX[3]); };      // it stays on the board
+  /* a piece that is let go close to another one moves until they touch */
+  function tgSnap(L){ const m = L.pc[6], Q = tgP(m); let B = null; L.pc.slice(0, 6).forEach(z => { const P = tgP(z); Q.forEach(a => P.forEach(b => { const d = dsP(a, b); if(d < 1.1 && (!B || d < B.d)) B = { d, v:[b[0] - a[0], b[1] - a[1]] }; })); }); if(!B) L.pc.slice(0, 6).forEach(z => { const P = tgP(z); Q.forEach(a => { const e = onE(P, a); if(e.d < .8 && (!B || e.d < B.d)) B = { d:e.d, v:[e.q[0] - a[0], e.q[1] - a[1]] }; }); P.forEach(b => { const e = onE(Q, b); if(e.d < .8 && (!B || e.d < B.d)) B = { d:e.d, v:[b[0] - e.q[0], b[1] - e.q[1]] }; }); }); if(B){ m.x += B.v[0]; m.y += B.v[1]; } }
+  /* do any two of them lie on top of each other? (every piece is convex) */
+  const lap = (A, B) => ![[A, B], [B, A]].some(([P]) => P.some((p, i) => { const q = P[(i + 1) % P.length], n = [q[1] - p[1], p[0] - q[0]], l = hyp(...n), pr = L => L.map(z => (z[0] * n[0] + z[1] * n[1]) / l), a = pr(A), b = pr(B); return Math.min(Math.max(...a), Math.max(...b)) - Math.max(Math.min(...a), Math.min(...b)) < .12; }));
+  const laps = L => { const Q = L.pc.map(tgP); return Q.some((a, i) => Q.some((b, j) => j > i && lap(a, b))); };
+  const TLX = [1.5, 3, 4.5], tileP = L => [[0, 0]].concat(L.dy.map((d, i) => [TLX[i], d]), [[6, 0]], L.dx.map((d, i) => [6 + d, i + 1]), [[6, 4]], L.dy.map((d, i) => [TLX[i], 4 + d]).reverse(), [[0, 4]], L.dx.map((d, i) => [d, i + 1]).reverse()), perP = P => P.reduce((s, p, i) => s + dsP(p, P[(i + 1) % P.length]), 0);
+  const GAME = ["c3", "c2", "c1"].flatMap(k => CS[k].map((z, i) => ({ id:k + i, P:z.P, T:z.T[0], m:z.T[0].length + 1 }))), gOK = P => { const F = fmP(P); return F.ok && F.ms.every(m => Math.abs(m.v * 2 - Math.round(m.v * 2)) < 1e-6); }, SC = { p:0, t:0 };
+  function newGame(L){ const lv = GAME.map((_, j) => j).filter(j => S.q.l === "sweet" ? !/^c3/.test(GAME[j].id) : S.q.l === "mild" || !/^c1/.test(GAME[j].id)); let F = lv.filter(j => !(L.seen || []).includes(j)); if(!F.length){ F = lv.filter(j => j !== L.i); L.seen = []; } L.i = pick(F); L.seen = (L.seen || []).concat([L.i]); const g = GAME[L.i]; L.P = jcp(g.P); L.g = (L.g || 0) + 1; L.f1 = L.g % 2 ? "p" : "t"; L.tn = L.f1; L.n = { p:null, t:null }; L.ph = "p"; L.F = { pcs:[{ P:smP(g.P), f:"a" }], was:[], msg:"", st:null }; return L; }
+  function firstLive(){
+    const q = S.q, t = q.tab; if(t === 1){ const el = q.k === "s1" && !q.f || q.k === "s2" && q.t === "L" && !q.f; return { W:10, H:8, cx:el ? clamp(q.W - q.w, 1, 9) : 4, cy:el ? clamp(q.H - q.h, 1, 7) : 3, way:"a", ch:null }; }
+    if(t === 2) return newGame({ g:0 }); if(t === 3) return { md:"t", dx:[1, 0, 0], dy:[0, .5, 0], tl:0, pc:TGS.s(), sel:6, ch:null };
+    return { W:8, h:3, r:2, n:1, c:8, ch:null };
+  }
+  function needLive(){ if(S.live && S.live.key === qKey) return S.live; S.live = Object.assign({ key:qKey }, inU(unT(), firstLive)); return S.live; }
+  function liveSt(L){ return inU(unT(), () => liveS0(L)); }
+  const mir = L => { const m = L.W / 2; return [...Array(L.n).keys()].map(i => [2 + (i + .5) * (L.W - 2) / L.n - .5, 1, 1, 1]); };
+  function liveS0(L){
+    const t = S.set.tab, wd = { wl:cm(12) };
+    if(t === 1){
+      const { W, H, cx, cy, way } = L, P = elP(W, H, W - cx, H - cy, 0), B = rcP(0, 0, W, H), h1 = [{ k:"v", p:[cx, cy] }], c = CUC, hd = { hd:h1, gr:1, gt:1, wl:cm(12) }, l = (k, p, q, w, n, col) => ({ k, p, q, w:cm(w), n, c:c[col][1] });
+      if(way === "a") return CO([lpc(rcP(0, 0, W, cy), "a"), lpc(rcP(0, cy, cx, H - cy), "b")], [0, 0, W, H], Object.assign({ ln:[l("1", [0, 0], [W, 0], W, [0, 1], "a"), l("2", [W, 0], [W, cy], cy, [1, 0], "a"), l("3", [0, H], [cx, H], cx, [0, -1], "b"), l("4", [0, cy], [0, H], H - cy, [-1, 0], "b")] }, hd));
+      if(way === "u") return CO([lpc(rcP(0, 0, cx, H), "a"), lpc(rcP(cx, 0, W - cx, cy), "b")], [0, 0, W, H], Object.assign({ ln:[l("1", [cx, 0], [W, 0], W - cx, [0, 1], "b"), l("2", [W, 0], [W, cy], cy, [1, 0], "b"), l("3", [0, H], [cx, H], cx, [0, -1], "a"), l("4", [0, 0], [0, H], H, [-1, 0], "a")] }, hd));
+      if(way === "b") return CO([{ k:"B", P:B, f:"a" }, { k:"X", P:rcP(cx, cy, W - cx, H - cy), f:"x", dash:1 }], [0, 0, W, H], Object.assign({ ln:[l("1", [0, 0], [W, 0], W, [0, 1], "a"), l("2", [W, cy], [W, H], H - cy, [1, 0], "x"), l("3", [cx, H], [W, H], W - cx, [0, -1], "x"), l("4", [0, 0], [0, H], H, [-1, 0], "a")] }, hd));
+      return CO([lpc(rcP(0, 0, W, cy), "a"), lpc(rcP(0, 0, cx, H), "b"), { k:"po", P:rcP(0, 0, cx, cy), f:"h" }], [0, 0, W, H], Object.assign({ ln:[l("1", [0, 0], [W, 0], W, [0, 1], "a"), l("2", [W, 0], [W, cy], cy, [1, 0], "a"), l("3", [0, H], [cx, H], cx, [0, -1], "b"), l("4", [0, 0], [0, H], H, [-1, 0], "b")] }, hd));
+    }
+    if(t === 2){ const B = bbP(L.P); return CO(L.F.pcs.map(z => ({ k:"p" + z.f, P:z.P, f:z.f })), B, Object.assign({ gr:1, gt:1, ln:L.F.pcs.length > 1 ? msLn(L.F.pcs.filter(z => gOK(z.P)), L.P, null) : [] }, wd)); }
+    if(t === 3 && L.md === "t"){ const P = tileP(L), it = []; if(L.tl) for(let j = -1; j < 2; j++) for(let i = -1; i < 2; i++) it.push({ k:`t${i}${j}`, P, f:(i + j) % 2 ? "b" : "a", d:[i * 6, j * 4] }); else it.push({ k:"t00", P, f:"a" }); return CO(it, L.tl ? [-7, -5, 13, 9] : [-1.2, -1.1, 7.2, 5.1], { gr:L.tl ? 0 : 1, gt:1, bx:L.tl ? null : rcP(0, 0, 6, 4), wl:cm(12), lr:0, mt:.9, mb:.9, hd:L.tl ? [] : L.dx.map((d, i) => ({ k:"l" + i, p:[d, i + 1] })).concat(L.dy.map((d, i) => ({ k:"t" + i, p:[TLX[i], 4 + d], c:HTC.ht }))) }); }
+    if(t === 3) return CO(L.pc.map(z => ({ k:"g" + z.i, P:z.f ? TGL[z.i].map(p => [-p[0], p[1]]) : TGL[z.i], f:TGF[z.i], r:z.r, c:[0, 0], d:[z.x, z.y], sw:L.sel === z.i ? 5 : 2.4, t:N(areaP(TGL[z.i])) })), TGX, { lr:0, mt:.6, mb:.6, wl:cm(12) });
+    const { W, h, r, n } = L, T = h + r, u = .6; return CO([{ k:"W", P:[[0, 0], [W, 0], [W, h], [W / 2, T], [0, h]], f:"a" }, { k:"D", P:rcP(.6, 0, 1, 2), f:"x", dash:0 }].concat(mir(L).map((z, i) => ({ k:"N" + i, P:rcP(...z), f:"x", dash:0 }))), [-u, 0, 12, 9], { ln:[{ k:"W", p:[0, 0], q:[W, 0], w:cm(W), n:[0, 1] }, { k:"h", p:[W, 0], q:[W, h], w:cm(h), n:[1, 0] }, { k:"r", p:[W / 2, T], q:[W / 2, h], w:cm(r), sw:.15, dash:1, c:CUC.b[1], ra:[[1, 0], [0, 1]] }], wl:cm(12) });
+  }
+  function liveStory(){ const L = needLive(), t = S.set.tab; return t === 1 ? `One shape, four ways to see it. ${sQ("Does the area ever change?")}` : t === 2 ? `Fewest pieces wins. ${sQ("Every piece needs a formula that you know.")}` : t === 3 ? L.md === "t" ? `What you push in at one edge comes out at the other. ${sQ("What happens to the area?")}` : `Seven pieces that make a square. ${sQ("What else can you make, and what is its area?")}` : `A house front, a door and some windows. ${sQ("How much paint does it need?")}`; }
+  const seg2 = (act, opts, cur, cls, dis) => `<div class="${cls || "sgB"}">${opts.map(([v, w]) => `<button type="button" class="ovChip${v === cur ? " on" : ""}" data-act="${act}" data-v="${v}" aria-pressed="${v === cur}"${dis ? " disabled" : ""}>${w}</button>`).join("")}</div>`;
+  const gchip = (act, words, on, dis, v) => `<button type="button" class="ovChip${on ? " on" : ""}" data-act="${act}" data-v="${v == null ? 1 : v}" aria-pressed="${!!on}"${dis ? " disabled" : ""}>${words}</button>`;
+  const NMT = { p:"Purple", t:"Teal" }, WAYS = [["a", "Cut across"], ["u", "Cut up"], ["b", "Take away"], ["t", "Count twice"]], ls1 = L => ({ a:L.W * L.H - (L.W - L.cx) * (L.H - L.cy), a1:L.W * L.cy, a2:L.cx * (L.H - L.cy), u1:L.cx * L.H, u2:(L.W - L.cx) * L.cy, x:(L.W - L.cx) * (L.H - L.cy), o:L.cx * L.cy });
+  const hsA = L => ({ wl:L.W * L.h, ro:L.W * L.r / 2, ho:2 + L.n, A:L.W * L.h + L.W * L.r / 2 - 2 - L.n });
+  function liveCard(){ return inU(unT(), liveC0); }
+  function liveC0(){
+    const L = needLive(), t = S.set.tab, c = L.ch, done = !!(c && c.chk(L)); let h = "";
+    if(t === 1){ const { W, H, cx, cy } = L, Z = ls1(L), s = { a:`${WH(W, cy)} + ${WH(cx, H - cy)}`, u:`${WH(cx, H)} + ${WH(W - cx, cy)}`, b:`${WH(W, H)} − ${WH(W - cx, H - cy)}`, t:`${WH(W, cy)} + ${WH(cx, H)} − ${WH(cx, cy)}` }[L.way]; h = `${seg2("way", WAYS, L.way, "prG")}${vsay(`${EL(s)}<br>= <b>${cm2(Z.a)}</b>`, "good")}${stepr("cx", "Across", cm(cx), cx <= 1, cx >= W - 1)}${stepr("cy", "Up", cm(cy), cy <= 1, cy >= H - 1)}`; }
+    else if(t === 2){
+      const o = L.tn === "p" ? "t" : "p", nm = NMT[L.tn], F = L.F, ok = F.pcs.length > 1 && F.pcs.every(z => gOK(z.P)), g = GAME[L.i]; h = `<div class="scr"><span class="tP">Purple <b>${SC.p}</b></span><span class="tT">Teal <b>${SC.t}</b></span></div>`;
+      if(L.ph === "p") h += `<div class="lab4 t${L.tn.toUpperCase()}">${L.n[o] == null ? `${nm} goes first. Cut it into as few pieces as you can.` : `${NMT[o]} made ${L.n[o]} pieces. ${nm}, can you use fewer?`}</div>${F.msg ? MSGB(F.msg) : TIPB(ok ? `${F.pcs.length} pieces, and each one has a formula.` : "Drag from edge to edge. Each end goes to a corner, or to a whole number.")}<div class="ovBtns">${gchip("gu", "Take it back", 0, !F.was.length)}${gchip("gd", "We’re done", ok, !ok)}</div>`;
+      else h += `${vsay(`Purple: <b>${L.n.p}</b> pieces. Teal: <b>${L.n.t}</b> pieces.<br>${L.n.p === L.n.t ? "Both teams get a point." : `${L.n.p < L.n.t ? "Purple" : "Teal"} gets the point.`}`, "good")}${vsay(Math.min(L.n.p, L.n.t) <= g.m ? `${g.m} is the fewest there can be.` : `It can be done with ${g.m}.`)}<div class="ovBtns">${gchip("gb", "Show the fewest", 0)}${gchip("ng", "Next shape", 1)}${SC.p + SC.t ? gchip("z0", "Start the score again", 0) : ""}</div>`;
+      return h;
+    }
+    else if(t === 3){
+      h = seg2("md", [["t", "A tile"], ["p", "Seven pieces"]], L.md);
+      if(L.md === "t"){ const p = perP(tileP(L)); h += `${vsay(`Area: ${EL(`6 × 4 = ${cm2(24)}`)}`, "good")}${vsay(`Round the edge: ${exN(p) ? "" : "about "}<b>${N(+p.toFixed(1))}\u00a0cm</b>`)}<div class="ovBtns">${gchip("tl", L.tl ? "One tile" : "Tile the floor", L.tl)}${gchip("rn", "Surprise me", 0)}${gchip("fl0", "Straight edges", 0)}</div>`; }
+      else { const o = laps(L), pg = L.sel === 4; h += `${vsay(o ? "Some pieces are on top of each other. Move them apart." : `<span class="nw0">36 + 36 + 18 + 18</span><br><span class="nw0">+ 18 + 9 + 9 = <b>${cm2(144)}</b></span>`, o ? "" : "good")}<div class="ovBtns">${gchip("tr", "Turn it", 0)}${gchip("tf", "Flip it", 0, !pg)}</div><div class="lab4">Show me</div>${seg2("ps", [["s", "Square"], ["t", "Triangle"], ["p", "Parallelogram"]], "", "sgB sm3")}`; return h; }
+    }
+    else { const Z = hsA(L); h = `${stepr("W", "Wide", cm(L.W), L.W <= 6, L.W >= 12)}${stepr("h", "Wall", cm(L.h), L.h <= 3, L.h >= 5)}${stepr("r", "Roof", cm(L.r), L.r <= 1, L.r >= 4)}${stepr("n", "Windows", N(L.n), L.n <= 0, L.n >= 4)}${vsay(`${EL(`${N(Z.wl)} + ${N(Z.ro)} − ${N(Z.ho)}`)}<br>= <b>${cm2(Z.A)}</b>`, "good")}${stepr("c", "Paint, 1\u00a0m²", $$(L.c), L.c <= 5, L.c >= 12)}${vsay(`Cost: <b>${$$(Z.A * L.c)}</b>`)}`; }
+    return `${h}${chalB(L, c && c.h, done, "")}`;
+  }
+  /* things to do. Every one can be met: the test plays them all */
+  const CH = {
+    1:[() => ({ h:"Make the area <b>50\u00a0cm²</b>.", chk:L => ls1(L).a === 50 }), () => ({ h:"Cut across, and make both pieces the <b>same area</b>.", chk:L => L.way === "a" && ls1(L).a1 === ls1(L).a2 }), () => ({ h:"Make the missing corner <b>a quarter</b> of the box.", chk:L => 4 * ls1(L).x === L.W * L.H }), () => ({ h:"Make the shape <b>half</b> of its box.", chk:L => 2 * ls1(L).a === L.W * L.H }), () => ({ h:"Count twice, and make the part that is counted twice <b>6\u00a0cm²</b>.", chk:L => L.way === "t" && ls1(L).o === 6 })],
+    2:[],
+    3:[() => ({ h:"Move at least <b>four</b> of the dots.", chk:L => L.md === "t" && L.dx.concat(L.dy).filter(v => v).length >= 4 }), () => ({ h:"Make it at least <b>25\u00a0cm</b> round. What happens to the area?", chk:L => L.md === "t" && perP(tileP(L)) >= 25 }), () => ({ h:"Make the left edge go <b>in and out</b>.", chk:L => L.md === "t" && L.dx.some(v => v > 0) && L.dx.some(v => v < 0) }), () => ({ h:"Make a tile with <b>wavy</b> edges all round, and tile the floor with it.", chk:L => L.md === "t" && L.tl === 1 && L.dx.some(v => v) && L.dy.some(v => v) })],
+    4:[() => ({ h:"Make <b>30\u00a0m²</b> to paint.", chk:L => hsA(L).A === 30 }), () => ({ h:"Spend exactly <b>$200</b>.", chk:L => hsA(L).A * L.c === 200 }), () => ({ h:"Make the roof part <b>half</b> as big as the wall.", chk:L => 2 * hsA(L).ro === hsA(L).wl }), () => ({ h:"Paint more than <b>50\u00a0m²</b>, for less than <b>$300</b>.", chk:L => hsA(L).A > 50 && hsA(L).A * L.c < 300 })]
+  };
+  function newChal(L){ const P = CH[S.set.tab]; for(let i = 0; i < 60 && P.length; i++){ const c = pick(P)(L); if(c && c.h && !(L.ch && L.ch.h === c.h) && !c.chk(L)) return c; } return null; }
+  function onAct(act, v){
+    if(act === "fl"){ S.fl = { q:S.q, t:FL, n:flN() + 1 }; delete S.votes.ls; S.run = { fl:true }; moved(); wake(); draw(); return; }
+    const s = ST[S.step]; if(s && s.hand && WAY[s.id] != null){ const F = FD(s.id); if(act === "undo" && F.was.length){ F.pcs = F.was.pop(); F.msg = ""; F.st = null; } else if(act === "redo"){ F.pcs = [{ P:smP(S.q.P), f:"a" }]; F.was = []; F.msg = ""; F.st = null; delete S.votes[s.id]; clrV(); hintKey = ""; } else return; moved(); draw(); return; }
+    if(!liveOn() || !isS(S.step, "live")) return; const t = S.set.tab, L = needLive(), A = liveSt(L); REST.clear(); S.lm = null; let ms = 700;
+    if(act === "chal") L.ch = newChal(L);
+    else if(t === 1){ if(act === "way") L.way = v; else if(act === "cx"){ L.cx = clamp(L.cx + +v, 1, L.W - 1); ms = 400; } else if(act === "cy"){ L.cy = clamp(L.cy + +v, 1, L.H - 1); ms = 400; } }
+    else if(t === 2){
+      const F = L.F, fresh = () => ({ pcs:[{ P:smP(L.P), f:"a" }], was:[], msg:"", st:null }); ms = 500;
+      if(act === "gu" && F.was.length){ F.pcs = F.was.pop(); F.msg = ""; F.st = null; } else if(act === "gd" && L.ph === "p" && F.pcs.length > 1 && F.pcs.every(z => gOK(z.P))){ L.n[L.tn] = F.pcs.length; const o = L.tn === "p" ? "t" : "p"; if(L.n[o] == null){ L.tn = o; L.F = fresh(); } else { L.ph = "r"; if(L.n.p <= L.n.t) SC.p++; if(L.n.t <= L.n.p) SC.t++; } }
+      else if(act === "gb" && L.ph === "r"){ L.F = fresh(); L.F.pcs = pcsOf(cutsOf(L.P, GAME[L.i].T).sort(byP)); } else if(act === "ng"){ newGame(L); ms = 1; } else if(act === "z0") SC.p = SC.t = 0;
+    }
+    else if(t === 3){ if(act === "md"){ L.md = v; ms = 1; } else if(act === "tl"){ L.tl = L.tl ? 0 : 1; ms = 900; } else if(act === "fl0"){ L.dx = [0, 0, 0]; L.dy = [0, 0, 0]; } else if(act === "rn"){ const z = (a, n) => [0, 1, 2].map(() => Math.round((Math.random() * 2 - 1) * n) / 2 * a); for(let i = 0; i < 20; i++){ L.dx = z(1, 2); L.dy = z(1, 2); if(L.dx.concat(L.dy).filter(w => w).length > 2) break; } } else if(act === "ps"){ L.pc = TGS[v](); L.sel = 6; ms = 1500; } else if(act === "tr" || act === "tf"){ const z = L.pc.find(y => y.i === L.sel); if(act === "tr") z.r += 45; else if(z.i === 4) z.f = z.f ? 0 : 1; tgIn(z); ms = act === "tr" ? 350 : 1; } }
+    else { const lim = { W:[6, 12, 2], h:[3, 5, 1], r:[1, 4, 1], n:[0, 4, 1], c:[5, 12, 1] }[act]; if(lim){ L[act] = clamp(L[act] + +v * lim[2], lim[0], lim[1]); if(act === "W" || act === "n") L.n = Math.min(L.n, Math.floor((L.W - 2) / 1.5)); ms = 400; } }
+    glide(A, liveSt(L), ms); draw();
+  }
+  let voteWas = {}; const runStep0 = runStep;
+  onVote = function(id, v, first){
+    const w = voteWas[id + qKey]; workFit = ""; voteWas = { [id + qKey]:v }; const s = ST[IDX[id]]; if(!s) return; topSig = ""; let st = null;
+    /* something done by hand: from the picture just before it to the finished one */
+    if(s.hand){ const F = FD(id), cut = WAY[id] != null, ok = cut && doneF(S.q, F.pcs) && okWay(S.q, F.pcs, id), pre = cut ? ok ? F.pre || [{ P:smP(S.q.P), f:"a" }] : F.pcs : null; if(cut && !ok){ s.hand.show(); clrV(); } const now = F.pcs; if(cut) F.pcs = pre; delete S.votes[id]; st = Object.assign({}, f0(s.st0), { hd:[], pt:null }); S.votes[id] = v; if(cut) F.pcs = now; F.pre = null; hintKey = ""; }
+    else if(first && s.st0) st = Object.assign({}, f0(s.st0));
+    if(!reduceMotion && s.stV){ RV = { id, key:qKey, t:0, from:first ? null : w, st }; S.run = { rv:true }; wake(); } else RV = { id, key:qKey, t:1 };
+  };
+  runStep = function(dt){
+    if(S.run && S.run.fl){ S.fl.t -= dt; REST.clear(); if(S.fl.t <= 0){ S.fl.t = 0; topSig = ""; hintKey = ""; return false; } return true; }
+    if(S.run && S.run.lm){ if(!S.lm) return false; S.lm.t = Math.min(1, S.lm.t + dt / S.lm.ms); REST.clear(); if(S.lm.t >= 1){ S.lm = null; return false; } return true; } return runStep0(dt);
+  };
+  /* with the calculator open on an iPad or a small laptop there isn't room for the board, the calculator and the working: the working steps aside, and comes back when the calculator is closed (the teacher's own choice of panel is kept) */
+  const setCalc0 = setCalc; let aside = false;
+  setCalc = function(on){
+    const was = S.calc; setCalc0(on); if(was === S.calc || !shell) return; const K = STORE + ":shell", put = v => { let k = null; try { k = localStorage.getItem(K); } catch(e){} shell.setPanel(v); try { if(k) localStorage.setItem(K, k); } catch(e){} };
+    if(S.calc && shell.panel && $("boardWrap").clientWidth < (shell.S.fsz === "s" ? 560 : 760)){ aside = true; put(false); } else if(!S.calc && aside){ aside = false; if(!shell.panel) put(true); }
+  };
+  function onDraw(){ showStory(); const h = !!(ST[S.step] && ST[S.step].hand); if($("app").classList.contains("handS") !== h){ $("app").classList.toggle("handS", h); if(Math.abs($("boardWrap").clientHeight - G.H) > 1) requestAnimationFrame(() => draw()); } }
+  function dynText(){ return null; }
+
+  /* =====================================================================
+     YOUR OWN: an L with a corner cut from a rectangle, or a house front
+     ===================================================================== */
+  const OWN = { t:"L", v:"9, 7, 5, 4" }, canOwn = () => true, EGS = { L:"9, 7, 5, 4", h:"8, 4, 7" };
+  function ownForm(){ return { title:"Your own shape", html:`<span class="lab">Shape</span><select id="oT" aria-label="Shape"><option value="L"${OWN.t === "L" ? " selected" : ""}>A rectangle with a corner missing</option><option value="h"${OWN.t === "h" ? " selected" : ""}>A house front</option></select><span class="lab">Lengths in cm</span>${inp("oV", OWN.v, "Lengths in centimetres")}`, note:"Put commas between the lengths. <b>9, 7, 5, 4</b> is a 9 by 7 rectangle with a 5 by 4 corner missing. <b>8, 4, 7</b> is a house 8 wide, with walls 4 high, and 7 to the top of the roof. What you type stays on this page. It isn’t saved." }; }
+  function ownWire(){ $("oT").addEventListener("change", () => { const i = $("oV"), z = i.value.replace(/\s/g, ""), o = Object.values(EGS).map(s => s.replace(/\s/g, "")); if(!z || o.includes(z)) i.value = EGS[$("oT").value]; $("ownMsg").textContent = ""; }); }
+  function ownParse(){
+    const bad = err => ({ err }); OWN.t = $("oT").value; OWN.v = $("oV").value; const raw = String(OWN.v).replace(/\u00a0/g, " ").replace(/\b(cm|by)\b|×/gi, " ").trim(), L = raw.split(/[,;\s]+|\band\b/).filter(z => z), el = OWN.t === "L", eg = EGS[OWN.t], n = el ? 4 : 3;
+    if(!L.length) return bad(`Put in ${el ? "four" : "three"} lengths, such as ${eg}.`); if(L.some(z => !/^\d*\.?\d+$|^\d+\.$/.test(z))) return bad(`Use numbers only, with commas between them, such as ${eg}.`); if(L.length !== n) return bad(el ? `Put in four lengths: across and up for the rectangle, then across and up for the missing corner, such as ${eg}.` : `Put in three lengths: how wide, how high the walls are, and how high it is to the top of the roof, such as ${eg}.`);
+    const V = L.map(Number); if(V.some(v => !(v > 0) || v > 1000)) return bad("Use lengths that are more than 0, and no more than 1000."); if(L.some(z => (z.split(".")[1] || "").length > 1)) return bad("Use up to 1 decimal place.");
+    if(el){ const [W, H, w, h] = V; if(w >= W || h >= H) return bad("The missing corner has to be smaller than the rectangle, both ways."); if(W > 6 * H || H > 6 * W) return bad("That shape is too thin to draw. Make the shorter side a bit longer."); if(Math.min(w, W - w) < W * .08 || Math.min(h, H - h) < H * .08) return bad("One part of that shape is too thin to draw. Try a different corner."); const x = r6(W - w), y = r6(H - h), ng = V.every(isInt) && W <= 14 && H <= 12 ? 0 : 1; return { q:Object.assign({ tab:2, k:"c1", P:elP(W, H, w, h, 0).map(p => p.map(r6)), lab:[0, 1, 4, 5], T:[[[[0, y], [x, y]]], [[[x, 0], [x, y]]]], l:"mild" }, ng ? { ng:1 } : {}) }; }
+    const [W, h, T] = V; if(T <= h) return bad("The top of the roof has to be higher than the walls. Put it last."); if(W > 6 * T || T > 6 * W) return bad("That house is too thin to draw. Try different lengths."); if(T - h < T * .1 || h < T * .1) return bad("One part of that house is too thin to draw. Try different lengths."); const m = r6(W / 2), g = r6(-W * .12); return { q:{ tab:2, k:"c2", P:[[0, 0], [W, 0], [W, h], [m, T], [0, h]], lab:[0, 1], dm:[[[g, 0], [g, T]]], xk:[[[0, 0], [m, 0], `${cN(W)} ÷ 2`, W], [[m, 0], [W, 0], `${cN(W)} ÷ 2`, W]], T:[[[[0, h], [W, h]]], [[[m, 0], [m, T]]]], l:"mild" } };
+  }
+  /* ---------------- settings, and the start ---------------- */
+  function paintRows(){ $("workTitle").textContent = "The working"; }
+  { const P = new URLSearchParams(location.search), l = P.get("level"), el = $("levSel"); if(l && [...el.options].some(o => o.value === l)) urlSet("lev", l); }
+  wireSet("levSel", "lev", "new"); wireSet("whatToggle", "what"); wireSet("temToggle", "tem");
+  startStage({});
+
+  window.__HDY__ = {
+    S, get ST(){ return ST; }, get IDX(){ return IDX; }, get WL(){ return WL; }, G, REST, get RV(){ return RV; }, FIRST, CH, BANK, CS, MKQ, GAME, SC, STEPS, WAY, TG0, TGS,
+    derive, makeQ, okQ, qSig, DEFQ, sceneAt, sceneRaw, frame, ovFor, resFor, boxOf, hitB, txW, needLive, onAct, liveOn, boxAt, rowHTML, tipOf, ownParse, newChal, liveSt, liveCard, liveStory, preS, finS, disS, qLine, glide, moved, areaP, fmP, exSum, candP, splitP, freeC, snapC, chOK, cutsOf, sgL, FD, cutNow, drawCut, gOK, tgP, laps, tileP, perP, ls1, hsA, newGame, inP, smP, bbP, onE, addCut, judge, okP, doneF, pcsOf, missL, labsOf, lap,
+    setQuestion, next, back, again, showAll, newQ, draw, setMode, rework, openOwn, closeOwn, useOwn, setCalc, setLens, vote, get shell(){ return shell; }
+  };
+})();
+</script>
+</body>
+</html>

@@ -669,11 +669,17 @@ window.MMT_TOOL_FAMILIES = {
   "/interactive-tools/stage-4/measurement-space/how-many-formulas/": [
     "/interactive-tools/stage-4/measurement-space/how-many-formulas/pages.html"
   ],
+  "/interactive-tools/stage-4/measurement-space/how-do-you-see-it/": [
+    "/interactive-tools/stage-4/measurement-space/how-do-you-see-it/pages.html"
+  ],
   "/interactive-tools/stage-4/measurement-space/perimeter-area-rectangle/": [
     "/worksheet-creators/stage-4/measurement-space/perimeter-area-rectangle.html",
     "/online-quizzes/stage-4/measurement-space/area-model.html",
     "/online-quizzes/stage-4/measurement-space/perimeter-area-rectangle.html",
     "/interactive-tools/stage-4/measurement-space/perimeter-area-rectangle/lesson-plan.html"
+  ],
+  "/interactive-tools/stage-4/measurement-space/what-fraction-of-the-way-round/": [
+    "/interactive-tools/stage-4/measurement-space/what-fraction-of-the-way-round/pages.html"
   ],
   "/interactive-tools/stage-4/measurement-space/how-many-turns/": [
     "/interactive-tools/stage-4/measurement-space/how-many-turns/pages.html"

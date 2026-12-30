@@ -2716,6 +2716,22 @@ window.MMT_TOOL_LINKS = {
       tags: ["printable", "hands-on", "fold and cut", "paper kite", "area of a kite", "area of a trapezium", "middle width", "cut and turn", "rectangle", "one formula", "scissors", "true size", "exit slip", "lesson plan", "groups of four", "stage 4"]
     },
     {
+      title: "How Do You See It? Composite Shapes",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-4/measurement-space/how-do-you-see-it/",
+      ideas: ["rectangles-triangles-parallelograms", "trapeziums-rhombuses-kites"],
+      note: "One shape has one area, however you see it. Four tabs. See it: a shape flashes for three seconds, so how did you see it? Match a sum to a cut, take a piece away, draw the cut that a sum came from, and two bars that cross, where the middle is counted twice. Cut it: draw your own cuts on the board, and the pieces are named and measured; then look at somebody else’s cuts. Move it: a bump fills a gap, a path crosses a lawn, a square card turns about its corner, and nothing changes. On the ground: paint a house front, angled parking bays, a banner, turf round a house, and pavers round a pool, with the cost. With a game for two teams (who needs the fewest pieces?), a tile that covers the floor, seven tangram pieces, challenges, and your own shape.",
+      tags: ["composite shapes", "composite area", "area of composite shapes", "join", "cut", "decompose", "decompose and rearrange", "draw your own cut", "take away", "subtract", "shaded area", "counted twice", "overlap", "L-shape", "house shape", "arrow", "trapezium", "kite", "missing lengths", "subitise", "three seconds", "move a piece", "path across a lawn", "tile", "tessellation", "tangram", "seven pieces", "house front", "paint", "parking bays", "turf", "pavers", "pool", "cost", "fewest pieces", "two teams", "game", "explore", "challenge", "misconceptions", "error analysis", "your own", "stage 4"]
+    },
+    {
+      title: "How Do You See It? — Pages to Print: Seven Pieces",
+      kind: "Lesson plan",
+      url: "/interactive-tools/stage-4/measurement-space/how-do-you-see-it/pages.html",
+      ideas: ["rectangles-triangles-parallelograms", "trapeziums-rhombuses-kites"],
+      note: "Cut a square into the seven pieces of a tangram. Every piece can be measured in whole centimetres, so its area can be worked out. Everybody makes something different with all seven, and votes for the one with the most area: they are all the same. Then trace a shape, pass it on, and see how somebody else cuts it. Squares to cut at their true size, a two-page student sheet, exit slips, how to run it (with a job for everyone) and the answers, at four levels.",
+      tags: ["printable", "hands-on", "tangram", "seven pieces", "composite shapes", "area", "cut out", "trace", "swap", "draw your own cut", "make 72", "scissors", "true size", "exit slip", "lesson plan", "stage 4"]
+    },
+    {
       title: "Area of a Circle",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-4/measurement-space/area-of-a-circle/",
@@ -4138,6 +4154,22 @@ window.MMT_TOOL_LINKS = {
       ideas: ["circles"],
       note: "A lesson in the yard. Chalk a mark on a bike tyre (or use a trundle wheel), stand where you think five turns will finish, then roll it and measure. A yard sheet, eight job cards so that everybody has something to do, sitting down or standing up, eight wheel cards to sort before anybody calculates, the game Stop on the Line, One more metre with string, a ball and a hoop, exit slips, how to run it and the answers, at four levels.",
       tags: ["printable", "outside", "yard", "outdoor maths", "hands-on", "practical", "bike", "chalk", "trundle wheel", "tape measure", "measuring", "circumference", "wheel", "turns", "job cards", "roles", "group work", "sorting cards", "problem types", "game", "stop on the line", "string", "exit slip", "lesson plan", "stage 4"]
+    },
+    {
+      title: "What Fraction of the Way Round? Arc Length",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-4/measurement-space/what-fraction-of-the-way-round/",
+      ideas: ["circles"],
+      note: "Three people hold a gate and push it round. They all turn through the same angle, so who walks furthest? The gate: how far does its end go, and how does the walk grow with the distance from the post? What fraction?: a cup that is 24 cm round, a slice of pizza, the hand of a clock, and the rest of the circle. Any angle: the arc for 1° first, then 40°, then the rule θ/360 × 2πr that the class has just built, exactly (6π cm) and roughly (18.8 cm), with a mistake to find. Back again: from the arc to the angle, how far away the middle of a bend in the road is, how Eratosthenes measured the Earth with a stick and a shadow, and a string as long as the radius. Swing the gate, Who walked further?, Along the line, How much of the way?, Sweep it, Stop the sweep, The same string and Which angle? to play, alone or in two teams, and your own questions.",
+      tags: ["arc", "arc length", "length of an arc", "arcs", "arc length formula", "establish the formula", "circle", "circumference", "fraction of a circle", "fraction of the circumference", "angle at the centre", "central angle", "degrees", "360", "sector", "pi", "π", "2πr", "θ", "exact answer", "in terms of π", "rounding", "find the angle", "find the radius", "work backwards", "gate", "pizza", "clock hands", "bend in the road", "swing", "Eratosthenes", "size of the Earth", "spot the mistake", "double number line", "proportion", "unit rate", "game", "two teams", "explore", "challenge", "stage 4"]
+    },
+    {
+      title: "What Fraction of the Way Round? — Pages to Print: The Gate",
+      kind: "Lesson plan",
+      url: "/interactive-tools/stage-4/measurement-space/what-fraction-of-the-way-round/pages.html",
+      ideas: ["circles"],
+      note: "A lesson for a court and a table. Students hold a knotted rope as a gate, walk it round a corner of the court and compare their walks. Then: fold a paper strip round a tub into a ruler for angles and lengths, a target sheet of circles, eight cards to put in order (which arc is longest?), the game Cut an Arc, the same string on two circles, exit slips, how to run it and the answers with what to do next, at four levels.",
+      tags: ["printable", "outside", "yard", "court", "outdoor maths", "hands-on", "practical", "rope", "gate", "chalk", "string", "paper strip", "folding", "arc", "arc length", "fraction of a circle", "angle", "cards", "ordering", "target", "game", "cut an arc", "exit slip", "lesson plan", "stage 4"]
     },
     {
       title: "Is There a Quicker Way? Perimeter, Cuts and Methods",
