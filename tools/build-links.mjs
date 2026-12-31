@@ -50,6 +50,7 @@ const W = loadWindow(["resources/toolLinks.js", "resources/toolFamilies.js", "re
 const LINKS = W.MMT_TOOL_LINKS || {}, FAM = W.MMT_TOOL_FAMILIES || {};
 const SERIES = W.MMT_SERIES || {}, REL = W.MMT_TOOL_RELATED || {}, TEXT = W.MMT_MENU_TEXT || {}, QX = W.MMT_QUIZ_EXTRA || {};
 const GONE = W.MMT_REPLACED || {};   // an old tool that is off the lists: its page gets one button, to the newer tool
+const FINISHED = W.MMT_FINISHED || {};   // what a tool has gone without on purpose: not a gap
 const WQ = W.MMT_WHOLE_TOPIC_QUIZZES || {}, WW = W.MMT_WHOLE_TOPIC_WORKSHEETS || {};
 
 /* a url as a key: "/x/y/" = "/x/y/index.html"; the query is dropped; case ignored */
@@ -484,8 +485,9 @@ function check(){
       if(!T && !rowOf(u) && !GONE[u]) out.errors.push(`interactive tool with no toolLinks row: ${rel}`);
       if(T && !RX.tool.test(s)) out.errors.push(`tool page without <!-- mmt-links --> markers: ${rel}`);
       if(T){ const ms = membersOf(key(u)), ex = relEntry(key(u)).practise || [];
-        if(!ms.some(m => kindOf(m.url) === "quiz") && !ex.some(o => (o.kind || kindOf(o.href)) === "quiz")) out.gaps.push(`no student quiz: ${T.title}`);
-        if(!ms.some(m => kindOf(m.url) === "worksheet") && !ex.some(o => (o.kind || kindOf(o.href)) === "worksheet")) out.gaps.push(`no worksheet creator: ${T.title}`); }
+        const fin = k => (FINISHED[key(u)] || []).includes(k);
+        if(!fin("quiz") && !ms.some(m => kindOf(m.url) === "quiz") && !ex.some(o => (o.kind || kindOf(o.href)) === "quiz")) out.gaps.push(`no student quiz: ${T.title}`);
+        if(!fin("worksheet") && !ms.some(m => kindOf(m.url) === "worksheet") && !ex.some(o => (o.kind || kindOf(o.href)) === "worksheet")) out.gaps.push(`no worksheet creator: ${T.title}`); }
     }
     if(rel.startsWith("online-quizzes/") && /id="toolsMenu"/.test(s) && !RX.quiz.test(s)) out.notes.push(`quiz menu still hand-written: ${rel}`);
     for(const re of [RX.tool, RX.quiz, RX.goes]){ const m = s.match(re); if(!m) continue;

@@ -17,7 +17,7 @@ export default [
       ['So what are −4 groups of −3?', 'why-is-it-positive 2*', '', 'multiplying-and-dividing-integers B,C,G', 'The opposite of 4 groups of −3.'],
       ['What was it before we multiplied?', 'why-is-it-positive 3 4*', 'integers/multiplying-and-dividing; /flip-cards/multiply-divide-integers.html', 'multiplying-and-dividing-integers D,E,F', 'What times −3 makes 12?'] ] },
     { t: 'All four together', ids: ['four-operations'], steps: [
-      ['What picture does this sentence draw?', 'order-of-operations-in-words', '', 'order-of-operations-in-words A,B,C,D', '5 and 3 groups of 5.'],
+      ['What picture does this sentence draw?', 'order-of-operations-in-words', 'order-of-operations-in-words', 'order-of-operations-in-words A,B,C,D', '5 and 3 groups of 5.'],
       ['What changes if the brackets move?', 'where-do-the-brackets-go 1* 2*', '', 'multiplying-and-dividing-integers I,J,K', 'They say which part comes first.'],
       ['Two steps. Can you write one line?', 'where-do-the-brackets-go 3* 4', 'integers/order-of-operations', 'multiplying-and-dividing-integers L,M', 'We add first, so it needs brackets.'] ] } ],
   why: 'Direction and size come first, because every rule after them uses both. Subtracting follows adding: to take out a number that isn’t there you put in zero pairs, and adding has just made them. Multiplying by a negative then reuses “the opposite of”.',

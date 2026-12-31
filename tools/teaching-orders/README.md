@@ -27,6 +27,14 @@ the nine outcomes that already had one keep their eight hand-written pages (`int
 - "Allow about N lessons" is an estimate, not a NESA figure.
 - `why` says so whenever the order is not NESA's listing order. `after` / `next` become links to other orders.
 
+**Standing rule (Jeff, 31 Dec 2026): every change to a tool is followed through in its teaching order.** Not only new tools: a new first step, a
+different opening question, a tab that now does something else, a renamed tab. Before a tool change is finished:
+1. `grep -rl <tool folder name> tools/teaching-orders/data interactive-tools --include=*.mjs --include=teaching-order.html` finds every order that opens it.
+2. In each one, read *Ask the class*, *What to listen for*, *Why this order?*, *Before the screen* and *Support and extend* against the tool as it is
+   now, and put right whatever no longer fits. If the change moves an idea earlier or later, move the step.
+3. Build, `--check`, `check.py <word>` (it must still fit its sheet), and look at the page.
+4. If nothing needs changing, say so in the feature note, so the next chat knows it was looked at.
+
 **A new tool, quiz or worksheet for an outcome:** add it to that outcome's entry, `harvest.py` (or add its tabs to `names.json`), build, `check.py`.
 **The listings:** a "Lesson plan" row with no `ideas` in `toolLinks.js` under the outcome, and a line in `MMT_WHOLE_TOPIC_ORDERS`
 (`toolFamilies.js`), which puts it in the purple part of the banner. The menu rows ("Suggested teaching order" under Teach it) are written by

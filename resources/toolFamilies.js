@@ -388,7 +388,8 @@ window.MMT_TOOL_FAMILIES = {
     "/online-quizzes/stage-4/number/negatives-on-the-number-line.html"
   ],
   "/interactive-tools/stage-4/number/order-of-operations-in-words/": [
-    "/worksheet-creators/stage-4/number/order-of-operations-in-words.html"
+    "/worksheet-creators/stage-4/number/order-of-operations-in-words.html",
+    "/online-quizzes/stage-4/number/order-of-operations-in-words.html"
   ],
   "/interactive-tools/stage-4/number/how-many-fit/": [
     "/worksheet-creators/stage-4/number/operating-with-fractions-and-decimals.html?types=G,H,I,J,K,L",
@@ -500,7 +501,8 @@ window.MMT_TOOL_FAMILIES = {
     "/online-quizzes/stage-4/algebra/patterns-and-lines/points-on-the-plane.html"
   ],
   "/interactive-tools/stage-4/algebra/visual-patterns/": [
-    "/worksheet-creators/stage-4/algebra/visual-patterns.html"
+    "/worksheet-creators/stage-4/algebra/visual-patterns.html",
+    "/online-quizzes/stage-4/algebra/visual-patterns.html"
   ],
   "/interactive-tools/stage-4/algebra/what-is-figure-0/": [
     "/interactive-tools/stage-4/algebra/what-is-figure-0/pages.html",

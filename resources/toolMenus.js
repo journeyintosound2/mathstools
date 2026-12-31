@@ -541,11 +541,11 @@ window.MMT_TOOL_RELATED = {
   },
   "/interactive-tools/stage-5/algebra/growing-steps/": {
     "related": [
+      "/interactive-tools/stage-4/algebra/two-ways-back/",
       "/interactive-tools/stage-5/algebra/zero-product/",
       "/interactive-tools/stage-5/algebra/complete-the-square/",
       "/interactive-tools/stage-5/algebra/where-the-two-sides-meet/",
-      "/interactive-tools/stage-5/measurement-space/same-shape-any-size/",
-      "/interactive-tools/stage-5/statistics-probability/two-variables/"
+      "/interactive-tools/stage-5/measurement-space/same-shape-any-size/"
     ]
   },
   "/interactive-tools/stage-5/algebra/add-or-multiply/": {
@@ -1128,7 +1128,8 @@ window.MMT_TOOL_RELATED = {
       "/interactive-tools/stage-4/number/why-is-it-positive/",
       "/interactive-tools/stage-4/measurement-space/squares-on-the-sides/",
       "/interactive-tools/stage-4/measurement-space/area-of-a-circle/",
-      "/interactive-tools/stage-5/number/real-numbers/"
+      "/interactive-tools/stage-5/number/real-numbers/",
+      "/interactive-tools/stage-5/algebra/growing-steps/"
     ]
   },
   "/interactive-tools/stage-4/algebra/whats-the-equation/": {
@@ -2306,6 +2307,10 @@ window.MMT_MENU_TEXT = {
     "label": "Multiplying and Dividing",
     "small": "Groups, the opposite of groups, the sign and then the size"
   },
+  "/online-quizzes/stage-4/number/order-of-operations-in-words.html": {
+    "label": "Order of Operations: Say What You See",
+    "small": "Match pictures, words and number sentences, find the amounts first, stories, and who is right"
+  },
   "/online-quizzes/stage-4/number/integers/order-of-operations.html": {
     "label": "Order of Operations",
     "small": "What comes first, brackets to put in, fraction bars"
@@ -3317,6 +3322,10 @@ window.MMT_MENU_TEXT = {
   "/interactive-tools/stage-4/measurement-space/is-the-corner-right/pages.html": {
     "label": "Pages to print: Square Up, outside",
     "small": "Six triangles to test, a tape and chalk outside, cards that make triads, an exit slip, and the answers"
+  },
+  "/online-quizzes/stage-4/algebra/visual-patterns.html": {
+    "label": "Visual Patterns",
+    "small": "Build the next figure, find what is new, match a sum with a way of seeing it, describe figure 30"
   },
   "/online-quizzes/stage-4/algebra/patterns-and-lines/points-on-the-plane.html": {
     "label": "Points on the Plane",
@@ -4806,4 +4815,10 @@ window.MMT_QUIZ_EXTRA = {
    opens; build-links.mjs gives it one button, to the newer tool, in place of its two menus. */
 window.MMT_REPLACED = {
   "/interactive-tools/stage-4/ratios-rates/divide-a-ratio/": "/interactive-tools/stage-4/ratios-rates/stacked-bar-ratio/"
+};
+
+/* MMT_FINISHED  "<tool url>": ["quiz"] or ["worksheet"]. What a tool has gone without on purpose, so that it isn't on the list of gaps
+   (build-links.mjs --check --gaps). Jeff, 31 Dec 2026: the Times Table Chart is a chart to look at, with its own printable posters. */
+window.MMT_FINISHED = {
+  "/interactive-tools/stage-3/number/timestable-chart/": ["quiz"]
 };

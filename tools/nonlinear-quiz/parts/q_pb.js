@@ -4,7 +4,7 @@
    on, students make the graph.
    ===================================================================== */
 const VP = { tiles:"Grow a square", both:"Both ways", str:"Stretch and flip", find:"Find k", lift:"Lift it", read:"Read the equation", brake:"Braking", drop:"A falling ball", thr:"Over the fence?", bridge:"A footbridge" };
-const QE = (k, c) => eqR(QUA(k, c)), GLIFT = (k, c, o) => GQ({ tab:4, kind:k < 0 ? "over" : c > 0 ? "up" : "down", k, c }, Object.assign({ start:"base", stop:"lift", only:["base", "lift"], only2:["base", "lift", "vert", "xint"].concat(c * k < 0 ? ["zero"] : ["none"], ["feat"]), view:VP.lift }, o)), GBOTH = (k, o) => GQ({ tab:2, kind:k === 1 ? "up" : k === -1 ? "down" : "coef", k, c:0 }, Object.assign({ start:"right", stop:"right", only:["right"], only2:["right", "neg", "left", "axis", "steps", "feat"], view:VP.both }, o));
+const QE = (k, c) => eqR(QUA(k, c)), GLIFT = (k, c, o) => GQ({ tab:4, kind:k < 0 ? "over" : c > 0 ? "up" : "down", k, c }, Object.assign({ start:"base", stop:"lift", only:["base", "lift"], only2:["base", "lift", "vert", "xint"].concat(c * k < 0 ? ["zero"] : ["none"], ["feat"]), view:VP.lift }, o)), GBOTH = (k, o) => GQ({ tab:2, kind:k === 1 ? "up" : k === -1 ? "down" : "coef", k, c:0, fold:true }, Object.assign({ start:"right", stop:"right", only:["right"], only2:["right", "neg", "left", "axis", "steps", "feat"], view:VP.both }, o));
 const SQT = n => n === .5 ? "half of" : n === .25 ? "a quarter of" : `${vs(n)} times`;
 /* ---------- tiles ---------- */
 function pTile(level){

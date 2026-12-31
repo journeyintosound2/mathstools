@@ -1891,6 +1891,14 @@ window.MMT_TOOL_LINKS = {
       tags: ["number sentences", "division", "multiplication", "inverse", "equal groups", "partial quotients", "remainder", "visual", "whole-class teaching"]
     },
     {
+      title: "Order of Operations: Say What You See — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-4/number/order-of-operations-in-words.html",
+      ideas: ["brackets-order"],
+      note: "Ten questions, Sweet to Spicy, from the Order of Operations: Say What You See teaching tool. No acronym: 3 × 5 is 3 groups of 5 and 10 ÷ 2 is half of 10, each one amount. Which number sentence says what you see, which picture shows it, say it in words, write it from words, find the amounts first, work it out, two signs of the same kind, do they make the same number, stories, a missing number, who is right and why, make one of your own, and always, sometimes or never. Whole numbers at Sweet to Medium (+ − × at Sweet, ÷ and brackets from Mild), positive and negative numbers at Spicy. The teaching tool's picture beside the question at Sweet and Mild, on request at Medium. Saves to the student dashboard.",
+      tags: ["student quiz", "order of operations", "brackets", "number sentences", "groups of", "half of", "words to symbols", "tiles", "stories", "word problems", "missing number", "left to right", "who is right", "integers", "negative numbers", "find the mistake", "always sometimes never", "saves to dashboard", "stage 3", "stage 4"]
+    },
+    {
       title: "Order of Operations \u2014 Worksheet Creator",
       kind: "Worksheet maker",
       url: "/worksheet-creators/stage-4/number/order-of-operations-in-words.html",
@@ -3136,7 +3144,7 @@ window.MMT_TOOL_LINKS = {
       kind: "Teacher tool",
       url: "/interactive-tools/stage-4/algebra/two-ways-back/",
       ideas: ["quadratic"],
-      note: "Why x² = 9 has two answers, and how to find them. A square stands on the number line between 0 and x, on either side of 0. Four tabs: Why two? (slide x and find every place where the area is 9; why x² = 0 has one answer and x² = −4 has none), Exact or about? (closing in on √10 on the number line, with the MMT scientific calculator from Medium; √10 is exact and 3.16 is about as big), Share first (3x² = 48 as three equal squares, and how (3x)² is different), and Into a formula (A = s², S = 6s², A = πr², c² = a² + b²: which of the two answers fit the story?). A setting stands the areas up as a graph. Type your own numbers on every tab.",
+      note: "Why x² = 9 has two answers, and how to find them. A square stands on the number line between 0 and x, on either side of 0. Four tabs: Why two? (slide x and find every place where the area is 9; why x² = 0 has one answer and x² = −4 has none), Exact or about? (closing in on √10 on the number line, with the MMT scientific calculator from Medium; √10 is exact and 3.16 is about as big), Share first (3x² = 48 as three equal squares, and how (3x)² is different), and Into a formula (A = s², S = 6s², A = πr², c² = a² + b²: which of the two answers fit the story?). A setting stands the areas up as a graph, and a link in Explore leads on to Growing Steps (Stage 5), where the area of this square draws a parabola. Type your own numbers on every tab.",
       tags: ["quadratic equations", "quadratics", "solve quadratic equations", "x² = c", "ax² = c", "x squared", "square root", "square roots", "two solutions", "positive and negative", "plus or minus", "exact", "surd", "decimal places", "rounding", "no solution", "number line", "area of a square", "formula", "formulas", "area of a circle", "radius", "surface area", "cube", "Pythagoras", "calculator", "equations"]
     },
     {
@@ -4147,6 +4155,14 @@ window.MMT_TOOL_LINKS = {
       tags: ["quiz", "integers", "number line", "missing value"]
     },
     {
+      title: "Order of Operations: Say What You See — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-4/number/order-of-operations-in-words.html",
+      ideas: ["four-operations"],
+      note: "Ten questions, Sweet to Spicy, from the Order of Operations: Say What You See teaching tool. No acronym: 3 × 5 is 3 groups of 5 and 10 ÷ 2 is half of 10, each one amount. Which number sentence says what you see, which picture shows it, say it in words, write it from words, find the amounts first, work it out, two signs of the same kind, do they make the same number, stories, a missing number, who is right and why, make one of your own, and always, sometimes or never. Whole numbers at Sweet to Medium (+ − × at Sweet, ÷ and brackets from Mild), positive and negative numbers at Spicy. The teaching tool's picture beside the question at Sweet and Mild, on request at Medium. Saves to the student dashboard.",
+      tags: ["student quiz", "order of operations", "brackets", "number sentences", "groups of", "half of", "words to symbols", "tiles", "stories", "word problems", "missing number", "left to right", "who is right", "integers", "negative numbers", "find the mistake", "always sometimes never", "saves to dashboard", "stage 3", "stage 4"]
+    },
+    {
       title: "Order of Operations \u2014 Worksheet Creator",
       kind: "Worksheet maker",
       url: "/worksheet-creators/stage-4/number/order-of-operations-in-words.html",
@@ -4507,6 +4523,14 @@ window.MMT_TOOL_LINKS = {
       ideas: ["plot-linear"],
       note: "57 growing patterns (42 linear, 15 non-linear challenges) revealed one figure at a time: notice and wonder, predict figure 4, go back to figure 0, then 10, 30, 100 and any figure n. Recolour the figures to show different ways of seeing the growth. No tables or rules on screen \u2014 the lead-in to writing a linear rule.",
       tags: ["visual patterns", "growing patterns", "notice and wonder", "predict", "linear relationship", "rule", "generalise", "constant rate of change", "matchsticks", "equivalent expressions"]
+    },
+    {
+      title: "Visual Patterns — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-4/algebra/visual-patterns.html",
+      ideas: ["plot-linear"],
+      note: "Ten questions, Sweet to Spicy, from the Visual Patterns teaching tool and its library of patterns: build the next figure on a grid, click what is new, go back to figure 0, match a sum with the colours, describe a far figure and work out how many, which figure is it and how many are left over, two people who see it differently, every expression that fits, write one for any figure, patterns that don't grow by the same number, make up a pattern, and always, sometimes or never. Any way of seeing it that works is right. The teaching tool's picture beside the question at Sweet and Mild, on request at Medium. Saves to the student dashboard.",
+      tags: ["student quiz", "visual patterns", "growing patterns", "figure 0", "what is new", "next figure", "build it", "ways of seeing", "equivalent expressions", "expression for any figure", "far figure", "work backwards", "left over", "matchsticks", "tiles", "dots", "cubes", "not linear", "find the mistake", "always sometimes never", "saves to dashboard", "stage 4"]
     },
     {
       title: "Visual Patterns",
@@ -6305,8 +6329,8 @@ window.MMT_TOOL_LINKS = {
       kind: "Teacher tool",
       url: "/interactive-tools/stage-5/algebra/growing-steps/",
       ideas: ["connections"],
-      note: "Make a square one tile wider: how many more tiles does it take? 1, 3, 5, 7: the steps grow, but the change in the step is always 2. Students predict each border before it lands, the tiles stand up in columns, and the tops make a curve. Then the other side: why −2 has the same square as 2, folding the curve over, the vertex zoomed in on (it is not a point like a V), and the steps from one end to the other. Twice as wide is 4 times as many tiles. Two or three squares, or a square and a path, give y = 2x² and y = x² + 5. Type your own.",
-      tags: ["quadratic", "quadratics", "parabola", "y = x^2", "square numbers", "odd numbers", "growing patterns", "second differences", "first differences", "table of values", "graph a parabola", "vertex", "turning point", "axis of symmetry", "concave up", "concave down", "square tiles", "predict first", "type your own", "stage 5"]
+      note: "Make a square one tile wider: how many more tiles does it take? 1, 3, 5, 7: the steps grow, but the change in the step is always 2. Students predict each border before it lands, the tiles stand up in columns, and the tops make a curve. Both ways: a square stands on a number line, from 0 to x. Drag x: its side draws a V, and its area draws a curve, on axes that make room as it grows. Why −2 has the same square as 2, why a side of ½ has an area of ¼, folding the curve over, the vertex zoomed in on (it is not a point like a V), and the steps from one end to the other. Twice as wide is 4 times as many tiles. Two or three squares, or a square and a path, give y = 2x² and y = x² + 5. Type your own.",
+      tags: ["quadratic", "quadratics", "parabola", "y = x^2", "square numbers", "odd numbers", "growing patterns", "second differences", "first differences", "table of values", "graph a parabola", "vertex", "turning point", "axis of symmetry", "concave up", "concave down", "square tiles", "area of a square", "square on a number line", "drag x", "trace the parabola", "negative squared", "predict first", "type your own", "stage 5"]
     },
     {
       title: "Parabolas and Exponentials — Worksheet Creator",
@@ -6466,7 +6490,7 @@ window.MMT_TOOL_LINKS = {
       kind: "Teacher tool",
       url: "/interactive-tools/stage-5/algebra/growing-steps/?tab=3",
       ideas: ["quadratic"],
-      note: "Two tabs of Growing Steps. Stretch and flip: y = kx² multiplies every height of y = x² by k, so k is read 1 across from the vertex. A minus sign turns it over. Which is the widest? And a surprise: every parabola is the same shape, only bigger or smaller. Lift it: y = kx² + c moves every point the same amount. Are the two curves getting closer? Measure straight up. Then the vertex, the axis of symmetry, concavity and the intercepts, including why x² = −4 has no solution. Find an equation from a graph, match a curve, six challenges.",
+      note: "Two tabs of Growing Steps. Stretch and flip: 2x² is two squares, so every height of y = x² is multiplied by 2 (drag x and trace it), and k is read 1 across from the vertex. A minus sign turns it over. Which is the widest? And a surprise: every parabola is the same shape, only bigger or smaller. Lift it: y = kx² + c moves every point the same amount. Are the two curves getting closer? Measure straight up. Then the vertex, the axis of symmetry, concavity and the intercepts, including why x² = −4 has no solution. Find an equation from a graph, match a curve, six challenges.",
       tags: ["quadratic", "parabola", "y = kx^2", "y = kx^2 + c", "graph and compare parabolas", "vertex", "turning point", "axis of symmetry", "concavity", "concave up", "concave down", "x-intercepts", "y-intercept", "features of a parabola", "wider", "narrower", "upside down", "reflection", "translation", "find the equation", "graphing application", "predict first", "type your own", "stage 5"]
     },
     {

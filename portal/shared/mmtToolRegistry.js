@@ -610,6 +610,14 @@ export const MMT_TOOLS = Object.freeze([
     notes: "MA4-LIN-C-01. masteryTopic patterns-and-lines-patterns-and-rules. Figure 0 and what gets added, tables, rules in words and as equations, far figures and back, first or zero, patterns that go down, tables with gaps, and patterns that aren't steady. Built by tools/patterns-lines-quiz/build.py. The teaching tool's model is beside the question at Sweet and Mild, and on request at Medium and Spicy (recorded as model:n/total). First check scores. No typed answer saved."
   },
   {
+    toolId: "visual-patterns-quiz", title: "Visual Patterns — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "visual-patterns-student-quiz", topics: ["algebra"], stage: "Stage 4",
+    launchUrl: "/online-quizzes/stage-4/algebra/visual-patterns.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA4-LIN-C-01. masteryTopic visual-patterns. Ten questions, Sweet to Spicy, from the Visual Patterns teaching tool and its library of patterns: build the next figure on a grid, click what is new, go back to figure 0, match a sum with the colours, describe a far figure and work out how many, which figure is it and how many are left over, two people who see it differently, every expression that fits, write one for any figure, patterns that don't grow by the same number, make up a pattern, and always, sometimes or never. Any way of seeing it that works is right. Ten questions, one mark each; first check scores. The model beside a question is the teaching tool's own picture. Where the model of this question would give the answer, it is another one of the same kind until the question is checked. Free at Sweet and Mild, on request at Medium (recorded as model:n/total), only after checking at Spicy. types[] carries a result for each kind of question, with level:x and scope:x. Nothing typed, built or chosen is ever in the payload. Built by tools/see-it-quiz/build.py."
+  },
+  {
     toolId: "patterns-and-lines-five-ways-quiz", title: "One Relationship, Five Ways — Student Quiz", category: "Quiz",
     enabled: true, resultCollection: "achievements", richCollection: null,
     achievementToolName: "patterns-and-lines-five-ways-student-quiz", topics: ["algebra"], stage: "Stage 4",
@@ -808,6 +816,14 @@ export const MMT_TOOLS = Object.freeze([
     launchUrl: "/online-quizzes/stage-4/number/integers/order-of-operations.html",
     supportsAdventureAttempts: false, supportsSkillBreakdown: true,
     notes: "MA4-INT-C-01. masteryTopic integers-order-of-operations. Ten questions, Sweet to Spicy, from the Where Do the Brackets Go? teaching tool: what comes first and why, with and without brackets, which brackets are not needed, put brackets in to make a number (every placement that works is right), what a fraction bar holds together, write a fraction on one line, one row for a story with what happens once and what happens every time, estimate and then use the calculator, what somebody pressed, and put a mistake right. Ten questions, one mark each; first check scores. The board beside a question shows the teaching tool's own number line, arrows, tiles or brackets, and stops before the answer: free at Sweet and Mild, on request at Medium (recorded as model:n/total), only after checking at Spicy. A row that is written, brackets that are put in and integers that are made are worked out, so any right answer is right. The MMT scientific calculator is there from Medium, only on the questions that need it. Never saves what was typed or drawn."
+  },
+  {
+    toolId: "order-of-operations-in-words-quiz", title: "Order of Operations: Say What You See — Student Quiz", category: "Quiz",
+    enabled: true, resultCollection: "achievements", richCollection: null,
+    achievementToolName: "order-of-operations-in-words-student-quiz", topics: ["number"], stage: "Stage 4",
+    launchUrl: "/online-quizzes/stage-4/number/order-of-operations-in-words.html",
+    supportsAdventureAttempts: false, supportsSkillBreakdown: true,
+    notes: "MA3-MR-02, MA4-INT-C-01. masteryTopic order-of-operations-in-words. Ten questions, Sweet to Spicy, from the Order of Operations: Say What You See teaching tool. No acronym: 3 × 5 is 3 groups of 5 and 10 ÷ 2 is half of 10, each one amount. Which number sentence says what you see, which picture shows it, say it in words, write it from words, find the amounts first, work it out, two signs of the same kind, do they make the same number, stories, a missing number, who is right and why, make one of your own, and always, sometimes or never. Whole numbers at Sweet to Medium (+ − × at Sweet, ÷ and brackets from Mild), positive and negative numbers at Spicy. Ten questions, one mark each; first check scores. The model beside a question is the teaching tool's own picture. Where the model of this question would give the answer, it is another one of the same kind until the question is checked. Free at Sweet and Mild, on request at Medium (recorded as model:n/total), only after checking at Spicy. types[] carries a result for each kind of question, with level:x and scope:x. Nothing typed, built or chosen is ever in the payload. Built by tools/see-it-quiz/build.py."
   },
   {
     toolId: "integers-mixed-quiz", title: "Integers: Mixed — Student Quiz", category: "Quiz",

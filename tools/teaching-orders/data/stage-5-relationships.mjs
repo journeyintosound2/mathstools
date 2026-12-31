@@ -68,24 +68,24 @@ export default [
   groups: [
     { t: 'What stays the same?', ids: ['connections'], steps: [
       ['1, 3, 5, 7: how many tiles next?', 'growing-steps 1*', '', 'parabolas-and-exponentials A,B', 'Each border is 2 more than the last.'],
-      ['What about −2?', 'growing-steps 2*', '', 'parabolas-and-exponentials M', 'It has the same square, so it folds.'],
+      ['A square goes from 0 to x. What does its area draw?', 'growing-steps 2*', '', 'parabolas-and-exponentials M', 'The side draws a V. The area draws a curve.'],
       ['Which offer would you take?', 'add-or-multiply 1* 3', '', 'which-relationship A,B,H', 'Slow at first, then it takes off.'],
       ['What happens before 0?', 'add-or-multiply 4*', '', 'parabolas-and-exponentials H,I', 'Halve it each time. It never gets to 0.'],
       ['Three towns. What is each one doing?', 'outbreak 1* 2*', 'non-linear-relationships/which-relationship', 'which-relationship C,D,G', 'That one doubles every day.'],
       ['Same story. Will the graphs match?', 'same-graph-different-story 2*; grapher', '', 'which-relationship E,F', 'The length is a line. The area curves.'],
       ['Where does the graph show the answers?', 'where-the-two-sides-meet 4', '', 'algebra/where-the-two-sides-meet G', 'It meets y = 4 twice, so two answers.'] ] } ],
-  why: 'Both curves are built from things a class can count, before either has an equation. The square grows by adding more each time; the doubling multiplies. Outbreak then puts all three side by side, and “what stays the same?” picks the equation.',
+  why: 'Both curves are built from things a class can count, before either has an equation. The square grows by adding more each time, and on both sides of 0 its area draws the whole parabola. The doubling multiplies. Outbreak then puts all three side by side, and “what stays the same?” picks the equation.',
   move: 'Steps 3 and 4 can come before steps 1 and 2. Outbreak also makes a strong first lesson: vote, watch, and come back to it. Step 7 can wait for quadratic equations.',
   short: 'Do steps 1, 2, 3, 4 and 5, and only the tabs in bold.',
-  hand: 'Play the [outbreak on paper](/worksheet-creators/stage-5/algebra/which-relationship.html?types=L), with dice and in pairs, before step 5. Or put 1, 2, 4, 8… grains of rice on the squares of a chessboard. Where do you stop?',
-  levels: '**Support**: build it with tiles or bars, and record every step. **Stretch**: give two numbers, 2 then 6, and make a linear, a quadratic and an exponential pattern from them.',
+  hand: 'Before step 2, draw squares on a number line from 0 to 1, 2 and 3, and to −1, −2 and −3. Put a dot above each one, as high as its area. For step 3, put 1, 2, 4, 8… grains of rice on the squares of a chessboard. Where do you stop? Before step 5, play the [outbreak on paper](/worksheet-creators/stage-5/algebra/which-relationship.html?types=L), with dice and in pairs.',
+  levels: '**Support**: meet the square on a number line first, in [Two Ways Back](/interactive-tools/stage-4/algebra/two-ways-back/). Build with tiles or bars, and record every step. **Stretch**: give two numbers, 2 then 6, and make a linear, a quadratic and an exponential pattern from them.',
   words: 'Ask “**what stays the same?**” every time: the step, the change in the step, or the multiplier. Curving upwards isn’t enough to call it exponential.' },
 
 { code: 'MA5-NLI-C-02', slug: 'non-linear-relationships-b', name: 'non-linear relationships B', lessons: '9 to 11', after: ['MA5-NLI-C-01'], next: ['MA5-NLI-P-01', 'MA5-RAT-P-02'],
   idea: 'One number makes the curve taller, and another lifts it. Know y = x² and y = 2ˣ well, and the others are those two, changed.',
   groups: [
     { t: 'Parabolas', ids: ['quadratic'], steps: [
-      ['What does the 3 do?', 'growing-steps 3*', '', 'parabolas-and-exponentials C', 'Every height is 3 times as much.'],
+      ['What does the 2 do in y = 2x²?', 'growing-steps 3*', '', 'parabolas-and-exponentials C', 'It’s two squares, so every height doubles.'],
       ['What does + 4 do?', 'growing-steps 4*', 'non-linear-relationships/parabolas', 'parabolas-and-exponentials D,E,F', 'It all goes up 4, the vertex too.'],
       ['Why does 10 km/h matter so much?', 'growing-steps 5*', '', 'parabolas-and-exponentials G', 'Twice as fast, 4 times as far to brake.'] ] },
     { t: 'Exponentials', ids: ['exponential'], steps: [
@@ -100,7 +100,7 @@ export default [
   short: 'Do steps 1, 2, 4, 5, 6 and 7, and only the tabs in bold.',
   hand: 'Fold y = x² along its axis, on [paper](/worksheet-creators/stage-5/algebra/parabolas-and-exponentials.html?types=M). Then hang a chain and shine a torch at a wall: which curves could be parabolas? Test one before you say so.',
   levels: '**Support**: one change at a time, from a table. **Stretch**: a list that looks exponential for three terms, but isn’t. What do you need to be sure?',
-  words: 'Say “**every height, times 3**” and “**every point, up 4**”. Say **multiplies by** for an exponential, not “goes up a lot”.' },
+  words: 'Say “**every height, times 2**” and “**every point, up 4**”. Say **multiplies by** for an exponential, not “goes up a lot”.' },
 
 { code: 'MA5-NLI-P-01', slug: 'non-linear-relationships-c', name: 'non-linear relationships C', lessons: '14 to 18', after: ['MA5-NLI-C-02', 'MA5-EQU-P-02'], next: ['MA5-FNC-P-01', 'MA5-POL-P-01'],
   idea: 'An equation is a test, and its graph is every point that passes. Read what the equation tells you, and you can sketch the graph before you work anything out.',
