@@ -3,1270 +3,481 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Fraction of an Amount — Divide, Then Multiply | Mills Maths Tools</title>
-  <meta name="description" content="Two fifths of 20: cut the bar into five equal parts, find one part by dividing, then take two of them. Five ways to write the same thing, morphing into each other." />
+  <title>How Much Is One Part? Fraction of an Amount | Mills Maths Tools</title>
+  <meta name="description" content="Cut a bar of 20 into 5 equal parts and one part is 4, so two fifths is 2 parts of 4. Find a fraction of an amount, write it in five ways, compare parts of different wholes, and find the whole from a part. Class decides first." />
   <style>
 /*@SHELL_CSS@*/
-    /* ================= Fraction of an Amount: Divide, Then Multiply ================= */
-    /* Colour = role, everywhere on the page, in both notations:
-         blue   = the whole amount        (20)
-         purple = the denominator / ÷ 5   (the cut)
-         orange = the numerator / × 2     (how many parts are taken)
-         green  = the answer
-       A class should be able to follow the 5 from under the fraction line to the
-       ÷ 5 by its colour alone. */
-    :root{ --spd:1; --gap:8px; }
-    .k-n{ color:var(--blue-dark); }
-    .k-b{ color:var(--purple-dark); }
-    .k-a{ color:var(--orange-dark); }
-    .k-v{ color:#0e7490; }
-    .k-ans{ color:var(--green-dark); }
+/*@INC relate/stage.css@*/
+/*@INC relate/bits.css@*/
+/*@INC relate/steps.css@*/
+/*@INC relate/parts.css@*/
 
-    /* inline fraction, used in prompts, the record and the toggle */
-    .mf{ display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle;
-      font-size:.74em; line-height:1.02; margin:0 .08em; font-family:var(--mathFont); font-weight:700; }
-    .mf > span:first-child{ border-bottom:.09em solid var(--ink); padding:0 .12em .02em; }
-    .mf > span:last-child{ padding:.03em .12em 0; }
-
-    /* ---------- sentence card ---------- */
-    .eqCard{
-      position:relative;
-      background:var(--card); border:1px solid var(--border); border-radius:20px;
-      box-shadow:var(--shadow); padding:14px 18px 12px;
-      display:flex; flex-direction:column; align-items:center; gap:0;
-    }
-    /* ---------- focus view: the sentence card alone, centred, over a dark veil ---------- */
-    .focusBtn{
-      position:absolute; top:10px; right:10px; z-index:2;
-      appearance:none; width:40px; height:40px; border-radius:12px; border:1.5px solid var(--border);
-      background:#fff; color:var(--line); cursor:pointer; display:grid; place-items:center; transition:.16s ease;
-    }
-    .focusBtn:hover{ border-color:var(--blue); color:var(--blue-dark); background:#eef2ff; }
-    .focusBtn:focus-visible{ outline:none; box-shadow:0 0 0 4px rgba(37,99,235,.25); }
-    .focusBtn svg{ width:20px; height:20px; }
-    .focusBtn .icClose{ display:none; }
-    .eqCard.big .focusBtn .icOpen{ display:none; }
-    .eqCard.big .focusBtn .icClose{ display:block; }
-    .eqCard.big .focusBtn{ top:16px; right:16px; width:48px; height:48px; }
-    .focusVeil{ position:fixed; inset:0; z-index:150; background:rgba(15,23,42,.82); opacity:0;
-      transition:opacity calc(420ms*var(--spd)) ease; }
-    .focusVeil.on{ opacity:1; }
-    .eqCard.fx{
-      position:fixed; z-index:160; left:50%; top:50%; transform:translate(-50%,-50%);
-      width:min(1180px,94vw); margin:0; box-shadow:0 30px 80px rgba(2,6,23,.55);
-    }
-    .eqCard.big{ padding:40px 44px 28px; border-radius:28px; }
-    .eqCard.big .sentence{ font-size:clamp(2.6rem,7vw,6.2rem); }
-    .eqCard.big .eqBar{ justify-content:center; gap:22px; margin-top:26px; padding-top:22px; }
-    .eqCard.big .seg2{ border-radius:20px; padding:5px; gap:5px; }
-    .eqCard.big .seg2 button{ font-size:clamp(1.1rem,2.2vw,1.65rem); padding:10px 22px; min-height:64px; border-radius:16px; }
-    .eqCard.big .nTogLab{ display:inline; font-size:.82rem; }
-    .eqCard.big #editBtn{ display:none; }
-    .eqCard.big .genBtn{ padding:14px 18px; font-size:1rem; }
-    .eqCard.big .genLabel{ display:inline; }
-    .eqCard.moving{ overflow:hidden; }
-    .sentence{
-      font-family:var(--mathFont); font-size:clamp(2rem,3.9vw,2.75rem); font-weight:700;
-      line-height:1; display:flex; align-items:center; gap:.24em; white-space:nowrap;
-      height:2.6em;
-      transition:padding-bottom .3s ease, font-size calc(560ms*var(--spd)) cubic-bezier(.3,.9,.3,1);
-    }
-    /* Both notations take the SAME height, so switching never makes the board
-       below jump: the ops line rides up to make room for the value under its
-       bracket. */
-    .sentence.hasUnder{ padding-bottom:.86em; }
-    .tok{ display:inline-block; transform-origin:0 0; border-radius:.16em; padding:0 .06em;
-      transition:background .3s ease, box-shadow .3s ease; }
-    .op{ color:var(--line); font-weight:600; }
-    .paren{ color:var(--line); font-weight:500; }
-    .wOf{ color:var(--line); font-weight:600; font-size:.8em; font-style:italic; letter-spacing:.01em; }
-    .fr{ display:inline-flex; flex-direction:column; align-items:center; font-size:.78em; line-height:1.04; }
-    .fr .rule{ align-self:stretch; height:.08em; min-height:3px; background:var(--ink); border-radius:2px; margin:.05em 0; }
-    .tok.k-ans{ color:var(--line-soft); min-width:.75em; text-align:center; }
-    .tok.k-ans.is-known{ color:var(--green-dark); }
-    .tok.k-ans.pop{ animation:popIn calc(480ms*var(--spd)) cubic-bezier(.34,1.5,.5,1); }
-    .tok.hot{ background:color-mix(in srgb,currentColor 13%,transparent); box-shadow:0 0 0 .07em color-mix(in srgb,currentColor 30%,transparent); }
-    .grp{ position:relative; display:inline-flex; align-items:center; gap:.2em; border-radius:.22em; padding:0 .06em;
-      transition:background .3s ease, box-shadow .3s ease; }
-    .grp.hot{ background:rgba(124,58,237,.10); box-shadow:0 0 0 .07em rgba(124,58,237,.28); }
-    .under{
-      position:absolute; left:.1em; right:.1em; top:100%; margin-top:.08em;
-      display:flex; flex-direction:column; align-items:center; pointer-events:none;
-      font-size:.46em; color:#0e7490; line-height:1;
-    }
-    .under::before{ content:""; align-self:stretch; height:.42em; border:.12em solid #0e7490; border-top:none; border-radius:0 0 .5em .5em; margin-bottom:.12em; }
-    .under.pop{ animation:popIn calc(480ms*var(--spd)) cubic-bezier(.34,1.5,.5,1); }
-
-    .eqBar{
-      align-self:stretch; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;
-      margin-top:12px; padding-top:11px; border-top:1px dashed var(--border);
-    }
-    .nTog{ display:flex; align-items:center; gap:10px; }
-    .nTogLab{ font-size:.68rem; letter-spacing:.13em; text-transform:uppercase; font-weight:950; color:var(--muted); white-space:nowrap; }
-    .seg2{ display:inline-flex; flex-wrap:wrap; background:#f1f5f9; border:1.5px solid var(--border); border-radius:14px; padding:3px; gap:3px; }
-    .seg2 button{
-      appearance:none; border:none; background:transparent; color:var(--line);
-      font-family:var(--mathFont); font-weight:700; font-size:1.08rem; padding:6px 13px; border-radius:11px;
-      cursor:pointer; white-space:nowrap; min-height:40px; display:inline-flex; align-items:center; gap:.22em;
-      transition:background .16s ease, box-shadow .16s ease, font-size calc(560ms*var(--spd)) cubic-bezier(.3,.9,.3,1), padding calc(560ms*var(--spd)) ease, min-height calc(560ms*var(--spd)) ease;
-    }
-    .seg2 button:hover{ background:#e2e8f0; }
-    .seg2 button[aria-pressed="true"]{ background:#fff; box-shadow:0 3px 10px rgba(15,23,42,.13); color:var(--ink); }
-    .seg2 button:focus-visible{ outline:none; box-shadow:0 0 0 3px rgba(37,99,235,.3); }
-    .seg2 .mf{ font-size:.7em; }
-    .eqRight{ display:flex; align-items:center; gap:9px; flex-wrap:wrap; justify-content:flex-end; }
-    .genBtn{
-      appearance:none; border:1.5px solid var(--border); background:#fff; color:var(--line);
-      padding:9px 14px; border-radius:13px; font-weight:900; font-size:.88rem; cursor:pointer;
-      display:inline-flex; align-items:center; gap:8px; transition:.18s ease; white-space:nowrap;
-    }
-    .genBtn:hover:not(:disabled){ border-color:var(--blue); color:var(--blue-dark); background:#eef2ff; transform:translateY(-1px); }
-    .genBtn[aria-expanded="true"]{ border-color:var(--blue); color:var(--blue-dark); background:#eef2ff; }
-    .dice{ font-size:1.15rem; line-height:1; }
-
-    /* ---------- type your own ---------- */
-    .editCard{ display:flex; align-items:center; justify-content:center; gap:16px; flex-wrap:wrap; padding:12px 18px; }
-    .editQ{ display:flex; align-items:center; gap:.3em; font-family:var(--mathFont); font-weight:700; font-size:1.9rem; }
-    .editFr{ display:inline-flex; flex-direction:column; align-items:center; gap:2px; font-size:.8em; }
-    .editFr .rule{ align-self:stretch; height:3px; background:var(--ink); border-radius:2px; }
-    .editQ input{
-      font:inherit; width:2.4em; text-align:center; border:1.5px solid var(--border); border-radius:10px;
-      padding:2px 4px; background:#fff; -moz-appearance:textfield;
-    }
-    .editQ input.wide{ width:3em; }
-    .editQ input::-webkit-outer-spin-button,.editQ input::-webkit-inner-spin-button{ -webkit-appearance:none; margin:0; }
-    .editQ input:focus{ outline:none; border-color:var(--blue); box-shadow:0 0 0 4px rgba(37,99,235,.16); }
-    .editQ input.is-bad{ border-color:var(--red); color:var(--red); animation:shake .34s; }
-    #inA{ color:var(--orange-dark); } #inB{ color:var(--purple-dark); } #inN{ color:var(--blue-dark); }
-    .editMsg{ flex-basis:100%; text-align:center; font-weight:850; font-size:.9rem; color:#991b1b; }
-    .editMsg:empty{ display:none; }
-    .goBtn{
-      appearance:none; border:none; background:linear-gradient(135deg,var(--blue),var(--purple)); color:#fff;
-      padding:11px 20px; border-radius:13px; font-weight:950; cursor:pointer; box-shadow:0 8px 20px rgba(37,99,235,.26);
-    }
-    @keyframes shake{ 0%,100%{transform:translateX(0);} 20%{transform:translateX(-7px);} 40%{transform:translateX(7px);} 60%{transform:translateX(-4px);} 80%{transform:translateX(4px);} }
-
-    /* ---------- prompt ---------- */
-    .promptBar{
-      display:flex; align-items:center; gap:12px; padding:10px 16px; border-radius:16px;
-      background:linear-gradient(135deg,rgba(37,99,235,.10),rgba(124,58,237,.08));
-      border:1px solid rgba(37,99,235,.20); font-weight:850; color:var(--line); font-size:1.02rem; line-height:1.35;
-      min-height:54px;
-    }
-    .promptBar .pIco{ font-size:1.3rem; line-height:1; flex:0 0 auto; }
-    .promptBar.is-done{ background:linear-gradient(135deg,rgba(34,197,94,.14),rgba(37,99,235,.08)); border-color:rgba(21,128,61,.28); }
-    .promptBar b{ font-family:var(--mathFont); font-size:1.12em; }
-
-    /* ---------- the bar ---------- */
-    .barCard{ background:var(--card); border:1px solid var(--border); border-radius:22px; box-shadow:var(--shadow); padding:14px 22px 10px; }
-    .barHead{ position:relative; display:flex; align-items:center; justify-content:center; min-height:36px; margin-bottom:4px; }
-    .outcomeTag{
-      position:absolute; left:0; top:50%; transform:translateY(-50%);
-      font-size:.66rem; letter-spacing:.1em; font-weight:950; text-transform:uppercase;
-      color:var(--purple-dark); background:rgba(124,58,237,.11); border:1px solid rgba(124,58,237,.24);
-      padding:5px 9px; border-radius:999px; white-space:nowrap;
-    }
-    .partsChip{
-      font-weight:950; font-size:.88rem; color:var(--purple-dark); background:rgba(124,58,237,.10);
-      border:1px solid rgba(124,58,237,.22); padding:6px 14px; border-radius:999px; white-space:nowrap;
-    }
-    .partsChip.is-whole{ color:var(--blue-dark); background:rgba(37,99,235,.10); border-color:rgba(37,99,235,.22); }
-    .partsChip.is-taken{ color:var(--orange-dark); background:rgba(249,115,22,.10); border-color:rgba(194,65,12,.25); }
-    .onesBtn{
-      position:absolute; right:0; top:50%; transform:translateY(-50%);
-      appearance:none; border:1.5px solid var(--border); background:#fff; color:var(--line);
-      padding:7px 12px; border-radius:12px; font-weight:900; font-size:.82rem; cursor:pointer;
-      display:inline-flex; align-items:center; gap:7px; transition:.16s ease; white-space:nowrap;
-    }
-    .onesBtn:hover:not(:disabled){ border-color:var(--blue); color:var(--blue-dark); }
-    .onesBtn[aria-pressed="true"]{ background:#eef2ff; border-color:var(--blue); color:var(--blue-dark); }
-    .onesBtn:disabled{ opacity:.45; cursor:not-allowed; }
-    .onesIco{ width:22px; height:12px; border:2px solid currentColor; border-radius:3px;
-      background:repeating-linear-gradient(to right,transparent 0 3px,currentColor 3px 4.5px); opacity:.85; }
-
-    .braceTop{ position:relative; height:52px; transition:opacity .3s ease; }
-    .braceTop.off{ opacity:0; }
-    .btLine{ position:absolute; left:0; right:0; bottom:4px; height:14px; border:3px solid var(--blue); border-bottom:none; border-radius:12px 12px 0 0; }
-    .btLab{
-      position:absolute; left:50%; top:0; transform:translateX(-50%);
-      font-family:var(--mathFont); font-weight:700; font-size:1.75rem; line-height:1; color:var(--blue-dark);
-      background:#fff; padding:0 .35em; white-space:nowrap;
-    }
-    .btLab.wait{ visibility:hidden; }
-
-    .bar{ position:relative; display:flex; gap:var(--gap); height:var(--barH,clamp(92px,16vh,160px)); transition:gap calc(520ms*var(--spd)) cubic-bezier(.3,.9,.35,1); }
-    .bar.closed{ gap:0; }
-    .cell{
-      position:relative; flex:1 1 0; min-width:0; background:#fff;
-      border:3px solid var(--line); border-radius:9px; overflow:hidden;
-      display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px;
-      box-shadow:0 3px 10px rgba(15,23,42,.07);
-      transition:background .35s ease, border-color .35s ease, opacity .35s ease;
-    }
-    .ol{ position:absolute; top:0; bottom:0; width:0; border-left:1.5px solid rgba(100,116,139,.30); pointer-events:none; }
-    .cnum{ position:relative; z-index:1; font-family:var(--mathFont); font-weight:700; line-height:1; color:var(--blue-dark);
-      transition:transform calc(300ms*var(--spd)) cubic-bezier(.34,1.3,.5,1), color .3s ease; }
-    .cnum.q{ color:var(--line-soft); }
-    .cnum.v{ color:#0e7490; }
-    .cnum.swell{ transform:scale(1.22); color:var(--blue); }
-    .cname{ position:relative; z-index:1; color:var(--purple-dark); font-size:18px; }
-    .cname .mf{ font-size:1em; }
-    .cname .mf > span:first-child{ border-bottom-color:var(--purple-dark); }
-    .bar.withOnes .cnum,.bar.withOnes .cname{ background:rgba(255,255,255,.9); border-radius:.22em; padding:.04em .2em; }
-    .cell.taken{ background:#ffedd5; border-color:var(--orange-dark); }
-    .cell.taken .ol{ border-left-color:rgba(194,65,12,.28); }
-    .cell.taken .cnum{ color:var(--orange-dark); }
-    .bar.withOnes .cell.taken .cnum,.bar.withOnes .cell.taken .cname{ background:rgba(255,247,237,.92); }
-    .cell.rest{ opacity:.42; }
-    .cell.done{ background:#dcfce7; border-color:var(--green-dark); }
-    .cell.done .cnum{ color:var(--green-dark); }
-    .bar.withOnes .cell.done .cnum,.bar.withOnes .cell.done .cname{ background:rgba(240,253,244,.92); }
-
-    .anim-pop{ animation:popIn calc(420ms*var(--spd)) calc(var(--i,0)*80ms*var(--spd)) backwards cubic-bezier(.34,1.5,.5,1); }
-    .anim-take{ animation:takeIn calc(380ms*var(--spd)) calc(var(--i,0)*150ms*var(--spd)) backwards ease-out; }
-    .anim-rest{ animation:restIn calc(380ms*var(--spd)) calc(var(--i,0)*150ms*var(--spd)) backwards ease-out; }
-    .anim-drawIn{ animation:drawIn calc(380ms*var(--spd)) backwards ease-out; }
-    @keyframes popIn{ 0%{ transform:scale(.4); opacity:0;} 60%{ transform:scale(1.16);} 100%{ transform:scale(1); opacity:1;} }
-    @keyframes takeIn{ 0%{ background:#fff; border-color:var(--line); transform:translateY(0);} 55%{ transform:translateY(-6px);} 100%{ transform:none; } }
-    @keyframes restIn{ 0%{ opacity:1; } }
-    @keyframes drawIn{ 0%{ opacity:0; transform:scaleY(.2); } }
-
-    .braceBot{ position:relative; height:62px; }
-    .bb{ position:absolute; top:7px; height:14px; border:3px solid var(--orange-dark); border-top:none; border-radius:0 0 12px 12px; transform-origin:left center; }
-    .bb.grow{ animation:growX calc(520ms*var(--spd)) cubic-bezier(.3,.9,.35,1) backwards; }
-    @keyframes growX{ 0%{ transform:scaleX(0); } }
-    .bbLab{
-      position:absolute; top:26px; transform:translateX(-50%);
-      font-family:var(--mathFont); font-weight:700; font-size:1.5rem; line-height:1.05; color:var(--orange-dark); white-space:nowrap;
-    }
-    .bbLab .k-ans{ color:var(--green-dark); }
-    .bbLab.pop{ animation:popIn calc(420ms*var(--spd)) calc(200ms*var(--spd)) backwards cubic-bezier(.34,1.5,.5,1); }
-    .braceBot.is-ans .bb{ border-color:var(--green-dark); }
-    .braceBot.is-ans .bbLab{ color:var(--line); }
-
-    /* ---------- fly layer ---------- */
-    #flyLayer{ position:fixed; inset:0; pointer-events:none; z-index:200; }
-    .flyTok{
-      position:absolute; left:0; top:0; will-change:transform,opacity;
-      font-family:var(--mathFont); font-weight:700; line-height:1; white-space:nowrap;
-    }
-    .flyTok.chip{ padding:8px 16px; border-radius:14px; color:#fff; background:var(--green-dark); box-shadow:0 12px 30px rgba(21,128,61,.34); font-size:2rem; }
-
-    body.noanim *{ animation:none !important; transition:none !important; }
-
-    /* four forms and three buttons only fit one row beside the side panel
-       once the label goes; the focus view keeps it */
-    /* five forms and three buttons share one row on the board: compact forms,
-       no label, and "Your own" drops to its icon on narrower screens. The focus
-       view keeps the label and the big buttons. */
-    .eqCard:not(.big) .nTogLab{ display:none; }
-    .eqCard:not(.big) .seg2 button{ font-size:1rem; padding:6px 10px; }
-    @media (max-width:1400px){ .eqCard:not(.big) #editBtn .genLabel{ display:none; } .eqCard:not(.big) #editBtn{ padding:9px 11px; } }
-    /* ---------- on the shell (2026-11-30) ---------- */
-    .boardCard .eqCard:not(.fx){ background:transparent; border:none; box-shadow:none; padding:2px 52px 0; }
-    .boardCard .eqCard:not(.fx) .sentence{ font-size:clamp(2.2rem,4vw,3.4rem); }
-    .app[data-fsz="m"] .boardCard .eqCard:not(.fx) .sentence{ font-size:clamp(2.5rem,4.6vw,3.9rem); }
-    .app[data-fsz="l"] .boardCard .eqCard:not(.fx) .sentence{ font-size:clamp(2.9rem,5.4vw,4.5rem); }
-    .boardCard .eqCard:not(.fx) .eqBar{ justify-content:center; border-top:none; margin-top:4px; padding-top:0; }
-    .boardCard .eqCard:not(.fx) .focusBtn{ top:6px; right:4px; }
-    .ftLeft{ display:flex; align-items:center; gap:8px; }
-    .ftLeft .onesBtn{ position:static; transform:none; }
-    .barArea{ position:absolute; inset:0; display:flex; flex-direction:column; justify-content:center; padding:0 10px; }
-    .editQ{ justify-content:flex-start; font-size:1.7rem; }
-    .qBtns{ display:flex; gap:7px; margin-top:10px; flex-wrap:wrap; }
-    .editMsg{ margin-top:6px; font-size:.78rem; font-weight:800; color:var(--red); line-height:1.35; min-height:0; }
-    .sLine .m .recBreak{ display:block; height:2px; }
-    .sLine .m{ display:block; }
-    .sLine .m .mf{ font-size:.72em; }
-    .hint .mf{ font-size:.8em; }
-    #flyLayer{ position:fixed; inset:0; pointer-events:none; z-index:300; }
+    /* ================= How Much Is One Part? (rebuilt 2027-01-02; it was Fraction of an Amount, Divide, Then Multiply) ================= */
+    .storyBar .stQ{ margin-left:.3em; } .ctN{ color:#1d4ed8; font-weight:800; } .grN{ color:#6d28d9; font-weight:800; } .ovChip .ctN, .ovChip .grN{ color:inherit; font-weight:inherit; }
+    .xL{ color:#1d4ed8; } .xV{ color:#15803d; } .abL{ display:inline-block; min-width:1.35em; text-align:center; background:#e0e7ff; color:#3730a3; border-radius:.35em; font:900 .8em/1.45 var(--uiFont); margin-right:.25em; vertical-align:.06em; } .yL, .xV.yL{ color:#0f766e; } .xV{ font-weight:800; } .ovChip .lv, .ovChip .xV{ color:inherit; }
+    .fr, .nw{ font-family:var(--mathFont); font-weight:700; } .ovCard .lv, .sayT .lv{ font-family:var(--mathFont); font-weight:700; }
+    .ovCard .ovBtns .ovChip{ white-space:normal; max-width:100%; text-align:left; line-height:1.25; }
+    .lab4{ font-weight:850; font-size:.92em; line-height:1.3; margin:.35em 0 .1em; }
+    .tkR{ display:flex; flex-wrap:wrap; gap:.35em; margin:.3em 0; } .tkR .ovChip{ min-width:2.4em; justify-content:center; padding:.34em .5em; box-shadow:none; font-family:var(--mathFont); font-size:1.08em; } .rwT{ flex:1 1 100%; font-weight:750; font-size:.92em; line-height:1.35; color:var(--muted); min-height:2.7em; } .ownKb sup{ font-size:.8em; }
+    /* the story, across the top of the board */
+    .storyBar{ flex:none; display:grid; margin:.35em 0 .1em; padding:.42em .85em; border:1.5px solid var(--border); border-left:6px solid #7c3aed; border-radius:.75em; background:#fff; font:750 clamp(15.5px, 1.32vw, 25px)/1.5 var(--uiFont); color:var(--ink); } .app[data-fsz="m"] .storyBar{ font-size:clamp(17px, 1.46vw, 28px); } .app[data-fsz="l"] .storyBar{ font-size:clamp(18.5px, 1.62vw, 31px); }
+    .storyBar .stV, .qSlot .prb, #askCard{ overflow-wrap:anywhere; min-width:0; }
+    .storyBar .stV{ grid-area:1/1; visibility:hidden; opacity:0; transition:opacity .35s; align-self:center; } .storyBar .stV.on{ visibility:visible; opacity:1; }
+    .ph{ border-radius:.3em; padding:.06em .22em; margin:0 -.1em; box-decoration-break:clone; -webkit-box-decoration-break:clone; } .ph.lit{ transition:background .4s; } .ph.px.lit{ background:#ede9fe; } .ph.pb.lit{ background:#dbeafe; } .ph.pc.lit{ background:#e2e8f0; }
+    .stQ{ color:#6d28d9; font-weight:850; } .stN{ display:inline-block; font:900 .74em/1.35 var(--uiFont); border-radius:999px; padding:.12em .62em; margin-right:.5em; color:#fff; vertical-align:.08em; } .stN.a{ background:#b45309; } .stN.b{ background:#0f766e; } .storyBar .two{ display:flex; flex-wrap:wrap; gap:.1em 1.4em; }
+    .gapS{ display:inline-block; min-width:5em; text-align:center; border-bottom:.14em solid #db2777; color:#db2777; font-weight:900; line-height:1.2; }
+    .qSlot .prb{ font-family:var(--uiFont); font-weight:800; font-size:.62em; line-height:1.5; color:var(--ink); text-align:center; text-wrap:balance; } .qSlot .prb .eqn{ font-size:1.18em; } #qSlot .prb + .prb{ margin-top:.55em; } .qSlot .stQ{ display:block; margin-top:.25em; }
+    .rz{ display:none; }
+    .qSlot .prb.bigE{ font-size:1.25em; line-height:1.3; }
+    .chal{ border:1.5px solid #f9a8d4; background:#fdf2f8; color:#831843; border-radius:.8em; padding:.4em .65em; font-weight:850; font-size:.94em; line-height:1.4; margin-top:.5em; } .chal.done{ border-color:#86efac; background:#dcfce7; color:#14532d; }
+    .ovRow .ovChip{ white-space:normal; max-width:100%; text-align:left; line-height:1.25; }
+    .ovCard .stepr{ margin:.3em 0; } .eqBig{ font-family:var(--mathFont); font-weight:700; font-size:1.36em; text-align:center; padding:.1em 0 .25em; }
+    .sgB{ display:flex; gap:.35em; margin:.35em 0; } .sgB .ovChip{ flex:1 1 0; justify-content:center; text-align:center; padding:.34em .3em; white-space:normal; line-height:1.15; box-shadow:none; } .sgB .ovChip{ min-width:0; } .sgB:has(> :nth-child(4)){ gap:.22em; } .sgB:has(> :nth-child(4)) .ovChip{ font-size:.86em; padding-left:.15em; padding-right:.15em; } .kn{ display:flex; align-items:center; gap:.5em; font-weight:800; } .kn .sgB{ flex:1; } .kn .ovChip{ font-size:1.08em; }
+    .askL .ovChip.gph{ width:100%; } .askL .gphs, .ovCard .gphs{ grid-template-columns:1fr; } .ovRow .gphs{ grid-template-columns:1fr; gap:5px; } .ovRow .ovChip.gph{ padding:.1em .3em; } .ovRow .ovChip.gph svg{ height:58px; } .ovChip.gph svg{ padding:0 0 0 1.1em; box-sizing:border-box; }
+    .bTip, .bMsg{ font-weight:700; font-size:.92em; line-height:1.4; color:var(--muted); margin-top:.35em; min-height:1.4em; } .bMsg{ color:#9d174d; background:#fdf2f8; border:1.5px solid #f9a8d4; border-radius:.7em; padding:.35em .6em; } .bBtn{ margin-top:.5em; }
+    .ovChip.ok[data-v="done"]{ display:none; }
+    @media (max-width:1000px){ .menuWrap:has(> #settingsMenu){ position:static; } .settingsMenu.open{ left:8px; right:auto; transform:none; min-width:0; max-width:calc(100vw - 16px); } .settingsMenu .selRow select{ min-width:0; max-width:64vw; } }
+    .gapB{ display:inline-block; width:1.15em; height:1.05em; border:.11em dashed #db2777; border-radius:.24em; vertical-align:-.16em; margin:0 .08em; } .eqn sup{ font-size:.72em; }
+    .gapB{ display:inline-block; width:1.15em; height:1.05em; border:.11em dashed #db2777; border-radius:.24em; vertical-align:-.16em; margin:0 .08em; } .gapB.sm{ width:1em; height:1em; vertical-align:baseline; }
+    .eqn.lg{ white-space:normal; } .wl .eqn.lg{ white-space:nowrap; } .gphs .ovChip.gph svg, .ovRow .ovChip.gph svg{ height:4.7em; width:100%; padding:0 0 0 1em; box-sizing:border-box; } .ovRow .gphs{ grid-template-columns:repeat(3,1fr); } .ovRow .ovChip.gph svg{ height:66px; padding:0 0 0 .5em; }
+    .sgF{ display:grid; grid-template-columns:1fr 1fr; gap:.32em; margin:.1em 0 .3em; } .sgF .ovChip{ min-width:0; justify-content:center; padding:.34em .3em; box-shadow:none; white-space:nowrap; } .stepr .lv{ font-size:1.15em; }
+    .nw0{ white-space:nowrap; } .wnC{ display:inline-block; font-size:.78em; background:#f5f3ff; border:1px solid #ddd6fe; border-radius:.5em; padding:.02em .45em; margin-right:.35em; } .upR{ font-family:var(--mathFont); font-weight:700; font-style:normal; white-space:nowrap; }
+    .sdH{ font-weight:850; font-size:.94em; margin:.15em 0 -.05em; } .twoS > div + div{ margin-top:.25em; } .sgB.sm3 .ovChip{ font-size:.8em; flex:1 1 auto; padding-left:.35em; padding-right:.35em; } .knR{ display:flex; flex-wrap:wrap; gap:.3em .8em; margin:.35em 0 0; } .knB{ display:inline-flex; align-items:center; gap:.4em; font-weight:800; } .knB button{ appearance:none; border:1.5px solid var(--border); background:#fff; color:var(--ink); border-radius:9px; font:900 1em/1 var(--uiFont); width:2em; height:2em; cursor:pointer; } .knB button:hover{ background:#f1f5f9; } .knB span{ min-width:3.6em; text-align:center; } .ovRow .knR{ display:none; } .ovRow .knR.rwK{ display:flex; justify-content:center; font-size:.92em; } .ovRow .rwT{ text-align:center; min-height:1.35em; } .rwK .knB span{ min-width:4.2em; }
+    @media (max-width:700px){ .twoS{ display:grid; grid-template-columns:1fr 1fr; gap:0 1em; } .twoS > div + div{ margin-top:0; } .twoS{ gap:0 .7em; } .twoS > div{ min-width:0; } .twoS .stepr{ gap:.12em; } .twoS .stepr span{ min-width:0; } .twoS .stepr b{ min-width:1.7em; } }
+    .tk{ color:#15803d; } .bigP{ text-align:center; font-size:2.3em; line-height:1.15; padding:.05em 0 .12em; } .bigP .eqn{ font-size:1em; }
+    @media (max-width:700px){ .ovCard .rack{ display:grid; grid-template-columns:1fr 1fr; gap:0 .9em; } .ovCard .bigP{ display:none; } } .prG{ display:grid; grid-template-columns:repeat(2, 1fr); gap:.32em; margin:.35em 0; } .prG .ovChip{ justify-content:center; padding:.34em .3em; box-shadow:none; white-space:nowrap; min-width:0; } .prG.k{ grid-template-columns:repeat(auto-fit, minmax(2.7em, 1fr)); }
+    .tst{ width:100%; border-collapse:collapse; font-weight:750; margin:.1em 0; } .tst td{ padding:.16em .3em; border-bottom:1px solid var(--border); vertical-align:top; } .tst td:first-child{ font-family:var(--mathFont); font-size:1.1em; } .tst .y{ color:#15803d; font-weight:900; } .tst .n{ color:#b91c1c; font-weight:900; }
+    .ownGrid select, .ownGrid textarea{ width:100%; min-width:0; box-sizing:border-box; } .ownGrid textarea{ font:600 15px/1.4 var(--uiFont); padding:.5em .65em; border:1.5px solid var(--border); border-radius:10px; resize:vertical; } .oVs{ grid-column:1/-1; display:grid; grid-template-columns:1fr 1fr; gap:.5em .9em; } .oV{ display:flex; flex-direction:column; gap:.2em; font-weight:800; font-size:14px; } .oV small{ font-weight:650; color:var(--muted); } .oV input{ width:100%; box-sizing:border-box; }
+    .exA{ font-size:1.05em; } .bigP .rad{ font-size:.94em; } .bigE .rad{ font-size:.96em; }
+    .rnd{ display:grid; gap:0; margin:.2em 0; } .rnd .stepr{ margin:.12em 0; } .opR{ display:flex; align-items:center; gap:.5em; font-weight:800; margin:.25em 0; } .opR span{ flex:1; } .opR .opB{ min-width:3em; justify-content:center; padding:.2em .5em; box-shadow:none; font:800 1.25em/1 var(--mathFont); } .kc.sf{ background:#b45309; }
+    @media (max-width:700px){ .rnd{ grid-template-columns:1fr 1fr; gap:0 1em; } .rnd .stepr{ gap:.3em; } .opR .opB{ min-width:2.3em; } } @media (max-width:385px){ .rnd{ grid-template-columns:1fr; } .ovCard .rack .stepr{ gap:.15em; } .ovCard .rack .stepr b{ min-width:1.6em; } }
+    .ownK{ display:flex; flex-wrap:wrap; gap:6px; } .ownKb{ appearance:none; border:1.5px solid #c7d2fe; background:#eef2ff; color:#3730a3; border-radius:9px; font:800 17px/1 var(--mathFont); min-width:38px; min-height:38px; padding:0 8px; cursor:pointer; } .ownKb:hover{ background:#e0e7ff; }
+    @media (max-height:480px) and (orientation:landscape){ #qFigBox{ display:none; } #qSlot .prb{ font-size:.5em; line-height:1.36; } #qSlot .prb + .prb{ margin-top:.3em; } .ownPop{ gap:6px; padding:10px 14px; } .qSlotWrap{ padding-top:0; } }
+    /* in larger text the choices in a card grow with the card, not on their own, or they run past its edge on an iPad */
+    .ovCard .eqE{ display:inline-block; max-width:100%; white-space:normal; vertical-align:baseline; } .app:is([data-fsz="m"],[data-fsz="l"]) .ovCard .sgB{ flex-wrap:wrap; } .app:is([data-fsz="m"],[data-fsz="l"]) .ovCard .sgB .ovChip{ min-width:min-content; } .app[data-fsz="m"] .ovCard .stepr, .app[data-fsz="m"] .ovCard .vSay, .app[data-fsz="m"] .ovCard .vHead{ font-size:.93em; } .app[data-fsz="l"] .ovCard .stepr, .app[data-fsz="l"] .ovCard .vHead{ font-size:.85em; } .app[data-fsz="l"] .ovCard .vSay{ font-size:.76em; overflow-wrap:anywhere; } .app[data-fsz="l"] .ovCard .askL.two .ovChip, .app[data-fsz="l"] .ovCard .prG .ovChip{ font-size:.8em; padding-left:.4em; padding-right:.4em; min-width:0; }
+    @media (max-width:700px){ .boardMain .boardWrap{ height:clamp(400px,112vw,500px); } .boardMain .boardWrap.liveB{ height:clamp(500px,136vw,590px); } }
+    @media (max-width:700px){ .app[data-fsz="m"] .ovRow .ovChip{ font-size:.92em; } .app[data-fsz="l"] .ovRow .ovChip{ font-size:.84em; padding-top:.3em; padding-bottom:.3em; } }
+    .app[data-fsz="m"] .ovCard .ovChip, .app[data-fsz="l"] .ovCard .ovChip{ font-size:.95em; } .app[data-fsz="m"] .ovCard .ovBtns .ovChip, .app[data-fsz="l"] .ovCard .ovBtns .ovChip{ font-size:.86em; }
+    .bigS{ font-size:1.7em; line-height:1.35; }
+    .eqBig.sm{ font-size:.88em; padding:.45em 0 .55em; }
+    .scr{ display:flex; flex-wrap:wrap; gap:.3em .5em; margin:.1em 0 .4em; font-weight:850; } .scr span{ flex:1 1 5.4em; min-width:0; box-sizing:border-box; border:2px solid; border-radius:.7em; padding:.2em .6em; display:flex; justify-content:space-between; } .scr b{ font-size:1.15em; } .tO{ color:#9a3412; } .tT{ color:#0f766e; } .tP{ color:#5b21b6; } .scr .tO{ background:#ffedd5; border-color:#ea580c; } .scr .tP{ background:#ede9fe; border-color:#7c3aed; } .scr .tT{ background:#ccfbf1; border-color:#0d9488; }
+    .thS{ display:flex; align-items:center; } .ovCard .thS b{ flex:1; text-align:center; min-width:0; line-height:1.2; white-space:normal; font-size:.98em; } .lab4.c{ text-align:center; color:var(--muted); font-weight:750; } .prG .ovChip{ font-size:.92em; }
+    .ckL{ font-weight:800; color:#9f1239; } .ckL.y{ color:#15803d; }
+      .ownGrid input{ font-family:var(--mathFont); } .bxR{ display:flex; flex-wrap:wrap; gap:.3em; align-items:center; margin:.35em 0; } .bxR .bx{ border:2px solid #334155; border-radius:.5em; padding:.12em .5em; font-weight:850; }
+    .ovCard .eqn, .askL .eqn{ font-size:1.1em; } .ovCard .vSay .nw{ font-size:1.06em; } .abL{ display:inline-block; min-width:1.35em; text-align:center; background:#e0e7ff; color:#3730a3; border-radius:.35em; font:900 .8em/1.45 var(--uiFont); margin-right:.25em; vertical-align:.06em; }
+    .wyB{ container-type:inline-size; display:grid; grid-template-columns:1fr 1fr; gap:.3em; margin:.35em 0; } .wyB .ovChip{ min-width:0; justify-content:center; padding:.3em .25em; box-shadow:none; white-space:nowrap; font-size:.84em; font-size:min(.9em,6.1cqw) !important; }
+    @media (min-width:386px) and (max-width:700px){ .app .rnd.rnd2{ grid-auto-flow:column; grid-template-rows:repeat(3,auto); } }
   </style>
-<!--@HEAD@-->
-</head>
+<!--@HEAD@--></head>
 <body>
   <div class="app" id="app">
     <header class="mmtTopbar">
       <!--@BRAND@-->
-      <div class="mmtTopTitle">Fraction of an Amount &mdash; Divide, Then Multiply</div>
+      <div class="mmtTopTitle">How Much Is One Part?</div>
       <div class="topActions">
         <div class="menuWrap">
           <button class="btn" id="settingsBtn" type="button" aria-haspopup="true" aria-expanded="false">Settings &#9662;</button>
           <nav class="dropMenu settingsMenu" id="settingsMenu" aria-label="Settings">
             <div class="settingsHead">New questions</div>
-            <label class="selRow"><span>Fractions</span>
-              <select id="setSel" aria-label="Which fractions">
-                <option value="s3" selected>Halves, quarters, fifths, tenths</option>
-                <option value="s3plus">+ thirds, sixths, eighths</option>
-                <option value="all">Any, 2nds to 12ths</option>
-              </select>
-            </label>
-            <label class="selRow"><span>Top number</span>
-              <select id="numSel" aria-label="Unit or non-unit fractions">
-                <option value="mixed" selected>Mixed</option>
-                <option value="unit">Unit fractions only (1 on top)</option>
-                <option value="nonunit">More than one part</option>
-              </select>
-            </label>
-            <label class="selRow"><span>Amounts</span>
-              <select id="sizeSel" aria-label="Amount size">
-                <option value="small" selected>One part up to 10</option>
-                <option value="large">Larger &mdash; one part up to 25</option>
-              </select>
-            </label>
-            <p class="settingsNote" id="setNote"></p>
+            <label class="selRow" id="levRow"><span>Level</span>
+              <select id="levSel" aria-label="Level"><option value="mix">Mixed</option><option value="sweet">Sweet: one part, and reading the bar</option><option value="mild">Mild: some parts, and a choice to test</option><option value="med">Medium: hours and metres, and the other order</option><option value="spicy">Spicy: find the whole from a part</option></select></label>
+            <div class="settingsRule" role="separator"></div>
+            <div class="settingsHead">Steps</div>
+            <label class="sw" id="whatRow"><input type="checkbox" id="whatToggle"><span class="track"></span><span>The extra questions</span></label>
+            <label class="sw" id="temRow"><input type="checkbox" id="temToggle"><span class="track"></span><span>Tempting mistakes</span></label>
             <div class="settingsRule" role="separator"></div>
             <div class="settingsHead">On screen</div>
+            <label class="selRow"><span>Parts</span><select id="ptSel" aria-label="Which fractions to use"><option value="s3">halves, quarters, fifths, tenths</option><option value="all">thirds, sixths, eighths too</option></select></label>
+            <label class="sw" id="onesRow"><input type="checkbox" id="onesToggle"><span class="track"></span><span>Show the ones in the bar</span></label>
             <!--@FSZ@-->
-            <label class="sw"><input type="checkbox" id="onesToggle"><span class="track"></span><span>Show the ones</span></label>
-            <label class="sw"><input type="checkbox" id="namesToggle" checked><span class="track"></span><span>Name each part (<span class="mf"><span>1</span><span>5</span></span>)</span></label>
-            <label class="sw"><input type="checkbox" id="checkToggle"><span class="track"></span><span>Check: the parts make the whole</span></label>
-            <label class="sw"><input type="checkbox" id="otherToggle"><span class="track"></span><span>The other order: multiply first</span></label>
-            <label class="selRow"><span>Speed</span>
-              <select id="speedSel" aria-label="Animation speed">
-                <option value="1.5">Calm</option>
-                <option value="1" selected>Normal</option>
-                <option value="0.6">Quick</option>
-                <option value="0">Straight there</option>
-              </select>
-            </label>
-            <p class="settingsNote">Keys: &rarr; / Enter next, &larr; back, Space new question, A new amount, T switch the form (1&ndash;5 pick one), V focus on the notation (&larr; &rarr; switch the form there), O the ones, P panel, F full screen.</p>
           </nav>
         </div>
         <!-- mmt-links -->
         <!-- /mmt-links -->
-        <button class="btn btn-primary" id="newBtn" type="button" title="New question (Space)">New question</button>
+        <button class="btn btn-primary" id="newBtn" type="button" title="New question (Enter)">New question</button>
       </div>
     </header>
 
     <main class="layout">
       <section class="card boardCard" id="boardCard">
         <div class="boardTop">
-          <div class="ftLeft">
-            <span class="partsChip is-whole" id="partsChip">1 whole</span>
-            <button class="onesBtn" id="onesBtn" type="button" aria-pressed="false" title="Show the amount as ones (O)"><span class="onesIco" aria-hidden="true"></span><span>Ones</span></button>
+          <div class="modeSwitch" id="modeSw" role="tablist" aria-label="Part">
+            <button class="modeBtn" id="mode1" role="tab" aria-selected="true" type="button" title="Find it (1)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="8" width="20" height="8" rx="1"/><path d="M7 8v8M12 8v8M17 8v8"/><path d="M2 8h5v8H2z" fill="currentColor" stroke="none" opacity=".45"/></svg></span>
+              <span class="txt">Find it<small>2/5 of 20</small></span>
+            </button>
+            <button class="modeBtn" id="mode2" role="tab" aria-selected="false" type="button" title="Write it (2)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h11M4 18h14"/></svg></span>
+              <span class="txt">Write it<small>2 × (20 ÷ 5)</small></span>
+            </button>
+            <button class="modeBtn" id="mode3" role="tab" aria-selected="false" type="button" title="Which is more? (3)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="12" height="6" rx="1"/><rect x="2" y="14" width="20" height="6" rx="1"/><path d="M8 4v6M7 14v6M12 14v6M17 14v6"/></svg></span>
+              <span class="txt">Which is more?<small>1/2 of 16, 1/4 of 40</small></span>
+            </button>
           </div>
-          <div class="topRight">
-            <span class="typeTag purple">MA3-RQF-02</span>
-            <!--@ICONS@-->
-          </div>
+          <!--@INC relate/topright.html@-->
         </div>
-        <div class="eqCard" id="eqCard">
-          <button class="focusBtn" id="focusBtn" type="button" title="Focus on the notation (V)" aria-label="Focus on the notation">
-            <svg class="icOpen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2M8.5 11h5M11 8.5v5"/></svg>
-            <svg class="icClose" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>
-          </button>
-          <div class="sentence" id="sentence" aria-live="polite"></div>
-          <div class="eqBar">
-            <div class="nTog" role="group" aria-label="Write the question as">
-              <span class="nTogLab">Write it as</span>
-              <div class="seg2">
-                <button id="nFrac" type="button" aria-pressed="true" title="Fraction notation (T)"></button>
-                <button id="nUnit" type="button" aria-pressed="false" title="That many groups of one part (T)"></button>
-                <button id="nOps" type="button" aria-pressed="false" title="Divide, then multiply (T)"></button>
-                <button id="nOps2" type="button" aria-pressed="false" title="Divide, then multiply (T)"></button>
-                <button id="nQuot" type="button" aria-pressed="false" title="The division written as a fraction (T)"></button>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="boardWrap" id="boardWrap">
-          <div class="barArea">
-            <div class="braceTop off" id="braceTop"><div class="btLine"></div><div class="btLab" id="btLab"></div></div>
-            <div class="bar" id="bar"></div>
-            <div class="braceBot" id="braceBot"><div class="bb" id="bb" hidden></div><div class="bbLab" id="bbLab"></div></div>
-          </div>
-        </div>
-        <div class="hint" id="hint" aria-live="polite"></div>
-        <!--@MINISTEPS@-->
+        <div class="storyBar" id="storyBar" aria-live="polite"></div>
+        <!--@INC relate/boardmain.html@-->
       </section>
 
-      <aside class="side">
-        <section class="card panel" aria-label="The question">
-          <div class="pHead"><span class="pTitle">The question</span></div>
-          <div class="editQ">
-            <span class="editFr"><input id="inA" type="number" inputmode="numeric" aria-label="Top number"><span class="rule"></span><input id="inB" type="number" inputmode="numeric" aria-label="Bottom number"></span>
-            <span class="wOf">of</span>
-            <input id="inN" class="wide" type="number" inputmode="numeric" aria-label="The amount">
-            <button class="chipBtn" id="goBtn" type="button" style="margin-left:6px">Use</button>
-          </div>
-          <div class="editMsg" id="editMsg" role="alert"></div>
-          <div class="qBtns">
-            <button class="chipBtn" id="amtBtn" type="button" title="Keep the fraction, change the amount (A)">&#9860; New amount</button>
-          </div>
-        </section>
-
-        <section class="card panel storyPanel" aria-label="What we wrote">
-          <div class="pHead"><span class="pTitle">What we wrote</span><span class="pCount" id="stepCount"></span></div>
-          <div class="storyScroll" id="storyScroll"><div id="story" aria-live="polite"></div></div>
-          <!--@STEPROW@-->
-          <div class="keyHint"><kbd>&rarr;</kbd>/<kbd>&larr;</kbd> step &middot; <kbd>Space</kbd> new question &middot; <kbd>A</kbd> new amount &middot; <kbd>T</kbd> form &middot; <kbd>V</kbd> focus &middot; <kbd>F</kbd> full screen</div>
-        </section>
-      </aside>
+      <!--@INC relate/side.html@-->
     </main>
   </div>
 
-  <div class="focusVeil" id="focusVeil" hidden></div>
-  <div id="flyLayer" aria-hidden="true"></div>
+  <!--@INC relate/qcard.html@-->
+
 <script>
 /*@SHELL_JS@*/
 </script>
 <script>
 (function(){
   "use strict";
+/*@INC relate/util.js@*/
 
-  const $ = id => document.getElementById(id);
-  const sleep = ms => new Promise(r => setTimeout(r, ms));
+/*@INC relate/bits.js@*/
 
-  /* Stage 3 names halves, quarters, fifths and tenths for fractions of a
-     quantity (MA3-RQF-02), so that is the default set. */
-  const FRAC_SETS = {
-    s3:     [2,4,5,10],
-    s3plus: [2,3,4,5,6,8,10],
-    all:    [2,3,4,5,6,7,8,9,10,11,12]
+  /* =====================================================================
+     HOW MUCH IS ONE PART?: settings
+     ===================================================================== */
+  const STORE = "mmt.oneParts.v1";
+  const TABS = [1, 2, 3];
+  const TAG = { 1:"Find it", 2:"Write it", 3:"Which is more?" };
+  const SET0 = { tab:1, lev:"mix", what:true, tem:false, pt:"s3", ones:false };
+
+/*@INC relate/stage.js@*/
+
+/*@INC relate/steps.js@*/
+
+/*@INC relate/parts.js@*/
+
+/*@INC relate/equ.js@*/
+
+/*@INC relate/solve.js@*/
+
+/*@INC relate/route.js@*/
+
+/*@INC relate/pbar.js@*/
+
+  /* =====================================================================
+     WORDS AND SMALL PARTS
+     ===================================================================== */
+  const jcp = z => JSON.parse(JSON.stringify(z)), Y = (words, why) => [words, /^(No|None|Not|Nothing|Never)\b/.test(words) ? `Right: ${why}` : /^Yes\b/.test(words) ? `Right: ${why}` : Yes(why)], ms = (n, o) => Object.assign(o, { ms:n }), up1 = z => z.charAt(0).toUpperCase() + z.slice(1), low2 = z => z.charAt(0) === "<" ? z : z.charAt(0).toLowerCase() + z.slice(1), WN = wN, near = (a, b) => Math.abs(a - b) < 1e-7;
+  const hx = s => exH(s), eqx = (l, r) => `<span class="nw eqn">${l} = ${r}</span>`, LN = (T, o) => LINE(`<span class="eqn">${T}</span>`, o), tF = (n, d) => `${n}/${d}`;
+  /* a number of parts, in its biggest parts: [3, 5] from 6/10 */
+  const big = (n, d) => { const g = HC(n, d) || 1; return [n / g, d / g]; }, bF = (n, d) => { const [a, b] = big(n, d); return b === 1 ? String(a) : fH(a, b); };
+
+  /* ---------------- steps ---------------- */
+  const REVEAL = [], live = add => add("live", "Explore", TIP[S.set.tab], liveD());
+  const VD = { a:"Always", s:"Sometimes", n:"Never" };
+  const callS = (add, tip, st0, q, ok) => add("gs", "What do you think?", tip, { dur:700, st0, ask:{ q, keep:true, hold:true, ok, why:{}, opts:Object.keys(VD).map(k => [k, VD[k]]) } });
+  const temS = (add, q, opts, o) => add("tm", "What would you say?", "A student has a reason.", Object.assign({ ask:askD(q, opts) }, o || {}));
+  /* the picture goes from A to B when the right answer is chosen. o.bad: a picture for a wrong one, { b, c } */
+  const mv = (A, B, ask, t, o) => Object.assign({ st0:A, ask:ms(t || 1400, ask), stV:z => z === "a" ? B : o && o.bad && o.bad[z] || A, fin:() => B }, o || {});
+  /* the same wrong pictures, whatever place their words end up in: [words, why, picture] */
+  const askB = (q, L, o) => { const A = askD(q, L.map(z => z && z.slice(0, 2)), o), bad = {}; A.opts.forEach(([id, w]) => { const z = L.find(y => y && y[2] && y[0] === w); if(z && id !== "a") bad[id] = z[2]; }); return [A, bad]; };
+  const mvK = (A, B, q, L, t, o) => { const [a, bad] = askB(q, L); return mv(A, B, a, t, Object.assign({ bad }, o || {})); };
+  /* choices that are numbers: a wrong one worth the same as the right one, or as another, is left out. L: [[value, words, why, picture] …], the right one first */
+  const numL = L => { const sn = []; return L.filter(z => { if(!z || sn.some(v => near(v, z[0]))) return false; sn.push(z[0]); return true; }).map((z, i) => i ? z.slice(1) : Y(z[1], z[2])); };
+  const mvN = (A, B, q, L, t, o) => mvK(A, B, q, numL(L), t, o);
+  /* =====================================================================
+     THE QUESTIONS. A bar is the whole amount. Cut it into equal parts, and ask how much one part is
+     1  { k:"un", d, A } 1/d of A · { k:"nu", n, d, A } n/d of A · { k:"mu", n, d, A, u, wh } of 1 hour, 1 metre … · { k:"bk", n, d, v } n/d of a number is v
+     2  { k:"ma", n, d, A } n × (A ÷ d) on the bar · { k:"oo", n, d, A } the odd one out · { k:"or", n, d, A } multiply first? · { k:"cm", n, d, A } A × n/d and n/d of A
+     3  { k:"wh", n, d, A, B } the same part of two amounts · { k:"bt", a:[n, d, A], b:[n, d, B] } which is more? · { k:"sm", n, d, A, B } the same amount, as a part of B · { k:"wb", a:[n, d], b:[n, d], v } two missing wholes
+     BANK halves, quarters, fifths and tenths · BANKX thirds, sixths and eighths as well (Settings)
+     ===================================================================== */
+  const BANK = {
+    un:[[4, 20], [5, 30], [2, 18], [10, 60], [4, 28], [5, 45], [10, 80], [4, 36]],
+    nu:[[2, 5, 20], [3, 4, 24], [3, 5, 30], [7, 10, 50], [3, 4, 20], [4, 5, 35], [3, 10, 40], [2, 5, 45]],
+    mu:[[3, 4, 60, "minutes", "1 hour"], [3, 10, 100, "centimetres", "1 metre"], [2, 5, 1000, "grams", "1 kilogram"], [7, 10, 1000, "metres", "1 kilometre"], [3, 4, 24, "hours", "1 day"], [3, 5, 60, "minutes", "1 hour"], [3, 4, 1000, "millilitres", "1 litre"], [4, 5, 100, "cents", "1 dollar"]],
+    bk:[[3, 4, 18], [2, 5, 12], [3, 10, 21], [4, 5, 20], [3, 4, 27], [2, 5, 8], [7, 10, 35], [3, 5, 24]],
+    ma:[[2, 5, 20], [3, 4, 24], [3, 5, 15], [3, 10, 40], [3, 4, 16], [4, 5, 30], [2, 5, 35]],
+    oo:[[2, 5, 20], [3, 4, 12], [2, 5, 30], [4, 5, 20], [3, 10, 30], [3, 4, 24]],
+    or:[[2, 5, 20], [3, 4, 12], [2, 5, 15], [3, 4, 20], [3, 5, 10], [3, 10, 20], [2, 5, 30]],
+    cm:[[2, 5, 10], [3, 4, 8], [1, 2, 12], [3, 5, 10], [1, 4, 12], [3, 10, 10], [2, 5, 5]],
+    wh:[[1, 2, 12, 20], [1, 4, 8, 20], [2, 5, 10, 15], [1, 5, 10, 25], [3, 4, 8, 12], [1, 10, 20, 50], [1, 2, 10, 14]],
+    bt:[[[1, 2, 16], [1, 4, 40]], [[3, 4, 12], [1, 2, 20]], [[4, 5, 10], [1, 2, 18]], [[1, 2, 14], [1, 5, 40]], [[3, 5, 15], [1, 4, 40]], [[3, 4, 8], [3, 10, 30]], [[1, 4, 36], [1, 10, 80]]],
+    sm:[[3, 4, 20, 30], [2, 5, 30, 24], [3, 5, 20, 16], [4, 5, 10, 16], [1, 2, 20, 25], [3, 10, 40, 15], [1, 4, 40, 20], [3, 5, 30, 20]],
+    wb:[[[3, 4], [2, 5], 12], [[4, 5], [2, 5], 20], [[1, 2], [3, 4], 18], [[3, 10], [3, 4], 12], [[3, 5], [1, 2], 15], [[4, 5], [1, 4], 8]] };
+  const BANKX = {
+    un:[[3, 24], [6, 42], [8, 40], [3, 27], [6, 30], [8, 56]], nu:[[2, 3, 24], [5, 6, 30], [3, 8, 40], [2, 3, 18], [5, 8, 24], [4, 6, 24]], mu:[[2, 3, 60, "minutes", "1 hour"], [5, 6, 60, "minutes", "1 hour"], [3, 8, 24, "hours", "1 day"], [5, 12, 24, "hours", "1 day"]], bk:[[2, 3, 18], [5, 6, 30], [3, 8, 24], [5, 8, 20]],
+    ma:[[2, 3, 18], [5, 6, 24], [3, 8, 32]], oo:[[2, 3, 18], [5, 6, 30]], or:[[2, 3, 15], [5, 6, 12], [3, 8, 16]], cm:[[2, 3, 9], [1, 3, 12], [5, 6, 6]], wh:[[1, 3, 9, 15], [2, 3, 6, 12]], bt:[[[2, 3, 15], [1, 2, 24]], [[5, 6, 12], [1, 3, 36]], [[3, 8, 16], [1, 6, 42]]], sm:[[2, 3, 18, 16], [5, 6, 12, 15], [3, 8, 32, 18]], wb:[[[2, 3], [1, 2], 10], [[5, 6], [2, 3], 20], [[3, 8], [3, 4], 12]] };
+  const MKQ = { un:z => ({ k:"un", d:z[0], A:z[1] }), mu:z => ({ k:"mu", n:z[0], d:z[1], A:z[2], u:z[3], wh:z[4] }), bk:z => ({ k:"bk", n:z[0], d:z[1], v:z[2] }), wh:z => ({ k:"wh", n:z[0], d:z[1], A:z[2], B:z[3] }), bt:z => ({ k:"bt", a:z[0], b:z[1] }), sm:z => ({ k:"sm", n:z[0], d:z[1], A:z[2], B:z[3] }), wb:z => ({ k:"wb", a:z[0], b:z[1], v:z[2] }) }; ["nu", "ma", "oo", "or", "cm"].forEach(k => { MKQ[k] = z => ({ k, n:z[0], d:z[1], A:z[2] }); });
+  const KND = { 1:["un", "nu", "mu", "bk"], 2:["ma", "oo", "or", "cm"], 3:["wh", "bt", "sm", "wb"] }, bankOf = k => S.set.pt === "all" ? BANK[k].concat(BANKX[k]) : BANK[k];
+  const outcomeOf = () => ["MA3-RQF-02", "Determines ½, ¼, ⅕ and ⅒ of measures and quantities"];
+  const TIP = { 1:"Slide the shading, or the end of the bar.", 2:"Slide the shading, or the end of the bar.", 3:"Slide the shading, or the end of a bar." };
+  function derive(q){ const R = {}; if(q.k === "bk"){ R.p = nrm(q.v / q.n); R.A = nrm(R.p * q.d); R.v = q.v; } else if(q.d && q.A){ R.n = q.n || 1; R.A = q.A; R.p = nrm(q.A / q.d); R.v = nrm(R.p * R.n); } return R; }
+
+  /* ---------------- words and pictures ---------------- */
+  const PIC0 = () => PB({ R:[BR("a", { L:20 })] }), N0 = v => vs(nrm(v), 3), nb = v => "'" + N0(v), f_ = (n, d) => fH(n, d), fo = (n, d, A) => `${f_(n, d)} of ${A}`, EX = s => `<span class="nw eqn">${s}</span>`, ONES = () => S.set.ones ? 1 : 0;
+  function PIC(sp, b, A, B, t){ pbarS(sp, b, A, B, t); const k = G.kb; if(k) G.kn = k.K.map(z => ({ at:p => Math.abs(p[0] - z.x) < Math.max(22, G.u * 1.25) && Math.abs(p[1] - z.y) < k.h * .75 ? { off:z.x - p[0] } : null, set:(p, h, L) => setHd(L, z.i, z.k, (p[0] + h.off - k.x) / k.s) })); }
+  /* one bar of A, n of d parts shaded. o.lab the amount in each part, o.v the amount that is shaded */
+  const one = (A, n, d, o) => { o = o || {}; const v = A * n / d; return PB({ mx:o.mx || 0, note:o.note || "", R:[BR("a", Object.assign({ L:A, d, n, c:o.c == null ? 1 : o.c, lab:o.lab || "", lN:o.lN == null ? null : o.lN, oc:ONES(), f:o.f || 0, tp:o.tp || [[0, A, o.top == null ? nb(A) : o.top]], bt:o.bt || (o.v ? [[0, v, o.v, COL.start]] : []) }, o.r || {}))].concat(o.R || []) }); };
+  /* parts of a wrong size, and where they end */
+  const badP = (A, d, p) => p * d > A * 1.9 || p <= 0 ? null : PB({ mx:Math.max(A, p * d), R:[BR("a", { L:A, tp:[[0, A, nb(A)]], y:0 }), BR("x", { L:p * d, d, c:1, lab:nb(p), y:1, dsh:1, bt:[[0, p * d, nb(p * d), COL.red]] })] });
+  const parts = (n, u) => `${n} ${n === 1 ? "part" : "parts"}`;
+
+  /* ---------------- tab 1, Sweet: one part ---------------- */
+  function stepsUn(add, q, R, set){
+    const { d, A } = q, p = R.p, f = f_(1, d), ds = [2, 4, 5, 10].concat(set.pt === "all" ? [3, 6, 8] : []), d2 = ds.filter(z => z !== d && A % z === 0).sort((x, y) => Math.abs(x - d) - Math.abs(y - d))[0];
+    add("ct", "Cut the bar", `The whole bar is ${A}.`, Object.assign({ dur:700 }, mvK(one(A, 0, 1), one(A, 1, d), `You want ${f} of it. How many equal parts do you cut it into?`, [Y(String(d), `the bottom number says how many equal parts the whole has. One of them is shaded.`), d !== A ? [String(A), `That gives ${A} ones. You want ${WN(d)} equal parts.`, one(A, 0, A)] : null, [String(d + 1), `Then each part is ${f_(1, d + 1)}.`, one(A, 1, d + 1)], [String(2 * d), `Then each part is ${f_(1, 2 * d)}.`, one(A, 1, 2 * d)]], 1100)));
+    add("on", "How much is one part?", `${d} equal parts make ${A}.`, mvN(one(A, 1, d, { v:"?" }), one(A, 1, d, { lab:nb(p), v:nb(p) }), "How much is in one part?", [[p, N0(p), `${A} shared into ${d} equal parts is ${N0(p)}. ${d} × ${N0(p)} is ${A}.`], [d, String(d), `${d} is how many parts there are. ${d} parts of ${d} make ${d * d}.`, badP(A, d, d)], [A - d, String(A - d), `That takes ${d} away. Share ${A} into ${d} equal parts.`], [p + 1, N0(p + 1), `${d} parts of ${N0(p + 1)} make ${N0(d * (p + 1))}.`, badP(A, d, p + 1)], A === 4 && d === 2 ? [1, "1", `2 parts of 1 make 2.`, badP(A, d, 1)] : null], 900, { w:[LN(`${fo(1, d, A)} = ${N0(p)}`, { gate:"on", ans:true })] }));
+    add("wr", "Another way to say it", "Look at what you did to the bar.", { st0:one(A, 1, d, { lab:nb(p), v:nb(p) }), ask:askD(`Which says the same as ${fo(1, d, A)}?`, [Y(EX(`${A} ÷ ${d}`), `you shared ${A} into ${d} equal parts, and took one.`), [EX(`${d} ÷ ${A}`), `That shares ${d} into ${A} parts.`], near(A - d, p) ? [EX(`${A} + ${d}`), `That is ${A + d}.`] : [EX(`${A} − ${d}`), `That is ${A - d}.`], [EX(`${A} × ${d}`), `That is ${A * d}.`]]), w:[LN(`${fo(1, d, A)} = ${A} ÷ ${d}`, { gate:"wr" })] });
+    if(set.what && d2){ const p2 = A / d2, more = p > p2 ? [d, d2, p, p2] : [d2, d, p2, p], two = l => PB({ R:[BR("a", { L:A, d, n:1, c:1, y:0, oc:ONES(), lab:l ? nb(p) : "", tp:[[0, A, nb(A)]] }), BR("b", { L:A, d:d2, n:1, c:1, y:1, f:1, oc:ONES(), lab:l ? nb(p2) : "" })] }); add("cm", "Which is more?", `${fo(1, d, A)}, or ${fo(1, d2, A)}?`, mvK(two(0), two(1), "Which one is more?", [Y(f_(1, more[0]), `fewer parts, so each part is bigger: ${N0(more[2])}. The other one is ${N0(more[3])}.`), [f_(1, more[1]), `${more[1]} is a bigger number, but more parts means smaller parts.`], ["They are the same", "Look how long one part is in each bar."]], 800, { w:[LN(`${fo(1, d2, A)} = ${A} ÷ ${d2} = ${N0(p2)}`, { gate:"cm" })] })); }
+    if(set.tem && !near(A - d, p)) temS(add, `A student says ${fo(1, d, A)} is ${A - d}, because you take away ${d}. What would you say?`, [Y("A fraction of an amount is a part of it", `cut it into ${d} equal parts, and take one: ${N0(p)}.`), ["That is right", `Do ${d} parts of ${A - d} make ${A}?`], near(p, d) ? [`It is ${d + 1}`, `${d} parts of ${d + 1} make ${d * (d + 1)}.`] : [`It is ${d}`, `${d} parts of ${d} make ${d * d}.`]]);
+    live(add);
+  }
+  /* ---------------- tab 1, Mild: more than one part ---------------- */
+  function stepsNu(add, q, R, set){
+    const { n, d, A } = q, { p, v } = R, f = f_(n, d), x = n / d, hf = near(x, .5), sm = x < .5, vx = nrm(A / n * d), B = one(A, n, d), C = one(A, n, d, { lab:nb(p) });
+    if(!hf) add("hf", "More or less than half?", `The whole bar is ${A}. Half of it is ${N0(A / 2)}.`, Object.assign({ dur:700 }, mvK(one(A, 0, 1), B, `Is ${fo(n, d, A)} more or less than ${N0(A / 2)}?`, [Y(sm ? "Less" : "More", `half of ${d} parts is ${nB(d / 2)}, and ${n} is ${sm ? "less" : "more"} than that.`), [sm ? "More" : "Less", `Half of ${d} parts is ${nB(d / 2)}.`], ["The same", `That would be ${nB(d / 2)} parts.`]], 1100)));
+    add("on", "How much is one part?", `${d} equal parts make ${A}.`, mvN(B, C, "How much is in one part?", [[p, N0(p), `${A} ÷ ${d} is ${N0(p)}.`], [A / n, near(A / n, Math.round(A / n)) ? N0(A / n) : `${A} ÷ ${n}`, `The bar has ${d} equal parts, not ${n}.`], [d, String(d), `${d} is how many parts there are.`, badP(A, d, d)], [p + 1, N0(p + 1), `${d} parts of ${N0(p + 1)} make ${N0(d * (p + 1))}.`, badP(A, d, p + 1)], [p + 2, N0(p + 2), `${d} parts of ${N0(p + 2)} make ${N0(d * (p + 2))}.`, badP(A, d, p + 2)]], 800, { w:[LN(`1 part = ${A} ÷ ${d} = ${N0(p)}`, { gate:"on" })] }));
+    add("tk", "Take the shaded parts", `${up1(WN(n))} parts of ${N0(p)}.`, mvN(C, one(A, n, d, { lab:nb(p), v:nb(v) }), `How much is ${fo(n, d, A)}?`, [[v, N0(v), `${n} × ${N0(p)} is ${N0(v)}.`], [A - v, N0(A - v), "That is the part that isn’t shaded."], [p, N0(p), "That is only one part."], [p + n, N0(p + n), `That is ${N0(p)} and ${n} more ones. Take ${n} <b>parts</b>.`], [v + 1, N0(v + 1), "Count the parts again."]], 800, { w:[LN(`${fo(n, d, A)} = ${n} × ${N0(p)} = ${N0(v)}`, { gate:"tk", ans:true })] }));
+    if(set.what) add("rs", "The rest of it", `${parts(d - n)} ${d - n === 1 ? "isn’t" : "aren’t"} shaded.`, mvN(one(A, n, d, { lab:nb(p), v:nb(v) }), one(A, n, d, { lab:nb(p), bt:[[0, v, nb(v), COL.start], [v, A, nb(A - v), COL.ans]] }), `How much is the rest?`, [[A - v, N0(A - v), `it is ${fo(d - n, d, A)}. ${N0(v)} and ${N0(A - v)} make ${A}.`], [v, N0(v), "That is the shaded part."], [A - p, N0(A - p), `That takes away only one part.`], [A - v + p, N0(A - v + p), `That and ${N0(v)} make more than ${A}.`], [A - v + 1, N0(A - v + 1), `That and ${N0(v)} make ${A + 1}.`]], 800, { w:[LN(`${fo(d - n, d, A)} = ${A} − ${N0(v)} = ${N0(A - v)}`, { gate:"rs" })] }));
+    if(set.tem && n > 1) temS(add, `A student divides by the top and multiplies by the bottom: ${A} ÷ ${n} × ${d}. What would you say?`, [Y(`That is more than ${A}`, `${f} is a part of it, so it is less than ${A}. The bottom number says how many parts to cut.`), ["That is right", `Work it out. Is it less than ${A}?`], ["It makes no difference", `${A} ÷ ${d} × ${n} is ${N0(v)}.`]]);
+    live(add);
+  }
+  /* ---------------- tab 1, Medium: a part of 1 hour, 1 metre … ---------------- */
+  function stepsMu(add, q, R, set){
+    const { n, d, A, u, wh } = q, { p, v } = R, f = f_(n, d), T = { [A]:1 }, bad = [10, 100, 1000, 60, 24, 12].filter(z => z !== A && !T[z]), b2 = A === 60 || A === 24 ? [100, A === 60 ? 24 : 12] : A === 100 ? [10, 1000] : [100, 10], uq = z => `${N0(z)} ${u}`, B = one(A, n, d, { top:"'" + wh }), u1 = u.replace(/s$/, "");
+    add("nm", "Use a smaller unit", `The whole bar is ${wh}.`, Object.assign({ dur:700 }, mvK(one(A, 0, 1, { top:"'" + wh }), one(A, n, d, { top:"'" + uq(A) }), `How many ${u} are there in ${wh}?`, [Y(String(A), `${wh} is ${uq(A)}. Now you can share it into ${d} parts.`), ...b2.map(z => [String(z), z === 100 && (A === 60 || A === 24) ? "Time doesn’t go in hundreds." : `${z} ${u} is ${z > A ? "more" : "less"} than ${wh}.`])], 1000, { w:[LN(`${wh} = ${uq(A)}`, { gate:"nm" })] })));
+    const C = one(A, n, d, { top:"'" + uq(A) }), D = one(A, n, d, { top:"'" + uq(A), lab:nb(p) });
+    add("on", "How much is one part?", `${d} equal parts make ${uq(A)}.`, mvN(C, D, "How much is in one part?", [[p, uq(p), `${A} ÷ ${d} is ${N0(p)}.`], [d, uq(d), `${d} is how many parts there are.`], [nrm(p * 2), uq(p * 2), `${d} parts of ${N0(p * 2)} make ${N0(2 * A)}.`], [nrm(p / 2), uq(p / 2), `${d} parts of ${N0(p / 2)} make only ${N0(A / 2)}.`]], 800, { w:[LN(`1 part = ${A} ÷ ${d} = ${N0(p)}`, { gate:"on" })] }));
+    add("tk", "Take the shaded parts", `${up1(WN(n))} parts of ${uq(p)}.`, mvN(D, one(A, n, d, { top:"'" + uq(A), lab:nb(p), v:"'" + uq(v) }), `How long is ${f} of ${wh}?`.replace("long", /hour|day/.test(wh) ? "long" : "much"), [[v, uq(v), `${n} × ${N0(p)} is ${N0(v)}.`], [A - v, uq(A - v), "That is the part that isn’t shaded."], [p, uq(p), "That is only one part."], [nrm((n + 1) * p), uq((n + 1) * p), `That is ${n + 1} parts.`]], 800, { w:[LN(`${f} of ${wh} = ${n} × ${N0(p)} = ${uq(v)}`, { gate:"tk", ans:true })] }));
+    if(set.what) add("rs", "How much more?", `To make ${wh}.`, mvN(one(A, n, d, { top:"'" + uq(A), lab:nb(p), v:"'" + uq(v) }), one(A, n, d, { top:"'" + uq(A), lab:nb(p), bt:[[0, v, nb(v), COL.start], [v, A, nb(A - v), COL.ans]] }), `How many more ${u} make ${wh}?`, [[A - v, N0(A - v), `${parts(d - n)} of ${N0(p)}. It is ${f_(d - n, d)} of ${wh}.`], [v, N0(v), "That is what you have."], [100 - v, N0(100 - v), `There are ${A} ${u} in ${wh}, not 100.`], [nrm(A - v + p), N0(A - v + p), `That is one part too many.`]].filter(z => z[0] > 0), 800));
+    if(set.tem) temS(add, A === 60 ? `A student says ${f_(3, 4)} of an hour is 75 minutes, because ${f_(3, 4)} is 0.75. What would you say?` : `A student says ${f} of ${wh} is ${uq(n * 10 === v ? n : n * 10)}. What would you say?`, A === 60 ? [Y("75 minutes is more than an hour", `0.75 of an hour is ${f_(3, 4)} of 60 minutes: 45 minutes.`), ["That is right", "How many minutes are there in an hour?"], ["0.75 isn’t the same as ¾", "It is the same. But it is 0.75 of 60 minutes, not of 100."]] : [Y(`One part is ${uq(p)}`, `so ${parts(n)} ${n === 1 ? "is" : "are"} ${uq(v)}. First, how many ${u} are there in ${wh}?`), ["That is right", `${uq(A)} shared into ${d} parts is ${N0(p)} each.`], ["You can’t find it", `Use ${u}.`]]);
+    live(add);
+  }
+  /* ---------------- tab 1, Spicy: what was the whole? ---------------- */
+  function stepsBk(add, q, R, set){
+    const { n, d, v } = q, { p, A } = R, f = f_(n, d), bar = o => one(A, n, d, Object.assign({ top:"?" }, o || {})), vf = nrm(v * n / d), d2 = [2, 4, 5, 10, 3].find(z => z !== d && A % z === 0);
+    add("sz", "More or less?", `You know a part of the number. You don’t know all of it.`, Object.assign({ dur:700 }, mvK(one(A, 0, 1, { top:"?" }), one(A, n, d, { top:"?", c:0 }), `${f} of a number is ${v}. Is the number more or less than ${v}?`, [Y(`More than ${v}`, `${v} is only a part of it.`), [`Less than ${v}`, `Then a part of it would be less than ${v} too.`], [`It is ${v}`, `${v} is ${f} of it, not all of it.`]], 900)));
+    add("wt", `Where does ${v} go?`, `Cut the bar into ${d} equal parts.`, mvK(bar(), bar({ v:nb(v) }), `Which part of the bar is ${v}?`, [Y(`The ${n === 1 ? "shaded part" : `${n} shaded parts`}`, `${f} of the number is ${v}.`), ["The whole bar", `Then ${f} of it would be ${N0(vf)}, not ${v}.`, one(A, n, d, { top:nb(v) })], n > 1 ? ["One part", `That is ${f_(1, d)} of the number. You know ${f} of it.`, bar({ bt:[[0, A / d, nb(v), COL.red]] })] : ["The white parts", `${f} is the shaded part.`]], 900));
+    add("on", "How much is one part?", `${parts(n)} ${n === 1 ? "is" : "are"} ${v}.`, mvN(bar({ v:nb(v) }), bar({ v:nb(v), lab:nb(p) }), "How much is in one part?", [[p, N0(p), n === 1 ? "you know it already." : `${v} shared into the ${n} shaded parts is ${N0(p)} each.`], [v / d, near(v * 100 / d, Math.round(v * 100 / d)) ? N0(v / d) : `${v} ÷ ${d}`, `${v} is in ${parts(n)}, not in all ${d}.`], [v, String(v), `That is all ${n} shaded parts.`], [p * 2, N0(p * 2), `${parts(n)} of ${N0(p * 2)} make ${N0(2 * v)}.`]], 800, { w:[LN(`1 part = ${v} ÷ ${n} = ${N0(p)}`, { gate:"on" })] }));
+    add("al", "All of it", `There are ${d} parts in the whole.`, mvN(bar({ v:nb(v), lab:nb(p) }), one(A, n, d, { v:nb(v), lab:nb(p), tp:[[0, A, nb(A), COL.ans]] }), "So what is the number?", [[A, N0(A), `${d} × ${N0(p)} is ${N0(A)}.`], [vf, N0(vf), `That is ${f} <b>of</b> ${v}. The number has to be more than ${v}.`], [v + p * (d - n) + p, N0(A + p), `That is ${d + 1} parts.`], [v + n, String(v + n), `Each part is ${N0(p)}. Count the parts.`]], 800, { w:[LN(`The number = ${d} × ${N0(p)} = ${N0(A)}`, { gate:"al", ans:true })] }));
+    add("ck", "Check it", `Find ${f} of ${N0(A)}.`, { st0:one(A, n, d, { v:nb(v), lab:nb(p), tp:[[0, A, nb(A), COL.ans]] }), ask:askD(`Which one checks it?`, [Y(EX(`${N0(A)} ÷ ${d} × ${n}`), `it is ${v}, as it should be.`), n > 1 ? [EX(`${N0(A)} ÷ ${n} × ${d}`), `That is ${f_(d, n)} of it: more than ${N0(A)}.`] : [EX(`${N0(A)} × ${d}`), `That is more than ${N0(A)}.`], near(A, 2 * v) ? [EX(`${v} ÷ ${d}`), `That is a part of ${v}, not of ${N0(A)}.`] : [EX(`${N0(A)} − ${v}`), `That is the part that isn’t shaded.`]]), w:[LN(`${fo(n, d, N0(A))} = ${v} <span class="tk">✓</span>`, { gate:"ck" })] });
+    if(set.what && d2) add("nx", "Now that you know it", `The number is ${N0(A)}.`, { ask:askD(`What is ${f_(1, d2)} of it?`, numL([[A / d2, N0(A / d2), `${N0(A)} ÷ ${d2}.`], [v / d2, near(v * 100 / d2, Math.round(v * 100 / d2)) ? N0(v / d2) : `${v} ÷ ${d2}`, `That is ${f_(1, d2)} of ${v}. Use the whole number.`], [A / d2 + d2, N0(A / d2 + d2), "Share it again."], [A * d2, N0(A * d2), `That is ${d2} times as much.`]])) });
+    if(set.tem) temS(add, `A student finds ${f} of ${v}. What would you say?`, [Y(`${v} isn’t the whole. It is ${f} of it`, `find one part first, and then all ${d} parts.`), ["That is right", `Is the number more than ${v}, or less?`], [`Divide ${v} by ${d}`, `${v} is in ${parts(n)}, not ${d}.`]]);
+    live(add);
+  }
+
+  /* ---------------- tab 2, Sweet: where is each part of the sentence? ---------------- */
+  function stepsMa(add, q, R, set){
+    const { n, d, A } = q, { p, v } = R, br = `(${A} ÷ ${d})`, B = one(A, n, d), C = one(A, n, d, { bt:[[0, p, `'${A} ÷ ${d}`, COL.times]] }), D = one(A, n, d, { bt:[[0, v, `'${n} × ${br}`, COL.start]] }), p3 = A / (d * n);
+    add("w1", `Where is ${A} ÷ ${d}?`, `The bar shows ${fo(n, d, A)}.`, Object.assign({ dur:700 }, mvK(B, C, `Where is ${EX(`${A} ÷ ${d}`)} on the bar?`, [Y("One part", `${A} shared into ${d} equal parts.`), ["All the shaded parts", `That is ${n} of them.`, one(A, n, d, { bt:[[0, v, `'${A} ÷ ${d}`, COL.red]] })], ["The whole bar", `That is ${A}.`, one(A, n, d, { tp:[[0, A, `'${A} ÷ ${d}`, COL.red]] })]], 900)));
+    add("w2", `Where is ${n} × ${br}?`, "The brackets are one part.", mvK(C, D, `And ${EX(`${n} × ${br}`)}?`, [Y(`The ${n} shaded parts`, `${n} of those parts.`), ["One part", `That is ${A} ÷ ${d}. Now there are ${n} of them.`], ["The white parts", `There are ${d - n} of those.`]], 900, { w:[LN(`${fo(n, d, A)} = ${n} × ${br}`, { gate:"w2" })] }));
+    add("vl", "What is it worth?", "Brackets first.", mvN(one(A, n, d, { lab:nb(p), bt:[[0, v, `'${n} × ${br}`, COL.start]] }), one(A, n, d, { lab:nb(p), v:nb(v) }), `What is ${EX(`${n} × ${br}`)}?`, [[v, N0(v), `${A} ÷ ${d} is ${N0(p)}, and ${n} × ${N0(p)} is ${N0(v)}.`], [p, N0(p), "That is only the brackets."], [n * A, String(n * A), `Then divide by ${d}.`], [v + p, N0(v + p), `That is ${n + 1} parts.`]], 700, { w:[LN(`${n} × ${N0(p)} = ${N0(v)}`, { gate:"vl", ans:true })] }));
+    add("ot", "Another way to write it", "Which one is the same?", mvK(one(A, n, d, { lab:nb(p), v:nb(v) }), one(A, n, d, { lab:nb(p), bt:[[0, v, `'${br} × ${n}`, COL.start]] }), `Which of these is ${fo(n, d, A)} too?`, [Y(EX(`${br} × ${n}`), `one part, ${n} times. It is the same ${n} parts.`), [EX(`${A} ÷ (${d} × ${n})`), `That cuts the bar into ${d * n} parts, and takes one.`, one(A, 1, d * n)], [EX(`(${A} ÷ ${n}) × ${d}`), `That cuts it into ${n} parts, and takes ${d} of them. It is more than ${A}.`]], 800, { w:[LN(`${br} × ${n} = ${N0(v)}`, { gate:"ot" })] }));
+    if(set.what) add("fr", "A fraction is a division", `${FR(A, d)} × ${n}`, mvK(one(A, n, d, { lab:nb(p), v:nb(v) }), one(A, n, d, { lab:nb(p), bt:[[0, p, `${A}/${d}`, COL.times]] }), `What does ${FR(A, d)} mean in ${EX(`${FR(A, d)} × ${n}`)}?`, [Y(`${A} ÷ ${d}`, `it is one part again: ${N0(p)}.`), [`${d} ÷ ${A}`, `That is less than 1.`], [`${A} − ${d}`, `The line means divide.`], [`${A} × ${d}`, `The line means divide.`]], 800, { w:[LN(`${FR(A, d)} × ${n} = ${N0(p)} × ${n} = ${N0(v)}`, { gate:"fr" })] }));
+    if(set.tem) temS(add, `A student says you have to write the ${n} first. What would you say?`, [Y(`${n} × ${N0(p)} and ${N0(p)} × ${n} are the same`, "it is the same parts of the bar."), ["That is right", `Work out ${N0(p)} × ${n}.`], [`Write the ${d} first`, `${d} says how many parts to cut. It goes after the ÷.`]]);
+    live(add);
+  }
+  /* ---------------- tab 2, Mild: the odd one out ---------------- */
+  function stepsOo(add, q, R, set){
+    const { n, d, A } = q, { p, v } = R, hh = Math.abs(A * 7 + n * 3 + d) % 3, good = [`${n} × ${f_(1, d)} of ${A}`, `(${A} ÷ ${d}) × ${n}`], badE = `(${A} ÷ ${n}) × ${d}`, L3 = good.slice(); L3.splice(hh, 0, badE); const AB = ["A", "B", "C"], nm = i => `<b class="abL">${AB[i]}</b> ${EX(L3[i])}`, gi = [0, 1, 2].filter(i => i !== hh), bp = nrm(A / n), bv = nrm(bp * d), W = Object.fromEntries(AB.map((z, i) => [z, z]));
+    add("gs", "Which one is different?", `Two of them are ${fo(n, d, A)}. Don’t work them out yet.`, { dur:700, st0:one(A, n, d, { c:1 }), ask:{ q:"Which one is the odd one out?", keep:true, hold:true, ok:AB[hh], why:{}, opts:AB.map((z, i) => [z, nm(i)]) } });
+    add("t1", `Test ${AB[gi[0]]}`, `${up1(partW(d) === "half" ? "one half" : `one ${partW(d)}`)} first, and then ${n} of them.`, mvN(one(A, 1, d), one(A, n, d, { lab:nb(p), v:nb(v) }), `What is ${nm(gi[0])}?`, [[v, N0(v), `${f_(1, d)} of ${A} is ${N0(p)}, and ${n} of them make ${N0(v)}.`], [p, N0(p), `That is only ${f_(1, d)} of it.`], [v + p, N0(v + p), `That is ${n + 1} of them.`], [A - v, N0(A - v), "That is the rest of it."]], 900, { w:[LN(`<b class="abL">${AB[gi[0]]}</b> ${L3[gi[0]]} = ${N0(v)}`, { gate:"t1" })] }));
+    add("t2", `Test ${AB[hh]}`, "Brackets first.", mvN(PB({ mx:Math.max(A, bv), R:[BR("a", { L:A, d:n, c:1, tp:[[0, A, nb(A)]], lab:near(bp, Math.round(bp)) ? nb(bp) : "" })] }), PB({ mx:bv, R:[BR("a", { L:A, d:n, c:1, tp:[[0, A, nb(A)]], lab:near(bp, Math.round(bp)) ? nb(bp) : "" }), BR("b", { L:bv, d, n:d, c:1, f:1, y:1, lab:near(bp, Math.round(bp)) ? nb(bp) : "", bt:[[0, bv, nb(bv), COL.step]] })] }), `What is ${nm(hh)}?`, [[bv, N0(bv), `${A} cut into ${n} parts, and then ${d} of those parts.`], [v, N0(v), `Look again. This one cuts ${A} into ${n} parts.`], [bp, N0(bp), "That is only the brackets."], [A, String(A), `${d} parts is more than the ${n} that make ${A}.`]].filter(z => near(z[0] * 100, Math.round(z[0] * 100))), 1100, { w:[LN(`<b class="abL">${AB[hh]}</b> ${badE} = ${N0(bv)}`, { gate:"t2" })] }));
+    add("t3", `And ${AB[gi[1]]}?`, "The last one.", mvK(one(A, n, d), one(A, n, d, { lab:nb(p), v:nb(v) }), `Is ${nm(gi[1])} the same as <b class="abL">${AB[gi[0]]}</b>?`, [Y("Yes", `one part is ${N0(p)}, and there are ${n} of them: ${N0(v)}.`), ["No, it is more", "Cut the bar, and count the parts."], ["No, it is less", "Cut the bar, and count the parts."]], 900, { back:calledBack("gs", W, AB[hh]), w:[LN(`<b class="abL">${AB[gi[1]]}</b> ${L3[gi[1]]} = ${N0(v)}`, { gate:"t3", ans:true })] }));
+    if(set.what) add("ho", "How could you tell?", `${f_(n, d)} is less than 1.`, { st0:one(A, n, d, { lab:nb(p), v:nb(v) }), ask:askD(`How can you tell that <b class="abL">${AB[hh]}</b> is wrong, without working it out?`, [Y(`It takes more parts than there are in the whole`, `it cuts ${A} into ${n}, and takes ${d}. That is more than ${A}, and ${f_(n, d)} of ${A} is less.`), ["It has brackets", `<b class="abL">${AB[L3.indexOf(good[1])]}</b> has brackets too.`], ["You can’t", `Is ${f_(n, d)} of ${A} more or less than ${A}?`]]) });
+    if(set.tem) temS(add, `A student says you can divide by either number first. What would you say?`, [Y("Only by the bottom number", `it says how many equal parts the whole has.`), ["That is right", `${A} ÷ ${n} × ${d} is ${N0(bv)}.`], ["Always divide by the smaller number", `${n} is how many parts you take.`]]);
+    live(add);
+  }
+  /* ---------------- tab 2, Medium: multiply first ---------------- */
+  function stepsOr(add, q, R, set){
+    const { n, d, A } = q, { p, v } = R, k = n * A, ev = i => Array.from({ length:n }, (_, j) => BR("r" + j, { L:A, d, n:i > 1 ? 1 : 0, c:i > 0 ? 1 : 0, y:i < 0 ? 0 : j, x0:i < 0 ? j * A : 0, tp:j && i >= 0 ? [] : [[0, A, nb(A)]], lab:i > 2 ? nb(p) : "", lN:1, oc:0 })), bars = (i, o) => PB(Object.assign({ R:ev(i) }, o || {})), nxt = [[3, 4, 10], [2, 5, 8], [3, 5, 12], [3, 4, 6]].find(z => z[0] !== n || z[1] !== d), [n3, d3, A3] = nxt, ew = EX(`(${n} × ${A}) ÷ ${d}`);
+    add("gs", "Multiply first?", `${n} × (${A} ÷ ${d}) is ${N0(v)}.`, Object.assign({ dur:700 }, mvK(one(A, n, d, { lab:nb(p), v:nb(v) }), PB({ R:[BR("a", { L:k, d, n:1, c:1, tp:[[0, k, `'${n} × ${A} = ${k}`]], lab:nb(k / d), lN:1, bt:[[0, k / d, nb(k / d), COL.start]] })] }), `Now multiply first: ${ew}. What do you get?`, [Y("The same", `${k} shared into ${d} is ${N0(v)} too.`), ["More", `${k} is more than ${A}, but then you share it into ${d}.`], ["Less", `Work it out: ${k} ÷ ${d}.`]], 1400, { w:[LN(`${n} × (${A} ÷ ${d}) = ${N0(v)}`, { gate:"gs" }), LN(`(${n} × ${A}) ÷ ${d} = ${k} ÷ ${d} = ${N0(v)}`, { gate:"gs", ans:true })] })));
+    add("wy", "Why is it the same?", `Here are ${WN(n)} bars of ${A}.`, mvN(bars(1), bars(3, { note:`${Array(n).fill(N0(p)).join(" + ")} = ${N0(v)}` }), `Share each bar into ${d}, and take one part from each. How much is in each part?`, [[p, N0(p), `so ${n} of them make ${N0(v)}. It is ${f_(1, d)} of ${n} bars, or ${n} parts of one bar.`], [v, N0(v), `That is all ${n} of them together.`], [A / n, near(A / n, Math.round(A / n)) ? N0(A / n) : `${A} ÷ ${n}`, `Each bar is cut into ${d}.`], [p * 2, N0(p * 2), `${d} parts of ${N0(2 * p)} make ${N0(2 * A)}.`]], 1200));
+    add("wh", "Which order?", "Both orders get there.", { st0:one(A, n, d, { lab:nb(p), v:nb(v) }), ask:askD(`For ${fo(n, d, A)}, which order keeps the numbers small?`, [Y("Divide first", `${A} ÷ ${d} is ${N0(p)}. The other way goes up to ${k} first.`), ["Multiply first", `${n} × ${A} is ${k}.`], ["There is no difference", `One way goes up to ${k} first.`]]) });
+    if(set.what){ const q3 = A3 / d3, v3 = n3 * q3; add("nx", "When it doesn’t come out whole", `${fo(n3, d3, A3)}: ${A3} ÷ ${d3} isn’t a whole number.`, mvK(one(A3, n3, d3), one(A3, n3, d3, { v:nb(v3) }), "What can you do?", [Y(`Multiply first: ${n3 * A3} ÷ ${d3}`, `then there is only one thing to divide at the end: ${N0(v3)}.`), [`Divide by ${n3} first`, `The bar has ${d3} equal parts, not ${n3}.`], ["Nothing. It can’t be done", `You can still cut ${A3} into ${d3} equal parts.`]], 800, { w:[LN(`${fo(n3, d3, A3)} = ${n3 * A3} ÷ ${d3} = ${N0(v3)}`, { gate:"nx" })] })); }
+    if(set.tem) temS(add, `A student says brackets always change the answer. What would you say?`, [Y("Sometimes they do. Here they don’t", `${n} × (${A} ÷ ${d}) and (${n} × ${A}) ÷ ${d} are the same. With + they can change it.`), ["That is right", "You have just seen two that are the same."], ["Brackets never change the answer", "2 × (3 + 4) isn’t the same as (2 × 3) + 4."]]);
+    live(add);
+  }
+  /* ---------------- tab 2, Spicy: 10 groups of 2/5, and 2/5 of 10 ---------------- */
+  function stepsCm(add, q, R, set){
+    const { n, d, A } = q, { p, v } = R, N = n * A, f = f_(n, d), pw = z => partN(d, z), gp = []; for(let i = 0; i < A; i++) for(let j = 0; j < n; j++) gp.push(i + j / d); const pk = gp.map((_, i) => i / d), un = (P, o) => PB({ R:[BR("a", Object.assign({ L:A, d:A * d, hv:d, c:1, P, cs:1 / d, tp:[[0, 1, "1"]] }, o || {}))], note:"" });
+    callS(add, "Decide first. Then test it.", one(A, 0, 1), `“${A} groups of ${f}” and “${f} of ${A}”. Put any whole number in place of ${A}. Are they the same amount?`, "a");
+    add("g1", `${A} groups of ${n}/${d}`, `Here are ${A} ones, with ${f} of each one shaded.`, mvN(un([]), un(gp), `How many ${pw(2)} are shaded?`, [[N, String(N), `${A} × ${n}.`], [A * d, String(A * d), `That is all the ${pw(2)}, shaded or not.`], [n, String(n), "That is only in the first one."], [A + n, String(A + n), `There are ${A} groups <b>of</b> ${n}.`]], 1100, { w:[LN(`${A} × ${f} = ${fH(N, d)}`, { gate:"g1" })] }));
+    add("g2", "Push them together", `${d} ${pw(2)} make 1.`, mvN(un(gp), un(pk, { bt:[[0, v, nb(v), COL.start]] }), `How much do ${N} ${pw(2)} make?`, [[v, N0(v), `${N} ÷ ${d} is ${N0(v)}.`], [N, String(N), `That would be ${N} ones.`], [p, N0(p), `That is ${N0(p * d)} ${pw(2)}.`], [v + 1, N0(v + 1), `That is ${N0((v + 1) * d)} ${pw(2)}.`]], 1700, { w:[LN(`${fH(N, d)} = ${N0(v)}`, { gate:"g2" })] }));
+    add("g3", `Now ${n}/${d} of ${A}`, `Cut the whole bar into ${d} equal parts.`, mvN(one(A, n, d), one(A, n, d, { lab:nb(p), v:nb(v) }), `How much is ${fo(n, d, A)}?`, [[v, N0(v), `one part is ${N0(p)}, and there ${n === 1 ? "is 1" : `are ${n}`}.`], [p, N0(p), "That is one part."], [A - v, N0(A - v), "That is the part that isn’t shaded."], [v + p, N0(v + p), `That is ${n + 1} parts.`], [v + 1, N0(v + 1), "Share it again."], [v + 2, N0(v + 2), "Share it again."]], 900, { w:[LN(`${fo(n, d, A)} = ${N0(v)}`, { gate:"g3" })] }));
+    add("vd", "Now decide", "You have both of them.", { back:calledBack("gs", VD, "a"), st0:one(A, n, d, { lab:nb(p), v:nb(v) }), ask:{ q:"Always, sometimes or never the same?", keep:true, ok:"a", why:{ a:Yes(`both are ${n} × the number, shared into ${d}. It works for any whole number.`), s:"What would be different with another number?", n:`You got ${N0(v)} both times.` }, opts:Object.keys(VD).map(k => [k, VD[k]]) }, w:[LN(`${A} × ${f} = ${f} × ${A}`, { gate:"vd", ans:true })] });
+    if(set.what){ const z = d === 10 ? [30, 1, 5] : [30, 1, 10]; add("us", "Use it", "Choose the easier way to think.", { ask:askD(`What is ${z[0]} × ${f_(z[1], z[2])}?`, numL([[z[0] / z[2], N0(z[0] / z[2]), `think of it as ${f_(z[1], z[2])} of ${z[0]}.`], [z[0] * z[2], String(z[0] * z[2]), `That is ${z[0]} × ${z[2]}.`], [z[0] + z[2], String(z[0] + z[2]), "That adds them."]])) }); }
+    if(set.tem) temS(add, `A student says ${A} × ${f} has to be more than ${A}, because × makes numbers bigger. What would you say?`, [Y(`Each group is less than 1, so ${A} groups are less than ${A}`, `they make ${N0(v)}.`), ["That is right", `${A} groups of 1 would be ${A}. Is ${f} more or less than 1?`], ["× always makes numbers smaller", `${A} × 2 is more than ${A}.`]]);
+    live(add);
+  }
+
+  /* ---------------- tab 3, Sweet: the same part of two amounts ---------------- */
+  const duo = (a, b, o) => { o = o || {}; const mk = (id, z, y, f, l) => BR(id, { L:z[2], d:z[1], n:z[0], c:z[3] == null ? 1 : z[3], y, f, oc:ONES(), nm:z[4] || "", lab:l && o.lab !== 0 ? nb(z[2] / z[1]) : "", tp:[[0, z[2], z[5] == null ? nb(z[2]) : z[5]]], bt:l ? [[0, z[2] * z[0] / z[1], nb(z[2] * z[0] / z[1]), PBC[f][1]]] : z[6] ? [[0, z[2] * z[0] / z[1], z[6], PBC[f][1]]] : [] }); return PB({ mx:Math.max(a[2], b[2]), R:[mk("a", a, 0, 0, o.a), mk("b", b, 1, 1, o.b)] }); };
+  function stepsWh(add, q, R, set){
+    const { n, d, A, B } = q, f = f_(n, d), a = nrm(A * n / d), b = nrm(B * n / d), P = (l, m) => duo([n, d, A], [n, d, B], { a:l, b:m }), bd = [0, 1].map(i => i ? B : A), k2 = 2 * d;
+    add("eq", "The same amount?", `One bar is ${A}. The other bar is ${B}.`, Object.assign({ dur:700 }, mvK(duo([0, 1, A], [0, 1, B]), P(), `You take ${f} of each one. Do you get the same amount?`, [Y(`No, ${f} of ${B} is more`, `its parts are bigger, because the whole is bigger.`), [`Yes, they are both ${f}`, `Look how long the shading is in each bar.`], [`No, ${f} of ${A} is more`, `${A} is the smaller whole.`]], 1200)));
+    add("v1", "The first one", `${A} shared into ${d}.`, mvN(P(), P(1), `How much is ${fo(n, d, A)}?`, [[a, N0(a), n === 1 ? `${A} ÷ ${d}.` : `${n} × ${N0(A / d)}.`], [n > 1 ? A / d : d, n > 1 ? N0(A / d) : String(d), n > 1 ? "That is one part." : `${d} is how many parts there are.`], [A - a, N0(A - a), "That is the part that isn’t shaded."], [a + 1, N0(a + 1), "Share it again."], [a + 2, N0(a + 2), "Share it again."]], 700, { w:[LN(`${fo(n, d, A)} = ${N0(a)}`, { gate:"v1" })] }));
+    add("v2", "The second one", `${B} shared into ${d}.`, mvN(P(1), P(1, 1), `And ${fo(n, d, B)}?`, [[b, N0(b), `it is ${N0(b - a)} more than the first one.`], [a, N0(a), `That is ${f} of ${A}.`], [B - b, N0(B - b), "That is the part that isn’t shaded."], [b + 2, N0(b + 2), "Share it again."], [b + 1, N0(b + 1), "Share it again."]], 700, { w:[LN(`${fo(n, d, B)} = ${N0(b)}`, { gate:"v2", ans:true })] }));
+    if(set.what) add("sm", "When is it the same?", "Think about the whole.", { st0:P(1, 1), ask:askD(`When are ${f} of one thing and ${f} of another thing the same amount?`, [Y("When the wholes are the same size", "the same number of parts, and every part the same size."), ["Always", `You got ${N0(a)} and ${N0(b)}.`], ["Never", `Take ${f} of ${A}, and ${f} of another ${A}.`]]) });
+    if(set.tem) temS(add, `A student says ${f} is always the same, because it is the same number. What would you say?`, [Y("It is a part <b>of</b> something, so it depends on the whole", `${f} of ${A} is ${N0(a)}, and ${f} of ${B} is ${N0(b)}.`), ["That is right", "Half a grape and half a watermelon: is it the same amount?"], [`${f} isn’t a number`, `It has a place on the number line. ${f} <b>of</b> something is an amount.`]]);
+    live(add);
+  }
+  /* ---------------- tab 3, Mild: a bigger fraction, and a smaller amount? ---------------- */
+  function stepsBt(add, q, R, set){
+    const [n, d, A] = q.a, [m, e, B] = q.b, a = nrm(A * n / d), b = nrm(B * m / e), fa = fo(n, d, A), fb = fo(m, e, B), same = near(a, b), win = a > b ? fa : fb, lose = a > b ? fb : fa, P = (l, r) => duo(q.a, q.b, { a:l, b:r }), W = { a:"the first one", b:"the second one", s:"the same" }, ok = same ? "s" : a > b ? "a" : "b", x = n / d, y = m / e, big1 = x > y ? 0 : 1, flip = !same && (a > b) !== (x > y);
+    add("gs", "Which is more?", "Don’t work them out yet.", { dur:700, st0:duo([0, 1, A], [0, 1, B]), ask:{ q:`Which is more: ${fa}, or ${fb}?`, keep:true, hold:true, ok, why:{}, opts:[["a", fa], ["b", fb], ["s", "They are the same"]] } });
+    add("v1", "The first one", `Cut ${A} into ${d} equal parts.`, mvN(P(), P(1), `How much is ${fa}?`, [[a, N0(a), n === 1 ? `${A} ÷ ${d}.` : `one part is ${N0(A / d)}, and ${n} of them make ${N0(a)}.`], [n > 1 ? A / d : A - a, N0(n > 1 ? A / d : A - a), n > 1 ? "That is one part." : "That is the part that isn’t shaded."], [A - a, N0(A - a), "That is the part that isn’t shaded."], [a + 2, N0(a + 2), "Share it again."], [a + 1, N0(a + 1), "Share it again."]], 800, { w:[LN(`${fa} = ${N0(a)}`, { gate:"v1" })] }));
+    add("v2", "The second one", `Cut ${B} into ${e} equal parts.`, mvN(P(1), P(1, 1), `How much is ${fb}?`, [[b, N0(b), m === 1 ? `${B} ÷ ${e}.` : `one part is ${N0(B / e)}, and ${m} of them make ${N0(b)}.`], [m > 1 ? B / e : B - b, N0(m > 1 ? B / e : B - b), m > 1 ? "That is one part." : "That is the part that isn’t shaded."], [B - b, N0(B - b), "That is the part that isn’t shaded."], [b + 2, N0(b + 2), "Share it again."], [b + 3, N0(b + 3), "Share it again."]], 800, { w:[LN(`${fb} = ${N0(b)}`, { gate:"v2" })] }));
+    add("vd", "So which is more?", "Look at the two bars.", { back:calledBack("gs", W, ok), st0:P(1, 1), ask:askD("Which one is more?", same ? [Y("They are the same", `both are ${N0(a)}.`), [fa, `It is ${N0(a)}. So is the other one.`], [fb, `It is ${N0(b)}. So is the other one.`]] : [Y(win, `${N0(Math.max(a, b))} is more than ${N0(Math.min(a, b))}.`), [lose, `That one is ${N0(Math.min(a, b))}.`], ["They are the same", `One is ${N0(a)}, and the other is ${N0(b)}.`]]), w:[SENT(same ? `${fa} and ${fb} are the same amount.` : `${win} is more than ${lose}.`, { gate:"vd", ans:true })] });
+    if(set.what) add("wy", flip ? "But it is a smaller fraction!" : "What decides it?", `${f_(...[q.a, q.b][big1].slice(0, 2))} is a bigger fraction than ${f_(...[q.a, q.b][1 - big1].slice(0, 2))}.`, { st0:P(1, 1), ask:askD(flip ? "How can the smaller fraction give more?" : "Does the bigger fraction always give more?", flip ? [Y("It is a part of a bigger whole", `${Math.max(A, B)} is a lot more than ${Math.min(A, B)}, so its parts are bigger.`), ["It can’t. One of them is wrong", "Look at the two bars."], ["It has more parts shaded", "Count them. It is the size of the parts that matters."]] : [Y("No, it depends on the wholes too", "a small part of something big can be a lot."), ["Yes, always", `Compare ${f_(1, 2)} of 4 with ${f_(1, 4)} of 100.`], ["No, it never does", `Here it ${same ? "gives the same" : "does"}.`]]) });
+    if(set.tem) temS(add, `A student only compares ${f_(n, d)} with ${f_(m, e)}. What would you say?`, [Y("You can do that when the wholes are the same", `here one is ${A}, and the other is ${B}.`), ["That is right", "What if one whole is much bigger?"], ["Only compare the wholes", "The fraction matters too: how much of it do you take?"]]);
+    live(add);
+  }
+  /* ---------------- tab 3, Medium: the same amount, as a part of something else ---------------- */
+  function stepsSm(add, q, R, set){
+    const { n, d, A, B } = q, v = R.v, [m, e] = big(v, B), x = n / d, y = v / B, P = (l, r, o) => PB({ mx:Math.max(A, B), R:[BR("a", { L:A, d, n, c:1, y:0, oc:ONES(), lab:l ? nb(A / d) : "", tp:[[0, A, nb(A)]], bt:l ? [[0, v, nb(v), COL.start]] : [] }), BR("b", Object.assign({ L:B, d:1, n:0, c:0, y:1, f:1, oc:0, tp:[[0, B, nb(B)]] }, r || {}))] }), sB = { d:1, n:v / B, c:0, bt:[[0, v, nb(v), COL.step]] }, cB = { d:e, n:m, c:1, lab:nb(B / e), bt:[[0, v, `${m}/${e}`, COL.step]] }, bg1 = y > x, eq = near(x, y);
+    add("v1", "How much is it?", `${fo(n, d, A)}.`, Object.assign({ dur:700 }, mvN(P(0), P(1), `How much is ${fo(n, d, A)}?`, [[v, N0(v), n === 1 ? `${A} ÷ ${d}.` : `one part is ${N0(A / d)}, and ${n} of them make ${N0(v)}.`], [n > 1 ? A / d : A - v, N0(n > 1 ? A / d : A - v), n > 1 ? "That is one part." : "That is the part that isn’t shaded."], [A - v, N0(A - v), "That is the part that isn’t shaded."], [v + 2, N0(v + 2), "Share it again."], [v + 3, N0(v + 3), "Share it again."]], 800, { w:[LN(`${fo(n, d, A)} = ${N0(v)}`, { gate:"v1" })] })));
+    add("sz", "Now a different whole", `Shade ${N0(v)} of ${B}.`, mvK(P(1), P(1, sB), `The same ${N0(v)}, but out of ${B}. Is it a bigger or a smaller fraction than ${f_(n, d)}?`, [Y(bg1 ? "Bigger" : "Smaller", `${B} is a ${bg1 ? "smaller" : "bigger"} whole, so ${N0(v)} is ${bg1 ? "more" : "less"} of it.`), [bg1 ? "Smaller" : "Bigger", `${N0(v)} hasn’t changed. Is ${B} bigger or smaller than ${A}?`], ["The same", `The amount is the same. The whole is different.`]], 1000));
+    add("fr", "What fraction is it?", `${N0(v)} out of ${B}.`, mvK(P(1, sB), P(1, cB), `What fraction of ${B} is ${N0(v)}?`, [Y(fH(m, e), `cut ${B} into ${e} parts of ${N0(B / e)}. ${up1(WN(m))} of them make ${N0(v)}.`), [fH(n, d), `That was out of ${A}.`], [2 * m === e ? fH(1, e * 2) : fH(e - m, e), 2 * m === e ? `That is only ${N0(B / (2 * e))}.` : `That is the rest of it: ${N0(B - v)}.`], [fH(1, N0(v)), `${fo(1, N0(v), B)} is much less.`]], 900, { w:[LN(`${N0(v)} = ${fo(m, e, B)}`, { gate:"fr", ans:true })] }));
+    if(set.what) add("db", "Twice the whole", `What if the whole is ${2 * B}?`, mvK(P(1, cB), PB({ mx:Math.max(A, 2 * B), R:[BR("a", { L:A, d, n, c:1, y:0, oc:ONES(), tp:[[0, A, nb(A)]], bt:[[0, v, nb(v), COL.start]] }), BR("b", { L:2 * B, d:2 * e, n:m, c:1, y:1, f:1, tp:[[0, 2 * B, nb(2 * B)]], bt:[[0, v, (z => `${z[0]}/${z[1]}`)(big(m, 2 * e)), COL.step]] })] }), `What fraction of ${2 * B} is ${N0(v)}?`, [Y(bF(m, 2 * e), "half as much of it, because there are twice as many parts."), [bF(m, e), `That was out of ${B}.`], [bF(2 * m, e), "The whole is bigger, so it is a smaller part."]], 1000));
+    if(set.tem) temS(add, `A student says ${f_(n, d)} and ${f_(m, e)} must be equal, because both are ${N0(v)}. What would you say?`, eq ? [Y("They are equal here", "the wholes are the same."), ["No", "Look at the bars."]] : [Y("The amounts are equal. The fractions aren’t", `they are parts of different wholes, ${A} and ${B}.`), ["That is right", "Put both fractions on one number line."], [`${N0(v)} can only be one fraction`, "It depends what it is a part of."]]);
+    live(add);
+  }
+  /* ---------------- tab 3, Spicy: two missing wholes ---------------- */
+  function stepsWb(add, q, R, set){
+    const [n, d] = q.a, [m, e] = q.b, v = q.v, pa = nrm(v / n), pb_ = nrm(v / m), A = nrm(pa * d), B = nrm(pb_ * e), fa = f_(n, d), fb = f_(m, e), P = (i, o) => PB({ mx:Math.max(A, B), R:[BR("a", { L:A, d, n, c:1, y:0, lab:i > 0 ? nb(pa) : "", tp:[[0, A, i > 0 ? nb(A) : "?", i > 0 ? COL.ans : COL.unk]], bt:[[0, v, nb(v), COL.start]] }), BR("b", { L:B, d:e, n:m, c:1, y:1, f:1, lab:i > 1 ? nb(pb_) : "", tp:[[0, B, i > 1 ? nb(B) : "?", i > 1 ? COL.ans : COL.unk]], bt:[[0, v, nb(v), COL.step]] })] }), P0 = PB({ mx:Math.max(A, B), R:[BR("a", { L:v, d:1, n:1, y:0, bt:[[0, v, nb(v), COL.start]], tp:[] }), BR("b", { L:v, d:1, n:1, y:1, f:1, bt:[[0, v, nb(v), COL.step]], tp:[] })] }), more = A > B;
+    add("gs", "Which number is bigger?", `Each bar shows the ${v} that you know.`, Object.assign({ dur:700 }, mvK(P0, P(0), `${fa} of one number is ${v}. ${fb} of another number is ${v} too. Which number is bigger?`, [Y(more ? "The first one" : "The second one", `${v} is only ${more ? fa : fb} of it, so there is a lot more to come.`), [more ? "The second one" : "The first one", `${v} is ${more ? fb : fa} of that one. That is more of it, so there is less to come.`], ["They are the same", `${v} is a different part of each one.`]], 1400)));
+    const wr = (k, D, p, T) => numL([[T, N0(T), `one part is ${v} ÷ ${k}, which is ${N0(p)}, and there are ${D} parts.`], [nrm(v * k / D), N0(v * k / D), `That is ${f_(k, D)} of ${v}. The number is more than ${v}.`], [nrm(v * D), N0(v * D), k === 1 ? "Count the parts again." : `One part is ${N0(p)}, not ${v}.`], [nrm(T + p), N0(T + p), `That is ${D + 1} parts.`]]);
+    add("v1", "The first number", `${parts(n)} ${n === 1 ? "is" : "are"} ${v}. There are ${d} parts.`, mvK(P(0), P(1), `${fa} of it is ${v}. What is the number?`, wr(n, d, pa, A), 900, { w:[LN(`${v} ÷ ${n} × ${d} = ${N0(A)}`, { gate:"v1" })] }));
+    add("v2", "The second number", `${parts(m)} ${m === 1 ? "is" : "are"} ${v}. There are ${e} parts.`, mvK(P(1), P(2), `${fb} of it is ${v}. What is the number?`, wr(m, e, pb_, B), 900, { w:[LN(`${v} ÷ ${m} × ${e} = ${N0(B)}`, { gate:"v2", ans:true })] }));
+    if(set.what) add("rl", "Smaller fraction, bigger whole", `Both parts are ${v}.`, { st0:P(2), ask:askD(`${fo(1, 10, "a number")} is ${v}. How big is that number, compared with these two?`, [Y(n === 1 && d === 10 || m === 1 && e === 10 ? "At least as big" : "Bigger than both", `${v} is only ${f_(1, 10)} of it. The number is ${10 * v}.`), ["Smaller than both", `A smaller fraction means that ${v} is less of it.`], ["Between them", `It is ${10 * v}.`]]) });
+    if(set.tem) temS(add, `A student says the bigger fraction must belong to the bigger number. What would you say?`, [Y("Not when the parts are the same amount", `${v} is most of a small number, or a little of a big one.`), ["That is right", `The numbers are ${N0(A)} and ${N0(B)}.`], ["You can’t compare them", "You found both numbers."]]);
+    live(add);
+  }
+
+  function stepsFor(add0, q, R, set){ const add = mixAdd(add0, q), F = { un:stepsUn, nu:stepsNu, mu:stepsMu, bk:stepsBk, ma:stepsMa, oo:stepsOo, or:stepsOr, cm:stepsCm, wh:stepsWh, bt:stepsBt, sm:stepsSm, wb:stepsWb }; F[q.k](add, q, R, set); }
+  /* ---------------- which picture, on which step ---------------- */
+  const askOf = (s, v) => s.ask && s.stV && v != null ? s.stV(v) : null, f0 = z => typeof z === "function" ? z() : z;
+  const cardSt = () => { const s = ST[1]; return S.R.card || s && s.st0 && f0(s.st0) || PIC0(); };
+  const preS = k => k <= 0 ? cardSt() : ST[k].st0 ? f0(ST[k].st0) : finS(k - 1), finS = k => k <= 0 ? cardSt() : ST[k].fin ? ST[k].fin() : askOf(ST[k], ST[k].ask && ST[k].ask.ok) || preS(k), disS = k => k <= 0 ? cardSt() : askOf(ST[k], S.votes[ST[k].id]) || preS(k);
+  function sceneRaw(k){
+    G.kn = null; const sp = [], b = G.card ? { x:G.u * .5, y:G.u * .3, w:G.W - G.u, h:G.H - G.u * .6 } : roomK(k); if(innerHeight < 500 && !G.card) b.h = Math.min(b.h, Math.max(230, innerHeight - 40));
+    if(G.card || k === 0){ G.rc = { x0:b.x, x1:b.x + b.w, y0:b.y, y1:b.y + b.h }; const c = cardSt(); PIC(sp, b, c, c, 1); return sp; }
+    const s = ST[k]; G.rc = { x0:b.x - 2, x1:b.x + b.w + 2, y0:b.y, y1:b.y + b.h };
+    if(G.e < 1){ PIC(sp, b, disS(k - 1), isS(k, "live") ? liveSt(needLive()) : preS(k), G.e); G.kn = null; return sp; }
+    const L = liveAt(k); if(L){ const B = liveSt(L), lm = S.lm && S.run && S.run.lm ? S.lm : null; PIC(sp, b, lm ? lm.A : B, B, lm ? ease(lm.t) : 1); if(lm) G.kn = null; return sp; }
+    const B = preS(k), v = S.votes[s.id], C = askOf(s, v); if(!C){ PIC(sp, b, B, B, 1); return sp; }
+    const t = RV.id === s.id && RV.key === qKey ? RV.t : 1; if(t < 1) PIC(sp, b, RV.st || (RV.from != null ? askOf(s, RV.from) || B : B), C, t); else PIC(sp, b, C, C, 1); return sp;
+  }
+  let voteWas = {}; const runStep0 = runStep;
+  onVote = function(id, v, first){
+    const w = voteWas[id + qKey]; workFit = ""; voteWas = { [id + qKey]:v }; const s = ST[IDX[id]]; if(!s) return; topSig = ""; let st = null; if(first && s.st0) st = f0(s.st0);
+    if(!reduceMotion && s.stV){ RV = { id, key:qKey, t:0, from:first ? null : w, st }; S.run = { rv:true }; wake(); } else RV = { id, key:qKey, t:1 };
   };
-  const SET_NOTES = {
-    s3:     "Halves, quarters, fifths and tenths are the fractions the Stage 3 syllabus names for fractions of a quantity. Every amount shares into whole parts.",
-    s3plus: "Adds thirds, sixths and eighths. Every amount still shares into whole parts.",
-    all:    "Any denominator from 2 to 12 — the Stage 4 range."
-  };
-  /* The size of ONE part, not of the amount: the division a student does is
-     amount ÷ parts, so one part is kept inside the tables they know. */
-  const SIZES = { small:[2,10], large:[6,25] };
-  const MAX_AMOUNT = 300;
-  /* The ones are drawn as lines, and past about 120 they stop being lines a
-     class can count and become a grey wash. */
-  const ONES_MAX = 120;
-  const NAMES = {
-    2:["half","halves"], 3:["third","thirds"], 4:["quarter","quarters"], 5:["fifth","fifths"],
-    6:["sixth","sixths"], 7:["seventh","sevenths"], 8:["eighth","eighths"], 9:["ninth","ninths"],
-    10:["tenth","tenths"], 11:["eleventh","elevenths"], 12:["twelfth","twelfths"]
-  };
-  const STORE = "mmt.fracOfAmount.v1";
-  /* frac: ⅖ of 20 · unit: 2 × ⅕ of 20 · ops: 2 × (20 ÷ 5) · ops2: (20 ÷ 5) × 2 · quot: 20/5 × 2 */
-  const NOTATIONS = ["frac","unit","ops","ops2","quot"];
 
-  const S = {
-    a:2, b:5, n:20,
-    /* EVERYTHING on screen is derived from this one number, so Back is
-       step-- and a repaint, and no two displays can disagree. */
-    step:0,
-    notation:"frac",          /* see NOTATIONS */
-    form:"times",             /* times: 2 × (20 ÷ 5)   div: 20 ÷ 5 × 2 */
-    fracSet:"s3", numMode:"mixed", size:"small",
-    ones:false, names:true, record:true, check:false, other:false,
-    speed:1, busy:false, token:0, holdAns:false
+  /* ---------------- hands. The picture leaves G.kn = [{ at(p): { off } or null, set(p, off, state) } …], the handles that can be held ---------------- */
+  const moved = () => { REST.clear(); topSig = ""; }, canSl = () => liveOn() && isS(S.step, "live") && atRest() && !(S.run && S.run.lm) && !!G.kn, kAt = p => { if(!canSl()) return null; for(let i = 0; i < G.kn.length; i++){ const h = G.kn[i].at(p); if(h) return { i, h }; } return null; };
+  function handDown(p){ const z = kAt(p); if(!z) return false; S.lm = null; S.drag = z; if(z.h.jump) handMove(p); return true; }
+  function handMove(p){ if(!S.drag || !G.kn || !G.kn[S.drag.i]) return; const L = needLive(), w = JSON.stringify(L); G.kn[S.drag.i].set(p, S.drag.h, L); if(JSON.stringify(L) !== w) moved(); }
+  function handUp(){} function handOver(p){ return kAt(p) ? "grab" : ""; }
+  const glide = (A, B, t) => { moved(); if(!reduceMotion && JSON.stringify(A) !== JSON.stringify(B)){ S.lm = { A, t:0, ms:t }; S.run = { lm:true }; wake(); } };
+  runStep = function(dt){
+    if(S.run && S.run.lm){ if(!S.lm) return false; S.lm.t = Math.min(1, S.lm.t + dt / S.lm.ms); REST.clear(); if(S.lm.t >= 1){ S.lm = null; return false; } return true; }
+    return runStep0(dt);
   };
 
-  /* ---------------------------------------------------------------- store */
-  function load(){
-    try{
-      const o = JSON.parse(localStorage.getItem(STORE) || "{}");
-      ["notation","form","fracSet","numMode","size"].forEach(k => { if(typeof o[k] === "string") S[k] = o[k]; });
-      ["ones","names","record","check","other"].forEach(k => { if(typeof o[k] === "boolean") S[k] = o[k]; });
-      if(typeof o.speed === "number") S.speed = o.speed;
-      if(!FRAC_SETS[S.fracSet]) S.fracSet = "s3";
-      if(!SIZES[S.size]) S.size = "small";
-      if(!NOTATIONS.includes(S.notation)) S.notation = "frac";
-      S.form = "times";
-    }catch(e){}
+  /* ---------------- the line across the top ---------------- */
+  const sQ = t => `<b class="stQ">${t}</b>`; let stSig = "";
+  function showStory(){ const live = isS(S.step, "live"), t = live ? liveStory() : qLine(S.q, S.R); if(t !== stSig){ stSig = t; $("storyBar").innerHTML = `<div class="stV on">${NB(t)}</div>`; } requestAnimationFrame(() => { if(Math.abs(Math.max(240, $("boardWrap").clientHeight) - G.H) > 1) draw(); }); }
+  function newChal(L){ const P = CH[S.set.tab]; for(let i = 0; i < 60; i++){ const c = pick(P)(L); if(!(L.ch && L.ch.h === c.h) && !c.chk(L)) return c; } return null; }
+  /* with the calculator open on an iPad or a small laptop there isn't room for the board, the calculator and the working: the working steps aside, and comes back when the calculator is closed (the teacher's own choice of panel is kept) */
+  const setCalc0 = setCalc; let aside = false;
+  setCalc = function(on){
+    const was = S.calc; setCalc0(on); if(was === S.calc || !shell) return; const K = STORE + ":shell", put = v => { let k = null; try { k = localStorage.getItem(K); } catch(e){} shell.setPanel(v); try { if(k) localStorage.setItem(K, k); } catch(e){} };
+    if(S.calc && shell.panel && $("boardWrap").clientWidth < (shell.S.fsz === "s" ? 560 : 760)){ aside = true; put(false); } else if(!S.calc && aside){ aside = false; if(!shell.panel) put(true); }
+  };
+  function onDraw(){ showStory(); }
+  function dynText(){ return null; }
+  function paintRows(){ $("workTitle").textContent = "The working"; }
+  const say = s => vsay(s, "good"), LEVS = ["sweet", "mild", "med", "spicy"], qSig = q => JSON.stringify(Object.assign({}, q, { l:0, own:0 })), okQ = () => ({ ok:true });
+  /* questions: BANK[kind], MKQ[kind](row), KND[tab] the kinds from Sweet to Spicy (one, or more than one at a level) */
+  const from = k => { const B = bankOf(k); return MKQ[k](pick(B)); }, FIRST = {}, DEFQ = {};
+  function makeQ(tab, set){ const l = set.lev === "mix" ? pick(LEVS) : set.lev, q = from(pick([].concat(KND[tab][LEVS.indexOf(l)]))); q.tab = tab; q.l = l; return q; }
+  TABS.forEach(t => { FIRST[t] = {}; LEVS.forEach((l, i) => { const k = [].concat(KND[t][i])[0]; FIRST[t][l] = MKQ[k](BANK[k][0]); }); DEFQ[t] = () => { const l = S.set.lev === "mix" ? "sweet" : S.set.lev; return Object.assign(jcp(FIRST[t][l]), { tab:t, l }); }; });
+
+  /* ---------------- the question card, and the line across the top ---------------- */
+  function qLine(q, R){
+    const GP = `<span class="gapB"></span>`, e = s => `<span class="nw eqn">${s}</span>`;
+    switch(q.k){
+      case "un": return `${e(fo(1, q.d, q.A))} ${sQ("How much is one part?")}`; case "nu": return `${e(fo(q.n, q.d, q.A))} ${sQ("How much is it?")}`; case "mu": return `${e(`${f_(q.n, q.d)} of ${q.wh}`)} ${sQ(`How many ${q.u}?`)}`; case "bk": return `${e(`${f_(q.n, q.d)} of ${GP} = ${q.v}`)} ${sQ("What is the number?")}`;
+      case "ma": return `${e(fo(q.n, q.d, q.A))} ${sQ("How else can you write it?")}`; case "oo": return `${e(fo(q.n, q.d, q.A))} ${sQ("Which one is the odd one out?")}`; case "or": return `${e(fo(q.n, q.d, q.A))} ${sQ("Divide first, or multiply first?")}`; case "cm": return `${e(`${q.A} × ${f_(q.n, q.d)}`)} and ${e(fo(q.n, q.d, q.A))} ${sQ("Always the same?")}`;
+      case "wh": return `${e(fo(q.n, q.d, q.A))} and ${e(fo(q.n, q.d, q.B))} ${sQ("Are they the same amount?")}`; case "bt": return `${e(fo(...q.a))} or ${e(fo(...q.b))} ${sQ("Which is more?")}`; case "sm": return `${e(`${fo(q.n, q.d, q.A)} = ${GP} of ${q.B}`)} ${sQ("Which fraction?")}`;
+    } return `${e(`${f_(...q.a)} of ${GP} = ${q.v}`)} and ${e(`${f_(...q.b)} of ${GP} = ${q.v}`)} ${sQ("Which number is bigger?")}`;
   }
-  function save(){
-    try{
-      const o = {};
-      ["notation","form","fracSet","numMode","size","ones","names","record","check","other","speed"].forEach(k => o[k] = S[k]);
-      localStorage.setItem(STORE, JSON.stringify(o));
-    }catch(e){}
+  const CT = { un:["One part of it", "Say how you would cut the bar first."], nu:["Some parts of it", "Say if it is more or less than half first."], mu:["Hours, metres and more", "Change to a smaller unit first."], bk:["You know a part", "Say if the number is more or less first."], ma:["Read the sentence on the bar", "Find each part of the sentence on the bar."], oo:["Odd one out", "Choose one. Then test them."], or:["Which one first?", "Say if the order changes the answer."], cm:["Always, sometimes or never?", "Decide first. Then test it."], wh:["The same fraction", "Say if you think they are the same amount."], bt:["Which is more?", "Choose one. Then work them out."], sm:["A different whole", "Say if the fraction gets bigger or smaller."], wb:["Two missing numbers", "Say which number is bigger first."] };
+  function cardParts(){ const q = S.q, T = CT[q.k]; return { t:T[0], s:TAG[q.tab], slot:`<div class="prb">${qLine(q, S.R)}</div>`, fig:cardFig(440, ["bt", "wh", "wb", "sm"].includes(q.k) ? 150 : 110, 11.5), note:T[1] }; }
+
+  /* =====================================================================
+     EXPLORE.  n of d parts of A · w the way it is written (tab 2) · m of e parts of B (tab 3)
+     ===================================================================== */
+  const MXA = 50, dMax = () => S.set.pt === "all" ? 12 : 10, DS = () => S.set.pt === "all" ? [2, 3, 4, 5, 6, 8, 10, 12] : [2, 4, 5, 10];
+  function firstLive(){ const q = S.q, R = S.R, t = S.set.tab, D = DS(), fit = (n, d, A) => D.includes(d) && A <= MXA && isInt(A) ? [n, d, A] : [3, 4, 20], a = t === 3 ? q.k === "bt" ? fit(...q.a) : q.k === "wb" ? fit(...q.a, nrm(q.v / q.a[0] * q.a[1])) : fit(q.n || 1, q.d || 2, q.A || 20) : fit(q.n || 1, q.d, R.A), b = t === 3 ? q.k === "bt" ? fit(...q.b) : q.k === "wb" ? fit(...q.b, nrm(q.v / q.b[0] * q.b[1])) : fit(1, 2, q.B || 30) : null; return Object.assign({ ch:null, n:a[0], d:a[1], A:a[2], w:1 }, b ? { m:b[0], e:b[1], B:b[2] } : {}); }
+  function needLive(){ if(S.live && S.live.key === qKey) return S.live; S.live = Object.assign({ key:qKey }, firstLive()); return S.live; }
+  const lpA = L => L.A / L.d, lvA = L => L.A * L.n / L.d, lvB = L => L.B * L.m / L.e, N3 = v => { const s = N0(Math.round(v * 100) / 100); return near(v, Math.round(v * 100) / 100) ? s : `≈ ${s}`; };
+  function liveSt(L){
+    const t = S.set.tab, oc = L.o ? 1 : 0, bar = (id, n, d, A, y, f, lab) => BR(id, { L:A, d, n, c:1, y, f, oc, lab:lab ? "'" + N3(A / d) : "", tp:[[0, A, nb(A)]], bt:n ? [[0, A * n / d, "'" + N3(A * n / d), PBC[f][1]]] : [] });
+    return PB({ mx:MXA, kn:1, R:t === 3 ? [bar("a", L.n, L.d, L.A, 0, 0, 1), bar("b", L.m, L.e, L.B, 1, 1, 1)] : [bar("a", L.n, L.d, L.A, 0, 0, 1)] });
   }
-
-  /* ------------------------------------------------------------ the maths */
-  const v   = () => S.n / S.b;           /* one part */
-  const ans = () => S.a * v();
-  const gcd = (x,y) => y ? gcd(y, x % y) : x;
-  function randInt(lo,hi){ return lo + Math.floor(Math.random()*(hi-lo+1)); }
-  function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
-
-  function pickA(b){
-    const nonUnit = [];
-    for(let a = 2; a < b; a++) if(gcd(a,b) === 1) nonUnit.push(a);
-    if(S.numMode === "unit" || !nonUnit.length) return 1;
-    if(S.numMode === "nonunit") return pick(nonUnit);
-    return Math.random() < 0.35 ? 1 : pick(nonUnit);
+  function setHd(L, i, k, v){ const A = i ? "B" : "A", n = i ? "m" : "n", d = i ? "e" : "d"; if(k === "L") L[A] = clamp(Math.round(v), 2, MXA); else L[n] = clamp(Math.round(v / (L[A] / L[d])), 0, L[d]); }
+  const LQ = { 1:"Change the bottom number. What happens to one part?", 2:"Which sentence fits the bar?", 3:"When does the smaller fraction give more?" }, liveStory = () => sQ(LQ[S.set.tab]);
+  const WAYS = L => [fo(L.n, L.d, L.A), `${L.n} × ${f_(1, L.d)} of ${L.A}`, `${L.n} × (${L.A} ÷ ${L.d})`, `(${L.A} ÷ ${L.d}) × ${L.n}`, `${FR(L.A, L.d)} × ${L.n}`];
+  const wBtn = L => `<div class="wyB">${WAYS(L).map((w, i) => `<button type="button" class="ovChip${L.w === i ? " on" : ""}" data-act="w" data-v="${i}" aria-pressed="${L.w === i}"><span class="nw eqn">${w}</span></button>`).join("")}</div>`;
+  function liveCard(){
+    const L = needLive(), t = S.set.tab, c = L.ch, done = !!(c && c.chk(L)), D = DS(), st = (n, d, A, nk, dk, ak, w) => `${stepr(nk, w ? `${w} top` : "Parts shaded", L[n], L[n] <= 0, L[n] >= L[d])}${stepr(dk, w ? `${w} bottom` : "Parts in the whole", L[d], D.indexOf(L[d]) <= 0, D.indexOf(L[d]) >= D.length - 1)}${stepr(ak, w ? `${w} whole` : "The whole", L[A], L[A] <= 2, L[A] >= MXA)}`;
+    let h = t === 3 ? `<div class="rnd rnd2">${st("n", "d", "A", "n", "d", "A", "1st")}${st("m", "e", "B", "m", "e", "B", "2nd")}</div>` : st("n", "d", "A", "n", "d", "A");
+    if(t === 1) h += say(`One part: ${L.A} ÷ ${L.d} ${N3(lpA(L))[0] === "≈" ? "" : "= "}<b class="nw">${N3(lpA(L))}</b>${L.n ? `<br><span class="nw eqn">${fo(L.n, L.d, L.A)}</span> ${N3(lvA(L))[0] === "≈" ? "" : "= "}<b class="nw">${N3(lvA(L))}</b>` : ""}`);
+    if(t === 2) h += wBtn(L) + say(`<span class="nw eqn">${WAYS(L)[L.w]}</span> ${N3(lvA(L))[0] === "≈" ? "" : "= "}<b class="nw">${N3(lvA(L))}</b>`);
+    if(t === 3){ const a = lvA(L), b = lvB(L); h += say(`<span class="nw eqn">${fo(L.n, L.d, L.A)}</span> ${near(a, b) ? "=" : a > b ? "&gt;" : "&lt;"} <span class="nw eqn">${fo(L.m, L.e, L.B)}</span>`); }
+    return `${h}${t === 2 ? "" : `<div class="ovBtns">${chip("o", 1, L.o ? "Hide the ones" : "Show the ones", L.o ? " on" : "")}</div>`}${chalB(L, c && c.h, done, "")}`;
   }
-
-  function generate(keepFraction){
-    const set = FRAC_SETS[S.fracSet];
-    let q = null;
-    for(let t = 0; t < 80; t++){
-      let a = S.a, b = S.b;
-      if(!keepFraction || !set.includes(b)){ b = pick(set); a = pickA(b); }
-      const [lo,hi] = SIZES[S.size];
-      const one = randInt(lo,hi);
-      const n = b * one;
-      if(n > MAX_AMOUNT) continue;
-      const cand = {a,b,n};
-      if(t < 60 && a === S.a && b === S.b && n === S.n) continue;
-      q = cand; break;
-    }
-    if(q){ S.a = q.a; S.b = q.b; S.n = q.n; }
-  }
-
-  /* The fraction has a separate "take" beat only when there is more than one
-     part to take. A unit fraction IS the division, so its story ends on the
-     share itself. */
-  function STEPS(){ return S.a === 1 ? ["whole","cut","one","answer"] : ["whole","cut","one","take","answer"]; }
-  const stepName = () => STEPS()[S.step];
-  const idxOf = name => STEPS().indexOf(name);
-  const takeIdx = () => S.a === 1 ? idxOf("answer") : idxOf("take");
-  const atLeast = name => S.step >= idxOf(name);
-
-  /* ---------------------------------------------------------- html bits */
-  const mf = (top, bot, cls) => `<span class="mf${cls ? " "+cls : ""}"><span>${top}</span><span>${bot}</span></span>`;
-  const sp = (k, t) => `<span class="${k}">${t}</span>`;
-  const T = "×", D = "÷";
-  const nm = (k, plural) => NAMES[k] ? NAMES[k][plural ? 1 : 0] : (k + "ths");
-
-  /* The divide-then-multiply form as a plain inline string for the record and
-     the toggle. A unit fraction is just the division. */
-  function opsInline(a,b,n){
-    if(a === 1) return `${sp("k-n",n)} <span class="op">${D}</span> ${sp("k-b",b)}`;
-    if(S.form === "div") return `${sp("k-n",n)} <span class="op">${D}</span> ${sp("k-b",b)} <span class="op">${T}</span> ${sp("k-a",a)}`;
-    return `${sp("k-a",a)} <span class="op">${T}</span> <span class="paren">(</span>${sp("k-n",n)} <span class="op">${D}</span> ${sp("k-b",b)}<span class="paren">)</span>`;
-  }
-  /* For a unit fraction the two bracket forms would both be 20 ÷ 5, so the
-     (20 ÷ 5) × a form steps aside; a saved choice of it shows as 20 ÷ 5 and
-     comes back when the next fraction has more than one part. */
-  const avail = () => S.a === 1 ? ["frac","ops","quot"] : NOTATIONS;
-  /* a unit fraction has no "2 groups of" to show, so 1 × ⅕ of 20 is just ⅕ of 20 */
-  const eff = () => S.a !== 1 ? S.notation : S.notation === "ops2" ? "ops" : S.notation === "unit" ? "frac" : S.notation;
-  /* 7 × ⅒ of 100: seven groups of one tenth of 100 (teacher request 2026-11-03) */
-  const unitInline = (a,b,n) => `${sp("k-a",a)} <span class="op">${T}</span> ${mf(sp("k-a",1), sp("k-b",b))} <span class="wOf">of</span> ${sp("k-n",n)}`;
-  function ops2Inline(a,b,n){
-    if(a === 1) return opsInline(a,b,n);
-    return `<span class="paren">(</span>${sp("k-n",n)} <span class="op">${D}</span> ${sp("k-b",b)}<span class="paren">)</span> <span class="op">${T}</span> ${sp("k-a",a)}`;
-  }
-  /* The third form writes the division AS a fraction, 20/5 × 2. The fraction
-     line groups the division by itself, so no brackets are needed. */
-  function quotInline(a,b,n){
-    const q = mf(sp("k-n",n), sp("k-b",b));
-    return a === 1 ? q : `${q} <span class="op">${T}</span> ${sp("k-a",a)}`;
-  }
-  const fracInline = (a,b,n) => `${mf(sp("k-a",a), sp("k-b",b))} <span class="wOf">of</span> ${sp("k-n",n)}`;
-
-  /* ------------------------------------------------------------ sentence */
-  /* Every number is a token with a stable key (a, b, n, ans, eq), so switching
-     notation can FLY each number from where it was to where it now belongs —
-     the 5 travels from under the fraction line to the ÷ 5. */
-  function tok(k, text, cls){ return `<span class="tok k-${k}${cls ? " "+cls : ""}" data-k="${k}">${text}</span>`; }
-
-  function sentenceHTML(){
-    const name = stepName();
-    const hot = {
-      a: name === "take",
-      b: name === "cut" || name === "one",
-      n: name === "one" && eff() === "frac"
-    };
-    const known = name === "answer" && !S.holdAns;
-    const ansTok = tok("ans", known ? ans() : "?", known ? "is-known" : "");
-    const eqTok = `<span class="tok op" data-k="eq">=</span>`;
-    const H = k => hot[k] ? "hot" : "";
-
-    const nt = eff();
-    if(nt === "frac"){
-      return `<span class="fr">${tok("a",S.a,H("a"))}<span class="rule"></span>${tok("b",S.b,H("b"))}</span>`
-           + `<span class="wOf">of</span>${tok("n",S.n,H("n"))}${eqTok}${ansTok}`;
-    }
-    /* ops / quot: the bracket (or the first division) is the part worked out first,
-       so from "one" onwards it carries what it is worth underneath. */
-    const showUnder = atLeast("one");
-    const grpHot = name === "one" ? " hot" : "";
-    const under = showUnder ? `<span class="under${S._underPop ? " pop" : ""}">${v()}</span>` : "";
-    const bCut = name === "cut" ? "hot" : "";
-    if(nt === "unit"){
-      return `${tok("a",S.a,H("a"))}<span class="op">${T}</span><span class="grp${grpHot}"><span class="fr">${tok("one","1","k-a")}<span class="rule"></span>${tok("b",S.b,bCut)}</span><span class="wOf">of</span>${tok("n",S.n)}${under}</span>${eqTok}${ansTok}`;
-    }
-    if(nt === "quot"){
-      const q = `<span class="grp${grpHot}"><span class="fr">${tok("n",S.n)}<span class="rule"></span>${tok("b",S.b,bCut)}</span>${under}</span>`;
-      return S.a === 1 ? `${q}${eqTok}${ansTok}` : `${q}<span class="op">${T}</span>${tok("a",S.a,H("a"))}${eqTok}${ansTok}`;
-    }
-    const div = `${tok("n",S.n)}<span class="op">${D}</span>${tok("b",S.b,bCut)}`;
-    if(S.a === 1){
-      return `<span class="grp${grpHot}">${div}${under}</span>${eqTok}${ansTok}`;
-    }
-    if(nt === "ops2"){
-      return `<span class="grp${grpHot}"><span class="paren">(</span>${div}<span class="paren">)</span>${under}</span><span class="op">${T}</span>${tok("a",S.a,H("a"))}${eqTok}${ansTok}`;
-    }
-    if(S.form === "div"){
-      return `<span class="grp${grpHot}">${div}${under}</span><span class="op">${T}</span>${tok("a",S.a,H("a"))}${eqTok}${ansTok}`;
-    }
-    return `${tok("a",S.a,H("a"))}<span class="op">${T}</span><span class="grp${grpHot}"><span class="paren">(</span>${div}<span class="paren">)</span>${under}</span>${eqTok}${ansTok}`;
+  const P1 = (L, v) => near(lpA(L), v), V1 = (L, v) => near(lvA(L), v), isF = (L, n, d) => L.n * d === n * L.d;
+  const CH = {
+    1:[() => { const [p, d] = pick([[6, 5], [7, 4], [9, 2], [4, 10]]); return { h:`Make one part <b>${p}</b>, with ${d} parts.`, chk:L => P1(L, p) && L.d === d }; }, () => { const [n, d, v] = pick([[3, 4, 18], [2, 5, 12], [3, 4, 27], [3, 5, 24], [3, 10, 15]]); return { h:`Make ${f_(n, d)} of the bar <b>${v}</b>. How long is the bar?`, chk:L => L.n === n && L.d === d && V1(L, v) }; }, () => ({ h:"Shade <b>12</b>, and make it more than half of the bar.", chk:L => V1(L, 12) && L.n / L.d > .5 }), () => ({ h:"Shade <b>12</b>, and make it less than half of the bar.", chk:L => V1(L, 12) && L.n / L.d < .5 }), () => ({ h:"Make one part that <b>isn’t</b> a whole number, when the shaded part <b>is</b>.", chk:L => L.n > 1 && L.n < L.d && !near(lpA(L), Math.round(lpA(L))) && near(lvA(L), Math.round(lvA(L))) }), () => ({ h:"Make the shaded part and the rest <b>exactly 10 apart</b>.", chk:L => near(Math.abs(L.A - 2 * lvA(L)), 10) })],
+    2:[() => { const [n, A, d] = pick([[3, 24, 4], [2, 35, 5], [4, 30, 5], [3, 50, 10]]); return { h:`Make the bar for ${EX(`${n} × (${A} ÷ ${d})`)}.`, chk:L => L.n === n && L.A === A && L.d === d }; }, () => { const [n, A, d] = pick([[3, 20, 4], [2, 45, 5], [7, 40, 10]]); return { h:`Make the bar for ${EX(`${FR(A, d)} × ${n}`)}.`, chk:L => L.n === n && L.A === A && L.d === d }; }, () => ({ h:"Make a sentence that is worth <b>10</b>, with 5 parts in the whole.", chk:L => V1(L, 10) && L.d === 5 }), () => { const v = pick([9, 15, 21]); return { h:`Make a sentence that starts with <b>3 ×</b> and is worth <b>${v}</b>.`, chk:L => L.n === 3 && V1(L, v) && (L.w === 1 || L.w === 2) }; }, () => ({ h:"Make a sentence that is worth <b>6</b>, with <b>10</b> parts in the whole.", chk:L => V1(L, 6) && L.d === 10 })],
+    3:[() => ({ h:"Make them <b>the same amount</b>, with different fractions.", chk:L => near(lvA(L), lvB(L)) && lvA(L) > 0 && L.n * L.e !== L.m * L.d }), () => ({ h:"Make the <b>smaller fraction</b> give the <b>bigger amount</b>.", chk:L => L.n > 0 && L.m > 0 && (L.n / L.d - L.m / L.e) * (lvA(L) - lvB(L)) < -1e-9 }), () => ({ h:`Make ${f_(1, 2)} of one bar the same as ${f_(1, 4)} of the other.`, chk:L => near(lvA(L), lvB(L)) && (isF(L, 1, 2) && L.m * 4 === L.e || isF(L, 1, 4) && L.m * 2 === L.e) }), () => ({ h:"Shade <b>12</b> in both bars. Make one bar twice as long as the other.", chk:L => near(lvA(L), 12) && near(lvB(L), 12) && (L.A === 2 * L.B || L.B === 2 * L.A) })]
+  };
+  function onAct(act, v){
+    if(!liveOn() || !isS(S.step, "live")) return; const L = needLive(), A = liveSt(L), D = DS(), k = +v; let m1 = 350;
+    if(act === "chal"){ L.ch = newChal(L); m1 = 0; } else if(act === "o") L.o = L.o ? 0 : 1; else if(act === "w"){ L.w = k; m1 = 0; }
+    else if(act === "n") L.n = clamp(L.n + k, 0, L.d); else if(act === "m") L.m = clamp(L.m + k, 0, L.e); else if(act === "d"){ L.d = D[clamp(D.indexOf(L.d) + k, 0, D.length - 1)]; L.n = Math.min(L.n, L.d); m1 = 600; } else if(act === "e"){ L.e = D[clamp(D.indexOf(L.e) + k, 0, D.length - 1)]; L.m = Math.min(L.m, L.e); m1 = 600; } else if(act === "A" || act === "B") L[act] = clamp(L[act] + k, 2, MXA); else return;
+    if(m1) glide(A, liveSt(L), m1); else moved(); draw();
   }
 
-  function paintSentence(){
-    const el = $("sentence");
-    el.innerHTML = sentenceHTML();
-    el.classList.toggle("hasUnder", eff() !== "frac" && atLeast("one"));
-    S._underPop = false;
+  /* =====================================================================
+     YOUR OWN: a fraction of an amount, or the whole from a part
+     ===================================================================== */
+  const OWN = { 1:["", "", ""], 2:["", ""], 3:["", "", "", ""] }, canOwn = () => true;
+  function ownForm(tab){
+    const o = OWN[tab], note = "What you type stays on this page. It isn’t saved.";
+    if(tab === 1) return { title:"Your own", html:`<span class="lab">The fraction</span>${inp("oF", o[0] || "3/4", "The fraction")}<span class="lab">of this amount</span>${inp("oA", o[0] ? o[1] : "32", "The whole amount")}<span class="lab">is</span>${inp("oV", o[2], "The part")}`, note:`Fill in the fraction and <b>one</b> of the other two. To find the whole, leave the amount empty. ${note}` };
+    if(tab === 2) return { title:"Your own", html:`<span class="lab">The fraction</span>${inp("oF", o[0] || "3/5", "The fraction")}<span class="lab">of this amount</span>${inp("oA", o[1] || "40", "The whole amount")}`, note };
+    return { title:"Your own", html:`<span class="lab">First fraction</span>${inp("oF", o[0] || "1/2", "The first fraction")}<span class="lab">of</span>${inp("oA", o[1] || "24", "The first amount")}<span class="lab">Second fraction</span>${inp("oG", o[2] || "1/4", "The second fraction")}<span class="lab">of</span>${inp("oB", o[3] || "40", "The second amount")}`, note };
   }
-
-  function tokRects(){
-    const m = {};
-    $("sentence").querySelectorAll("[data-k]").forEach(el => { m[el.dataset.k] = { r:el.getBoundingClientRect(), el }; });
-    return m;
+  function ownWire(){}
+  function ownParse(tab){
+    const bad = err => ({ err }), val = i => $(i) ? $(i).value.trim() : "", b = { tab, own:1, l:"med" }; OWN[tab] = tab === 1 ? ["oF", "oA", "oV"].map(val) : tab === 2 ? ["oF", "oA"].map(val) : ["oF", "oA", "oG", "oB"].map(val);
+    const frac = s => { const r = readNum(s); if(r.err) return { err:"Type a fraction, such as 3/4." }; const x = r.x; if(x.k !== "f" || x.n <= 0) return { err:"Type a fraction, such as 3/4." }; if(x.n >= x.d) return { err:"Use a fraction less than 1." }; if(x.d > 12) return { err:"Use a bottom number up to 12." }; return { n:x.n, d:x.d }; }, amt = s => { const v = s === "" ? NaN : +s.replace(/[\u2212]/g, "-"); return isFinite(v) && v > 0 && v <= 1000 && isInt(v) ? v : null; }, ok2 = v => near(v * 100, Math.round(v * 100));
+    const f = frac(val("oF")); if(f.err) return bad(f.err);
+    if(tab === 1){ const a = val("oA"), v = val("oV"); if(a && v) return bad("Leave one of the two amounts empty. That is the one to find."); if(!a && !v) return bad("Type one of the two amounts."); const z = amt(a || v); if(z == null) return bad("Use whole amounts up to 1000."); if(a){ if(!ok2(z / f.d)) return bad(`${z} ÷ ${f.d} doesn’t come out. Try another amount.`); return { q:Object.assign(b, f.n === 1 ? { k:"un", d:f.d, A:z } : { k:"nu", n:f.n, d:f.d, A:z }) }; } if(!ok2(z / f.n)) return bad(`${z} ÷ ${f.n} doesn’t come out. Try another amount.`); return { q:Object.assign(b, { k:"bk", n:f.n, d:f.d, v:z }) }; }
+    const A = amt(val("oA")); if(A == null) return bad("Use whole amounts up to 1000."); if(!ok2(A / f.d)) return bad(`${A} ÷ ${f.d} doesn’t come out. Try another amount.`);
+    if(tab === 2){ if(f.n === 1) return bad("Use a fraction with more than 1 on top here, such as 3/5."); return { q:Object.assign(b, { k:"ma", n:f.n, d:f.d, A }) }; }
+    const g = frac(val("oG")), B = amt(val("oB")); if(g.err) return bad(g.err); if(B == null) return bad("Use whole amounts up to 1000."); if(!ok2(B / g.d)) return bad(`${B} ÷ ${g.d} doesn’t come out. Try another amount.`); if(f.n === g.n && f.d === g.d && A === B) return bad("Those are the same. Change one of them."); if(Math.max(A, B) > 12 * Math.min(A, B)) return bad("Use two amounts that are closer together, so that you can see both bars."); return { q:Object.assign(b, { k:"bt", a:[f.n, f.d, A], b:[g.n, g.d, B] }) };
   }
+  /* ---------------- settings, and the start ---------------- */
+  { const P1_ = new URLSearchParams(location.search), l = P1_.get("level"), el = $("levSel"); if(l && [...el.options].some(o => o.value === l)) urlSet("lev", l); }
+  wireSet("levSel", "lev", "new"); wireSet("ptSel", "pt", "new"); wireSet("onesToggle", "ones", () => { if(S.q) draw(); }); wireSet("whatToggle", "what"); wireSet("temToggle", "tem");
+  startStage({});
 
-  function flipSentence(old){
-    if(S.speed === 0) return;
-    const dur = 700 * S.speed;
-    const now = tokRects();
-    Object.keys(now).forEach(k => {
-      const el = now[k].el, r = now[k].r;
-      if(old[k]){
-        const o = old[k].r;
-        const s = r.height ? o.height / r.height : 1;
-        el.animate([
-          { transform:`translate(${o.left - r.left}px,${o.top - r.top}px) scale(${s})` },
-          { transform:"none" }
-        ], { duration:dur, easing:"cubic-bezier(.3,.9,.3,1)" });
-      } else {
-        el.animate([{opacity:0},{opacity:0,offset:.5},{opacity:1}], { duration:dur });
-      }
-    });
-    /* everything that is not a number — "of", the fraction line, ×, ÷, the
-       brackets — fades in behind the numbers as they land */
-    $("sentence").querySelectorAll(".wOf,.rule,.op:not([data-k]),.paren,.under").forEach(el => {
-      el.animate([{opacity:0},{opacity:0,offset:.55},{opacity:1}], { duration:dur });
-    });
-    /* a number that has nowhere to go (the 1 of a unit fraction, which the
-       division does not write) fades out where it stood */
-    Object.keys(old).forEach(k => {
-      if(now[k]) return;
-      const src = old[k].el, r = old[k].r, cs = getComputedStyle(src);
-      const g = document.createElement("span");
-      g.className = "flyTok";
-      g.textContent = src.textContent;
-      Object.assign(g.style, { fontSize:cs.fontSize, color:cs.color, transform:`translate(${r.left}px,${r.top}px)` });
-      $("flyLayer").appendChild(g);
-      g.animate([{opacity:1},{opacity:0}], { duration:dur*0.5, fill:"forwards" }).onfinish = () => g.remove();
-    });
-  }
-
-  function cycleNotation(dir){
-    const L = avail(), i = Math.max(0, L.indexOf(eff()));
-    setNotation(L[(i + dir + L.length) % L.length]);
-  }
-  function setNotation(nt){
-    if(!nt || nt === S.notation) return;
-    const old = tokRects();
-    S.notation = nt;
-    paintSentence();
-    paintToggle();
-    flipSentence(old);
-    save();
-  }
-
-  function paintToggle(){
-    $("nFrac").innerHTML = fracInline(S.a,S.b,S.n);
-    $("nOps").innerHTML = opsInline(S.a,S.b,S.n);
-    $("nQuot").innerHTML = quotInline(S.a,S.b,S.n);
-    $("nOps2").innerHTML = ops2Inline(S.a,S.b,S.n);
-    $("nUnit").innerHTML = unitInline(S.a,S.b,S.n);
-    $("nUnit").hidden = S.a === 1;
-    $("nUnit").setAttribute("aria-pressed", String(eff() === "unit"));
-    $("nUnit").setAttribute("aria-label", `${S.a} times one ${nm(S.b)} of ${S.n}`);
-    $("nOps2").hidden = S.a === 1;
-    $("nOps2").setAttribute("aria-pressed", String(eff() === "ops2"));
-    $("nOps2").setAttribute("aria-label", `${S.n} divided by ${S.b}, then times ${S.a}`);
-    $("nFrac").setAttribute("aria-pressed", String(eff() === "frac"));
-    $("nOps").setAttribute("aria-pressed", String(eff() === "ops"));
-    $("nQuot").setAttribute("aria-pressed", String(eff() === "quot"));
-    $("nQuot").setAttribute("aria-label", S.a === 1 ? `${S.n} over ${S.b}` : `${S.n} over ${S.b}, times ${S.a}`);
-    $("nFrac").setAttribute("aria-label", `${S.a} over ${S.b} of ${S.n}`);
-    $("nOps").setAttribute("aria-label", S.a === 1 ? `${S.n} divided by ${S.b}` : `${S.a} times ${S.n} divided by ${S.b}`);
-  }
-
-  /* ---------------------------------------------------------------- bar */
-  function onesOn(){ return S.ones && S.n <= ONES_MAX; }
-
-  function paintBar(anim){
-    const bar = $("bar");
-    const idx = S.step, name = stepName();
-    const cells = idx >= 1 ? S.b : 1;
-    const per = cells === 1 ? S.n : v();
-    const taking = idx >= takeIdx();
-    const isAns = name === "answer";
-    bar.classList.toggle("withOnes", onesOn());
-    let html = "";
-    for(let i = 0; i < cells; i++){
-      let cls = "cell";
-      let extra = "";
-      if(taking){
-        if(i < S.a){
-          cls += isAns ? " taken done" : " taken";
-          if(anim === "take" || (anim === "answer" && S.a === 1)){ cls += " anim-take"; extra = `--i:${i}`; }
-        } else {
-          cls += " rest";
-          if(anim === "take" || (anim === "answer" && S.a === 1)){ cls += " anim-rest"; extra = `--i:${S.a}`; }
-        }
-      }
-      let lines = "";
-      if(onesOn()){
-        for(let j = 1; j < per; j++) lines += `<span class="ol" style="left:${(j/per*100).toFixed(4)}%"></span>`;
-      }
-      let num, ncls = "cnum";
-      if(idx === 0){ num = S.n; }
-      else if(idx === 1){ num = "?"; ncls += " q"; }
-      else { num = v(); ncls += " v"; }
-      if((anim === "cut" && idx === 1) || (anim === "one" && idx === 2)) ncls += " anim-pop";
-      const pop = ((anim === "cut" || anim === "one") && idx >= 1) ? `--i:${i}` : "";
-      const label = (idx >= 1 && S.names) ? `<span class="cname${anim === "cut" ? " anim-pop" : ""}" style="--i:${i}">${mf(1,S.b)}</span>` : "";
-      html += `<div class="${cls}" style="${extra}">${lines}<span class="${ncls}" style="${pop}">${num}</span>${label}</div>`;
-    }
-    bar.innerHTML = html;
-
-    /* the whole stays named above the bar from the moment it is cut */
-    $("braceTop").classList.toggle("off", idx < 1);
-    $("btLab").textContent = S.n;
-
-    /* the parts taken are bracketed underneath */
-    const bb = $("bb"), lab = $("bbLab"), bot = $("braceBot");
-    bb.hidden = !taking;
-    bb.classList.remove("grow");
-    lab.classList.remove("pop");
-    bot.classList.toggle("is-ans", isAns);
-    if(taking){
-      if(isAns){
-        if(S.a === 1) lab.innerHTML = `1 part <span class="op">=</span> <span class="k-ans" id="bbAns">${ans()}</span>`;
-        else if(S.form === "div") lab.innerHTML = `${sp("k-v",v())} <span class="op">${T}</span> ${sp("k-a",S.a)} <span class="op">=</span> <span class="k-ans" id="bbAns">${ans()}</span>`;
-        else lab.innerHTML = `${sp("k-a",S.a)} <span class="op">${T}</span> ${sp("k-v",v())} <span class="op">=</span> <span class="k-ans" id="bbAns">${ans()}</span>`;
-      } else {
-        lab.innerHTML = `${S.a} parts`;
-      }
-      if(anim === "take" || (anim === "answer" && S.a === 1)) bb.classList.add("grow");
-      if(anim === "take" || anim === "answer") lab.classList.add("pop");
-    } else {
-      lab.innerHTML = "";
-    }
-    fitCells();
-    layoutBrackets();
-  }
-
-  function fitBarH(){
-    const wrap = $("boardWrap"), bar = $("bar");
-    if(!wrap || !bar) return;
-    const h = wrap.clientHeight - $("braceTop").offsetHeight - $("braceBot").offsetHeight - 6;
-    bar.style.setProperty("--barH", Math.max(80, Math.min(230, h)) + "px");
-  }
-  function fitCells(){
-    fitBarH();
-    const bar = $("bar");
-    const h = bar.clientHeight;
-    const cells = bar.querySelectorAll(".cell");
-    const many = cells.length > 1;
-    cells.forEach(c => {
-      const w = c.clientWidth;
-      const num = c.querySelector(".cnum");
-      const digits = Math.max(1, String(num.textContent).length);
-      const byH = h * (many ? (S.names ? 0.36 : 0.46) : 0.56);
-      const byW = (w - 12) / (digits * 0.6);
-      const fs = Math.max(13, Math.min(byH, byW));
-      num.style.fontSize = fs + "px";
-      const lab = c.querySelector(".cname");
-      if(lab) lab.style.fontSize = Math.max(11, Math.min(fs * 0.62, h * 0.17, (w - 8) / 1.6)) + "px";
-    });
-  }
-
-  function layoutBrackets(){
-    const bb = $("bb"), lab = $("bbLab");
-    if(bb.hidden) return;
-    const cells = $("bar").querySelectorAll(".cell");
-    if(!cells.length) return;
-    const k = Math.min(S.a, cells.length) - 1;
-    const left = cells[0].offsetLeft;
-    const right = cells[k].offsetLeft + cells[k].offsetWidth;
-    bb.style.left = left + "px";
-    bb.style.width = (right - left) + "px";
-    const W = $("bar").clientWidth;
-    const lw = lab.offsetWidth;
-    let c = (left + right) / 2;
-    c = Math.max(lw / 2, Math.min(W - lw / 2, c));
-    lab.style.left = c + "px";
-  }
-
-  /* -------------------------------------------------------------- chip */
-  function paintChip(){
-    const chip = $("partsChip");
-    const idx = S.step;
-    chip.classList.remove("is-whole","is-taken");
-    if(idx === 0){ chip.textContent = "1 whole"; chip.classList.add("is-whole"); }
-    else if(idx >= takeIdx()){
-      chip.textContent = `${S.a} ${nm(S.b, S.a !== 1)}`;
-      chip.classList.add("is-taken");
-    } else {
-      chip.textContent = S.names ? `${S.b} equal parts — ${nm(S.b,true)}` : `${S.b} equal parts`;
-    }
-    const ob = $("onesBtn");
-    ob.setAttribute("aria-pressed", String(S.ones));
-    ob.disabled = S.n > ONES_MAX;
-    ob.title = S.n > ONES_MAX ? `Ones are drawn for amounts up to ${ONES_MAX}` : "Show the amount as ones (O)";
-  }
-
-  /* ------------------------------------------------------------ prompt */
-  function paintPrompt(){
-    const a = S.a, b = S.b, n = S.n, name = stepName();
-    const N = sp("k-n",`<b>${n}</b>`), B = sp("k-b",`<b>${b}</b>`), A = sp("k-a",`<b>${a}</b>`);
-    const V = sp("k-v",`<b>${v()}</b>`), ANS = sp("k-ans",`<b>${ans()}</b>`);
-    const F1 = `<b>${mf(1,sp("k-b",b))}</b>`, FA = `<b>${mf(sp("k-a",a),sp("k-b",b))}</b>`;
-    let ico = "💭", t = "";
-    if(name === "whole")      t = `This bar is the whole: ${N}. Next: cut it into ${B} equal parts.`;
-    else if(name === "cut")   t = `${B} equal parts — ${nm(b,true)}. How much is in each part?`;
-    else if(name === "one")   t = `Each part is ${N} ${D} ${B} = ${V}. So ${F1} of ${N} is ${V}.`;
-    else if(name === "take")  t = `${FA} means ${A} of those ${nm(b,true)}.`;
-    else {
-      ico = "✅";
-      t = a === 1 ? `${F1} of ${N} is one part: ${N} ${D} ${B} = ${ANS}.`
-                  : `${A} parts of ${V} make ${ANS}. ${FA} of ${N} = ${ANS}.`;
-    }
-    $("promptIco").textContent = ico;
-    $("promptText").innerHTML = t;
-    $("promptBar").classList.toggle("is-done", name === "answer");
-  }
-
-  /* ------------------------------------------------------------ record */
-  /* The record writes the link down as it happens: the unit fraction IS the
-     division (row 1), the fraction is that division done a times (row 2), and
-     row 3 works it out in that order. */
-  function paintRecord(anim){
-    $("recordCard").hidden = !S.record;
-    if(!S.record) return;
-    const a = S.a, b = S.b, n = S.n, rows = [];
-    const ON = (k) => `<span class="op">${k}</span>`;
-    if(atLeast("one")){
-      rows.push({ at:idxOf("one"), key:true, cap:"One part",
-        html:`${fracInline(1,b,n)} ${ON("=")} ${sp("k-n",n)} ${ON(D)} ${sp("k-b",b)} ${ON("=")} ${sp("k-v",v())}` });
-    }
-    if(a > 1 && atLeast("take")){
-      rows.push({ at:idxOf("take"), key:true, cap:`${a} parts`,
-        html:`${fracInline(a,b,n)} ${ON("=")} ${unitInline(a,b,n)}<span class="recBreak"></span>${ON("=")} ${opsInline(a,b,n)}<span class="recBreak"></span>${ON("=")} ${ops2Inline(a,b,n)}<span class="recBreak"></span>${ON("=")} ${quotInline(a,b,n)}` });
-    }
-    if(a > 1 && atLeast("answer")){
-      const mul = S.form === "div" ? `${sp("k-v",v())} ${ON(T)} ${sp("k-a",a)}` : `${sp("k-a",a)} ${ON(T)} ${sp("k-v",v())}`;
-      rows.push({ at:idxOf("answer"), html:`${ON("=")} ${mul} ${ON("=")} ${sp("k-ans",ans())}` });
-    }
-    $("recRows").innerHTML = rows.map(r =>
-      `<div class="recRow${r.key ? " key" : ""}${anim && r.at === S.step ? " pop" : ""}">${r.cap ? `<span class="recCap">${r.cap}</span>` : ""}${r.html}</div>`
-    ).join("");
-    $("recEmpty").hidden = rows.length > 0;
-
-    const done = stepName() === "answer";
-    const sum = $("recSum");
-    sum.hidden = !done;
-    sum.classList.toggle("pop", !!anim && done);
-    if(done) sum.innerHTML = `<span class="eq">${mf(a,b)} <span class="wOf">of</span> ${n} = ${ans()}</span>`;
-
-    const cb = $("checkBlock");
-    cb.hidden = !(done && S.check);
-    if(!cb.hidden){
-      $("checkLine").innerHTML = `${sp("k-b",b)} ${ON(T)} ${sp("k-v",v())} ${ON("=")} ${sp("k-n",n)}`;
-      $("checkNote").textContent = `All ${b} ${nm(b,true)} put back together make the whole again.`;
-    }
-    const ob = $("otherBlock");
-    ob.hidden = !(done && S.other && a > 1);
-    if(!ob.hidden){
-      $("otherLine").innerHTML = `${sp("k-a",a)} ${ON(T)} ${sp("k-n",n)} ${ON(D)} ${sp("k-b",b)}<br>${ON("=")} ${a*n} ${ON(D)} ${sp("k-b",b)} ${ON("=")} ${sp("k-ans",ans())}`;
-      $("otherNote").textContent = `Take ${a} lots of ${n}, then share into ${b}. Same answer — dividing first just keeps the numbers small.`;
-    }
-  }
-
-  /* ------------------------------------------------------- dots/buttons */
-  function paintDots(){
-    const n = STEPS().length;
-    let h = "";
-    for(let i = 0; i < n; i++){
-      const cls = i < S.step ? "on" : (i === S.step ? (i === n-1 ? "fin" : "on") : "");
-      h += `<span class="stepDot ${cls}"></span>`;
-    }
-    $("stepDots").innerHTML = h;
-  }
-  function paintButtons(){
-    const last = S.step >= STEPS().length - 1;
-    $("nextBtn").disabled = last || S.busy;
-    $("backBtn").disabled = S.step === 0;
-    $("resetBtn").disabled = S.step === 0;
-  }
-
-  function paintAll(anim){
-    document.body.classList.toggle("noanim", S.speed === 0);
-    document.documentElement.style.setProperty("--spd", String(S.speed || 1));
-    paintSentence();
-    paintToggle();
-    paintChip();
-    paintBar(anim);
-    paintStory();
-  }
-
-  /* ---------------------------------------------------------- fly helper */
-  function fly(text, fromRect, toRect, opts){
-    opts = opts || {};
-    return new Promise(res => {
-      const t = document.createElement("span");
-      t.className = "flyTok" + (opts.chip ? " chip" : "");
-      t.textContent = text;
-      if(opts.fontSize) t.style.fontSize = opts.fontSize;
-      if(opts.color) t.style.color = opts.color;
-      $("flyLayer").appendChild(t);
-      const w = t.offsetWidth, h = t.offsetHeight;
-      const x0 = fromRect.left + fromRect.width/2 - w/2, y0 = fromRect.top + fromRect.height/2 - h/2;
-      const x1 = toRect.left + toRect.width/2 - w/2,   y1 = toRect.top + toRect.height/2 - h/2;
-      const s1 = opts.endScale || 1;
-      const anim = t.animate([
-        { transform:`translate(${x0}px,${y0}px) scale(1)` },
-        { transform:`translate(${x0 + (x1-x0)*0.5}px,${Math.min(y0,y1) - 40}px) scale(${(1+s1)/2*1.08})`, offset:.5 },
-        { transform:`translate(${x1}px,${y1}px) scale(${s1})` }
-      ], { duration:opts.dur || 650, easing:"cubic-bezier(.45,.05,.3,1)", fill:"forwards" });
-      anim.onfinish = () => { t.remove(); res(); };
-      anim.oncancel = () => { t.remove(); res(); };
-    });
-  }
-
-  /* ---------------------------------------------------------- the story */
-  const alive = tk => tk === S.token;
-  const ms = x => x * S.speed;
-
-  async function animCut(tk){
-    /* the whole swells, then breaks into the parts; the amount itself lifts
-       out to name the whole above the bar */
-    const num = $("bar").querySelector(".cnum");
-    const from = num.getBoundingClientRect();
-    const fs = getComputedStyle(num).fontSize;
-    num.classList.add("swell");
-    await sleep(ms(320));
-    if(!alive(tk)) return;
-    paintAll("cut");
-    const bar = $("bar");
-    bar.classList.add("closed");
-    $("btLab").classList.add("wait");
-    void bar.offsetWidth;
-    requestAnimationFrame(() => { bar.classList.remove("closed"); });
-    const to = $("btLab").getBoundingClientRect();
-    const lf = getComputedStyle($("btLab")).fontSize;
-    const f = fly(String(S.n), from, to, { fontSize:fs, color:"var(--blue-dark)", dur:ms(700),
-      endScale: parseFloat(lf) / parseFloat(fs) });
-    /* the bar's gap animates, so the bracket and text sizes settle after it */
-    setTimeout(() => { if(alive(tk)){ fitCells(); layoutBrackets(); } }, ms(560));
-    await f;
-    if(!alive(tk)) return;
-    $("btLab").classList.remove("wait");
-    fitCells();
-  }
-
-  async function animAnswer(tk){
-    S.holdAns = true;
-    paintAll("answer");
-    await sleep(ms(S.a === 1 ? 700 : 520));
-    if(!alive(tk)) return;
-    const src = $("bbAns");
-    const dst = $("sentence").querySelector('[data-k="ans"]');
-    if(src && dst){
-      await fly(String(ans()), src.getBoundingClientRect(), dst.getBoundingClientRect(), { chip:true, dur:ms(750) });
-    }
-    if(!alive(tk)) return;
-    S.holdAns = false;
-    paintSentence();
-    const a = $("sentence").querySelector('[data-k="ans"]');
-    if(a) a.classList.add("pop");
-  }
-
-  async function next(){
-    if(S.busy) return;
-    const st = STEPS();
-    if(S.step >= st.length - 1) return;
-    closeEdit();
-    S.step++;
-    const to = st[S.step];
-    const tk = ++S.token;
-    if(S.speed === 0){ S.holdAns = false; paintAll(); return; }
-    setBusy(true);
-    if(to === "cut"){ await animCut(tk); }
-    else if(to === "answer"){ await animAnswer(tk); }
-    else {
-      if(to === "one") S._underPop = true;
-      paintAll(to);
-      await sleep(ms(to === "one" ? 80*S.b + 420 : 150*S.a + 520));
-    }
-    if(alive(tk)) setBusy(false);
-  }
-
-  function back(){
-    if(S.step === 0) return;
-    S.token++;
-    $("flyLayer").innerHTML = "";
-    S.step--;
-    S.holdAns = false;
-    setBusy(false);
-    paintAll();
-  }
-
-  function restart(){
-    S.token++;
-    $("flyLayer").innerHTML = "";
-    S.step = 0; S.holdAns = false;
-    setBusy(false);
-    paintAll();
-  }
-
-  function newQuestion(keepFraction){
-    S.token++;
-    $("flyLayer").innerHTML = "";
-    generate(keepFraction);
-    S.step = 0; S.holdAns = false;
-    setBusy(false);
-    closeEdit();
-    paintAll();
-  }
-
-  function setBusy(on){ S.busy = on; paintStory(); }
-
-  /* ------------------------------------------------------ type your own */
-  function openEdit(){ $("inA").focus(); }
-  function openEditOld(){
-    $("editCard").hidden = false;
-    $("editBtn").setAttribute("aria-expanded","true");
-    $("inA").value = S.a; $("inB").value = S.b; $("inN").value = S.n;
-    $("editMsg").textContent = "";
-    ["inA","inB","inN"].forEach(id => $(id).classList.remove("is-bad"));
-    $("inA").focus(); $("inA").select();
-  }
-  function closeEdit(){ paintInputs(); }
-  function paintInputs(){
-    if(document.activeElement && ["inA","inB","inN"].includes(document.activeElement.id)) return;
-    $("inA").value = S.a; $("inB").value = S.b; $("inN").value = S.n; $("editMsg").textContent = "";
-    ["inA","inB","inN"].forEach(id => $(id).classList.remove("is-bad"));
-  }
-  function bad(id, msg){
-    const el = $(id);
-    el.classList.remove("is-bad"); void el.offsetWidth; el.classList.add("is-bad");
-    $("editMsg").textContent = msg;
-    el.focus();
-  }
-  function takeCustom(){
-    ["inA","inB","inN"].forEach(id => $(id).classList.remove("is-bad"));
-    const raw = id => $(id).value.trim();
-    const isInt = s => /^\d+$/.test(s);
-    const sa = raw("inA"), sb = raw("inB"), sn = raw("inN");
-    if(!isInt(sb) || +sb < 2 || +sb > 12) return bad("inB","The bottom number has to be a whole number from 2 to 12.");
-    const b = +sb;
-    if(!isInt(sa) || +sa < 1) return bad("inA","The top number has to be a whole number, 1 or more.");
-    const a = +sa;
-    if(a > b) return bad("inA",`This tool takes parts of ONE bar, so the top number can be at most ${b}.`);
-    if(!isInt(sn) || +sn < 1) return bad("inN","The amount has to be a whole number.");
-    const n = +sn;
-    if(n > MAX_AMOUNT) return bad("inN",`Keep the amount to ${MAX_AMOUNT} or less so the parts stay readable.`);
-    if(n % b !== 0){
-      const lo = Math.floor(n / b) * b, hi = lo + b;
-      const tryList = [lo, hi].filter(x => x > 0 && x <= MAX_AMOUNT).join(" or ");
-      return bad("inN",`${n} won’t cut into ${b} equal whole-number parts. Try ${tryList}.`);
-    }
-    S.token++;
-    $("flyLayer").innerHTML = "";
-    S.a = a; S.b = b; S.n = n;
-    S.step = 0; S.holdAns = false;
-    setBusy(false);
-    closeEdit();
-    paintAll();
-    paintInputs();
-  }
-
-  function closeMenus(){ if(shell) shell.closeMenus(); }
-
-  /* -------------------------------------------------------------- wires */
-  $("amtBtn").addEventListener("click", () => newQuestion(true));
-  $("goBtn").addEventListener("click", takeCustom);
-  ["inA","inB","inN"].forEach(id => $(id).addEventListener("keydown", e => {
-    if(e.key === "Enter"){ e.preventDefault(); takeCustom(); }
-    else if(e.key === "Escape"){ e.preventDefault(); paintInputs(); e.target.blur(); }
-  }));
-  $("nFrac").addEventListener("click", () => setNotation("frac"));
-  $("nOps").addEventListener("click", () => setNotation("ops"));
-  $("nQuot").addEventListener("click", () => setNotation("quot"));
-  $("nOps2").addEventListener("click", () => setNotation("ops2"));
-  $("nUnit").addEventListener("click", () => setNotation("unit"));
-
-  /* ----------------------------------------------------------- focus view */
-  /* The sentence card morphs out of the page into the middle of the screen,
-     over a dark veil, so the only thing to look at is the question and the
-     switch between its three forms. A placeholder holds the card's place in
-     the page, so nothing underneath moves; closing morphs it back into that
-     placeholder. */
-  const F = { on:false, busy:false, anim:null };
-
-  function focusRect(){
-    const card = $("eqCard");
-    const c = card.cloneNode(true);
-    c.removeAttribute("id");
-    c.querySelectorAll("[id]").forEach(e => e.removeAttribute("id"));
-    c.classList.add("fx","big");
-    c.style.visibility = "hidden";
-    document.body.appendChild(c);
-    const r = c.getBoundingClientRect();
-    c.remove();
-    return r;
-  }
-  const geo = r => ({ left:r.left+"px", top:r.top+"px", width:r.width+"px", height:r.height+"px", transform:"none" });
-
-  function openFocus(){
-    if(F.on || F.busy) return;
-    closeMenus(); closeEdit();
-    const card = $("eqCard");
-    const from = card.getBoundingClientRect();
-    const ph = document.createElement("div");
-    ph.id = "eqPh";
-    ph.style.height = from.height + "px";
-    card.parentNode.insertBefore(ph, card);
-    const to = focusRect();
-    const veil = $("focusVeil");
-    veil.hidden = false;
-    void veil.offsetWidth;
-    veil.classList.add("on");
-    card.classList.add("fx","big");
-    F.on = true;
-    paintFocusBtn();
-    if(S.speed === 0) return;
-    F.busy = true;
-    card.classList.add("moving");
-    F.anim = card.animate([geo(from), geo(to)], { duration:620*S.speed, easing:"cubic-bezier(.3,.9,.3,1)" });
-    F.anim.onfinish = F.anim.oncancel = () => { card.classList.remove("moving"); F.busy = false; F.anim = null; };
-  }
-
-  function closeFocus(){
-    if(!F.on) return;
-    if(F.anim) F.anim.cancel();
-    const card = $("eqCard"), ph = $("eqPh"), veil = $("focusVeil");
-    const from = card.getBoundingClientRect();
-    const finish = () => {
-      card.classList.remove("fx","moving");
-      /* the closing animation holds its last frame until here; drop it now or
-         its left/top stay on the card as relative offsets */
-      const done = F.anim; F.anim = null;
-      if(done) done.cancel();
-      if(ph) ph.remove();
-      veil.hidden = true;
-      F.busy = false;
-      fitCells(); layoutBrackets();
-    };
-    F.on = false;
-    card.classList.remove("big");
-    veil.classList.remove("on");
-    paintFocusBtn();
-    if(S.speed === 0 || !ph){ finish(); return; }
-    const to = ph.getBoundingClientRect();
-    F.busy = true;
-    card.classList.add("moving");
-    F.anim = card.animate([geo(from), geo(to)], { duration:560*S.speed, easing:"cubic-bezier(.3,.9,.3,1)", fill:"forwards" });
-    F.anim.onfinish = () => { finish(); };
-  }
-
-  function paintFocusBtn(){
-    const b = $("focusBtn");
-    b.title = F.on ? "Back to the board (F or Esc)" : "Focus on the notation (F)";
-    b.setAttribute("aria-label", F.on ? "Back to the board" : "Focus on the notation");
-  }
-  $("focusBtn").addEventListener("click", e => { e.stopPropagation(); F.on ? closeFocus() : openFocus(); });
-  $("focusVeil").addEventListener("click", closeFocus);
-  function toggleOnes(){
-    if(S.n > ONES_MAX) return;
-    S.ones = !S.ones; $("onesToggle").checked = S.ones; save();
-    paintChip(); paintBar();
-  }
-  $("onesBtn").addEventListener("click", toggleOnes);
-
-  $("setSel").addEventListener("change", e => { S.fracSet = e.target.value; $("setNote").textContent = SET_NOTES[S.fracSet]; save(); newQuestion(false); });
-  $("numSel").addEventListener("change", e => { S.numMode = e.target.value; save(); newQuestion(false); });
-  $("sizeSel").addEventListener("change", e => { S.size = e.target.value; save(); newQuestion(false); });
-  $("speedSel").addEventListener("change", e => { S.speed = parseFloat(e.target.value); save(); paintAll(); });
-  function bindToggle(id, key){
-    $(id).addEventListener("change", e => { S[key] = e.target.checked; save(); paintAll(); });
-  }
-  bindToggle("onesToggle","ones");
-  bindToggle("namesToggle","names");
-  bindToggle("checkToggle","check");
-  bindToggle("otherToggle","other");
-
-  /* ------------------------------------------------------------ the story (side panel) */
-  const STORY_T = { whole:"The whole", cut:() => `Cut it into ${S.b} equal parts`, one:"One part", take:() => `Take ${S.a} parts`, answer:"The answer" };
-  const STORY_BTN = { cut:"Cut it", one:"One part", take:() => `Take ${S.a}`, answer:"Answer" };
-  function storyLines(){
-    const a = S.a, b = S.b, n = S.n, ON = k => `<span class="op">${k}</span>`;
-    return STEPS().map(name => {
-      const t = typeof STORY_T[name] === "function" ? STORY_T[name]() : STORY_T[name];
-      const btn = STORY_BTN[name] ? (typeof STORY_BTN[name] === "function" ? STORY_BTN[name]() : STORY_BTN[name]) : "";
-      let m = "", tip = "";
-      if(name === "whole"){ m = `${fracInline(a,b,n)} ${ON("=")} ?`; tip = `This bar is the whole: ${n}.`; }
-      else if(name === "cut"){ m = `${b} equal parts ${S.names ? "&mdash; " + nm(b,true) : ""}`; tip = "How much is in each part?"; }
-      else if(name === "one"){ m = `${fracInline(1,b,n)} ${ON("=")} ${sp("k-n",n)} ${ON(D)} ${sp("k-b",b)} ${ON("=")} ${sp("k-v",v())}`; tip = "The unit fraction IS the division."; }
-      else if(name === "take"){ m = `${fracInline(a,b,n)} ${ON("=")} ${unitInline(a,b,n)}<span class="recBreak"></span>${ON("=")} ${opsInline(a,b,n)} ${ON("=")} ${quotInline(a,b,n)}`; tip = `${mf(a,b)} means ${a} of those ${nm(b,true)}.`; }
-      else {
-        const mul = a === 1 ? `1 part` : (S.form === "div" ? `${sp("k-v",v())} ${ON(T)} ${sp("k-a",a)}` : `${sp("k-a",a)} ${ON(T)} ${sp("k-v",v())}`);
-        m = `${fracInline(a,b,n)} ${ON("=")} ${mul} ${ON("=")} ${sp("k-ans",ans())}`;
-        const extra = [];
-        if(S.check) extra.push(`Check: ${sp("k-b",b)} ${ON(T)} ${sp("k-v",v())} ${ON("=")} ${sp("k-n",n)} &mdash; all ${b} ${nm(b,true)} make the whole again.`);
-        if(S.other && a > 1) extra.push(`The other order: ${sp("k-a",a)} ${ON(T)} ${sp("k-n",n)} ${ON(D)} ${sp("k-b",b)} ${ON("=")} ${a*n} ${ON(D)} ${sp("k-b",b)} ${ON("=")} ${sp("k-ans",ans())}. Dividing first keeps the numbers small.`);
-        tip = extra.join("<br>");
-      }
-      return { t, m, tip, btn };
-    });
-  }
-  function promptText(){
-    const a = S.a, b = S.b, n = S.n, name = stepName();
-    const N = sp("k-n",`<b>${n}</b>`), B = sp("k-b",`<b>${b}</b>`), A = sp("k-a",`<b>${a}</b>`), V = sp("k-v",`<b>${v()}</b>`), ANS = sp("k-ans",`<b>${ans()}</b>`);
-    const F1 = `<b>${mf(1,sp("k-b",b))}</b>`, FA = `<b>${mf(sp("k-a",a),sp("k-b",b))}</b>`;
-    if(name === "whole") return `This bar is the whole: ${N}. Next: cut it into ${B} equal parts.`;
-    if(name === "cut") return `${B} equal parts &mdash; ${nm(b,true)}. How much is in each part?`;
-    if(name === "one") return `Each part is ${N} ${D} ${B} = ${V}. So ${F1} of ${N} is ${V}.`;
-    if(name === "take") return `${FA} means ${A} of those ${nm(b,true)}.`;
-    return a === 1 ? `${F1} of ${N} is one part: ${N} ${D} ${B} = ${ANS}.` : `${A} parts of ${V} make ${ANS}. ${FA} of ${N} = ${ANS}.`;
-  }
-  function paintStory(){ if(shell) shell.story(storyLines(), S.step, { busy:S.busy, idle:promptText() }); }
-
-  let shell = null;
-  shell = MMTShell({
-    store:STORE, layout:() => {}, render:() => { fitCells(); layoutBrackets(); paintStory(); },
-    next, back, again:restart, all:() => { S.token++; $("flyLayer").innerHTML = ""; S.step = STEPS().length - 1; S.holdAns = false; setBusy(false); paintAll(); },
-    newQ:() => newQuestion(false),
-    escape:() => { if(F.on) closeFocus(); },
-    key:e => {
-      const k = e.key;
-      /* Space is New question on this tool (teacher request 2026-11-03), so a class gets question after question */
-      if(k === " "){ newQuestion(false); return true; }
-      if(F.on && (k === "ArrowRight" || k === "ArrowDown")){ cycleNotation(1); return true; }
-      if(F.on && (k === "ArrowLeft" || k === "ArrowUp")){ cycleNotation(-1); return true; }
-      if(k === "t" || k === "T"){ cycleNotation(1); return true; }
-      if(k >= "1" && k <= "5" && k.length === 1){ setNotation(avail()[+k - 1]); return true; }
-      if(k === "a" || k === "A"){ newQuestion(true); return true; }
-      if(k === "o" || k === "O"){ toggleOnes(); return true; }
-      if(k === "v" || k === "V"){ F.on ? closeFocus() : openFocus(); return true; }
-      if(k === "Enter" && (e.target.tagName || "") !== "BUTTON"){ next(); return true; }
-      return false;
-    }
-  });
-
-  /* --------------------------------------------------------------- boot */
-  load();
-  $("setSel").value = S.fracSet; $("setNote").textContent = SET_NOTES[S.fracSet];
-  $("numSel").value = S.numMode; $("sizeSel").value = S.size;
-  $("speedSel").value = String(S.speed);
-  $("onesToggle").checked = S.ones; $("namesToggle").checked = S.names;
-  $("checkToggle").checked = S.check; $("otherToggle").checked = S.other;
-  /* the first question a teacher sees is the one in the brief: 2/5 of 20 */
-  S.a = 2; S.b = 5; S.n = 20;
-  paintInputs();
-  paintAll();
-  if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => { fitCells(); layoutBrackets(); });
-
-  /* test surface */
-  window.__FOA__ = {
-    S, STEPS, shell:() => shell, get ST(){ return STEPS(); }, next, back, restart, newQuestion, setNotation, generate, openFocus, closeFocus, F,
-    set(a,b,n){ S.token++; S.a=a; S.b=b; S.n=n; S.step=0; S.holdAns=false; setBusy(false); paintAll(); },
-    one:v, ans
+  window.__ONEP__ = {
+    S, get ST(){ return ST; }, get IDX(){ return IDX; }, get WL(){ return WL; }, G, REST, get RV(){ return RV; }, FIRST, CH, BANK, BANKX, get bankAll(){ return Object.fromEntries(Object.keys(BANK).map(k => [k, BANK[k].concat(BANKX[k])])); }, MKQ, KND, NUMF,
+    derive, makeQ, okQ, qSig, DEFQ, sceneAt, sceneRaw, frame, ovFor, resFor, boxOf, hitB, txW, needLive, onAct, liveOn, boxAt, rowHTML, tipOf, ownParse, newChal, liveSt, liveCard, liveStory, preS, finS, disS, qLine, glide, moved, nmK, kT, kAt, canSl, lvA, lvB, setHd,
+    setQuestion, next, back, again, showAll, newQ, draw, setMode, rework, openOwn, closeOwn, useOwn, setCalc, setLens, vote, get shell(){ return shell; }
   };
 })();
 </script>

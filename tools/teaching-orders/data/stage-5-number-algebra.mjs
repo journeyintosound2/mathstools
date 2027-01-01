@@ -41,25 +41,28 @@ export default [
   levels: '**Support**: keep the year-by-year table, with friendly percentages. **Stretch**: work back to the principal, or compare monthly with yearly at the same rate.',
   words: 'Say **of what is there now**. Say “**times 1.06**”, not only “add 6%”, and “keeps 85%”, not only “loses 15%”.' },
 
-{ code: 'MA5-ALG-C-01', slug: 'algebraic-techniques-a', name: 'algebraic techniques A', lessons: '10 to 12', after: ['MA4-ALG-C-01'], next: ['MA5-EQU-C-01', 'MA5-ALG-P-01'],
+{ code: 'MA5-ALG-C-01', slug: 'algebraic-techniques-a', name: 'algebraic techniques A', lessons: '11 to 13', after: ['MA4-ALG-C-01'], next: ['MA5-EQU-C-01', 'MA5-ALG-P-01'],
   idea: 'x is a length that can stretch. 3(x + 4) is a rectangle, 3 by x + 4, and a third of x is a piece of that length.',
   groups: [
     { t: 'Brackets are the side of a rectangle', ids: ['distributive'], steps: [
-      ['What are the two sides?', 'expanding-brackets 1*', 'expanding-brackets/one-bracket', 'expanding-brackets A,B', '3 lots of x, and 3 lots of 4.'],
+      ['What are the two sides?', 'expanding-brackets 1*', 'expanding-brackets/one-bracket', 'expanding-brackets A,B', '3 groups of x, and 3 groups of 4.'],
       ['Is it true for every x?', 'expanding-brackets 1*', '', 'expanding-brackets F,G,H', 'x stretches, and they still match.'],
       ['What if we take a rectangle away?', 'expanding-brackets 2*', 'expand-and-simplify', 'expanding-brackets C', 'Take off the −4, so 4 comes back.'],
       ['How many pieces this time?', 'expanding-brackets 3*', 'expanding-brackets/two-brackets', 'expanding-brackets D,E', 'Four, and two of them are alike.'],
-      ['Where would we use it?', 'multi-step-double-numberline 2', 'expanding-brackets/mixed', 'expanding-brackets I', 'Expand first. The point doesn’t move.'] ] },
+      ['Where would we use it?', 'multi-step-double-numberline 4', 'expanding-brackets/mixed', 'expanding-brackets I', 'Expand first. The point doesn’t move.'] ] },
     { t: 'Pieces of x', ids: ['fractions-numerical'], steps: [
       ['What is a third of x, and a quarter of x?', 'algebra/algebraic-fractions 1*', '', 'algebraic-fractions A,B,C', 'Cut them both into twelfths.'],
       ['What if x were longer?', 'algebra/algebraic-fractions 1*', '', 'algebraic-fractions D,E,F,H', 'The pieces stretch. The count doesn’t.'],
-      ['Can x pieces and y pieces join?', 'algebra/algebraic-fractions 1', 'algebra/algebraic-fractions', 'algebraic-fractions G,K', 'Cut the same, but not like terms.'],
-      ['What is half of a third of x?', 'multiplying-fractions-area-model', '', 'stage-5/algebra/algebraic-techniques-a/', 'A sixth of x.'] ] } ],
+      ['Can x pieces and y pieces join?', 'algebra/algebraic-fractions 1', 'algebra/algebraic-fractions', 'algebraic-fractions G,K', 'Cut the same, but not like terms.'] ] },
+    { t: 'Where did the x go?', ids: ['fractions-numerical'], steps: [
+      ['What is half of a third of x?', 'where-did-the-x-go 1* 2', 'multiplying-algebraic-fractions', 'multiplying-and-dividing-algebraic-fractions A,C,D,E', 'A sixth of x. But x × x is an area.'],
+      ['How many of these fit along that?', 'where-did-the-x-go 3* 4', 'dividing-algebraic-fractions', 'multiplying-and-dividing-algebraic-fractions F,G,H,I', '3, however long x is.'],
+      ['What will be on top this time?', 'where-did-the-x-go 5*', 'algebraic-fractions-all-four', 'multiplying-and-dividing-algebraic-fractions K,L,M', 'x, x², or only a number.'] ] } ],
   why: 'NESA lists the fractions first. Brackets come first here because they carry on from Stage 4, where one law joined and split groups, and collecting like terms is then ready when the fractions need it. Negatives wait until the area picture is safe.',
-  move: 'The two halves don’t depend on each other, so steps 6 to 9 can go first. Step 5 can wait for the equations topic. There is no tool for × and ÷ yet: step 9 borrows the area model.',
-  short: 'Do steps 1, 3, 4, 6, 7 and 9, and only the tabs in bold.',
-  hand: 'Give everyone a paper strip and call it x. Fold a third and a quarter of it: can you count them together? Swap strips with somebody whose x is longer.',
-  levels: '**Support**: keep the area model, and test with a number. **Stretch**: find the missing number in a bracket, or write two expressions that expand to the same thing.',
+  move: 'The two halves don’t depend on each other, so steps 6 to 11 can go first. Step 5 can wait for the equations topic. If ⅔ × ¾ isn’t safe yet, open Multiplying Fractions before step 9.',
+  short: 'Do steps 1, 3, 4, 6, 7, 9 and 10, and only the tabs in bold.',
+  hand: 'Give everyone a paper strip and call it x. Fold a third and a quarter: can you count them together? Step 9’s lesson plan has strips to print.',
+  levels: '**Support**: keep the area model and the paper strips, and test with a number. **Stretch**: find the missing number in a bracket, or write two expressions that expand to the same thing.',
   words: 'Say **3 lots of everything in the brackets**. Read x/3 as “a third of x”. A number can show that something is wrong, but not that it is always right.' },
 
 { code: 'MA5-ALG-P-01', slug: 'algebraic-techniques-b', name: 'algebraic techniques B', lessons: '10 to 12', after: ['MA5-ALG-C-01', 'MA5-IND-C-01'], next: ['MA5-ALG-P-02', 'MA5-EQU-P-01'],
@@ -165,7 +168,7 @@ export default [
   idea: 'An equation says that two things are equal. Do the same to both sides and it stays true, so the answer at the end still fits the first line.',
   groups: [
     { t: 'Keep it true', ids: ['three-steps'], steps: [
-      ['Which move would you make first?', 'multi-step-double-numberline 2; keep-it-true 1*', 'pronumerals-both-sides', 'algebra/keep-it-true A,B', 'Take x from both sides.'],
+      ['Which move would you make first?', 'multi-step-double-numberline 4; keep-it-true 1*', 'pronumerals-both-sides', 'algebra/keep-it-true A,B', 'Take x from both sides.'],
       ['Divide first, or expand first?', 'keep-it-true 1*', 'keep-it-true/choose-the-move', 'algebra/keep-it-true C,I', 'Both work. This one is shorter.'],
       ['Could it be true for every number?', 'where-the-two-sides-meet 1*', 'where-the-two-sides-meet/solve-by-graphing', 'algebra/keep-it-true E; algebra/where-the-two-sides-meet A,B,C', 'The lines never meet, so there’s no answer.'] ] },
     { t: 'Clear the fraction', ids: ['one-fraction'], steps: [

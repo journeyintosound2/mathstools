@@ -81,21 +81,21 @@ export default [
   idea: 'An angle is an amount of turn. Slide it, or give it half a turn, and it is still the same size: that is where the reasons come from.',
   groups: [
     { t: 'Name it', ids: ['language-notation'], steps: [
-      ['Which angle do you mean?', 'reading-a-protractor; angle-chase 1*', 'reading-a-protractor', 'angles-and-parallel-lines A', 'B is in the middle, so it’s at B.'] ] },
+      ['How big is it, and how do we name it?', 'reading-a-protractor 1 2* 3*; angle-chase 1*', 'reading-a-protractor', 'angles-and-parallel-lines A', 'The 0 is on this arm, so I count from there.'] ] },
     { t: 'Turn about a point', ids: ['angles-at-a-point'], steps: [
       ['What do they make together?', 'angle-chase 2*', 'naming-and-angles-at-a-point', 'angles-and-parallel-lines B', 'Together they’re a straight line.'],
       ['Why are those two equal?', 'angle-chase 3*', '', 'angles-and-parallel-lines C', 'Half a turn, and it lands on the other.'] ] },
     { t: 'One line across two', ids: ['transversals'], steps: [
-      ['Which pair is it?', 'angle-chase 4*; angles-parallel-lines 1 2 3', '/flip-cards/Angles-parallel-lines/', 'angles-and-parallel-lines D,E', 'Slide it along, and it fits.'],
-      ['One angle. Can you find all eight?', 'angle-chase 4*; angles-parallel-lines 4', 'angle-chase/parallel-lines', 'angles-and-parallel-lines F,G', 'Only because the lines are parallel.'],
-      ['Are these lines parallel?', 'angle-chase 5*', '', 'angles-and-parallel-lines H', 'They’re not equal, so they can’t be.'] ] },
+      ['Does it fit? Slide it, or turn it', 'angles-parallel-lines 1* 2* 3*; angle-chase 4', '/flip-cards/Angles-parallel-lines/', 'angles-and-parallel-lines D; parallel-lines-slide-turn-explain A,C,D', 'Slide it along, and it fits.'],
+      ['One angle. Can you find all eight?', 'angles-parallel-lines 4*; angle-chase 4*', 'parallel-lines-slide-turn-explain', 'parallel-lines-slide-turn-explain B,F', 'Only because the lines are parallel.'],
+      ['Are these lines parallel?', 'angle-chase 5*', 'angle-chase/parallel-lines', 'parallel-lines-slide-turn-explain G; angles-and-parallel-lines F,H', 'They’re not equal, so they can’t be.'] ] },
     { t: 'Say how you know', ids: ['reasoning'], steps: [
       ['How do you know?', 'angle-chase 6*', 'reason-it-out', 'angles-and-parallel-lines I,K', 'Alternate angles, AB ∥ CD.'],
       ['What if it says 2x + 10?', 'angle-chase 6', 'angle-chase/mixed', 'angles-and-parallel-lines J,L', 'They add to 180, so…'] ] } ],
-  why: 'Angles at a point come first, because every pair on parallel lines is one of them moved. The pair is named before it is called equal: corresponding angles are only equal when the lines are parallel, and step 6 tests it.',
-  move: 'Step 1 can be a quick check if your class already names angles well. Step 8 needs equations, so it can wait. Use reasons from step 2 on, not only in step 7.',
+  why: 'Angles at a point come first, because every pair on parallel lines is one of them moved. The pair is named before it is called equal: corresponding angles are equal only if the lines are parallel.',
+  move: 'Step 1 can be a quick check if your class already names angles well. Step 8 needs equations, so it can wait. Use reasons from step 2 on.',
   short: 'Do steps 2, 3, 4, 5, 6 and 7, and only the tabs in bold.',
-  hand: 'Use [tracing paper](/worksheet-creators/stage-4/measurement-space/angles-and-parallel-lines.html?types=E): trace one angle, then slide it or turn it onto the others. Which ones fit?',
+  hand: 'Use [tracing paper](/worksheet-creators/stage-4/measurement-space/parallel-lines-slide-turn-explain.html?types=A): trace one angle, then slide it or give it half a turn. Which ones fit? Or [cut out discs](/worksheet-creators/stage-4/measurement-space/parallel-lines-slide-turn-explain.html?types=N).',
   levels: '**Support**: one step, with the pair coloured in. **Stretch**: two or three steps, or a figure with no parallel marks: what can’t you say?',
   words: 'Name the pair in full, and the lines: **alternate angles, AB ∥ CD**. Letters such as F, Z and C help find a pair, but they aren’t reasons.' },
 

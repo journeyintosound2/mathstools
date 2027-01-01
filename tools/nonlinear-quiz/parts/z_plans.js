@@ -21,9 +21,9 @@ if(typeof eVal === "function") PLANS_Q.eg = {
   spicy:[eMake, eSolve, eRead, eHalf, ePlot, eVal, eFar, eStory, eStop, eMis]
 };
 if(typeof pTile === "function") PLANS_Q.pb = {
-  sweet:[pTile, pVal, pBoth, pPick, pDbl, pFeat, pRead, pLift, pSame, pOn],
-  mild:[pTile, pVal, pCon, pStretch, pWide, pLift, pXint, pRead, pBall, pMis],
-  medium:[pMake, pXint, pPlot, pRead, pK, pBrake, pFeat, pThrow, ANY(pSame, pDbl), pMis],
+  sweet:[pTile, pSide, pDraw, ANY(pVal, pOn), pBoth, pPick, ANY(pDbl, pSame), pFeat, pRead, pLift],
+  mild:[ANY(pTile, pDraw), pHalf, pVal, pTwo, pCon, ANY(pStretch, pWide), pXint, ANY(pRead, pLift), pBall, pMis],
+  medium:[pMake, pXint, pPlot, pRead, pK, pBrake, pFeat, pThrow, ANY(pSame, pDbl, pLess, pTwo, pHalf), pMis],
   spicy:[pMake, pK, pXint, pSum, pPlot, pBrake, pLine, pBridge, pStop, pMis]
 };
 if(typeof oNext === "function") PLANS_Q.om = {

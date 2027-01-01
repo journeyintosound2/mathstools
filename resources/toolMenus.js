@@ -38,7 +38,10 @@ window.MMT_SERIES = {
   "place-value": {
     "name": "Place value",
     "tools": [
+      "/interactive-tools/stage-3/number/build-a-million/",
       "/interactive-tools/stage-3/number/partition-splitter/",
+      "/interactive-tools/stage-3/number/between-which-two/",
+      "/interactive-tools/stage-3/number/cut-it-in-ten/",
       "/interactive-tools/stage-3/number/multiply-divide-by-ten/",
       "/interactive-tools/stage-4/number/rounding-decimals/"
     ]
@@ -251,6 +254,7 @@ window.MMT_SERIES = {
     "tools": [
       "/interactive-tools/stage-5/algebra/expanding-brackets/",
       "/interactive-tools/stage-5/algebra/algebraic-fractions/",
+      "/interactive-tools/stage-5/algebra/where-did-the-x-go/",
       "/interactive-tools/stage-5/algebra/factorising/",
       "/interactive-tools/stage-5/algebra/simplifying-algebraic-fractions/",
       "/interactive-tools/stage-5/algebra/special-products/",
@@ -1064,10 +1068,34 @@ window.MMT_TOOL_RELATED = {
       "/interactive-tools/stage-3/number/division-grouping-bubbles/"
     ]
   },
+  "/interactive-tools/stage-3/number/build-a-million/": {
+    "related": [
+      "/interactive-tools/stage-3/number/timestable-chart/"
+    ],
+    "practise": [
+      { "href": "/games/nasty-game.html", "kind": "practice", "group": "Student game", "label": "The Nasty Game", "small": "Roll a digit and choose its place; largest number wins" }
+    ]
+  },
+  "/interactive-tools/stage-3/number/cut-it-in-ten/": {
+    "practise": [
+      { "href": "/games/nasty-game.html", "kind": "practice", "group": "Student game", "label": "The Nasty Game", "small": "Choose decimal places, roll a digit and choose its place" }
+    ]
+  },
+  "/interactive-tools/stage-3/number/between-which-two/": {
+    "related": [
+      "/interactive-tools/stage-3/number/addition-compensation/"
+    ],
+    "practise": [
+      { "href": "/games/nasty-game.html", "kind": "practice", "group": "Student game", "label": "The Nasty Game", "small": "Roll a digit and choose its place; largest number wins" }
+    ]
+  },
   "/interactive-tools/stage-3/number/partition-splitter/": {
     "related": [
       "/interactive-tools/stage-3/number/addition-compensation/",
       "/interactive-tools/stage-3/number/constant-difference/"
+    ],
+    "practise": [
+      { "href": "/games/nasty-game.html", "kind": "practice", "group": "Student game", "label": "The Nasty Game", "small": "Roll a digit and choose its place; largest number wins" }
     ]
   },
   "/interactive-tools/stage-3/number/ratio-table-division/": {
@@ -1547,10 +1575,10 @@ window.MMT_TOOL_RELATED = {
   },
   "/interactive-tools/stage-4/number/fraction-to-percentage/": {
     "related": [
-      "/interactive-tools/stage-5/number/real-numbers/",
+      "/interactive-tools/stage-4/number/percent-of-what/",
+      "/interactive-tools/stage-4/number/which-is-bigger/",
       "/interactive-tools/stage-4/number/rounding-decimals/",
-      "/interactive-tools/stage-5/number/simple-interest/",
-      "/interactive-tools/stage-5/number/compound-interest/"
+      "/interactive-tools/stage-5/number/real-numbers/"
     ]
   },
   "/interactive-tools/stage-4/number/how-far-which-way/": {
@@ -1633,9 +1661,10 @@ window.MMT_TOOL_RELATED = {
   "/interactive-tools/stage-4/number/multiplying-fractions-area-model/": {
     "related": [
       "/interactive-tools/stage-3/number/fraction-of-amount-division/",
+      "/interactive-tools/stage-4/number/how-many-fit/",
       "/interactive-tools/stage-4/measurement-space/perimeter-area-rectangle/",
-      "/interactive-tools/stage-5/algebra/simplifying-algebraic-fractions/",
-      "/interactive-tools/stage-4/number/rounding-decimals/"
+      "/interactive-tools/stage-5/algebra/expanding-brackets/",
+      "/interactive-tools/stage-5/algebra/simplifying-algebraic-fractions/"
     ]
   },
   "/interactive-tools/stage-4/number/negatives-on-the-number-line/": {
@@ -1755,6 +1784,14 @@ window.MMT_TOOL_RELATED = {
       "/interactive-tools/stage-4/number/adding-fractions/",
       "/interactive-tools/stage-4/algebra/collecting-like-terms/",
       "/interactive-tools/stage-4/algebra/substitution/"
+    ]
+  },
+  "/interactive-tools/stage-5/algebra/where-did-the-x-go/": {
+    "related": [
+      "/interactive-tools/stage-4/number/how-many-fit/",
+      "/interactive-tools/stage-4/number/multiplying-fractions-area-model/",
+      "/interactive-tools/stage-4/algebra/does-the-order-matter/",
+      "/interactive-tools/stage-4/algebra/multi-step-double-numberline/"
     ]
   },
   "/interactive-tools/stage-5/algebra/complete-the-square/": {
@@ -2107,6 +2144,30 @@ window.MMT_TOOL_RELATED = {
 };
 
 window.MMT_MENU_TEXT = {
+  "/interactive-tools/stage-3/number/build-a-million/": {
+    "label": "Build a Million",
+    "small": "Ten of these make one of those, to 1 billion; then read and write big numbers"
+  },
+  "/interactive-tools/stage-3/number/build-a-million/?stage=2": {
+    "label": "Build Ten Thousand",
+    "small": "Stage 2: numbers to 100 000"
+  },
+  "/interactive-tools/stage-3/number/build-a-million/lesson-plan.html": {
+    "label": "Hands-on lesson",
+    "small": "One page, with millimetre paper to print"
+  },
+  "/worksheet-creators/stage-3/number/build-a-million.html": {
+    "label": "One-page worksheet",
+    "small": "Large print, one page for each level, with answers"
+  },
+  "/online-quizzes/stage-3/number/build-a-million.html": {
+    "label": "Build a Million",
+    "small": "6 to 8 questions, read aloud if you want"
+  },
+  "/online-quizzes/stage-2/number/build-ten-thousand.html": {
+    "label": "Build Ten Thousand",
+    "small": "Stage 2: numbers to 100 000"
+  },
   "/interactive-tools/stage-4/measurement-space/how-much-of-the-circle/": {
     "label": "How Much of the Circle? Sectors and Joined Shapes",
     "small": "Squares on the radius, a sprinkler that turns, a slice opened out, and shapes joined to parts of circles"
@@ -2446,6 +2507,10 @@ window.MMT_MENU_TEXT = {
   "/online-quizzes/stage-4/number/fractions-and-decimals/mixed.html": {
     "label": "Mixed",
     "small": "All three, with exact or about, equations, chance and area"
+  },
+  "/online-quizzes/stage-4/number/multiplying-fractions.html": {
+    "label": "Multiplying Fractions: The Area Model",
+    "small": "Shade a part of a part, name the pieces, and why the tops and bottoms are multiplied"
   },
   "/worksheet-creators/stage-4/number/comparing-fractions-and-decimals.html": {
     "label": "Comparing and Ordering Fractions and Decimals",
@@ -2999,6 +3064,14 @@ window.MMT_MENU_TEXT = {
     "label": "Two lines",
     "small": "Opens on the Two lines tab: MA5-LIN-C-02"
   },
+  "/online-quizzes/stage-4/measurement-space/parallel-lines-slide-turn-explain.html": {
+    "label": "Parallel Lines: Slide, Turn, Explain",
+    "small": "Move an angle on tracing paper: why they are equal, why they add to 180°, and lines that aren’t parallel"
+  },
+  "/worksheet-creators/stage-4/measurement-space/parallel-lines-slide-turn-explain.html": {
+    "label": "Parallel Lines: Slide, Turn, Explain",
+    "small": "A page to do with tracing paper, one angle gives all eight, say why, lines that aren’t parallel"
+  },
   "/online-quizzes/stage-4/measurement-space/angle-chase/naming-and-angles-at-a-point.html": {
     "label": "Naming and Angles at a Point",
     "small": "Three-letter names, then right angle, straight line, full turn and crossing lines"
@@ -3086,6 +3159,14 @@ window.MMT_MENU_TEXT = {
   "/interactive-tools/stage-4/measurement-space/must-it-be/tear-the-corners.html": {
     "label": "Tear the Corners",
     "small": "Half a page for each student, for the paper start"
+  },
+  "/interactive-tools/stage-4/measurement-space/angles-parallel-lines/": {
+    "label": "Slide It or Turn It? Angles on Parallel Lines",
+    "small": "Move an angle on tracing paper: why they are equal, why they add to 180°, and lines that aren’t parallel"
+  },
+  "/interactive-tools/stage-4/measurement-space/reading-a-protractor/": {
+    "label": "Which Zero? Measuring Angles with a Protractor",
+    "small": "Find the 0 on the first arm and count from there: estimate, place it, read it, and go past 180°"
   },
   "/interactive-tools/stage-4/measurement-space/angle-chase/": {
     "label": "Angle Chase: Points, Parallel Lines and Reasons",
@@ -3782,6 +3863,82 @@ window.MMT_MENU_TEXT = {
     "label": "Student practice",
     "small": "Students practise the moves themselves"
   },
+  "/interactive-tools/stage-3/number/partition-splitter/": {
+    "label": "Same Number, New Name",
+    "small": "Trade ten for one, then fold a name away, to 1 billion"
+  },
+  "/interactive-tools/stage-3/number/partition-splitter/?stage=2": {
+    "label": "Same Number, New Name: Stage 2",
+    "small": "Numbers to 6 digits"
+  },
+  "/interactive-tools/stage-3/number/partition-splitter/lesson-plan.html": {
+    "label": "Hands-on lesson",
+    "small": "One page, with folding strips to print"
+  },
+  "/worksheet-creators/stage-3/number/same-number-new-name.html": {
+    "label": "One-page worksheet",
+    "small": "Large print, one page for each level, with answers"
+  },
+  "/online-quizzes/stage-3/number/same-number-new-name.html": {
+    "label": "Same Number, New Name",
+    "small": "6 to 8 questions, read aloud if you want"
+  },
+  "/online-quizzes/stage-2/number/same-number-new-name.html": {
+    "label": "Same Number, New Name: Stage 2",
+    "small": "Numbers to 6 digits"
+  },
+  "/interactive-tools/stage-3/number/cut-it-in-ten/": {
+    "label": "Cut It in Ten",
+    "small": "Tenths, hundredths and thousandths from one strip"
+  },
+  "/interactive-tools/stage-3/number/cut-it-in-ten/?stage=2": {
+    "label": "Cut It in Ten Stage 2",
+    "small": "Tenths and hundredths"
+  },
+  "/interactive-tools/stage-3/number/cut-it-in-ten/lesson-plan.html": {
+    "label": "Hands-on lesson",
+    "small": "One page, with a metre strip to cut and number cards"
+  },
+  "/worksheet-creators/stage-3/number/cut-it-in-ten.html": {
+    "label": "One-page worksheet",
+    "small": "Large print, one page for each level, with answers"
+  },
+  "/online-quizzes/stage-3/number/cut-it-in-ten.html": {
+    "label": "Cut It in Ten",
+    "small": "6 to 8 questions, read aloud if you want"
+  },
+  "/online-quizzes/stage-2/number/cut-it-in-ten.html": {
+    "label": "Cut It in Ten Stage 2",
+    "small": "Tenths and hundredths"
+  },
+  "/interactive-tools/stage-3/number/between-which-two/": {
+    "label": "Between Which Two?",
+    "small": "Order big numbers on a line, then round to the nearer one"
+  },
+  "/interactive-tools/stage-3/number/between-which-two/?stage=2": {
+    "label": "Between Which Two? Stage 2",
+    "small": "Numbers to 100 000"
+  },
+  "/interactive-tools/stage-3/number/between-which-two/lesson-plan.html": {
+    "label": "Hands-on lesson",
+    "small": "One page, with number cards for a rope line"
+  },
+  "/worksheet-creators/stage-3/number/between-which-two.html": {
+    "label": "One-page worksheet",
+    "small": "Large print, one page for each level, with answers"
+  },
+  "/online-quizzes/stage-3/number/between-which-two.html": {
+    "label": "Between Which Two?",
+    "small": "6 to 8 questions, read aloud if you want"
+  },
+  "/online-quizzes/stage-2/number/between-which-two.html": {
+    "label": "Between Which Two? Stage 2",
+    "small": "Numbers to 100 000"
+  },
+  "/online-quizzes/stage-3/number/whole-number-zoom.html": {
+    "label": "Rounding whole numbers",
+    "small": "Zoom in on the line and find halfway"
+  },
   "/interactive-tools/stage-3/number/partition-splitter/partition-flash.html": {
     "label": "Class flash cards",
     "small": "Partitioning as a whole-class card routine"
@@ -3791,11 +3948,12 @@ window.MMT_MENU_TEXT = {
     "small": "Students practise on their own"
   },
   "/interactive-tools/stage-4/algebra/collecting-like-terms/": {
-    "label": "Like Terms: Bubbles"
+    "label": "Are They the Same Kind? Collecting Like Terms",
+    "small": "Drag terms together by hand: which are the same kind, where each sign goes, and is it right?"
   },
   "/interactive-tools/stage-4/algebra/collecting-like-terms/lesson-plan.html": {
     "label": "Lesson plan",
-    "small": "ELPSA sequence for this tool"
+    "small": "A full lesson with this tool"
   },
   "/interactive-tools/stage-4/algebra/two-ways-back/": {
     "label": "Two Ways Back: Solving x² = c",
@@ -3814,14 +3972,16 @@ window.MMT_MENU_TEXT = {
     "small": "Say it with a letter, test a number on the scales, build an equation"
   },
   "/interactive-tools/stage-4/algebra/double-numberline/": {
-    "label": "One-Step Equations"
+    "label": "One-Step Equations",
+    "small": "One place, two names: get back to x with one jump, or by sharing"
   },
   "/interactive-tools/stage-4/algebra/double-numberline/lesson-plan.html": {
     "label": "Lesson plan",
-    "small": "ELPSA sequence for this tool"
+    "small": "A full lesson with this tool"
   },
   "/interactive-tools/stage-4/algebra/multi-step-double-numberline/": {
-    "label": "Multi-Step Equations"
+    "label": "Multi-Step Equations",
+    "small": "Two steps, brackets, x on both sides: undo the last jump first"
   },
   "/interactive-tools/stage-5/algebra/keep-it-true/": {
     "label": "Keep It True",
@@ -3892,11 +4052,16 @@ window.MMT_MENU_TEXT = {
     "small": "Letters stand for numbers, and how to write them short"
   },
   "/interactive-tools/stage-4/algebra/number-groups/": {
-    "label": "Like Terms: Number Groups"
+    "label": "How Many Groups Now? Collecting Like Terms",
+    "small": "Count groups of one size, with numbers and then x: take some away, go below zero, and two sizes that won’t join"
   },
   "/interactive-tools/stage-4/algebra/number-groups/lesson-plan.html": {
     "label": "Lesson plan",
-    "small": "ELPSA sequence for this tool"
+    "small": "A full lesson with this tool"
+  },
+  "/interactive-tools/stage-4/algebra/substitution/": {
+    "label": "What Comes Out? Substitution in Algebra",
+    "small": "A number goes in for the letter, through the boxes in order: brackets, squares, two letters and negatives"
   },
   "/interactive-tools/stage-4/algebra/substitution/lesson-plan.html": {
     "label": "Lesson plan",
@@ -4050,6 +4215,42 @@ window.MMT_MENU_TEXT = {
   "/interactive-tools/stage-5/number/powers-ladder/numbers.html": {
     "label": "The Powers Ladder with Numbers",
     "small": "Stage 4, no letters: down to the index 0, climb and step down, many ladders"
+  },
+  "/interactive-tools/stage-5/algebra/where-did-the-x-go/": {
+    "label": "Where Did the x Go? Multiplying and Dividing Algebraic Fractions",
+    "small": "Why the x stays, turns into x², or goes"
+  },
+  "/interactive-tools/stage-5/algebra/where-did-the-x-go/lesson-plan.html": {
+    "label": "Lesson plan: Everyone’s x Is Different",
+    "small": "50 minutes, in pairs: fold and cut strips of different lengths, and compare the answers"
+  },
+  "/worksheet-creators/stage-5/algebra/multiplying-and-dividing-algebraic-fractions.html": {
+    "label": "Multiplying and Dividing Algebraic Fractions",
+    "small": "Strips and squares to cut up and shade, how many fit, all four; cards to match"
+  },
+  "/online-quizzes/stage-5/algebra/multiplying-and-dividing-algebraic-fractions/multiplying-algebraic-fractions.html": {
+    "label": "Multiplying Algebraic Fractions",
+    "small": "A part of a part, lots of it, and x × x as an area; then simplify first"
+  },
+  "/online-quizzes/stage-5/algebra/multiplying-and-dividing-algebraic-fractions/dividing-algebraic-fractions.html": {
+    "label": "Dividing Algebraic Fractions",
+    "small": "How many fit, the bit left over, find the whole, then turn it over"
+  },
+  "/online-quizzes/stage-5/algebra/multiplying-and-dividing-algebraic-fractions/algebraic-fractions-all-four.html": {
+    "label": "Algebraic Fractions: All Four Operations",
+    "small": "The same two fractions with +, −, × and ÷, side by side"
+  },
+  "/interactive-tools/stage-3/number/fraction-of-amount-division/": {
+    "label": "How Much Is One Part? Fraction of an Amount",
+    "small": "On a bar: divide, then multiply, five ways to write it, and the whole from a part"
+  },
+  "/interactive-tools/stage-4/number/fraction-to-percentage/": {
+    "label": "What Is It Out of 100? Fractions and Percentages",
+    "small": "One place, two names: share 100%, join bigger parts, use one you know"
+  },
+  "/interactive-tools/stage-4/number/multiplying-fractions-area-model/": {
+    "label": "What Is a Part of a Part? Multiplying Fractions",
+    "small": "One square cut both ways, mixed numbers in four pieces, bigger parts, and tenths"
   },
   "/interactive-tools/stage-4/number/how-many-fit/": {
     "label": "How Many Fit? Multiplying and Dividing",

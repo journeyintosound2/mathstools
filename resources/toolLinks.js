@@ -593,6 +593,78 @@ window.MMT_TOOL_LINKS = {
       tags: ["worksheet generator", "printable", "whole topic", "large print", "stage 2", "whole numbers"]
     },
     {
+      title: "Build Ten Thousand: Build a Million for Stage 2",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-3/number/build-a-million/?stage=2",
+      ideas: ["read-order-thousands", "times-as-large", "rename-6-digits"],
+      note: "Build a Million with numbers to 100 000. Ten hundreds make 1000, ten thousands make 10 000: squares and strips of millimetre paper, then reading and writing numbers in houses of three digits. One question at a time, read aloud if you want.",
+      tags: ["thousands", "ten thousands", "place value", "10 times as large", "100 times as large", "reading numbers", "writing numbers", "zeros", "read aloud", "stage 2"]
+    },
+    {
+      title: "Build Ten Thousand — One-page Worksheet",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-3/number/build-a-million.html?stage=2",
+      ideas: ["read-order-thousands", "times-as-large", "rename-6-digits"],
+      note: "One page for each level, large print, new numbers every time, with an answer page. Numbers to 100 000.",
+      tags: ["worksheet generator", "printable", "one page", "large print", "thousands", "place value", "answer key", "stage 2"]
+    },
+    {
+      title: "Build Ten Thousand — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-2/number/build-ten-thousand.html",
+      ideas: ["read-order-thousands", "times-as-large", "rename-6-digits"],
+      note: "Six to eight questions, Sweet to Spicy: build, read and write numbers to 100 000. Each question can be read aloud. The first go counts. Saves to the student dashboard.",
+      tags: ["quiz", "thousands", "place value", "read aloud", "saves to dashboard", "stage 2"]
+    },
+    {
+      title: "Same Number, New Name: Stage 2",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-3/number/partition-splitter/?stage=2",
+      ideas: ["partition-4-digits", "rename-6-digits"],
+      note: "Same Number, New Name with numbers to 6 digits: 476 is 47 tens and 6 ones. Trade ten of these for one of those with pieces that join and come apart, then fold a name away on a folding strip. One question at a time, read aloud if you want.",
+      tags: ["partition splitter", "partitioning", "renaming", "regrouping", "trading", "place value", "hundreds", "tens", "number expander", "read aloud", "stage 2"]
+    },
+    {
+      title: "Same Number, New Name — One-page Worksheet",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-3/number/same-number-new-name.html?stage=2",
+      ideas: ["partition-4-digits", "rename-6-digits"],
+      note: "One page for each level, large print, new numbers every time, with an answer page. Numbers to 6 digits.",
+      tags: ["worksheet generator", "printable", "one page", "large print", "renaming", "partitioning", "place value", "answer key", "stage 2"]
+    },
+    {
+      title: "Same Number, New Name — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-2/number/same-number-new-name.html",
+      ideas: ["partition-4-digits", "rename-6-digits"],
+      note: "Six to eight questions, Sweet to Spicy: trade, fold and rename numbers to 6 digits. Each question can be read aloud. The first go counts. Saves to the student dashboard.",
+      tags: ["quiz", "renaming", "partitioning", "place value", "read aloud", "saves to dashboard", "stage 2"]
+    },
+    {
+      title: "Between Which Two? Stage 2",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-3/number/between-which-two/?stage=2",
+      ideas: ["read-order-thousands", "order-thousands"],
+      note: "Between Which Two? with numbers to 100 000. Read a number line, find a number on it, and put numbers in order by the size of the place. Then which two is it between, and which is nearer? One question at a time, read aloud if you want.",
+      tags: ["number line", "ordering numbers", "order", "compare", "larger", "smaller", "rounding", "round", "nearest", "halfway", "estimate", "about", "place value", "thousands", "read aloud", "stage 2"]
+    },
+    {
+      title: "Between Which Two? — One-page Worksheet",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-3/number/between-which-two.html?stage=2",
+      ideas: ["read-order-thousands", "order-thousands"],
+      note: "One page for each level, large print, new numbers every time, with an answer page. Numbers to 100 000.",
+      tags: ["worksheet generator", "printable", "one page", "large print", "number line", "ordering numbers", "rounding", "answer key", "stage 2"]
+    },
+    {
+      title: "Between Which Two? — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-2/number/between-which-two.html",
+      ideas: ["read-order-thousands", "order-thousands"],
+      note: "Six to eight questions, Sweet to Spicy: read a line, put numbers in order, and round numbers to 100 000. Each question can be read aloud. The first go counts. Saves to the student dashboard.",
+      tags: ["quiz", "number line", "ordering numbers", "rounding", "read aloud", "saves to dashboard", "stage 2"]
+    },
+    {
       title: "Place Value: Multiply & Divide by 10",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-3/number/multiply-divide-by-ten/",
@@ -641,6 +713,30 @@ window.MMT_TOOL_LINKS = {
       ideas: ["tenths-hundredths", "fractions-decimals"],
       note: "Whole-topic quiz: Tenths and hundredths on strips, grids and number lines; comparing and ordering decimals; money. Part B level; question types can be chosen. Every question can be read aloud, word answers are tapped, and a missed question gets a second go. Saves to the student dashboard.",
       tags: ["quiz", "whole topic", "subset builder", "stage 2", "read aloud", "decimals"]
+    },
+    {
+      title: "Cut It in Ten Stage 2",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-3/number/cut-it-in-ten/?stage=2",
+      ideas: ["tenths-hundredths", "fractions-decimals"],
+      note: "Cut It in Ten, to hundredths. One strip is 1: cut it into ten, then cut a tenth into ten. Make a decimal from its parts, say what each digit is worth, and match tenths and hundredths to fractions. One question at a time, read aloud if you want.",
+      tags: ["decimals", "tenths", "hundredths", "place value", "decimal notation", "partition", "metre strip", "strip", "one tenth", "point", "fractions", "read aloud", "stage 2"]
+    },
+    {
+      title: "Cut It in Ten — One-page Worksheet",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-3/number/cut-it-in-ten.html?stage=2",
+      ideas: ["tenths-hundredths", "fractions-decimals"],
+      note: "One page for each level, large print, new numbers every time, with an answer page. Tenths and hundredths.",
+      tags: ["worksheet generator", "printable", "one page", "large print", "decimals", "tenths", "hundredths", "fractions", "place value", "answer key", "stage 2"]
+    },
+    {
+      title: "Cut It in Ten — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-2/number/cut-it-in-ten.html",
+      ideas: ["tenths-hundredths", "fractions-decimals"],
+      note: "Six to eight questions, Sweet to Spicy: make tenths and hundredths from their parts, and name them. Each question can be read aloud. The first go counts. Saves to the student dashboard.",
+      tags: ["quiz", "decimals", "tenths", "hundredths", "fractions", "read aloud", "saves to dashboard", "stage 2"]
     },
     {
       title: "Decimals — Whole Topic Worksheet",
@@ -1070,6 +1166,38 @@ window.MMT_TOOL_LINKS = {
       tags: ["quiz", "whole topic", "subset builder", "stage 3", "decimals"]
     },
     {
+      title: "Cut It in Ten",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-3/number/cut-it-in-ten/",
+      ideas: ["beyond-hundredths"],
+      note: "One strip is 1. Cut it into ten, cut a part into ten, and again: tenths, hundredths, thousandths. Make it: build a decimal from its parts. Name it: what is a digit worth, and how many hundredths or thousandths are there altogether? One question at a time, read aloud if you want, Sweet to Spicy, with a five-question check of where to start, and a page for your own number.",
+      tags: ["decimals", "tenths", "hundredths", "place value", "decimal notation", "partition", "metre strip", "strip", "one tenth", "point", "thousandths", "beyond hundredths", "read aloud", "where do we start", "your own number", "stage 3"]
+    },
+    {
+      title: "Cut It in Ten — Hands-on Lesson",
+      kind: "Lesson plan",
+      url: "/interactive-tools/stage-3/number/cut-it-in-ten/lesson-plan.html",
+      ideas: ["beyond-hundredths"],
+      note: "One page: five questions to find where to start, then a paper strip a metre long that is called 1. Pairs cut it into ten, then one tenth into ten, then a sliver from one hundredth, and make decimals from the pieces. Then the tool and practice. What to listen for, and the strip and number cards to print.",
+      tags: ["lesson plan", "hands-on", "printable", "metre strip", "number cards", "tenths", "hundredths", "thousandths", "diagnostic", "exit question"]
+    },
+    {
+      title: "Cut It in Ten — One-page Worksheet",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-3/number/cut-it-in-ten.html",
+      ideas: ["beyond-hundredths"],
+      note: "One page for each level, large print, new numbers every time, with an answer page: strips to read and colour, decimals, words and fractions to match, what a digit is worth, parts that make a decimal, and mistakes to put right.",
+      tags: ["worksheet generator", "printable", "one page", "large print", "decimals", "tenths", "hundredths", "thousandths", "place value", "partition", "answer key", "stage 3"]
+    },
+    {
+      title: "Cut It in Ten — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-3/number/cut-it-in-ten.html",
+      ideas: ["beyond-hundredths"],
+      note: "Six to eight questions, Sweet to Spicy, in the same simple look as the tool: make decimals to thousandths from their parts, and name them. Each question can be read aloud. A strip at Sweet and Mild, on request at Medium and Spicy. The first go counts. Saves to the student dashboard.",
+      tags: ["quiz", "decimals", "tenths", "hundredths", "thousandths", "place value", "read aloud", "saves to dashboard", "stage 3"]
+    },
+    {
       title: "Represents Numbers: Decimals — Whole Topic Worksheet",
       kind: "Worksheet maker",
       url: "/worksheet-creators/stage-3/number/decimals/",
@@ -1421,12 +1549,12 @@ window.MMT_TOOL_LINKS = {
       tags: ["quiz", "constant difference", "subtraction", "mental strategies", "open number line", "three digit"]
     },
     {
-      title: "Partition Splitter",
+      title: "Same Number, New Name",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-3/number/partition-splitter/",
       ideas: ["mental-written"],
-      note: "Split a number into parts on a place-value display to model addition strategies.",
-      tags: ["partitioning", "place value", "addition", "mental strategies"]
+      note: "A new name makes a hard take away easy: 4 000 000 is 40 hundred thousands, so 1 hundred thousand less is 39 hundred thousands. Trade ten for one and one for ten, then fold a name away.",
+      tags: ["partition splitter", "partitioning", "renaming", "regrouping", "place value", "addition", "subtraction", "mental strategies"]
     },
     {
       title: "Rows & Columns Challenge",
@@ -1437,15 +1565,15 @@ window.MMT_TOOL_LINKS = {
       tags: ["game", "strategy", "addition", "mental computation", "two player"]
     },
     {
-      title: "Partition Splitter — Class Flash Cards",
+      title: "Same Number, New Name — Class Flash Cards",
       kind: "Flash cards",
       url: "/interactive-tools/stage-3/number/partition-splitter/partition-flash.html",
       ideas: ["mental-written"],
-      note: "Projected partitioning flash round for the whole class.",
+      note: "A projected flash round for the whole class: 726 is the same as how many tens, and how many ones?",
       tags: ["flash cards", "partitioning", "whole class"]
     },
     {
-      title: "Partition Splitter — Student Practice",
+      title: "Same Number, New Name — Flash Card Practice",
       kind: "Flash cards",
       url: "/interactive-tools/stage-3/number/partition-splitter/student-flash.html",
       ideas: ["mental-written"],
@@ -1605,12 +1733,12 @@ window.MMT_TOOL_LINKS = {
       tags: ["angles", "straight line", "angles at a point", "right angle", "full turn", "revolution", "intersecting lines", "vertically opposite", "stage 3"]
     },
     {
-      title: "Protractor Angle Explorer",
+      title: "Which Zero? Measuring Angles with a Protractor",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-4/measurement-space/reading-a-protractor/",
       ideas: ["protractor", "measure-angles"],
-      note: "Drag a protractor onto an angle and read the scale, inner and outer.",
-      tags: ["protractor", "measuring angles", "angle types"]
+      note: "A protractor has two rows of numbers. Which one do you read? Find the 0 on the first arm, and count round from there. Estimate first with the corner of a page; put the centre mark and the zero line in the right places (and see what a wrong place does); read to 1°, whichever way the angle opens; then reflex angles, up to 360°. The class decides first at every step, Sweet to Spicy: a snapped protractor, a reading that can't be right, a missing arc. Every tab ends in Explore, with arms and a protractor to drag and challenges, or type your own angle.",
+      tags: ["protractor", "measuring angles", "angle types", "estimate", "acute", "obtuse", "reflex", "two scales", "which scale", "inner and outer", "centre mark", "zero line", "past 180", "revolution", "challenges", "your own angle", "stage 3", "stage 4"]
     },
     {
       title: "Reading a Protractor",
@@ -1851,12 +1979,12 @@ window.MMT_TOOL_LINKS = {
       tags: ["printable", "poster", "times table chart", "timestable chart", "multiplication chart", "multiplication grid", "times tables", "classroom display", "desk chart", "laminate", "patterns", "multiples", "square numbers", "fill in"]
     },
     {
-      title: "Fraction of an Amount \u2014 Divide, Then Multiply",
+      title: "How Much Is One Part? Fraction of an Amount",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-3/number/fraction-of-amount-division/",
       ideas: ["brackets-order", "equivalent-sentences"],
-      note: "Writes a fraction of an amount as a number sentence with brackets: 2/5 of 20 = 2 \u00d7 (20 \u00f7 5), the bracket worked first and its value shown under it. An optional panel compares the other order, 2 \u00d7 20 \u00f7 5.",
-      tags: ["fraction of an amount", "fraction of a quantity", "unit fractions", "fraction as division", "divide then multiply", "bar model", "tape diagram", "equal parts", "number sentences", "brackets", "order of operations", "halves quarters fifths tenths", "visual", "whole-class teaching"]
+      note: "Five ways to write one picture: 2/5 of 20, 2 × 1/5 of 20, 2 × (20 ÷ 5), (20 ÷ 5) × 2 and 20/5 × 2. On Write it: find each part of the sentence on the bar, choose the odd one out, see why (2 × 20) ÷ 5 is the same, and decide whether 10 × 2/5 is always 2/5 of 10.",
+      tags: ["fraction of an amount", "fraction of a quantity", "unit fractions", "fraction as division", "divide then multiply", "bar model", "tape diagram", "equal parts", "find the whole", "work backwards", "build up to the whole", "number sentences", "brackets", "order of operations", "halves quarters fifths tenths", "measures", "hours and minutes", "compare", "visual", "whole-class teaching"]
     },
     {
       title: "Fraction of an Amount \u2014 Worksheet Creator",
@@ -2039,6 +2167,102 @@ window.MMT_TOOL_LINKS = {
       tags: ["worksheet generator", "printable", "whole topic", "place value", "millions", "billions", "rounding", "integers", "negative numbers"]
     },
     {
+      title: "Build a Million",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-3/number/build-a-million/",
+      ideas: ["millions", "partition-billion"],
+      note: "How big is 1 million? Build it: squares of millimetre paper, ten of these make one of those, up to 1 square metre (1 million) and about the size of a 100 metre track (1 billion). Say it: read and write numbers three digits at a time, in houses. One question at a time, read aloud if you want, Sweet to Spicy, with a five-question check of where to start.",
+      tags: ["millions", "billions", "place value", "1000 thousands", "1000 millions", "ten of these is one of those", "reading big numbers", "writing big numbers", "zeros", "houses", "millimetre paper", "read aloud", "where do we start", "stage 3"]
+    },
+    {
+      title: "Build a Million — Hands-on Lesson",
+      kind: "Lesson plan",
+      url: "/interactive-tools/stage-3/number/build-a-million/lesson-plan.html",
+      ideas: ["millions", "partition-billion"],
+      note: "One page: five questions to find where to start, then the class makes 1 million from millimetre paper (print it here; 25 pages make 1 million), then the tool and practice. What to listen for, and what to do.",
+      tags: ["lesson plan", "hands-on", "printable", "millimetre paper", "square metre", "diagnostic", "exit question"]
+    },
+    {
+      title: "Build a Million — One-page Worksheet",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-3/number/build-a-million.html",
+      ideas: ["millions", "partition-billion"],
+      note: "One page for each level, large print, new numbers every time, with an answer page: strips to colour, numbers to put in houses, gaps to fill, what a digit is worth, mistakes to put right, and one to explain.",
+      tags: ["worksheet generator", "printable", "one page", "large print", "millions", "billions", "place value", "answer key", "stage 3"]
+    },
+    {
+      title: "Build a Million — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-3/number/build-a-million.html",
+      ideas: ["millions", "partition-billion"],
+      note: "Six to eight questions, Sweet to Spicy, in the same simple look as the tool: build, read and write numbers to 1 billion. Each question can be read aloud. Pictures at Sweet and Mild, on request at Medium and Spicy. The first go counts. Saves to the student dashboard.",
+      tags: ["quiz", "millions", "billions", "place value", "read aloud", "saves to dashboard", "stage 3"]
+    },
+    {
+      title: "Same Number, New Name",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-3/number/partition-splitter/",
+      ideas: ["partition-billion", "millions"],
+      note: "One number, many names: 3 400 000 is 34 hundred thousands. Trade it: ten of these for one of those, both ways, with pieces that join and come apart. Fold it: fold a name away on a folding strip; the digits stay where they are. One question at a time, read aloud if you want, Sweet to Spicy, with a five-question check of where to start, and a page for your own number. This is Partition Splitter, made again.",
+      tags: ["partition splitter", "partitioning", "renaming", "regrouping", "trading", "place value", "number expander", "non-standard partitioning", "millions", "billion", "read aloud", "where do we start", "your own number", "stage 3"]
+    },
+    {
+      title: "Same Number, New Name — Hands-on Lesson",
+      kind: "Lesson plan",
+      url: "/interactive-tools/stage-3/number/partition-splitter/lesson-plan.html",
+      ideas: ["partition-billion"],
+      note: "One page: five questions to find where to start, then trade hundreds for thousands by hand and fold a paper strip (print it here; one page makes 4), then the tool and practice. What to listen for, and what to do.",
+      tags: ["lesson plan", "hands-on", "printable", "folding strip", "number expander", "base-ten blocks", "diagnostic", "exit question"]
+    },
+    {
+      title: "Same Number, New Name — One-page Worksheet",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-3/number/same-number-new-name.html",
+      ideas: ["partition-billion"],
+      note: "One page for each level, large print, new numbers every time, with an answer page: lots of ten to ring, strips to read, gaps to fill, mistakes to put right, and five names to find for one number.",
+      tags: ["worksheet generator", "printable", "one page", "large print", "renaming", "partitioning", "place value", "answer key", "stage 3"]
+    },
+    {
+      title: "Same Number, New Name — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-3/number/same-number-new-name.html",
+      ideas: ["partition-billion"],
+      note: "Six to eight questions, Sweet to Spicy, in the same simple look as the tool: trade, fold and rename numbers to 1 billion. Each question can be read aloud. Pictures at Sweet and Mild, on request at Medium and Spicy. The first go counts. Saves to the student dashboard.",
+      tags: ["quiz", "renaming", "partitioning", "place value", "read aloud", "saves to dashboard", "stage 3"]
+    },
+    {
+      title: "Between Which Two?",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-3/number/between-which-two/",
+      ideas: ["millions"],
+      note: "Every number sits between two round numbers. In order: read a number line, find a number on it, then put numbers in the millions in order by the size of the place. Round it: which two is it between, and which is nearer? Halfway is a place on the line, not a rhyme. One question at a time, read aloud if you want, Sweet to Spicy, with a five-question check of where to start, and a page for your own number.",
+      tags: ["number line", "ordering numbers", "order", "compare", "larger", "smaller", "rounding", "round", "nearest", "halfway", "estimate", "about", "place value", "millions", "billion", "read aloud", "where do we start", "your own number", "stage 3"]
+    },
+    {
+      title: "Between Which Two? — Hands-on Lesson",
+      kind: "Lesson plan",
+      url: "/interactive-tools/stage-3/number/between-which-two/lesson-plan.html",
+      ideas: ["millions"],
+      note: "One page: five questions to find where to start, then a rope number line. Where does 1 million go between 0 and 1 billion? Peg cards in order, then walk to the nearer end. Then the tool and practice. What to listen for, and the cards to print (Stage 3 or Stage 2).",
+      tags: ["lesson plan", "hands-on", "printable", "rope", "number line", "number cards", "ordering numbers", "rounding", "diagnostic", "exit question"]
+    },
+    {
+      title: "Between Which Two? — One-page Worksheet",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-3/number/between-which-two.html",
+      ideas: ["millions"],
+      note: "One page for each level, large print, new numbers every time, with an answer page: lines to read and draw on, numbers to put in order, rounding to one, two or three places, mistakes to put right, and where 1 million goes on a line to 1 billion.",
+      tags: ["worksheet generator", "printable", "one page", "large print", "number line", "ordering numbers", "rounding", "place value", "answer key", "stage 3"]
+    },
+    {
+      title: "Between Which Two? — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-3/number/between-which-two.html",
+      ideas: ["millions"],
+      note: "Six to eight questions, Sweet to Spicy, in the same simple look as the tool: read a line, put numbers in order, and round numbers in the millions. Each question can be read aloud. A line at Sweet and Mild, on request at Medium and Spicy. The first go counts. Saves to the student dashboard.",
+      tags: ["quiz", "number line", "ordering numbers", "rounding", "place value", "read aloud", "saves to dashboard", "stage 3"]
+    },
+    {
       title: "How Far, Which Way? Integers on a Number Line",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-4/number/how-far-which-way/?tab=1&level=sweet&stage=3",
@@ -2155,12 +2379,12 @@ window.MMT_TOOL_LINKS = {
       tags: ["worksheet generator", "printable", "whole topic", "fractions", "equivalent fractions", "adding fractions", "number line"]
     },
     {
-      title: "Fraction of an Amount \u2014 Divide, Then Multiply",
+      title: "How Much Is One Part? Fraction of an Amount",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-3/number/fraction-of-amount-division/",
       ideas: ["fraction-division"],
-      note: "Shows a unit fraction of an amount as a division: the bar is cut into 5 equal parts and each part is 20 \u00f7 5, so 1/5 of 20 = 20 \u00f7 5.",
-      tags: ["fraction of an amount", "fraction of a quantity", "unit fractions", "fraction as division", "divide then multiply", "bar model", "tape diagram", "equal parts", "number sentences", "brackets", "order of operations", "halves quarters fifths tenths", "visual", "whole-class teaching"]
+      note: "One part is a division: 1/5 of 20 is 20 ÷ 5. On Write it, find 20 ÷ 5 and 2 × (20 ÷ 5) on the bar, and see that 20/5 in 20/5 × 2 is the same one part.",
+      tags: ["fraction of an amount", "fraction of a quantity", "unit fractions", "fraction as division", "divide then multiply", "bar model", "tape diagram", "equal parts", "find the whole", "work backwards", "build up to the whole", "number sentences", "brackets", "order of operations", "halves quarters fifths tenths", "measures", "hours and minutes", "compare", "visual", "whole-class teaching"]
     },
     {
       title: "Fraction of an Amount \u2014 Worksheet Creator",
@@ -2213,12 +2437,12 @@ window.MMT_TOOL_LINKS = {
       tags: ["times tables", "timestable chart", "multiplication chart", "multiplication grid", "multiplication table", "arrays", "area model", "skip counting", "turnaround facts", "commutative", "fact families", "known facts", "distributive", "doubling", "halving", "multiplication", "division", "fraction of an amount", "factors", "multiples", "common multiples", "square numbers", "patterns", "notice and wonder", "recall", "visual", "whole-class teaching"]
     },
     {
-      title: "Fraction of an Amount \u2014 Divide, Then Multiply",
+      title: "How Much Is One Part? Fraction of an Amount",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-3/number/fraction-of-amount-division/",
-      ideas: ["fraction-of-quantity"],
-      note: "A bar holding the amount is cut into equal parts, so one fifth of 20 is SEEN to be 20 \u00f7 5. Two fifths is two of those parts: 2 \u00d7 (20 \u00f7 5). A five-way notation switch (2/5 of 20, 2 \u00d7 1/5 of 20, 2 \u00d7 (20 \u00f7 5), (20 \u00f7 5) \u00d7 2, 20/5 \u00d7 2) flies each number to its new place, colour-matched to the picture, with an optional ones view.",
-      tags: ["fraction of an amount", "fraction of a quantity", "unit fractions", "fraction as division", "divide then multiply", "bar model", "tape diagram", "equal parts", "number sentences", "brackets", "order of operations", "halves quarters fifths tenths", "visual", "whole-class teaching"]
+      ideas: ["fraction-of-quantity", "build-whole"],
+      note: "A bar is the whole amount. Cut it into 5 equal parts, and one part of 20 is 20 ÷ 5. Find it: a quarter of 20, two fifths of 20, three quarters of 1 hour or 1 metre, and then the whole from a part: 3/4 of a number is 18. Which is more?: the same fraction of two amounts, a smaller fraction that gives more, and one amount as a part of two different wholes. The class decides first, and wrong ideas are drawn as bars. Halves, quarters, fifths and tenths to start with; thirds, sixths and eighths in Settings. Every part ends in Explore: slide the shading or the end of the bar. Type your own.",
+      tags: ["fraction of an amount", "fraction of a quantity", "unit fractions", "fraction as division", "divide then multiply", "bar model", "tape diagram", "equal parts", "find the whole", "work backwards", "build up to the whole", "number sentences", "brackets", "order of operations", "halves quarters fifths tenths", "measures", "hours and minutes", "compare", "visual", "whole-class teaching"]
     },
     {
       title: "Fraction of an Amount \u2014 Worksheet Creator",
@@ -2280,28 +2504,28 @@ window.MMT_TOOL_LINKS = {
       tags: ["factorising", "factorise", "factor", "factors", "common factor", "highest common factor", "HCF", "prime factors", "factor tiles", "equal rows", "brackets", "expand to check", "distributive law", "fully factorised", "area model", "bar model", "algebra", "algebraic techniques", "error analysis", "check an answer", "explore", "challenge", "stage 4"]
     },
     {
-      title: "Collecting Like Terms – Bubbles",
-      kind: "Teacher tool",
-      url: "/interactive-tools/stage-4/algebra/collecting-like-terms/",
-      ideas: ["laws-properties"],
-      note: "Each term is a bubble of pieces: drag like bubbles together, split a term, make zero pairs, and the working writes an equal line for every move. Letters, plain numbers, look-alikes (ab and ba, x and x²) and groups of numbers.",
-      tags: ["algebra", "like terms", "simplifying", "coefficients", "zero pairs", "unlike terms", "visual", "drag and drop"]
-    },
-    {
-      title: "Collecting Like Terms – Number Groups",
+      title: "How Many Groups Now? Collecting Like Terms",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-4/algebra/number-groups/",
       ideas: ["laws-properties"],
-      note: "Like terms as equal groups: each term becomes bars, the bars stack, count the groups first. Numbers, then the same picture with letters.",
-      tags: ["algebra", "like terms", "coefficients", "equal groups", "distributive", "generalising", "patterns"]
+      note: "Each bar is one group, and bars of the same length go into one pile. Four tabs. Count the groups (numbers): 3 × 7 + 2 × 7 + 5 × 7 is 10 groups of 7, not 10 × 21; a 6 on its own is one group of 6; 3 × 14 + 2 × 7, where each 14 is cut into two 7s. Any size: 3x + 2x, counted without knowing how long x is; x on its own; a missing term; a total that tells you x. Take some away: 7x − 2x, 5x − x, then 3x − 5x with pairs that make 0. Same size?: 3x + 4 and 7x, x² and x. The class decides first at every step, Sweet to Spicy. Every tab ends in Explore, with a size to slide and challenges, and you can type your own.",
+      tags: ["like terms", "collecting like terms", "coefficients", "equal groups", "groups of", "number groups", "distributive", "generalising", "simplifying", "pronumerals", "zero pairs", "negatives", "x squared", "always sometimes never", "missing term", "bar model", "algebra", "algebraic techniques", "explore", "challenge", "your own expression", "stage 4"]
     },
     {
-      title: "Substitution in Algebra",
+      title: "Are They the Same Kind? Collecting Like Terms",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-4/algebra/collecting-like-terms/",
+      ideas: ["laws-properties"],
+      note: "Each term is a bubble of pieces. Drag one onto another: the same kind joins, opposites make 0, and different kinds go back, with the reason. Four tabs. Same kind?: 3x, 2x, 4y and 5; ab and ba; x²y and xy². Join them: two kinds, three kinds, a missing term, and a wall where each brick is the two below it. Signs travel: who owns the minus in 5x + 3y − 2x, below zero, and what to add to make 0. Is it right?: test 5x + 3y = 8xy, find the mistake in a student’s working, and build an expression. The class decides first, Sweet to Spicy, and the working gets a line for every move. Tap instead of dragging if you like. Explore on every tab, and you can type your own.",
+      tags: ["like terms", "unlike terms", "collecting like terms", "simplifying", "bubbles", "drag and drop", "zero pairs", "ab and ba", "x squared", "signs", "negatives", "missing term", "number wall", "find the mistake", "error analysis", "substitute to check", "always sometimes never", "pronumerals", "coefficients", "algebra", "algebraic techniques", "explore", "challenge", "your own expression", "stage 4"]
+    },
+    {
+      title: "What Comes Out? Substitution in Algebra",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-4/algebra/substitution/",
       ideas: ["expressions-substitution"],
-      note: "Substitute values into expressions and watch each step evaluate.",
-      tags: ["algebra", "substitution", "evaluating", "expressions"]
+      note: "A number goes in for the letter. What comes out? The expression is a machine: 3x + 2 is × 3, then + 2, and the written working grows beside it. With x = 5, 4x is 4 × 5, not 45. Brackets, x² and (3x)², three boxes in any order, two letters, formulas with units, and why a negative number needs its brackets. The class decides first at every step, Sweet to Spicy. Every tab ends in Explore, with a knob to slide, boxes to swap and challenges, or type your own expression and numbers.",
+      tags: ["algebra", "substitution", "substitute", "evaluating", "expressions", "function machine", "order of operations", "brackets", "squares", "two letters", "formulas", "negatives", "your own expression", "challenges", "stage 4"]
     },
     {
       title: "Expanding Brackets",
@@ -2399,20 +2623,20 @@ window.MMT_TOOL_LINKS = {
       tags: ["suggested teaching order", "teaching order", "teaching sequence", "unit plan", "scope and sequence", "lesson plan", "printable", "one page", "algebra", "algebraic techniques", "pronumerals", "like terms", "expanding", "factorising", "hands-on", "stage 4"]
     },
     {
-      title: "Collecting Like Terms – Bubbles — ELPSA Lesson Plan",
+      title: "Are They the Same Kind? — Lesson Plan",
       kind: "Lesson plan",
       url: "/interactive-tools/stage-4/algebra/collecting-like-terms/lesson-plan.html",
       ideas: ["laws-properties"],
-      note: "Full ELPSA sequence for the like-terms tool.",
-      tags: ["lesson plan", "ELPSA", "algebra", "planning"]
+      note: "A full lesson with this tool: launch, words, pictures, symbols and practice.",
+      tags: ["lesson plan", "like terms", "algebra", "planning"]
     },
     {
-      title: "Collecting Like Terms – Number Groups — ELPSA Lesson Plan",
+      title: "How Many Groups Now? — Lesson Plan",
       kind: "Lesson plan",
       url: "/interactive-tools/stage-4/algebra/number-groups/lesson-plan.html",
       ideas: ["laws-properties"],
-      note: "Full ELPSA sequence for the coefficient-groups tool.",
-      tags: ["lesson plan", "ELPSA", "algebra", "planning"]
+      note: "A full lesson with this tool: launch, words, pictures, symbols and practice.",
+      tags: ["lesson plan", "like terms", "algebra", "planning"]
     },
     {
       title: "Substitution in Algebra — ELPSA Lesson Plan",
@@ -2546,20 +2770,36 @@ window.MMT_TOOL_LINKS = {
       tags: ["worksheet generator", "printable", "angles", "naming angles", "angles at a point", "vertically opposite", "parallel lines", "corresponding", "alternate", "co-interior", "are the lines parallel", "reasons", "reasoning", "equations", "tracing paper", "hands-on", "spot the mistake", "stage 4"]
     },
     {
-      title: "Angle Relationships on Parallel Lines",
+      title: "Slide It or Turn It? Angles on Parallel Lines",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-4/measurement-space/angles-parallel-lines/",
       ideas: ["transversals"],
-      note: "Drag a transversal across parallel lines and watch co-interior, alternate and corresponding angles update.",
-      tags: ["angles", "parallel lines", "transversal", "corresponding", "alternate", "co-interior"]
+      note: "Why angles on parallel lines are equal or add to 180°. An angle on tracing paper moves, and its size doesn't change: slide it along the transversal (corresponding), give it half a turn on the spot (vertically opposite) or about the middle of the piece between the lines (alternate), or slide it beside its partner to make a straight line (co-interior). Then one angle gives all eight. The class decides first at every step, Sweet to Spicy, and at Medium and Spicy the lines aren't always parallel: the tracing misses, and the picture steps back until the lines meet. Every tab ends in Explore, with lines to drag and challenges, or type your own angles.",
+      tags: ["angles", "parallel lines", "not parallel", "transversal", "corresponding", "alternate", "co-interior", "vertically opposite", "tracing paper", "slide", "half-turn", "why", "one angle gives all eight", "are the lines parallel", "two sizes", "challenges", "your own angles", "stage 4"]
     },
     {
-      title: "Protractor Angle Explorer",
+      title: "Parallel Lines: Slide, Turn, Explain — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-4/measurement-space/parallel-lines-slide-turn-explain.html",
+      ideas: ["transversals"],
+      note: "Ten questions, Sweet to Spicy, on why angles on parallel lines are equal or add to 180°. The angle is on tracing paper: slide it along the transversal, give it a half-turn about the middle of the piece between the lines, or turn it on the spot, and see where it fits. Which move takes one angle to the other, slide it beside its partner to make a straight line, one angle that gives all eight, tap every angle of one size, several parallel lines, gates and streets, and what changes when a line moves away, the transversal turns or the lower line turns. Lines that aren't parallel are in every level from Mild: does the tracing fit, turn the lower line until they are parallel, what is still true, and on which side the lines meet. Then which explanation shows why, always, sometimes or never, and what went wrong. No calculator. The tracing beside the question at Sweet and Mild, on request at Medium. Saves to the student dashboard.",
+      tags: ["student quiz", "angles", "parallel lines", "not parallel", "transversal", "corresponding", "alternate", "co-interior", "vertically opposite", "tracing paper", "slide", "half-turn", "why", "explain", "straight line", "one angle gives all eight", "are the lines parallel", "find the mistake", "always sometimes never", "saves to dashboard", "stage 4"]
+    },
+    {
+      title: "Parallel Lines: Slide, Turn, Explain — Worksheet Creator",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-4/measurement-space/parallel-lines-slide-turn-explain.html",
+      ideas: ["transversals"],
+      note: "Printable, Sweet to Spicy, on why angles on parallel lines are equal or add to 180°. A page to do with tracing paper (trace one angle, slide it, turn it, and write what it fits), one angle that gives all eight, which move takes one angle to the other, slide it beside its partner to make a straight line, every angle of one size, say why (sentences to finish, then lines), when the lines aren't parallel, what changes when a line moves or turns, draw a parallel line through a point, only two sizes, gates and streets, spot the mistake, draw your own, and discs to cut out for a class with no tracing paper. Every angle is drawn true to size. Buttons choose the sections for one lesson; the answer key says which move, and why.",
+      tags: ["worksheet generator", "printable", "angles", "parallel lines", "not parallel", "transversal", "corresponding", "alternate", "co-interior", "tracing paper", "hands-on", "slide", "half-turn", "why", "explain", "one angle gives all eight", "draw a parallel line", "protractor", "set square", "spot the mistake", "cut out", "stage 4"]
+    },
+    {
+      title: "Which Zero? Measuring Angles with a Protractor",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-4/measurement-space/reading-a-protractor/",
       ideas: ["language-notation"],
-      note: "Drag a protractor onto an angle and read the scale, inner and outer.",
-      tags: ["protractor", "measuring angles", "angle types"]
+      note: "A protractor has two rows of numbers. Which one do you read? Find the 0 on the first arm, and count round from there. Estimate first with the corner of a page; put the centre mark and the zero line in the right places (and see what a wrong place does); read to 1°, whichever way the angle opens; then reflex angles, up to 360°. The class decides first at every step, Sweet to Spicy: a snapped protractor, a reading that can't be right, a missing arc. Every tab ends in Explore, with arms and a protractor to drag and challenges, or type your own angle.",
+      tags: ["protractor", "measuring angles", "angle types", "estimate", "acute", "obtuse", "reflex", "two scales", "which scale", "inner and outer", "centre mark", "zero line", "past 180", "revolution", "challenges", "your own angle", "stage 3", "stage 4"]
     },
     {
       title: "Angle Relationships",
@@ -3148,20 +3388,20 @@ window.MMT_TOOL_LINKS = {
       tags: ["quadratic equations", "quadratics", "solve quadratic equations", "x² = c", "ax² = c", "x squared", "square root", "square roots", "two solutions", "positive and negative", "plus or minus", "exact", "surd", "decimal places", "rounding", "no solution", "number line", "area of a square", "formula", "formulas", "area of a circle", "radius", "surface area", "cube", "Pythagoras", "calculator", "equations"]
     },
     {
-      title: "Equations — Double Number Line",
+      title: "One-Step Equations – Double Number Line",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-4/algebra/double-numberline/",
-      ideas: ["two-steps"],
-      note: "Solve one- and two-step equations on a double number line, keeping both sides balanced.",
-      tags: ["equations", "double number line", "solving", "inverse operations", "balance"]
+      ideas: ["two-steps", "verify"],
+      note: "An equation is one place on the line with two names: an expression above, and a number below. Get back to x, and move both names together. Four tabs. Add or subtract: x + 5 is one jump from x, so x + 5 = 12 takes one jump back; then answers below 0. Multiply: 4x is four equal jumps from 0, so share, don’t jump back 4; then −3x = 12. Divide: x ÷ 3 is the first of three equal jumps to x. Jump or share?: x + 3 = 12 and 3x = 12 on two lines, which equation does the line show, and is x + 2 ever the same as 2x? The class decides first on every step, wrong ideas are drawn on the line, and every answer is tested by putting it back in. Every tab ends in Explore, where x slides along the line. Type your own one-step equation, with any letter.",
+      tags: ["equations", "one-step", "one-step equations", "double number line", "number line", "solving", "inverse operations", "undo", "check", "substitution", "verify", "negative answers", "decimals", "fractions", "multiplication", "division", "opposite", "always sometimes never", "bar model", "algebra"]
     },
     {
       title: "Multi-Step Equations on the Double Number Line",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-4/algebra/multi-step-double-numberline/",
       ideas: ["two-steps", "verify"],
-      note: "Two-step equations (3x + 4 = 13, x/4 + 3 = 5, 3(x + 2) = 15, (x − 1)/4 = 3, 10 − 2x = 4) and pronumerals on both sides, including brackets, one fraction and harder ones. Starts from the finished equation as one point; each move is made on both lines and the line resets after every step. Whole, non-whole and negative solutions, with a substitution check.",
-      tags: ["equations", "two-step", "both sides", "double number line", "brackets", "solving", "inverse operations", "substitution"]
+      note: "Each side of an equation is a set of jumps from 0, and both sides end at the same place. Undo the last jump first. Four tabs. Two steps: 3x + 4 = 19 is three jumps of x and then 4; then parts, below zero, and 10 − 3x = 4. Brackets and fractions: 3(x + 2) = 15 as three groups, solved in two ways, and 2x + 6, 2(x + 6), x/2 + 6 and (x + 6)/2 side by side. x on both sides: 5x = 3x + 8 as two ways to one place, and equations that no number, one number or every number makes true. More steps (Stage 5): 4x + 2 = 2x + 10 and 3(x + 2) = x + 14. The class decides first, says the next line, and tests the answer in both sides. Every tab ends in Explore: change the numbers, slide x, and bring the two ends together. Type your own.",
+      tags: ["equations", "two-step", "two-step equations", "multi-step", "both sides", "pronumerals on both sides", "brackets", "fractions", "double number line", "number line", "solving", "inverse operations", "undo", "substitution", "verify", "no solution", "infinitely many solutions", "negative answers", "algebra"]
     },
     {
       title: "Equations: Scales to Working — Worksheet Creator",
@@ -3260,12 +3500,12 @@ window.MMT_TOOL_LINKS = {
       tags: ["equations", "double number line", "student quiz"]
     },
     {
-      title: "Double Number Line Equations — ELPSA Lesson Plan",
+      title: "One-Step Equations – Double Number Line — Lesson Plan",
       kind: "Lesson plan",
       url: "/interactive-tools/stage-4/algebra/double-numberline/lesson-plan.html",
       ideas: ["two-steps"],
-      note: "Full ELPSA sequence for the double number line tool.",
-      tags: ["lesson plan", "ELPSA", "equations", "planning"]
+      note: "A full lesson with this tool, for 60 to 75 minutes: pegged cards on two strings across the room, then the same idea on one number line, then the written working, the student quiz and an exit ticket.",
+      tags: ["lesson plan", "equations", "clothesline", "double number line", "planning"]
     },
     {
       title: "Addition & Subtraction Equations",
@@ -3343,12 +3583,12 @@ window.MMT_TOOL_LINKS = {
       tags: ["compare fractions", "order fractions", "comparing decimals", "ordering", "fractions decimals percentages", "fdp", "equivalent fractions", "simplify fractions", "simplest form", "highest common factor", "hcf", "common factors", "lowest common denominator", "common denominator", "numerator", "denominator", "improper fractions", "mixed numbers", "number line", "negative fractions", "recurring decimals", "percentages", "greater than", "less than", "which is bigger", "benchmark", "half", "bar model", "longer is larger", "density", "between", "predict first", "challenge", "type your own", "stage 4"]
     },
     {
-      title: "Fraction of an Amount \u2014 Divide, Then Multiply",
+      title: "How Much Is One Part? Fraction of an Amount",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-3/number/fraction-of-amount-division/",
       ideas: ["multiply-divide"],
-      note: "Bridges Stage 3 to Stage 4: a fraction of a whole number read as divide by the denominator, multiply by the numerator, with the bar model and both notations side by side. Any denominator 2\u201312.",
-      tags: ["fraction of an amount", "fraction of a quantity", "unit fractions", "fraction as division", "divide then multiply", "bar model", "tape diagram", "equal parts", "number sentences", "brackets", "order of operations", "halves quarters fifths tenths", "visual", "whole-class teaching"]
+      note: "The way in to multiplying fractions: a fraction of a whole number on a bar. Divide to find one part, then take as many as the top number says; then the other order, 10 × 2/5 and 2/5 of 10, and the whole from a part. Thirds, sixths and eighths are in Settings.",
+      tags: ["fraction of an amount", "fraction of a quantity", "unit fractions", "fraction as division", "divide then multiply", "bar model", "tape diagram", "equal parts", "find the whole", "work backwards", "build up to the whole", "number sentences", "brackets", "order of operations", "halves quarters fifths tenths", "measures", "hours and minutes", "compare", "visual", "whole-class teaching"]
     },
     {
       title: "Fraction of an Amount \u2014 Worksheet Creator",
@@ -3399,12 +3639,12 @@ window.MMT_TOOL_LINKS = {
       tags: ["fractions", "decimals", "number line", "fraction bar", "division", "equivalence", "recurring"]
     },
     {
-      title: "Fraction to Percentage",
+      title: "What Is It Out of 100? Fractions and Percentages",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-4/number/fraction-to-percentage/",
       ideas: ["fdp-conversions"],
-      note: "Fraction above the line, percentage below. Step-by-step reveals find one part of 100, then count on. Estimate-first predict mode; handles recurring percentages and past 100%.",
-      tags: ["fractions", "percentages", "conversion", "number line", "estimation", "recurring", "per cent", "unit fraction"]
+      note: "A fraction and a percentage are two names for one place on a line: the fraction above, the percentage below. Three parts. Fraction to %: share 100% into 5 equal parts and count on, then parts of a percent (3/8), thirds that never come out, and past the whole (7/5). % to fraction: 60 out of 100 small parts, joined in groups of 20; is 25% the same as 1/25?; 37.5%; and 0.5% or 140%. Use one you know: halve it, take the rest of the whole, put two together, and any fraction with a calculator. The class decides first on every step, and wrong ideas are drawn on the line. Every part ends in Explore, with the end of the shaded part to slide. Type your own fraction or percentage.",
+      tags: ["fractions", "percentages", "conversion", "convert", "out of 100", "per cent", "number line", "one line", "estimation", "recurring", "thirds", "past 100%", "more than 100%", "less than 1%", "equivalent fractions", "bigger parts", "simplify", "benchmark", "half", "quarter", "unit fraction", "calculator", "rounding", "misconceptions"]
     },
     {
       title: "Real Numbers: Rational or Irrational? (Stage 4)",
@@ -3455,12 +3695,20 @@ window.MMT_TOOL_LINKS = {
       tags: ["fractions", "adding fractions", "subtracting fractions", "common denominator", "equivalent fractions", "number line", "bar model", "renaming", "negatives", "mixed numbers", "add mixed numbers", "subtract mixed numbers", "improper fractions", "regrouping", "borrowing", "trading", "subtract from a whole number", "count up", "complement", "missing number", "word problems", "predict first", "challenge", "type your own", "stage 4"]
     },
     {
-      title: "Multiplying Fractions \u2014 Area Model",
+      title: "What Is a Part of a Part? Multiplying Fractions",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-4/number/multiplying-fractions-area-model/",
       ideas: ["multiply-divide"],
-      note: "One unit square, cut into columns by one fraction and rows by the other. Five reveals: the blank whole, shade the second fraction, take the first fraction of it (the overlap goes darker), name every piece the whole is now cut into, then the answer appears in the middle of the overlap. A Simplify button then slides the pieces into their simplest grouping (and Undo puts them back). An opt-in number line replays the same steps in one dimension, a \"read it the other way\" swap shows commutativity, and decimal / percentage labels plus a tenths tier show why 0.4 \u00d7 0.6 has two decimal places. Deliberately almost no on-screen text \u2014 the talking is the teacher's.",
-      tags: ["fractions", "multiplying fractions", "area model", "unit square", "of", "product", "denominators multiply", "numerators multiply", "simplifying", "commutativity", "decimals", "percentages", "hundredths", "estimation", "misconceptions"]
+      note: "1/2 × 1/3 is a half of a third: a part of a part of one whole square. Three parts. A part of a part: take a part of the blue, cut the rest of the square the same way, and name the pieces; then 2/3 of 4/5, a part of a mixed number (1/2 × 2 1/3), and both more than 1 (1 1/2 × 2 1/3 in four pieces, the picture that comes back with brackets). Bigger parts: join the pieces, find the biggest group, swap the tops (3/4 × 2/3 = 2/4 × 3/3), and what times 2/3 makes 1/2? Tenths: 0.3 × 0.4 is 12 hundredths; why 0.2 × 0.3 isn’t 0.6; 0.6 × 1.4 and 1.4 × 2.3. The class decides first, wrong ideas are tested on the square, and every part ends in Explore with a corner to drag. Type your own.",
+      tags: ["fractions", "multiplying fractions", "area model", "unit square", "of", "part of a part", "product", "mixed numbers", "four pieces", "expanding brackets", "denominators multiply", "numerators multiply", "simplifying", "bigger parts", "swap the tops", "missing number", "commutativity", "decimals", "tenths", "hundredths", "estimation", "misconceptions"]
+    },
+    {
+      title: "Multiplying Fractions: The Area Model — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-4/number/multiplying-fractions.html",
+      ideas: ["multiply-divide"],
+      note: "Ten questions, Sweet to Spicy, from the Multiplying Fractions: Area Model teaching tool: a fraction times a fraction is a part of a part of one whole square. Shade a part of the blue part, cut and shade a square, name one piece when only part of the square has been cut, read a picture and write the multiplication, count the pieces, say why the answer is less than you started with, turn the square over, put small pieces into bigger parts for the simplest form, find a part without any new cuts, a fraction of what in a story, a part of what is left, missing numbers, adding beside multiplying, one part as a fraction, a decimal and a percentage, two fractions with a given answer, always, sometimes or never, and what went wrong. Any right picture is right. No calculator. The square beside the question at Sweet and Mild, on request at Medium. Saves to the student dashboard.",
+      tags: ["student quiz", "fractions", "multiplying fractions", "area model", "unit square", "part of a part", "of", "denominators multiply", "numerators multiply", "simplest form", "commutativity", "shade", "word problems", "what is left", "missing number", "decimals", "percentages", "find the mistake", "always sometimes never", "saves to dashboard", "stage 4"]
     },
     {
       title: "Multiplying Fractions \u2014 Area Model",
@@ -8887,6 +9135,54 @@ window.MMT_TOOL_LINKS = {
       tags: ["worksheet generator", "printable", "algebraic fractions", "adding algebraic fractions", "subtracting algebraic fractions", "numerical denominators", "common denominator", "lowest common denominator", "equivalent fractions", "simplest form", "two pronumerals", "like terms", "substitution", "bar model", "working backwards", "spot the mistake", "answer key", "stage 5"]
     },
     {
+      title: "Where Did the x Go? Multiplying and Dividing Algebraic Fractions",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-5/algebra/where-did-the-x-go/",
+      ideas: ["fractions-numerical"],
+      note: "Half of x/3 is x/6, x/3 × x/2 is x²/6, and x/2 ÷ x/8 is 4. Why does the x stay, turn into x², or go? The class says first what will be on top, then finds out with a bar called x whose end can be dragged at any step. Five tabs: a part of a part (and lots of it; the bottoms swapped), x times x (an area, x and y, a missing side), how many fit (the left over part is a fraction of a piece), find the whole (why you turn it over), and all four operations side by side. Sweet to Spicy, your own questions, and an Explore on every tab.",
+      tags: ["algebraic fractions", "multiplying algebraic fractions", "dividing algebraic fractions", "numerical denominators", "multiply", "divide", "four operations", "reciprocal", "turn it over", "how many fit", "part of a part", "simplify", "simplest form", "x squared", "missing side", "area model", "bar model", "order of operations", "always sometimes never", "pronumeral", "variable", "predict first", "stage 5"]
+    },
+    {
+      title: "Where Did the x Go? — Lesson Plan: Everyone’s x Is Different",
+      kind: "Lesson plan",
+      url: "/interactive-tools/stage-5/algebra/where-did-the-x-go/lesson-plan.html",
+      ideas: ["fractions-numerical"],
+      note: "50 minutes, in pairs, paper first. Each pair cuts out a strip, and the strips aren’t all the same length: whatever length it is, it’s called x. They fold it to find half of x/3 and three quarters of 2x/3, cut it to see how many x/6 pieces fit along x/2, then compare: the lengths are different, and the number that fit is not. One-page plan with the answers, a student sheet with an exit ticket, and a page of strips to cut out.",
+      tags: ["lesson plan", "printable", "hands-on", "paper strips", "fold", "folding", "cut out", "scissors", "pairs", "algebraic fractions", "multiplying algebraic fractions", "dividing algebraic fractions", "exit ticket", "no devices", "predict first", "stage 5"]
+    },
+    {
+      title: "Multiplying and Dividing Algebraic Fractions — Worksheet Creator",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-5/algebra/multiplying-and-dividing-algebraic-fractions.html",
+      ideas: ["fractions-numerical"],
+      note: "Printable, Sweet to Spicy, from the Where Did the x Go? teaching tool, with an answer key: strips and squares that are x long to cut up and shade, lots of a part, multiplying with the first step set out, pairs that make 1 to cross off, two strips to ring how many fit, what the bit left over is a fraction of, sharing and finding the whole, reciprocals, an area and one side, the same two fractions with all four operations, what will be on top, two operations, mistakes to put right, testing what people say with a number, and make one to fit. Two optional pages: quick ones, and cards that match a calculation, its picture and its answer.",
+      tags: ["worksheet generator", "printable", "algebraic fractions", "multiplying algebraic fractions", "dividing algebraic fractions", "four operations", "numerical denominators", "reciprocal", "how many fit", "area model", "bar model", "strips to shade", "simplify first", "simplest form", "order of operations", "matching cards", "cut out", "hands-on", "fluency", "find the mistake", "answer key", "stage 5"]
+    },
+    {
+      title: "Multiplying Algebraic Fractions — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/algebra/multiplying-and-dividing-algebraic-fractions/multiplying-algebraic-fractions.html",
+      ideas: ["fractions-numerical"],
+      note: "Ten questions, Sweet to Spicy, from the Where Did the x Go? teaching tool: a part of a part of x, lots of a part, x times x as an area, x times y, what will be on top, simplest form, simplifying before you multiply, testing somebody's answer with a number, what is missing, always, sometimes or never, and mistakes to put right. Answers are chosen at Sweet and Mild and mostly typed in a maths box from Medium. The teaching tool's picture, with an x whose end can be dragged, is beside the question at Sweet and Mild and on request at Medium. Saves to the student dashboard.",
+      tags: ["student quiz", "algebraic fractions", "multiplying algebraic fractions", "part of a part", "x squared", "area model", "simplify first", "simplest form", "reduce", "numerical denominators", "always sometimes never", "find the mistake", "equation editor", "saves to dashboard", "stage 5"]
+    },
+    {
+      title: "Dividing Algebraic Fractions — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/algebra/multiplying-and-dividing-algebraic-fractions/dividing-algebraic-fractions.html",
+      ideas: ["fractions-numerical"],
+      note: "Ten questions, Sweet to Spicy, from the Where Did the x Go? teaching tool: how many fit, what the bit left over is a fraction of, sharing a length, finding the whole from a part, reciprocals and why you turn it over, an area and one side, multiplying back to check, testing answers with a number, when the x goes, and mistakes to put right. Answers are chosen at Sweet and Mild and mostly typed in a maths box from Medium. The teaching tool's picture, with an x whose end can be dragged, is beside the question at Sweet and Mild and on request at Medium. Saves to the student dashboard.",
+      tags: ["student quiz", "algebraic fractions", "dividing algebraic fractions", "reciprocal", "turn it over", "how many fit", "remainder as a fraction", "find the whole", "missing side", "numerical denominators", "always sometimes never", "find the mistake", "equation editor", "saves to dashboard", "stage 5"]
+    },
+    {
+      title: "Algebraic Fractions: All Four Operations — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-5/algebra/multiplying-and-dividing-algebraic-fractions/algebraic-fractions-all-four.html",
+      ideas: ["fractions-numerical"],
+      note: "Ten questions, Sweet to Spicy, from the Where Did the x Go? teaching tool: the same two algebraic fractions added, taken away, multiplied and divided, which ones need the same denominator, what will be on top, which sign it is, what comes first when there are two operations, brackets, stories to match, always, sometimes or never, and mistakes to put right. Answers are chosen at Sweet and Mild and mostly typed in a maths box from Medium. The teaching tool's picture, with an x whose end can be dragged, is beside the question at Sweet and Mild and on request at Medium. Saves to the student dashboard.",
+      tags: ["student quiz", "algebraic fractions", "four operations", "adding algebraic fractions", "subtracting algebraic fractions", "multiplying algebraic fractions", "dividing algebraic fractions", "order of operations", "mixed", "revision", "which sign", "numerical denominators", "always sometimes never", "find the mistake", "equation editor", "saves to dashboard", "stage 5"]
+    },
+    {
       title: "Expanding Brackets",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-5/algebra/expanding-brackets/",
@@ -8939,7 +9235,7 @@ window.MMT_TOOL_LINKS = {
       kind: "Teacher tool",
       url: "/interactive-tools/stage-4/algebra/multi-step-double-numberline/",
       ideas: ["distributive"],
-      note: "The distributive law inside equations: 3(x + 2) = x + 14 and 5(x + 2) − 2(x − 1) = x + 20 — expand the brackets and collect like terms (the point on the line doesn’t move), then solve. Working shown line by line.",
+      note: "The distributive law inside equations. Brackets and fractions: 3(x + 2) is three groups of x and then 2; put the same jumps in another order and it is 3x + 6, at the same place. Then the equation is solved in two ways: share first, or write the brackets out first. More steps, at Spicy: 3(x + 2) = x + 14, and did the place move?",
       tags: ["expand", "brackets", "distributive law", "collect like terms", "equations", "double number line"]
     },
     {
@@ -9051,7 +9347,7 @@ window.MMT_TOOL_LINKS = {
       kind: "Teacher tool",
       url: "/interactive-tools/stage-4/algebra/multi-step-double-numberline/",
       ideas: ["three-steps", "one-fraction"],
-      note: "Pronumerals on both sides with brackets (3(x + 2) = x + 14), one algebraic fraction ((x + 7)/2 = x + 2) and harder ones (5(x + 2) − 2(x − 1) = x + 20, two fractions). Clear the fraction by multiplying both sides, expand and collect like terms (the point doesn’t move), then the same move on both lines. Working shown line by line in a side panel.",
+      note: "On the tab More steps: x on both sides with a number on both sides too (4x + 2 = 2x + 10), the next line a move at a time (7 − 2x = 3x − 8), brackets (3(x + 2) = x + 14) and one algebraic fraction ((x + 7)/2 = x + 2). Each side is a set of jumps from 0, above the line and below it, so the same jumps can be taken from both. x on both sides, at Spicy, has equations that no number or every number makes true. Keep It True is the next tool, for written working, two brackets and two fractions.",
       tags: ["equations", "both sides", "brackets", "algebraic fractions", "expand", "collect like terms", "double number line", "solving"]
     },
     {

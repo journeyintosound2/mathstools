@@ -3,111 +3,126 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Protractor Angle Explorer | Mills Maths Tools</title>
-  <meta name="description" content="Measuring an angle with a protractor, one move at a time: estimate, put the centre on the vertex, line zero up with one arm, use the scale that starts at zero on that arm, and count up to the other arm." />
+  <title>Which Zero? Measuring Angles with a Protractor | Mills Maths Tools</title>
+  <meta name="description" content="Estimate an angle with the corner of a page, put a protractor in the right place, choose the zero to count from, and measure angles that go past 180 degrees." />
   <style>
 /*@SHELL_CSS@*/
-    /* ---------- Protractor ---------- */
-    #board{ position:absolute; inset:0; width:100%; height:100%; display:block; user-select:none; -webkit-user-select:none; touch-action:none; }
-    .protractor-fill{ fill:rgba(255,255,255,.80); stroke:#111827; stroke-width:2.5; }
-    .protractor-arc{ fill:none; stroke:#111827; stroke-width:2; opacity:.94; }
-    .protractor-hole{ fill:#fff; stroke:#111827; stroke-width:2; opacity:.95; }
-    .tick-minor{ stroke:#111827; stroke-width:1.15; opacity:.95; } .tick-mid{ stroke:#111827; stroke-width:1.6; } .tick-major{ stroke:#111827; stroke-width:2.2; }
-    .radial-ten{ stroke:#111827; stroke-width:1.65; opacity:.7; }
-    .plab{ font-family:var(--uiFont); font-weight:850; fill:#111827; text-anchor:middle; dominant-baseline:middle; paint-order:stroke; stroke:rgba(255,255,255,.96); stroke-width:7px; stroke-linejoin:round; transition:opacity .3s; }
-    .plab.dim{ opacity:.16; }
-    .plab.lit{ fill:var(--orange-dark); }
-    .plab.zero{ fill:var(--green-dark); font-weight:950; }
-    .origin-t{ stroke:#111827; stroke-width:2.2; fill:none; }
-    .sweep{ fill:none; stroke:var(--orange); stroke-width:10; stroke-linecap:round; opacity:.55; }
-    .angle-line{ stroke:#111827; stroke-width:5; stroke-linecap:round; }
-    .angle-line-shadow{ stroke:rgba(15,23,42,.10); stroke-width:11; stroke-linecap:round; }
-    .angle-sector{ fill:rgba(139,92,246,.20); stroke:#8b5cf6; stroke-width:2.2; }
-    .bench{ stroke:#94a3b8; stroke-width:2.5; stroke-dasharray:8 8; }
-    .benchLab{ font-family:var(--uiFont); font-weight:900; fill:#64748b; text-anchor:middle; dominant-baseline:middle; paint-order:stroke; stroke:#fff; stroke-width:6px; }
-    .vdot{ fill:#111827; }
-    .handle-core{ stroke:#111827; stroke-width:2.2; fill:#60a5fa; } .handle-ring{ stroke:#2563eb; stroke-width:4; fill:none; opacity:.92; }
-    .arm-handle{ cursor:grab; } .arm-handle.off{ display:none; }
-    .zeroGlow{ fill:none; stroke:var(--green); stroke-width:5; opacity:.8; }
-    .readPill rect{ fill:#fff7ed; stroke:var(--orange); stroke-width:3; } .readPill text{ font-family:var(--uiFont); font-weight:950; fill:var(--orange-dark); text-anchor:middle; dominant-baseline:central; }
-    .stmt{ font-size:clamp(1.8rem,3.4vw,2.8rem); min-height:1.4em; }
-    .app[data-fsz="m"] .stmt{ font-size:clamp(2.1rem,4vw,3.3rem); } .app[data-fsz="l"] .stmt{ font-size:clamp(2.4rem,4.6vw,3.8rem); }
-    .stmt .q{ color:var(--line-soft); } .stmt .cG{ color:var(--green-dark); } .stmt .cO{ color:var(--orange-dark); }
-    .sLine .m .cG, .hint .cG{ color:var(--green-dark); } .sLine .m .cO, .hint .cO{ color:var(--orange-dark); }
-    .typeRow{ display:grid; grid-template-columns:repeat(4,1fr); gap:6px; }
+/*@INC relate/stage.css@*/
+/*@INC relate/bits.css@*/
+/*@INC relate/steps.css@*/
+/*@INC relate/parts.css@*/
+
+    /* ================= Which Zero? (rebuilt 2026-12-31; it was Protractor Angle Explorer) ================= */
+    .xL, .xV{ color:#6d28d9; } .yL, .xV.yL{ color:#0f766e; } .xV{ font-weight:800; } .ovChip .lv, .ovChip .xV{ color:inherit; }
+    .fr, .nw{ font-family:var(--mathFont); font-weight:700; } .ovCard .lv, .sayT .lv{ font-family:var(--mathFont); font-weight:700; }
+    .ovCard .ovBtns .ovChip{ white-space:normal; max-width:100%; text-align:left; line-height:1.25; }
+    .lab4{ font-weight:850; font-size:.92em; line-height:1.3; margin:.35em 0 .1em; }
+    .tkR{ display:flex; flex-wrap:wrap; gap:.35em; margin:.3em 0; } .tkR .ovChip{ min-width:2.4em; justify-content:center; padding:.34em .5em; box-shadow:none; font-family:var(--mathFont); font-size:1.08em; } .rwT{ flex:1 1 100%; font-weight:750; font-size:.92em; line-height:1.35; color:var(--muted); min-height:2.7em; } .ownKb sup{ font-size:.8em; }
+    /* the story, across the top of the board */
+    .storyBar{ flex:none; display:grid; margin:.35em 0 .1em; padding:.42em .85em; border:1.5px solid var(--border); border-left:6px solid #7c3aed; border-radius:.75em; background:#fff; font:750 clamp(15.5px, 1.32vw, 25px)/1.5 var(--uiFont); color:var(--ink); } .app[data-fsz="m"] .storyBar{ font-size:clamp(17px, 1.46vw, 28px); } .app[data-fsz="l"] .storyBar{ font-size:clamp(18.5px, 1.62vw, 31px); }
+    .storyBar .stV, .qSlot .prb, #askCard{ overflow-wrap:anywhere; min-width:0; }
+    .storyBar .stV{ grid-area:1/1; visibility:hidden; opacity:0; transition:opacity .35s; align-self:center; } .storyBar .stV.on{ visibility:visible; opacity:1; }
+    .ph{ border-radius:.3em; padding:.06em .22em; margin:0 -.1em; box-decoration-break:clone; -webkit-box-decoration-break:clone; } .ph.lit{ transition:background .4s; } .ph.px.lit{ background:#ede9fe; } .ph.pb.lit{ background:#dbeafe; } .ph.pc.lit{ background:#e2e8f0; }
+    .stQ{ color:#6d28d9; font-weight:850; } .stN{ display:inline-block; font:900 .74em/1.35 var(--uiFont); border-radius:999px; padding:.12em .62em; margin-right:.5em; color:#fff; vertical-align:.08em; } .stN.a{ background:#b45309; } .stN.b{ background:#0f766e; } .storyBar .two{ display:flex; flex-wrap:wrap; gap:.1em 1.4em; }
+    .gapS{ display:inline-block; min-width:5em; text-align:center; border-bottom:.14em solid #db2777; color:#db2777; font-weight:900; line-height:1.2; }
+    .qSlot .prb{ font-family:var(--uiFont); font-weight:800; font-size:.62em; line-height:1.5; color:var(--ink); text-align:center; text-wrap:balance; } .qSlot .prb .eqn{ font-size:1.18em; } #qSlot .prb + .prb{ margin-top:.55em; } .qSlot .stQ{ display:block; margin-top:.25em; }
+    .rz{ display:none; }
+    .qSlot .prb.bigE{ font-size:1.25em; line-height:1.3; }
+    .chal{ border:1.5px solid #f9a8d4; background:#fdf2f8; color:#831843; border-radius:.8em; padding:.4em .65em; font-weight:850; font-size:.94em; line-height:1.4; margin-top:.5em; } .chal.done{ border-color:#86efac; background:#dcfce7; color:#14532d; }
+    .ovRow .ovChip{ white-space:normal; max-width:100%; text-align:left; line-height:1.25; }
+    .ovCard .stepr{ margin:.3em 0; } .eqBig{ font-family:var(--mathFont); font-weight:700; font-size:1.36em; text-align:center; padding:.1em 0 .25em; }
+    .sgB{ display:flex; gap:.35em; margin:.35em 0; } .sgB .ovChip{ flex:1 1 0; justify-content:center; text-align:center; padding:.34em .3em; white-space:normal; line-height:1.15; box-shadow:none; } .sgB .ovChip{ min-width:0; } .sgB:has(> :nth-child(4)){ gap:.22em; } .sgB:has(> :nth-child(4)) .ovChip{ font-size:.86em; padding-left:.15em; padding-right:.15em; } .kn{ display:flex; align-items:center; gap:.5em; font-weight:800; } .kn .sgB{ flex:1; } .kn .ovChip{ font-size:1.08em; }
+    .askL .ovChip.gph{ width:100%; } .askL .gphs, .ovCard .gphs{ grid-template-columns:1fr; } .ovRow .gphs{ grid-template-columns:1fr; gap:5px; } .ovRow .ovChip.gph{ padding:.1em .3em; } .ovRow .ovChip.gph svg{ height:58px; } .ovChip.gph svg{ padding:0 0 0 1.1em; box-sizing:border-box; }
+    .bTip, .bMsg{ font-weight:700; font-size:.92em; line-height:1.4; color:var(--muted); margin-top:.35em; min-height:1.4em; } .bMsg{ color:#9d174d; background:#fdf2f8; border:1.5px solid #f9a8d4; border-radius:.7em; padding:.35em .6em; } .bBtn{ margin-top:.5em; }
+    .ovChip.ok[data-v="done"]{ display:none; }
+    @media (max-width:1000px){ .menuWrap:has(> #settingsMenu){ position:static; } .settingsMenu.open{ left:8px; right:auto; transform:none; min-width:0; max-width:calc(100vw - 16px); } .settingsMenu .selRow select{ min-width:0; max-width:64vw; } }
+    .gapB{ display:inline-block; width:1.15em; height:1.05em; border:.11em dashed #db2777; border-radius:.24em; vertical-align:-.16em; margin:0 .08em; } .eqn sup{ font-size:.72em; }
+    .gapB{ display:inline-block; width:1.15em; height:1.05em; border:.11em dashed #db2777; border-radius:.24em; vertical-align:-.16em; margin:0 .08em; } .gapB.sm{ width:1em; height:1em; vertical-align:baseline; }
+    .eqn.lg{ white-space:normal; } .wl .eqn.lg{ white-space:nowrap; } .gphs .ovChip.gph svg, .ovRow .ovChip.gph svg{ height:4.7em; width:100%; padding:0 0 0 1em; box-sizing:border-box; } .ovRow .gphs{ grid-template-columns:repeat(3,1fr); } .ovRow .ovChip.gph svg{ height:66px; padding:0 0 0 .5em; }
+    .sgF{ display:grid; grid-template-columns:1fr 1fr; gap:.32em; margin:.1em 0 .3em; } .sgF .ovChip{ min-width:0; justify-content:center; padding:.34em .3em; box-shadow:none; white-space:nowrap; } .stepr .lv{ font-size:1.15em; }
+    .nw0{ white-space:nowrap; } .wnC{ display:inline-block; font-size:.78em; background:#f5f3ff; border:1px solid #ddd6fe; border-radius:.5em; padding:.02em .45em; margin-right:.35em; } .upR{ font-family:var(--mathFont); font-weight:700; font-style:normal; white-space:nowrap; }
+    .sdH{ font-weight:850; font-size:.94em; margin:.15em 0 -.05em; } .twoS > div + div{ margin-top:.25em; } .sgB.sm3 .ovChip{ font-size:.8em; flex:1 1 auto; padding-left:.35em; padding-right:.35em; } .knR{ display:flex; flex-wrap:wrap; gap:.3em .8em; margin:.35em 0 0; } .knB{ display:inline-flex; align-items:center; gap:.4em; font-weight:800; } .knB button{ appearance:none; border:1.5px solid var(--border); background:#fff; color:var(--ink); border-radius:9px; font:900 1em/1 var(--uiFont); width:2em; height:2em; cursor:pointer; } .knB button:hover{ background:#f1f5f9; } .knB span{ min-width:3.6em; text-align:center; } .ovRow .knR{ display:none; } .ovRow .knR.rwK{ display:flex; justify-content:center; font-size:.92em; } .ovRow .rwT{ text-align:center; min-height:1.35em; } .rwK .knB span{ min-width:4.2em; }
+    @media (max-width:700px){ .twoS{ display:grid; grid-template-columns:1fr 1fr; gap:0 1em; } .twoS > div + div{ margin-top:0; } .twoS{ gap:0 .7em; } .twoS > div{ min-width:0; } .twoS .stepr{ gap:.12em; } .twoS .stepr span{ min-width:0; } .twoS .stepr b{ min-width:1.7em; } }
+    .tk{ color:#15803d; } .bigP{ text-align:center; font-size:2.3em; line-height:1.15; padding:.05em 0 .12em; } .bigP .eqn{ font-size:1em; }
+    @media (max-width:700px){ .ovCard .rack{ display:grid; grid-template-columns:1fr 1fr; gap:0 .9em; } .ovCard .bigP{ display:none; } } .prG{ display:grid; grid-template-columns:repeat(2, 1fr); gap:.32em; margin:.35em 0; } .prG .ovChip{ justify-content:center; padding:.34em .3em; box-shadow:none; white-space:nowrap; min-width:0; } .prG.k{ grid-template-columns:repeat(auto-fit, minmax(2.7em, 1fr)); }
+    .tst{ width:100%; border-collapse:collapse; font-weight:750; margin:.1em 0; } .tst td{ padding:.16em .3em; border-bottom:1px solid var(--border); vertical-align:top; } .tst td:first-child{ font-family:var(--mathFont); font-size:1.1em; } .tst .y{ color:#15803d; font-weight:900; } .tst .n{ color:#b91c1c; font-weight:900; }
+    .ownGrid select, .ownGrid textarea{ width:100%; min-width:0; box-sizing:border-box; } .ownGrid textarea{ font:600 15px/1.4 var(--uiFont); padding:.5em .65em; border:1.5px solid var(--border); border-radius:10px; resize:vertical; } .oVs{ grid-column:1/-1; display:grid; grid-template-columns:1fr 1fr; gap:.5em .9em; } .oV{ display:flex; flex-direction:column; gap:.2em; font-weight:800; font-size:14px; } .oV small{ font-weight:650; color:var(--muted); } .oV input{ width:100%; box-sizing:border-box; }
+    .exA{ font-size:1.05em; } .bigP .rad{ font-size:.94em; } .bigE .rad{ font-size:.96em; }
+    .rnd{ display:grid; gap:0; margin:.2em 0; } .rnd .stepr{ margin:.12em 0; } .opR{ display:flex; align-items:center; gap:.5em; font-weight:800; margin:.25em 0; } .opR span{ flex:1; } .opR .opB{ min-width:3em; justify-content:center; padding:.2em .5em; box-shadow:none; font:800 1.25em/1 var(--mathFont); } .kc.sf{ background:#b45309; }
+    @media (max-width:700px){ .rnd{ grid-template-columns:1fr 1fr; gap:0 1em; } .rnd .stepr{ gap:.3em; } .opR .opB{ min-width:2.3em; } } @media (max-width:385px){ .rnd{ grid-template-columns:1fr; } }
+    .ownK{ display:flex; flex-wrap:wrap; gap:6px; } .ownKb{ appearance:none; border:1.5px solid #c7d2fe; background:#eef2ff; color:#3730a3; border-radius:9px; font:800 17px/1 var(--mathFont); min-width:38px; min-height:38px; padding:0 8px; cursor:pointer; } .ownKb:hover{ background:#e0e7ff; }
+    @media (max-height:480px) and (orientation:landscape){ #qFigBox{ display:none; } #qSlot .prb{ font-size:.5em; line-height:1.36; } #qSlot .prb + .prb{ margin-top:.3em; } .ownPop{ gap:6px; padding:10px 14px; } .qSlotWrap{ padding-top:0; } }
+    /* in larger text the choices in a card grow with the card, not on their own, or they run past its edge on an iPad */
+    .ovCard .eqE{ display:inline-block; max-width:100%; white-space:normal; vertical-align:baseline; } .app:is([data-fsz="m"],[data-fsz="l"]) .ovCard .sgB{ flex-wrap:wrap; } .app:is([data-fsz="m"],[data-fsz="l"]) .ovCard .sgB .ovChip{ min-width:min-content; } .app[data-fsz="m"] .ovCard .stepr, .app[data-fsz="m"] .ovCard .vSay, .app[data-fsz="m"] .ovCard .vHead{ font-size:.93em; } .app[data-fsz="l"] .ovCard .stepr, .app[data-fsz="l"] .ovCard .vHead{ font-size:.85em; } .app[data-fsz="l"] .ovCard .vSay{ font-size:.76em; overflow-wrap:anywhere; } .app[data-fsz="l"] .ovCard .askL.two .ovChip, .app[data-fsz="l"] .ovCard .prG .ovChip{ font-size:.8em; padding-left:.4em; padding-right:.4em; min-width:0; }
+    @media (max-width:700px){ .boardMain .boardWrap{ height:clamp(470px,132vw,600px); } .boardMain .boardWrap.liveB{ height:clamp(610px,166vw,700px); } }
+    @media (max-width:700px){ .app[data-fsz="m"] .ovRow .ovChip{ font-size:.92em; } .app[data-fsz="l"] .ovRow .ovChip{ font-size:.84em; padding-top:.3em; padding-bottom:.3em; } }
+    .app[data-fsz="m"] .ovCard .ovChip, .app[data-fsz="l"] .ovCard .ovChip{ font-size:.95em; } .app[data-fsz="m"] .ovCard .ovBtns .ovChip, .app[data-fsz="l"] .ovCard .ovBtns .ovChip{ font-size:.86em; }
+    .bigS{ font-size:1.7em; line-height:1.35; }
+    .eqBig.sm{ font-size:.88em; padding:.45em 0 .55em; }
+    .scr{ display:flex; flex-wrap:wrap; gap:.3em .5em; margin:.1em 0 .4em; font-weight:850; } .scr span{ flex:1 1 5.4em; min-width:0; box-sizing:border-box; border:2px solid; border-radius:.7em; padding:.2em .6em; display:flex; justify-content:space-between; } .scr b{ font-size:1.15em; } .tO{ color:#9a3412; } .tT{ color:#0f766e; } .tP{ color:#5b21b6; } .scr .tO{ background:#ffedd5; border-color:#ea580c; } .scr .tP{ background:#ede9fe; border-color:#7c3aed; } .scr .tT{ background:#ccfbf1; border-color:#0d9488; }
+    .thS{ display:flex; align-items:center; } .ovCard .thS b{ flex:1; text-align:center; min-width:0; line-height:1.2; white-space:normal; font-size:.98em; } .lab4.c{ text-align:center; color:var(--muted); font-weight:750; } .prG .ovChip{ font-size:.92em; }
+    .ckL{ font-weight:800; color:#9f1239; } .ckL.y{ color:#15803d; }
   </style>
-<!--@HEAD@-->
-</head>
+<!--@HEAD@--></head>
 <body>
   <div class="app" id="app">
     <header class="mmtTopbar">
       <!--@BRAND@-->
-      <div class="mmtTopTitle">Protractor Angle Explorer</div>
+      <div class="mmtTopTitle">Which Zero?</div>
       <div class="topActions">
         <div class="menuWrap">
           <button class="btn" id="settingsBtn" type="button" aria-haspopup="true" aria-expanded="false">Settings &#9662;</button>
           <nav class="dropMenu settingsMenu" id="settingsMenu" aria-label="Settings">
-            <div class="settingsHead">New angles</div>
-            <label class="selRow"><span>Angles to the nearest</span>
-              <select id="roundSel" aria-label="Angles to the nearest">
-                <option value="10">10&deg;</option>
-                <option value="5" selected>5&deg;</option>
-                <option value="1">1&deg;</option>
-              </select>
-            </label>
-            <label class="sw"><input type="checkbox" id="leftToggle" checked><span class="track"></span><span>Sometimes start from the left (outer scale)</span></label>
+            <div class="settingsHead">New questions</div>
+            <label class="selRow" id="levRow"><span>Level</span>
+              <select id="levSel" aria-label="Level"><option value="mix">Mixed</option><option value="sweet">Sweet: see how it works</option><option value="mild">Mild: compare, and read it</option><option value="med">Medium: find what went wrong</option><option value="spicy">Spicy: no easy zero</option></select></label>
+            <div class="settingsRule" role="separator"></div>
+            <div class="settingsHead">Steps</div>
+            <label class="sw" id="whatRow"><input type="checkbox" id="whatToggle"><span class="track"></span><span>The extra questions</span></label>
+            <label class="sw" id="temRow"><input type="checkbox" id="temToggle"><span class="track"></span><span>Tempting mistakes</span></label>
             <div class="settingsRule" role="separator"></div>
             <div class="settingsHead">On screen</div>
             <!--@FSZ@-->
-            <label class="sw"><input type="checkbox" id="benchToggle" checked><span class="track"></span><span>90&deg; and 180&deg; guides when classifying</span></label>
-            <label class="sw"><input type="checkbox" id="bothToggle"><span class="track"></span><span>Keep both scales bright</span></label>
-            <p class="settingsNote">Drag the blue dot on an arm at the start (any size) or at the end (the reading follows it).</p>
           </nav>
         </div>
         <!-- mmt-links -->
         <!-- /mmt-links -->
-        <button class="btn btn-primary" id="newBtn" type="button" title="New angle (Enter)">New angle</button>
+        <button class="btn btn-primary" id="newBtn" type="button" title="New question (Enter)">New question</button>
       </div>
     </header>
 
     <main class="layout">
       <section class="card boardCard" id="boardCard">
         <div class="boardTop">
-          <div class="modeSwitch" role="tablist" aria-label="Kind of angle">
-            <button class="modeBtn" id="mode_acute" role="tab" type="button" title="Acute (1)"><span class="sym" aria-hidden="true">&lt;90</span><span class="txt">Acute<small>under 90&deg;</small></span></button>
-            <button class="modeBtn" id="mode_obtuse" role="tab" type="button" title="Obtuse (2)"><span class="sym" aria-hidden="true">&gt;90</span><span class="txt">Obtuse<small>90&deg; to 180&deg;</small></span></button>
-            <button class="modeBtn" id="mode_reflex" role="tab" type="button" title="Reflex (3)"><span class="sym" aria-hidden="true">&gt;180</span><span class="txt">Reflex<small>over 180&deg;</small></span></button>
-            <button class="modeBtn" id="mode_mixed" role="tab" type="button" title="Mixed (4)"><span class="sym" aria-hidden="true">?</span><span class="txt">Mixed<small>any</small></span></button>
+          <div class="modeSwitch" id="modeSw" role="tablist" aria-label="Part">
+            <button class="modeBtn" id="mode1" role="tab" aria-selected="true" type="button" title="About how big? (1)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19h16M4 19L15 5"/><path d="M9 19a6 6 0 0 0-1.6-4.4"/></svg></span>
+              <span class="txt">About how big?<small>estimate</small></span>
+            </button>
+            <button class="modeBtn" id="mode2" role="tab" aria-selected="false" type="button" title="Where does it go? (2)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17a9 9 0 0 1 18 0z"/><path d="M12 17v-3"/></svg></span>
+              <span class="txt">Where does it go?<small>place it</small></span>
+            </button>
+            <button class="modeBtn" id="mode3" role="tab" aria-selected="false" type="button" title="Which zero? (3)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2"/></svg></span>
+              <span class="txt">Which zero?<small>read it</small></span>
+            </button>
+            <button class="modeBtn" id="mode4" role="tab" aria-selected="false" type="button" title="Past 180° (4)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 12h8M12 12l5-7"/><path d="M15 12a3 3 0 1 1-1.2-2.4"/></svg></span>
+              <span class="txt">Past 180°<small>reflex</small></span>
+            </button>
           </div>
-          <div class="topRight">
-            <span class="typeTag purple">MA3-GM-03</span>
-            <!--@ICONS@-->
-          </div>
+          <!--@INC relate/topright.html@-->
         </div>
-        <div class="stmt" id="stmt" aria-live="polite"></div>
-        <div class="boardWrap" id="boardWrap">
-          <svg id="board" role="img" aria-label="An angle and a protractor"></svg>
-        </div>
-        <div class="hint" id="hint" aria-live="polite"></div>
-        <!--@MINISTEPS@-->
+        <div class="storyBar" id="storyBar" aria-live="polite"></div>
+        <!--@INC relate/boardmain.html@-->
       </section>
 
-      <aside class="side">
-        <section class="card panel" aria-label="The angle">
-          <div class="pHead"><span class="pTitle">The angle</span></div>
-          <p class="pNote" style="margin-top:0">Estimate before the protractor comes in. Then press Next to measure it together.</p>
-          <div style="margin-top:8px"><button class="chipBtn" id="genBtn" type="button">&#9860; New angle</button></div>
-        </section>
-
-        <section class="card panel storyPanel" aria-label="The steps">
-          <div class="pHead"><span class="pTitle">Measuring with a protractor</span><span class="pCount" id="stepCount"></span></div>
-          <div class="storyScroll" id="storyScroll"><div id="story" aria-live="polite"></div></div>
-          <!--@STEPROW@-->
-          <div class="keyHint"><kbd>&rarr;</kbd>/<kbd>&larr;</kbd> step &middot; <kbd>Space</kbd> start again &middot; <kbd>Enter</kbd> new &middot; <kbd>1</kbd>&ndash;<kbd>4</kbd> kind &middot; <kbd>F</kbd> full screen</div>
-        </section>
-      </aside>
+      <!--@INC relate/side.html@-->
     </main>
   </div>
+
+  <!--@INC relate/qcard.html@-->
 
 <script>
 /*@SHELL_JS@*/
@@ -115,258 +130,393 @@
 <script>
 (function(){
   "use strict";
-  const $ = id => document.getElementById(id);
-  const NS = "http://www.w3.org/2000/svg";
-  const reduceMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
-  const rnd = (lo, hi) => lo + Math.floor(Math.random() * (hi - lo + 1));
-  const pick = a => a[Math.floor(Math.random() * a.length)];
-  const easeIO = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
-  const D2R = Math.PI / 180;
-  const norm180 = d => ((d + 180) % 360 + 360) % 360 - 180;
+/*@INC relate/util.js@*/
 
-  /* THE ANGLE: a vertex, a "zero arm" at bearing `base` (pointing right, or left when s = −1) and a size m.
-     The other arm is at base − s·m (screen bearings, clockwise positive). Under 180° the protractor sits
-     upright; a reflex angle is measured as the small angle (360 − m) with the protractor upside down.
-     Which scale starts at 0 on the zero arm follows from which side of the protractor the arm lies. */
-  const PRO = { R:440, hole:86, arc1:150, arc2:270, arc3:385, outer:356, inner:306, k:.9 };
-  const STORE = "mmt.protractor.v2";
-  const S = { m:52, base:0, s:1, step:0, p:1, anim:0, drag:null, enter:{ x:0, y:0, rot:0 },
-    set:{ kind:"mixed", round:5, left:true, bench:true, both:false } };
-  try { const sv = JSON.parse(localStorage.getItem(STORE) || "null"); if(sv && sv.set) Object.assign(S.set, sv.set); } catch(e){}
-  const save = () => { try { localStorage.setItem(STORE, JSON.stringify({ set:S.set })); } catch(e){} };
+/*@INC relate/bits.js@*/
 
-  const reflex = () => S.m > 180;
-  const mu = () => reflex() ? 360 - S.m : S.m;                   // the angle the protractor actually measures
-  const a2 = () => S.base - S.s * S.m;
-  // inner scale reads from the zero arm when the arm is on the protractor's +x side
-  const innerScale = () => (!reflex() && S.s === 1) || (reflex() && S.s === -1);
-  const rotT = () => { if(!reflex()) return S.s === 1 ? S.base : S.base - 180; return S.s === 1 ? S.base + 180 : S.base; };
-  const kindWord = m => m < 90 ? "acute" : m === 90 ? "a right angle" : m < 180 ? "obtuse" : m === 180 ? "a straight angle" : "reflex";
+  /* =====================================================================
+     WHICH ZERO?: settings
+     ===================================================================== */
+  const STORE = "mmt.whichZero.v1";
+  const TABS = [1, 2, 3, 4];
+  const TAG = { 1:"About how big?", 2:"Where does it go?", 3:"Which zero?", 4:"Past 180°" };
+  const SET0 = { tab:1, lev:"mix", what:true, tem:false };
 
-  /* ------------------------------------------------------------ steps */
-  let ST = [];
-  function steps(){
-    const m = S.m, u = mu(), sc = innerScale() ? "inner" : "outer";
-    const out = [
-      { ph:"q", t:"How big is this angle?", m:"angle = ?", tip:"Estimate first: more or less than a right angle? More or less than a straight line?" },
-      { ph:"type", t:"Acute, obtuse or reflex?", btn:"Classify", m: m < 90 ? "less than 90&deg;: acute" : m < 180 ? "between 90&deg; and 180&deg;: obtuse" : "more than 180&deg;: reflex",
-        tip: reflex() ? "It is bigger than a straight line. A protractor only goes to 180°, so we will measure the small angle and take it from 360°." : (m < 90 ? "It is smaller than the corner of a square." : "It is wider than a right angle but less than a straight line.") },
-      { ph:"centre", t:"Centre on the vertex", btn:"Centre", m:"the cross on the protractor sits on the corner", tip:"The centre mark goes exactly on the vertex, where the two arms meet." },
-      { ph:"zero", t:"Zero on one arm", btn:"Line up", m:"the baseline lies along one arm", tip: reflex() ? "Line the baseline up with one arm, covering the small angle." : "Turn the protractor until its baseline lies along one arm." },
-      { ph:"scale", t:`Use the ${sc} scale`, btn:"Which zero?", m:`the ${sc} numbers start at <span class="cG">0</span> on this arm`,
-        tip:`Two rows of numbers. Use the one that starts at 0 on the arm we lined up: the ${sc} scale.` },
-      { ph:"read", t:"Count up to the other arm", btn:"Read it", m:`reading: <span class="cO">${u}&deg;</span>`, tip:`Count up in tens from 0 along the ${sc} scale until you reach the other arm.` },
-      { ph:"ans", t: reflex() ? "Take it from 360°" : `The angle is ${m}°`, btn:"Answer",
-        m: reflex() ? `360&deg; &minus; ${u}&deg; = <span class="cG">${m}&deg;</span>` : `angle = <span class="cG">${m}&deg;</span>`,
-        tip: reflex() ? `The small angle is ${u}°, so the reflex angle is the rest of the full turn.` : `Check it matches the estimate: ${m}° is ${kindWord(m)}.` }
-    ];
-    return out;
-  }
-  const ph = () => ST[S.step].ph;
-  const idx = n => ST.findIndex(s => s.ph === n);
-  const reached = n => S.step >= idx(n);
+/*@INC relate/stage.js@*/
 
-  /* ------------------------------------------------------------ geometry */
-  let G = null;
-  function measure(){
-    const wrap = $("boardWrap"), w = Math.max(300, wrap.clientWidth), h = Math.max(240, wrap.clientHeight);
-    // 760 units of height always fit; narrow boards widen to hold both arms, tall boards add room above and below
-    // on a phone the arms are a little shorter, so the protractor is bigger, and its numbers are bigger on it (28 Dec 2026)
-    const phone = w < 560, W = clamp(760 * w / h, phone ? 1000 : 1180, 2200), H = Math.max(760, W * h / w), oy = (H - 760) / 2;
-    const up = !reflex();
-    return { W, H, vx:W / 2, vy:oy + (up ? 760 * .87 : 760 * .3), arm:PRO.R * PRO.k * (phone ? 1.2 : 1.24), scale:w / W, phone };
-  }
-  const pt = (x, y, b, l) => [x + Math.cos(b * D2R) * l, y + Math.sin(b * D2R) * l];
-  const lp = (r, th) => [Math.cos(th * D2R) * r, -Math.sin(th * D2R) * r];
-  function el(tag, attrs, parent){ const n = document.createElementNS(NS, tag); for(const k in attrs) n.setAttribute(k, attrs[k]); if(parent) parent.appendChild(n); return n; }
-  function txt(parent, x, y, s, cls, size, extra){ const t = el("text", Object.assign({ x, y, class:cls }, extra || {}), parent); t.setAttribute("font-size", size); t.textContent = s; return t; }
-  function arcPath(r, a, b){ const s = lp(r, a), e = lp(r, b), large = Math.abs(b - a) > 180 ? 1 : 0, sweep = b > a ? 0 : 1; return `M ${s[0]} ${s[1]} A ${r} ${r} 0 ${large} ${sweep} ${e[0]} ${e[1]}`; }
+/*@INC relate/steps.js@*/
 
-  /* the protractor's pose for the current step and progress */
-  function pose(){
-    const P = ph(), p = S.p, tgt = { x:G.vx, y:G.vy, rot:rotT() };
-    const off = { x:G.vx - G.W * .35, y:G.H + PRO.R * PRO.k * .9, rot:tgt.rot + 28 };
-    const mid = { x:G.vx, y:G.vy, rot:tgt.rot + 28 };
-    if(!reached("centre")) return null;
-    if(P === "centre"){ const e = easeIO(p); return { x:off.x + (mid.x - off.x) * e, y:off.y + (mid.y - off.y) * e, rot:mid.rot }; }
-    if(P === "zero"){ const e = easeIO(p); return { x:tgt.x, y:tgt.y, rot:mid.rot + (tgt.rot - mid.rot) * e }; }
-    return tgt;
-  }
+/*@INC relate/parts.js@*/
 
-  /* ------------------------------------------------------------ drawing */
-  function render(){
-    const svg = $("board");
-    G = measure();
-    svg.setAttribute("viewBox", `0 0 ${G.W} ${G.H}`);
-    svg.textContent = "";
-    const P = ph(), p = S.p, vx = G.vx, vy = G.vy;
-    // benchmarks while classifying
-    if(S.set.bench && P === "type"){
-      const op = Math.min(1, p * 1.4);
-      [[90, "90°"], [180, "180°"]].forEach(([d, lab]) => {
-        const b = S.base - S.s * d, e = pt(vx, vy, b, G.arm * .92);
-        el("line", { x1:vx, y1:vy, x2:e[0], y2:e[1], class:"bench", opacity:op }, svg);
-        const l = pt(vx, vy, b, G.arm * .98 + 18); txt(svg, l[0], l[1], lab, "benchLab", 24, { opacity:op });
-      });
+/*@INC relate/protractor.js@*/
+
+  /* =====================================================================
+     WORDS AND SMALL PARTS
+     ===================================================================== */
+  const jcp = z => JSON.parse(JSON.stringify(z)), D_ = v => `${v}°`, EL = t => `<span class="nw eqn eqE">${String(t).replace(" = ", " = <wbr>")}</span>`;
+  const Y = (words, why) => [words, Yes(why)], ms = (n, o) => Object.assign(o, { ms:n }), r10 = v => Math.round(v / 10) * 10;
+  const TYP = a => a < 90 ? "acute" : a === 90 ? "a right angle" : a < 180 ? "obtuse" : a === 180 ? "a straight angle" : "reflex", ANN = { acute:"an acute angle", obtuse:"an obtuse angle", reflex:"a reflex angle" };
+
+  /* =====================================================================
+     THE QUESTIONS. a the angle, b which way the first arm points, s 1 the other arm is anticlockwise from it, −1 clockwise
+     1  { k:"hb", a, b, s } a square corner, then half of it · { k:"ln", a, a2, b, s } long arms or a wide turn · { k:"pa", a, b, s } how far past a right angle? · { k:"as", i } two angles together: always, sometimes, never
+     2  { k:"pl", a, b, s } put it on · { k:"wr", w:"edge", "cen" or "zer", a, b, s } what is wrong? · { k:"sa", a, b, s } the arms are too short · { k:"br", a, f, t2 } the zero has snapped off
+     3  { k:"rz", a, b } which zero? · { k:"fl", a, b } it opens the other way, and the small marks · { k:"mk", a, b, s } the wrong zero · { k:"on", a, b } one row of numbers
+     4  { k:"rf", a, b, s } a is the smaller one: the other angle at the same corner · { k:"mr", a, b, s } measure what you can · { k:"ov", a, b, s } two ways · { k:"fo", a, b, s } no arc: which angle?
+     ===================================================================== */
+  const BANK = {
+    hb:[[62, 0, 1], [28, 0, 1], [118, 0, 1], [71, 8, 1], [33, 180, -1], [157, 0, 1], [66, 172, -1], [124, -6, 1], [23, 6, 1], [148, 180, -1]],
+    ln:[[38, 62, 0, 1], [52, 78, 0, 1], [96, 124, 0, 1], [30, 48, 0, 1], [64, 92, 0, 1], [108, 136, 0, 1]],
+    pa:[[128, 0, 1], [112, 0, 1], [151, 180, -1], [138, 7, 1], [119, 174, -1], [162, 0, 1], [133, -8, 1]],
+    as:[[0], [1], [2], [3], [4], [5]],
+    pl:[[58, 0, 1], [74, 12, 1], [46, 180, -1], [112, 0, 1], [67, 168, -1], [131, 8, 1], [38, 20, 1]],
+    wr:[["cen", 60, 0, 1], ["zer", 70, 0, 1], ["edge", 40, 0, 1], ["cen", 110, 0, 1], ["zer", 50, 180, -1], ["edge", 130, 0, 1], ["zer", 120, 0, 1], ["cen", 50, 180, -1], ["edge", 50, 180, -1]],
+    sa:[[70, 0, 1], [40, 0, 1], [120, 0, 1], [55, 180, -1], [145, 180, -1], [35, 9, 1]],
+    br:[[65, 50, 35], [80, 40, 25], [45, 70, 55], [55, 60, 40], [90, 50, 35], [75, 80, 65]],
+    rz:[[50, 0], [70, 0], [30, 0], [60, 10], [40, 0], [80, -8], [20, 0]],
+    fl:[[47, 180], [63, 180], [34, 172], [72, 180], [58, 187], [26, 180], [81, 180]],
+    mk:[[50, 0, 1], [130, 0, 1], [40, 180, -1], [70, 0, 1], [150, 0, 1], [110, 180, -1], [35, 0, 1]],
+    on:[[50, 180], [70, 180], [35, 180], [110, 180], [25, 180], [80, 180], [125, 180]],
+    rf:[[70, 0, 1], [110, 0, -1], [50, 0, 1], [130, 180, 1], [90, 0, -1], [40, 0, -1]],
+    mr:[[70, 0, 1], [110, 0, -1], [45, 0, 1], [135, 180, 1], [80, 180, -1], [25, 0, 1], [150, 0, -1]],
+    ov:[[70, 0, 1], [40, 0, 1], [120, 0, 1], [65, 180, -1], [100, 180, -1], [35, 0, 1]],
+    fo:[[40, 0, 1], [60, 0, 1], [130, 0, 1], [50, 180, -1], [110, 0, 1], [70, 180, -1]] };
+  const MKQ = { ln:z => ({ k:"ln", a:z[0], a2:z[1], b:z[2], s:z[3] }), as:z => ({ k:"as", i:z[0] }), wr:z => ({ k:"wr", w:z[0], a:z[1], b:z[2], s:z[3] }), br:z => ({ k:"br", a:z[0], f:z[1], c:z[2] }), rz:z => ({ k:"rz", a:z[0], b:z[1], s:1 }), fl:z => ({ k:"fl", a:z[0], b:z[1], s:-1 }), on:z => ({ k:"on", a:z[0], b:z[1], s:-1 }) }; ["hb", "pa", "pl", "sa", "mk", "rf", "mr", "ov", "fo"].forEach(k => { MKQ[k] = z => ({ k, a:z[0], b:z[1], s:z[2] }); });
+  const from = k => MKQ[k](pick(BANK[k])), LEVS = ["sweet", "mild", "med", "spicy"], KND = { 1:["hb", "ln", "pa", "as"], 2:["pl", "wr", "sa", "br"], 3:["rz", "fl", "mk", "on"], 4:["rf", "mr", "ov", "fo"] };
+  function makeQ(tab, set){ const l = set.lev === "mix" ? pick(LEVS) : set.lev, q = from(KND[tab][LEVS.indexOf(l)]); q.tab = tab; q.l = l; return q; }
+  const FIRST = {}; TABS.forEach(t => { FIRST[t] = {}; LEVS.forEach((l, i) => { const k = KND[t][i]; FIRST[t][l] = MKQ[k](BANK[k][0]); }); });
+  const DEFQ = {}; TABS.forEach(t => { DEFQ[t] = () => { const l = S.set.lev === "mix" ? "sweet" : S.set.lev; return Object.assign(jcp(FIRST[t][l]), { tab:t, l }); }; });
+  const qSig = q => JSON.stringify(Object.assign({}, q, { l:0, own:0 })), okQ = () => ({ ok:true });
+  const outcomeOf = () => ["MA3-GM-03", "Measures and constructs angles, and identifies the relationships between angles on a straight line and angles at a point"];
+  /* two angles together. T: two pairs to try, v the verdict */
+  const STM = [
+    { t:"Two acute angles together make an obtuse angle.", v:"s", T:[[30, 40], [60, 50]], y:["small ones stay under 90°, and bigger ones go past it."] },
+    { t:"An acute angle and a right angle together make an obtuse angle.", v:"a", T:[[25, 90], [70, 90]], y:["a right angle is 90°, and an acute angle adds something between 0° and 90°."] },
+    { t:"Two equal acute angles together make an acute angle.", v:"s", T:[[35, 35], [55, 55]], y:["it works if each one is less than 45°."] },
+    { t:"Two acute angles together make a straight angle.", v:"n", T:[[50, 60], [80, 85]], y:["each one is less than 90°, so together they are less than 180°."] },
+    { t:"Two acute angles together make a right angle.", v:"s", T:[[40, 50], [35, 70]], y:["only pairs that add to 90° do."] },
+    { t:"An acute angle and an obtuse angle together make a straight angle.", v:"s", T:[[60, 120], [30, 100]], y:["only pairs that add to 180° do."] } ];
+  /* the picture behind a question: every size, answer and check comes from it */
+  function derive(q){
+    const R = {}; if(q.k === "as") return Object.assign(R, STM[q.i]);
+    R.z = { a:q.a, b:q.b || 0, s:q.s || 1 };
+    if(q.k === "br"){ R.z.b = q.f; R.e = q.f + q.a; return R; }
+    const P1 = onPr(R.z, 1), P2 = onPr(R.z, 2); R.p1 = Object.assign({ p:1, px:0, py:0 }, P1); R.p2 = Object.assign({ p:1, px:0, py:0 }, P2);
+    if(q.k === "wr"){
+      const u = [Math.cos(P1.pr * DGR), Math.sin(P1.pr * DGR)], n = [-u[1], u[0]]; R.bad = Object.assign({}, R.p1);
+      if(q.w === "edge"){ R.bad.px = n[0] * LIP; R.bad.py = n[1] * LIP; } if(q.w === "cen"){ const d = .3 * q.s; R.bad.px = u[0] * d; R.bad.py = u[1] * d; } if(q.w === "zer") R.bad.pr = P1.pr - 14 * q.s;
+      R.say = Math.round(rowV(P1.row, crossPr(Object.assign({}, R.z, R.bad))));
     }
-    // the angle (under the protractor so the scale reads on top)
-    drawAngle(svg, P);
-    const ps = pose();
-    if(ps) drawProtractor(svg, ps, P, p);
-    // arm handle (start and end)
-    const canDrag = S.step === 0 || S.step === ST.length - 1;
-    const e2 = pt(vx, vy, a2(), G.arm);
-    const h = el("g", { class:"arm-handle" + (canDrag ? "" : " off") }, svg);
-    el("circle", { cx:e2[0], cy:e2[1], r:22, class:"handle-ring" }, h);
-    el("circle", { cx:e2[0], cy:e2[1], r:10, class:"handle-core" }, h);
-    h.addEventListener("pointerdown", onDown);
-    paintStmt(); paintPanel();
-    svg.setAttribute("aria-label", `An angle of ${reached("ans") ? S.m + " degrees" : "unknown size"}.`);
-  }
-  function drawAngle(svg, P){
-    const vx = G.vx, vy = G.vy, e1 = pt(vx, vy, S.base, G.arm * (G.phone ? 1 : 1.08)), e2 = pt(vx, vy, a2(), G.arm);
-    const r = 70, n = Math.max(8, Math.ceil(S.m / 4)), pts = [];
-    for(let i = 0; i <= n; i++) pts.push(pt(vx, vy, S.base - S.s * S.m * i / n, r));
-    el("path", { d:`M${vx} ${vy} L` + pts.map(q => q[0].toFixed(1) + " " + q[1].toFixed(1)).join(" L") + " Z", class:"angle-sector" }, svg);
-    [e1, e2].forEach(e => el("line", { x1:vx, y1:vy, x2:e[0], y2:e[1], class:"angle-line-shadow" }, svg));
-    [e1, e2].forEach(e => el("line", { x1:vx, y1:vy, x2:e[0], y2:e[1], class:"angle-line" }, svg));
-    el("circle", { cx:vx, cy:vy, r:6, class:"vdot" }, svg);
-  }
-  function drawProtractor(svg, ps, P, p){
-    const g = el("g", { transform:`translate(${ps.x} ${ps.y}) rotate(${ps.rot}) scale(${PRO.k})` }, svg);
-    const R = PRO.R, hole = PRO.hole;
-    const s0 = lp(R, 180), e0 = lp(R, 0), h1 = lp(hole, 0), h2 = lp(hole, 180);
-    el("path", { d:`M ${s0[0]} ${s0[1]} A ${R} ${R} 0 0 1 ${e0[0]} ${e0[1]} L ${h1[0]} ${h1[1]} A ${hole} ${hole} 0 0 0 ${h2[0]} ${h2[1]} Z`, class:"protractor-fill", "fill-rule":"evenodd" }, g);
-    [PRO.arc1, PRO.arc2, PRO.arc3, R].forEach(r => el("path", { d:arcPath(r, 180, 0), class:"protractor-arc" }, g));
-    el("line", { x1:-R, y1:0, x2:R, y2:0, class:"protractor-arc" }, g);
-    for(let th = 0; th <= 180; th++){
-      const major = th % 10 === 0, mid = th % 5 === 0 && !major, len = major ? 33 : mid ? 23 : 13;
-      const a = lp(R, th), b = lp(R - len, th);
-      el("line", { x1:a[0], y1:a[1], x2:b[0], y2:b[1], class:major ? "tick-major" : mid ? "tick-mid" : "tick-minor" }, g);
-      if(major){ const c = lp(hole, th), d = lp(PRO.arc2 - 10, th); el("line", { x1:c[0], y1:c[1], x2:d[0], y2:d[1], class:"radial-ten" }, g); }
-    }
-    // which scale, and how far we have counted
-    const inner = innerScale(), chosen = reached("scale"), u = mu();
-    const counted = P === "read" ? u * easeIO(p) : (reached("ans") ? u : -1);
-    const thetaOf = v => inner ? v : 180 - v;          // scale value -> local angle
-    if(counted > 0){
-      el("path", { d:arcPath(inner ? PRO.inner - 28 : PRO.outer + 28, thetaOf(0), thetaOf(counted)), class:"sweep" }, g);
-    }
-    [["outer", PRO.outer, G.phone ? 30 : 20], ["inner", PRO.inner, G.phone ? 27 : 18]].forEach(([which, r, fs]) => {
-      for(let th = 0; th <= 180; th += 10){
-        const val = which === "outer" ? 180 - th : th;
-        const q = lp(r, th), isThis = (which === "inner") === inner;
-        let cls = "plab";
-        if(chosen && !isThis && !S.set.both) cls += " dim";
-        if(chosen && isThis && val === 0) cls += " zero";
-        else if(isThis && counted >= 0 && val <= counted + .01) cls += " lit";
-        txt(g, 0, 0, String(val), cls, th === 90 ? fs + (G.phone ? 2 : 6) : fs, { transform:`translate(${q[0]} ${q[1]}) rotate(${90 - th})` });
-      }
-    });
-    if(chosen){
-      const z = lp(inner ? PRO.inner : PRO.outer, thetaOf(0));
-      const gl = el("circle", { cx:z[0], cy:z[1], r:24, class:"zeroGlow" }, g);
-      if(P === "scale") gl.setAttribute("opacity", Math.min(1, p * 1.5));
-    }
-    el("line", { x1:-34, y1:0, x2:34, y2:0, class:"origin-t" }, g);
-    el("line", { x1:0, y1:0, x2:0, y2:-44, class:"origin-t" }, g);
-    // the reading, at the other arm just outside the protractor
-    if(P === "read" ? p > .85 : reached("ans")){
-      const b = a2(), q = pt(G.vx, G.vy, b, PRO.R * PRO.k + 40), w = String(u).length * 18 + 46;
-      const pg = el("g", { class:"readPill" }, svg);
-      el("rect", { x:q[0] - w / 2, y:q[1] - 22, width:w, height:44, rx:22 }, pg);
-      txt(pg, q[0], q[1], `${u}°`, "", 28);
-    }
-  }
-  function paintStmt(){
-    const P = ph();
-    let h;
-    if(P === "q" || P === "centre" || P === "zero") h = `angle = <span class="q">?</span>`;
-    else h = ST[S.step].m;
-    if(P === "type") h = `${S.m < 90 ? "acute" : S.m < 180 ? "obtuse" : "reflex"}: angle = <span class="q">?</span>`;
-    if(P === "scale") h = `angle = <span class="q">?</span>`;
-    const st = $("stmt"); if(st.dataset.sig !== h){ st.innerHTML = h; st.dataset.sig = h; }
-  }
-  function paintPanel(){
-    shell.story(ST, S.step, { busy:!!S.anim, idle:`<span class="w">${ST[S.step].tip || ""}</span>` });
-    ["acute", "obtuse", "reflex", "mixed"].forEach(k => $("mode_" + k).setAttribute("aria-selected", String(k === S.set.kind)));
+    return R;
   }
 
-  /* ------------------------------------------------------------ motion */
-  function stopAnim(){ if(S.anim){ cancelAnimationFrame(S.anim.raf); const f = S.anim.fin; S.anim = 0; f && f(); } }
-  function tween(dur, f, fin){
-    stopAnim();
-    if(reduceMotion){ f(1); fin && fin(); render(); return; }
-    const t0 = performance.now(); const A = { fin:() => { f(1); fin && fin(); } };
-    S.anim = A;
-    const tick = now => { const k = clamp((now - t0) / dur, 0, 1); f(k); render(); if(k < 1) A.raf = requestAnimationFrame(tick); else { S.anim = 0; fin && fin(); render(); } };
-    A.raf = requestAnimationFrame(tick);
-  }
-  const durFor = P => ({ type:600, centre:1100, zero:900, scale:600, read:clamp(500 + mu() * 14, 900, 2800) }[P] || 0);
-  function go(k){
-    stopAnim();
-    k = clamp(k, 0, ST.length - 1);
-    const from = S.step;
-    if(k === from + 1){ S.step = k; const d = durFor(ph()); if(d){ S.p = 0; tween(d, t => { S.p = t; }, () => { S.p = 1; }); } else { S.p = 1; render(); } return; }
-    if(k === from - 1){ const d = durFor(ph()); if(d){ tween(Math.min(800, d * .5), t => { S.p = 1 - t; }, () => { S.step = k; S.p = 1; }); } else { S.step = k; S.p = 1; render(); } return; }
-    S.step = k; S.p = 1; render();
-  }
-  const next = () => { if(S.anim){ stopAnim(); render(); return; } if(S.step < ST.length - 1) go(S.step + 1); };
-  const back = () => { if(S.anim){ stopAnim(); render(); return; } if(S.step > 0) go(S.step - 1); };
-  const again = () => { stopAnim(); S.step = 0; S.p = 1; render(); };
-  const showAll = () => { stopAnim(); S.step = ST.length - 1; S.p = 1; render(); };
+  /* =====================================================================
+     THE STEPS. st0: the picture when a step arrives (else as it was) · stV(v): the picture after that choice · fin: the picture when nobody chose
+     ===================================================================== */
+  const REVEAL = [];
+  const live = add => add("live", "Explore", TIP[S.set.tab], liveD());
+  const callS = (add, q0, tip, st0, q, W, ok) => add("gs", "What do you think?", tip || "There is no need to be sure yet.", { dur:700, st0, ask:{ q, keep:true, hold:true, ok:ok || "a", why:{}, opts:Object.keys(W).map(k => [k, W[k]]) } });
+  const temS = (add, q, opts, o) => add("tm", "What would you say?", "A student has a reason.", Object.assign({ ask:askD(q, opts) }, o || {}));
+  const TIP = { 1:"Drag the arm. Estimate, then measure.", 2:"Drag the protractor onto the angle, and turn it.", 3:"Drag the arm. Read it from the right zero.", 4:"Drag the arm all the way round." };
+  const NAMEW = { acute:["Acute", "An acute angle is less than 90°."], obtuse:["Obtuse", "An obtuse angle is between 90° and 180°."], reflex:["Reflex", "A reflex angle is more than 180°."] };
+  const nameAsk = (ok, why) => askD("What is an angle of this size called?", [Y(NAMEW[ok][0], why)].concat(Object.keys(NAMEW).filter(k => k !== ok).map(k => NAMEW[k])));
+  const VD = { a:"Always", s:"Sometimes", n:"Never" };
 
-  function newQ(){
-    stopAnim();
-    const r = S.set.round, kind = S.set.kind === "mixed" ? pick(["acute", "obtuse", "reflex"]) : S.set.kind;
-    const range = { acute:[15, 85], obtuse:[95, 170], reflex:[195, 345] }[kind];
-    let m; do { m = Math.round(rnd(range[0], range[1]) / r) * r; } while(m === S.m || m < range[0] || m > range[1]);
-    S.m = m;
-    S.s = S.set.left && Math.random() < .4 ? -1 : 1;
-    S.base = (S.s === 1 ? 0 : 180) + rnd(-12, 12);
-    ST = steps(); S.step = 0; S.p = 1; render();
+  /* ---------------- tab 1, Sweet: a square corner, then half of it ---------------- */
+  function stepsHb(add, q, R, set){
+    const { a } = q, ob = a > 90, k = ob ? a - 90 : a, bg = k > 45, e = r10(a), F = o => PRT(Object.assign({}, R.z, { cov:[{ cor:1 }] }, o || {}));
+    add("rc", "Use the corner of a page", "The corner of a page is a right angle: 90°.", { dur:700, st0:F(), ask:ms(1300, askD("Put the corner on the angle. What will you see?", ob ? [Y("The angle is bigger than the corner", "it goes past 90°."), ["The angle is smaller than the corner", "Look at the second arm. It opens past the corner."], ["They are the same size", "Then the second arm would be on the edge of the page."]] : [Y("The angle is smaller than the corner", "it is less than 90°."), ["The angle is bigger than the corner", "Look at the second arm. It is inside the corner."], ["They are the same size", "Then the second arm would be on the edge of the page."]])), stV:() => F({ cor:1 }), fin:() => F({ cor:1 }), w:[LINE(ob ? "More than 90°" : "Less than 90°", { gate:"rc" })] });
+    add("hf", "Fold the corner in half", "Half of 90° is 45°.", { st0:F({ cor:1 }), ask:ms(1300, askD(ob ? "How much is there past the corner?" : "Now what can you say?", ob ? [Y(bg ? "More than half a corner" : "Less than half a corner", `so the angle is ${bg ? "more" : "less"} than 135°.`), [bg ? "Less than half a corner" : "More than half a corner", "Look at the piece that sticks out, past the page."], ["A whole corner", "Then the two arms would make a straight line."]] : [Y(bg ? "It is between 45° and 90°" : "It is less than 45°", bg ? "it is more than half a corner." : "it is less than half a corner."), [bg ? "It is less than 45°" : "It is between 45° and 90°", bg ? "The second arm opens past the fold." : "The second arm is under the fold."], ["It is exactly 45°", "Then the arm would be on the fold."]])), stV:() => F({ cor:1, cof:ob ? 0 : 1 }), fin:() => F({ cor:1, cof:ob ? 0 : 1 }), w:[LINE(ob ? (bg ? "More than 135°" : "Less than 135°") : bg ? "More than 45°" : "Less than 45°", { gate:"hf" })] });
+    const wr = ob ? [r10(a - 90), bg ? 100 : 170] : bg ? [30, 120] : [70, 90 + e]; if(Math.abs(wr[1] - e) < 30) wr[1] = 60;
+    add("es", "Now estimate", "An estimate is a good guess, with a reason.", { st0:F(), ask:askD("About how big is it?", [Y(`About ${D_(e)}`, `it measures ${D_(a)}, so that is close.`), [`About ${D_(wr[0])}`, ob ? "That is less than the corner of a page." : bg ? "That is less than half a corner." : "That is more than half a corner."], [`About ${D_(wr[1])}`, ob ? wr[1] > a ? "That is almost a straight line." : "That is too close to a right angle, or less than one." : "That is bigger than the corner of a page."]]), stV:v => F({ rd:v === "a" ? "#" : "" }), fin:() => F({ rd:"#" }), w:[LINE(`Estimate ${D_(e)}, measured ${D_(a)}`, { gate:"es", ans:true })] });
+    add("nm", "Give it a name", "The name says roughly how big it is.", { ask:nameAsk(TYP(a), ob ? "it is more than 90°, but less than 180°." : "it is less than 90°."), w:[LINE(`${NAMEW[TYP(a)][0]}: ${ob ? "between 90° and 180°" : "less than 90°"}`, { gate:"nm" })] });
+    if(set.tem) temS(add, "A student says every angle that is close to 90° is a right angle. What would you say?", [Y("A right angle is exactly 90°", "89° is acute, and 91° is obtuse."), ["That is right", "Put the corner of a page on it. A right angle fits exactly."], ["Only big angles are right angles", "The size of the drawing doesn’t matter. The corner has to fit."]]);
+    live(add);
   }
-  function setKind(k){ S.set.kind = k; save(); newQ(); }
-
-  /* ------------------------------------------------------------ dragging the other arm */
-  function onDown(e){
-    if(!(S.step === 0 || S.step === ST.length - 1)) return;
-    e.preventDefault(); stopAnim();
-    S.drag = { id:e.pointerId, atEnd:S.step === ST.length - 1, wasReflex:reflex() };
-    document.addEventListener("pointermove", onMove); document.addEventListener("pointerup", onUp); document.addEventListener("pointercancel", onUp);
+  /* ---------------- tab 1, Mild: long arms, or a wide turn ---------------- */
+  function stepsLn(add, q, R, set){
+    const { a, a2 } = q, F = o => PRT(Object.assign({}, R.z, { l1:1.3, l2:1.3, nm:1, two:{ a:a2, b:0, s:1, l1:.62, l2:.62, x:a > 90 ? 2.35 : 1.75 }, cov:[{ mv:0 }], hd:[] }, o || {}));
+    add("wh", "Which angle is bigger?", "Trace A, and put it on top of B.", { dur:700, st0:F(), ask:ms(1900, Object.assign(askD("Which angle is bigger?", [Y("Angle B", "it opens wider. A only has longer arms."), ["Angle A", "Its arms are longer. Look at how far they open."], ["They are the same", "Put A on top of B, and look at the second arms."]]), {})), stV:() => F({ mv:1 }), fin:() => F({ mv:1 }), w:[LINE("B opens wider than A", { gate:"wh" })] });
+    add("ar", "Make B’s arms longer", "Draw over them with a ruler, and keep going.", { st0:F(), ask:ms(1500, askD("What happens to the size of angle B?", [Y("Nothing", "longer arms open just as wide."), ["It gets bigger", "The lines are longer, but they haven’t turned."], ["It gets smaller", "The lines still point the same way."]])), stV:v => v === "a" ? F({ two:Object.assign({}, F().two, { l1:1.2, l2:1.2 }) }) : F(), fin:() => F({ two:Object.assign({}, F().two, { l1:1.2, l2:1.2 }) }), w:[SENT("Longer arms don’t make a bigger angle.", { gate:"ar", ans:true })] });
+    add("tr", "So what does the size tell you?", "Start with both arms together, and open one of them.", { st0:F({ two:null, nm:0, cov:[] }), ask:ms(1900, askD("What does the size of an angle tell you?", [Y("How far one arm turns from the other", "that is what the degrees count."), ["How long its arms are", "You made the arms longer, and the angle stayed the same."], ["How far apart the ends of the arms are", "With longer arms the ends are further apart, but the angle is the same."]])), stV:v => F({ two:null, nm:0, cov:[], sw:v === "a" ? 1 : 0 }), fin:() => F({ two:null, nm:0, cov:[], sw:1 }), w:[SENT("An angle is an amount of turn.", { gate:"tr" })] });
+    if(set.what) add("sz", "Which is which?", "One of them is A, and the other is B.", { st0:F(), ask:askD(`The angles are ${D_(a)} and ${D_(a2)}. Which one is ${D_(a2)}?`, [Y("Angle B", "it is the bigger turn."), ["Angle A", "A has longer arms, but a smaller turn."]]), stV:() => F({ la:D_(a) }), fin:() => F({ la:D_(a) }), w:[LINE(`A is ${D_(a)}, B is ${D_(a2)}`, { gate:"sz" })] });
+    live(add);
   }
-  function onMove(e){
-    if(!S.drag || S.drag.id !== e.pointerId) return;
-    const svg = $("board"), rect = svg.getBoundingClientRect();
-    const x = (e.clientX - rect.left) * G.W / rect.width, y = (e.clientY - rect.top) * G.H / rect.height;
-    const b = Math.atan2(y - G.vy, x - G.vx) / D2R;
-    let m = ((S.s * (S.base - b)) % 360 + 360) % 360;          // a2 = base − s·m
-    const r = S.drag.atEnd ? 1 : S.set.round;
-    m = Math.round(m / r) * r;
-    if(S.drag.atEnd){ m = S.drag.wasReflex ? clamp(m, 181, 359) : clamp(m, 1, 179); }
-    else m = clamp(m, 5, 355);
-    if(m !== S.m){ const was = reflex(); S.m = m; ST = steps(); if(reflex() !== was && !S.drag.atEnd){ S.step = 0; } render(); }
+  /* ---------------- tab 1, Medium: how far past a right angle? ---------------- */
+  function stepsPa(add, q, R, set){
+    const { a } = q, x = a - 90, e = r10(x), F = o => PRT(Object.assign({}, R.z, { cov:[{ bn:1 }] }, o || {})), w1 = e > 45 ? 20 : 70, w2 = e === 45 || Math.abs(e - 45) < 8 ? 10 : 90 - e === w1 ? 5 : 90 - e;
+    add("bt", "Between what and what?", "A right angle is 90°. A straight line is 180°.", { dur:700, st0:F(), ask:ms(1100, askD("Which two is it between?", [Y("A right angle and a straight line", "between 90° and 180°."), ["No turn and a right angle", "It opens wider than the corner of a page."], ["A straight line and a full turn", "It hasn’t opened as far as a straight line."]])), stV:() => F({ bn:1 }), fin:() => F({ bn:1 }), w:[LINE("Between 90° and 180°", { gate:"bt" })] });
+    add("pt", "How far past the right angle?", "Look only at the part after the dotted line at 90°.", { ask:askD("About how much is the part past 90°?", [Y(`About ${D_(e)}`, e > 45 ? "it is more than half of the way to the straight line." : e < 40 ? "it is less than half of the way to the straight line." : "it is close to half of the way."), [`About ${D_(w1)}`, w1 > e ? "That would be most of the way to the straight line." : "That would be only a small part of the way."], [`About ${D_(w2)}`, w2 > e ? "That is too much. Compare it with half of the way, 45°." : "That is too little. Compare it with half of the way, 45°."]]), w:[LINE(`Past 90° by about ${D_(e)}`, { gate:"pt" })] });
+    add("es", "So about how big?", "Put the two parts together.", { ask:askD("About how big is the whole angle?", [Y(`About ${D_(90 + e)}`, `it measures ${D_(a)}.`), [`About ${D_(e)}`, "That is only the part past the right angle."], [`About ${D_(180 + e)}`, "That is more than a straight line."]]), stV:v => F({ bn:1, rd:v === "a" ? "#" : "" }), fin:() => F({ bn:1, rd:"#" }), w:[LINE(EL(`90° + ${D_(e)} = ${D_(90 + e)}`), { gate:"es" }), LINE(`Measured: ${D_(a)}`, { gate:"es", ans:true })] });
+    add("nm", "Give it a name", "The name says roughly how big it is.", { ask:nameAsk("obtuse", "it is more than 90°, but less than 180°.") });
+    if(set.what) add("us", "Why bother to estimate?", "You are going to measure it anyway.", { ask:askD("Why estimate before you measure?", [Y(`If the protractor seems to say ${D_(180 - a)}, you will know that is wrong`, "that is the other number at the same mark."), ["An estimate is more accurate", `The estimate was ${D_(90 + e)}. Measuring gave ${D_(a)}.`], ["Then you don’t need a protractor", "Sometimes about is enough. Often you need the exact size."]]) });
+    live(add);
   }
-  function onUp(e){ if(!S.drag || S.drag.id !== e.pointerId) return; S.drag = null; ["pointermove", "pointerup", "pointercancel"].forEach((n, i) => document.removeEventListener(n, [onMove, onUp, onUp][i])); render(); }
+  /* ---------------- tab 1, Spicy: always, sometimes or never ---------------- */
+  function stepsAs(add, q, R, set){
+    const { T, v, t, y } = R, F = (i, o) => PRT(Object.assign({ a:T[i][0], ad:T[i][1], b:0, s:1, la:D_(T[i][0]), lad:D_(T[i][1]), cov:[{ a:T[0][0], ad:T[0][1] }, { a:T[1][0], ad:T[1][1] }] }, o || {})), sum = i => T[i][0] + T[i][1], WT = { acute:"Acute", "a right angle":"A right angle", obtuse:"Obtuse", "a straight angle":"A straight angle", reflex:"Reflex" }, why = s => s < 90 ? "it is less than 90°." : s === 90 ? "it is exactly 90°." : s < 180 ? "it is between 90° and 180°." : "it is exactly 180°.";
+    const tryS = (id, i, title, tip) => { const s = sum(i), ok = TYP(s), ch = { acute:["a right angle", "obtuse"], "a right angle":["acute", "obtuse"], obtuse:s < 135 ? ["acute", "a right angle"] : ["a right angle", "a straight angle"], "a straight angle":["obtuse", "a right angle"] }[ok]; add(id, title, tip, { dur:i ? 1100 : 700, st0:F(i), ask:askD(`${D_(T[i][0])} and ${D_(T[i][1])} together. What do they make?`, [Y(WT[ok], `${EL(`${D_(T[i][0])} + ${D_(T[i][1])} = ${D_(s)}`)}, and ${why(s)}`)].concat(ch.map(k => [WT[k], `Add them: ${D_(s)}.`]))), w:[LINE(`${EL(`${D_(T[i][0])} + ${D_(T[i][1])} = ${D_(s)}`)}: ${ok.replace(/^a /, "")}`, { gate:id })] }); };
+    callS(add, q, "Is that always true, sometimes true, or never true?", F(0, { la:"", lad:"" }), `“${t}” What do you think?`, VD, v);
+    tryS("t1", 0, "Try a pair", "Put one angle beside the other."); tryS("t2", 1, "Try another pair", "One example isn’t enough to be sure.");
+    const wy = { a:v === "a" ? y[0] : v === "s" ? "One pair didn’t work." : "None of the pairs worked.", s:v === "s" ? y[0] : v === "a" ? "Can you find a pair that doesn’t work? Try a very small one, and one close to 90°." : "Can you find a pair that works? Try the biggest ones you can.", n:v === "n" ? y[0] : v === "s" ? "One of your pairs worked." : "Both of your pairs worked." };
+    add("vd", "Now decide", t, { back:calledBack("gs", VD, v), ask:{ q:"Always, sometimes or never?", keep:true, ms:900, ok:v, why:Object.fromEntries(Object.keys(VD).map(k => [k, k === v ? Yes(wy[k]) : wy[k]])), opts:Object.keys(VD).map(k => [k, VD[k]]) }, w:[SENT(`${VD[v]} true.`, { gate:"vd", ans:true })] });
+    if(set.what) add("hw", "How can you be sure?", v === "s" ? "You tried two pairs." : "You tried two pairs, and there are many more.", { ask:v === "s" ? askD("How many pairs do you need to show “sometimes”?", [Y("Two: one that works, and one that doesn’t", "that rules out always and never."), ["Every pair there is", "One that works rules out never. One that doesn’t rules out always."], ["One", "One pair can’t tell you if the others are the same."]]) : askD(`Two pairs don’t prove “${VD[v].toLowerCase()}”. What does?`, [Y("A reason that fits every pair", y[0]), ["Two more pairs", "There would still be pairs that you haven’t tried."], ["Drawing it very carefully", "A drawing shows one pair only."]]) });
+    live(add);
+  }
 
-  /* ------------------------------------------------------------ panel + settings */
-  $("genBtn").addEventListener("click", newQ);
-  ["acute", "obtuse", "reflex", "mixed"].forEach(k => $("mode_" + k).addEventListener("click", () => setKind(k)));
-  $("roundSel").value = String(S.set.round); $("leftToggle").checked = S.set.left; $("benchToggle").checked = S.set.bench; $("bothToggle").checked = S.set.both;
-  $("roundSel").addEventListener("change", e => { S.set.round = +e.target.value; save(); newQ(); });
-  $("leftToggle").addEventListener("change", e => { S.set.left = e.target.checked; save(); newQ(); });
-  $("benchToggle").addEventListener("change", e => { S.set.bench = e.target.checked; save(); render(); });
-  $("bothToggle").addEventListener("change", e => { S.set.both = e.target.checked; save(); render(); });
+  /* ---------------- tab 2, Sweet: put it on ---------------- */
+  function stepsPl(add, q, R, set){
+    const { a, s } = q, cov = [R.p1, R.p2], F = o => PRT(Object.assign({}, R.z, { cov }, o || {})), T1 = Object.assign({}, R.p1, { pr:R.p1.pr + 32 * s });
+    add("ce", "First, the centre mark", "It is the little cross in the middle of the straight side.", { dur:700, st0:F({ p:1, px:-.5 * s, py:.55, pr:R.p1.pr + 32 * s, cov:cov.concat([{ p:1, px:-.5 * s, py:.55, pr:R.p1.pr + 32 * s }]) }), ask:ms(1500, askD("Where does the centre mark go?", [Y("On the corner of the angle", "that is the point where the arms turn. It is called the vertex."), ["On the end of an arm", "Arms can be any length. Their ends don’t matter."], ["In the middle of the space between the arms", "Every line on the protractor starts at the centre mark. It has to be where the arms meet."]])), stV:v => F(v === "a" ? Object.assign({}, T1) : { p:1, px:-.5 * s, py:.55, pr:R.p1.pr + 32 * s }), fin:() => F(T1), w:[LINE("Centre mark on the vertex", { gate:"ce" })] });
+    add("zl", "Next, turn it", "Keep the centre mark on the vertex.", { st0:F(T1), ask:ms(1400, askD("What do you line up with one of the arms?", [Y("The zero line", "then you count from 0 on that arm."), ["The bottom edge of the plastic", "The edge is a little below the zero line. Look for the line that goes through the centre mark."], ["The 90 line", "Then you would be starting from 90, not from 0."]])), stV:v => F(v === "a" ? R.p1 : T1), fin:() => F(R.p1), w:[LINE("Zero line along one arm", { gate:"zl" })] });
+    add("ot", "Try the other arm", "Turn the protractor until the zero line is on the second arm.", { st0:F(R.p1), ask:ms(1700, askD("Would that work as well?", [Y("Yes. Either arm works", "the turn from one arm to the other is the same size both ways."), ["No. It has to be the bottom arm", "Turn the page, and another arm is at the bottom."], ["No. It has to be the longer arm", "The length of an arm doesn’t matter."]])), stV:v => F(v === "a" ? R.p2 : R.p1), fin:() => F(R.p2), w:[LINE("Either arm works", { gate:"ot" })] });
+    if(set.what) add("en", "Now read it", "One arm is on 0.", { st0:F(R.p1), ask:askD("What tells you the size of the angle?", [Y("The number where the other arm crosses", `counting round from 0. This one is ${D_(a)}.`), ["The number at the end of the first arm", "That is where you start, at 0."], ["The number at the top", "That is always 90."]]), stV:v => F(Object.assign({}, R.p1, v === "a" ? { rl:1, cnt:1, rd:"#" } : {})), fin:() => F(Object.assign({}, R.p1, { rl:1, cnt:1, rd:"#" })), w:[LINE(`Count round from 0: ${D_(a)}`, { gate:"en", ans:true })] });
+    if(set.tem) temS(add, "A student says you have to turn the page until one arm is flat. What would you say?", [Y("You can turn the protractor instead", "the zero line goes on an arm, whichever way it points."), ["That is right", "Try it with an arm that slopes. It still works."], ["You can’t measure it if it isn’t flat", "The protractor turns with the arm."]]);
+    live(add);
+  }
+  /* ---------------- tab 2, Mild: what is wrong? ---------------- */
+  function stepsWr(add, q, R, set){
+    const { a, w } = q, cov = [R.p1, R.bad], F = o => PRT(Object.assign({}, R.z, { cov }, o || {})), B = o => F(Object.assign({}, R.bad, o || {})), W = { edge:["The bottom edge is on the arm, not the zero line", "The zero line is a little above the edge. It goes through the centre mark."], cen:["The centre mark isn’t on the vertex", "Look for the little cross. Is it on the corner?"], zer:["The zero line isn’t on an arm", "Look along the zero line. Is an arm on it?"] }, big = R.say > a, d = Math.abs(R.say - a);
+    const oth = { edge:{ cen:"True, it is a little off, but why? Look at the bottom of the plastic.", zer:"True, but which line did they use by mistake? Look at the bottom of the plastic." }, cen:{ edge:"The zero line is along the arm. Look at the cross.", zer:"The zero line is along the arm. Look at the cross." }, zer:{ edge:"The cross is on the corner. Look at which way the zero line points.", cen:"The cross is on the corner. Look at which way the zero line points." } }[w];
+    add("wh", "Something isn’t right", "A student put the protractor here.", { dur:700, st0:B(), ask:askD("What went wrong?", [Y(W[w][0], w === "edge" ? "the edge of the plastic isn’t where 0 is." : w === "cen" ? "the zero line is on the arm, but it has slid along." : "the centre is right, but the count won’t start at 0.")].concat(Object.keys(W).filter(k => k !== w).map(k => [W[k][0], oth[k]]))), w:[SENT(w === "edge" ? "The zero line goes on the arm, not the edge." : w === "cen" ? "The centre mark goes on the vertex." : "The zero line goes on an arm.", { gate:"wh" })] });
+    add("fx", "Put it right", w === "edge" ? "Slide it until the zero line is on the arm." : w === "cen" ? "Slide it along until the cross is on the corner." : "Hold the centre still, and turn it.", { dur:1500, st0:F(Object.assign({}, R.p1, { rl:1 })), ask:ms(1500, askD("Now how big is the angle?", [Y(D_(a), "count round from 0 on the first arm."), [D_(180 - a), "That is the other number at the same mark. Count from 0."], [D_(R.say === a ? a + 10 : R.say), "That is what it said before it was moved."]])), stV:v => F(Object.assign({}, R.p1, { rl:1 }, v === "a" ? { cnt:1, rd:"#" } : {})), fin:() => F(Object.assign({}, R.p1, { rl:1, cnt:1, rd:"#" })), w:[LINE(D_(a), { gate:"fx", ans:true })] });
+    add("rd", "Did it matter?", `Before it was moved, the second arm was close to ${R.say} on the same row.`, { st0:B({ rl:1, rd:D_(R.say) }), ask:askD(`It said about ${D_(R.say)}. What does a wrong place do?`, [Y(`Makes the reading too ${big ? "big" : "small"}, by about ${D_(d)}`, `the angle is ${D_(a)}, however you hold the protractor.`), [`Makes the reading too ${big ? "small" : "big"}, by about ${D_(d)}`, `${D_(R.say)} is ${big ? "more" : "less"} than ${D_(a)}.`], ["Changes the size of the angle", "The angle hasn’t moved. Only the reading is wrong."]]), w:[LINE(`Wrong place: about ${D_(R.say)}`, { gate:"rd" })] });
+    if(set.what) add("ck", "Two things to check", "Do this every time, before you read a number.", { st0:F(R.p1), ask:askD("What do you check first?", [Y("The centre mark is on the vertex, and the zero line is on an arm", "then you can read it."), ["The protractor is flat across the page", "It can point any way, as long as its zero line is on an arm."], ["Both arms are on numbers", "Both arms can be on numbers when the protractor is in the wrong place."]]) });
+    live(add);
+  }
+  /* ---------------- tab 2, Medium: the arms are too short ---------------- */
+  function stepsSa(add, q, R, set){
+    const { a } = q, L = { l1:.5, l2:.5 }, cov = [Object.assign({ l1:1.2, l2:1.2 }, R.p1)], F = o => PRT(Object.assign({}, R.z, L, { cov }, o || {})), LG = { l1:1.2, l2:1.2 };
+    add("pr", "The arms don’t reach", "The protractor is in the right place.", { dur:900, st0:F(Object.assign({}, R.p1)), ask:ms(1400, askD("The second arm stops before the numbers. What can you do?", [Y("Make the arms longer with a ruler", "keep them going in the same direction."), ["Move the protractor closer to the numbers", "Then the centre mark isn’t on the vertex any more."], ["Guess where it would be", "A ruler does better than a guess."]])), stV:v => F(Object.assign({}, R.p1, v === "a" ? LG : {})), fin:() => F(Object.assign({}, R.p1, LG)), w:[LINE("Make the arms longer", { gate:"pr" })] });
+    add("ch", "Has the angle changed?", "The arms are longer now.", { st0:F(Object.assign({}, R.p1, LG)), ask:askD("Is it still the same angle?", [Y("Yes", "the arms point the same way as before, so the turn is the same."), ["No. It is bigger now", "The arms are longer, but they open just as wide."], ["You can’t tell", "The new parts carry on in the same direction."]]), w:[SENT("Longer arms, same angle.", { gate:"ch" })] });
+    add("rd", "Read it", "Count round from the 0 that is on the first arm.", { ask:ms(1500, askD("How big is the angle?", [Y(D_(a), `it is ${a < 90 ? "less" : "more"} than a right angle, so that makes sense.`), [D_(180 - a), "That is the other row. It doesn’t start at 0 on this arm."], [D_(a + (a > 90 ? -20 : 20)), "Count on in tens from 0 again."]])), stV:v => F(Object.assign({}, R.p1, LG, { rl:1 }, v === "a" ? { cnt:1, rd:"#" } : {})), fin:() => F(Object.assign({}, R.p1, LG, { rl:1, cnt:1, rd:"#" })), w:[LINE(D_(a), { gate:"rd", ans:true })] });
+    if(set.what) add("sm", "Use a smaller protractor", "This one is half the size, so the arms would have reached.", { ask:askD("What would a smaller protractor say?", [Y(D_(a), "half as big, but it still goes from 0 to 180."), [D_(Math.round(a / 2)), "The protractor is smaller, but the angle is the same."], [D_(a * 2 > 180 ? 180 : a * 2), "A turn is the same size on every protractor."]]) });
+    if(set.tem) temS(add, "A student says the angle got bigger, because the ends of the arms are further apart. What would you say?", [Y("The size is how far one arm turns from the other", "the arms haven’t turned."), ["That is right", "Measure it both times. It is the same."], ["It got smaller", "It is the same angle, drawn bigger."]]);
+    live(add);
+  }
+  /* ---------------- tab 2, Spicy: the zero has snapped off ---------------- */
+  function stepsBr(add, q, R, set){
+    const { a, f, c } = q, e = f + a, PB = { p:1, pr:0, row:"in", one:1, brk:[c, 180] }, f2 = Math.min(f + 20, 170 - a), cov = [Object.assign({ b:f }, PB), Object.assign({ b:f }, PB, { pr:f - f2 })], F = o => PRT(Object.assign({ a, b:f, s:1, cov }, PB, o || {}));
+    add("cn", "The zero has snapped off", "This piece has no 0 on it. The centre mark is still there.", { dur:700, st0:F(), ask:askD("Can you still measure this angle?", [Y("Yes. Count from one arm to the other", "you don’t need to start at 0, if you know where you did start."), ["No. You need the 0", "A ruler with a broken end can still measure. Start at another number."], ["Yes. Read the number at the second arm", `That is ${D_(e)}. But you didn’t start at 0.`]]), stV:v => F(v === "a" ? { rs:D_(f), rd:D_(e) } : {}), fin:() => F({ rs:D_(f), rd:D_(e) }), w:[LINE(`From ${D_(f)} to ${D_(e)}`, { gate:"cn" })] });
+    add("hw", "How big is it?", `Start at ${D_(f)}, and stop at ${D_(e)}.`, { st0:F({ rs:D_(f), rd:D_(e) }), ask:ms(1500, askD("How big is the angle?", [Y(D_(a), `that is how far it is from ${f} to ${e}.`), [D_(e), "That would be from 0. You started later."], [D_(f + e > 180 ? 180 - f : f + e), `Find the turn between ${D_(f)} and ${D_(e)}.`]])), stV:v => F({ rs:D_(f), rd:D_(e), sw:v === "a" ? 1 : 0 }), fin:() => F({ rs:D_(f), rd:D_(e), sw:1 }), w:[LINE(EL(`${D_(e)} − ${D_(f)} = ${D_(a)}`), { gate:"hw", ans:true })] });
+    if(f2 - f >= 10) add("tn", "Turn the protractor a little", `Now the first arm is on ${D_(f2)}.`, { dur:1300, st0:F({ pr:f - f2, rs:D_(f2) }), ask:askD("What will the second arm be on?", [Y(D_(f2 + a), `it is still ${D_(a)} further round.`), [D_(e), `Both numbers move on by ${f2 - f}.`], [D_(e - (f2 - f)), "The first number went up, so the second one goes up too."]]), stV:v => F({ pr:f - f2, rs:D_(f2), rd:v === "a" ? D_(f2 + a) : "" }), fin:() => F({ pr:f - f2, rs:D_(f2), rd:D_(f2 + a) }), w:[LINE(EL(`${D_(f2 + a)} − ${D_(f2)} = ${D_(a)}`), { gate:"tn" })] });
+    if(set.what) add("wy", "So why do we use 0?", "It works from any number.", { ask:askD("Why do we usually start at 0?", [Y("Then there is nothing to take away", "the second number is the answer."), ["Because an angle has to start at 0", "This one didn’t, and you still measured it."], ["Because it gives a bigger answer", "The angle is the same size either way."]]) });
+    if(set.tem) temS(add, `A student reads ${D_(e)}, and says that is the angle. What would you say?`, [Y(`You started at ${D_(f)}, not at 0`, "take away where you started."), ["That is right", `From 0 it would be. The first arm is on ${D_(f)}.`], ["Add the two numbers", "Adding them makes it even bigger."]]);
+    live(add);
+  }
 
-  const shell = MMTShell({
-    store:STORE, layout:() => {}, render:() => { if(!S.anim && !S.drag) render(); },
-    next, back, again, all:showAll, newQ,
-    modes:{ "1":() => setKind("acute"), "2":() => setKind("obtuse"), "3":() => setKind("reflex"), "4":() => setKind("mixed") }
-  });
-  window.__PR__ = { S, get ST(){ return ST; }, newQ, setAngle:(m, s, base) => { S.m = m; S.s = s || 1; S.base = base == null ? (S.s === 1 ? 0 : 180) : base; ST = steps(); S.step = 0; S.p = 1; render(); },
-    go, next, back, again, showAll, render, mu, innerScale, rotT, shell:() => shell };
-  S.m = 52; S.s = 1; S.base = 0; ST = steps(); render();
+  /* ---------------- tab 3, Sweet: which zero? ---------------- */
+  function stepsRz(add, q, R, set){
+    const { a } = q, ac = a < 90, F = o => PRT(Object.assign({}, R.z, R.p1, { cov:[] }, o || {}));
+    add("zr", "Two numbers on the first arm", "The first arm is at the end of both rows. One row says 0 there, and the other says 180.", { dur:700, st0:F(), ask:askD("Which one do you start from?", [Y("0", "you haven’t turned yet. Now count along that row."), ["180", "That would mean you have already turned half of the way round."], ["Either one", "You start with no turn at all. That is 0."]]), stV:v => F({ rl:v === "a" ? 1 : 0 }), fin:() => F({ rl:1 }), w:[LINE("Start at 0 on the first arm", { gate:"zr" })] });
+    add("ct", "Count round", "10, 20, 30 … until you get to the second arm.", { st0:F({ rl:1 }), ask:ms(2000, askD("Where do you stop?", [Y(D_(a), "that is how far the arm has turned."), [D_(180 - a), "That is the other row. You didn’t start there."], [D_(a > 45 ? a - 10 : a + 10), "Count again, one long mark at a time."]])), stV:v => F({ rl:1, cnt:v === "a" ? 1 : 0, rd:v === "a" ? "#" : "" }), fin:() => F({ rl:1, cnt:1, rd:"#" }), w:[LINE(D_(a), { gate:"ct", ans:true })] });
+    add("ck", "Does it make sense?", "Compare it with the corner of a page.", { ask:askD(`Could it be ${D_(180 - a)} instead?`, [Y(`No. It is ${ac ? "smaller" : "bigger"} than a right angle, and ${D_(180 - a)} is ${ac ? "bigger" : "smaller"}`, "a quick look stops you reading the wrong row."), ["Yes. It depends on which row you like", "An angle has one size. Start at 0 on the arm."], ["Yes. The protractor says so", "The protractor has two rows. Only one of them starts at 0 here."]]), w:[SENT(`${ac ? "Smaller" : "Bigger"} than a right angle, so it makes sense.`, { gate:"ck" })] });
+    if(set.what) add("wy", "Why are there two rows?", "Think about an angle that opens the other way.", { ask:askD("Why does a protractor have two rows of numbers?", [Y("So you can start at 0 from the left or from the right", "some angles open one way, and some the other."), ["One is for small angles, and one is for big angles", "Each row goes from 0 all the way to 180."], ["In case one of them rubs off", "They go in opposite directions, for a reason."]]) });
+    if(set.tem) temS(add, "A student says you always use the inside numbers. What would you say?", [Y("Use the row that has 0 on your arm", "it isn’t always the inside one."), ["That is right", "Turn the angle over. Now the inside row says 180 on that arm."], ["Always use the outside numbers", "Here the outside row says 180 on the first arm."]]);
+    live(add);
+  }
+  /* ---------------- tab 3, Mild: it opens the other way, and the small marks ---------------- */
+  function stepsFl(add, q, R, set){
+    const { a } = q, lo = Math.floor(a / 10) * 10, u = a % 10, F = o => PRT(Object.assign({}, R.z, R.p1, { cov:[] }, o || {})), sw = lo + (u === 5 ? 6 : 10 - u);
+    add("zr", "It opens from the left", "The zero line is on the left arm.", { dur:700, st0:F(), ask:askD("Which row starts at 0 on that arm?", [Y("The outside row", "it says 0 on the left."), ["The inside row", "On the left arm the inside row says 180."], ["Both rows", "One of them says 0 there, and the other says 180."]]), stV:v => F({ rl:v === "a" ? 1 : 0 }), fin:() => F({ rl:1 }), w:[LINE("Outside row: it has 0 on this arm", { gate:"zr" })] });
+    if(!u) add("tn", "Count round", "Count in tens from 0.", { st0:F({ rl:1 }), ask:ms(1800, askD("Which number is the second arm on?", [Y(`${a}, on the outside row`, "count from 0 on that row."), [`${180 - a}, on the inside row`, "That row says 180 on the first arm."], [`${a + 10}, on the outside row`, "Go back to 0, and count on in tens."]])), stV:v => F({ rl:1, cnt:v === "a" ? 1 : 0, rd:v === "a" ? "#" : "" }), fin:() => F({ rl:1, cnt:1, rd:"#" }), w:[LINE(D_(a), { gate:"tn", ans:true })] });
+    else { add("tn", "Which two tens?", "Count round in tens from 0.", { st0:F({ rl:1 }), ask:ms(1600, askD("Which two numbers is the second arm between?", [Y(`${lo} and ${lo + 10}`, `it has gone past ${lo}, but not as far as ${lo + 10}.`), [`${170 - lo} and ${180 - lo}`, "Those are on the inside row."], [`${lo + 10} and ${lo + 20}`, "Go back to 0, and count on in tens."]])), stV:v => F({ rl:1, cnt:v === "a" ? 1 : 0 }), fin:() => F({ rl:1, cnt:1 }), w:[LINE(`Between ${lo} and ${lo + 10}`, { gate:"tn" })] });
+    add("on", "Now the small marks", `Each small mark is 1°. Keep going the same way, from ${lo}.`, { ask:askD(`How many small marks past ${lo}?`, [Y(`${u}, so it is ${D_(a)}`, `${lo} and ${u} more.`), [`${sw - lo}, so it is ${D_(sw)}`, u === 5 ? `Count the marks again. The longer one is ${lo + 5}.` : `That is counting back from ${lo + 10}. Keep going the same way.`], [`${u}, so it is ${D_(170 - lo + u)}`, "The marks are right, but that is the inside row."]]), stV:v => F({ rl:1, cnt:1, rd:v === "a" ? "#" : "" }), fin:() => F({ rl:1, cnt:1, rd:"#" }), w:[LINE(EL(`${lo}° + ${u}° = ${D_(a)}`), { gate:"on", ans:true })] }); }
+    if(set.what) add("ck", "Does it make sense?", "Estimate it, without the numbers.", { ask:askD(`Why is ${D_(180 - a)} not possible?`, [Y(`The angle is ${a < 90 ? "smaller" : "bigger"} than a right angle`, `${D_(180 - a)} is ${a < 90 ? "more" : "less"} than 90°.`), ["The angle opens to the left", "An angle that opens to the left can be any size."], [`${D_(180 - a)} isn’t on a protractor`, "It is. It is at the same mark, on the inside row."]]) });
+    if(set.tem) temS(add, "A student says an angle that opens to the left is negative. What would you say?", [Y("It is the same turn, seen from the other side", "turn the page over, and it opens to the right."), ["That is right", "The size is how far the arm turns, whichever way it goes."], ["You can’t measure it", "You can. Use the row that starts at 0 on the left."]]);
+    live(add);
+  }
+  /* ---------------- tab 3, Medium: the wrong zero ---------------- */
+  function stepsMk(add, q, R, set){
+    const { a } = q, bad = 180 - a, ac = a < 90, F = o => PRT(Object.assign({}, R.z, R.p1, { cov:[] }, o || {}));
+    add("no", "Can that be right?", `A student measured this angle, and wrote ${D_(bad)}.`, { dur:700, st0:F({ p:0, cov:[R.p1] }), ask:askD("How can you tell it is wrong, without measuring?", [Y(`The angle is ${ac ? "smaller" : "bigger"} than a right angle, and ${D_(bad)} is ${ac ? "bigger" : "smaller"}`, "estimate first, and you catch it."), [`${D_(bad)} isn’t on a protractor`, "It is. Both rows go from 0 to 180."], ["The arms are too short", "The length of the arms doesn’t change the size."]]), w:[SENT(`${ac ? "Less" : "More"} than 90°, so it can’t be ${D_(bad)}.`, { gate:"no" })] });
+    add("wt", "What did the student do?", "The protractor was in the right place.", { dur:1500, st0:F({ rd:D_(bad) }), ask:askD(`Where did the ${bad} come from?`, [Y("They read the row that starts at 180 on this arm", "they didn’t start from 0."), ["They put the centre mark in the wrong place", "Look at the cross. It is on the corner."], [`They counted wrong by ${Math.abs(bad - a)}`, `Look at the mark where the second arm is. It has two numbers.`]]), w:[LINE("Read from the wrong zero", { gate:"wt" })] });
+    add("rt", "Put it right", "Find the 0 on the first arm, and count from there.", { st0:F({ rl:1 }), ask:ms(1700, askD("How big is it?", [Y(D_(a), `it is ${ac ? "less" : "more"} than 90°, as you said.`), [D_(bad), "That is the same mistake."], [D_(a > 90 ? a - 90 : a + 90), "Count round from 0, in tens."]])), stV:v => F(v === "a" ? { rl:1, cnt:1, rd:"#" } : { rl:1 }), fin:() => F({ rl:1, cnt:1, rd:"#" }), w:[LINE(D_(a), { gate:"rt", ans:true })] });
+    add("ad", "The two numbers at one mark", `Here they are ${a} and ${bad}.`, { st0:F({ cnt:1, rd:"#" }), ask:askD("What do the two numbers at any mark add to?", [Y("180", "one counts from the left, the other counts from the right, and together that is half a turn."), ["90", `${EL(`${a} + ${bad} = 180`)}.`], ["It depends on the mark", "Try 90 and 90, or 10 and 170."]]), w:[LINE(EL(`${a} + ${bad} = 180`), { gate:"ad" })] });
+    if(set.tem) temS(add, "A student says to always write down the smaller number. What would you say?", [Y("Only if the angle is acute", "an obtuse angle needs the bigger number."), ["That is right", "Then you could never have an angle of 120°."], ["Always write the bigger one", "Then you could never have an angle of 60°."]]);
+    live(add);
+  }
+  /* ---------------- tab 3, Spicy: one row of numbers ---------------- */
+  function stepsOn(add, q, R, set){
+    const { a } = q, rd = 180 - a, cov = [Object.assign({}, R.p1), Object.assign({}, R.p2)], F = o => PRT(Object.assign({}, R.z, R.p1, { row:"in", one:1, cov }, o || {}));
+    add("st", "Only one row", "Some protractors have one row of numbers. This angle opens from the left.", { dur:700, st0:F(), ask:askD("What number is on the first arm?", [Y("180", "this row counts the other way."), ["0", "The 0 is at the other end."], ["90", "That is at the top."]]), stV:v => F({ rs:v === "a" ? "180°" : "" }), fin:() => F({ rs:"180°" }), w:[LINE("First arm on 180°", { gate:"st" })] });
+    add("hw", "The other arm", `The second arm is on ${D_(rd)}.`, { st0:F({ rs:"180°", rd:D_(rd) }), ask:ms(1500, askD("How big is the angle?", [Y(D_(a), `it is ${a} from ${rd} to 180.`), [D_(rd), "That is how far it is from 0. No arm is on 0."], [D_(Math.abs(rd - 90)), "That is how far it is from 90. No arm is on 90."]])), stV:v => F({ rs:"180°", rd:D_(rd), sw:v === "a" ? 1 : 0 }), fin:() => F({ rs:"180°", rd:D_(rd), sw:1 }), w:[LINE(EL(`180° − ${D_(rd)} = ${D_(a)}`), { gate:"hw", ans:true })] });
+    add("an", "Another way", "Turn the protractor so that you can start from 0.", { st0:F(), ask:ms(1900, askD("Where should the zero go?", [Y("On the second arm", `then the first arm is on ${D_(a)}.`), ["Off the page", "The zero line has to be on an arm."], ["Halfway between the arms", "Then neither arm is on 0."]])), stV:v => F(v === "a" ? Object.assign({ rs:D_(a) }, R.p2) : {}), fin:() => F(Object.assign({ rs:D_(a) }, R.p2)), w:[LINE(`From the other arm: ${D_(a)}`, { gate:"an" })] });
+    if(set.what) add("wy", "Why do both ways agree?", "You measured the same angle from both of its arms.", { ask:askD("Why do you get the same answer?", [Y("The turn from one arm to the other is the same both ways", "forwards or back, it is the same amount of turn."), [`Because ${rd} is close to 180`, "It works for every angle."], ["It is luck", "Try another angle. It works every time."]]) });
+    if(set.tem) temS(add, "A student says a protractor with one row can’t measure angles that open from the left. What would you say?", [Y("It can. Count back from 180, or turn it round", "both give the same answer."), ["That is right", "You have just done it."], ["It can, but the answer is wrong", "Both ways gave the same size."]]);
+    live(add);
+  }
+
+  /* ---------------- tab 4, Sweet: the other angle at the same corner ---------------- */
+  function stepsRf(add, q, R, set){
+    const { a } = q, m = 360 - a, F = o => PRT(Object.assign({}, R.z, { ox:1, cov:[{ bn:1, bns:-1 }] }, o || {}));
+    add("bt", "Look at the arc", "The arc goes round the outside, from one arm to the other.", { dur:700, st0:F(), ask:ms(1200, askD("Is this angle more or less than a straight line?", [Y("More", "it goes past 180°, and keeps turning."), ["Less", "That is the angle inside. Follow the arc."], ["The same", "Then the two arms would make a straight line."]])), stV:v => F(v === "a" ? { ex:1 } : {}), fin:() => F({ ex:1 }), w:[LINE("More than 180°", { gate:"bt" })] });
+    add("nm", "Give it a name", "It is more than a straight line, and less than a full turn.", { ask:nameAsk("reflex", "between 180° and 360°."), w:[LINE("Reflex: between 180° and 360°", { gate:"nm" })] });
+    add("to", "Two angles at one corner", "One is inside, and one goes round the outside.", { st0:F({ la:D_(a) }), ask:askD("What do the two of them make together?", [Y("A full turn, 360°", "you go all the way round, and back to where you started."), ["A straight line, 180°", "Together they go all the way round the corner."], ["It depends on the angle", "However the arms point, the two together go all the way round."]]), w:[SENT("Inside and outside make 360°.", { gate:"to" })] });
+    add("sz", "How big is it?", `The angle inside is ${D_(a)}.`, { ask:askD("How big is the reflex angle?", [Y(D_(m), `${EL(`360° − ${D_(a)} = ${D_(m)}`)}.`), [D_(180 - a === 90 && a === 90 ? 180 : 180 - a), "That is what you need to make a straight line, not a full turn."], [D_(180 + a === m ? 200 : 180 + a), `Check it: with ${D_(a)} it has to make 360°.`]]), stV:v => F({ la:D_(a), rd:v === "a" ? D_(m) : "" }), fin:() => F({ la:D_(a), rd:D_(m) }), w:[LINE(EL(`360° − ${D_(a)} = ${D_(m)}`), { gate:"sz", ans:true })] });
+    if(set.tem) temS(add, "A student says a corner has only one angle. What would you say?", [Y("It has two. The arc shows which one is meant", "one inside, and one round the outside."), ["That is right", "Follow the arc round the outside. That is a turn as well."], ["It has as many as you like", "There are two ways to get from one arm to the other."]]);
+    live(add);
+  }
+  /* ---------------- tab 4, Mild: measure what you can ---------------- */
+  function stepsMr(add, q, R, set){
+    const { a } = q, m = 360 - a, F = o => PRT(Object.assign({}, R.z, { ox:1, cov:[R.p1] }, o || {})), P = o => F(Object.assign({}, R.p1, o || {})), e = m < 270 ? "Between 180° and 270°" : "Between 270° and 360°";
+    add("es", "Estimate first", "Half a turn is 180°. Three quarters of a turn is 270°.", { dur:700, st0:F(), ask:askD("About how big is the marked angle?", [Y(e, `it measures ${D_(m)}. You will see how.`), [m < 270 ? "Between 270° and 360°" : "Between 180° and 270°", m < 270 ? "It stops before three quarters of a turn." : "It goes past three quarters of a turn."], ["Less than 180°", "That is the angle inside. Follow the arc."]]), w:[LINE(e, { gate:"es" })] });
+    add("wh", "The protractor stops at 180", "The marked angle is bigger than that.", { ask:ms(1600, askD("Which angle can you measure?", [Y("The one inside, that isn’t marked", "it is less than 180°. It will help you to find the other one."), ["None of them", "There are two angles at this corner. One of them fits."], ["The marked one, if you guess past 180", "There are no numbers past 180."]])), stV:v => v === "a" ? P({ rl:1 }) : F(), fin:() => P({ rl:1 }), w:[LINE("Measure the one inside", { gate:"wh" })] });
+    add("rd", "Read it", "Count from the 0 that is on the first arm.", { st0:P({ rl:1 }), ask:ms(1600, askD("How big is the angle inside?", [Y(D_(a), "count round from 0."), [D_(a === 90 ? 80 : 180 - a), "That is the other row."], [D_(m), "That is the big one. The protractor doesn’t go that far."]])), stV:v => P(v === "a" ? { rl:1, cnt:1, rd:D_(a) } : { rl:1 }), fin:() => P({ rl:1, cnt:1, rd:D_(a) }), w:[LINE(`Inside: ${D_(a)}`, { gate:"rd" })] });
+    add("sb", "Now the marked one", "The two of them make a full turn.", { ask:askD("So how big is the marked angle?", [Y(D_(m), `${EL(`360° − ${D_(a)} = ${D_(m)}`)}, and that fits the estimate.`), [D_(a), "That is the one inside."], [D_(360 + a), "It has to be less than a full turn."]]), w:[LINE(EL(`360° − ${D_(a)} = ${D_(m)}`), { gate:"sb", ans:true })] });
+    if(set.tem) temS(add, `A student writes ${D_(a)} as the answer. What would you say?`, [Y("Look at the arc. It asks for the angle outside", `${D_(a)} is a good start. Take it from 360°.`), ["That is right", `${D_(a)} is less than a straight line. The marked angle is more.`], ["Add 90°", "Then the two angles wouldn’t make a full turn."]]);
+    live(add);
+  }
+  /* ---------------- tab 4, Medium: two ways ---------------- */
+  function stepsOv(add, q, R, set){
+    const { a } = q, m = 360 - a, x = 180 - a, O2 = Object.assign({}, R.p1, { row:R.p1.row === "in" ? "out" : "in", rl:1, cv:x }), F = o => PRT(Object.assign({}, R.z, { ox:1, cov:[Object.assign({ ex:1 }, R.p1)] }, o || {})), P1 = o => F(Object.assign({}, R.p1, { rl:1 }, o || {}));
+    add("a1", "Ana’s way", `Ana measures the angle inside. It is ${D_(a)}.`, { dur:1700, st0:P1({ cnt:1, rd:D_(a) }), ask:askD("What does Ana do next?", [Y(`Takes ${D_(a)} from 360°`, `${EL(`360° − ${D_(a)} = ${D_(m)}`)}.`), [`Takes ${D_(a)} from 180°`, "That gives what is left of a straight line."], [`Adds ${D_(a)} to 180°`, "The angle inside isn’t part of the marked one."]]), w:[LINE(`Ana: ${EL(`360° − ${D_(a)} = ${D_(m)}`)}`, { gate:"a1" })] });
+    add("b1", "Ben’s way", "Ben draws the first arm straight on. That is half a turn already.", { dur:1500, st0:F(Object.assign({ ex:1 }, O2, { cnt:1, rd:D_(x) })), ask:askD(`From there to the second arm is ${D_(x)}. What does Ben do?`, [Y(`Adds ${D_(x)} to 180°`, `${EL(`180° + ${D_(x)} = ${D_(m)}`)}.`), [`Takes ${D_(x)} from 360°`, "He has already turned 180°. He needs to keep going."], [`Takes ${D_(x)} from 180°`, "That gives the angle inside."]]), w:[LINE(`Ben: ${EL(`180° + ${D_(x)} = ${D_(m)}`)}`, { gate:"b1", ans:true })] });
+    add("sm", "The same mark", `The second arm is on ${a} and on ${x}. Ana used one, and Ben used the other.`, { st0:F(Object.assign({ ex:1, rs:"" }, R.p1)), ask:askD("Why do they get the same answer?", [Y(`${a} and ${x} make 180`, "taking away one is the same as adding the other to half a turn."), ["It is luck", "Try another angle. It works every time."], ["Ben copied Ana", "Ben never used Ana’s number."]]), w:[LINE(EL(`${a} + ${x} = 180`), { gate:"sm" })] });
+    if(set.what) add("wb", "Which way would you choose?", `The marked angle is ${D_(m)}.`, { st0:F(), ask:askD("When is Ben’s way easy?", [Y("When the angle is only a little more than a straight line", "then there is only a little to add."), ["When the angle is close to a full turn", "Then Ana has only a little to take away."], ["Never. It only works for this angle", "It works for every reflex angle."]]) });
+    live(add);
+  }
+  /* ---------------- tab 4, Spicy: no arc ---------------- */
+  function stepsFo(add, q, R, set){
+    const { a } = q, m = 360 - a, F = o => PRT(Object.assign({}, R.z, R.p1, { cov:[] }, o || {})), hid = o => F(Object.assign({ na:1 }, o || {}));
+    add("wh", "Somebody forgot the arc", `The first arm is on the zero line. The second arm is on ${a} and ${180 - a}.`, { dur:700, st0:hid(), ask:askD("Which two angles could the question mean?", [Y(`${D_(a)} or ${D_(m)}`, "inside, or round the outside."), [`${D_(a)} or ${D_(180 - a)}`, `Only one of those rows starts at 0 on the first arm.`], [`${D_(180 - a)} or ${D_(m)}`, `Together the two angles have to make 360°.`]]), stV:v => hid(v === "a" ? { rl:1 } : {}), fin:() => hid({ rl:1 }), w:[LINE(`${D_(a)} or ${D_(m)}`, { gate:"wh" })] });
+    add("wd", "One word would help", "The question says “Find the size of the reflex angle”.", { st0:hid({ rl:1 }), ask:ms(1000, askD("Which one is it now?", [Y(D_(m), "a reflex angle is more than 180°."), [D_(a), `That is ${ANN[TYP(a)]}.`], ["You still can’t tell", "Only one of the two is more than 180°."]])), stV:v => v === "a" ? F({ rl:1, ox:1 }) : hid({ rl:1 }), fin:() => F({ rl:1, ox:1 }), w:[LINE(`Reflex: ${D_(m)}`, { gate:"wd", ans:true })] });
+    add("dr", "Draw a reflex angle", `You want to draw ${D_(m)}, and your protractor stops at 180.`, { ask:askD("What do you do?", [Y(`Draw ${D_(a)}, and put the arc round the outside`, `${EL(`360° − ${D_(a)} = ${D_(m)}`)}.`), [`Draw ${D_(180 - a)}, and put the arc round the outside`, `That would be ${D_(180 + a)}.`], ["Use a bigger protractor", "A bigger one has the same numbers on it."]]), w:[LINE(`To draw ${D_(m)}, draw ${D_(a)}`, { gate:"dr" })] });
+    if(set.what) add("al", "Always two", "Every corner has two angles.", { ask:askD("Can both of them be reflex?", [Y("No. Then they would make more than 360°", "each one would be more than 180°."), ["Yes, if the arms are long", "Longer arms don’t change the angles."], ["Yes, if it is a big corner", "The two of them always make exactly 360°."]]) });
+    live(add);
+  }
+  const STEPS = { hb:stepsHb, ln:stepsLn, pa:stepsPa, as:stepsAs, pl:stepsPl, wr:stepsWr, sa:stepsSa, br:stepsBr, rz:stepsRz, fl:stepsFl, mk:stepsMk, on:stepsOn, rf:stepsRf, mr:stepsMr, ov:stepsOv, fo:stepsFo };
+  function stepsFor(add0, q, R, set){ STEPS[q.k](mixAdd(add0, q), q, R, set); }
+
+  /* ---------------- which picture, on which step ---------------- */
+  const askOf = (s, v) => s.ask && s.stV && v != null ? s.stV(v) : null, f0 = z => typeof z === "function" ? z() : z;
+  const cardSt = () => { const s = ST[1]; return s && s.st0 ? f0(s.st0) : PRT(); }, cardS1 = () => { const z = cardSt(); return S.q && !["zr", "st", "wh", "cn", "ce"].includes(idAt(1)) || S.q && ["mr", "ln"].includes(S.q.k) ? Object.assign({}, z, { cnt:0, rd:"", rs:"" }) : z; };
+  const preS = k => k <= 0 ? cardS1() : ST[k].st0 ? f0(ST[k].st0) : finS(k - 1), finS = k => k <= 0 ? cardS1() : ST[k].fin ? ST[k].fin() : askOf(ST[k], ST[k].ask && ST[k].ask.ok) || preS(k), disS = k => k <= 0 ? cardS1() : askOf(ST[k], S.votes[ST[k].id]) || preS(k);
+  function sceneRaw(k){
+    G.pr = null; const sp = [], b = G.card ? { x:G.u * .5, y:G.u * .3, w:G.W - G.u, h:G.H - G.u * .6 } : roomK(k); if(innerHeight < 500 && !G.card) b.h = Math.min(b.h, Math.max(230, innerHeight - 40));
+    if(G.card || k === 0){ G.rc = { x0:b.x, x1:b.x + b.w, y0:b.y, y1:b.y + b.h }; const c = cardS1(); prS(sp, b, c, c, 1); return sp; }
+    const s = ST[k]; G.rc = { x0:b.x - 2, x1:b.x + b.w + 2, y0:b.y, y1:b.y + b.h };
+    if(G.e < 1){ prS(sp, b, disS(k - 1), isS(k, "live") ? liveSt(needLive()) : preS(k), G.e); return sp; }
+    const L = liveAt(k); if(L){ const B = liveSt(L), lm = S.lm && S.run && S.run.lm ? S.lm : null; prS(sp, b, lm ? lm.A : B, B, lm ? ease(lm.t) : 1, { keep:1 }); return sp; }
+    const B = preS(k), v = S.votes[s.id], C = askOf(s, v); if(!C){ prS(sp, b, B, B, 1); return sp; }
+    const t = RV.id === s.id && RV.key === qKey ? RV.t : 1; if(t < 1) prS(sp, b, RV.st || (RV.from != null ? askOf(s, RV.from) || B : B), C, ease(t)); else prS(sp, b, C, C, 1); return sp;
+  }
+  let voteWas = {}; const runStep0 = runStep;
+  onVote = function(id, v, first){
+    const w = voteWas[id + qKey]; workFit = ""; voteWas = { [id + qKey]:v }; const s = ST[IDX[id]]; if(!s) return; topSig = ""; let st = null; if(first && s.st0) st = Object.assign({}, f0(s.st0));
+    if(!reduceMotion && s.stV){ RV = { id, key:qKey, t:0, from:first ? null : w, st }; S.run = { rv:true }; wake(); } else RV = { id, key:qKey, t:1 };
+  };
+
+  /* ---------------- hands: the second arm, the protractor, and the turn of the protractor ---------------- */
+  const moved = () => { REST.clear(); topSig = ""; };
+  const nearH = p => { if(!liveOn() || !isS(S.step, "live") || !atRest() || S.run && S.run.lm) return null; let best = null, D = Math.max(26, G.u * 1.5); G.handles.forEach(h => { const d = dist(p, [h.x, h.y]); if(d < D){ D = d; best = h; } }); if(!best && S.set.tab === 2 && G.pr){ const z = G.pr, v = [p[0] - z.pm[0], z.pm[1] - p[1]], r = Math.hypot(v[0], v[1]) / z.S, a = nrm(Math.atan2(v[1], v[0]) / DGR - z.q.pr); if(r < 1 && a > -8 && a < 188) best = { k:"hdpm", x:z.pm[0], y:z.pm[1] }; } return best ? { w:best.k.slice(2), dx:best.x - p[0], dy:best.y - p[1] } : null; };
+  function handDown(p){ const h = nearH(p); if(!h) return false; S.lm = null; S.drag = h; return true; }
+  const angP = (V, p) => { const a = Math.atan2(V[1] - p[1], p[0] - V[0]) / DGR; return ((a % 360) + 360) % 360; };
+  function handMove(p){
+    if(!S.drag || !G.pr) return; const L = needLive(), g = G.pr, z = [p[0] + S.drag.dx, p[1] + S.drag.dy], w = S.drag.w, t = S.set.tab;
+    if(w === "ar"){ const a = Math.round(angP(g.V, z)); if(t === 3){ const v = L.left ? 180 - a : a, c = v > 180 ? (a > 270 ? (L.left ? 180 : 0) : (L.left ? 0 : 180)) : v; L.a = clamp(c, 5, 175); } else { L.A = clamp(a, 5, 355); L.m = false; } }
+    if(w === "pm"){ const x = (z[0] - g.V[0]) / g.S, y = (g.V[1] - z[1]) / g.S; L.px = clamp(x, -.9, .9); L.py = clamp(y, -.35, .75); if(Math.hypot(L.px, L.py) < .06) L.px = L.py = 0; }
+    if(w === "pt"){ let a = angP(g.pm, z) - 90; a = nrm(Math.round(a)); if(L.px === 0 && L.py === 0) [onPr(L, 1).pr, onPr(L, 2).pr].forEach(v => { if(Math.abs(nrm(a - v)) < 3) a = nrm(v); }); L.pr = a; }
+    moved();
+  }
+  function handUp(){} function handOver(p){ const h = nearH(p); return h ? "grab" : ""; }
+  const glide = (A, B, ms) => { moved(); if(!reduceMotion && JSON.stringify(A) !== JSON.stringify(B)){ S.lm = { A, t:0, ms }; S.run = { lm:true }; wake(); } };
+
+  /* ---------------- the question card, and the line across the top ---------------- */
+  const sQ = h => `<b class="stQ">${h}</b>`;
+  function qLine(q, R){
+    switch(q.k){
+      case "hb": return `An angle, and the corner of a page. ${sQ("About how big is it?")}`; case "ln": return `Two angles, A and B. ${sQ("Which one is bigger?")}`; case "pa": return `This angle is bigger than a right angle. ${sQ("About how big is it?")}`; case "as": return `“${R.t}” ${sQ("Always, sometimes or never?")}`;
+      case "pl": return `An angle, and a protractor. ${sQ("Where does the protractor go?")}`; case "wr": return `A student is about to read this angle. ${sQ("What went wrong?")}`; case "sa": return `The arms of this angle are short. ${sQ("How can you measure it?")}`; case "br": return `A piece of a protractor, with no 0 on it. ${sQ("Can you still measure the angle?")}`;
+      case "rz": return `The protractor is in the right place. ${sQ("Which zero do you count from?")}`; case "fl": return `This angle opens from the left. ${sQ("Which row do you read?")}`; case "mk": return `A student measured this angle, and wrote ${D_(180 - q.a)}. ${sQ("Is that right?")}`; case "on": return `This protractor has only one row of numbers. ${sQ("How big is the angle?")}`;
+      case "rf": return `The arc goes round the outside. ${sQ("How big is that angle?")}`; case "mr": return `The marked angle is bigger than a straight line. ${sQ("How can you measure it?")}`; case "ov": return `Ana and Ben both find the marked angle. ${sQ("Whose way is right?")}`; case "fo": return `Nobody drew the arc. ${sQ("Which angle is it?")}`;
+    } return "";
+  }
+  const CT = { hb:["A quick look", "Decide first. You will measure it at the end."], ln:["Long arms, short arms", "Decide first. Then put one on top of the other."], pa:["Past the corner", "Start from the angles that you know."], as:["Is it always true?", "Decide first. Then try some pairs."], pl:["Where does it go?", "Two parts of it have to be in the right place."], wr:["Something isn’t right", "Look at the cross, and at the red line."], sa:["Too short", "The arms don’t have to stay that long."], br:["Snapped off", "Think about a ruler with a broken end."], rz:["Two rows of numbers", "Look at both ends of the protractor."], fl:["The other way round", "Look for the 0 on the left arm."], mk:["Can that be right?", "You don’t need to measure it to decide."], on:["One row", "The 0 isn’t on your arm."], rf:["Round the outside", "Follow the arc with your finger."], mr:["Too big for a protractor", "It only goes up to 180."], ov:["Two ways to get there", "They both start with a protractor."], fo:["No arc", "There are two angles at every corner."] };
+  function cardParts(){ const q = S.q, T = CT[q.k]; return { t:T[0], s:TAG[q.tab], slot:`<div class="prb">${qLine(q, S.R)}</div>`, fig:cardFig(440, 210, 10.5), note:T[1] }; }
+  let stSig = "";
+  function showStory(){ const live = isS(S.step, "live"), h = live ? liveStory() : qLine(S.q, S.R); if(h === stSig) return; stSig = h; $("storyBar").innerHTML = `<div class="stV on">${NB(h)}</div>`; if(Math.abs($("boardWrap").clientHeight - G.H) > 1) requestAnimationFrame(() => draw()); }
+
+  /* =====================================================================
+     EXPLORE.  1 { A the angle, m measured, co the corner, lg long arms } · 2 { a, b, s, px, py, pr } · 3 { a, left, ct count } · 4 { A }
+     ===================================================================== */
+  const ANG2 = [[55, 0, 1], [70, 15, 1], [115, 0, 1], [40, 180, -1], [85, 165, -1], [130, 10, 1], [62, -10, 1], [105, 190, -1]];
+  function firstLive(){ const q = S.q, t = S.set.tab, a = q.a || 60, L = { ch:null }; if(t === 1) return Object.assign(L, { A:clamp(q.k === "as" ? 70 : a, 5, 355), m:false, co:false, lg:false }); if(t === 2){ const z = q.k === "br" ? [q.a, 0, 1] : [q.a, q.b, q.s]; return Object.assign(L, { a:z[0], b:z[1], s:z[2], px:(G.W > 620 ? -.5 : -.24) * z[2], py:.42, pr:nrm((z[2] > 0 ? z[1] : z[1] - 180) + 25 * z[2]) }); } if(t === 3) return Object.assign(L, { a, left:q.s === -1 && q.k !== "rz", ct:false }); return Object.assign(L, { A:360 - a }); }
+  function needLive(){ if(S.live && S.live.key === qKey) return S.live; S.live = Object.assign({ key:qKey }, firstLive()); return S.live; }
+  const wh = A => A <= 180 ? { a:A, b:0, s:1, ox:0 } : { a:360 - A, b:0, s:-1, ox:1 };
+  const cenOK = L => L.px === 0 && L.py === 0, armOK = L => [1, 2].find(i => Math.abs(nrm(L.pr - onPr(L, i).pr)) < .6) || 0;
+  function liveSt(L){
+    const t = S.set.tab, W = G.W > 620;
+    if(t === 1) return PRT(Object.assign(wh(L.A), { l1:L.lg ? 1.3 : .95, l2:L.lg ? 1.3 : .95, cor:L.co ? 1 : 0, s:L.co && L.A > 180 ? -1 : wh(L.A).s, rd:L.m ? D_(L.A) : "", fx:[-1.52, 1.52, -1.42, 1.42], hd:["ar"] }));
+    if(t === 2){ const ok = cenOK(L) && armOK(L); return PRT({ a:L.a, b:L.b, s:L.s, p:1, px:L.px, py:L.py, pr:L.pr, row:ok ? onPr(L, ok).row : "in", rl:ok ? 1 : 0, cnt:ok ? 1 : 0, fx:W ? [-1.75, 1.75, -.55, 1.6] : [-1.32, 1.32, -.6, 1.72], hd:["pm", "pt"] }); }
+    if(t === 3){ const z = { a:L.a, b:L.left ? 180 : 0, s:L.left ? -1 : 1 }; return PRT(Object.assign(z, { p:1 }, onPr(z, 1), { rl:L.ct ? 1 : 0, cnt:L.ct ? 1 : 0, fx:[-1.36, 1.36, -.2, 1.36], hd:["ar"] })); }
+    return PRT(Object.assign(wh(L.A), { l1:1, l2:1, ox:L.A > 180 ? 1 : 0, rd:D_(L.A), ex:L.A > 180 ? 1 : 0, fx:[-1.42, 1.42, -1.36, 1.36], hd:["ar"] }));
+  }
+  function liveStory(){ const t = S.set.tab; return t === 1 ? `Turn the arm. ${sQ("Can you make an angle by eye?")}` : t === 2 ? `Drag the protractor onto the angle. ${sQ("How big is it?")}` : t === 3 ? `Turn the arm. ${sQ("Which row do you read?")}` : `Turn the arm all the way round. ${sQ("How big can an angle be?")}`; }
+  const gchip = (act, words, on, dis) => `<button type="button" class="ovChip${on ? " on" : ""}" data-act="${act}" data-v="1" aria-pressed="${!!on}"${dis ? " disabled" : ""}>${words}</button>`;
+  const cap1 = s => s.charAt(0).toUpperCase() + s.slice(1), tkL = (ok, w) => `<div class="ckL${ok ? " y" : ""}">${ok ? "✓" : "✗"} ${w}</div>`;
+  function liveCard(){
+    const L = needLive(), t = S.set.tab, c = L.ch, done = !!(c && c.chk(L)); let h = "";
+    if(t === 1){ h = `${stepr("ar", "Angle", L.m ? D_(L.A) : "?", L.A <= 5, L.A >= 355)}${vsay(`${cap1(TYP(L.A))}${L.m ? `, ${D_(L.A)}` : ""}.`, L.m ? "good" : "")}<div class="ovBtns">${gchip("ms", L.m ? "Hide the size" : "Measure it", L.m)}${gchip("co", "Corner", L.co)}${gchip("lg", "Long arms", L.lg)}</div>`; }
+    if(t === 2){ const o1 = cenOK(L), o2 = armOK(L), ok = o1 && o2; h = `${stepr("pt", "Turn it", D_(Math.round(L.pr)).replace("-", "−"), false, false)}${vsay(tkL(o1, "Centre mark on the vertex") + tkL(!!o2, "Zero line on an arm") + (ok ? `Count round from 0: <b>${D_(L.a)}</b>` : ""), ok ? "good" : "")}<div class="ovBtns">${gchip("cn", "Centre it", false, o1)}${gchip("na", "New angle")}</div>`; }
+    if(t === 3){ const ins = L.left ? 180 - L.a : L.a; h = `${stepr("ar", "Angle", L.ct ? D_(L.a) : "?", L.a <= 5, L.a >= 175)}${vsay(`Inside row <b>${ins}</b>, outside row <b>${180 - ins}</b>.${L.ct ? ` The ${L.left ? "outside" : "inside"} row has 0 on the first arm.` : ""}`, L.ct ? "good" : "")}<div class="ovBtns">${gchip("ct", L.ct ? "Hide the count" : "Count from 0", L.ct)}${gchip("fl", L.left ? "Open from the right" : "Open from the left")}</div>`; }
+    if(t === 4){ h = `${stepr("ar", "Angle", D_(L.A), L.A <= 5, L.A >= 355)}${vsay(`${cap1(TYP(L.A))}. The other angle is <b>${D_(360 - L.A)}</b>.<br>${EL(`${D_(L.A)} + ${D_(360 - L.A)} = 360°`)}`, "good")}`; }
+    return `${h}${chalB(L, c && c.h, done, "")}`;
+  }
+  /* things to do. Every one can be met: the test plays them all */
+  const arm1 = L => { const d = nrm(L.b - L.pr); return d < -1 ? d + 360 : d; };
+  const CH = {
+    1:[() => { const v = pick([30, 45, 60, 120, 150]); return { h:`Hide the size. Make <b>${v}°</b> by eye, then measure. Get within 10°.`, chk:L => L.m && Math.abs(L.A - v) <= 10 }; }, () => { const v = pick([200, 270, 300]); return { h:`Hide the size. Make <b>${v}°</b> by eye, then measure. Get within 15°.`, chk:L => L.m && Math.abs(L.A - v) <= 15 }; }, () => ({ h:"Make an <b>obtuse</b> angle that is closer to a right angle than to a straight line. Then measure it.", chk:L => L.m && L.A > 90 && L.A < 135 })],
+    2:[() => ({ h:"Measure it from <b>one arm</b>.", chk:L => cenOK(L) && armOK(L) === 1 }), () => ({ h:"Measure it from the <b>other arm</b>.", chk:L => cenOK(L) && armOK(L) === 2 }), () => { const v = pick([10, 20, 30]); return { h:`Put it on the vertex, with one arm on <b>${v}</b>, not on 0. How would you read it?`, chk:L => { if(!cenOK(L)) return false; const d = [L.b, L.b + L.s * L.a].map(x => { let e = nrm(x - L.pr); return e < -1 ? e + 360 : e; }); return d.every(x => x >= -.5 && x <= 180.5) && d.some(x => Math.abs(x - v) < .6 || Math.abs(180 - x - v) < .6); } }; }],
+    3:[() => { const v = pick([35, 65, 115, 145]); return { h:`Make an angle of <b>${v}°</b>.`, chk:L => L.a === v }; }, () => ({ h:"Make both rows say the <b>same number</b>.", chk:L => L.a === 90 }), () => { const v = pick([40, 75, 130]); return { h:`Make <b>${v}°</b>, opening from the <b>left</b>.`, chk:L => L.left && L.a === v }; }, () => ({ h:"Put the arm on <b>30</b> and 150, and make the angle <b>obtuse</b>.", chk:L => L.a === 150 })],
+    4:[() => ({ h:"Make a reflex angle that is <b>twice</b> as big as the other one.", chk:L => L.A === 240 }), () => ({ h:"Make a reflex angle that is <b>3 times</b> as big as the other one.", chk:L => L.A === 270 }), () => ({ h:"Make the two angles <b>equal</b>.", chk:L => L.A === 180 }), () => { const v = pick([200, 285, 315, 340]); return { h:`Make a reflex angle of <b>${v}°</b>.`, chk:L => L.A === v }; }, () => ({ h:"Make a reflex angle that is <b>100° more</b> than the other one.", chk:L => L.A === 230 })]
+  };
+  function newChal(L){ const P = CH[S.set.tab]; for(let i = 0; i < 60; i++){ const c = pick(P)(L); if(!(L.ch && L.ch.h === c.h) && !c.chk(L)) return c; } return null; }
+  function onAct(act, v){
+    if(!liveOn() || !isS(S.step, "live")) return; const L = needLive(), t = S.set.tab, A = liveSt(L); REST.clear(); S.lm = null; let ms = 450;
+    if(act === "chal") L.ch = newChal(L); else if(act === "ar"){ if(t === 3) L.a = clamp(L.a + +v, 5, 175); else L.A = clamp(L.A + +v, 5, 355); ms = 160; } else if(act === "ms") L.m = !L.m; else if(act === "co") L.co = !L.co; else if(act === "lg") L.lg = !L.lg; else if(act === "ct"){ L.ct = !L.ct; ms = 1100; } else if(act === "fl"){ L.left = !L.left; ms = 0; }
+    else if(act === "pt"){ L.pr = nrm(L.pr + +v); ms = 160; } else if(act === "cn"){ L.px = L.py = 0; ms = 800; } else if(act === "na"){ let z; do z = pick(ANG2); while(z[0] === L.a); Object.assign(L, { a:z[0], b:z[1], s:z[2], px:(G.W > 620 ? -.5 : -.24) * z[2], py:.42, pr:nrm((z[2] > 0 ? z[1] : z[1] - 180) + 25 * z[2]) }); ms = 0; }
+    if(ms) glide(A, liveSt(L), ms); else moved(); draw();
+  }
+  runStep = function(dt){
+    if(S.run && S.run.lm){ if(!S.lm) return false; S.lm.t = Math.min(1, S.lm.t + dt / S.lm.ms); REST.clear(); if(S.lm.t >= 1){ S.lm = null; return false; } return true; }
+    return runStep0(dt);
+  };
+  /* with the calculator open on an iPad or a small laptop there isn't room for the board, the calculator and the working: the working steps aside, and comes back when the calculator is closed (the teacher's own choice of panel is kept) */
+  const setCalc0 = setCalc; let aside = false;
+  setCalc = function(on){
+    const was = S.calc; setCalc0(on); if(was === S.calc || !shell) return; const K = STORE + ":shell", put = v => { let k = null; try { k = localStorage.getItem(K); } catch(e){} shell.setPanel(v); try { if(k) localStorage.setItem(K, k); } catch(e){} };
+    if(S.calc && shell.panel && $("boardWrap").clientWidth < (shell.S.fsz === "s" ? 560 : 760)){ aside = true; put(false); } else if(!S.calc && aside){ aside = false; if(!shell.panel) put(true); }
+  };
+  function onDraw(){ showStory(); }
+  function dynText(){ return null; }
+
+  /* =====================================================================
+     YOUR OWN: one angle, and which way it opens
+     ===================================================================== */
+  const OWN = { v:"", d:"r" }, canOwn = () => true, OWX = { 1:"125", 2:"65", 3:"47", 4:"250" };
+  function ownForm(tab){ return { title:"Your own angle", html:`<span class="lab">Size in degrees</span>${inp("oV", OWN.v || OWX[tab], "The size of the angle in degrees")}<span class="lab">It opens from the</span><select id="oD" aria-label="It opens from the"><option value="r"${OWN.d === "r" ? " selected" : ""}>right</option><option value="l"${OWN.d === "l" ? " selected" : ""}>left</option></select>`, note:`${tab === 4 ? "From 185° to 355°." : "From 5° to 175°."} What you type stays on this page. It isn’t saved.` }; }
+  function ownWire(){}
+  function ownParse(tab){
+    const t = String($("oV").value).replace(/\u00a0/g, " ").replace(/°|degrees?|deg/gi, "").replace(/,/g, ".").trim(), bad = err => ({ err }); OWN.v = $("oV").value; OWN.d = $("oD").value; const lf = OWN.d === "l", b = lf ? 180 : 0, s = lf ? -1 : 1;
+    if(!t) return bad("Put in a size, such as 65."); if(!/^\d+$/.test(t)) return bad("Use a whole number of degrees, such as 65."); const v = +t, P = { tab, own:1, b, s };
+    if(tab === 4){ if(v <= 180) return bad("This part is for angles past 180°. Try 250."); if(v < 185 || v > 355) return bad("Use an angle from 185° to 355°, so that you can see it."); if(v === 270) return bad("270° is exactly three quarters of a turn. Try one that isn’t, such as 250."); return { q:Object.assign(P, { k:"mr", l:"mild", a:360 - v }) }; }
+    if(v > 180) return bad("That is past 180°. Use the last tab for it."); if(v < 5 || v > 175) return bad("Use an angle from 5° to 175°, so that you can see it.");
+    if(tab === 1){ if(Math.abs(v - 90) < 6 && v !== 90) return bad("That is very close to a right angle. Try one that is easier to see, such as 70."); if([45, 90, 135].includes(v)) return bad(`${v}° fits the page exactly. Try one that doesn’t, such as ${v + 13}.`); return { q:Object.assign(P, { k:"hb", l:"sweet", a:v }) }; }
+    if(v === 90 && tab === 2) return bad("90° is the number at the top of the protractor. Try another one, such as 65."); if(v === 90 && tab === 3) return bad("At 90 both rows say the same number. Try one where they don’t."); if(tab === 2) return { q:Object.assign(P, { k:"pl", l:"sweet", a:v }) };
+    return { q:Object.assign(P, lf ? { k:"fl", l:"mild" } : { k:"rz", l:"sweet" }, { a:v }) };
+  }
+  /* ---------------- settings, and the start ---------------- */
+  function paintRows(){ $("workTitle").textContent = "The working"; }
+  { const P = new URLSearchParams(location.search), l = P.get("level"), el = $("levSel"); if(l && [...el.options].some(o => o.value === l)) urlSet("lev", l); }
+  wireSet("levSel", "lev", "new"); wireSet("whatToggle", "what"); wireSet("temToggle", "tem");
+  startStage({});
+
+  window.__WZ__ = {
+    S, get ST(){ return ST; }, get IDX(){ return IDX; }, get WL(){ return WL; }, G, REST, get RV(){ return RV; }, FIRST, CH, BANK, MKQ, STEPS, KND, STM,
+    derive, makeQ, okQ, qSig, DEFQ, sceneAt, sceneRaw, frame, ovFor, resFor, boxOf, hitB, txW, needLive, onAct, liveOn, boxAt, rowHTML, tipOf, ownParse, newChal, liveSt, liveCard, liveStory, preS, finS, disS, qLine, glide, moved, onPr, crossPr, cenOK, armOK, TYP,
+    setQuestion, next, back, again, showAll, newQ, draw, setMode, rework, openOwn, closeOwn, useOwn, setCalc, setLens, vote, get shell(){ return shell; }
+  };
 })();
 </script>
 </body>

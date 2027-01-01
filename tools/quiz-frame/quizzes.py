@@ -48,7 +48,7 @@ quiz('adding-subtracting-fractions', 'online-quizzes/stage-4/number/adding-subtr
 quiz('substitution', 'online-quizzes/stage-4/algebra/substitution.html', 'substitution-quiz',
      'Substitution in Algebra',
      'Ten questions on substitution, Sweet to Extra Hot, in English, Farsi or Arabic. A function machine and the written working show each step; the answer stays hidden until you have answered.',
-     [('/interactive-tools/stage-4/algebra/substitution/', 'Teaching Tool', 'Substitution as a function machine'),
+     [('/interactive-tools/stage-4/algebra/substitution/', 'Teaching Tool', 'What Comes Out? Substitution in Algebra'),
       ('/interactive-tools/stage-4/algebra/substitution/lesson-plan.html', 'Lesson Plan', 'Function machines to substitution'),
       ('/worksheet-creators/stage-4/algebra/substitution.html', 'Worksheet Creator', 'Substitution in Algebra')],
      board='The function machine for this question', css=True)
@@ -56,7 +56,7 @@ quiz('substitution', 'online-quizzes/stage-4/algebra/substitution.html', 'substi
 quiz('reading-a-protractor', 'online-quizzes/stage-4/measurement-space/reading-a-protractor.html', 'reading-a-protractor-quiz',
      'Reading a Protractor',
      'Ten angles to measure with a protractor you drag and turn, Sweet to Spicy, with angle types and reflex angles.',
-     [('/interactive-tools/stage-4/measurement-space/reading-a-protractor/', 'Teaching Tool', 'Protractor Angle Explorer'),
+     [('/interactive-tools/stage-4/measurement-space/reading-a-protractor/', 'Teaching Tool', 'Which Zero? Measuring Angles with a Protractor'),
       ('/online-quizzes/stage-4/measurement-space/angle-relationships.html', 'Angle Relationships Quiz', 'Angles at a point, parallel lines')],
      board='The protractor and the angle', css=True)
 

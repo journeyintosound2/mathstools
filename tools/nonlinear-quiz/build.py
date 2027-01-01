@@ -40,13 +40,16 @@ PATCH = {
     ("window.__LRQ_DEBUG__", "window.__NLQ_DEBUG__"),
   ],
   "c3_inputs.js": [('eqn:"Type an equation, like y = 2x + 1."', 'eqn:"Type an equation, like y = 3x² + 1 or y = 2ˣ.", make:"Drag the points first, to make your graph."')],
-  "c4_items.js": [("Object.assign(S.set, { what:false, form:\"frac\" }, set || {});", "Object.assign(S.set, SETQ, set || {});")],
+  "c4_items.js": [("pic:o.pic || \"\", steps:[step],", "pic:o.pic || \"\", live:o.live || null, steps:[step],"), ("Object.assign(S.set, { what:false, form:\"frac\" }, set || {});", "Object.assign(S.set, SETQ, set || {});")],
   "c6_paper.js": [("window.__LRQ_DEBUG__", "window.__NLQ_DEBUG__")],
   "c7_model.js": [
     ('const DROPS = new Set(["pred", "spot", "find", "live", "best", "if", "ifs", "what"]);', 'const DROPS = new Set(["pred", "guess", "vote", "vote2", "live", "riddle", "gone", "same", "shape", "what", "half"]);'),
     ("  const st = E.ST, only =", "  const was = Object.keys(E.IDX).sort((a, b) => E.IDX[a] - E.IDX[b]), st = E.ST, only ="),
     ("st.forEach((s, i) => { E.IDX[s.id] = i; });\n", "st.forEach((s, i) => { E.IDX[s.id] = i; });\n  /* a picture asks “is this before or after step …?”: a step that was left out keeps its place, between the two on each side of it */\n  let at = 0; was.forEach(id => { if(E.IDX[id] != null) at = E.IDX[id]; else E.IDX[id] = at + .5; });\n"),
     ('Object.assign(S.set, { what:false, form:"frac" }, it.set || {});', "Object.assign(S.set, SETQ, it.set || {});"),
+    ("Object.assign(S, TRANSIENT, { votes:{} });", "Object.assign(S, TRANSIENT, { votes:{} }, it.live ? { live:Object.assign({}, it.live) } : {});"),
+    # a step that is dragged in the tool stands still here, where the question put it
+    ("  dropSteps(it); E.reset(); hintKey", "  if(it.live) E.ST.forEach(s => { s.hands = false; });\n  dropSteps(it); E.reset(); hintKey"),
   ],
   "c8_marking.js": [
     ('  if(s.t === "eqn"){\n', '  if(s.t === "form") return markForm(it, s);\n  if(s.t === "make") return markMake(it, s);\n  if(s.t === "eqn") return markEqn(it, s);\n  if(false){\n'),

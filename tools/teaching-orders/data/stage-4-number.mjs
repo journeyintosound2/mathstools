@@ -33,7 +33,7 @@ export default [
     { t: 'How much of one whole?', ids: ['equivalence', 'fdp-conversions', 'order-fdp'], steps: [
       ['How much of one whole is it?', 'fraction-bar-number-line 1* 2', 'fraction-thinking-quest', 'fraction-grid-number-line A,B', 'Cut one into 4, and take 3 of them.'],
       ['Is it still the same amount?', 'which-is-bigger 1 2*', '', 'comparing-fractions-and-decimals A,B,C', 'More pieces, but smaller ones.'],
-      ['How else could we write it?', 'fraction-grid-number-line; fraction-to-percentage 1* 2', 'fraction-to-percentage', 'fraction-to-percentage A,B,C', '¾ is 75 out of every 100.'],
+      ['How else could we write it?', 'fraction-grid-number-line; fraction-to-percentage 1* 2* 3', 'fraction-to-percentage', 'fraction-to-percentage A,B,C', '¾ is 75 out of every 100.'],
       ['Which is bigger? How do you know?', 'which-is-bigger 3* 4*', 'compare-and-order', 'comparing-fractions-and-decimals D,E,G', 'Same number of pieces, bigger pieces.'] ] },
     { t: 'Close, or never-ending?', ids: ['round-decimals', 'terminating-recurring', 'irrational'], steps: [
       ['Which one is it closer to?', 'rounding-decimals 1* 3*', 'decimal-zoom', 'comparing-fractions-and-decimals J', '5.87 is closer to 5.9 than to 5.8.'],
@@ -42,14 +42,14 @@ export default [
     { t: 'Join, take a part, see how many fit', ids: ['add-subtract', 'multiply-divide'], steps: [
       ['Can we count these together yet?', 'adding-fractions 1* 2*', 'adding-subtracting-fractions', 'adding-subtracting-fractions A,B,C', 'Not until the pieces match.'],
       ['How do you take 1⅖ from 3?', 'adding-fractions 3 4*', 'mixed-numbers-and-from-a-whole', 'operating-with-fractions-and-decimals A,B,C', 'Cut up one whole, or count up.'],
-      ['What is ⅔ of ¾?', 'multiplying-fractions-area-model; how-many-fit 1* 2', 'fraction-of-amount-division', 'operating-with-fractions-and-decimals G,H; multiplying-fractions A,B', 'A part of a part, so it’s smaller.'],
+      ['What is ⅔ of ¾?', 'multiplying-fractions-area-model 1* 2; how-many-fit 1*', 'multiplying-fractions', 'operating-with-fractions-and-decimals G,H; multiplying-fractions A,B', 'A part of a part, so it’s smaller.'],
       ['How many of these fit?', 'how-many-fit 3* 4* 5', 'multiply-and-divide', 'operating-with-fractions-and-decimals J,K,L', 'Smaller pieces, so more of them fit.'] ] },
     { t: '100% of what?', ids: ['one-as-another', 'percentages'], steps: [
       ['What is the whole here?', 'percent-of-what 1* 2*', 'parts-and-percentages', 'working-with-percentages A,B,C,D,E', '45 minutes out of 120 minutes.'],
       ['Up 20%, then down 20%. Are we back?', 'percent-of-what 3* 4*', 'up-down-and-back-to-the-start', 'working-with-percentages F,G,H,I', 'No, it’s 20% of a bigger amount.'],
       ['Is that a good profit?', 'percent-of-what 5', 'gst-profit-and-loss', 'working-with-percentages K,L,M', '$20, but out of what?'] ] } ],
   why: '“Pieces of the same size” does four jobs: comparing, adding, dividing, and lining up decimals. So comparing comes before calculating. Percentages come last: they need the whole named first, and then they multiply.',
-  move: 'Steps 5 to 7 can go anywhere after step 3. The topic also splits well: steps 1 to 9, then 10 to 14 later in the stage. [Fraction of an Amount](fraction-of-amount-division) is the way in to step 10 if your class needs it.',
+  move: 'Steps 5 to 7 can go anywhere after step 3. The topic also splits well: steps 1 to 9, then 10 to 14 later in the stage. [How Much Is One Part?](fraction-of-amount-division) is the way in to step 10 if your class needs it.',
   short: 'Do steps 2, 4, 6, 8, 10, 11, 12 and 13, and only the tabs in bold.',
   hand: 'Cut out [fraction strips](/worksheet-creators/stage-4/number/comparing-fractions-and-decimals.html?types=N) before step 2, and make a [percentage fan](/worksheet-creators/stage-4/number/working-with-percentages.html?types=Q) before step 12.',
   levels: '**Support**: halves, quarters, fifths and tenths, with the bar on show. **Stretch**: find a number between two others, or write a question that has this answer.',

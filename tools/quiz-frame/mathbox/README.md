@@ -18,7 +18,7 @@ MMT_MATHBOX(input, { row, letters:"x", root, pow, or, also, frac, noEq, change, 
 - `MMT_MATHBOX.row(text)`, `.text(row)`, `.view(row)`: from text to a tree, back again, and to HTML with no box.
 
 ## What it does for the student
-- `/` takes what is just before it: `3x/2` puts all of `3x` on top, and `2 1/2` with a space is a mixed number. → comes out of a fraction, a root or a power. A `+`, `−` or `=` typed in a denominator, a root or a power comes out by itself.
+- `/` takes what is just before it: `3x/2` puts all of `3x` on top, and `2 1/2` with a space is a mixed number. → comes out of a fraction, a root or a power. A `+`, `−` or `=` typed in a denominator, a root or a power comes out by itself. So does a letter after a number in a denominator (`5/3x` is five thirds of x), unless the box is made with `low:true`: then the letter stays underneath (`5/3x` is 5 over 3x).
 - `*` and `x`: `*` is ×. A letter next to a number means times.
 - On a tablet or a phone the tablet's own keyboard stays away (`inputmode="none"`). The keys are there with digits on the left, seven to a row.
 - Click or tap to put the caret anywhere. The arrow keys go through fractions and roots.

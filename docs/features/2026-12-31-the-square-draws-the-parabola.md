@@ -44,3 +44,22 @@ On *Why two?* and *Share first*, a line leads on to Growing Steps ("Stage 5: the
 ## Tested
 Label and overlap audit of every step, answer and random place at seven screen and text sizes: 4,494 checks, 0 problems. Real mouse drags at 1366 × 768 and touch drags at 390 × 844. The links from Two Ways Back at four sizes.
 Test hook `window.__GST__`. Source `tools/tool-shell/src/growing-steps.html`; nothing in `tools/relate/` changed.
+
+## The Parabolas quiz asks about it (later the same day; Jeff's yes, 12:04 pm)
+
+Five new kinds of question in `tools/nonlinear-quiz/parts/q_pb.js`; run `python3 tools/nonlinear-quiz/build.py`. The quiz is still 10 questions a level; where two older kinds asked much the same thing, a paper now takes one of them.
+
+| Kind | Level | What it asks |
+|---|---|---|
+| `pb-side` | Sweet | A square stands from 0 to −3. How long is its side, and what is its area? (A side of −3, or an area of −9, gets its own reply.) |
+| `pb-draw` | Sweet, Mild | Slide x from −4 to 4. What does the corner draw, and what does the dot as high as the area draw? Four small drawings to choose from |
+| `pb-half` | Mild, Medium | A side less than 1: its area, and which graph is higher there |
+| `pb-two` | Mild, Medium | Which picture has an area of 2x²? Of (2x)²? |
+| `pb-less` | Medium | For which values of x is x² less than x? |
+
+- The board beside a question is Growing Steps' own square. It stands still where the question put it (`live` on an item), and the dot and the curve come only after the answer is checked.
+- A step that is left out of a model now keeps its place between its neighbours, so "is this before step …?" is still answered rightly (`c7_model.js` patch in `build.py`).
+- `tools/data-quiz/quiz-extra.css`: one rule, a space that was missing after bold words in the line under the board.
+- The Non-linear A teaching order's *What can move* says that the quiz's Sweet level starts with its steps 1 and 2.
+- The two worksheet cores built from the same sources are unchanged. The worksheet creator has no questions on this yet.
+- Checked: 3,363 play checks of the five quizzes, 0 wrong; 4,593 questions worked out again in Python, 0 wrong; 1,920 screens at six sizes, 0 faults.

@@ -304,7 +304,30 @@ window.MMT_TOOL_FAMILIES = {
     "/interactive-tools/stage-3/number/multiply-divide-by-ten/flash-cards.html",
     "/interactive-tools/stage-3/number/multiply-divide-by-ten/student-flash.html"
   ],
+  "/interactive-tools/stage-3/number/build-a-million/": [
+    "/interactive-tools/stage-3/number/build-a-million/lesson-plan.html",
+    "/worksheet-creators/stage-3/number/build-a-million.html",
+    "/online-quizzes/stage-3/number/build-a-million.html",
+    "/online-quizzes/stage-2/number/build-ten-thousand.html"
+  ],
+  "/interactive-tools/stage-3/number/between-which-two/": [
+    "/interactive-tools/stage-3/number/between-which-two/lesson-plan.html",
+    "/worksheet-creators/stage-3/number/between-which-two.html",
+    "/online-quizzes/stage-3/number/between-which-two.html",
+    "/online-quizzes/stage-2/number/between-which-two.html",
+    "/online-quizzes/stage-3/number/whole-number-zoom.html"
+  ],
+  "/interactive-tools/stage-3/number/cut-it-in-ten/": [
+    "/interactive-tools/stage-3/number/cut-it-in-ten/lesson-plan.html",
+    "/worksheet-creators/stage-3/number/cut-it-in-ten.html",
+    "/online-quizzes/stage-3/number/cut-it-in-ten.html",
+    "/online-quizzes/stage-2/number/cut-it-in-ten.html"
+  ],
   "/interactive-tools/stage-3/number/partition-splitter/": [
+    "/interactive-tools/stage-3/number/partition-splitter/lesson-plan.html",
+    "/worksheet-creators/stage-3/number/same-number-new-name.html",
+    "/online-quizzes/stage-3/number/same-number-new-name.html",
+    "/online-quizzes/stage-2/number/same-number-new-name.html",
     "/interactive-tools/stage-3/number/partition-splitter/partition-flash.html",
     "/interactive-tools/stage-3/number/partition-splitter/student-flash.html"
   ],
@@ -381,7 +404,8 @@ window.MMT_TOOL_FAMILIES = {
     "/interactive-tools/stage-4/number/integer-combined-signs/lesson-plan.html"
   ],
   "/interactive-tools/stage-4/number/multiplying-fractions-area-model/": [
-    "/worksheet-creators/stage-4/number/multiplying-fractions.html"
+    "/worksheet-creators/stage-4/number/multiplying-fractions.html",
+    "/online-quizzes/stage-4/number/multiplying-fractions.html"
   ],
   "/interactive-tools/stage-4/number/negatives-on-the-number-line/": [
     "/worksheet-creators/stage-4/number/negatives-on-the-number-line.html",
@@ -635,6 +659,13 @@ window.MMT_TOOL_FAMILIES = {
     "/online-quizzes/stage-5/algebra/expanding-brackets/two-brackets.html",
     "/online-quizzes/stage-5/algebra/expanding-brackets/mixed.html"
   ],
+  "/interactive-tools/stage-5/algebra/where-did-the-x-go/": [
+    "/interactive-tools/stage-5/algebra/where-did-the-x-go/lesson-plan.html",
+    "/worksheet-creators/stage-5/algebra/multiplying-and-dividing-algebraic-fractions.html",
+    "/online-quizzes/stage-5/algebra/multiplying-and-dividing-algebraic-fractions/multiplying-algebraic-fractions.html",
+    "/online-quizzes/stage-5/algebra/multiplying-and-dividing-algebraic-fractions/dividing-algebraic-fractions.html",
+    "/online-quizzes/stage-5/algebra/multiplying-and-dividing-algebraic-fractions/algebraic-fractions-all-four.html"
+  ],
   "/interactive-tools/stage-5/algebra/algebraic-fractions/": [
     "/worksheet-creators/stage-5/algebra/algebraic-fractions.html",
     "/online-quizzes/stage-5/algebra/algebraic-fractions.html",
@@ -758,6 +789,10 @@ window.MMT_TOOL_FAMILIES = {
     "/online-quizzes/stage-4/measurement-space/angle-chase/parallel-lines.html",
     "/online-quizzes/stage-4/measurement-space/angle-chase/reason-it-out.html",
     "/online-quizzes/stage-4/measurement-space/angle-chase/mixed.html"
+  ],
+  "/interactive-tools/stage-4/measurement-space/angles-parallel-lines/": [
+    "/worksheet-creators/stage-4/measurement-space/parallel-lines-slide-turn-explain.html",
+    "/online-quizzes/stage-4/measurement-space/parallel-lines-slide-turn-explain.html"
   ],
   "/interactive-tools/stage-4/measurement-space/reading-a-protractor/": [
     "/online-quizzes/stage-4/measurement-space/reading-a-protractor.html"
