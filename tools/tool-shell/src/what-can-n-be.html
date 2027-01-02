@@ -667,7 +667,7 @@
   /* ---------------- which picture, on which step ---------------- */
   const askOf = (s, v) => s.ask && s.stV && v != null ? s.stV(v) : null, f0 = z => typeof z === "function" ? z() : z;
   const cardSt = () => { const s = ST[1]; let z = s && s.st0 ? f0(s.st0) : { m:"ex", s:"n" }; if(z.hand) z = Object.assign({}, z, { hand:0 }); return S.q.k === "clu" || S.q.k === "odd" ? Object.assign({}, z, { cl:null }) : z; };
-  const preS = k => k <= 0 ? cardSt() : ST[k].st0 ? f0(ST[k].st0) : finS(k - 1), finS = k => k <= 0 ? cardSt() : ST[k].fin ? ST[k].fin() : askOf(ST[k], ST[k].ask && ST[k].ask.ok) || preS(k), disS = k => k <= 0 ? cardSt() : askOf(ST[k], S.votes[ST[k].id]) || preS(k);
+  const preS = k => k <= 0 ? cardSt() : ST[k].st0 ? f0(ST[k].st0) : finS(k - 1), finS = k => k <= 0 ? cardSt() : ST[k].fin ? ST[k].fin() : askOf(ST[k], ST[k].ask && ST[k].ask.ok) || preS(k), disS = k => k <= 0 ? cardSt() : nowPic(ST[k]) || preS(k);
   const M1 = { st:stS, ar:arS, sh:shS, ca:caS, it:itS, un:unS, cd:cdS, ex:exS };
   const same = (A, B) => A.m === B.m && (A.m === "st" ? A.rows.join("|") === B.rows.join("|") : A.m === "it" ? A.G.map(g => g.w + g.k + g.l).join() === B.G.map(g => g.w + g.k + g.l).join() : A.m === "ex" ? A.s === B.s : A.m === "un" ? (A.p < 3) === (B.p < 3) : A.m === "ca" ? A.T.length === B.T.length : A.m === "cd" ? A.C.join() === B.C.join() : A.m !== "ar" || A.S.length === B.S.length);
   function drawS(sp, b, A, B, t, o){
@@ -679,8 +679,8 @@
     if(G.card || k === 0){ G.rc = { x0:b.x, x1:b.x + b.w, y0:b.y, y1:b.y + b.h }; const c = cardSt(); drawS(sp, b, c, c, 1); return sp; }
     const L = liveAt(k), s = ST[k]; if(L){ const B = liveSt(L), lm = S.lm && S.run && S.run.lm ? S.lm : null; drawS(sp, b, lm ? lm.A : B, B, lm ? ease(lm.t) : 1); return sp; }
     const A = disS(k - 1), B = preS(k); if(G.e < 1){ drawS(sp, b, A, isS(k, "live") ? liveSt(needLive()) : B, G.e); return sp; }
-    const v = S.votes[s.id], C = askOf(s, v); if(!C){ drawS(sp, b, B, B, 1); return sp; }
-    const t = RV.id === s.id && RV.key === qKey ? RV.t : 1; if(t < 1) drawS(sp, b, RV.st || (RV.from != null ? askOf(s, RV.from) || B : B), C, C.scan || C.sl && C.sl.scan ? t : ease(t)); else drawS(sp, b, C, C, 1); return sp;
+    const v = S.votes[s.id], C = nowPic(s); if(!C){ drawS(sp, b, B, B, 1); return sp; }
+    const t = RV.id === s.id && RV.key === qKey ? RV.t : 1; if(t < 1) drawS(sp, b, RV.st || (RV.from != null ? fromPic(s, RV.from) || B : B), C, C.scan || C.sl && C.sl.scan ? t : ease(t)); else drawS(sp, b, C, C, 1); return sp;
   }
 
   /* ---------------- hands: a knob slides along the line ---------------- */

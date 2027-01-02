@@ -330,6 +330,11 @@
     .ovLabs.pos span:last-child{ transform:translateX(-100%); }
     .famPick{ display:grid; grid-template-columns:1fr 1fr; gap:4px; margin-top:.35em; }
     .famPick .ovChip{ padding:4px 8px; font-size:.78em; box-shadow:none; white-space:normal; text-align:left; border-radius:9px; line-height:1.2; justify-content:flex-start; }
+    /* a letter on each choice, for a class that holds its answers up. nl: the choice is a letter or a name already. num: 1, 2, 3, where the choices name points */
+    .ovCard, .ovRow, .stackPick{ counter-reset:abc; }
+    .ovChip[data-act="vote"]:not(.nl){ counter-increment:abc; position:relative; display:inline-flex; align-items:center; gap:.5em; } .ovChip[data-act="vote"]:not(.nl)::before{ content:counter(abc, upper-alpha); flex:none; width:1.65em; height:1.65em; margin:-.2em 0 -.2em -.15em; border-radius:50%; display:grid; place-items:center; background:#0f172a; color:#fff; font:900 .92em/1 var(--uiFont); } .ovChip[data-act="vote"].num::before{ content:counter(abc); }
+    .ovChip[data-act="vote"]:is(.ok, .cOk)::before{ background:#15803d; } .ovChip[data-act="vote"]:is(.no, .cNo)::before{ background:#b91c1c; } .ovChip[data-act="vote"].pick::before{ background:#9d174d; }
+    @media (max-width:640px){ .ovRow > .ovChip[data-act="vote"]{ max-width:100%; white-space:normal; text-align:left; line-height:1.25; border-radius:18px; } }
     .stmt{ letter-spacing:.02em; }
     .stmt .pt{ font-weight:700; }
     .slot{ display:inline-block; min-width:1.05em; border-bottom:.08em solid var(--line-soft); margin:0 .04em; text-align:center; color:var(--unk); }
@@ -2728,9 +2733,9 @@
     if(!q || !id || G.card) return out;
     const top = (key, html) => out.push({ key, place:KIND_TOP, html, on:true });
     const side = (key, html, hh) => out.push({ key, place:KIND_SIDE, html, hh, on:true });
-    const chip = (act, v, t, st) => `<button type="button" class="ovChip${st || ""}" data-act="${act}" data-v="${v}">${t}</button>`;
+    const chip = (act, v, t, st) => `<button type="button" class="ovChip${st || ""}" data-act="${act}" data-v="${v}">${act === "vote" ? `<span>${t}</span>` : t}</button>`;
     if(q.tab === 1){
-      if(id === "pick") top("pick", `<div class="ovRow"><span class="ovAsk">The same shape as the photo:</span>${R.copies.map(c => chip("vote", c.L, `copy ${c.L}`, S.vote === c.L ? " pick" : "")).join("")}</div>`);
+      if(id === "pick") top("pick", `<div class="ovRow"><span class="ovAsk">The same shape as the photo:</span>${R.copies.map(c => chip("vote", c.L, `copy ${c.L}`, S.vote === c.L ? " nl pick" : " nl")).join("")}</div>`);
       if(id === "drag"){
         if(!S.live || S.live.tab !== 1) S.live = { tab:1, W:R.copies[R.right].W, H:R.copies[R.right].H };
         const L = S.live, a = L.W / R.w, b = L.H / R.h, ok = Math.abs(a - b) < 1e-9;
@@ -2784,7 +2789,7 @@
       }
     }
     if(q.tab === 3){
-      if(id === "pick"){ const v = S.vote; top("pick", `<div class="ovRow"><span class="ovAsk">${R.L[0]} matches</span>${R.Lset.map(l => chip("vote", l, l, v === l ? " pick" : "")).join("")}</div>`); }
+      if(id === "pick"){ const v = S.vote; top("pick", `<div class="ovRow"><span class="ovAsk">${R.L[0]} matches</span>${R.Lset.map(l => chip("vote", l, l, v === l ? " nl pick" : " nl")).join("")}</div>`); }
       if(id === "name" || id === "msides" || id === "mangs"){
         const tri = R.n === 3 ? "△" : "";
         top("name", `<div class="ovRow"><span class="ovBig stmt" style="font-size:${(G.u * 1.55).toFixed(0)}px">${tri}${R.L.map((l, i) => PCOL(i, PT(l))).join("")} <span class="op">~</span> ${tri}${R.lab.map((l, i) => PCOL(i, PT(l))).join("")}</span></div>`);
@@ -2807,7 +2812,7 @@
     if(q.tab === 4){
       if(id === "pick"){
         const v = S.vote, ok = (R.unkIn === 2) === (R.k.v > 1) ? "more" : "less";
-        const st = key => v == null ? "" : key === v ? (key === ok ? " ok" : " no") : key === ok ? " ok" : "";
+        const st = key => v == null ? "" : key === v ? (key === ok ? " ok" : " no") : "";
         top("pick", `<div class="ovRow"><span class="ovAsk">x is</span>${chip("vote", "more", `more than ${vs(R.known)}`, st("more"))}${chip("vote", "less", `less than ${vs(R.known)}`, st("less"))}</div>`);
       }
       if(R.kind !== "circ" && atS(k, "table")) side("tbl", cardWrap(`<div class="ovNote">The ratio table</div>${ratioTable(R, atS(k, "x"))}`), G.u * 6.5);
@@ -2832,7 +2837,7 @@
         if(opts.length < 3) opts.push(area ? k0 ** 3 : k0);
         opts.sort((a, b) => a - b);
         const ok = String(area ? k0 * k0 : k0 ** 3);
-        const st = key => v == null ? "" : key === v ? (key === ok ? " ok" : " no") : key === ok ? " ok" : "";
+        const st = key => v == null ? "" : key === v ? (key === ok ? " ok" : " no") : "";
         top("pick", `<div class="ovRow"><span class="ovAsk">${area ? "Small squares" : "Small cubes"}:</span>${[...new Set(opts)].map(o => chip("vote", String(o), String(o), st(String(o)))).join("")}</div>`);
       }
       if(id === "rule") side("rule", cardWrap(`<table class="rt kt"><tr><th>k</th><th>lengths</th><th>areas</th>${area ? "" : "<th>volumes</th>"}</tr>${[1, 2, 3, 4].map(m => `<tr><td>${m}</td><td>× ${m}</td><td>× ${m * m}</td>${area ? "" : `<td>× ${m ** 3}</td>`}</tr>`).join("")}</table>`), G.u * 8);

@@ -279,14 +279,29 @@
   const sayIt = (key, head, body, cls) => G.wide ? { key, place:"side", html:cardWrap((head ? `<div class="vHead">${head}</div>` : "") + body, cls == null ? "sayC" : cls) } : { key, place:"top", html:`<div class="ovRow">${head ? `<span class="ovAsk">${head}</span>` : ""}${body}</div>` };
   /* a question can have more than one right answer (also) */
   const rightA = (a, v) => v === a.ok || !!(a.also && a.also.includes(v));
+  /* a letter in front of each choice, for a class that holds its answers up. 1, 2, 3 when the question or a choice names points, bags or angles that are letters already, and all through a tool that sets PTSON, because its pictures have points called A, B and C */
+  const abcOf = (L, q) => { const T = L.concat(q || "").map(t => String(t || "").replace(/<[^>]+>/g, "").replace(/°C/g, "°").trim()), num = !T.slice(0, L.length).some(t => /^[1-4](?![\d°])/.test(t)) && (typeof PTSON !== "undefined" || T.some(t => /\bA\b(?! [a-z\d])|\b[B-H]\b|\b(?!([A-H])\1)[A-H]{2,4}\b/.test(t)) || T.filter(t => /^[a-h]$/.test(t)).length > 1); return L.map((t, i) => L.length < 2 ? "" : num ? String(i + 1) : "ABCDEFGH"[i]); };
+  /* a choice that isn’t right is marked and answered, and the right one stays hidden until it is pressed or asked for. Not for a prediction (hold), or a step that is done by dragging: those answer in their own way */
+  const MISSED = { k:-1, by:{} }, missedOf = id => { if(MISSED.k !== qKey){ MISSED.k = qKey; MISSED.by = {}; } return MISSED.by[id] || (MISSED.by[id] = []); }, lastMissed = id => missedOf(id).slice(-1)[0], pressedOn = id => S.votes[id] != null ? S.votes[id] : lastMissed(id);
+  /* may: [values] that are fair but don’t finish the job. They aren’t wrong, the class can carry on from them, and the right one still isn’t shown */
+  const mayA = (a, v) => !!(a.may && a.may.includes(v));
+  const judgedQ = st => { const a = st && st.ask; return !!a && !a.hold && !st.put && !st.slide && !st.hand && a.opts.length > 1 && a.opts.some(o => rightA(a, o[0])); };
+  const canShow = st => judgedQ(st) && S.votes[st.id] == null && missedOf(st.id).length > 0 && st.ask.opts.length - missedOf(st.id).length > 1;
+  const showBtn = c => `<button type="button" class="${c}" data-act="showans">Show the answer</button>`, showAnswer = () => { const st = ST[S.step]; if(canShow(st)) vote(st.ask.ok); };
+  /* a reply to a wrong choice can work the question out: its last number is covered until the answer is out */
+  const replyTo = (a, v, open) => { let w = a.why && a.why[v]; if(!w || open || a.hold || rightA(a, v)) return w; const r = (a.opts.find(o => o[0] === a.ok) || [])[1]; const p = r == null ? "" : r.replace(/<[^>]+>/g, ""); if(!p || p.length > 14) return w; [r, p].forEach(r => ["= ", "=\u00a0", ", then "].forEach(e => { w = w.split(e + r).map((t, i) => i && /^(?![\w½⅓⅔¼¾²³]|[.,\u202f]\d|<su)/.test(t) ? "?" + t : i ? r + t : t).join(e); })); return w; };
+  /* for the tools with a picture for each choice (stV): the picture that goes with what has been pressed. After a wrong choice, what that choice looks like, if it has a picture of its own, and never the right one */
+  function missPic(s, v){ const A = askOf(s, v); return A && JSON.stringify(A) !== JSON.stringify(askOf(s, s.ask.ok)) ? A : null; }
+  function nowPic(s){ const v = S.votes[s.id]; if(v != null) return askOf(s, v); const m = judgedQ(s) ? lastMissed(s.id) : null; return m == null ? null : missPic(s, m); }
+  function fromPic(s, v){ return judgedQ(s) && missedOf(s.id).includes(v) ? missPic(s, v) : askOf(s, v); }
   function ovFor(k, e){
     const st = ST[k], out = []; if(e == null) e = 1;
     if(!S.q || !st || G.card) return out;
     if(st.ask){
-      const a = st.ask, v = S.votes[st.id], cls = o => v == null ? "" : a.hold ? (o === v ? " pick" : "") : rightA(a, o) ? " ok" : o === v ? " no" : "";
-      const gph = a.opts.some(o => o[2]), body = gph ? `<div class="gphs">${a.opts.map(([o, t, svg], i) => `<button type="button" class="ovChip gph${cls(o)}" data-act="vote" data-v="${o}" aria-label="${esc(t || "Graph " + "ABCD"[i])}"><b>${"ABCD"[i]}</b>${svg}</button>`).join("")}</div>` + (a.note ? `<div class="vSay ask">${a.note}</div>` : "")
-        : (h => G.wide ? `<div class="askL${a.opts.every(o => o[1].replace(/<[^>]+>/g, "").length < 8) ? " two" : ""}">${h}</div>` : h)(a.opts.map(([o, t]) => chip("vote", o, `<span>${NB(t)}</span>`, cls(o))).join(""));   // one child: a button is a flex box, and its gap would come between x and its subscript
-      const why = !a.hold && v != null && a.why && a.why[v] ? `<div class="vSay${rightA(a, v) ? " good" : ""}">${NB(a.why[v])}</div>` : "";
+      const a = st.ask, v = S.votes[st.id], J = judgedQ(st), M = J ? missedOf(st.id) : [], sv = v != null ? v : M[M.length - 1], LT = abcOf(a.opts.map(o => o[1]), a.q), lit = v != null && (J ? !mayA(a, v) : a.opts.length < 2 || rightA(a, v)), cls = o => v == null ? (M.includes(o) ? " no" : "") : a.hold ? (o === v ? " pick" : "") : lit && rightA(a, o) ? " ok" : o === v || M.includes(o) ? " no" : "";
+      const gph = a.opts.some(o => o[2]), body = gph ? `<div class="gphs">${a.opts.map(([o, t, svg], i) => `<button type="button" class="ovChip gph${cls(o)}" data-act="vote" data-v="${o}" aria-label="${esc(t || "Graph " + "ABCD"[i])}"><b>${LT[i] || "ABCD"[i]}</b>${svg}</button>`).join("")}</div>` + (a.note ? `<div class="vSay ask">${a.note}</div>` : "")
+        : (h => G.wide ? `<div class="askL${a.opts.every(o => o[1].replace(/<[^>]+>/g, "").length < 8) ? " two" : ""}">${h}</div>` : h)(a.opts.map(([o, t], i) => `<button type="button" class="ovChip${LT[i] ? " abc" : ""}${cls(o)}" data-act="vote" data-v="${o}"${LT[i] ? ` data-l="${LT[i]}"` : ""}><span>${NB(t)}</span></button>`).join(""));   // one child: a button is a flex box, and its gap would come between x and its subscript
+      const rp = !a.hold && sv != null ? replyTo(a, sv, v != null) : "", why = rp ? `<div class="vSay${rightA(a, sv) ? " good" : ""}">${NB(rp)}</div>${canShow(st) ? `<div class="ovBtns shA">${showBtn("ovChip")}</div>` : ""}` : "";
       out.push(sayIt("ask", a.q, body + (G.wide ? why : ""), ""));
     }
     else if(st.side) out.push({ key:st.sideKey || "side", place:"side", live:true, html:cardWrap(st.side(k, e)) });
@@ -382,7 +397,7 @@
     const quick = ST[S.step] && ST[S.step].lin;
     WL.forEach((x, i) => {
       const el = rows[i]; if(!el) return;
-      const a = x.s < S.step ? 1 : x.s > S.step ? 0 : quick && x.end ? seg(S.pr, .86, 1) : quick ? seg(S.pr, 0, .12) : seg(S.pr, .35, .9), gone = x.until != null && S.step >= (IDX[x.until] == null ? 1e9 : IDX[x.until]) || x.gate && S.step === x.s && S.votes[x.gate] == null;
+      const a = x.s < S.step ? 1 : x.s > S.step ? 0 : quick && x.end ? seg(S.pr, .86, 1) : quick ? seg(S.pr, 0, .12) : seg(S.pr, .35, .9), gone = x.until != null && S.step >= (IDX[x.until] == null ? 1e9 : IDX[x.until]) || x.gate && S.step === x.s && (x.live ? pressedOn(x.gate) : S.votes[x.gate]) == null;
       el.style.opacity = a.toFixed(3);
       el.style.display = a <= .001 && !x.keep || gone ? "none" : "";
       el.setAttribute("aria-hidden", a <= .001 ? "true" : "false");
@@ -423,8 +438,8 @@
   { const cv = $("qVeil"), under = e => e.target !== cv && !e.target.classList.contains("qPop") ? null : document.elementsFromPoint(e.clientX, e.clientY).map(n => n.closest(".modeBtn")).find(n => n && !n.disabled) || null; cv.addEventListener("click", e => { const b = under(e); if(b){ e.stopImmediatePropagation(); b.click(); } }, true); cv.addEventListener("pointermove", e => { cv.style.cursor = under(e) ? "pointer" : ""; }); }
   /* on a narrow board there is no room beside the picture: what an answer means is said here, in place of the tip */
   /* a step may carry back(long): what the class called at the start, said after a right answer; back(true) is its longest form, for the space it needs */
-  const whyOf = (s, v, long) => { const a = s.ask, w = !G.wide && a && !a.hold && v != null && a.why && a.why[v], r = w && rightA(a, v); return w ? `<span class="hw${r ? " good" : ""}">${NB(w)}</span>${r && s.back ? NB(s.back(long)) : ""}` : ""; };
-  const hintHTML = s => `<span><b>${ST.indexOf(s)}. ${s.t}</b> ${whyOf(s, S.votes[s.id]) || tipOf(s)}</span>`;
+  const whyOf = (s, v, long) => { const a = s.ask, w = !G.wide && a && !a.hold && v != null && replyTo(a, v, S.votes[s.id] != null), r = w && rightA(a, v); return w ? `<span class="hw${r ? " good" : ""}">${NB(w)}</span>${r && s.back ? NB(s.back(long)) : ""}${!r && (long ? judgedQ(s) : canShow(s)) ? " " + showBtn("hShow") : ""}` : ""; };
+  const hintHTML = s => `<span><b>${ST.indexOf(s)}. ${s.t}</b> ${whyOf(s, pressedOn(s.id)) || tipOf(s)}</span>`;
   function fitHint(hint){
     const key = qKey + "|" + ST.length + "@" + hint.clientWidth + "/" + getComputedStyle(hint).fontSize + G.wide;
     if(key === hintKey) return;
@@ -536,7 +551,8 @@
   /* something on the board that answers the question: G.hits = [{ v, pts }], a way to click a part of a graph */
   const dSeg = (p, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], L2 = dx * dx + dy * dy, t = L2 ? clamp(((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L2, 0, 1) : 0; return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy); };
   const hitPart = p => (ST[S.step] && ST[S.step].ask && ST[S.step].ask.board && atRest() ? G.hits : []).map(h => ({ h, d:Math.min(...h.pts.slice(1).map((q, i) => dSeg(p, h.pts[i], q))) })).filter(x => x.d < 22).sort((a, b) => a.d - b.d).map(x => x.h)[0];
-  function vote(v){ const st = ST[S.step]; if(!st || !st.ask || !atRest()) return; const first = S.votes[st.id] == null; S.votes[st.id] = v; hintKey = ""; REST.clear(); topSig = ""; if(typeof onVote === "function") onVote(st.id, v, first); draw(); }
+  function vote(v){ const st = ST[S.step]; if(!st || !st.ask || !atRest()) return; const a = st.ask, v0 = S.votes[st.id], first = v0 == null, had = first && missedOf(st.id).length, off = (first || mayA(a, v0)) && judgedQ(st) && !rightA(a, v) && !mayA(a, v); if(off){ delete S.votes[st.id]; const M = missedOf(st.id), i = M.indexOf(v); if(i >= 0) M.splice(i, 1); M.push(v); } else S.votes[st.id] = v; hintKey = ""; REST.clear(); topSig = ""; if(typeof onVote === "function" && (!off || st.stV)) onVote(st.id, v, first && !(had && st.stV)); draw(); }
+  $("bHint").addEventListener("click", e => { if(e.target.closest("[data-act=showans]")) showAnswer(); });
   $("boardWrap").addEventListener("pointerdown", e => {
     if(e.target.closest(".ov")) return;
     const p = boardPt(e), h = hitPart(p);
@@ -566,6 +582,7 @@
     /* pressed while the picture is still arriving: finish the movement, then act, or the press is lost */
     if(S.tw && S.tw.dir > 0){ S.pr = 1; S.tw = null; stepDone(); draw(); }
     if(b.dataset.act === "vote"){ vote(b.dataset.v); return; }
+    if(b.dataset.act === "showans"){ showAnswer(); return; }
     onAct(b.dataset.act, b.dataset.v, b);
   });
 

@@ -332,6 +332,12 @@
     .ovLabs.pos span:last-child{ transform:translateX(-100%); }
     .famPick{ display:grid; grid-template-columns:1fr 1fr; gap:4px; margin-top:.35em; }
     .famPick .ovChip{ padding:4px 8px; font-size:.78em; box-shadow:none; white-space:normal; text-align:left; border-radius:9px; line-height:1.2; justify-content:flex-start; }
+    /* every picture here has points called A, B, C, so the choices are 1, 2, 3 */
+    /* a letter on each choice, for a class that holds its answers up. nl: the choice is a letter or a name already. num: 1, 2, 3, where the choices name points */
+    .ovCard, .ovRow, .stackPick{ counter-reset:abc; }
+    .ovChip[data-act="vote"]:not(.nl){ counter-increment:abc; position:relative; display:inline-flex; align-items:center; gap:.5em; } .ovChip[data-act="vote"]:not(.nl)::before{ content:counter(abc); flex:none; width:1.65em; height:1.65em; margin:-.2em 0 -.2em -.15em; border-radius:50%; display:grid; place-items:center; background:#0f172a; color:#fff; font:900 .92em/1 var(--uiFont); } .ovChip[data-act="vote"].num::before{ content:counter(abc); }
+    .ovChip[data-act="vote"]:is(.ok, .cOk)::before{ background:#15803d; } .ovChip[data-act="vote"]:is(.no, .cNo)::before{ background:#b91c1c; } .ovChip[data-act="vote"].pick::before{ background:#9d174d; }
+    @media (max-width:640px){ .ovRow > .ovChip[data-act="vote"]{ max-width:100%; white-space:normal; text-align:left; line-height:1.25; border-radius:18px; } }
     .stmt{ letter-spacing:.02em; }
     .stmt .pt{ font-weight:700; }
     .slot{ display:inline-block; min-width:1.05em; border-bottom:.08em solid var(--line-soft); margin:0 .04em; text-align:center; color:var(--unk); }
@@ -2162,8 +2168,8 @@
     if(!q || !id || G.card) return out;
     const top = (key, html) => out.push({ key, place:KIND_TOP, html, on:true });
     const side = (key, html, hh) => out.push({ key, place:KIND_SIDE, html, hh, on:true });
-    const chip = (act, v, t, st) => `<button type="button" class="ovChip${st || ""}" data-act="${act}" data-v="${v}">${t}</button>`;
-    const voteSt = (key, ok) => S.vote == null ? "" : String(key) === String(S.vote) ? (String(key) === String(ok) ? " ok" : " no") : String(key) === String(ok) ? " ok" : "";
+    const chip = (act, v, t, st) => `<button type="button" class="ovChip${st || ""}" data-act="${act}" data-v="${v}">${act === "vote" ? `<span>${t}</span>` : t}</button>`;
+    const voteSt = (key, ok) => S.vote == null ? "" : String(key) === String(S.vote) ? (String(key) === String(ok) ? " ok" : " no") : "";
     const cornerBtns = n => `<div class="ovBtns"><button type="button" class="ovChip" data-act="less"${n <= 3 ? " disabled" : ""}>− corner</button><button type="button" class="ovChip" data-act="more"${n >= 12 ? " disabled" : ""}>+ corner</button><button type="button" class="ovChip" data-act="reset">Start again</button></div>`;
     if(q.tab === 1){
       if(id === "pred") top("pred", `<div class="ovRow"><span class="ovAsk">They add to</span>${R.opts.map(v => chip("vote", v, v + "°", voteSt(v, R.S))).join("")}</div>`);

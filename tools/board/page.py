@@ -28,6 +28,7 @@ def page(c):
       <!--@BRAND@-->
       <div class="mmtTopTitle">{c['short']}</div>
       <div class="topActions">
+        <!--@INC relate/mode-explore.html@-->
         <div class="menuWrap">
           <button class="btn" id="settingsBtn" type="button" aria-haspopup="true" aria-expanded="false">Settings &#9662;</button>
           <nav class="dropMenu settingsMenu" id="settingsMenu" aria-label="Settings">
@@ -55,7 +56,6 @@ def page(c):
       <section class="card boardCard" id="boardCard">
         <div class="boardTop">
           <div class="modeSwitch" role="tablist" aria-label="What are we doing?">{tabs}
-            <a class="modeBtn go" href="questions.html" title="Questions to check, on a page of their own">{svg('<path d="M8.5 9a3.5 3.5 0 1 1 5 3.2c-1 .5-1.5 1-1.5 2.3"/><path d="M12 18.4v.1"/>')}<span class="txt">Questions</span></a>
           </div>
           <div class="topRight">
             <span class="typeTag {c.get('tagc','purple')}">{c['code']}</span>

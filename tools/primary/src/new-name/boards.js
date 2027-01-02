@@ -35,7 +35,7 @@ const num = v => +String(v).replace(/[^\d]/g, "");
 function fitSet(v, now){ const ok = s => v % T(s[1]) === 0 && v < T(s[0] + 1) && v >= T(s[0] - 1); return [now].concat(SETS).find(ok) || SETS.find(s => v % T(s[1]) === 0 && v < T(s[0] + 1)); }
 const FREE = { sweet:[1, 14], mild:[2, 13], medium:[2, 13, 12], spicy:[2, 9, 10] };
 const trade = BD.page({
-  id:"trade", name:"Trade it", hello:"Carry a piece over the line. Is it still the same number?", tag:"", lab:{ w:"Name", d:"Number", n:"Ways so far" }, key:b => b.v() ? b.name() : "", item:b => b.parts().map(x => `<span>${x[1]}</span>`).join(""),
+  id:"trade", name:"Trade it", hello:"Carry a piece over the line. Is it still the same number?", tag:"", set:"new-name", covered:"wd", bare:true, lab:{ w:"Name", d:"Number", n:"Ways so far" }, key:b => b.v() ? b.name() : "", item:b => b.parts().map(x => `<span>${x[1]}</span>`).join(""),
   make:(h, on) => TB.make(h, { on }), start:l => at(setOf[l], FREE[l]), words:b => b.name(), digits:b => N(b.v()), msg:tmsg, goals:TG,
   put:(b, v, k) => { if(k === "set"){ const s = v.split(".").map(Number); b.load({ hi:s[0], lo:s[1], c:{ [s[0]]:2, [s[0] - 1]:13, ...(s[0] - s[1] > 1 ? { [s[1]]:12 } : {}) } }); return true; } const n = num(v), s = n && fitSet(n, [b.hi(), b.lo()]); if(!s) return false; b.load({ hi:s[0], lo:s[1], c:TB.std(n, s[0], s[1]) }); return true; },
   sheet:b => `<h3>The pieces</h3><div class="seg four">${SETS.map(s => `<button type="button" data-bput="${s.join(".")}" data-bkind="set" aria-pressed="${b.hi() === s[0] && b.lo() === s[1]}">${cap(UNIT[s[0]])}${s[0] - s[1] > 1 ? " to " : " and "}${UNIT[s[1]]}</button>`).join("")}</div>` + more,
@@ -68,7 +68,7 @@ const q = new URLSearchParams(location.search); let first = num(q.get("n") || ""
 const LEN = S2 ? { sweet:3, mild:4, medium:5, spicy:6 } : { sweet:4, mild:7, medium:8, spicy:9 }; let lv = "sweet";
 const make = L => S2 || L < 7 ? digs(L) : digs(L - 3) * 1000;
 const foldB = BD.page({
-  id:"fold", name:"Fold it", hello:"Push two digits together. What does it say now?", tag:"", lab:{ w:"Name", d:"Number", clear:"Open all", next:"Say the next one first. Then press." }, key:b => b.name(),
+  id:"fold", name:"Fold it", hello:"Push two digits together. What does it say now?", tag:"", set:"new-name", covered:"wd", lab:{ w:"Name", d:"Number", ask:"", clear:"Open all", next:"Say the next one first. Then press." }, key:b => b.name(),
   make:(x, on) => FB.make(x, { on, N:S2 ? 6 : 9, fresh:() => make(LEN[lv]) }), start:l => { lv = l; const n = first || { sweet:S2 ? 476 : 3456, mild:M(3456), medium:S2 ? 34560 : 34560000, spicy:S2 ? 345600 : 345600000 }[l]; first = 0; return fold(n); }, words:b => b.name(), digits:b => N(b.v()), msg:fmsg, goals:FG,
   put:(b, v) => { const n = num(v); return n ? b.set(n) : false; }, sheet:() => more, print:b => `board=fold&n=${b.v()}&at=${b.at().join(".")}`
 });

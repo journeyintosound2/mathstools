@@ -454,6 +454,11 @@
     .ovCard .verdict{ margin-top:.5em; }
     .boardWrap.pointer{ cursor:pointer; }
     @media (max-width:700px){ .ansBox{ font-size:1.05em; padding:.3em .6em; } .askQ, .quote{ font-size:1.05em; } .cmp{ grid-template-columns:1fr 1fr; } .ovCard .stackPick{ gap:.3em; } .stackPick .ovChip{ padding:.4em .65em; } .facts{ grid-template-columns:1fr 1fr; } }
+    /* a letter on each choice, for a class that holds its answers up. nl: the choice is a letter or a name already. num: 1, 2, 3, where the choices name points */
+    .ovCard, .ovRow, .stackPick{ counter-reset:abc; }
+    .ovChip[data-act="vote"]:not(.nl){ counter-increment:abc; position:relative; display:inline-flex; align-items:center; gap:.5em; } .ovChip[data-act="vote"]:not(.nl)::before{ content:counter(abc, upper-alpha); flex:none; width:1.65em; height:1.65em; margin:-.2em 0 -.2em -.15em; border-radius:50%; display:grid; place-items:center; background:#0f172a; color:#fff; font:900 .92em/1 var(--uiFont); } .ovChip[data-act="vote"].num::before{ content:counter(abc); }
+    .ovChip[data-act="vote"]:is(.ok, .cOk)::before{ background:#15803d; } .ovChip[data-act="vote"]:is(.no, .cNo)::before{ background:#b91c1c; } .ovChip[data-act="vote"].pick::before{ background:#9d174d; }
+    @media (max-width:640px){ .ovRow > .ovChip[data-act="vote"]{ max-width:100%; white-space:normal; text-align:left; line-height:1.25; border-radius:18px; } }
     /* four tabs and the buttons stay on one row on a laptop */
     @media (min-width:701px){ .modeBtn .txt small{ display:none; } }
     @media (min-width:981px) and (max-width:1300px){ .app.tightA .modeBtn .sym{ display:none; } .app.tightA .modeBtn{ padding:8px 7px; } .topRight{ gap:7px; } }
@@ -2049,8 +2054,8 @@
     const q = S.q, id = ST[k] ? ST[k].id : "", R = S.R, out = [], V = S.votes, u = G.u;
     if(!q || !id || G.card || !k) return out;
     const side = (html, cls) => out.push({ key:"side", place:KIND_SIDE, html:cardWrap(html, .9, cls), on:true });
-    const chip = (act, v, t, st, extra) => `<button type="button" class="ovChip${st || ""}" data-act="${act}" data-v="${v}"${extra || ""}>${t}</button>`;
-    const mark = (i, ok, v) => v == null ? "" : String(i) === String(v) ? (String(i) === String(ok) ? " ok" : " no") : String(i) === String(ok) ? " ok" : "";
+    const chip = (act, v, t, st, extra) => `<button type="button" class="ovChip${st || ""}" data-act="${act}" data-v="${v}"${extra || ""}>${act === "vote" ? `<span>${t}</span>` : t}</button>`;
+    const mark = (i, ok, v) => v == null ? "" : String(i) === String(v) ? (String(i) === String(ok) ? " ok" : " no") : "";
     const btns = (...a) => `<div class="ovBtns">${a.join("")}</div>`, note = t => `<div class="ovNote">${t}</div>`, ask = t => `<div class="askQ">${t}</div>`, big = t => `<div class="ansBox">${t}</div>`;
     const stack = (key, L, ok, ord) => `<div class="stackPick">${(ord || orderOf(L.length, key.length + key.charCodeAt(key.length - 1))).map(i => chip("vote", i, FRH(htm(cap1(L[i]))), mark(i, ok, V[key]), ` data-key="${key}"`)).join("")}</div>`;
     const quote = s => `<div class="quote">\u201c${htm(s.t)}\u201d</div>`, tfc = (act, v, ok, extra) => `<div class="tfc">${["T", "F", "C"].map(x => chip(act, x, VN2[x], v == null ? "" : ok == null ? (x === v ? " on" : "") : mark(x, ok, v), extra)).join("")}</div>`;

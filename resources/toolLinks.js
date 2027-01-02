@@ -645,23 +645,23 @@ window.MMT_TOOL_LINKS = {
       kind: "Teacher tool",
       url: "/interactive-tools/stage-3/number/between-which-two/?stage=2",
       ideas: ["read-order-thousands", "order-thousands"],
-      note: "Between Which Two? with numbers to 100 000. Read a number line, find a number on it, and put numbers in order by the size of the place. Then which two is it between, and which is nearer? One question at a time, read aloud if you want.",
+      note: "Between Which Two? with numbers to 100 000. Hang number cards on a line and put them in order. Then slide a flag: which two is it between, and which is nearer? Look closer to open out one step. Goals at each level, then questions, with a worksheet creator and a student quiz.",
       tags: ["number line", "ordering numbers", "order", "compare", "larger", "smaller", "rounding", "round", "nearest", "halfway", "estimate", "about", "place value", "thousands", "read aloud", "stage 2"]
     },
     {
-      title: "Between Which Two? — One-page Worksheet",
+      title: "Between Which Two? — Worksheet Creator",
       kind: "Worksheet maker",
       url: "/worksheet-creators/stage-3/number/between-which-two.html?stage=2",
       ideas: ["read-order-thousands", "order-thousands"],
-      note: "One page for each level, large print, new numbers every time, with an answer page. Numbers to 100 000.",
-      tags: ["worksheet generator", "printable", "one page", "large print", "number line", "ordering numbers", "rounding", "answer key", "stage 2"]
+      note: "Nine kinds of task, as many of each as you like, a sheet for each level, with answers: read a line, place numbers on it, put numbers in order, which two is it between, round, work backwards, put mistakes right, explain. Numbers to 100 000.",
+      tags: ["worksheet creator", "worksheet generator", "printable", "large print", "number line", "ordering numbers", "rounding", "answer key", "stage 2"]
     },
     {
       title: "Between Which Two? — Student Quiz",
       kind: "Student quiz",
       url: "/online-quizzes/stage-2/number/between-which-two.html",
       ideas: ["read-order-thousands", "order-thousands"],
-      note: "Six to eight questions, Sweet to Spicy: read a line, put numbers in order, and round numbers to 100 000. Each question can be read aloud. The first go counts. Saves to the student dashboard.",
+      note: "Six to eight questions, Sweet to Spicy, many of them made by hand: slide the flag along the line, hang the cards in order. Numbers to 100 000. Each question can be read aloud. The first go counts. Saves to the student dashboard.",
       tags: ["quiz", "number line", "ordering numbers", "rounding", "read aloud", "saves to dashboard", "stage 2"]
     },
     {
@@ -2395,8 +2395,8 @@ window.MMT_TOOL_LINKS = {
       kind: "Teacher tool",
       url: "/interactive-tools/stage-3/number/between-which-two/",
       ideas: ["millions"],
-      note: "Every number sits between two round numbers. In order: read a number line, find a number on it, then put numbers in the millions in order by the size of the place. Round it: which two is it between, and which is nearer? Halfway is a place on the line, not a rhyme. One question at a time, read aloud if you want, Sweet to Spicy, with a five-question check of where to start, and a page for your own number.",
-      tags: ["number line", "ordering numbers", "order", "compare", "larger", "smaller", "rounding", "round", "nearest", "halfway", "estimate", "about", "place value", "millions", "billion", "read aloud", "where do we start", "your own number", "stage 3"]
+      note: "Every number sits between two round numbers. Order it: hang number cards on a line, then check their places. Round it: slide a flag and watch the two numbers it is between, and which is nearer; look closer and one step opens out into ten. Halfway is a place on the line, not a rhyme. Any number can be covered, so the class says it first. Goals at each level, then questions, to 1 billion, with a worksheet creator and a student quiz.",
+      tags: ["number line", "ordering numbers", "order", "compare", "larger", "smaller", "rounding", "round", "nearest", "halfway", "estimate", "about", "place value", "millions", "billion", "zoom", "goals", "read aloud", "where do we start", "your own number", "stage 3"]
     },
     {
       title: "Between Which Two? — Hands-on Lesson",
@@ -2407,19 +2407,19 @@ window.MMT_TOOL_LINKS = {
       tags: ["lesson plan", "hands-on", "printable", "rope", "number line", "number cards", "ordering numbers", "rounding", "diagnostic", "exit question"]
     },
     {
-      title: "Between Which Two? — One-page Worksheet",
+      title: "Between Which Two? — Worksheet Creator",
       kind: "Worksheet maker",
       url: "/worksheet-creators/stage-3/number/between-which-two.html",
       ideas: ["millions"],
-      note: "One page for each level, large print, new numbers every time, with an answer page: lines to read and draw on, numbers to put in order, rounding to one, two or three places, mistakes to put right, and where 1 million goes on a line to 1 billion.",
-      tags: ["worksheet generator", "printable", "one page", "large print", "number line", "ordering numbers", "rounding", "place value", "answer key", "stage 3"]
+      note: "Nine kinds of task, as many of each as you like, a sheet for each level, with answers: read a line, place numbers on it, put numbers in order, which two is it between, round to one, two or three places, work backwards from a rounded number, put mistakes right, explain, and some from before. Help: lots, some, or none. Print this board puts the board on it.",
+      tags: ["worksheet creator", "worksheet generator", "printable", "large print", "number line", "ordering numbers", "rounding", "place value", "answer key", "stage 3"]
     },
     {
       title: "Between Which Two? — Student Quiz",
       kind: "Student quiz",
       url: "/online-quizzes/stage-3/number/between-which-two.html",
       ideas: ["millions"],
-      note: "Six to eight questions, Sweet to Spicy, in the same simple look as the tool: read a line, put numbers in order, and round numbers in the millions. Each question can be read aloud. A line at Sweet and Mild, on request at Medium and Spicy. The first go counts. Saves to the student dashboard.",
+      note: "Six to eight questions, Sweet to Spicy, many of them made by hand: slide the flag to where a number goes or to the nearer round number, hang the cards in order. Any right place is marked right. Numbers to 1 billion. Each question can be read aloud. A line on request at Medium and Spicy. The first go counts. Saves to the student dashboard.",
       tags: ["quiz", "number line", "ordering numbers", "rounding", "place value", "read aloud", "saves to dashboard", "stage 3"]
     },
     {

@@ -279,7 +279,7 @@
     const E = `${bg} = ${aT(T, u)}`, AL = F({ hr:1, gd:1, rr:half, fb:1, ls:`${n} rows`, tx:[[E, "g"]] });
     add("al", "Count them all", `${n} rows of ${n}.`, { back:set.what ? calledBack("gs", W, "a") : undefined, ask:ms(700, askD(`So how many ${M} fill ${bw}?`, [Y(N(T), `${N(n)} rows of ${N(n)}: ${N(n)} × ${N(n)}.`), [N(2 * n), `That adds ${n} and ${n}. There are ${n} rows with ${n} in each, so multiply.`], [N(n), "That is only the first row."]])), stV:z => z === "a" ? AL : F({ hr:1, gd:1, rr:half, fb:1, ls:`${n} rows` }), fin:() => AL, w:[LINE(`${N(n)} × ${N(n)} = ${N(T)}`, { gate:"al" }), LINE(EL(`${bg} = ${aH(T, u)}`), { gate:"al", ans:true })] });
     if(set.what) add("wy", "Why isn’t it the same number?", `Look at one row, and at all of them.`, { dur:900, st0:F({ hr:1, gd:1, rr:half, tx:[""] }), ask:askD(U === "ha" ? `A hectare is 100\u00a0m along each side. So why isn’t it 100\u00a0m²?` : u === "ha" ? "10 hectares fit along 1 km. So why isn’t 1\u00a0km² the same as 10\u00a0ha?" : `1 ${U} = ${N(n)} ${u}. So why isn’t ${bg} = ${aH(n, u)}?`, [Y(`${N(n)} ${sqs(u)} only make the first row`, `there are ${N(n)} rows like it.`), ["Because you have to double it", `Twice ${N(n)} is only two rows.`], ["It is. They are the same", `${N(n)} ${sqs(u)} are only one ${n > 10 ? "thin " : ""}row of the picture.`]]), w:[SENT(U === "ha" || u === "ha" ? `A row is ${N(n)}, and there are ${N(n)} rows.` : `Along a side it is × ${N(n)}. For an area it is × ${N(n)} twice: once along, and once up.`, { gate:"wy" })] });
-    if(set.tem){ const D = Object.assign(F({ W:2 * R.sU, H:2 * R.sU, one:0, art:null, lb:lnT(2, U), ls:lnT(2, U), wr:"" })); temS(add, U === "ha" ? "A student says that a square paddock with sides of 200\u00a0m is 2 ha. What would you say?" : `A student says that a square with sides of ${lnT(2, U)} is 2 ${UN[U].sq}. What would you say?`, [Y(`It is 4 ${UN[U].sq}: 2 rows of 2`, "both sides are twice as long."), ["That is right", `2 ${UN[U].sq} is only one of the two rows.`], [`It is 8 ${UN[U].sq}`, "Count the big squares: 2 rows of 2 makes 4."]], { st0:D }); }
+    if(set.tem){ const D = Object.assign(F({ W:2 * R.sU, H:2 * R.sU, one:0, art:null, lb:lnT(2, U), ls:lnT(2, U), wr:"" })); temS(add, U === "ha" ? "A student says that a square paddock with sides of 200\u00a0m is 2 ha. What would you say?" : `A student says that a square with sides of ${lnT(2, U)} is 2 ${UN[U].sq}. What would you say?`, [Y(`It is 4 ${UN[U].sq}: 2 rows of 2`, "both sides are twice as long."), ["That is right", `2 ${UN[U].sq} is only one of the two rows.`], [`It is 8 ${UN[U].sq}`, "Count the big squares in the picture."]], { st0:D }); }
     live(add, `Drag the blue dot to fill a big square, row by row.`);
   }
   /* ---------------- tab 1, Sweet: which one is 6\u00a0cm²? ---------------- */
@@ -460,15 +460,15 @@
   /* ---------------- which picture, on which step ---------------- */
   const askOf = (s, v) => s.ask && s.stV && v != null ? s.stV(v) : null, f0 = z => typeof z === "function" ? z() : z;
   const cardSt = () => { const s = ST[1]; return s && s.st0 ? f0(s.st0) : BG("m", "cm"); };
-  const preS = k => k <= 0 ? cardSt() : ST[k].st0 ? f0(ST[k].st0) : finS(k - 1), finS = k => k <= 0 ? cardSt() : ST[k].fin ? ST[k].fin() : askOf(ST[k], ST[k].ask && ST[k].ask.ok) || preS(k), disS = k => k <= 0 ? cardSt() : askOf(ST[k], S.votes[ST[k].id]) || preS(k);
+  const preS = k => k <= 0 ? cardSt() : ST[k].st0 ? f0(ST[k].st0) : finS(k - 1), finS = k => k <= 0 ? cardSt() : ST[k].fin ? ST[k].fin() : askOf(ST[k], ST[k].ask && ST[k].ask.ok) || preS(k), disS = k => k <= 0 ? cardSt() : nowPic(ST[k]) || preS(k);
   function sceneRaw(k){
     G.hf = null; G.gk = null; const sp = [], b = G.card ? { x:G.u * .5, y:G.u * .3, w:G.W - G.u, h:G.H - G.u * .6 } : roomK(k); if(innerHeight < 500 && !G.card) b.h = Math.min(b.h, Math.max(230, innerHeight - 40));
     if(G.card || k === 0){ G.rc = { x0:b.x, x1:b.x + b.w, y0:b.y, y1:b.y + b.h }; const c = cardSt(); unS(sp, b, c, c, 1); return sp; }
     const s = ST[k]; if(G.e < 1){ unS(sp, b, disS(k - 1), isS(k, "live") ? liveSt(needLive()) : preS(k), G.e); return sp; }
     const L = liveAt(k); if(L){ const B = liveSt(L), lm = S.lm && S.run && S.run.lm ? S.lm : null; unS(sp, b, lm ? lm.A : B, B, lm ? ease(lm.t) : 1); return sp; }
     const B = preS(k);
-    const v = S.votes[s.id], C = askOf(s, v); if(!C){ unS(sp, b, B, B, 1); return sp; }
-    const t = RV.id === s.id && RV.key === qKey ? RV.t : 1; if(t < 1) unS(sp, b, RV.st || (RV.from != null ? askOf(s, RV.from) || B : B), C, ease(t)); else unS(sp, b, C, C, 1); return sp;
+    const v = S.votes[s.id], C = nowPic(s); if(!C){ unS(sp, b, B, B, 1); return sp; }
+    const t = RV.id === s.id && RV.key === qKey ? RV.t : 1; if(t < 1) unS(sp, b, RV.st || (RV.from != null ? fromPic(s, RV.from) || B : B), C, ease(t)); else unS(sp, b, C, C, 1); return sp;
   }
 
   /* ---------------- hands: a handle that fills the square, and squares made by hand ---------------- */

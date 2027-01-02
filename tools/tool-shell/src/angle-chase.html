@@ -392,6 +392,12 @@
     .qSlot.word .ovMath, .qSlot.word .pt{ font-size:1.06em; }
     .wl .solve{ padding-left:1.1em; }
     .ovChip .lv{ font-size:1.3em; line-height:1; }
+    /* every picture here has points called A, B, C, so the choices are 1, 2, 3 */
+    /* a letter on each choice, for a class that holds its answers up. nl: the choice is a letter or a name already. num: 1, 2, 3, where the choices name points */
+    .ovCard, .ovRow, .stackPick{ counter-reset:abc; }
+    .ovChip[data-act="vote"]:not(.nl){ counter-increment:abc; position:relative; display:inline-flex; align-items:center; gap:.5em; } .ovChip[data-act="vote"]:not(.nl)::before{ content:counter(abc); flex:none; width:1.65em; height:1.65em; margin:-.2em 0 -.2em -.15em; border-radius:50%; display:grid; place-items:center; background:#0f172a; color:#fff; font:900 .92em/1 var(--uiFont); } .ovChip[data-act="vote"].num::before{ content:counter(abc); }
+    .ovChip[data-act="vote"]:is(.ok, .cOk)::before{ background:#15803d; } .ovChip[data-act="vote"]:is(.no, .cNo)::before{ background:#b91c1c; } .ovChip[data-act="vote"].pick::before{ background:#9d174d; }
+    @media (max-width:640px){ .ovRow > .ovChip[data-act="vote"]{ max-width:100%; white-space:normal; text-align:left; line-height:1.25; border-radius:18px; } }
     .ovAsk .lv{ font-size:1.2em; }
     .wl.ansL i.lv.cUnk{ color:inherit; }
     /* six tabs on one row at tablet width */
@@ -1358,7 +1364,7 @@
     const early = k <= (IDX.pick || 0);
     if(early && R.kind === "find"){
       showing.map((c, i) => [c, i]).sort((x, y) => rOf(y[0]) - rOf(x[0])).forEach(([c, i]) => {
-        const r = rOf(c), col = COL.p[i], picked = S.vote != null && +S.vote === i + 1, right = S.vote != null && i + 1 === R.num;
+        const r = rOf(c), col = COL.p[i], picked = S.vote != null && +S.vote === i + 1, right = S.vote != null && +S.vote === R.num && i + 1 === R.num;
         secS(sp, "c" + i, Pt[c.v], c.a0, c.t, { r, c:right ? COL.ans : picked ? COL.red : col, fill:right ? ANSF : picked ? COL.redF : PF4[i], sw:right || picked ? 3.4 : 2.2 });
         sp.push(badgeS("b" + i, add2(Pt[c.v], mul2(dirS(c.a0 + c.t / 2), r + u * .95)), i + 1, right ? COL.ans : picked ? COL.red : col));
         G.hits.push({ v:String(i + 1), V:Pt[c.v], a0:c.a0, t:c.t, r:r + u * 1.8, rr:r });
@@ -1458,7 +1464,7 @@
     secs.forEach(([a0, t], i) => {
       const nm = nameOfSec[i], pairC = i % 2 ? 1 : 0;
       if(live){ secS(sp, "s" + i, O, a0, t, { r, c:COL.p[pairC], fill:PF4[pairC], lab:`${t}°`, fs:u * 1.2, sq:t === 90 }); return; }
-      const val = nm === "given" || nm === "x" ? R.val : R.sup, isG = nm === "given", done = show[nm], picked = isS(k, "pred") && S.vote === nm, rightP = isS(k, "pred") && S.vote != null && nm === "x";
+      const val = nm === "given" || nm === "x" ? R.val : R.sup, isG = nm === "given", done = show[nm], picked = isS(k, "pred") && S.vote === nm, rightP = isS(k, "pred") && S.vote === "x" && nm === "x";
       const col = isG ? COL.p[0] : rightP ? COL.ans : picked ? COL.red : done ? (nm === "x" ? COL.ans : COL.kD) : COL.unk;
       const fill = isG ? PF4[0] : rightP ? ANSF : picked ? COL.redF : done ? (nm === "x" ? ANSF : "rgba(13,148,136,.15)") : isS(k, "y") || UNKF;
       const lab = isG ? val + "°" : done && !(isS(k, "half") && G.e < 1 && !G.rest) ? isS(k, "why") ? nm : HIDE("v:" + nm, `${nm} = ${val}°`) : nm;
@@ -1854,13 +1860,13 @@
     if(!q || !id || G.card) return out;
     const top = (key, html) => out.push({ key, place:KIND_TOP, html, on:true });
     const side = (key, html, hh) => out.push({ key, place:KIND_SIDE, html, hh, on:true });
-    const chip = (act, v, t, st, extra) => `<button type="button" class="ovChip${st || ""}" data-act="${act}" data-v="${v}"${extra || ""}>${t}</button>`;
-    const vs2 = (key, ok, v) => v == null ? "" : String(key) === String(v) ? (String(key) === String(ok) ? " ok" : " no") : String(key) === String(ok) ? " ok" : "";
+    const chip = (act, v, t, st, extra) => `<button type="button" class="ovChip${st || ""}" data-act="${act}" data-v="${v}"${extra || ""}>${act === "vote" ? `<span>${t}</span>` : t}</button>`;
+    const vs2 = (key, ok, v) => v == null ? "" : String(key) === String(v) ? (String(key) === String(ok) ? " ok" : " no") : "";
     const row = (ask, chips) => `<div class="ovRow"><span class="ovAsk">${ask}</span>${chips}</div>`;
     if(q.tab === 1){
       if(id === "pick" || (id === "card" && false)){
-        if(R.kind === "find") top("pick", row(`Which angle is ${ANG(R.nm)}?`, q.show.map((c, i) => chip("vote", i + 1, i + 1, vs2(i + 1, R.num, S.vote))).join("")));
-        else top("pick", row("The shaded angle is", R.opts.map(n => chip("vote", n, `∠${n}`, vs2(n, R.nm, S.vote))).join("")));
+        if(R.kind === "find") top("pick", row(`Which angle is ${ANG(R.nm)}?`, q.show.map((c, i) => chip("vote", i + 1, i + 1, " nl" + vs2(i + 1, R.num, S.vote))).join("")));
+        else top("pick", row("The shaded angle is", R.opts.map(n => chip("vote", n, `∠${n}`, " num" + vs2(n, R.nm, S.vote))).join("")));
       }
       else if(id === "corner" || id === "trace") top("nm", big(ANG(R.nm[0] + `<span class="cUnk">${R.nm[1]}</span>` + R.nm[2]), 1.6));
       else if(id === "back") top("nm", big(`${ANG(R.nm)} = ${ANG(R.other)}`, 1.5));
@@ -1886,7 +1892,7 @@
         if(id === "x") top("v", big(`${LV("x")} = 180° − ${R.w}° = <span class="cAns">${HIDE("v:x", R.x + "°")}</span>`));
         if(id === "rule") top("v", `<div class="ovRow"><span class="rsn">Vertically opposite angles are equal when two straight lines cross.</span></div>`);
       } else {
-        if(id === "pred") top("pred", row(`The same size as ${R.val}°:`, ["x", "y", "z"].map(v => chip("vote", v, LV(v), vs2(v, "x", S.vote))).join("")));
+        if(id === "pred") top("pred", row(`The same size as ${R.val}°:`, ["x", "y", "z"].map(v => chip("vote", v, LV(v), " nl" + vs2(v, "x", S.vote))).join("")));
         if(id === "half") top("v", `<div class="ovRow"><span class="rsn">${RS.vert.full}</span></div>`);
         if(id === "why") top("v", big(`${CP(1, `${R.val}° + ${LV("y")} = 180°`)} &nbsp; ${CP(2, `${LV("x")} + ${LV("y")} = 180°`)}`, 1.15));
         if(id === "y") top("v", big(`${LV("y")} = 180° − ${R.val}° = ${HIDE("v:y", R.sup + "°")}`));

@@ -33,14 +33,14 @@
   /* ---------------- which picture, on which step ---------------- */
   const f0 = z => typeof z === "function" ? z() : z, askOf = (s, v) => s.ask && s.stV && v != null ? f0(s.stV(v)) : null;
   const cardSt = () => { const s = ST[1]; return S.R.card || s && s.st0 && f0(s.st0) || PIC0(); };
-  const preS = k => k <= 0 ? cardSt() : ST[k].st0 ? f0(ST[k].st0) : finS(k - 1), finS = k => k <= 0 ? cardSt() : ST[k].fin ? f0(ST[k].fin()) : askOf(ST[k], ST[k].ask && ST[k].ask.ok) || preS(k), disS = k => k <= 0 ? cardSt() : askOf(ST[k], S.votes[ST[k].id]) || preS(k);
+  const preS = k => k <= 0 ? cardSt() : ST[k].st0 ? f0(ST[k].st0) : finS(k - 1), finS = k => k <= 0 ? cardSt() : ST[k].fin ? f0(ST[k].fin()) : askOf(ST[k], ST[k].ask && ST[k].ask.ok) || preS(k), disS = k => k <= 0 ? cardSt() : nowPic(ST[k]) || preS(k);
   function sceneRaw(k){
     G.kn = null; G.hits = []; const sp = [], b = G.card ? { x:G.u * .5, y:G.u * .3, w:G.W - G.u, h:G.H - G.u * .6 } : roomK(k); if(innerHeight < 500 && !G.card) b.h = Math.min(b.h, Math.max(230, innerHeight - 40));
     G.rc = { x0:b.x - 2, x1:b.x + b.w + 2, y0:b.y, y1:b.y + b.h }; if(G.card || k === 0){ const c = cardSt(); PIC(sp, b, c, c, 1); G.kn = null; return sp; }
     const s = ST[k];
     if(G.e < 1){ if(s.via){ const V = f0(s.via), m = .45; if(G.e < m) PIC(sp, b, disS(k - 1), V[0], G.e / m); else PIC(sp, b, V[0], V[1], (G.e - m) / (1 - m)); } else PIC(sp, b, disS(k - 1), isS(k, "live") ? liveSt(needLive()) : preS(k), G.e); G.kn = null; return sp; }
-    const L = liveAt(k), lm = k === S.step && S.lm && S.run && S.run.lm ? S.lm : null, D = L ? liveSt(L) : askOf(s, S.votes[s.id]) || preS(k); if(lm){ PIC(sp, b, lm.A, D, ease(lm.t)); G.kn = null; return sp; } if(L){ PIC(sp, b, D, D, 1); return sp; }
-    const v = S.votes[s.id], C = askOf(s, v), t = C && RV.id === s.id && RV.key === qKey ? RV.t : 1; if(t < 1){ const B = preS(k); PIC(sp, b, RV.st || (RV.from != null ? askOf(s, RV.from) || B : B), C, t); G.kn = null; } else PIC(sp, b, D, D, 1); return sp;
+    const L = liveAt(k), lm = k === S.step && S.lm && S.run && S.run.lm ? S.lm : null, D = L ? liveSt(L) : nowPic(s) || preS(k); if(lm){ PIC(sp, b, lm.A, D, ease(lm.t)); G.kn = null; return sp; } if(L){ PIC(sp, b, D, D, 1); return sp; }
+    const v = S.votes[s.id], C = nowPic(s), t = C && RV.id === s.id && RV.key === qKey ? RV.t : 1; if(t < 1){ const B = preS(k); PIC(sp, b, RV.st || (RV.from != null ? fromPic(s, RV.from) || B : B), C, t); G.kn = null; } else PIC(sp, b, D, D, 1); return sp;
   }
   let voteWas = {}; const runStep0 = runStep;
   onVote = function(id, v, first){

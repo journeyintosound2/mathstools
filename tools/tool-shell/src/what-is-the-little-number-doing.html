@@ -418,7 +418,7 @@
      ===================================================================== */
   const askOf = (s, v) => s.ask && s.stV && v != null ? s.stV(v) : null, f0 = z => typeof z === "function" ? z() : z;
   const cardSt = () => { const q = S.q, k = q.k; return q.tab === 1 ? k === "gw" ? gc(gp(q.b, 1, `${q.b} dots`)) : k === "cmp" ? gc(gp(q.a[0], 1, `${q.a[0]} dots`), gp(q.c[0], 1, `${q.c[0]} dots`)) : gc(gp(q.b, q.n, `${nS(S.R.v)} dots`, [])) : q.tab === 2 ? k === "cal" ? rs(q.b, q.n - 1) : k === "sh" ? rs(q.b, 3) : rs(q.b, 1) : q.tab === 3 ? k === "ex" ? { m:"pv", D:S.R.D, on:null } : k === "ten" ? tn(1) : k === "nm" ? tn(3) : tn(q.n) : bs(k === "tm" ? `${q.a} × ${q.n}^2` : k === "pl" ? `${q.c} + ${q.n}^2` : k === "mi" ? `${q.c} - ${q.n}^2` : k === "put" ? PUT(q)[0] : `${q.c} ${q.o} ${q.a} × ${q.n}^2`); };
-  const preS = k => k <= 0 ? cardSt() : ST[k].st0 ? f0(ST[k].st0) : finS(k - 1), finS = k => k <= 0 ? cardSt() : ST[k].fin ? ST[k].fin() : askOf(ST[k], ST[k].ask && ST[k].ask.ok) || preS(k), disS = k => k <= 0 ? cardSt() : askOf(ST[k], S.votes[ST[k].id]) || preS(k);
+  const preS = k => k <= 0 ? cardSt() : ST[k].st0 ? f0(ST[k].st0) : finS(k - 1), finS = k => k <= 0 ? cardSt() : ST[k].fin ? ST[k].fin() : askOf(ST[k], ST[k].ask && ST[k].ask.ok) || preS(k), disS = k => k <= 0 ? cardSt() : nowPic(ST[k]) || preS(k);
   const M1 = { gc:gcS, rs:rsS, pv:pvS, bs:bsS };
   function drawS(sp, b, A, B, t, o){
     if(A.m !== B.m || A.m === "pv" && JSON.stringify(A.D) !== JSON.stringify(B.D)){ if(t < 1) M1[A.m](sp, b, A, A, 1, { o:1 - seg(t, 0, .4) }); M1[B.m](sp, b, B, B, 1, { o:t < 1 ? seg(t, .35, .9) : 1 }); return; }
@@ -430,8 +430,8 @@
     if(G.card || k === 0){ G.rc = { x0:b.x, x1:b.x + b.w, y0:b.y, y1:b.y + b.h }; const c = cardSt(); drawS(sp, b, c, c, 1); return sp; }
     const L = liveAt(k), s = ST[k]; if(L){ const B = liveSt(L), lm = S.lm && S.run && S.run.lm ? S.lm : null; drawS(sp, b, lm ? lm.A : B, B, lm ? ease(lm.t) : 1); return sp; }
     const A = disS(k - 1), B = preS(k); if(G.e < 1){ drawS(sp, b, A, isS(k, "live") ? liveSt(needLive()) : B, G.e); return sp; }
-    const v = S.votes[s.id], C = askOf(s, v); if(!C){ const lm = S.lm && S.run && S.run.lm ? S.lm : null; drawS(sp, b, lm ? lm.A : B, B, lm ? ease(lm.t) : 1); return sp; }
-    const t = RV.id === s.id && RV.key === qKey ? RV.t : 1; if(t < 1) drawS(sp, b, RV.st || (RV.from != null ? askOf(s, RV.from) || B : B), C, ease(t)); else drawS(sp, b, C, C, 1); return sp;
+    const v = S.votes[s.id], C = nowPic(s); if(!C){ const lm = S.lm && S.run && S.run.lm ? S.lm : null; drawS(sp, b, lm ? lm.A : B, B, lm ? ease(lm.t) : 1); return sp; }
+    const t = RV.id === s.id && RV.key === qKey ? RV.t : 1; if(t < 1) drawS(sp, b, RV.st || (RV.from != null ? fromPic(s, RV.from) || B : B), C, ease(t)); else drawS(sp, b, C, C, 1); return sp;
   }
 
   /* ---------------- the question card, and the line across the top ---------------- */

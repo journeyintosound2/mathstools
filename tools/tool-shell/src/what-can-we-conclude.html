@@ -489,6 +489,11 @@
     .two{ display:grid; grid-template-columns:1fr 1fr; gap:.45em; } .two .ovChip{ margin:0; justify-content:center; text-align:center; padding:.5em .9em; font-size:1em; }
     .csB{ background:#fff; border:1.5px solid #cbd5e1; border-radius:18px; padding:1.1em 1.2em; display:grid; gap:.9em; } .csB .q{ font-size:1.12em; } .csB .verdict{ margin:0; font-size:.95em; }
     @media (max-width:700px){ .csR{ grid-template-columns:1fr; gap:.4em; padding:.5em .7em; } .csR > b{ justify-self:start; padding:.2em .8em; } .two .ovChip{ padding:.38em .8em; } .defs{ grid-template-columns:1fr 1fr; } .repT{ font-size:.92em; } .stackPick.dec .ovChip{ padding:.3em .55em; } .decH{ margin:.35em 0 .15em; } .csB{ padding:.8em .9em; gap:.6em; } }
+    /* a letter on each choice, for a class that holds its answers up. nl: the choice is a letter or a name already. num: 1, 2, 3, where the choices name points */
+    .ovCard, .ovRow, .stackPick{ counter-reset:abc; }
+    .ovChip[data-act="vote"]:not(.nl){ counter-increment:abc; position:relative; display:inline-flex; align-items:center; gap:.5em; } .ovChip[data-act="vote"]:not(.nl)::before{ content:counter(abc, upper-alpha); flex:none; width:1.65em; height:1.65em; margin:-.2em 0 -.2em -.15em; border-radius:50%; display:grid; place-items:center; background:#0f172a; color:#fff; font:900 .92em/1 var(--uiFont); } .ovChip[data-act="vote"].num::before{ content:counter(abc); }
+    .ovChip[data-act="vote"]:is(.ok, .cOk)::before{ background:#15803d; } .ovChip[data-act="vote"]:is(.no, .cNo)::before{ background:#b91c1c; } .ovChip[data-act="vote"].pick::before{ background:#9d174d; }
+    @media (max-width:640px){ .ovRow > .ovChip[data-act="vote"]{ max-width:100%; white-space:normal; text-align:left; line-height:1.25; border-radius:18px; } }
     .quote.sent{ line-height:1.5; } .gapW{ display:inline-block; min-width:2.6em; text-align:center; border-bottom:2.5px dashed #db2777; color:#db2777; } .putW{ color:#9d174d; }
   </style>
 <!--@HEAD@-->
@@ -1737,9 +1742,9 @@
     const q = S.q, id = ST[k] ? ST[k].id : "", R = S.R, out = [], V = S.votes, u = G.u;
     if(!q || !id || !k) return out;
     const side = (html, cls) => out.push({ key:"side", place:KIND_SIDE, html:cardWrap(html, .9, cls), on:true });
-    const chip = (act, v, t, st, extra) => `<button type="button" class="ovChip${st || ""}" data-act="${act}" data-v="${v}"${extra || ""}>${t}</button>`;
+    const chip = (act, v, t, st, extra) => `<button type="button" class="ovChip${st || ""}" data-act="${act}" data-v="${v}"${extra || ""}>${act === "vote" ? `<span>${t}</span>` : t}</button>`;
     const btns = (...a) => `<div class="ovBtns">${a.join("")}</div>`, note = t => `<div class="ovNote">${t}</div>`, ask = t => `<div class="askQ">${t}</div>`, big = (t, c) => `<div class="ansBox${c ? " " + c : ""}">${t}</div>`, why = t => `<div class="why2">${t}</div>`;
-    const stack = (key, L, ord) => `<div class="stackPick">${(ord || orderOf(L.length, key.length + key.charCodeAt(key.length - 1))).map(i => chip("vote", i, htm(L[i]), V[key] != null && String(V[key]) === String(i) ? " on" : "", ` data-key="${key}"`)).join("")}</div>`;
+    const stack = (key, L, ord) => `<div class="stackPick">${(ord || orderOf(L.length, key.length + key.charCodeAt(key.length - 1))).map(i => chip("vote", i, htm(L[i]), (L.some(x => /\b[AB]\b(?! [a-z\d])/.test(x)) ? " num" : "") + (V[key] != null && String(V[key]) === String(i) ? " on" : ""), ` data-key="${key}"`)).join("")}</div>`;
     const verd = (c, t) => `<div class="verdict ${c}">${t}</div>`, eqn = L => `<div class="eqn">${L.map(x => `<div>${x}</div>`).join("")}</div>`, c = R.c, quote = t => `<div class="quote">${htm(t)}</div>`, score = L => L.n ? note(`${L.ok} of ${L.n} right first time`) : "";
     /* where a wide card can go, in place of the graph */
     const at = html => { const so = OVS.side && OVS.side.offsetHeight, A = G.wide ? plotA0() : { x:u * .3, y:u * .3, w:G.W - u * .6, h:G.H - clamp(so ? so + u * .6 : u * 9, 0, G.H * .5) - u * .5 }; out.push({ key:"at", place:KIND_AT, at:{ l:A.x + u * .3, t:A.y + u * 2.3, w:A.w - u * .6, h:A.h - u * 2.6 }, html, on:true }); };

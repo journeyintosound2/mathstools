@@ -122,12 +122,13 @@ const ICO = {
 const ico = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[k]}</svg>`;
 const star = on => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.2 1.2-6.5L2.5 9.5l6.6-.9z" fill="${on ? "#f59e0b" : "#e2e9f3"}" stroke="${on ? "#b45309" : "#b9c7dc"}" stroke-width="1.2" stroke-linejoin="round"/></svg>`;
 /* what a question is about, the same in every place value quiz, so the teacher's reports can add them up (portal/teacher/analytics.js) */
-const SKILLS = { "pv-make":"Make the number", "pv-name":"Say the number", "pv-write":"Write the number", "pv-compare":"Compare numbers", "pv-order":"Put numbers in order", "pv-count":"Count on and back", "pv-rename":"Other names for a number", "pv-times":"10, 100 or 1000 times as large" };
+const SKILLS = { "pv-make":"Make the number", "pv-name":"Say the number", "pv-write":"Write the number", "pv-compare":"Compare numbers", "pv-order":"Put numbers in order", "pv-count":"Count on and back", "pv-rename":"Other names for a number", "pv-times":"10, 100 or 1000 times as large", "pv-line":"Read a number line", "pv-round":"Round a number" };
 const LV = [["sweet", "Sweet"], ["mild", "Mild"], ["medium", "Medium"], ["spicy", "Spicy"]], lvName = k => LV.find(x => x[0] === k)[1];
 
 /* what this device remembers: text size and reading aloud only */
 const KEY = "mmt.primary.v1"; let set = { big:false, auto:false };
 try{ Object.assign(set, JSON.parse(localStorage.getItem(KEY) || "{}")); }catch(e){}
+const pref = (k, v) => { if(v !== undefined){ set[k] = v; keep(); } return set[k]; };   /* a teacher's choice for one tool: boards/board.js */
 const keep = () => { try{ localStorage.setItem(KEY, JSON.stringify(set)); }catch(e){} };
 
 let C, S = { at:"open", part:"", level:"sweet", i:0, list:[], st:[] }, timers = [], app, main, foot;
@@ -324,11 +325,11 @@ function start(cfg){
   if(LV.some(l => l[0] === q.get("level"))) S.level = q.get("level");
   document.addEventListener("click", e => {
     const t = e.target.closest("button,[data-help]"); if(!t) return; const d = t.dataset;
-    if(d.tab){ d.tab === "ask" ? open_() : board(d.tab); } else if(d.brd) markBoard(); else if(d.bput !== undefined){ const r = S.bd.put(d.bput || $("#bdNum").value, d.bkind); if(r === false) $("#bdNumMsg").textContent = "That number doesn't fit on this board."; else shut(); } else if(t.id === "bdQr") qr();
+    if(d.tab){ d.tab === "ask" ? open_() : board(d.tab); } else if(d.bcov !== undefined){ S.bd.covers(d.bcov === "1"); paintSheet(); } else if(d.brd) markBoard(); else if(d.bput !== undefined){ const r = S.bd.put(d.bput || $("#bdNum").value, d.bkind); if(r === false) $("#bdNumMsg").textContent = "That number doesn't fit on this board."; else shut(); } else if(t.id === "bdQr") qr();
     else if(d.tap !== undefined) tap(d.tap, t); else if(d.o !== undefined) choose(+d.o); else if(d.d !== undefined) pad(d.d); else if(d.help !== undefined){ S.st[S.i].help = true; paint(true); }
     else if(d.part) begin(d.part); else if(d.go){ const g = d.go.split(":"); S.level = g[1]; begin(g[0], g[1], +g[2] || 0); }
     else if(d.lv){ S.level = d.lv; lvPaint(); if(S.at === "board") S.bd.level(d.lv); else if(S.at !== "open") begin(C.parts.some(p => p.id === S.part) ? S.part : C.parts[0].id, d.lv); }
-    else if(d.big){ set.big = d.big === "1"; keep(); paintSheet(); } else if(d.auto){ set.auto = d.auto === "1"; keep(); paintSheet(); }
+    else if(d.big){ set.big = d.big === "1"; keep(); paintSheet(); /* a board measures itself again only when its size changes, so change it for a moment */ document.querySelectorAll(".bdHost").forEach(h => { h.style.marginRight = "1px"; requestAnimationFrame(() => requestAnimationFrame(() => { h.style.marginRight = ""; })); }); } else if(d.auto){ set.auto = d.auto === "1"; keep(); paintSheet(); }
     else if(d.menu){ const m = document.getElementById(d.menu), was = m.classList.contains("open"); if(C.quiz){ m.classList.toggle("open", !was); t.setAttribute("aria-expanded", !was); } }
     else if(t.id === "pkNext") next(); else if(t.id === "pkBack") back(); else if(t.id === "pkRead") read(); else if(t.id === "pkSet") $("#pkSheet").hidden ? sheet() : shut(); else if(t.id === "pkTb") $("#pkTools").hidden ? sheet("pkTools") : shut(); else if(t.id === "pkX" || t.id === "pkTx") shut(); else if(t.id === "pkHome"){ shut(); open_(); } else if(t.id === "pkNew"){ begin(S.part || C.parts[0].id, S.level); } else if(t.id === "pkCheck") begin("check"); else if(t.id === "pkFs") full(); else if(d.stage){ const u = new URLSearchParams(location.search); d.stage === "2" ? u.set("stage", "2") : u.delete("stage"); u.set("level", S.level); location.search = u; }
   });
@@ -350,7 +351,7 @@ function start(cfg){
   const p = q.get("part"); if(C.parts.some(x => x.id === p) || (p === "check" && C.check) || (p === "own" && C.own)) begin(p); else if(C.quiz && q.get("level") && C.parts.length === 1) begin(C.parts[0].id); else if(C.boards && p !== "ask") board(q.get("board")); else open_();
   if(C.quiz) import("/portal/shared/earlySubmit.js").then(m => { window.MMTSubmit = m.MMTSubmit; m.MMTSubmit.register({ progress:() => { const t = S.at === "ask" ? tally() : { did:[], score:0 }; return { attempted:t.did.length, correct:t.score, quizLength:S.list.length || 1 }; }, finish:() => end() }); }).catch(() => {});
 }
-return { SKILLS, start, fmt, words, half, R, one, mix, SP, get S(){ return S; }, choose, pad, next, back, begin, sayText, open:open_, plain, read, board, markBoard };
+return { SKILLS, pref, start, fmt, words, half, R, one, mix, SP, get S(){ return S; }, choose, pad, next, back, begin, sayText, open:open_, plain, read, board, markBoard };
 })();
 
 /* Words and choices for whole numbers, shared by the tools from Same Number, New Name on.

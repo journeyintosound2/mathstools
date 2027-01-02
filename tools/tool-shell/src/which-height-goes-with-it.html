@@ -474,7 +474,7 @@
   /* ---------------- which picture, on which step ---------------- */
   const askOf = (s, v) => s.ask && s.stV && v != null ? s.stV(v) : null, f0 = z => typeof z === "function" ? z() : z;
   const cardSt = () => { const s = ST[1]; return s && s.st0 ? f0(s.st0) : BH(triB(8, 5, 3)); };
-  const preS = k => k <= 0 ? cardSt() : ST[k].st0 ? f0(ST[k].st0) : finS(k - 1), finS = k => k <= 0 ? cardSt() : ST[k].fin ? ST[k].fin() : askOf(ST[k], ST[k].ask && ST[k].ask.ok) || preS(k), disS = k => k <= 0 ? cardSt() : askOf(ST[k], S.votes[ST[k].id]) || preS(k);
+  const preS = k => k <= 0 ? cardSt() : ST[k].st0 ? f0(ST[k].st0) : finS(k - 1), finS = k => k <= 0 ? cardSt() : ST[k].fin ? ST[k].fin() : askOf(ST[k], ST[k].ask && ST[k].ask.ok) || preS(k), disS = k => k <= 0 ? cardSt() : nowPic(ST[k]) || preS(k);
   /* one picture on its way to the next. Two of different kinds fade; between two steps the stage does the fading */
   function shS(sp, b, A, B, t){ const D = Z => Z.m === "le" ? leS : bhS; if(A.m === B.m) return D(B)(sp, b, A, B, t); if(G.e >= 1 && t < 1) D(A)(sp, b, A, A, 1, { o:1 - seg(t, 0, .45) }); D(B)(sp, b, B, B, 1, G.e >= 1 && t < 1 ? { o:seg(t, .5, 1) } : null); }
   function sceneRaw(k){
@@ -483,8 +483,8 @@
     const s = ST[k]; G.rc = { x0:b.x - 2, x1:b.x + b.w + 2, y0:b.y, y1:b.y + b.h }; if(G.e < 1){ shS(sp, b, disS(k - 1), isS(k, "live") ? liveSt(needLive()) : preS(k), G.e); return sp; }
     const L = liveAt(k); if(L){ const B = liveSt(L), lm = S.lm && S.run && S.run.lm ? S.lm : null; shS(sp, b, lm ? lm.A : B, B, lm ? ease(lm.t) : 1); return sp; }
     const B = preS(k);
-    const v = S.votes[s.id], C = askOf(s, v); if(!C){ shS(sp, b, B, B, 1); return sp; }
-    const t = RV.id === s.id && RV.key === qKey ? RV.t : 1; if(t < 1) shS(sp, b, RV.st || (RV.from != null ? askOf(s, RV.from) || B : B), C, ease(t)); else shS(sp, b, C, C, 1); return sp;
+    const v = S.votes[s.id], C = nowPic(s); if(!C){ shS(sp, b, B, B, 1); return sp; }
+    const t = RV.id === s.id && RV.key === qKey ? RV.t : 1; if(t < 1) shS(sp, b, RV.st || (RV.from != null ? fromPic(s, RV.from) || B : B), C, ease(t)); else shS(sp, b, C, C, 1); return sp;
   }
 
   /* ---------------- hands ---------------- */

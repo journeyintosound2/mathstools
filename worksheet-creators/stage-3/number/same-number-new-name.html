@@ -81,6 +81,8 @@ button{ font:inherit; color:inherit; cursor:pointer; } button:focus-visible,a:fo
 .cu{ grid-template-columns:auto minmax(0,1fr) !important; } .cu>b{ font-weight:700; } .tbh{ display:grid; width:150mm; font-size:11.5pt; line-height:1.2; margin-bottom:1mm; } .tbh b{ text-align:center; } .fr2{ display:block; width:153mm; min-height:10mm; border:.4mm solid #7387a6; border-radius:2mm; padding:1.5mm; } .fr2.em{ margin-top:2mm; min-height:30mm; } .bl.x{ min-width:88mm; padding:0 2mm; } .tip{ font-size:12pt; color:var(--soft); margin:1.4mm 0 0 !important; } .sg{ display:grid; grid-template-columns:62mm 16mm minmax(0,1fr); align-items:center; } .sg .bl{ min-width:10mm; justify-self:center; } .hz i.gp{ color:#15803d; min-height:10mm; }
 @media print{ .fr2,.spl b.ct::after{ -webkit-print-color-adjust:exact; print-color-adjust:exact; } }
 .cuu>b{ font-weight:700; } .cuu{ display:grid; gap:1.5mm; justify-items:start; }
+/* Between Which Two? */
+.pg small.or{ display:block; font-size:11.5pt; font-weight:600; color:var(--soft); margin-left:1mm; } .pg .rb{ margin:0 .5mm; padding:.4mm 1.4mm; } .pg .wgr{ display:grid; grid-template-columns:42mm 32mm 38mm 9mm 38mm; align-items:center; } .pg .wgr i{ font-style:normal; font-size:12pt; font-weight:700; color:var(--soft); } .pg .wgr em{ font-style:normal; } .pg .wgr .bl{ min-width:32mm; } .row5{ display:flex; flex-wrap:wrap; justify-content:space-between; gap:2mm 3mm; font-weight:800; font-size:14.5pt; } .eg2{ font-size:12pt; color:#15803d; font-weight:700; margin:1mm 0 0 !important; }
 
 /* The four levels: one little picture and one colour each, the same as in every other quiz on the site (online-quizzes/shared/qframe.css; Jeff, 2 Jan 2027).
    class="lvl sweet" on a button is all it takes. The picture is drawn here, not written in the button, so it is never read aloud.
@@ -143,12 +145,13 @@ const ICO = {
 const ico = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[k]}</svg>`;
 const star = on => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.2 1.2-6.5L2.5 9.5l6.6-.9z" fill="${on ? "#f59e0b" : "#e2e9f3"}" stroke="${on ? "#b45309" : "#b9c7dc"}" stroke-width="1.2" stroke-linejoin="round"/></svg>`;
 /* what a question is about, the same in every place value quiz, so the teacher's reports can add them up (portal/teacher/analytics.js) */
-const SKILLS = { "pv-make":"Make the number", "pv-name":"Say the number", "pv-write":"Write the number", "pv-compare":"Compare numbers", "pv-order":"Put numbers in order", "pv-count":"Count on and back", "pv-rename":"Other names for a number", "pv-times":"10, 100 or 1000 times as large" };
+const SKILLS = { "pv-make":"Make the number", "pv-name":"Say the number", "pv-write":"Write the number", "pv-compare":"Compare numbers", "pv-order":"Put numbers in order", "pv-count":"Count on and back", "pv-rename":"Other names for a number", "pv-times":"10, 100 or 1000 times as large", "pv-line":"Read a number line", "pv-round":"Round a number" };
 const LV = [["sweet", "Sweet"], ["mild", "Mild"], ["medium", "Medium"], ["spicy", "Spicy"]], lvName = k => LV.find(x => x[0] === k)[1];
 
 /* what this device remembers: text size and reading aloud only */
 const KEY = "mmt.primary.v1"; let set = { big:false, auto:false };
 try{ Object.assign(set, JSON.parse(localStorage.getItem(KEY) || "{}")); }catch(e){}
+const pref = (k, v) => { if(v !== undefined){ set[k] = v; keep(); } return set[k]; };   /* a teacher's choice for one tool: boards/board.js */
 const keep = () => { try{ localStorage.setItem(KEY, JSON.stringify(set)); }catch(e){} };
 
 let C, S = { at:"open", part:"", level:"sweet", i:0, list:[], st:[] }, timers = [], app, main, foot;
@@ -345,11 +348,11 @@ function start(cfg){
   if(LV.some(l => l[0] === q.get("level"))) S.level = q.get("level");
   document.addEventListener("click", e => {
     const t = e.target.closest("button,[data-help]"); if(!t) return; const d = t.dataset;
-    if(d.tab){ d.tab === "ask" ? open_() : board(d.tab); } else if(d.brd) markBoard(); else if(d.bput !== undefined){ const r = S.bd.put(d.bput || $("#bdNum").value, d.bkind); if(r === false) $("#bdNumMsg").textContent = "That number doesn't fit on this board."; else shut(); } else if(t.id === "bdQr") qr();
+    if(d.tab){ d.tab === "ask" ? open_() : board(d.tab); } else if(d.bcov !== undefined){ S.bd.covers(d.bcov === "1"); paintSheet(); } else if(d.brd) markBoard(); else if(d.bput !== undefined){ const r = S.bd.put(d.bput || $("#bdNum").value, d.bkind); if(r === false) $("#bdNumMsg").textContent = "That number doesn't fit on this board."; else shut(); } else if(t.id === "bdQr") qr();
     else if(d.tap !== undefined) tap(d.tap, t); else if(d.o !== undefined) choose(+d.o); else if(d.d !== undefined) pad(d.d); else if(d.help !== undefined){ S.st[S.i].help = true; paint(true); }
     else if(d.part) begin(d.part); else if(d.go){ const g = d.go.split(":"); S.level = g[1]; begin(g[0], g[1], +g[2] || 0); }
     else if(d.lv){ S.level = d.lv; lvPaint(); if(S.at === "board") S.bd.level(d.lv); else if(S.at !== "open") begin(C.parts.some(p => p.id === S.part) ? S.part : C.parts[0].id, d.lv); }
-    else if(d.big){ set.big = d.big === "1"; keep(); paintSheet(); } else if(d.auto){ set.auto = d.auto === "1"; keep(); paintSheet(); }
+    else if(d.big){ set.big = d.big === "1"; keep(); paintSheet(); /* a board measures itself again only when its size changes, so change it for a moment */ document.querySelectorAll(".bdHost").forEach(h => { h.style.marginRight = "1px"; requestAnimationFrame(() => requestAnimationFrame(() => { h.style.marginRight = ""; })); }); } else if(d.auto){ set.auto = d.auto === "1"; keep(); paintSheet(); }
     else if(d.menu){ const m = document.getElementById(d.menu), was = m.classList.contains("open"); if(C.quiz){ m.classList.toggle("open", !was); t.setAttribute("aria-expanded", !was); } }
     else if(t.id === "pkNext") next(); else if(t.id === "pkBack") back(); else if(t.id === "pkRead") read(); else if(t.id === "pkSet") $("#pkSheet").hidden ? sheet() : shut(); else if(t.id === "pkTb") $("#pkTools").hidden ? sheet("pkTools") : shut(); else if(t.id === "pkX" || t.id === "pkTx") shut(); else if(t.id === "pkHome"){ shut(); open_(); } else if(t.id === "pkNew"){ begin(S.part || C.parts[0].id, S.level); } else if(t.id === "pkCheck") begin("check"); else if(t.id === "pkFs") full(); else if(d.stage){ const u = new URLSearchParams(location.search); d.stage === "2" ? u.set("stage", "2") : u.delete("stage"); u.set("level", S.level); location.search = u; }
   });
@@ -371,7 +374,7 @@ function start(cfg){
   const p = q.get("part"); if(C.parts.some(x => x.id === p) || (p === "check" && C.check) || (p === "own" && C.own)) begin(p); else if(C.quiz && q.get("level") && C.parts.length === 1) begin(C.parts[0].id); else if(C.boards && p !== "ask") board(q.get("board")); else open_();
   if(C.quiz) import("/portal/shared/earlySubmit.js").then(m => { window.MMTSubmit = m.MMTSubmit; m.MMTSubmit.register({ progress:() => { const t = S.at === "ask" ? tally() : { did:[], score:0 }; return { attempted:t.did.length, correct:t.score, quizLength:S.list.length || 1 }; }, finish:() => end() }); }).catch(() => {});
 }
-return { SKILLS, start, fmt, words, half, R, one, mix, SP, get S(){ return S; }, choose, pad, next, back, begin, sayText, open:open_, plain, read, board, markBoard };
+return { SKILLS, pref, start, fmt, words, half, R, one, mix, SP, get S(){ return S; }, choose, pad, next, back, begin, sayText, open:open_, plain, read, board, markBoard };
 })();
 
 /* Words and choices for whole numbers, shared by the tools from Same Number, New Name on.
@@ -669,14 +672,16 @@ return { Tr, F, PLAN, S2, CHECK, LEVELS, HERO, MAX, diff, places };
    A board is an object made by PB.make or DB.make: state(), load(state), v() its value (null while it has gaps), lock(x), cover(x), fresh(), set(v), on(type).
    BD.page({ id, name, make(host, on), words(b), digits(b), msg(type, b, x), hello, goals:{ sweet:[…] }, start(level), sheet(b) }) is a page of the tool:
    lab:{ w:"Name", d:"Number", clear:"Open all", next } changes what the two cards and the button are called; key(b) -> this name as text, for a board where one number has many: the names found are listed under the board until the number changes (item(b) -> how one is written there, lab.n the heading).
-   a goal is { q, want(b) -> true, yes(b), start:state, cover:"wd", near(b) -> a hint, cards:[…], find:4 (that many different names; ok(b) -> which of them count), count(b, type, x) -> true for one step of the count (the words and digits cover themselves), or a line of help }. */
+   covered:"wd": these cards start covered, at the opening, at each goal and for each new number, until someone presses Show (Jeff, 2 Jan 2027). Teacher has a setting for it, kept under P.set. keep:"p": always covered at the start, whatever the setting.
+   cards:"w": no second card. eye:[show, hide]: what the button on the board says. bare:true: the list says no more than the board does, so a covered name doesn't hide it.
+   a goal is { q, want(b) -> true, yes(b), start:state, cover:"wd" (covered as well as what always is), show:"w" (not covered in this goal), near(b) -> a hint, cards:[…], find:4 (that many different names; ok(b) -> which of them count), count(b, type, x) -> true for one step of the count (the words and digits cover themselves), or a line of help }. */
 var BD = (function(){
-/* press and hold: a small movement is a press, more is a drag. ok(t) says if it may start; end(x, y, event, gone) has gone:true if it was broken off */
+/* press and hold: a small movement is a press, more is a drag. ok(t) says if it may start; start(t, event, x0, y0) has the place where it was first pressed; end(x, y, event, gone) has gone:true if it was broken off */
 function drag(el, h){
   el.addEventListener("pointerdown", ev => {
     if(ev.button > 0 || drag.busy) return; const t = h.from ? ev.target.closest(h.from) : el; if(!t || !el.contains(t) || (h.ok && !h.ok(t))) return;
     const x0 = ev.clientX, y0 = ev.clientY, id = ev.pointerId; let on = false; drag.busy = true; if(h.now) ev.preventDefault();
-    const move = e => { if(e.pointerId !== id) return; if(!on){ if(Math.hypot(e.clientX - x0, e.clientY - y0) < 6) return; on = true; document.body.classList.add("dragging"); h.start && h.start(t, e); } e.preventDefault(); h.move && h.move(e.clientX, e.clientY, e, t); };
+    const move = e => { if(e.pointerId !== id) return; if(!on){ if(Math.hypot(e.clientX - x0, e.clientY - y0) < 6) return; on = true; document.body.classList.add("dragging"); h.start && h.start(t, e, x0, y0); } e.preventDefault(); h.move && h.move(e.clientX, e.clientY, e, t); };
     const done = (e, gone) => { if(e.pointerId !== id) return; ["pointermove", "pointerup", "pointercancel"].forEach((n, i) => window.removeEventListener(n, [move, up, cancel][i], { passive:false })); drag.busy = false; document.body.classList.remove("dragging"); if(on) h.end && h.end(e.clientX, e.clientY, e, gone); else if(!gone && h.tap) h.tap(t, e); };
     const up = e => done(e, false), cancel = e => done(e, true);
     window.addEventListener("pointermove", move, { passive:false }); window.addEventListener("pointerup", up); window.addEventListener("pointercancel", cancel);
@@ -688,8 +693,11 @@ const ear = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke=
 
 /* ================================================================ the teacher's page */
 function page(P){
-  const lab = Object.assign({ w:"Words", d:"Digits", clear:"Clear", n:"Names so far" }, P.lab); let b, main, names = [], nv = null, cov = { p:false, w:false, d:false }, past = [], now = null, goal = -1, met = false, msg = "", level = "sweet", saved = null, steps = 0;
+  const lab = Object.assign({ w:"Words", d:"Digits", clear:"Clear", n:"Names so far", nw:"New number", ask:"What number is it?" }, P.lab), two = !/^w$/.test(P.cards || ""), pk = "cov." + (P.set || P.id); let b, main, names = [], nv = null, cov = { p:false, w:false, d:false }, past = [], now = null, goal = -1, met = false, msg = "", level = "sweet", saved = null, steps = 0;
   const $ = s => main.querySelector(s), G = () => P.goals[level] || [], g = () => G()[goal] || null;
+  /* what starts covered */
+  const hid = () => { const s = PK.pref(pk); return s === undefined ? !!P.covered : s; };
+  const cover0 = q => { let s = (P.keep || "") + (hid() ? (P.covered || "wd") + (q && q.cover || "") : !q ? "" : q.cover !== undefined ? q.cover : q.count || level === "sweet" ? "" : "wd"); if(q && q.show) q.show.split("").forEach(k => { s = s.split(k).join(""); }); return { p:s.includes("p"), w:s.includes("w"), d:s.includes("d") }; };
   const say = () => { const x = g(); return PK.plain((x ? x.q : P.hello) + " " + (msg || "") + (cov.w ? "" : " " + P.words(b))); };
   function on(type, bd, x){
     if(!b) return; if(type === "move"){ lines(); return; } if(type === "sel"){ now = JSON.stringify(b.state()); paint(); return; }
@@ -704,35 +712,36 @@ function page(P){
   }
   /* the names found for this number, newest last. true: this one may count */
   function list(add){ if(!P.key) return ""; const v = b.v(), k = P.key(b), q = g(); if(v !== nv){ nv = v; names = []; } if(!k || names.some(t => t.k === k)) return "old"; if(add && !(q && q.ok && !q.ok(b))){ names.push({ k, h:P.item ? P.item(b) : k }); return "new"; } return ""; }
-  function lines(){ $('[data-cov="w"] b').innerHTML = cov.w ? "?" : P.words(b); $('[data-cov="d"] b').innerHTML = cov.d ? "?" : P.digits(b); }
+  function lines(){ $('[data-cov="w"] b').innerHTML = cov.w ? "?" : P.words(b); if(two) $('[data-cov="d"] b').innerHTML = cov.d ? "?" : P.digits(b); }
   function paint(){
-    lines(); const q = g();
-    ["w", "d"].forEach(k => { const c = $(`[data-cov="${k}"]`); c.classList.toggle("hid", cov[k]); c.setAttribute("aria-pressed", cov[k]); c.querySelector("i").textContent = cov[k] ? "Show" : "Cover"; c.setAttribute("aria-label", (cov[k] ? "Show the " : "Cover the ") + (k === "w" ? lab.w : lab.d).toLowerCase()); });
-    const pc = $('[data-cov="p"]'); pc.textContent = cov.p ? "Show" : "Cover"; pc.setAttribute("aria-pressed", cov.p); pc.setAttribute("aria-label", cov.p ? "Show the picture" : "Cover the picture"); b.cover(cov.p);
+    if(b.quiet) b.quiet(cov.w, cov.d); lines(); const q = g();
+    (two ? ["w", "d"] : ["w"]).forEach(k => { const c = $(`[data-cov="${k}"]`); c.classList.toggle("hid", cov[k]); c.setAttribute("aria-pressed", cov[k]); c.querySelector("i").textContent = cov[k] ? "Show" : "Cover"; c.setAttribute("aria-label", (cov[k] ? "Show the " : "Cover the ") + (k === "w" ? lab.w : lab.d).toLowerCase()); });
+    const pc = $('[data-cov="p"]'); const e2 = P.eye || ["Show", "Cover"]; pc.textContent = cov.p ? e2[0] : e2[1]; pc.setAttribute("aria-pressed", cov.p); if(!P.eye) pc.setAttribute("aria-label", cov.p ? "Show the picture" : "Cover the picture"); b.cover(cov.p);
     $(".bdQ").innerHTML = q ? q.q : P.hello; $(".bdTop small").innerHTML = q ? `Goal ${goal + 1} of ${G().length}: ${{ sweet:"Sweet", mild:"Mild", medium:"Medium", spicy:"Spicy" }[level]}` : P.tag || ""; const m = $(".bdMsg"); m.innerHTML = msg; m.className = "bdMsg" + (met ? " ok" : "");
     $(".bdGoal").textContent = goal < 0 ? "Set a goal" : goal < G().length - 1 ? "Next goal" : "Goals again"; $(".bdGoal").classList.toggle("quiet", goal >= 0 && !met); $(".bdUndo").disabled = !past.length; $(".bdFree").hidden = goal < 0;
     /* the names it has had so far, in the order they were found. If there are too many for the room, the oldest go */
-    const nl = $(".bdN"); if(nl){ const k = P.key(b), c3 = k + "|" + names.map(t => t.k).join("|") + innerWidth; nl.classList.toggle("no", cov.w || cov.p || !names.length); if(nl._h !== c3){ nl._h = c3; nl.innerHTML = `<em>${lab.n}</em><div>${names.map(t => `<p${t.k === k ? ' class="now"' : ""}>${t.h}</p>`).join("")}</div>`; const d = nl.lastChild; while(d.children.length > 1 && d.scrollHeight > d.clientHeight + 1) d.removeChild(d.querySelector("p:not(.now)")); } }
+    const nl = $(".bdN"); if(nl){ /* while the name is covered, the one on the board is a ? here too */
+      const k = P.key(b), q1 = cov.w && !P.bare, c3 = k + "|" + names.map(t => t.k).join("|") + innerWidth + q1; nl.classList.toggle("no", cov.p || !names.some(t => !q1 || t.k !== k)); if(nl._h !== c3){ nl._h = c3; nl.innerHTML = `<em>${lab.n}</em><div>${names.map(t => `<p${t.k === k ? ' class="now"' : ""}>${q1 && t.k === k ? "?" : t.h}</p>`).join("")}</div>`; const d = nl.lastChild; while(d.children.length > 1 && d.scrollHeight > d.clientHeight + 1) d.removeChild(d.querySelector("p:not(.now)")); } }
     /* a long question is written a little smaller, so that the reply fits under it; if it still doesn't, the reply is the part that is seen */
-    const a = $(".bdAsk"); for(const z of [1, .9, .82, .74]){ a.style.setProperty("--q", z); if(a.scrollHeight <= a.clientHeight + 1) break; } a.scrollTop = msg ? a.scrollHeight : 0;
+    const a = $(".bdAsk"); for(const z of [1, .9, .82, .74, .66]){ a.style.setProperty("--q", z); if(z < .7 && parseFloat(getComputedStyle($(".bdQ")).fontSize) < 18){ a.style.setProperty("--q", .74); break; } if(a.scrollHeight <= a.clientHeight + 1) break; } a.scrollTop = msg ? a.scrollHeight : 0;
     const x = P.extra && P.extra(b), xb = $(".bdX"); xb.hidden = !x; if(x) xb.textContent = x[0]; xb.onclick = x ? () => x[1](b) : null;
   }
-  function setGoal(i){ goal = i; met = false; steps = 0; past = []; const q = g(); cov = { p:false, w:false, d:false }; if(q){ (q.cover !== undefined ? q.cover : q.count || level === "sweet" ? "" : "wd").split("").forEach(k => cov[k] = true); b.load(q.start || P.start(level)); b.only && b.only(q.cards || null); } else b.only && b.only(null); nv = null; names = []; list(true); now = JSON.stringify(b.state()); msg = q && q.tip || ""; paint(); }
+  function setGoal(i){ goal = i; met = false; steps = 0; past = []; const q = g(); cov = cover0(q); if(q){ b.load(q.start || P.start(level)); b.only && b.only(q.cards || null); } else b.only && b.only(null); nv = null; names = []; list(true); now = JSON.stringify(b.state()); msg = q && q.tip || ""; paint(); }
   const api = {
     id:P.id, name:P.name, icon:P.icon,
     mount(m, lv){
       main = m; level = lv; main.innerHTML = `<section class="bdBoard" aria-label="The board"><div class="bdHost"></div>${P.key ? '<div class="bdN" aria-live="off"></div>' : ""}<button type="button" class="bdEye" data-cov="p"></button></section>
       <section class="bdSide"><div class="bdAsk"><button type="button" class="bdEar" aria-label="Read it to me">${ear}</button><div class="bdTop"><small></small></div><h2 class="bdQ"></h2><p class="bdMsg" aria-live="polite"></p><button type="button" class="act bdX" hidden></button></div>
-      <button type="button" class="bdCard" data-cov="w"><small>${lab.w}</small><b></b><i></i></button><button type="button" class="bdCard num" data-cov="d"><small>${lab.d}</small><b></b><i></i></button>
-      <div class="bdB"><button type="button" class="fb next bdGoal"></button><button type="button" class="fb bdNew">New number</button><div class="bdB2"><button type="button" class="fb bdUndo">Undo</button><button type="button" class="fb bdClear">${lab.clear}</button><button type="button" class="fb bdFree">No goal</button></div></div></section>`;
-      b = null; const B = P.make($(".bdHost"), on); b = B; if(saved && saved.level === level){ b.load(saved.b); goal = saved.goal; cov = saved.cov; met = saved.met; past = saved.past; msg = saved.msg; names = saved.names; nv = saved.nv; if(g() && b.only) b.only(g().cards || null); } else{ b.load(P.start(level)); goal = -1; met = false; past = []; cov = { p:false, w:false, d:false }; msg = ""; nv = null; names = []; list(true); } now = JSON.stringify(b.state()); paint();
-      main.onclick = e => { const t = e.target.closest("button"); if(!t) return; if(t.dataset.cov){ const k = t.dataset.cov; cov[k] = !cov[k]; paint(); } else if(t.classList.contains("bdGoal")) setGoal(goal < G().length - 1 ? goal + 1 : 0); else if(t.classList.contains("bdFree")){ goal = -1; met = false; msg = ""; cov.w = cov.d = false; b.only && b.only(null); paint(); } else if(t.classList.contains("bdNew")) fresh(); else if(t.classList.contains("bdUndo")) undo(); else if(t.classList.contains("bdClear")) b.clear(); else if(t.classList.contains("bdEar")) PK.read(); };
+      <button type="button" class="bdCard" data-cov="w"><small>${lab.w}</small><b></b><i></i></button>${two ? `<button type="button" class="bdCard num" data-cov="d"><small>${lab.d}</small><b></b><i></i></button>` : ""}
+      <div class="bdB"><button type="button" class="fb next bdGoal"></button><button type="button" class="fb bdNew">${lab.nw}</button><div class="bdB2"><button type="button" class="fb bdUndo">Undo</button><button type="button" class="fb bdClear">${lab.clear}</button><button type="button" class="fb bdFree">No goal</button></div></div></section>`;
+      b = null; const B = P.make($(".bdHost"), on); b = B; if(saved && saved.level === level){ b.load(saved.b); goal = saved.goal; cov = saved.cov; met = saved.met; past = saved.past; msg = saved.msg; names = saved.names; nv = saved.nv; if(g() && b.only) b.only(g().cards || null); } else{ b.load(P.start(level)); goal = -1; met = false; past = []; cov = cover0(); msg = ""; nv = null; names = []; list(true); } now = JSON.stringify(b.state()); paint();
+      main.onclick = e => { const t = e.target.closest("button"); if(!t) return; if(t.dataset.cov){ const k = t.dataset.cov; cov[k] = !cov[k]; paint(); } else if(t.classList.contains("bdGoal")) setGoal(goal < G().length - 1 ? goal + 1 : 0); else if(t.classList.contains("bdFree")){ goal = -1; met = false; msg = ""; cov = cover0(); b.only && b.only(null); paint(); } else if(t.classList.contains("bdNew")) fresh(); else if(t.classList.contains("bdUndo")) undo(); else if(t.classList.contains("bdClear")) b.clear(); else if(t.classList.contains("bdEar")) PK.read(); };
     },
     leave(){ if(!b) return; saved = { level, b:b.state(), goal, cov, met, past, msg, names, nv }; b.stop && b.stop(); main.onclick = null; b = null; },
-    level(l){ saved = null; const m = main; api.leave(); saved = null; api.mount(m, l); }, say, fresh, get b(){ return b; }, setGoal, goals:P.goals, undo, sheet:() => P.sheet ? P.sheet(b) : "", put:(v, k) => { const r = P.put ? P.put(b, v, k) : false; if(r !== false){ now = JSON.stringify(b.state()); goal = -1; met = false; msg = ""; list(true); paint(); } return r; }, print:() => P.print ? P.print(b) : "", get cov(){ return cov; }, get st(){ return { goal, met, msg, past:past.length, names:names.slice() }; }
+    level(l){ saved = null; const m = main; api.leave(); saved = null; api.mount(m, l); }, say, fresh, get b(){ return b; }, setGoal, goals:P.goals, undo, sheet:() => `<h3>${two ? `${lab.w} and ${lab.d.toLowerCase()}` : lab.w}, at the start</h3><div class="seg" role="group" aria-label="At the start"><button type="button" data-bcov="1" aria-pressed="${hid()}">Covered</button><button type="button" data-bcov="0" aria-pressed="${!hid()}">Showing</button></div>` + (P.sheet ? P.sheet(b) : ""), covers:x => { PK.pref(pk, x); cov = cover0(met ? null : g()); paint(); }, put:(v, k) => { const r = P.put ? P.put(b, v, k) : false; if(r !== false){ now = JSON.stringify(b.state()); goal = -1; met = false; msg = ""; cov = cover0(); list(true); paint(); } return r; }, print:() => P.print ? P.print(b) : "", get cov(){ return cov; }, get st(){ return { goal, met, msg, past:past.length, names:names.slice() }; }
   };
-  /* a new number: covered words and digits stay covered, so it can be asked about */
-  function fresh(){ goal = -1; met = false; b.only && b.only(null); b.fresh(); list(true); msg = cov.w || cov.d ? "What number is it?" : ""; paint(); }
+  /* a new number: it starts covered if the tool does; if not, covered cards stay covered, so it can be asked about */
+  function fresh(){ goal = -1; met = false; b.only && b.only(null); b.fresh(); list(true); if(hid()) cov = cover0(); msg = cov.w || cov.d ? lab.ask : ""; paint(); }
   function undo(){ if(!past.length) return; const s = past.pop(); b.load(JSON.parse(s)); now = s; met = false; msg = ""; paint(); }
   return api;
 }
@@ -839,7 +848,7 @@ const tidy = (at, L) => at.filter(k => k < L && k > 0).sort((a, b) => b - a).con
 const IC = { shut:'<path d="M3 12h6M6 8.500L9.500 12 6 15.500M21 12h-6M18 8.500L14.500 12l3.500 3.500"/>', open:'<path d="M9.500 12H3M6.500 8.500L3 12l3.500 3.500M14.500 12H21M17.500 8.500L21 12l-3.500 3.500"/>' }, ic = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.800" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
 function make(el, o){
   const N = o.N || 9, split = !!o.split, steps = !split && o.steps !== false, b = {}, on = (t, x) => { if(o.on) o.on(t, b, x); };
-  let n = 0, at = [0], sel = -1, locked = false, cov = false, p = [], ox = 0, W = 0, P = 0, D = 0, held = -1, raf = 0, hx = 0, slim = false;
+  let n = 0, at = [0], sel = -1, locked = false, cov = false, p = [], ox = 0, W = 0, P = 0, D = 0, held = -1, raf = 0, hx = 0, slim = false, hush = false, stale = false;
   el.classList.add("fbBoard"); if(split) el.classList.add("sp");
   el.innerHTML = `<div class="fbW"><div class="fbS" role="group" aria-label="The number strip"></div><div class="dbL"><button type="button" class="pbB" data-st="-1">&minus;</button><p></p><button type="button" class="pbB" data-st="1">+</button></div><div class="pbCov" hidden><b>?</b></div></div>`;
   const box = el.querySelector(".fbW"), S = el.querySelector(".fbS"), line = el.querySelector(".dbL"), L = () => String(n).length, dg = k => +String(n)[L() - 1 - k];
@@ -852,6 +861,8 @@ function make(el, o){
   b.fresh = () => { b.load({ n:o.fresh ? o.fresh() : PK.R(1000, 9999), at:split ? [0] : undefined }); on("load"); };
   b.clear = () => { at = split ? [0] : all(n); settle(); on("fold", -1); };
   b.lock = x => { locked = x; el.classList.toggle("lk", x); paint(); }; b.cover = x => { cov = x; el.classList.toggle("cv", x); box.querySelector(".pbCov").hidden = !x; paint(); }; b.only = () => {};
+  /* the name is covered: how many there are in the part that was pressed is not written either */
+  b.quiet = x => { if(x !== hush){ hush = x; paint(); } };
   /* fold the name of place k away, or open it again */
   b.fold = (k, open) => { if(locked || cov || k < 1 || k >= L()) return false; const is = at.includes(k); if(open === undefined) open = !is; if(open === is) return false; at = open ? tidy(at.concat(k), L()) : at.filter(x => x !== k); if(!at.includes(sel)) sel = -1; settle(); on("fold", k); return true; };
   b.cut = k => { if(locked || cov) return false; const t = k > 0 && k < L() ? [k, 0] : [0]; if(t.join() === at.join()) return false; at = t; paint(); on("fold", k); return true; };
@@ -876,10 +887,11 @@ function make(el, o){
     const edge = k => (X[k] + X[k - 1]) / 2;
     S.querySelectorAll(".fbG").forEach(e => { const k = +e.dataset.g, i = g.indexOf(k); e.hidden = i < 0; if(i < 0) return; const a = i ? edge(g[i - 1]) + 5 : X[L() - 1] - P / 2 + 5, z = k ? edge(k) - 5 : X[0] + P / 2 - 5, c = C[i][1], sq = k === held && p[k] < 1 ? Math.max(.05, (p[k] - .5) * 2) : 1; const wd = (c === 1 ? UNIT[k].slice(0, -1) : UNIT[k]), two = z - a > P * 1.7, v = slim && z - a < 12 + 8.8 * Math.max(...(two ? [wd] : wd.split(" ")).map(t => t.length)); e.className = `fbG ${fam(k)}${k === sel ? " sel" : ""}${v ? " v" : ""}`; e.style.transform = `translate(${a.toFixed(1)}px,${y}px)`; e.style.width = (z - a).toFixed(1) + "px"; const nm = `<span style="transform:scale${v ? "Y" : "X"}(${sq.toFixed(2)})">${wd.replace(" ", (v ? z - a < 38 : two) ? " " : "<br>")}</span>`; if(e._h !== nm) e.innerHTML = e._h = nm; e.style.setProperty("--top", (H + 14) + "px"); e.disabled = locked || !steps; e.setAttribute("aria-label", u(k, c) + (steps ? ". Count in this part" : "")); e.setAttribute("aria-pressed", k === sel); });
     S.querySelectorAll(".fbH").forEach(e => { if(split){ const k = at[0]; e.style.transform = `translate(${(held >= 0 ? hx : k ? edge(k) : X[0] + P / 2).toFixed(1)}px,0)`; e.style.height = y + H + 14 + "px"; e.disabled = locked; e.setAttribute("aria-valuenow", L() - 1 - k); e.setAttribute("aria-valuetext", name(n, at).replace(/<[^>]+>/g, "")); return; } const k = +e.dataset.h, op = held === k ? p[k] >= .5 : at.includes(k); e.style.transform = `translate(${edge(k).toFixed(1)}px,0)`; e.style.height = y + H + 14 + "px"; e.style.width = Math.min(58, shut(k)) + "px"; e.style.marginLeft = -Math.min(58, shut(k)) / 2 + "px"; if(e._o !== op){ e._o = op; e.firstChild.innerHTML = ic(op ? "shut" : "open"); e.classList.toggle("on", op); } e.disabled = locked; e.setAttribute("aria-expanded", op); e.setAttribute("aria-label", (op ? "Fold away the " : "Open the ") + UNIT[k]); });
-    const c = sel >= 0 && b.parts().find(x => x[0] === sel); line.hidden = !steps; line.classList.toggle("quiet", sel < 0 || locked); line.querySelectorAll(".pbB").forEach(q => { q.hidden = sel < 0 || locked; if(c) q.setAttribute("aria-label", `${+q.dataset.st > 0 ? "One more" : "One less"} ${UNIT[sel].slice(0, -1)}`); }); line.querySelector("p").innerHTML = locked || cov ? "" : c ? `<b>${U(c[0], c[1])}</b>` : "Press a part to count in it.";
+    const c = sel >= 0 && b.parts().find(x => x[0] === sel); line.hidden = !steps; line.classList.toggle("quiet", sel < 0 || locked); line.querySelectorAll(".pbB").forEach(q => { q.hidden = sel < 0 || locked; if(c) q.setAttribute("aria-label", `${+q.dataset.st > 0 ? "One more" : "One less"} ${UNIT[sel].slice(0, -1)}`); }); line.querySelector("p").innerHTML = locked || cov ? "" : c ? `<b>${hush ? `? ${UNIT[c[0]]}` : U(c[0], c[1])}</b>` : "Press a part to count in it.";
   }
   /* after a fold, or when it is let go: everything slides to its place */
-  function settle(){ if(split){ paint(); return; } const a = p.slice(), x0 = ox; goal(); const z = p.slice(), x1 = (W - wide()) / 2; cancelAnimationFrame(raf); if(still()){ ox = x1; held = -1; paint(); return; } const t0 = performance.now(); p = a.slice(); (function go(t){ const q = Math.min(1, Math.max(0, (t - t0) / 240)), e = 1 - Math.pow(1 - q, 3); for(let k = 1; k < L(); k++) p[k] = a[k] + (z[k] - a[k]) * e; ox = x0 + (x1 - x0) * e; paint(); if(q < 1) raf = requestAnimationFrame(go); else raf = 0; })(t0); }
+  function settle(){ if(split){ paint(); return; } const a = p.slice(), x0 = ox; goal(); const z = p.slice(), x1 = (W - wide()) / 2; cancelAnimationFrame(raf); if(still()){ ox = x1; held = -1; paint(); return; } const t0 = performance.now(); p = a.slice(); (function go(t){ const q = Math.min(1, Math.max(0, (t - t0) / 240)), e = 1 - Math.pow(1 - q, 3); for(let k = 1; k < L(); k++) p[k] = a[k] + (z[k] - a[k]) * e; ox = x0 + (x1 - x0) * e; paint(); if(q < 1) raf = requestAnimationFrame(go); else{ raf = 0; if(stale) again(); } })(t0); }
+  const again = () => { stale = false; measure(); goal(); ox = (W - wide()) / 2; paint(); };
   BD.drag(S, { from:".fbH", ok:t => !locked && !cov, 
     /* on the round handle a press folds; lower down, where the line runs through a part, it is the part that was pressed */
     tap(t, e){ if(split) return; const r = S.getBoundingClientRect(), k = +t.dataset.h, on1 = !at.includes(k) && e.clientY - r.top > 50; if(!on1 || !steps) b.fold(k); else b.pick(groups().find(q => q < k)); },
@@ -889,7 +901,7 @@ function make(el, o){
   S.addEventListener("click", ev => { const t = ev.target.closest(".fbH"); if(t && ev.detail === 0 && !split) b.fold(+t.dataset.h); });
   BD.press(S, ".fbG", t => b.pick(+t.dataset.g)); BD.press(line, ".pbB", t => b.step(+t.dataset.st));
   S.addEventListener("keydown", ev => { const t = ev.target.closest(".fbH"), d = { ArrowLeft:-1, ArrowRight:1 }[ev.key]; if(!t || !d) return; ev.preventDefault(); ev.stopPropagation(); if(split){ const k = at[0] - d; if(k >= 0 && k < L()) b.cut(k); } else b.fold(+t.dataset.h, d > 0); });
-  const ro = new ResizeObserver(() => { if(held < 0 && !raf && n){ measure(); goal(); ox = (W - wide()) / 2; paint(); } }); ro.observe(box);
+  const ro = new ResizeObserver(() => { if(!n) return; if(held >= 0 || raf){ stale = true; return; } again(); }); ro.observe(box);
   b.load(o.state || { n:1 });
   return b;
 }
@@ -933,7 +945,7 @@ const num = v => +String(v).replace(/[^\d]/g, "");
 function fitSet(v, now){ const ok = s => v % T(s[1]) === 0 && v < T(s[0] + 1) && v >= T(s[0] - 1); return [now].concat(SETS).find(ok) || SETS.find(s => v % T(s[1]) === 0 && v < T(s[0] + 1)); }
 const FREE = { sweet:[1, 14], mild:[2, 13], medium:[2, 13, 12], spicy:[2, 9, 10] };
 const trade = BD.page({
-  id:"trade", name:"Trade it", hello:"Carry a piece over the line. Is it still the same number?", tag:"", lab:{ w:"Name", d:"Number", n:"Ways so far" }, key:b => b.v() ? b.name() : "", item:b => b.parts().map(x => `<span>${x[1]}</span>`).join(""),
+  id:"trade", name:"Trade it", hello:"Carry a piece over the line. Is it still the same number?", tag:"", set:"new-name", covered:"wd", bare:true, lab:{ w:"Name", d:"Number", n:"Ways so far" }, key:b => b.v() ? b.name() : "", item:b => b.parts().map(x => `<span>${x[1]}</span>`).join(""),
   make:(h, on) => TB.make(h, { on }), start:l => at(setOf[l], FREE[l]), words:b => b.name(), digits:b => N(b.v()), msg:tmsg, goals:TG,
   put:(b, v, k) => { if(k === "set"){ const s = v.split(".").map(Number); b.load({ hi:s[0], lo:s[1], c:{ [s[0]]:2, [s[0] - 1]:13, ...(s[0] - s[1] > 1 ? { [s[1]]:12 } : {}) } }); return true; } const n = num(v), s = n && fitSet(n, [b.hi(), b.lo()]); if(!s) return false; b.load({ hi:s[0], lo:s[1], c:TB.std(n, s[0], s[1]) }); return true; },
   sheet:b => `<h3>The pieces</h3><div class="seg four">${SETS.map(s => `<button type="button" data-bput="${s.join(".")}" data-bkind="set" aria-pressed="${b.hi() === s[0] && b.lo() === s[1]}">${cap(UNIT[s[0]])}${s[0] - s[1] > 1 ? " to " : " and "}${UNIT[s[1]]}</button>`).join("")}</div>` + more,
@@ -966,7 +978,7 @@ const q = new URLSearchParams(location.search); let first = num(q.get("n") || ""
 const LEN = S2 ? { sweet:3, mild:4, medium:5, spicy:6 } : { sweet:4, mild:7, medium:8, spicy:9 }; let lv = "sweet";
 const make = L => S2 || L < 7 ? digs(L) : digs(L - 3) * 1000;
 const foldB = BD.page({
-  id:"fold", name:"Fold it", hello:"Push two digits together. What does it say now?", tag:"", lab:{ w:"Name", d:"Number", clear:"Open all", next:"Say the next one first. Then press." }, key:b => b.name(),
+  id:"fold", name:"Fold it", hello:"Push two digits together. What does it say now?", tag:"", set:"new-name", covered:"wd", lab:{ w:"Name", d:"Number", ask:"", clear:"Open all", next:"Say the next one first. Then press." }, key:b => b.name(),
   make:(x, on) => FB.make(x, { on, N:S2 ? 6 : 9, fresh:() => make(LEN[lv]) }), start:l => { lv = l; const n = first || { sweet:S2 ? 476 : 3456, mild:M(3456), medium:S2 ? 34560 : 34560000, spicy:S2 ? 345600 : 345600000 }[l]; first = 0; return fold(n); }, words:b => b.name(), digits:b => N(b.v()), msg:fmsg, goals:FG,
   put:(b, v) => { const n = num(v); return n ? b.set(n) : false; }, sheet:() => more, print:b => `board=fold&n=${b.v()}&at=${b.at().join(".")}`
 });

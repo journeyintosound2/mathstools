@@ -202,6 +202,11 @@
     .ovChip.dim{ opacity:.4; cursor:default; }
     .ovChip.reset{ color:var(--muted); }
     .ovChip.go{ border-color:var(--dot); color:#1d4ed8; }
+    /* a letter on each choice, for a class that holds its answers up. nl: the choice is a letter or a name already. num: 1, 2, 3, where the choices name points */
+    .ovCard, .ovRow, .stackPick{ counter-reset:abc; }
+    .ovChip[data-act="vote"]:not(.nl){ counter-increment:abc; position:relative; display:inline-flex; align-items:center; gap:.5em; } .ovChip[data-act="vote"]:not(.nl)::before{ content:counter(abc, upper-alpha); flex:none; width:1.65em; height:1.65em; margin:-.2em 0 -.2em -.15em; border-radius:50%; display:grid; place-items:center; background:#0f172a; color:#fff; font:900 .92em/1 var(--uiFont); } .ovChip[data-act="vote"].num::before{ content:counter(abc); }
+    .ovChip[data-act="vote"]:is(.ok, .cOk)::before{ background:#15803d; } .ovChip[data-act="vote"]:is(.no, .cNo)::before{ background:#b91c1c; } .ovChip[data-act="vote"].pick::before{ background:#9d174d; }
+    @media (max-width:640px){ .ovRow > .ovChip[data-act="vote"]{ max-width:100%; white-space:normal; text-align:left; line-height:1.25; border-radius:18px; } }
     .ovCard{ background:#fff; border:1.5px solid var(--border); border-radius:18px; box-shadow:0 12px 30px rgba(15,23,42,.12); padding:.7em 1em; }
     .ovSent{ font-weight:800; color:var(--ink); line-height:2.05; font-size:var(--sf,1.05rem); text-align:center; }
     .ovSent .num{ font-family:var(--mathFont); font-weight:700; }
@@ -1898,7 +1903,7 @@
   /* ---------------- on top of the board ---------------- */
   function voteHTML(ask, opts){
     const v = S.vote;
-    return `<div class="ovRow"><span class="ovAsk">${ask}</span>` + opts.map(([key, t]) => `<button type="button" class="ovChip${v === key ? " pick" : ""}" data-act="vote" data-v="${key}">${t}</button>`).join("") + `</div>`;
+    return `<div class="ovRow"><span class="ovAsk">${ask}</span>` + opts.map(([key, t]) => `<button type="button" class="ovChip${/^[A-E]$/.test(t) ? " nl" : opts.some(z => /\b[A-E]$/.test(z[1])) ? " num" : ""}${v === key ? " pick" : ""}" data-act="vote" data-v="${key}"><span>${t}</span></button>`).join("") + `</div>`;
   }
   function sortHTML(mode){
     const R = S.R;

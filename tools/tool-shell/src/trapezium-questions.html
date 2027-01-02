@@ -76,7 +76,7 @@
       <!--@BRAND@-->
       <div class="mmtTopTitle">Trapezium Questions</div>
       <div class="topActions">
-        <a class="btn" id="boardLink" href="index.html" style="text-decoration:none" title="Back to the board, where everything can be dragged">&#8592; The board</a>
+        <!--@INC relate/mode-questions.html@-->
         <div class="menuWrap">
           <button class="btn" id="settingsBtn" type="button" aria-haspopup="true" aria-expanded="false">Settings &#9662;</button>
           <nav class="dropMenu settingsMenu" id="settingsMenu" aria-label="Settings">
@@ -448,7 +448,7 @@
   /* ---------------- which picture, on which step ---------------- */
   const askOf = (s, v) => s.ask && s.stV && v != null ? s.stV(v) : null, f0 = z => typeof z === "function" ? z() : z;
   const cardSt = () => { const s = ST[1]; return S.R.card || s && s.st0 && f0(s.st0) || PIC0(); };
-  const preS = k => k <= 0 ? cardSt() : ST[k].st0 ? f0(ST[k].st0) : finS(k - 1), finS = k => k <= 0 ? cardSt() : ST[k].fin ? ST[k].fin() : askOf(ST[k], ST[k].ask && ST[k].ask.ok) || preS(k), disS = k => k <= 0 ? cardSt() : askOf(ST[k], S.votes[ST[k].id]) || preS(k);
+  const preS = k => k <= 0 ? cardSt() : ST[k].st0 ? f0(ST[k].st0) : finS(k - 1), finS = k => k <= 0 ? cardSt() : ST[k].fin ? ST[k].fin() : askOf(ST[k], ST[k].ask && ST[k].ask.ok) || preS(k), disS = k => k <= 0 ? cardSt() : nowPic(ST[k]) || preS(k);
   function sceneRaw(k){
     G.kn = null; G.hits = []; const sp = [], b = G.card ? { x:G.u * .5, y:G.u * .3, w:G.W - G.u, h:G.H - G.u * .6 } : roomK(k); if(innerHeight < 500 && !G.card) b.h = Math.min(b.h, Math.max(230, innerHeight - 40));
     if(G.card || k === 0){ G.rc = { x0:b.x, x1:b.x + b.w, y0:b.y, y1:b.y + b.h }; const c = cardSt(); PIC(sp, b, c, c, 1); return sp; }
@@ -456,10 +456,10 @@
     if(G.e < 1 && s.via){ const V = f0(s.via), m = .45; if(G.e < m) PIC(sp, b, disS(k - 1), V[0], G.e / m); else PIC(sp, b, V[0], V[1], (G.e - m) / (1 - m)); G.kn = null; return sp; }
     if(G.e < 1){ PIC(sp, b, disS(k - 1), isS(k, "live") ? liveSt(needLive()) : preS(k), G.e); G.kn = null; return sp; }
     const L = liveAt(k); if(L){ const B = liveSt(L), lm = S.lm && S.run && S.run.lm ? S.lm : null; PIC(sp, b, lm ? lm.A : B, B, lm ? ease(lm.t) : 1); if(lm) G.kn = null; return sp; }
-    const B = preS(k), v = S.votes[s.id], C = askOf(s, v), D = C || B;
+    const B = preS(k), v = S.votes[s.id], C = nowPic(s), D = C || B;
     if(k === S.step && S.dg){ const Z = dragS(D); PIC(sp, b, Z, Z, 1); return sp; } if(k === S.step && S.lm && S.run && S.run.lm){ PIC(sp, b, S.lm.A, D, ease(S.lm.t)); return sp; }
     if(!C){ PIC(sp, b, B, B, 1); return sp; }
-    const t = RV.id === s.id && RV.key === qKey ? RV.t : 1; if(t < 1) PIC(sp, b, RV.st || (RV.from != null ? askOf(s, RV.from) || B : B), C, t); else PIC(sp, b, C, C, 1); return sp;
+    const t = RV.id === s.id && RV.key === qKey ? RV.t : 1; if(t < 1) PIC(sp, b, RV.st || (RV.from != null ? fromPic(s, RV.from) || B : B), C, t); else PIC(sp, b, C, C, 1); return sp;
   }
   let dropSt = null, voteWas = {}; const runStep0 = runStep;
   onVote = function(id, v, first){
@@ -470,7 +470,7 @@
   /* ---------------- hands. In Explore the picture leaves G.kn = [{ at(p): { off } or null, set(p, off, state) } …], the handles that can be held.
      In a step with drg:[ids of pieces] the class can pick a piece up: where it is put down is their answer, the same as pressing a choice ---------------- */
   const moved = () => { REST.clear(); topSig = ""; }, canSl = () => liveOn() && isS(S.step, "live") && atRest() && !(S.run && S.run.lm) && !!G.kn, kAt = p => { if(!canSl()) return null; for(let i = 0; i < G.kn.length; i++){ const h = G.kn[i].at(p); if(h) return { i, h }; } return null; };
-  const curS = () => { const s = ST[S.step]; return askOf(s, S.votes[s.id]) || preS(S.step); }, dragS = Z => Object.assign({}, Z, { pcs:Z.pcs.map(z => z.id === S.dg.id ? Object.assign({}, z, { off:S.dg.off, z:9 }) : z) });
+  const curS = () => { const s = ST[S.step]; return nowPic(s) || preS(S.step); }, dragS = Z => Object.assign({}, Z, { pcs:Z.pcs.map(z => z.id === S.dg.id ? Object.assign({}, z, { off:S.dg.off, z:9 }) : z) });
   const pcOn = z => pcAt(z, z.on), drgAt = p => { const s = ST[S.step]; if(!s || !s.drg || !s.ask || !atRest() || S.run || S.votes[s.id] === s.ask.ok || !G.pz) return null; const Z = curS(), q = G.pz.inv(p), L = Z.pcs.filter(z => s.drg.includes(z.id)); return L.slice().reverse().find(z => inP(pcOn(z), q)) || L.find(z => { const c = G.pz.M(cenP(pcOn(z))); return Math.hypot(c[0] - p[0], c[1] - p[1]) < 30; }) || null; };
   function handDown(p){ const d = drgAt(p); if(d){ S.dg = { id:d.id, off:d.off.slice(), o0:d.off.slice(), q:G.pz.inv(p) }; S.drag = S.dg; moved(); return true; } const z = kAt(p); if(!z) return false; S.lm = null; S.drag = z; if(z.h.jump) handMove(p); return true; }
   function handMove(p){ if(S.dg){ const q = G.pz.inv(p); S.dg.off = [S.dg.o0[0] + q[0] - S.dg.q[0], S.dg.o0[1] + q[1] - S.dg.q[1]]; moved(); return; } if(!S.drag || !G.kn || !G.kn[S.drag.i]) return; const L = needLive(), w = JSON.stringify(L); G.kn[S.drag.i].set(p, S.drag.h, L); if(JSON.stringify(L) !== w) moved(); }

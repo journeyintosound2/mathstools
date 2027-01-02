@@ -352,7 +352,7 @@ const MENU_CSS = `.dropMenu.mmtlMenu{position:absolute;top:calc(100% + 8px);righ
 @media (max-width:760px){.dropMenu.mmtlMenu{position:fixed;left:8px;right:8px;top:auto;bottom:8px;width:auto;max-height:76vh;transform:none}}`;
 const FIT_CSS = `/* the topbar must stay one row: FIT_JS steps through these until nothing wraps, and the title never runs under a button (t2: the title on two lines) */
 @media (min-width:761px){html.mmtl-t2 .mmtTopTitle{white-space:normal;font-size:1rem;line-height:1.15;text-align:left;min-width:0;overflow:visible}html.mmtl-t2 .mmtTopbar{grid-template-columns:auto minmax(0,1fr) auto}html.mmtl-t2.mmtl-c5 .mmtTopTitle{font-size:.86rem}}
-html.mmtl-c1 .mmtlBtn .mmtlLong{display:none}
+html.mmtl-c1 .mmtlBtn .mmtlLong{display:none}html.mmtl-c1 .mmtlM{display:inline-block;text-transform:capitalize}
 @media (min-width:761px){html.mmtl-c2 .mmtTopbar{grid-template-columns:auto minmax(0,1fr) auto}html.mmtl-c2 .mmtTopTitle{min-width:0;overflow:hidden;text-overflow:ellipsis}}
 html.mmtl-c3 .mmtlBtn svg{display:none}
 html.mmtl-c4 .mmtBrandText{display:none}
@@ -412,7 +412,7 @@ function toolBlock(base, self){
           <nav class="dropMenu mmtlMenu fam-menu" id="practiseMenu" aria-label="Practise">${M.practise}</nav>
         </div>
         <div class="${self ? "mmtlWrap" : "menuWrap"}">
-          <button class="btn mmtlBtn" id="toolsBtn" data-menu="toolsMenu" type="button" aria-label="Explore more" aria-haspopup="true" aria-expanded="false" title="Lesson plans, related tools and the whole topic">${ICON.explore}<span>Explore<span class="mmtlLong"> more</span></span> &#9662;</button>
+          <button class="btn mmtlBtn" id="toolsBtn" data-menu="toolsMenu" type="button" aria-label="Explore more" aria-haspopup="true" aria-expanded="false" title="Lesson plans, related tools and the whole topic">${ICON.explore}<span><span class="mmtlLong">Explore </span><span class="mmtlM">more</span></span> &#9662;</button>
           <nav class="dropMenu mmtlMenu" id="toolsMenu" aria-label="Explore more">${M.explore}</nav>
         </div>
         <div class="mmtlWrap">

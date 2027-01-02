@@ -468,6 +468,11 @@
     .shT{ background:#15803d; color:#fff; font-weight:850; padding:.5em .9em; } .shV{ display:flex; flex-wrap:wrap; gap:.3em; padding:.7em .8em; border-bottom:1.5px solid #e2e8f0; } .shV span{ border:1px solid #cbd5e1; border-radius:4px; padding:.12em .5em .16em; font-family:var(--mathFont); font-weight:700; text-align:center; } .shV i{ display:block; font-style:normal; font-family:var(--uiFont); font-size:.62em; font-weight:800; color:var(--muted); }
     .sheet table{ width:100%; border-collapse:collapse; } .sheet th, .sheet td{ text-align:left; padding:.42em .8em; border-top:1px solid #e2e8f0; } .sheet thead th{ font-size:.78em; color:var(--muted); border-top:none; } .sheet .f{ font-family:ui-monospace,Menlo,Consolas,monospace; font-size:.92em; font-weight:700; color:#166534; overflow-wrap:anywhere; } .sheet .r{ font-family:var(--mathFont); font-weight:700; }
     .stackPick .ovChip.on{ border-color:#db2777; background:#fdf2f8; color:#9d174d; }
+    /* a letter on each choice, for a class that holds its answers up. nl: the choice is a letter or a name already. num: 1, 2, 3, where the choices name points */
+    .ovCard, .ovRow, .stackPick{ counter-reset:abc; }
+    .ovChip[data-act="vote"]:not(.nl){ counter-increment:abc; position:relative; display:inline-flex; align-items:center; gap:.5em; } .ovChip[data-act="vote"]:not(.nl)::before{ content:counter(abc, upper-alpha); flex:none; width:1.65em; height:1.65em; margin:-.2em 0 -.2em -.15em; border-radius:50%; display:grid; place-items:center; background:#0f172a; color:#fff; font:900 .92em/1 var(--uiFont); } .ovChip[data-act="vote"].num::before{ content:counter(abc); }
+    .ovChip[data-act="vote"]:is(.ok, .cOk)::before{ background:#15803d; } .ovChip[data-act="vote"]:is(.no, .cNo)::before{ background:#b91c1c; } .ovChip[data-act="vote"].pick::before{ background:#9d174d; }
+    @media (max-width:640px){ .ovRow > .ovChip[data-act="vote"]{ max-width:100%; white-space:normal; text-align:left; line-height:1.25; border-radius:18px; } }
     .ownGrid textarea.ownNum{ width:100%; box-sizing:border-box; font-family:var(--uiFont); font-weight:750; font-size:.95rem; }
     .boardWrap.grab{ cursor:grab; } .boardWrap.grabbing{ cursor:grabbing; }
     /* the tabs and the buttons stay on one row on a laptop */
@@ -1724,9 +1729,9 @@
     const q = S.q, id = ST[k] ? ST[k].id : "", R = S.R, out = [], V = S.votes, u = G.u;
     if(!q || !id || !k) return out;
     const side = (html, cls) => out.push({ key:"side", place:KIND_SIDE, html:cardWrap(html, .9, cls), on:true });
-    const chip = (act, v, t, st, extra) => `<button type="button" class="ovChip${st || ""}" data-act="${act}" data-v="${v}"${extra || ""}>${t}</button>`;
+    const chip = (act, v, t, st, extra) => `<button type="button" class="ovChip${st || ""}" data-act="${act}" data-v="${v}"${extra || ""}>${act === "vote" ? `<span>${t}</span>` : t}</button>`;
     const btns = (...a) => `<div class="ovBtns">${a.join("")}</div>`, note = t => `<div class="ovNote">${t}</div>`, ask = t => `<div class="askQ">${t}</div>`, big = (t, c) => `<div class="ansBox${c ? " " + c : ""}">${t}</div>`, why = t => `<div class="why2">${t}</div>`;
-    const stack = (key, L, ord) => `<div class="stackPick">${(ord || orderOf(L.length, key.length + key.charCodeAt(key.length - 1))).map(i => chip("vote", i, htm(L[i]), V[key] != null && String(V[key]) === String(i) ? " on" : "", ` data-key="${key}"`)).join("")}</div>`;
+    const stack = (key, L, ord) => `<div class="stackPick">${(ord || orderOf(L.length, key.length + key.charCodeAt(key.length - 1))).map(i => chip("vote", i, htm(L[i]), (L.some(x => /\b[AB]\b(?! [a-z\d])/.test(x)) ? " num" : "") + (V[key] != null && String(V[key]) === String(i) ? " on" : ""), ` data-key="${key}"`)).join("")}</div>`;
     const verd = (c, t) => `<div class="verdict ${c}">${t}</div>`;
     const eqn = L => `<div class="eqn">${L.map(x => `<div>${x}</div>`).join("")}</div>`;
     const mT = `${eqOf(R.mean)} ${ns(R.mean)}`, c = R.c;

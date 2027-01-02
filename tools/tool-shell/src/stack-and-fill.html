@@ -357,6 +357,11 @@
     /* which surfaces count */
     .cfR{ display:flex; align-items:center; gap:6px; padding:.3em 0; border-top:1px solid #eef2f7; font-family:var(--uiFont); font-weight:850; color:var(--ink); line-height:1.25; } .cfR > span{ flex:1 1 auto; }
     .cfR{ font-size:.94em; } .cfR .ovChip{ padding:5px 10px; font-size:.88em; box-shadow:none; }
+    /* a letter on each choice, for a class that holds its answers up. nl: the choice is a letter or a name already. num: 1, 2, 3, where the choices name points */
+    .ovCard, .ovRow, .stackPick{ counter-reset:abc; }
+    .ovChip[data-act="vote"]:not(.nl){ counter-increment:abc; position:relative; display:inline-flex; align-items:center; gap:.5em; } .ovChip[data-act="vote"]:not(.nl)::before{ content:counter(abc, upper-alpha); flex:none; width:1.65em; height:1.65em; margin:-.2em 0 -.2em -.15em; border-radius:50%; display:grid; place-items:center; background:#0f172a; color:#fff; font:900 .92em/1 var(--uiFont); } .ovChip[data-act="vote"].num::before{ content:counter(abc); }
+    .ovChip[data-act="vote"]:is(.ok, .cOk)::before{ background:#15803d; } .ovChip[data-act="vote"]:is(.no, .cNo)::before{ background:#b91c1c; } .ovChip[data-act="vote"].pick::before{ background:#9d174d; }
+    @media (max-width:640px){ .ovRow > .ovChip[data-act="vote"]{ max-width:100%; white-space:normal; text-align:left; line-height:1.25; border-radius:18px; } }
     .ovS{ padding:4px 12px; } .ovS .ovRange{ width:clamp(90px,14vw,190px); }
     .gph{ display:block; width:100%; max-width:235px; height:auto; margin:.35em auto .1em; } .gph text{ font-family:var(--uiFont); font-weight:850; }
   </style>
@@ -2138,8 +2143,8 @@ return h;
     if(!q || !id || id === "card") return out;
     const V = S.vote, U_2 = U2(), U_3 = U3(), u = R.u, live = k === S.step, v = st.v, T = v.st, t = q.tab;
     const top = (key, html) => out.push({ key, place:KIND_TOP, html, on:true }), side = (key, html, hh) => out.push({ key, place:KIND_SIDE, html, hh, on:true }), view = (key, html) => out.push({ key, place:KIND_VIEW, html, on:true });
-    const chip = (act, x, tt, c) => `<button type="button" class="ovChip${c || ""}" data-act="${act}" data-v="${x}">${tt}</button>`;
-    const ask = (q1, opts, c) => `<div class="ovRow"><span class="ovAsk">${q1}</span>${opts.map(([x, tt]) => chip("vote", x, tt, (c || "") + (V === String(x) ? " pick" : ""))).join("")}</div>`;
+    const chip = (act, x, tt, c) => `<button type="button" class="ovChip${c || ""}" data-act="${act}" data-v="${x}">${act === "vote" ? `<span>${tt}</span>` : tt}</button>`;
+    const ask = (q1, opts, c) => `<div class="ovRow"><span class="ovAsk">${q1}</span>${opts.map(([x, tt]) => chip("vote", x, tt, (c || "") + (/^[A-E]$/.test(String(tt)) ? " nl" : "") + (V === String(x) ? " pick" : ""))).join("")}</div>`;
     const big = (h, z) => `<div class="ovRow"><span class="ovBig" style="font-size:${(G.u * (z || 1.3)).toFixed(0)}px">${h}</span></div>`;
     const G1 = (tt, c) => `<span class="cG">${tt}</span>${c || un3()}`, tot = () => HIDE("v:tot", vs(R.V));
     const fold = (a, b, x) => { const f = live ? foldAt(k) : 1; return `<div class="ovRow"><div class="ovFold"><span>${a}</span><input class="ovRange" type="range" min="0" max="100" step="1" value="${Math.round(f * 100)}" data-act="t" aria-label="${a} to ${b}"><span>${b}</span></div>${x ? `<span class="ovAsk" style="min-width:${x[1] || 8}em">${x[0]}</span>` : ""}</div>`; }, f = live ? foldAt(k) : 1;

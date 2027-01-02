@@ -550,15 +550,15 @@
   /* ---------------- which picture, on which step ---------------- */
   const askOf = (s, v) => s.ask && s.stV && v != null ? s.stV(v) : null, f0 = z => typeof z === "function" ? z() : z;
   const cardSt = () => { const s = ST[1]; return s && s.st0 ? f0(s.st0) : CO([], [0, 0, 8, 6]); };
-  const preS = k => k <= 0 ? cardSt() : ST[k].st0 ? f0(ST[k].st0) : finS(k - 1), finS = k => k <= 0 ? cardSt() : S.votes[ST[k].id] == null && ST[k].fin ? ST[k].fin() : ST[k].fin ? ST[k].fin() : askOf(ST[k], ST[k].ask && ST[k].ask.ok) || preS(k), disS = k => k <= 0 ? cardSt() : askOf(ST[k], S.votes[ST[k].id]) || preS(k);
+  const preS = k => k <= 0 ? cardSt() : ST[k].st0 ? f0(ST[k].st0) : finS(k - 1), finS = k => k <= 0 ? cardSt() : S.votes[ST[k].id] == null && ST[k].fin ? ST[k].fin() : ST[k].fin ? ST[k].fin() : askOf(ST[k], ST[k].ask && ST[k].ask.ok) || preS(k), disS = k => k <= 0 ? cardSt() : nowPic(ST[k]) || preS(k);
   const shS = (sp, b, A, B, t) => coS(sp, b, A, B, t);
   function sceneRaw(k){
     G.co = null; const sp = [], b = G.card ? { x:G.u * .5, y:G.u * .3, w:G.W - G.u, h:G.H - G.u * .6 } : roomK(k); if(innerHeight < 500 && !G.card) b.h = Math.min(b.h, Math.max(230, innerHeight - 40));
     if(G.card || k === 0){ G.rc = { x0:b.x, x1:b.x + b.w, y0:b.y, y1:b.y + b.h }; const c = cardSt(); shS(sp, b, c, c, 1); return sp; }
     const s = ST[k]; G.rc = { x0:b.x - 2, x1:b.x + b.w + 2, y0:b.y, y1:b.y + b.h }; if(G.e < 1){ shS(sp, b, disS(k - 1), isS(k, "live") ? liveSt(needLive()) : preS(k), G.e); return sp; }
     const L = liveAt(k); if(L){ const B = liveSt(L), lm = S.lm && S.run && S.run.lm ? S.lm : null; shS(sp, b, lm ? lm.A : B, B, lm ? ease(lm.t) : 1); lineS(sp, L.F); return sp; }
-    const B = preS(k), v = S.votes[s.id], C = askOf(s, v); if(!C){ shS(sp, b, B, B, 1); if(s.hand && WAY[s.id] != null) lineS(sp, FD(s.id)); return sp; }
-    const t = RV.id === s.id && RV.key === qKey ? RV.t : 1; if(t < 1) shS(sp, b, RV.st || (RV.from != null ? askOf(s, RV.from) || B : B), C, ease(t)); else shS(sp, b, C, C, 1); return sp;
+    const B = preS(k), v = S.votes[s.id], C = nowPic(s); if(!C){ shS(sp, b, B, B, 1); if(s.hand && WAY[s.id] != null) lineS(sp, FD(s.id)); return sp; }
+    const t = RV.id === s.id && RV.key === qKey ? RV.t : 1; if(t < 1) shS(sp, b, RV.st || (RV.from != null ? fromPic(s, RV.from) || B : B), C, ease(t)); else shS(sp, b, C, C, 1); return sp;
   }
   /* the line that is being drawn, and the place where one starts */
   function lineS(sp, F){ const D = S.drag; if(D && D.w === "cut") sp.push(rawS("dl", `<line x1="${f1(D.a[0])}" y1="${f1(D.a[1])}" x2="${f1(D.b[0])}" y2="${f1(D.b[1])}" stroke="#fff" stroke-width="8" stroke-linecap="round"/><line x1="${f1(D.a[0])}" y1="${f1(D.a[1])}" x2="${f1(D.b[0])}" y2="${f1(D.b[1])}" stroke="${HVC.mid}" stroke-width="4.5" stroke-linecap="round"/>`, { z:4 })); else if(F && F.st && G.co){ const p = G.co.M(F.st); sp.push(rawS("dl", `<circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="9" fill="${HVC.mid}" opacity=".35"/><circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="4.500" fill="${HVC.mid}"/>`, { z:4 })); } }

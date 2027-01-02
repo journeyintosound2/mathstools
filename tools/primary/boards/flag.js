@@ -1,0 +1,80 @@
+/* The flag on the line: slide it, and see which two round numbers it is between, and which is nearer (2 Jan 2027).
+   Two lines. The top one is ten steps of the place in use; the step the flag is in is opened out into the line under it. Look closer makes that piece the top line and opens the next one: same number, closer ends.
+   b = GB.make(el, { on, max:1e9, min:2, lab:() -> "all" | "ends", fresh() -> state, ask:"wd", tools:"closer mark step" })
+   b.v(), b.k() the place (6: to the nearest million), b.l() and b.h() the two round numbers, b.near() the nearer one (halfway goes up), b.half() true when it is exactly halfway, b.marks() the marks that were left
+   b.state() { v, k, a, l, m }: a and l are where the two lines start. b.load(state): only v and k are needed. b.set(v), b.go(v), b.closer(), b.back(), b.step(±1) one step of the lower line, b.mark()
+   b.quiet(w, d): w hides which two and which is nearer, d hides the number on the flag, and with it how far it is from each end. ask: what stays hidden in a question until it has been marked.
+   on(type, b, x): "flag" when it has been let go, "step", "place", "mark", "full" (six marks), "none" (the line stops), "deep" (it can't open any further), "load", "move" while it is held. */
+var GB = (function(){
+const { T, N, u1 } = NU, f = PK.fmt, still = () => matchMedia("(prefers-reduced-motion: reduce)").matches, rnd = (v, k) => Math.round(v / T(k)) * T(k), lo = (v, k) => Math.floor(v / T(k)) * T(k);
+const IC = { in:'<circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500L21 21M10.500 7.800v5.400M7.800 10.500h5.400"/>', out:'<circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500L21 21M7.800 10.500h5.400"/>', mk:'<path d="M12 21v-9"/><circle cx="12" cy="8" r="4.500"/>' }, ic = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
+function make(el, o){
+  const MAX = o.max || 1e9, MIN = o.min || 2, tools = o.tools === undefined ? "closer mark step" : o.tools, b = {}, on = (t, x) => { if(o.on) o.on(t, b, x); };
+  let v = 0, k = 3, a = 0, l = 0, m = [], locked = false, cov = false, hw = false, hd = false, W = 0, H = 0, E = 1, raf = 0, held = -1;
+  const has = t => tools.includes(t), top = Math.round(Math.log10(MAX)) - 1;
+  el.classList.add("gbBoard");
+  el.innerHTML = `<div class="gbW"><div class="gbT"${has("closer") ? "" : " hidden"}><p></p><button type="button" class="tbU" data-z="1">${ic("out")}Step back</button><button type="button" class="tbU" data-z="-1">${ic("in")}Look closer</button></div>
+    <div class="gbA"><svg class="gbS" aria-hidden="true"></svg><div class="gbN" aria-hidden="true"></div><div class="gbHit" data-l="0"></div><div class="gbHit" data-l="1"></div><button type="button" class="gbF up" data-f="0" role="slider" aria-label="The flag on the top line"><i></i></button><button type="button" class="gbF" data-f="1" role="slider" aria-label="The flag"><b></b><i></i></button><div class="pbCov" hidden><b>?</b></div></div>
+    <div class="gbB"${has("step") || has("mark") ? "" : " hidden"}><div class="gbP"${has("step") ? "" : " hidden"}><button type="button" class="pbB" data-s="-1" aria-label="One step back">&minus;</button><p></p><button type="button" class="pbB" data-s="1" aria-label="One step on">+</button></div><button type="button" class="tbU" data-m="1"${has("mark") ? "" : " hidden"}>${ic("mk")}Leave a mark</button></div></div>`;
+  const box = el.querySelector(".gbA"), svg = el.querySelector(".gbS"), num = el.querySelector(".gbN"), F = [...el.querySelectorAll(".gbF")], HT = [...el.querySelectorAll(".gbHit")], P = () => T(k);
+  /* the two lines follow the number. On a round number the lower line stays where it was */
+  function frame(){ const p = P(); if(v < a || v > a + 10 * p) a = lo(v, k + 1); if(a + 10 * p > MAX) a = MAX - 10 * p; if(v < l || v > l + p || l < a || l % p) l = lo(v, k); if(l >= a + 10 * p) l = a + 9 * p; if(l < a) l = a; }
+  b.v = () => v; b.k = () => k; b.l = () => l; b.h = () => l + P(); b.near = () => rnd(v, k); b.half = () => v === l + P() / 2; b.on = () => v === l || v === l + P(); b.marks = () => m.slice(); b.hid = () => hd; b.top = () => a;
+  b.state = () => ({ v, k, a, l, m:m.slice() }); b.stop = () => { ro.disconnect(); cancelAnimationFrame(raf); }; b.only = () => {}; b.gaps = () => [];
+  b.load = s => { cancelAnimationFrame(raf); raf = 0; E = 1; v = s.v; k = s.k === undefined ? k : s.k; a = s.a === undefined ? lo(v, k + 1) : s.a; l = s.l === undefined ? lo(v, k) : s.l; m = (s.m || []).slice(); frame(); paint(); };
+  b.set = (x, q) => { if(!(x >= 0) || x > MAX) return false; const z = q || (x >= T(k) && x % T(Math.max(0, k - 3)) === 0 ? k : Math.max(MIN, Math.min(top, String(x).length - 1))); b.load({ v:x, k:z }); return true; };
+  b.fresh = () => { b.load(o.fresh ? o.fresh() : { v:PK.R(1, 9) * T(k), k }); on("load"); };
+  b.clear = () => { m = []; paint(); on("clear"); };
+  b.lock = x => { locked = x; if(o.ask){ hw = !x && o.ask.includes("w"); hd = !x && o.ask.includes("d"); } el.classList.toggle("lk", x); paint(); }; b.cover = x => { cov = x; el.classList.toggle("cv", x); box.querySelector(".pbCov").hidden = !x; paint(); };
+  b.quiet = (w, d) => { if(w !== hw || d !== hd){ hw = w; hd = d; paint(); } };
+  b.go = x => { if(locked || x < 0 || x > MAX || x === v) return false; v = x; frame(); paint(); on("flag"); return true; };
+  b.step = d => { if(locked || cov) return false; const s = P() / 10, x = d > 0 ? Math.floor(v / s + 1) * s : Math.ceil(v / s - 1) * s; if(x < 0 || x > MAX){ on("none", d); return false; } v = x; frame(); paint(); on("step", d); return true; };
+  b.mark = () => { if(locked || m.includes(v)) return false; if(m.length >= 6){ on("full"); return false; } m.push(v); paint(); on("mark", v); return true; };
+  b.closer = () => zoom(-1); b.back = () => zoom(1);
+  function zoom(d){ if(locked || cov) return false; if(d < 0 && k <= MIN){ on("deep"); return false; } if(d > 0 && k >= top){ on("none", 1); return false; } finish(); if(d < 0){ const was = l; k--; a = was; l = Math.min(lo(v, k), a + 9 * P()); tween(0, 1); } else{ const s = { k:k + 1, l:a }; const end = () => { k = s.k; l = s.l; a = lo(a, k + 1); frame(); E = 1; paint(); }; if(still()) end(); else tween(1, 0, end); pend = still() ? null : end; } on("place", d); return true; }
+  let pend = null, stale = false; const finish = () => { cancelAnimationFrame(raf); raf = 0; E = 1; if(pend){ const g = pend; pend = null; g(); } };
+  function tween(x, y, end){ if(still()){ E = 1; if(end) end(); paint(); return; } const t0 = performance.now(); E = x; paint(); (function go(t){ const q = Math.min(1, Math.max(0, (t - t0) / 520)), e = q < .5 ? 2 * q * q : 1 - Math.pow(2 - 2 * q, 2) / 2; E = x + (y - x) * e; if(q < 1){ paint(); raf = requestAnimationFrame(go); } else{ raf = 0; pend = null; if(end) end(); else{ E = 1; paint(); } } })(t0); }
+
+  /* ---- drawing */
+  let G = {}; function measure(){ W = box.clientWidth; H = box.clientHeight; if(!W) return false; const small = W < 560, fs = parseFloat(getComputedStyle(num).fontSize) || 18, px = Math.max(small ? 22 : 34, f(T(k + 1)).length * fs * .3); G = { x0:px, w:W - 2 * px, y1:Math.max(46, Math.min(70, H * .15)), y2:H - fs * 4.9, fs, small, fine:(W - 2 * px) / 100 >= 6 }; G.y2 = Math.min(G.y2, G.y1 + 300); const r = Math.max(0, (H - (G.y2 + fs * 4.9)) * .45); G.y1 += r; G.y2 += r; return true; }
+  const X0 = x => G.x0 + (x - a) / (10 * P()) * G.w, X1 = x => G.x0 + (x - l) / P() * G.w, wide = t => String(t).replace(/<[^>]+>/g, "").length * G.fs * .57;
+  function paint(){
+    if(!W && !measure()) return; const p = P(), { x0, w, y1, y2, fs } = G, e = E, yt = y2 + (y1 - y2) * e, ya = y2, pa = X0(l), pb = X0(l + p), xa = pa + (x0 - pa) * e, xb = pb + (x0 + w - pb) * e, x1 = x => xa + (x - l) / p * (xb - xa), done = e === 1, nr = hd ? null : b.near(), on1 = b.on(), sh = !hw;
+    let s = "", h = "";
+    /* the piece that is opened out, and the way down to the lower line */
+    if(e > .02) s += `<path d="M${pa} ${yt}H${pb}L${xb} ${ya}H${xa}z" fill="#fde9bd" opacity="${(.72 * e).toFixed(2)}"/>`; s += `<path d="M${pa} ${yt}H${pb}" stroke="#f59e0b" stroke-width="11" stroke-linecap="round"/>`;
+    if(done && sh && !on1 && !hd){ const q = x1(v); s += `<path d="M${q} ${ya}H${x1(nr)}" stroke="#15803d" stroke-width="12"/>`; }
+    const line = (L, R, y, c) => { let z = `<path d="M${L} ${y}H${R}" stroke="#10233f" stroke-width="${c ? 5 : 4}" stroke-linecap="round"/>`; for(let i = 0; i <= 10; i++){ const x = L + i * (R - L) / 10, q = i % 10 === 0 ? 15 : i === 5 ? 12 : 7; z += `<path d="M${x.toFixed(1)} ${y - q}V${y + q}" stroke="#10233f" stroke-width="${i % 10 ? 2.5 : 4}" stroke-linecap="round"/>`; } return z; };
+    s += line(x0, x0 + w, yt) + (e > .02 ? line(xa, xb, ya, true) : "");
+    /* marks that were left: two colours in turn, one for each round number they go to */
+    m.forEach(x => { const c = sh ? Math.round(rnd(x, k) / p) % 2 ? "#1d4ed8" : "#c2410c" : "#5b6b86"; [[X0(x), yt, x >= a && x <= a + 10 * p], [x1(x), ya, x >= l && x <= l + p && e > .5]].forEach(q => { if(q[2]) s += `<path d="M${q[0].toFixed(1)} ${q[1]}V${q[1] - 17}" stroke="${c}" stroke-width="3.500"/><circle cx="${q[0].toFixed(1)}" cy="${q[1] - 21}" r="7" fill="${c}" stroke="#fff" stroke-width="2"/>`; }); });
+    /* the numbers on the top line: all that fit, or the ends and the middle; the two beside the flag are always there once they are shown */
+    const tl = (x, y, t, c) => { const q = wide(t) / 2 + (c.includes("c") ? 13 : 0), cx = Math.max(q + 2, Math.min(W - q - 2, x)); return { x:cx, q, h:`<span class="${c}" style="left:${cx.toFixed(1)}px;top:${y.toFixed(1)}px">${t}</span>` }; };
+    if(done || e > .6){ const gap = w / 10, mx = wide(f(a + 10 * p)) + 10, all = !o.lab || o.lab() === "all", st = all ? [1, 2, 5].find(z => mx < z * gap) || 10 : mx < 5 * gap ? 5 : 10, yy = yt + 20, A = []; const lit = sh && done ? [l, l + p] : []; lit.forEach(x => A.push(tl(X0(x), yy, f(x), "c" + (x === nr ? " near" : " lit")))); if(lit.length && A[1].x - A[0].x < A[0].q + A[1].q + 4){ const o1 = (A[0].q + A[1].q + 4 - (A[1].x - A[0].x)) / 2; A[0] = tl(Math.max(A[0].q, Math.min(W - 2 * A[1].q - A[0].q - 6, A[0].x - o1)), yy, f(l), "c" + (l === nr ? " near" : " lit")); A[1] = tl(A[0].x + A[0].q + A[1].q + 4, yy, f(l + p), "c" + (l + p === nr ? " near" : " lit")); }
+      [0, 10, 5, 1, 2, 3, 4, 6, 7, 8, 9].forEach(i => { if(i % st && i % 10) return; if(st === 2 && i === 5) return; const x = a + i * p; if(lit.includes(x)) return; const t = tl(X0(x), yy, f(x), ""); if(A.every(z => Math.abs(z.x - t.x) >= z.q + t.q + 5)) A.push(t); }); h += A.map(z => z.h).join(""); }
+    /* the lower line: its two ends, halfway, and how far the flag is from each end */
+    if(done){ const yy = ya + 20, md = l + p / 2, A = [tl(x0, yy, sh ? f(l) : "?", "c" + (!sh ? " hid" : l === nr ? " near" : " lit")), tl(x0 + w, yy, sh ? f(l + p) : "?", "c" + (!sh ? " hid" : l + p === nr ? " near" : " lit"))], z = tl(x0 + w / 2, yy, sh && !hd ? f(md) : "halfway", "md"); h += A[0].h + A[1].h; if(z.x - z.q > A[0].x + A[0].q + 6 && z.x + z.q < A[1].x - A[1].q - 6) h += z.h;
+      if(sh && !on1 && !hd){ const d1 = v - l, d2 = l + p - v, q = x1(v), y3 = ya + 20 + fs * 1.95, seg = (L, R, c) => { const g = Math.min(6, (R - L) / 4); return `<path d="M${L + 1} ${y3}H${R - 1}M${L + 1 + g} ${y3 - g}L${L + 1} ${y3}L${L + 1 + g} ${y3 + g}M${R - 1 - g} ${y3 - g}L${R - 1} ${y3}L${R - 1 - g} ${y3 + g}" fill="none" stroke="${c}" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/>`; }, c1 = b.half() ? "#4a5c78" : l === nr ? "#15803d" : "#4a5c78", c2 = b.half() ? "#4a5c78" : l + p === nr ? "#15803d" : "#4a5c78"; s += seg(x0, q - 2, c1) + seg(q + 2, x0 + w, c2);
+        let B1 = tl((x0 + q) / 2, y3 + fs * .35, f(d1), "ds" + (c1 === "#15803d" ? " near" : "")), B2 = tl((q + x0 + w) / 2, y3 + fs * .35, f(d2), "ds" + (c2 === "#15803d" ? " near" : "")); const gp = B1.q + B2.q + 14; if(B2.x - B1.x < gp){ if(d1 < d2) B2 = tl(B1.x + gp, y3 + fs * .35, f(d2), "ds" + (c2 === "#15803d" ? " near" : "")); else B1 = tl(B2.x - gp, y3 + fs * .35, f(d1), "ds" + (c1 === "#15803d" ? " near" : "")); } h += B1.h + B2.h; }
+    }
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.innerHTML = s; num.innerHTML = h;
+    /* the flags: kept, never drawn again */
+    const t = hd ? "?" : f(v), lb = F[1].firstChild; if(lb._t !== t + hd){ lb._t = t + hd; lb.textContent = t; lb.classList.toggle("hid", hd); } F[0].style.transform = `translate(${X0(v).toFixed(1)}px,${yt.toFixed(1)}px)`; F[1].style.transform = `translate(${x1(v).toFixed(1)}px,${ya}px)`; F[1].style.visibility = e > .02 || held >= 0 ? "" : "hidden"; const q = lb.offsetWidth / 2 + 3, x = x1(v), sf = Math.max(0, q - x) - Math.max(0, x + q - W); lb.style.transform = `translateX(calc(-50% + ${sf.toFixed(1)}px))`;
+    F.forEach((z, i) => { z.disabled = locked || cov; z.tabIndex = locked ? -1 : 0; z.setAttribute("aria-valuemin", i ? l : a); z.setAttribute("aria-valuemax", i ? l + p : a + 10 * p); z.setAttribute("aria-valuenow", v); z.setAttribute("aria-valuetext", hd ? "covered" : PK.half(v)); }); HT.forEach((z, i) => { z.style.top = (i ? ya : yt) - (i ? 34 : 26) + "px"; z.style.height = (i ? 68 : 56) + "px"; });
+    const nm = u1(k, 1); el.querySelector(".gbT p").innerHTML = `Nearest <b>${nm}</b>`; el.querySelector(".gbP p").innerHTML = `steps of <b>${f(p / 10)}</b>`; el.querySelector('[data-z="-1"]').disabled = locked || cov || k <= MIN; el.querySelector('[data-z="1"]').disabled = locked || cov || k >= top; el.querySelector("[data-m]").disabled = locked || cov || m.includes(v); el.querySelectorAll(".gbP .pbB").forEach(z => z.disabled = locked || cov);
+  }
+  /* ---- by hand: take a flag, or press the line where it should go */
+  const at = (i, x) => { const r = box.getBoundingClientRect(), q = Math.max(0, Math.min(1, (x - r.left - G.x0) / G.w)), p = P(), s = i ? G.fine ? p / 100 : p / 20 : G.fine ? p / 10 : p / 2; return (i ? l : a) + Math.round(q * (i ? p : 10 * p) / s) * s; };
+  const slide = (i, x) => { const n = at(i, x); if(n === v) return; v = n; frame(); paint(); on("move"); };
+  const grab = { ok:() => !locked && !cov, start(t, e, x0){ finish(); held = +(t.dataset.f || t.dataset.l); this.was = v; const r = box.getBoundingClientRect(); this.off = t.dataset.f !== undefined ? x0 - r.left - (held ? X1(v) : X0(v)) : 0; F[held].classList.add("go"); slide(held, e.clientX - this.off); }, move(x){ slide(held, x - this.off); }, end(x, y, e, gone){ F[held].classList.remove("go"); held = -1; if(stale){ stale = false; measure(); } if(gone){ v = this.was; frame(); paint(); on("move"); return; } paint(); if(v !== this.was) on("flag"); } };
+  /* a press beside the flag is a press on the line; a press on the flag itself does nothing */
+  const tap = (t, e) => { finish(); const i = +(t.dataset.f || t.dataset.l), x = e.clientX - box.getBoundingClientRect().left; if(t.dataset.f !== undefined && Math.abs(x - (i ? X1(v) : X0(v))) < 17) return; const n = at(i, e.clientX); if(n !== v){ v = n; frame(); paint(); on("flag"); } };
+  [".gbF", ".gbHit"].forEach(from => BD.drag(box, Object.assign({ from, tap }, grab)));
+  F.forEach((z, i) => z.addEventListener("keydown", e => { const d = { ArrowLeft:-1, ArrowDown:-1, ArrowRight:1, ArrowUp:1 }[e.key]; if(!d || locked || cov) return; e.preventDefault(); e.stopPropagation(); finish(); const s = i ? P() / 100 : P() / 10, n = d > 0 ? Math.floor(v / s + 1) * s : Math.ceil(v / s - 1) * s; if(n < 0 || n > MAX){ on("none", d); return; } v = n; frame(); paint(); on("flag"); }));
+  BD.press(el, ".gbT [data-z]", t => +t.dataset.z < 0 ? b.closer() : b.back()); BD.press(el, ".gbP .pbB", t => b.step(+t.dataset.s)); BD.press(el, "[data-m]", () => b.mark());
+  const ro = new ResizeObserver(() => { if(held >= 0){ stale = true; return; } measure(); paint(); }); ro.observe(box);
+  b.load(o.state || { v:3400, k:3 });
+  return b;
+}
+return { make, rnd, lo };
+})();

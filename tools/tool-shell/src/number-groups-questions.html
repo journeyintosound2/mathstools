@@ -75,7 +75,7 @@
       <!--@BRAND@-->
       <div class="mmtTopTitle">Groups Questions</div>
       <div class="topActions">
-        <a class="btn" id="boardLink" href="index.html" style="text-decoration:none" title="Back to the board, where everything can be dragged">&#8592; The board</a>
+        <!--@INC relate/mode-questions.html@-->
         <div class="menuWrap">
           <button class="btn" id="settingsBtn" type="button" aria-haspopup="true" aria-expanded="false">Settings &#9662;</button>
           <nav class="dropMenu settingsMenu" id="settingsMenu" aria-label="Settings">
@@ -324,7 +324,7 @@
     add("on", "How many groups go?", `The ${xL} after the − has no number in front.`, mv(S0, P(1, 0), askD(`How many groups does − ${xL} take away?`, [Y("1", `${xL} on its own is 1 group of ${xL}.`), ["None: there is no number", "We don’t write the 1, but it is there."], [`All ${a}`, `That would be − ${nx(a)}.`]]), 700, { dur:800, w:[LN(hc(R.T), { gate:"on" }), SENT(`${xL} on its own is 1 group of ${xL}.`, { gate:"on" })] }));
     add("lf", "Take it away", "One bar goes.", mv(P(1, 0), P(1, 1), askD(`What is ${h(R.T)}?`, [Y(nx(a - 1), `${a} − 1 is ${a - 1}.`), [N(a), `That rubs out the ${xL}. One bar goes, and ${a - 1} bars stay.`], [N(a - 1), `They are still groups of ${xL}. With ${xL} = ${v}, it is ${(a - 1) * v}.`]]), 1300, { w:[LN(`= ${hc(tX(a - 1))}`, { gate:"lf", ans:true })] }));
     add("an", "And another", `Take away ${xL}, and then ${xL} again.`, mv(P(1, 1, { ex:tX(a, -1, -1), eq:"" }), P(2, 1), askD(`What is ${h(tX(a, -1, -1))}?`, [Y(nx(a - 2), `two bars have gone from ${a}.`), [nx(a - 1), "That takes away only one of them."], [EQN(`${nx(a)} − ${pw(2)}`), `Two groups of ${xL} is ${nx(2)}. ${pw(2)} is ${xL} × ${xL}.`]]), 1200, { w:[LN(`${hc(tX(a, -1, -1))} = ${hc(tX(a - 2))}`, { gate:"an" })] }));
-    if(set.what) add("ze", "Take them all away", `Now ${h(tX(a, -a))}.`, mv(PL({ T, L, m:"pile", sc:1, ex:tX(a, -a), tot:1 }), PL({ T, L, m:"pile", sc:1, ex:tX(a, -a), tk:{ n:a, t:1 }, eq:"= 0" }), askD(`What is ${h(tX(a, -a))}?`, [Y("0", `no bars are left. It is 0, whatever ${xL} is.`), [xL, `There isn’t a bar left. ${xL} would be one bar.`], ["Nothing: it can’t be done", "You can take away everything you have. The answer is 0."]]), 1500, { w:[LN(`${hc(tX(a, -a))} = 0`, { gate:"ze" })] }));
+    if(set.what) add("ze", "Take them all away", `Now ${h(tX(a, -a))}.`, mv(PL({ T, L, m:"pile", sc:1, ex:tX(a, -a), tot:1 }), PL({ T, L, m:"pile", sc:1, ex:tX(a, -a), tk:{ n:a, t:1 }, eq:"= 0" }), askD(`What is ${h(tX(a, -a))}?`, [Y("0", `no bars are left. It is 0, whatever ${xL} is.`), [xL, `There isn’t a bar left. ${xL} would be one bar.`], ["Nothing: it can’t be done", "You can take away everything you have. What is left?"]]), 1500, { w:[LN(`${hc(tX(a, -a))} = 0`, { gate:"ze" })] }));
     if(set.tem) temS(add, `A student says ${h(R.T)} is ${a}, because the ${xL} is taken off. What would you say?`, [Y(`You take away a whole bar, not the letter`, `${nx(a - 1)} is left.`), ["That is right", `Try ${xL} = ${v}. ${a * v} − ${v} is ${(a - 1) * v}.`], [`It is still ${nx(a)}`, `Then − ${xL} would do nothing.`]]);
     live(add);
   }
@@ -420,15 +420,15 @@
   /* ---------------- which picture, on which step ---------------- */
   const askOf = (s, v) => s.ask && s.stV && v != null ? s.stV(v) : null, f0 = z => typeof z === "function" ? z() : z;
   const cardSt = () => { const s = ST[1]; return s && s.st0 ? f0(s.st0) : PL(); }, cardS1 = () => { const z = cardSt(); return Object.assign({}, z, { nm:0, eq:S.q && ["bk", "ms", "mi"].includes(S.q.k) ? z.eq : "" }); };
-  const preS = k => k <= 0 ? cardS1() : ST[k].st0 ? f0(ST[k].st0) : finS(k - 1), finS = k => k <= 0 ? cardS1() : ST[k].fin ? ST[k].fin() : askOf(ST[k], ST[k].ask && ST[k].ask.ok) || preS(k), disS = k => k <= 0 ? cardS1() : askOf(ST[k], S.votes[ST[k].id]) || preS(k);
+  const preS = k => k <= 0 ? cardS1() : ST[k].st0 ? f0(ST[k].st0) : finS(k - 1), finS = k => k <= 0 ? cardS1() : ST[k].fin ? ST[k].fin() : askOf(ST[k], ST[k].ask && ST[k].ask.ok) || preS(k), disS = k => k <= 0 ? cardS1() : nowPic(ST[k]) || preS(k);
   function sceneRaw(k){
     G.sl = null; const sp = [], b = G.card ? { x:G.u * .5, y:G.u * .3, w:G.W - G.u, h:G.H - G.u * .6 } : roomK(k); if(innerHeight < 500 && !G.card) b.h = Math.min(b.h, Math.max(230, innerHeight - 40));
     if(G.card || k === 0){ G.rc = { x0:b.x, x1:b.x + b.w, y0:b.y, y1:b.y + b.h }; const c = cardS1(); pileS(sp, b, c, c, 1); return sp; }
     const s = ST[k]; G.rc = { x0:b.x - 2, x1:b.x + b.w + 2, y0:b.y, y1:b.y + b.h };
     if(G.e < 1){ pileS(sp, b, disS(k - 1), isS(k, "live") ? liveSt(needLive()) : preS(k), G.e); return sp; }
     const L = liveAt(k); if(L){ const B = liveSt(L), lm = S.lm && S.run && S.run.lm ? S.lm : null; pileS(sp, b, lm ? lm.A : B, B, lm ? ease(lm.t) : 1, { keep:1 }); return sp; }
-    const B = preS(k), v = S.votes[s.id], C = askOf(s, v); if(!C){ pileS(sp, b, B, B, 1); return sp; }
-    const t = RV.id === s.id && RV.key === qKey ? RV.t : 1; if(t < 1) pileS(sp, b, RV.st || (RV.from != null ? askOf(s, RV.from) || B : B), C, ease(t)); else pileS(sp, b, C, C, 1); return sp;
+    const B = preS(k), v = S.votes[s.id], C = nowPic(s); if(!C){ pileS(sp, b, B, B, 1); return sp; }
+    const t = RV.id === s.id && RV.key === qKey ? RV.t : 1; if(t < 1) pileS(sp, b, RV.st || (RV.from != null ? fromPic(s, RV.from) || B : B), C, ease(t)); else pileS(sp, b, C, C, 1); return sp;
   }
   let voteWas = {}; const runStep0 = runStep;
   onVote = function(id, v, first){

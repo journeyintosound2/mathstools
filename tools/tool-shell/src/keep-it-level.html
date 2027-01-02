@@ -24,8 +24,7 @@
     .fr, .nw{ font-family:var(--mathFont); font-weight:700; }
     .askL.two .ovChip{ padding-left:.45em; padding-right:.45em; }
     /* a move that is allowed but no closer is blue, not wrong; and after one of those, or a move that tips the scales, the best move isn’t shown */
-    .ovChip.no[data-v^="a"]{ border-color:#0284c7; background:#f0f9ff; color:#075985; }
-    :is(.askL, .ovRow):has(> .ovChip.no) > .ovChip.ok[data-v^="g"], :is(.askL, .ovRow):has(> .ovChip.no) > .ovChip.ok[data-v^="t"]{ border-color:var(--border); background:#fff; color:var(--line); }
+    .ovChip.no[data-v^="a"]{ border-color:#0284c7; background:#f0f9ff; color:#075985; } .ovChip.abc.no[data-v^="a"]::before{ background:#0284c7; } .ovChip.abc.no[data-v^="a"]::after{ display:none; }
     /* a number put in: both sides worked out */
     .chkB{ font-family:var(--mathFont); font-weight:700; line-height:1.4; } .chkB .hd{ font-size:1em; color:#6d28d9; } .chkB .rw{ display:flex; gap:.45em; align-items:baseline; } .chkB small{ font:900 .62em/1.2 var(--uiFont); color:var(--muted); min-width:2.9em; }
     .chkB .vd{ font-size:1em; } .chkB .vd.y{ color:#15803d; } .chkB .vd.n{ color:#be185d; }
@@ -280,7 +279,7 @@
     const { i, L, O, c, g, m, L2 } = p, o1 = O.filter(z => z.k !== "x" && z.id !== g.id && z.k === "g"), raw = pg ? null : rawOf(L, m, L2), d0 = nMv(L), first = i === 1, last = solved(L2), bl = !pg && isBl(L);
     const rawFor = z => pg ? pgOf(R, i, { m:z.m, bad:z.k === "x" }) : z.k === "x" ? stL(z.L2) : (r => r ? r.st : stL(z.L2))(rawOf(L, z.m, z.L2)), NL = ln(L);
     const why = {}; O.forEach(z => { why[z.id] = z.w; });
-    add("m" + i, first ? "Choose a move" : "And now?", first ? "What gets x by itself, and is fair to both sides?" : solved(L) ? "" : `Now it is ${lH(L)}.`, { ask:{ q:first ? R.n === 1 ? `What could you do to get ${X1} by itself?` : `What could you do first to get ${X1} by itself?` : `Now it is ${lH(L)}. What next?`, ms:raw && raw.kind !== "num" ? 1300 : 1000, opts:O.map(z => [z.id, z.t]), ok:g.id, also:o1.map(z => z.id), why }, mv:true, st0:D(pg ? pgOf(R, i) : stL(L), NL), fin:() => D(rawFor(c), NL), stV:v => { const z = O.find(o => o.id === v) || g; return D(rawFor(z), NL); } });
+    add("m" + i, first ? "Choose a move" : "And now?", first ? "What gets x by itself, and is fair to both sides?" : solved(L) ? "" : `Now it is ${lH(L)}.`, { ask:{ q:first ? R.n === 1 ? `What could you do to get ${X1} by itself?` : `What could you do first to get ${X1} by itself?` : `Now it is ${lH(L)}. What next?`, ms:raw && raw.kind !== "num" ? 1300 : 1000, opts:O.map(z => [z.id, z.t]), ok:g.id, also:o1.map(z => z.id), may:O.filter(z => z.k === "a").map(z => z.id), why }, mv:true, st0:D(pg ? pgOf(R, i) : stL(L), NL), fin:() => D(rawFor(c), NL), stV:v => { const z = O.find(o => o.id === v) || g; return D(rawFor(z), NL); } });
     const num = L2.r.a === 0 && bare(L2.r) ? "r" : L2.l.a === 0 && bare(L2.l) ? "l" : "", nm = num === "l" ? "left" : "right", tidy = o => D(pg ? pgOf(R, i + 1) : stL(L2, o), ln(L2));
     if(duo){ lineStep(add, q, R, p, raw, ln); return; }
     if(pg || raw && !bl || raw && raw.kind === "pair" && q.l === "med"){ nextLine(add, q, R, p, raw, pg); return; }
@@ -342,7 +341,7 @@
   function whichStep(add, q, R){
     const L0 = R.L0, v = R.v, neg = v < 0, half = !isInt(v), both = L0.l.a && L0.r.a, big = [L0.l, L0.r].some(z => Math.abs(z.b) > 12), prt = [L0.l, L0.r].some(z => z.a && !isInt(z.a));
     const why = { p0:neg ? "The scales can do it, with zero pairs. You see why the same thing goes on both sides." : half ? "The scales show the sharing, but the last block has to be cut." : both ? "The scales are good here: you can see the same bags on both sides." : prt ? "You see the parts of the bag fill it up." : "You see what is there, and why the same thing comes off both pans.", p1:neg ? "The line is good here: you can see the step go past 0 to a negative number." : half ? "The line is good here: there are places between the whole numbers." : both ? `The line can do it: the step back is x long, even before you know how long that is.` : "You see how far each move goes, above and below at once.", p2:"The working says the same thing with the least to draw. The pictures are there when you want to see why." };
-    add("which", "Which would you use?", "There is no wrong choice. Say why.", { ask:{ q:"Which one would you use to explain this equation to a friend?", ms:300, keep:true, opts:[["p0", "The scales"], ["p1", "The number line"], ["p2", "Just the working"]], get ok(){ return S.votes.which || "p0"; }, why } });
+    add("which", "Which would you use?", "There is no wrong choice. Say why.", { ask:{ q:"Which one would you use to explain this equation to a friend?", ms:300, keep:true, opts:[["p0", "The scales"], ["p1", "The number line"], ["p2", "Just the working"]], get ok(){ return S.votes.which || "p0"; }, get also(){ return S.votes.which ? [] : ["p1", "p2"]; }, why } });
   }
   function temptS(add, q, R){
     const L0 = R.L0, v = R.v, X = L0.l.a ? "l" : "r", O1 = X === "l" ? "r" : "l", Sx = L0[X], So = L0[O1], pg = q.sty === "page", both = L0.l.a && L0.r.a, who = ["Ben", "Priya", "Noah", "Zara"][hsh(q.s) % 4], nm = O1 === "l" ? "left" : "right", nx = X === "l" ? "left" : "right";
@@ -357,7 +356,7 @@
      ===================================================================== */
   const askOf = (s, v) => s.ask && s.stV && v != null ? s.stV(v) : null, f0 = z => typeof z === "function" ? z() : z, noHow = z => z.m === "duo" ? Object.assign({}, z, { A:noHow(z.A) }) : z.cut || z.how || z.om ? Object.assign({}, z, { cut:false, how:"", om:null, ren:false }) : z;
   const preS = k => k <= 0 ? cardSt() : ST[k].st0 ? f0(ST[k].st0) : finS(k - 1), finS = k => noHow(k <= 0 ? cardSt() : ST[k].fin ? ST[k].fin() : askOf(ST[k], ST[k].ask && ST[k].ask.ok) || preS(k));
-  const disS = k => k <= 0 ? cardSt() : ST[k].zp && S.votes[ST[k].id] == null ? zpSt(k) : askOf(ST[k], S.votes[ST[k].id]) || preS(k);
+  const disS = k => k <= 0 ? cardSt() : ST[k].zp && S.votes[ST[k].id] == null ? zpSt(k) : nowPic(ST[k]) || preS(k);
   const M1 = { bal:balS, pg:pageS, duo:duoS };
   function drawS(sp, b, A, B, t, o){
     if(A.m !== B.m){ if(t < 1) M1[A.m](sp, b, A, A, 1, { o:1 - seg(t, 0, .4) }); M1[B.m](sp, b, B, B, 1, Object.assign({}, o, { o:t < 1 ? seg(t, .35, .9) : 1 })); return; }
@@ -391,8 +390,8 @@
     const L = liveAt(k), s = ST[k]; if(L){ liveS(sp, b, L); return sp; }
     const A = disS(k - 1), B = preS(k); if(G.e < 1){ drawS(sp, b, A, isS(k, "live") ? liveSt(firstLive()) : B, G.e); return sp; }
     const at = k === S.step, v = S.votes[s.id]; if(s.zp && v == null){ zpS(sp, b, k, at); return sp; }
-    const C = askOf(s, v); if(!C){ drawS(sp, b, B, B, 1); return sp; }
-    const t = RV.id === s.id && RV.key === qKey ? RV.t : 1; if(t < 1) drawS(sp, b, RV.st || (RV.from != null ? askOf(s, RV.from) || B : B), C, t); else drawS(sp, b, C, C, 1); return sp;
+    const C = nowPic(s); if(!C){ drawS(sp, b, B, B, 1); return sp; }
+    const t = RV.id === s.id && RV.key === qKey ? RV.t : 1; if(t < 1) drawS(sp, b, RV.st || (RV.from != null ? fromPic(s, RV.from) || B : B), C, t); else drawS(sp, b, C, C, 1); return sp;
   }
 
   /* ---------------- zero pairs, dragged together: S.zd = { key, [step]: how many are gone on each pan } ---------------- */

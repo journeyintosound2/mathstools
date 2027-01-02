@@ -386,7 +386,7 @@ function renderQuizzes(body) {
 /* ------------------------------------------------------------------ SKILLS */
 /* Place value in Stages 2 and 3 (2027-01-02): those quizzes all save the same few skills (typeId "pv-…"), so one line a skill adds every quiz together.
    The % is the average of each student's own success rate, as everywhere else here. Adds nothing to the page until a class has done one of them. */
-const PV_ORDER = ["pv-make", "pv-name", "pv-write", "pv-compare", "pv-order", "pv-count", "pv-rename", "pv-times"];
+const PV_ORDER = ["pv-make", "pv-name", "pv-write", "pv-compare", "pv-order", "pv-line", "pv-round", "pv-count", "pv-rename", "pv-times"];
 function placeValue(recs) {
   const by = new Map();
   recs.forEach((r) => skillsOf(r).forEach((k) => {

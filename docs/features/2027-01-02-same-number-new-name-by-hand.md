@@ -18,6 +18,9 @@ Ten pieces never join by themselves: someone has to do it (Jeff, 2 Jan: "as now 
 ## Fold it
 The digits are on a strip. **Push two together** and the name between them folds away; pull them apart and it opens. Or tap the handle, or use the arrow keys. **Names so far** is the list. **Press a part and count in it**: 3 000 000 has no ten thousands to take, until it is folded to 300 ten thousands; then one less is 299. That is what a new name is for.
 
+## The boards start covered
+Jeff, 2 Jan, 4:52 pm: the boards (everything that is not in *Questions*) have the cover on from the start. The name and the number are covered on both boards, and they stay covered as the board changes, until someone presses *Name* or *Number*. So the class says it first. In *Names so far* the name on the board is a ? until then (the earlier ones can be read); *Ways so far* is how many pieces there are, which the class can see already. A goal covers only what it asks for, as before. Teacher, *Name and number, at the start* changes it to Showing, and the computer remembers. The practice and the Questions are as they were.
+
 ## Goals
 Four at each level on each board, both stages (64). Make it with only hundreds; with exactly 13 pieces; with the fewest; find all four ways; find five names; no millions in the name; count back past a place with none left; put Mia's 31 400 000 right; show Ben how many thousands 3 000 000 has.
 

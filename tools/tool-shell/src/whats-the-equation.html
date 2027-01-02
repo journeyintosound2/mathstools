@@ -31,7 +31,7 @@
     .bTip, .bMsg{ font-weight:700; font-size:.92em; line-height:1.4; color:var(--muted); margin-top:.35em; } .bMsg{ color:#9d174d; background:#fdf2f8; border:1.5px solid #f9a8d4; border-radius:.7em; padding:.35em .6em; } .bBtn{ margin-top:.5em; }
     .ovChip.ok[data-v="done"]{ display:none; }
     /* a move that is allowed, but no closer, is blue */
-    .ovChip.no[data-v^="n"]{ border-color:#0284c7; background:#f0f9ff; color:#075985; }
+    .ovChip.no[data-v^="n"]{ border-color:#0284c7; background:#f0f9ff; color:#075985; } .ovChip.abc.no[data-v^="n"]::before{ background:#0284c7; } .ovChip.abc.no[data-v^="n"]::after{ display:none; }
     @media (max-width:1000px){ .menuWrap:has(> #settingsMenu){ position:static; } .settingsMenu.open{ left:8px; right:auto; transform:none; min-width:0; max-width:calc(100vw - 16px); } .settingsMenu .selRow select{ min-width:0; max-width:64vw; } }
     /* lines of an equation, the = signs under each other, each move a pill under both sides */
     .lnG{ display:grid; grid-template-columns:auto auto auto; justify-content:start; align-items:center; font-family:var(--mathFont); font-weight:700; line-height:1.3; } .lnG > div{ padding:.1em .22em; white-space:nowrap; } .lnG .cL{ text-align:right; } .lnG .cE{ text-align:center; } .lnG .cR{ text-align:left; }
@@ -584,7 +584,7 @@
      THE PICTURES
      ===================================================================== */
   const askOf = (s, v) => s.ask && s.stV && v != null ? s.stV(v) : null, f0 = z => typeof z === "function" ? z() : z, cardSt = () => { const q = S.q, R = S.R; return q.tab === 1 ? revQ(q) ? { m:"tx", eq:R.A.s } : blank(R.A) : q.tab === 2 ? blank(R.Z) : q.tab === 3 ? { m:"fig", f:q.f, V:q.V, c:q.unk, sh:"let", ln:"" } : q.kind === "wrong" ? { m:"tx", eq:R.A.s, eq2:`x = ${nT(R.A.v)}` } : { m:"tx", eq:lE(R.L0), eq2:`x = ${nT(R.v)}` }; };
-  const preS = k => k <= 0 ? cardSt() : ST[k].st0 ? f0(ST[k].st0) : finS(k - 1), finS = k => k <= 0 ? cardSt() : ST[k].fin ? ST[k].fin() : askOf(ST[k], ST[k].ask && ST[k].ask.ok) || preS(k), disS = k => k <= 0 ? cardSt() : askOf(ST[k], S.votes[ST[k].id]) || preS(k);
+  const preS = k => k <= 0 ? cardSt() : ST[k].st0 ? f0(ST[k].st0) : finS(k - 1), finS = k => k <= 0 ? cardSt() : ST[k].fin ? ST[k].fin() : askOf(ST[k], ST[k].ask && ST[k].ask.ok) || preS(k), disS = k => k <= 0 ? cardSt() : nowPic(ST[k]) || preS(k);
   const M1 = { bar:barX, two:twoS, tx:textS, fig:figS, bld:bldS, nl:nlineS };
   function drawS(sp, b, A, B, t, o){
     if(A.m !== B.m){ if(t < 1) M1[A.m](sp, b, A, A, 1, { o:1 - seg(t, 0, .4) }); M1[B.m](sp, b, B, B, 1, Object.assign({}, o, { o:t < 1 ? seg(t, .35, .9) : 1 })); return; }
@@ -670,8 +670,8 @@
     if(G.card || k === 0){ G.rc = { x0:b.x, x1:b.x + b.w, y0:b.y, y1:b.y + b.h }; const c = cardSt(); drawS(sp, b, c, c, 1); return sp; }
     const L = liveAt(k), s = ST[k]; if(L){ const B = liveSt(L), lm = S.lm && S.run && S.run.lm ? S.lm : null; drawS(sp, b, lm ? lm.A : B, B, lm ? ease(lm.t) : 1); return sp; }
     const A = disS(k - 1), B = preS(k); if(G.e < 1){ drawS(sp, b, A, isS(k, "live") ? liveSt(needLive()) : B, G.e); return sp; }
-    const v = S.votes[s.id], C = askOf(s, v); if(!C){ drawS(sp, b, B, B, 1); return sp; }
-    const t = RV.id === s.id && RV.key === qKey ? RV.t : 1; if(t < 1) drawS(sp, b, RV.st || (RV.from != null ? askOf(s, RV.from) || B : B), C, ease(t)); else drawS(sp, b, C, C, 1); return sp;
+    const v = S.votes[s.id], C = nowPic(s); if(!C){ drawS(sp, b, B, B, 1); return sp; }
+    const t = RV.id === s.id && RV.key === qKey ? RV.t : 1; if(t < 1) drawS(sp, b, RV.st || (RV.from != null ? fromPic(s, RV.from) || B : B), C, ease(t)); else drawS(sp, b, C, C, 1); return sp;
   }
 
   /* ---------------- the question card ---------------- */

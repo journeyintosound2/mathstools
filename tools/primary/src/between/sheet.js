@@ -1,66 +1,107 @@
-/* Between Which Two? The one-page worksheet. Lines to read and draw on at Sweet and Mild; Medium and Spicy have digits, and a line only where it is the question. */
+/* Between Which Two?: what the worksheet creator can put on a page. Lines are drawn to scale in millimetres. help: 2 the most, 1 some, 0 none. i: which one of this kind it is on the page. */
 (function(){
-const { fmt, R, one, mix } = PK, { T, UNIT, U, N, nb, and } = NU, { A, why, K } = PS, { S2, K1, K2, K3, TOP, rnd, lo, nm, diff, same, mixed, noisy, some, first } = BW, d = R;
-const list = (a, c) => `<ol${c ? ` class="${c}"` : ""}>${a.map(x => `<li>${x}</li>`).join("")}</ol>`, explain = (q, a) => ({ cls:"gr", h:() => `<p>${q}</p>${why(a)}` }), D = v => A(fmt(v), "");
-const ring = (on, v) => K.on && on ? `<span class="rr">${A(fmt(v), "")}</span>` : A(fmt(v), ""), order = (a, down) => a.slice().sort((x, y) => down ? y - x : x - y);
-/* a line in mm: marks are arrows, each with a box for its number (box) or only on the answer page (own) */
-function ln(o){ const W = 170, m = 17, L = W - 2 * m, n = o.n || 10, x = v => +(m + (v - o.lo) / (o.hi - o.lo) * L).toFixed(2), y = o.marks ? 20 : 9, t = (a, b, s, c, k) => `<text x="${a}" y="${b}" text-anchor="middle" font-size="${k || 4.5}" font-weight="800" fill="${c || "#10233f"}">${s}</text>`; let s = `<path d="M${m} ${y}H${W - m}" stroke="#10233f" stroke-width=".9" stroke-linecap="round"/>`;
+const { fmt, R, one, mix } = PK, { T, UNIT, u1, u, U, N, nb, and, val } = NU, { A, why, K } = PM, { S2, K1, K2, K3, TOP, rnd, lo, nm, diff, same, mixed, noisy, some } = BW, d = R, B = h => `<b>${h}</b>`;
+const list = (a, c) => `<ol${c ? ` class="${c}"` : ""}>${a.map(x => `<li>${x}</li>`).join("")}</ol>`, gap = (v, c) => A(fmt(v), c || ""), D = v => A(fmt(v), "l"), note = a => `<span class="bl f" style="text-align:left;font-size:12pt;font-weight:700">${K.on ? a : ""}</span>`;
+const PL = { sweet:K1, mild:K2, medium:K3, spicy:K3 }, asc = (a, down) => a.slice().sort((x, y) => down ? y - x : x - y), rub = (on, v, c) => `<span class="rg${c || ""}${on && K.on ? " on" : ""}">${v}</span>`;
+/* a number is not used twice on a sheet */
+let used = new Set(); const fresh = f => { let v, n = 0; do v = f(); while(used.has(v) && n++ < 60); used.add(v); if(used.size > 120) used = new Set([v]); return v; };
+/* n numbers that don't start with the same digit, smallest step apart first */
+const few = (n, f) => { const r = []; for(let i = 0; r.length < n && i < 500; i++){ const x = fresh(() => f(r.length)); if(!r.some(y => String(y)[0] === String(x)[0])) r.push(x); } return r; };
+const apart = (n, not5) => asc(mix([1, 2, 3, 4, 5, 6, 7, 8, 9]).reduce((r, x) => r.length < n && r.every(y => Math.abs(x - y) > 1) && !(not5 && x === 5) ? r.concat(x) : r, [])), spots = n => { let a; do a = apart(n, true); while(a.length < n); return a; };
+/* a line: marks are arrows. box: an empty box for its number. show: the number is printed. Anything else is drawn on the answer page only. gaps: the two ends are for the student */
+function ln(o){ const W = 170, m = 17, L = W - 2 * m, n = o.n || 10, x = v => +(m + (v - o.lo) / (o.hi - o.lo) * L).toFixed(2), box = (o.marks || []).some(p => p.box), y = box ? 17.5 : 15, t = (a, b, s, c, k) => `<text x="${a}" y="${b}" text-anchor="middle" font-size="${k || 4.5}" font-weight="800" fill="${c || "#10233f"}">${s}</text>`; let s = `<path d="M${m} ${y}H${W - m}" stroke="#10233f" stroke-width=".9" stroke-linecap="round"/>`;
   for(let i = 0; i <= n; i++){ const h = i % n === 0 ? 3 : i * 2 === n ? 2.3 : 1.5; s += `<path d="M${(m + i * L / n).toFixed(2)} ${y - h}v${2 * h}" stroke="#10233f" stroke-width="${i % n ? .5 : .8}"/>`; }
-  const E = o.ends || [fmt(o.lo), fmt(o.hi)]; s += t(m, y + 8.5, E[0]) + t(W - m, y + 8.5, E[1]);
-  const P = (o.marks || []).slice().sort((a, b) => a.v - b.v); let last = -99, up = false; P.forEach(p => { const X = x(p.v), show = p.box || K.on; if(!show) return; const w = 25; up = !p.box && X - last < w * .86 ? !up : false; last = X; const b = up ? 1 : 9, c = p.box ? "#33456a" : "#15803d"; if(p.box) s += `<rect x="${X - w / 2}" y="2.500" width="${w}" height="9" rx="1.800" fill="#fff" stroke="#33456a" stroke-width=".45"/>`; s += `<path d="M${X} ${p.box ? 11.5 : b + 1}V${y - 1.2}M${X - 1.3} ${y - 3}L${X} ${y - .8}L${X + 1.3} ${y - 3}" fill="none" stroke="${c}" stroke-width=".55"/>`; if(K.on) s += t(X, p.box ? 8.8 : b, p.h || fmt(p.v), "#15803d", 4.4); });
-  const top = o.marks && !(o.marks[0] || {}).box ? -4 : 0; return `<svg class="nl" viewBox="0 ${top} ${W} ${y + 11 - top}" style="width:${W}mm;height:${y + 11 - top}mm;display:block" aria-hidden="true">${s}</svg>`; }
-const steps = (a, n) => order(mix([1, 2, 3, 4, 5, 6, 7, 8, 9]).slice(0, 9).reduce((r, x) => r.length < n && r.every(y => Math.abs(x - y) > 1) && x !== 5 ? r.concat(x) : r, []));
-const between = (k, v) => ({ cls:"loose", h:() => `<p>Which two ${UNIT[k]} is it between? <b>Ring the nearer one.</b></p>` + list(v.map(x => { const l = lo(x, k), a = rnd(x, k); return `<b class="w1">${N(x)}</b> is between ${ring(a === l, l)} and ${ring(a !== l, l + T(k))}`; })) });
+  const E = o.ends || [fmt(o.lo), fmt(o.hi)]; if(o.gaps) [m, W - m].forEach((z, i) => { s += `<rect x="${z - 14}" y="${y + 4.5}" width="28" height="9" rx="1.800" fill="#fff" stroke="#33456a" stroke-width=".45"/>`; if(K.on) s += t(z, y + 10.7, E[i], "#15803d", 4.4); }); else s += t(m, y + 8.5, E[0]) + t(W - m, y + 8.5, E[1]); if(o.mid) s += t(W / 2, y + 8.5, o.mid === true ? fmt((o.lo + o.hi) / 2) : o.mid, "#4a5c78");
+  const P = (o.marks || []).slice().sort((a, b) => a.v - b.v); let last = -99, up = false; P.forEach(p => { const X = x(p.v); if(!p.box && !p.show && !K.on) return; const w = 25; up = !p.box && X - last < w * .86 ? !up : false; last = X; const b = up ? 0 : 6, c = p.box ? "#33456a" : p.show ? "#10233f" : "#15803d"; if(p.box) s += `<rect x="${X - w / 2}" y=".500" width="${w}" height="8.600" rx="1.800" fill="#fff" stroke="#33456a" stroke-width=".45"/>`; s += `<path d="M${X} ${p.box ? 9.1 : b + 1}V${y - 1.2}M${X - 1.3} ${y - 3}L${X} ${y - .8}L${X + 1.3} ${y - 3}" fill="none" stroke="${c}" stroke-width=".55"/>`; if(p.show) s += t(X, b, p.h || fmt(p.v), c, 4.6); else if(K.on) s += t(X, p.box ? 6.4 : b, p.h || fmt(p.v), "#15803d", 4.4); });
+  const top = box ? 0 : -4, H = y + (o.gaps ? 14.5 : 10) - top; return `<svg class="nl" viewBox="0 ${top} ${W} ${H}" style="width:${W}mm;height:${H}mm;display:block" aria-hidden="true">${s}</svg>`; }
+const three = (a, down) => `<p style="text-align:center;font-size:16pt">${a.map(x => `<b>${N(x)}</b>`).join(" &emsp; ")}</p><div class="st3${a.length > 3 ? " st4" : ""}">${asc(a, down).map(x => A(fmt(x), "")).join("")}</div>`;
 const table = (v, ks) => `<table class="rt"><tr><th></th>${ks.map(k => `<th>nearest<br>${nm(k)}</th>`).join("")}</tr>${v.map(x => `<tr><td><b>${N(x)}</b></td>${ks.map(k => `<td>${K.on ? `<span class="g">${N(rnd(x, k))}</span>` : ""}</td>`).join("")}</tr>`).join("")}</table>`;
-const three = (a, down, c) => `<p style="text-align:center;font-size:16pt">${a.map(x => `<b>${N(x)}</b>`).join(" &emsp; ")}</p><div class="st3${c || ""}">${order(a, down).map(x => A(fmt(x), "")).join("")}</div>`;
-const halfs = (k, n) => mix([1, 2, 3, 4, 6, 7, 8, 9]).reduce((r, x) => r.length < n && r.every(y => Math.abs(x - y) > 1) ? r.concat(x) : r, []).map((x, i) => (x * 10 + (i ? 5 : 0)) * T(k - 1));
-/* n different numbers, no two starting with the same digit */
-const few = (n, f) => { const r = []; for(let i = 0; r.length < n && i < 400; i++){ const x = f(r.length); if(!r.some(y => String(y)[0] === String(x)[0])) r.push(x); } return r; };
 
-const SHEET = {
-  sweet(k = K1){
-    const a = d(2, 8), s = steps(0, 3), dr = halfs(k, 3), v = few(3, () => some(k)), m = mixed(k), r = few(4, i => i === 2 ? (10 * d(2, 8) + 5) * T(k - 1) : some(k)), L = a * T(k);
-    return [
-      { h:() => `<p>What number is at each arrow?</p>${ln({ lo:L, hi:L + T(k), marks:s.map(x => ({ v:L + x * T(k - 1), box:1 })) })}` },
-      { h:() => `<p>Draw an arrow for each number: ${dr.map(x => `<b>${N(x)}</b>`).join(", ")}</p>${ln({ lo:0, hi:T(k + 1), marks:dr.map(x => ({ v:x })) })}` },
-      between(k, v),
-      { h:() => `<p>Put these in order, smallest first.</p>${three(m)}` },
-      { h:() => `<p>Round to the nearest <b>${nm(k)}</b>. (Halfway goes up.)</p><ol class="two">${r.map(x => `<li><span class="w1">${N(x)}</span> ${D(rnd(x, k))}</li>`).join("")}</ol>` },
-      explain(`Why is <b>${N(64 * T(k - 1))}</b> nearer to <b>${N(6 * T(k))}</b> than to <b>${N(7 * T(k))}</b>? Draw a line to show it.`, `${fmt(64 * T(k - 1))} is ${fmt(4 * T(k - 1))} from ${fmt(6 * T(k))} and ${fmt(6 * T(k - 1))} from ${fmt(7 * T(k))}. Halfway is ${fmt(65 * T(k - 1))}, and it has not reached that.`) ];
-  },
-  mild(){
-    const k = K2, a = d(2, 8), s = steps(0, 3), dr = halfs(k, 3), v = few(3, () => some(k)), m = same(k), j = S2 ? 2 : 5, r = few(3, () => { let x; do x = d(2, 8) * T(k) + some(k - 1); while(rnd(x, k) === x); return x; }), L = a * T(k), P = S2 ? [1020, 987] : [1020000, 987000];
-    return [
-      { h:() => `<p>What number is at each arrow?</p>${ln({ lo:L, hi:L + T(k), marks:s.map(x => ({ v:L + x * T(k - 1), box:1 })) })}` },
-      { h:() => `<p>Draw an arrow for each number: ${dr.map(x => `<b>${N(x)}</b>`).join(", ")}</p>${ln({ lo:0, hi:T(k + 1), marks:dr.map(x => ({ v:x })) })}` },
-      between(k, v),
-      { h:() => `<p>Put these in order, smallest first.</p>${three(m)}` },
-      { h:() => `<p>Round each number two ways. (Halfway goes up.)</p>${table(r, [k, j])}` },
-      explain(`How do you know that <b>${N(P[0])}</b> is larger than <b>${N(P[1])}</b>?`, S2 ? `1020 has a thousand. 987 has none: it has only 9 hundreds.` : `${fmt(P[0])} has a million. ${fmt(P[1])} has none: it has only 9 hundred thousands.`) ];
-  },
-  medium(){
-    const k = K3, m = noisy(k, 4), g = [0, 1, 2].map(i => { const a = d(2, 8); return i === 0 ? [(10 * a + 9) * T(k - 1), (a + 1) * T(k)] : i === 1 ? [(100 * a + 40) * T(k - 2), (100 * a + 50) * T(k - 2)] : [T(k) - T(k - 2), T(k) + T(k - 2)]; }), r = few(3, () => { let x; do x = d(2, 8) * T(k) + diff(k); while([k, k - 1, k - 2].some(j => (x * 2) % T(j) === 0)); return x; }), pl = mix([k, k - 1, k - 2]), q = pl.map(j => { let x; do x = d(2, 8) * T(k) + diff(k); while(new Set([k, k - 1, k - 2].map(z => rnd(x, z))).size < 3 || [k, k - 1, k - 2].some(z => z > j && rnd(x, z) === rnd(x, j)) || Math.floor(rnd(x, j) / T(j)) % 10 === 0 || rnd(x, j - 1) === rnd(x, j)); return [x, j]; }), h = [[a => a, 1], [a => a, 2]].map(() => d(2, 8)), e = S2 ? 49600 : 2960000;
-    const hp = [[h[0] * T(k), (h[0] + 1) * T(k)], [(10 * h[1] + 9) * T(k - 1), (h[1] + 1) * T(k)], [h[1] * T(k), (h[1] + 2) * T(k)]];
-    return [
-      { h:() => `<p>Put these in order, <b>largest</b> first.</p>${three(m, true, " st4")}` },
-      { cls:"loose", h:() => `<p>Write any number that goes between.</p>` + list(g.map(x => `<span class="w2">${N(x[0])} &nbsp;and&nbsp; ${N(x[1])}</span> ${A(fmt((x[0] + x[1]) / 2 + (x[0] < T(k) && x[1] > T(k) ? 1 : 0)) + `<i class="eg">or any between</i>`, "l")}`)) },
-      { h:() => `<p>Round each number three ways.</p>${table(r, [k, k - 1, k - 2])}` },
-      { cls:"loose", h:() => `<p>Each number was rounded. To the nearest what?</p>` + list(q.map(x => `<span class="w2">${N(x[0])} &rarr; ${N(rnd(x[0], x[1]))}</span> ${A(nm(x[1]), "l")}`)) },
-      { cls:"loose", h:() => `<p>What number is halfway between?</p>` + list(hp.map(x => `<span class="w2">${N(x[0])} &nbsp;and&nbsp; ${N(x[1])}</span> ${A(fmt((x[0] + x[1]) / 2), "l")}`)) },
-      explain(S2 ? `A concert sold <b>${N(e)}</b> tickets. Write a headline with a round number. Why did you choose that one?` : `A video has <b>${N(e)}</b> views. Write a headline with a round number. Why did you choose that one?`, S2 ? `For example: “About ${fmt(50000)} tickets sold”. ${fmt(e)} is only 400 away from ${fmt(50000)}, and it is easy to read.` : `For example: “About 3 million views”. ${fmt(e)} is only ${fmt(40000)} away from 3 million, and it is easy to read.`) ];
-  },
-  spicy(){
-    const k = K3, x = (T(3) - 10 * d(1, 2) - d(1, 4)) * T(k - 3), y = T(k) + d(2, 4) * T(k - 2), a = d(2, 8), v = (100 * a + 40 + d(5, 9)) * T(k - 2), h = (10 * a + 5) * T(k - 1), b = d(3, 9), t = S2 ? [[TOP / 2, fmt(TOP / 2)], [TOP / 10, fmt(TOP / 10)], [1000, "1000"]] : [[5e8, "500 million"], [1e8, "100 million"], [1e6, "1 million"]], big = S2 ? fmt(1e5) : "1 billion", u1 = S2 ? "1000" : "1 million";
-    const bx = [0, 1].map(i => { const p = d(2, 8), c = d(5, 8), up = i === 0, lim = (100 * p + 10 * c + (up ? 0 : 5)) * T(k - 2), dg = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].filter(z => { const q = (100 * p + 10 * z + 5) * T(k - 2); return up ? q > lim : q > (10 * p + c - 2) * T(k - 1) && q < lim; }), s = fmt((100 * p + 5) * T(k - 2)), j = 1 + s.slice(1).search(/\d/); return { h:`${s.slice(0, j)}<span class="bxx"></span>${s.slice(j + 1)}`, lim, up, lowr:(10 * p + c - 2) * T(k - 1), dg }; });
-    const e = d(3, 8), c2 = d(6, 9), nmz = mix([[[[k - 1, 10 * e + c2]], (10 * e + c2) * T(k - 1)], [[[k, e], [k - 3, 90]], e * T(k) + 90 * T(k - 3)], [[[k, e + 1]], (e + 1) * T(k)]]);
-    return [
-      { cls:"loose", h:() => `<p>Both of these are wrong. Put them right.</p>` + list([[`Mia says ${N(x)} is larger than ${N(y)}, because 9 is larger than 1.`, `${fmt(y)} is larger. Its 1 is ${PK.plain(U(k, 1))}; the 9 is only ${PK.plain(U(k - 1, 9))}.`], [`Ben rounds ${N(v)} to the nearest ${nm(k)}. He goes to ${N(h)}, then to ${N((a + 1) * T(k))}.`, `It is ${fmt(a * T(k))}. Round once: ${fmt(v)} is before halfway (${fmt(h)}).`]].map(z => `${z[0]}<br><span class="bl f" style="text-align:left;font-size:12pt;font-weight:700">${K.on ? z[1] : ""}</span>`)) },
-      { cls:"loose", h:() => `<p>One digit is missing. Write <b>every</b> digit that fits.</p>` + list(bx.map(z => `<span class="w3">${z.h}</span> is ${z.up ? `larger than ${N(z.lim)}` : `between ${N(z.lowr)} and ${N(z.lim)}`}: ${A(z.dg.join(", "), "")}`)) },
-      { h:() => `<p>Put these in order, smallest first.</p><p style="text-align:center">${nmz.map(z => `<b>${nb(and(z[0]))}</b>`).join(" &emsp; ")}</p><div class="st3">${nmz.slice().sort((p, q) => p[1] - q[1]).map(z => A(fmt(z[1]), "sm")).join("")}</div>` },
-      { cls:"loose", h:() => `<p>These whole numbers all round to <b>${N(b * T(k))}</b>, to the nearest ${nm(k)}.</p><p>${nb(`The smallest is ${A(fmt(b * T(k) - T(k) / 2), "")}.`)} ${nb(`The largest is ${A(fmt(b * T(k) + T(k) / 2 - 1), "")}.`)}</p>` },
-      { h:() => `<p>Draw an arrow for each number: ${t.map(z => `<b>${nb(z[1])}</b>`).join(", ")}</p>${ln({ lo:0, hi:TOP, ends:["0", big], marks:t.map(z => ({ v:z[0], h:z[1] })) })}` },
-      explain(`Sam puts <b>${nb(u1)}</b> in the middle of a line from 0 to <b>${nb(big)}</b>. What would you tell Sam?`, S2 ? `The middle is ${fmt(50000)}. ${fmt(1e5)} is 100 thousands, so 1000 is only one hundredth of the way along.` : `The middle is 500 million. 1 billion is 1000 millions, so 1 million is only one thousandth of the way along. It is almost at 0.`) ];
-  }
+/* =============================================================== A. Read a line, B. Draw an arrow */
+const READ = {
+  piece(l, h, i){ const fine = l === "medium" || l === "spicy", k = PL[l], j = fine ? k - 1 : k, L = fresh(() => fine ? (10 * d(2, 8) + d(1, 8)) * T(j) : d(2, 8) * T(j)), s = spots(3), step = T(j - 1); return { h:() => `<p>What number is at each arrow?${h === 2 ? ` Each step is <b>${N(step)}</b>.` : h ? ` One step is ${gap(step)}` : ""}</p>${ln({ lo:L, hi:L + T(j), marks:s.map(x => ({ v:L + x * step, box:1 })) })}` }; },
+  from0(l, h){ const k = PL[l], s = spots(3), e = l === "sweet" ? -1 : mix([0, 2])[0]; return { h:() => `<p>What number is at each arrow?${h === 2 ? ` Each step is <b>${N(T(k))}</b>.` : h ? ` One step is ${gap(T(k))}` : ""}</p>${ln({ lo:0, hi:T(k + 1), marks:s.map((x, n) => ({ v:(x + (n !== e ? 0 : e ? .5 : -.5)) * T(k), box:1 })) })}` }; }
 };
-PS.start({ name:"Between Which Two?", code:S2 ? "MA2-RN-01" : "MA3-RN-01", stage2:S2, tasks:l => SHEET[l]() });
+const PLACE = {
+  whole(l, h){ const k = PL[l], s = spots(3), a = mix(s.map((x, n) => (x * 10 + (n === 1 ? 5 : 0)) * T(k - 1))); return { h:() => `<p>Draw an arrow for each number: ${a.map(x => B(N(x))).join(", ")}</p>${ln({ lo:0, hi:T(k + 1), mid:h === 2, marks:a.map(x => ({ v:x })) })}` }; },
+  piece(l, h){ const k = PL[l], L = fresh(() => d(2, 8) * T(k)), a = mix(spots(3).map((x, n) => L + x * T(k - 1) + (n === 2 ? 5 * T(k - 2) : 0))); return { h:() => `<p>Draw an arrow for each number: ${a.map(x => B(N(x))).join(", ")}</p>${ln({ lo:L, hi:L + T(k), mid:h === 2, marks:a.map(x => ({ v:x })) })}` }; },
+  far(l, h){ const t = S2 ? [[TOP / 2, fmt(TOP / 2)], [TOP / 10, fmt(TOP / 10)], [1000, "1000"]] : [[5e8, "500 million"], [1e8, "100 million"], [1e6, "1 million"]], big = S2 ? fmt(1e5) : "1 billion"; return { h:() => `<p>Draw an arrow for each number: ${t.map(z => B(nb(z[1]))).join(", ")}</p>${ln({ lo:0, hi:TOP, ends:["0", big], marks:t.map(z => ({ v:z[0], h:z[1] })) })}` }; }
+};
+
+/* =============================================================== C. Put them in order */
+const ORDER = {
+  three(l, h, i){ const k = PL[l], a = l === "sweet" ? (i % 2 ? mixed(k) : same(k)) : l === "mild" ? (i % 2 ? same(k) : mixed(k)) : noisy(k, 4), down = l === "medium" || l === "spicy"; return { h:() => `<p>Put these in order, <b>${down ? "largest" : "smallest"}</b> first.${h === 2 ? " Look at the largest place first." : ""}</p>${three(a, down)}` }; },
+  between(l){ const k = PL[l], a = d(2, 8), b = d(2, 8), g = [[(10 * a + 9) * T(k - 1), (a + 1) * T(k)], [(10 * b + 4) * T(k - 1), (10 * b + 5) * T(k - 1)], l === "sweet" || l === "mild" ? [b * T(k) - T(k - 1), b * T(k) + T(k - 1)] : [T(k) - T(k - 2), T(k) + T(k - 2)]]; return { cls:"loose", h:() => `<p>Write any number that goes between.</p>` + list(g.map(x => `<span class="w2">${N(x[0])} &nbsp;and&nbsp; ${N(x[1])}</span> ${A(fmt((x[0] + x[1]) / 2 + ((x[0] + x[1]) / 2 % T(k) ? 0 : T(Math.max(0, k - 3)))) + `<i class="eg">or any between</i>`, "l")}`)) }; },
+  box(l){ const k = PL[l], bx = [0, 1].map(i => { const p = d(2, 8), c = d(5, 8), up = i === 0, lim = (100 * p + 10 * c + (up ? 0 : 5)) * T(k - 2), low = (10 * p + c - 2) * T(k - 1), dg = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].filter(z => { const q = (100 * p + 10 * z + 5) * T(k - 2); return up ? q > lim : q > low && q < lim; }), s = fmt((100 * p + 5) * T(k - 2)), j = 1 + s.slice(1).search(/\d/); return { h:`${s.slice(0, j)}<span class="bxx"></span>${s.slice(j + 1)}`, lim, up, low, dg }; });
+    return { cls:"loose", h:() => `<p>One digit is missing. Write <b>every</b> digit that fits.</p>` + list(bx.map(z => `<span class="w3">${z.h}</span> is ${z.up ? `larger than ${N(z.lim)}` : `between ${N(z.low)} and ${N(z.lim)}`}: ${A(z.dg.join(", "), "")}`)) }; },
+  names(l){ const k = PL[l], e = d(3, 8), c = d(6, 9), x = mix([[[k - 1, 10 * e + c]], [[k, e], [k - 3, 90]], [[k, e + 1]]]), s = x.slice().sort((p, q) => val(p) - val(q)); return { h:() => `<p>Put these in order, smallest first. Write them in digits.</p><p style="text-align:center">${x.map(z => `<b>${nb(and(z))}</b>`).join(" &emsp; ")}</p><div class="st3">${s.map(z => A(fmt(val(z)), "sm")).join("")}</div>` }; }
+};
+
+/* =============================================================== D. Which two? */
+const near2 = (x, k) => { const L = lo(x, k), a = rnd(x, k); return `<b class="w1">${N(x)}</b> is between ${rub(a === L, gap(L), " rb")} and ${rub(a !== L, gap(L + T(k)), " rb")}`; };
+const near3 = (x, k) => { const L = lo(x, k), a = rnd(x, k); return `<span class="wgr"><i>${UNIT[k]}</i><b>${N(x)}</b><em>${rub(a === L, gap(L), " rb")}</em>and<em>${rub(a !== L, gap(L + T(k)), " rb")}</em></span>`; };
+const WHICH = {
+  line(l, h, i){ const k = PL[l], x = few(3, () => some(k)), L = lo(x[0], k); return { h:() => `<p>Which two ${UNIT[k]} is <b>${N(x[0])}</b> between? <b>Ring the nearer one.</b></p>${ln({ lo:L, hi:L + T(k), gaps:true, mid:"halfway", marks:[{ v:x[0], show:1 }] })}` + list(x.slice(1, 2).map(y => near2(y, k))) }; },
+  write(l, h, i){ const fine = l === "medium" || l === "spicy", k = PL[l], x = few(3, () => some(k, fine ? 1 : 0)), ks = fine ? [k, k - 1, k - 1] : [k, k, k]; return { cls:"loose", h:() => `<p>Which two is it between? <b>Ring the nearer one.</b></p>` + (fine ? list(x.map((y, n) => near3(y, ks[n]))) : `<p class="tip">Use ${UNIT[k]}.</p>` + list(x.map(y => near2(y, k)))) }; }
+};
+
+/* =============================================================== E. Round it */
+const notRound = (k, ks, big) => fresh(() => { let x; do x = d(2, 8) * T(k) + (big ? diff(k) : some(k - 1)); while(ks.some(j => (x * 2) % T(j) === 0) || new Set(ks.map(j => rnd(x, j))).size < ks.length); return x; });
+const ROUND = {
+  list(l, h){ const k = PL[l], r = few(4, n => n === 2 ? (10 * d(2, 8) + 5) * T(k - 1) : some(k)); return { h:() => `<p>Round to the nearest <b>${nm(k)}</b>. (Halfway goes up.)</p><ol class="two">${r.map(x => `<li><span class="w1">${N(x)}</span> ${gap(rnd(x, k))}${h === 2 ? `<small class="or">${N(lo(x, k))} or ${N(lo(x, k) + T(k))}?</small>` : ""}</li>`).join("")}</ol>` }; },
+  two(l){ const k = PL[l], ks = [k, k - 1], r = Array.from({ length:3 }, () => notRound(k, ks)); return { h:() => `<p>Round each number two ways. (Halfway goes up.)</p>${table(r, ks)}` }; },
+  many(l){ const k = PL[l], ks = [k, k - 1, k - 2], r = Array.from({ length:3 }, () => notRound(k, ks, true)); return { h:() => `<p>Round each number three ways. (Halfway goes up.)</p>${table(r, ks)}` }; },
+  nine(l){ const k = PL[l], j = k - 1, r = [0, 1, 2].map(() => fresh(() => (100 * d(2, 7) + 90 + d(6, 8)) * T(j - 1))); return { cls:"loose", h:() => `<p>Round to the nearest <b>${nm(j)}</b>. Be careful with the 9.</p>` + list(r.map(x => `<span class="w2">${N(x)}</span> ${D(rnd(x, j))}`)) }; },
+  head(){ const e = S2 ? one([49600, 30300, 69800]) : one([2960000, 5030000, 7980000]), a = rnd(e, S2 ? 4 : 6), w = S2 ? fmt(a) : `${a / 1e6} million`; return { cls:"gr", h:() => `<p>${S2 ? `A concert sold <b>${N(e)}</b> tickets.` : `A video has <b>${N(e)}</b> views.`} Write a headline with a round number. Why did you choose that one?</p>${why(`For example: “About ${w} ${S2 ? "tickets sold" : "views"}”. ${fmt(e)} is only ${fmt(Math.abs(e - a))} away from ${w}, and it is easy to read.`)}` }; }
+};
+
+/* =============================================================== F. Work backwards */
+const BACK = {
+  half(l){ const k = PL[l], a = d(2, 8), b = d(2, 8), p = [[a * T(k), (a + 1) * T(k)], [(10 * b + 9) * T(k - 1), (b + 1) * T(k)], [b * T(k), (b + 2) * T(k)]].slice(0, l === "sweet" ? 2 : 3); return { cls:"loose", h:() => `<p>What number is halfway between?</p>` + list(p.map(x => `<span class="w2">${N(x[0])} &nbsp;and&nbsp; ${N(x[1])}</span> ${D((x[0] + x[1]) / 2)}`)) }; },
+  could(l){ const k = PL[l], A0 = fresh(() => d(3, 8) * T(k)), s = T(k - 1), good = mix([A0 - d(2, 4) * s, A0 + d(1, 4) * s, A0 - s]).slice(0, 2), bad = [A0 - d(6, 8) * s, A0 + d(6, 8) * s], m = mix([A0 - 5 * s, A0 + 5 * s])[0], f6 = mix(good.concat(bad, m)); return { h:() => `<p>A number was rounded to the nearest ${nm(k)}. Now it says <b>${N(A0)}</b>. Ring <b>every</b> number it could have been.</p><p class="row5">${f6.map(x => rub(rnd(x, k) === A0, N(x))).join("")}</p>` }; },
+  place(l){ const k = PL[l], pl = mix([k, k - 1, k - 2]), q = pl.map(j => fresh(() => { let x; do x = d(2, 8) * T(k) + diff(k); while(new Set([k, k - 1, k - 2].map(z => rnd(x, z))).size < 3 || Math.floor(rnd(x, j) / T(j)) % 10 === 0 || rnd(x, j - 1) === rnd(x, j)); return x; })); return { cls:"loose", h:() => `<p>Each number was rounded. To the nearest what?</p>` + list(q.map((x, i) => `<span class="w2">${N(x)} &rarr; ${N(rnd(x, pl[i]))}</span> ${A(nm(pl[i]), "l")}`)) }; },
+  ends(l){ const k = PL[l], b = fresh(() => d(3, 9) * T(k)); return { cls:"loose", h:() => `<p>These whole numbers all round to <b>${N(b)}</b>, to the nearest ${nm(k)}.</p><p>${nb(`The smallest is ${gap(b - T(k) / 2)}.`)} ${nb(`The largest is ${gap(b + T(k) / 2 - 1)}.`)}</p>` }; },
+  both(l){ const k = PL[l], a = d(3, 7), c = 10 * a + one([-4, -3, 3, 4]), C = c * T(k - 1); return { h:() => `<p>My number rounds to <b>${N(a * T(k))}</b>, to the nearest ${nm(k)}, and to <b>${N(C)}</b>, to the nearest ${nm(k - 1)}. What could it be? ${A(fmt(C + 2 * T(k - 2)))}</p>${K.on ? `<p class="eg2">Any number from ${fmt(C - T(k - 1) / 2)} to just under ${fmt(C + T(k - 1) / 2)}.</p>` : ""}` }; }
+};
+
+/* =============================================================== G. Put it right, H. Explain it, I. From before */
+const mia = k => { const x = k < 3 ? 90 + d(5, 8) : (T(3) - 10 * d(1, 2) - d(1, 4)) * T(k - 3), y = T(k) + d(2, 4) * T(k - 2); return [`Mia says ${N(x)} is larger than ${N(y)}, because 9 is larger than 1.`, `${fmt(y)} is larger. Its 1 is ${PK.plain(U(k, 1))}. The 9 is only ${PK.plain(U(k - 1, 9))}.`]; };
+const ben = k => { const a = d(2, 8), v = (100 * a + 40 + d(5, 9)) * T(k - 2), h = (10 * a + 5) * T(k - 1); return [`Ben rounds ${N(v)} to the nearest ${nm(k)}. He goes to ${N(h)}, then to ${N((a + 1) * T(k))}.`, `It is ${fmt(a * T(k))}. Round once: ${fmt(v)} is before halfway (${fmt(h)}).`]; };
+const sam = k => { const a = d(2, 8), v = (10 * a + d(6, 9)) * T(k - 1); return [`Sam says ${N(v)} rounds to ${N(a * T(k))}, because it starts with ${a}.`, `It rounds to ${fmt((a + 1) * T(k))}. It is past halfway (${fmt(a * T(k) + T(k) / 2)}).`]; };
+const ari = k => { const a = d(2, 8), v = (100 * a + 90 + d(6, 8)) * T(k - 2), b = (10 * a + 9) * T(k - 1); return [`Ari rounds ${N(v)} to ${N(b)}, to the nearest ${nm(k - 1)}. He says 9 can’t go up.`, `It is ${fmt((a + 1) * T(k))}. After ${PK.plain(U(k - 1, 10 * a + 9))} comes ${PK.plain(U(k - 1, 10 * a + 10))}.`]; };
+const FIX = { ab:(l) => wrong([mia(PL[l]), sam(PL[l])]), cd:(l) => wrong([ben(PL[l]), ari(PL[l])]) };
+function wrong(q){ return { cls:"loose", h:() => `<p>Both of these are wrong. Put them right.</p>` + list(q.map(z => `${z[0]}<br>${note(z[1])}`)) }; }
+const x1 = T(K1 - 1), y1 = T(K2 - 1), P2 = S2 ? [1020, 987] : [1020000, 987000], WHY = {
+  sweet:[[`Why is <b>${N(64 * x1)}</b> nearer to <b>${N(60 * x1)}</b> than to <b>${N(70 * x1)}</b>? Draw a line to show it.`, `${fmt(64 * x1)} is ${fmt(4 * x1)} from ${fmt(60 * x1)} and ${fmt(6 * x1)} from ${fmt(70 * x1)}. Halfway is ${fmt(65 * x1)}, and it has not reached that.`], [`A line goes from <b>${N(40 * x1)}</b> to <b>${N(50 * x1)}</b> in ten steps. How do you work out what one step is worth?`, `From ${fmt(40 * x1)} to ${fmt(50 * x1)} is ${fmt(10 * x1)}. Ten equal steps make ${fmt(10 * x1)}, so each one is ${fmt(x1)}.`]],
+  mild:[[`How do you know that <b>${N(P2[0])}</b> is larger than <b>${N(P2[1])}</b>?`, S2 ? `1020 has a thousand. 987 has none: it has only 9 hundreds.` : `${fmt(P2[0])} has a million. ${fmt(P2[1])} has none: it has only 9 hundred thousands.`], [`<b>${N(75 * y1)}</b> is exactly halfway between <b>${N(70 * y1)}</b> and <b>${N(80 * y1)}</b>. Which one do we round it to? Why?`, `To ${fmt(80 * y1)}. It is ${fmt(5 * y1)} from both, so people agreed to go up from halfway.`]],
+  medium:[[`Can two different numbers round to the same number? Give an example.`, `Yes. ${fmt(33 * T(K3 - 1))} and ${fmt(28 * T(K3 - 1))} both round to ${fmt(3 * T(K3))}, to the nearest ${nm(K3)}.`], [`Name something you should <b>never</b> round. Why not?`, "For example, a phone number or a postcode. It is a name, not an amount. Change one digit and it means another place or person."]],
+  spicy:[[`Sam puts <b>${nb(S2 ? "1000" : "1 million")}</b> in the middle of a line from 0 to <b>${nb(S2 ? fmt(1e5) : "1 billion")}</b>. What would you tell Sam?`, S2 ? `The middle is ${fmt(50000)}. ${fmt(1e5)} is 100 thousands, so 1000 is only one hundredth of the way along.` : `The middle is 500 million. 1 billion is 1000 millions, so 1 million is only one thousandth of the way along. It is almost at 0.`], [`How many whole numbers are between <b>${N(4 * T(K3) - 1)}</b> and <b>${N(4 * T(K3) + 1)}</b>? How many round to <b>${N(4 * T(K3))}</b>, to the nearest ${nm(K3)}?`, `One: ${fmt(4 * T(K3))}. But ${fmt(T(K3))} of them round to it: from ${fmt(35 * T(K3 - 1))} to ${fmt(45 * T(K3 - 1) - 1)}.`]]
+};
+const BEFORE = { all(l){ const k = PL[l], e = k - 1, a = d(2, 8), b = NU.two(12, 98), c = d(2, 8), m = d(11, 89), says = S2 ? [[`${m} thousand and ${10 * a}`, m * 1000 + 10 * a]] : l === "sweet" ? [[`${a} thousand and ${m}`, a * 1000 + m]] : [[`${m} million, ${b} thousand`, m * 1e6 + b * 1000]], back = (10 * c) * T(e); return { cls:"loose", h:() => `<p>Do you remember these?</p>` + list([`<span class="w2">${says[0][0]}, in digits</span> ${D(says[0][1])}`, `<span class="w2">${u(e, b)}, in digits</span> ${D(b * T(e))}`, `<span class="w2">1 ${u1(e, 1)} less than ${N(back)}</span> ${D(back - T(e))}`]) }; } };
+
+const pk = (o, a) => (l, h, i) => { const k = a[l]; return o[k[i % k.length]](l, h, i); };
+const SECTIONS = [
+  { id:"line", name:"Read a line", small:"what number is at the arrow?", make:pk(READ, { sweet:["piece", "from0"], mild:["piece", "from0"], medium:["piece", "from0"], spicy:["piece", "from0"] }) },
+  { id:"place", name:"Draw an arrow", small:"show where a number goes", make:pk(PLACE, { sweet:["whole", "piece"], mild:["whole", "piece"], medium:["piece", "whole"], spicy:["far", "piece"] }) },
+  { id:"order", name:"In order", small:"order them, or write one between", make:pk(ORDER, { sweet:["three", "between"], mild:["three", "between"], medium:["three", "between", "box"], spicy:["box", "names", "three"] }) },
+  { id:"which", name:"Which two?", small:"find both, and ring the nearer one", make:(l, h, i) => WHICH[h === 2 && i % 2 === 0 ? "line" : "write"](l, h, i) },
+  { id:"round", name:"Round it", small:"to one place, or to two or three", make:pk(ROUND, { sweet:["list"], mild:["list", "two"], medium:["many", "nine", "head"], spicy:["nine", "many", "head"] }) },
+  { id:"back", name:"Work backwards", small:"what could it have been?", make:pk(BACK, { sweet:["half", "could"], mild:["could", "half"], medium:["place", "could", "half"], spicy:["ends", "both", "place"] }) },
+  { id:"fix", name:"Put it right", small:"someone's mistake", make:pk(FIX, { sweet:["ab"], mild:["ab"], medium:["ab", "cd"], spicy:["cd", "ab"] }) },
+  { id:"why", name:"Explain it", small:"with room to answer", make:(l, h, i) => { const w = WHY[l][i % 2]; return { cls:"gr", h:() => `<p>${w[0]}</p>${why(w[1])}` }; } },
+  { id:"before", name:"From before", small:"write it, rename it, one less", make:pk(BEFORE, { sweet:["all"], mild:["all"], medium:["all"], spicy:["all"] }) }
+];
+const SETS = {
+  one:{ name:"One page", num:{ line:1, place:1, order:1, which:1, round:1, why:1 } },
+  more:{ name:"More help", num:{ line:2, place:1, which:1, round:1 }, help:"2" },
+  on:{ name:"Further", num:{ order:1, round:1, back:2, fix:1, why:1 }, help:"0" },
+  home:{ name:"Homework", num:{ order:1, which:1, round:1, back:1, before:1 } }
+};
+/* the board from the tool, with the answer left out */
+function board(q){
+  if(q.board === "order"){ const c = (q.c || "").split(".").map(Number), a = (q.at || "").split(".").map(Number); if(c.length < 2 || c.length > 5 || a.length !== 3 || c.concat(a).some(x => !Number.isInteger(x) || x < 0 || x > TOP) || a[1] <= a[0] || a[2] < 2 || a[2] > 20 || c.some(x => x < a[0] || x > a[1])) return null; const e = a[1] >= 1e9 ? [fmt(a[0]), "1 billion"] : undefined; return { h:() => `<p>Draw an arrow for each number. Then write them in order, smallest first.</p><p style="text-align:center;font-size:15pt">${c.map(x => B(N(x))).join(" &emsp; ")}</p>${ln({ lo:a[0], hi:a[1], n:a[2], ends:e, marks:c.map(v => ({ v })) })}<div class="st3${c.length > 3 ? " st4" : ""}">${asc(c).map(x => A(fmt(x), c.length > 4 ? "sm" : "")).join("")}</div>` }; }
+  const n = +q.n, k = +q.k; if(!(n > 0) || n > TOP || !(k >= 2) || T(k) >= TOP || n % 1) return null; const L = Math.min(lo(n, k), TOP - T(k)), a = rnd(n, k), end = n % T(k) === 0; return { h:() => `<p>${end ? `<b>${N(n)}</b> is a round ${nm(k)}. Which two ${UNIT[k]} is it between?` : `Which two ${UNIT[k]} is <b>${N(n)}</b> between? Write them at the ends, and draw an arrow for the number.`}</p>${end ? ln({ lo:Math.max(0, n - T(k)), hi:n + T(k), n:20, gaps:true, marks:[{ v:n, show:1 }] }) : ln({ lo:L, hi:L + T(k), gaps:true, mid:"halfway", marks:[{ v:n }] })}${end ? "" : `<p style="margin:1mm 0 0">To the nearest ${nm(k)}, it is ${gap(a)}.</p>`}` };
+}
+window.BWS = { SECTIONS, SETS, ln };
+PM.start({ name:"Between Which Two?", code:S2 ? "MA2-RN-01" : "MA3-RN-01", stage2:S2, sections:SECTIONS, sets:SETS, board });
 })();

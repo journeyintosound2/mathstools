@@ -453,6 +453,12 @@
     .bld > .bBtns:last-child{ position:sticky; bottom:0; background:linear-gradient(rgba(255,255,255,.85),#fff 30%); padding:.45em 0 .2em; margin-top:.2em; }
     .ovChip.cOk{ border-color:#16a34a; background:#dcfce7; color:#166534; }
     .ovChip.cNo{ border-color:#dc2626; background:#fef2f2; color:#991b1b; }
+    /* every picture here has points called A, B, C, so the choices are 1, 2, 3 */
+    /* a letter on each choice, for a class that holds its answers up. nl: the choice is a letter or a name already. num: 1, 2, 3, where the choices name points */
+    .ovCard, .ovRow, .stackPick{ counter-reset:abc; }
+    .ovChip[data-act="vote"]:not(.nl){ counter-increment:abc; position:relative; display:inline-flex; align-items:center; gap:.5em; } .ovChip[data-act="vote"]:not(.nl)::before{ content:counter(abc); flex:none; width:1.65em; height:1.65em; margin:-.2em 0 -.2em -.15em; border-radius:50%; display:grid; place-items:center; background:#0f172a; color:#fff; font:900 .92em/1 var(--uiFont); } .ovChip[data-act="vote"].num::before{ content:counter(abc); }
+    .ovChip[data-act="vote"]:is(.ok, .cOk)::before{ background:#15803d; } .ovChip[data-act="vote"]:is(.no, .cNo)::before{ background:#b91c1c; } .ovChip[data-act="vote"].pick::before{ background:#9d174d; }
+    @media (max-width:640px){ .ovRow > .ovChip[data-act="vote"]{ max-width:100%; white-space:normal; text-align:left; line-height:1.25; border-radius:18px; } }
   </style>
 <!--@HEAD@-->
 </head>
@@ -1851,11 +1857,11 @@
     const v = S.vote[s.id], done = v != null;
     const ch = s.ch.map((c, i) => {
       const lab = c.t && Array.isArray(c.t) ? `${TRI(c.t[0])} and ${TRI(c.t[1])}` : c.t2 ? nameHTML(S.P.T1s, c.t2, S.P.sym) : c.t || c.h;
-      const cls = done ? (c.ok ? " cOk" : i === v ? " cNo" : "") : "";
-      return `<button class="ovChip${cls}" type="button" data-act="vote" data-i="${i}"${done && !c.ok && i !== v ? " disabled" : ""}>${lab}</button>`;
+      const cls = done ? (c.ok ? (i === v ? " cOk" : "") : i === v ? " cNo" : "") : "";
+      return `<button class="ovChip${cls}" type="button" data-act="vote" data-i="${i}"${done && s.ch[v].ok && i !== v ? " disabled" : ""}><span>${lab}</span></button>`;
     }).join("");
     const pick = done ? s.ch[v] : null;
-    const note = !done ? "" : pick.ok ? `<span class="ovNote good">Yes. Press Next.</span>` : `<span class="ovNote bad">Not that one: the green one is right. Press Next to see why.</span>`;
+    const note = !done ? "" : pick.ok ? `<span class="ovNote good">Yes. Press Next.</span>` : `<span class="ovNote bad">Not that one. Choose again, or press Next to see why.</span>`;
     return `<div class="ovCard"><div class="ovRow${s.ch.length > 4 ? "" : ""}"><span class="ovAsk">${s.t}</span>${ch}</div>${note ? `<div class="ovRow" style="margin-top:.35em">${note}</div>` : ""}</div>`;
   }
 
@@ -1946,7 +1952,7 @@
   const onAct = e => {
     const t = e.target.closest("[data-act]"); if(!t) return;
     const act = t.dataset.act, i = +t.dataset.i, s = ST[S.step], b = S.bld, P = S.P;
-    if(act === "vote"){ if(S.vote[s.id] == null){ S.vote[s.id] = i; } draw(); return; }
+    if(act === "vote"){ if(S.vote[s.id] == null || !s.ch[S.vote[s.id]].ok){ S.vote[s.id] = i; } draw(); return; }
     if(!b) return;
     const touched = () => { b.res = null; draw(); };
     if(act === "add"){ const L = b.bank.lines[i]; if(!b.lines.includes(L)) b.lines.push(L); touched(); }

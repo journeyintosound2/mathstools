@@ -426,6 +426,11 @@
     /* a chip marked right or wrong stays where it was */
     .ovChip.ok, .ovChip.no{ margin-left:0; vertical-align:baseline; letter-spacing:normal; }
     .askRow{ gap:.45em; } .askRow .ovAsk{ font-size:1em; margin-right:.25em; } .askRow .ovChip{ font-size:.92em; padding:.42em .9em; }
+    /* a letter on each choice, for a class that holds its answers up. nl: the choice is a letter or a name already. num: 1, 2, 3, where the choices name points */
+    .ovCard, .ovRow, .stackPick{ counter-reset:abc; }
+    .ovChip[data-act="vote"]:not(.nl){ counter-increment:abc; position:relative; display:inline-flex; align-items:center; gap:.5em; } .ovChip[data-act="vote"]:not(.nl)::before{ content:counter(abc, upper-alpha); flex:none; width:1.65em; height:1.65em; margin:-.2em 0 -.2em -.15em; border-radius:50%; display:grid; place-items:center; background:#0f172a; color:#fff; font:900 .92em/1 var(--uiFont); } .ovChip[data-act="vote"].num::before{ content:counter(abc); }
+    .ovChip[data-act="vote"]:is(.ok, .cOk)::before{ background:#15803d; } .ovChip[data-act="vote"]:is(.no, .cNo)::before{ background:#b91c1c; } .ovChip[data-act="vote"].pick::before{ background:#9d174d; }
+    @media (max-width:640px){ .ovRow > .ovChip[data-act="vote"]{ max-width:100%; white-space:normal; text-align:left; line-height:1.25; border-radius:18px; } }
     /* our own data */
     /* the form opens over the cards on the board */
     .boardTop{ z-index:5; }
@@ -1888,8 +1893,8 @@
     if(!q || !id || G.card) return out;
     const top = (key, html) => out.push({ key, place:KIND_TOP, html, on:true });
     const side = (key, html, hh) => out.push({ key, place:KIND_SIDE, html, hh, on:true });
-    const chip = (act, v, t, st, extra) => `<button type="button" class="ovChip${st || ""}" data-act="${act}" data-v="${v}"${extra || ""}>${t}</button>`;
-    const vs2 = (key, ok, v) => v == null ? "" : String(key) === String(v) ? (String(key) === String(ok) ? " ok" : " no") : String(key) === String(ok) ? " ok" : "";
+    const chip = (act, v, t, st, extra) => `<button type="button" class="ovChip${st || ""}" data-act="${act}" data-v="${v}"${extra || ""}>${act === "vote" ? `<span>${t}</span>` : t}</button>`;
+    const vs2 = (key, ok, v) => v == null ? "" : String(key) === String(v) ? (String(key) === String(ok) ? " ok" : " no") : "";
     const row = (ask, chips) => `<div class="ovRow askRow" style="font-size:${Math.max(15.2, G.u * .84).toFixed(1)}px"><span class="ovAsk">${ask}</span>${chips}</div>`;
     const btns = (...a) => `<div class="ovBtns">${a.join("")}</div>`;
     const again = chip("reset", "", "Start again");
@@ -1944,7 +1949,7 @@
       put(id === "fin" ? fin() : id === "live" ? btns(again) : "");
     }
     if(q.tab === 6){
-      const stack = (key, L, f) => `<div class="stackPick">${shuf3(L.map((o, i) => [o, i]), key).map(([o, i]) => chip("vote", i, f(o), V[key] == null ? "" : String(i) === String(V[key]) ? (o[0] === "ok" || o[1] === "best" ? " ok" : " no") : o[0] === "ok" || o[1] === "best" ? " ok" : "", ` data-key="${key}"`)).join("")}</div>`;
+      const stack = (key, L, f) => `<div class="stackPick">${shuf3(L.map((o, i) => [o, i]), key).map(([o, i]) => chip("vote", i, f(o), V[key] == null ? "" : String(i) === String(V[key]) ? (o[0] === "ok" || o[1] === "best" ? " ok" : " no") : "", ` data-key="${key}"`)).join("")}</div>`;
       const brief = `<div class="brief">${htm(R.c.brief)}</div>`;
       if(id === "phead") put(`<div class="ovNote">Which headline do the data support?</div>` + stack("phead", R.heads, o => htm(o[1])));
       else if(id === "pnum") put(`<div class="ovNote">Which number helps ${htm(R.c.who)} most?</div>` + stack("pnum", R.nums, o => `<b>${htm(o[1])}</b> ${htm(o[2])}`));
@@ -1957,7 +1962,7 @@
   }
   /* the choices in an order that doesn't give the answer away, the same every time this question is drawn */
   const seedOf = () => qSig(S.q).split("").reduce((s, c) => (s * 31 + c.charCodeAt(0)) >>> 0, 7);
-  function shuf3(L, key){ const s = seedOf() + (key ? key.length * 7 + key.charCodeAt(1) : 0), P = [[0, 1, 2], [1, 0, 2], [2, 0, 1], [1, 2, 0]][s % 4]; return P.map(i => L[i]).filter(Boolean); }
+  function shuf3(L, key){ const s = seedOf() + (key ? key.length * 7 + key.charCodeAt(1) : 0), P = [[0, 1, 2], [0, 2, 1], [1, 0, 2], [2, 0, 1], [1, 2, 0], [2, 1, 0]][s % 6]; return P.map(i => L[i]).filter(Boolean); }
   const order3 = () => [[0, 1, 2], [1, 0, 2], [2, 1, 0]][seedOf() % 3];
 
   const OVS = {};

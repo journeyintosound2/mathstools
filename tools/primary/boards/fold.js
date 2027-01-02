@@ -12,7 +12,7 @@ const tidy = (at, L) => at.filter(k => k < L && k > 0).sort((a, b) => b - a).con
 const IC = { shut:'<path d="M3 12h6M6 8.500L9.500 12 6 15.500M21 12h-6M18 8.500L14.500 12l3.500 3.500"/>', open:'<path d="M9.500 12H3M6.500 8.500L3 12l3.500 3.500M14.500 12H21M17.500 8.500L21 12l-3.500 3.500"/>' }, ic = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.800" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
 function make(el, o){
   const N = o.N || 9, split = !!o.split, steps = !split && o.steps !== false, b = {}, on = (t, x) => { if(o.on) o.on(t, b, x); };
-  let n = 0, at = [0], sel = -1, locked = false, cov = false, p = [], ox = 0, W = 0, P = 0, D = 0, held = -1, raf = 0, hx = 0, slim = false;
+  let n = 0, at = [0], sel = -1, locked = false, cov = false, p = [], ox = 0, W = 0, P = 0, D = 0, held = -1, raf = 0, hx = 0, slim = false, hush = false, stale = false;
   el.classList.add("fbBoard"); if(split) el.classList.add("sp");
   el.innerHTML = `<div class="fbW"><div class="fbS" role="group" aria-label="The number strip"></div><div class="dbL"><button type="button" class="pbB" data-st="-1">&minus;</button><p></p><button type="button" class="pbB" data-st="1">+</button></div><div class="pbCov" hidden><b>?</b></div></div>`;
   const box = el.querySelector(".fbW"), S = el.querySelector(".fbS"), line = el.querySelector(".dbL"), L = () => String(n).length, dg = k => +String(n)[L() - 1 - k];
@@ -25,6 +25,8 @@ function make(el, o){
   b.fresh = () => { b.load({ n:o.fresh ? o.fresh() : PK.R(1000, 9999), at:split ? [0] : undefined }); on("load"); };
   b.clear = () => { at = split ? [0] : all(n); settle(); on("fold", -1); };
   b.lock = x => { locked = x; el.classList.toggle("lk", x); paint(); }; b.cover = x => { cov = x; el.classList.toggle("cv", x); box.querySelector(".pbCov").hidden = !x; paint(); }; b.only = () => {};
+  /* the name is covered: how many there are in the part that was pressed is not written either */
+  b.quiet = x => { if(x !== hush){ hush = x; paint(); } };
   /* fold the name of place k away, or open it again */
   b.fold = (k, open) => { if(locked || cov || k < 1 || k >= L()) return false; const is = at.includes(k); if(open === undefined) open = !is; if(open === is) return false; at = open ? tidy(at.concat(k), L()) : at.filter(x => x !== k); if(!at.includes(sel)) sel = -1; settle(); on("fold", k); return true; };
   b.cut = k => { if(locked || cov) return false; const t = k > 0 && k < L() ? [k, 0] : [0]; if(t.join() === at.join()) return false; at = t; paint(); on("fold", k); return true; };
@@ -49,10 +51,11 @@ function make(el, o){
     const edge = k => (X[k] + X[k - 1]) / 2;
     S.querySelectorAll(".fbG").forEach(e => { const k = +e.dataset.g, i = g.indexOf(k); e.hidden = i < 0; if(i < 0) return; const a = i ? edge(g[i - 1]) + 5 : X[L() - 1] - P / 2 + 5, z = k ? edge(k) - 5 : X[0] + P / 2 - 5, c = C[i][1], sq = k === held && p[k] < 1 ? Math.max(.05, (p[k] - .5) * 2) : 1; const wd = (c === 1 ? UNIT[k].slice(0, -1) : UNIT[k]), two = z - a > P * 1.7, v = slim && z - a < 12 + 8.8 * Math.max(...(two ? [wd] : wd.split(" ")).map(t => t.length)); e.className = `fbG ${fam(k)}${k === sel ? " sel" : ""}${v ? " v" : ""}`; e.style.transform = `translate(${a.toFixed(1)}px,${y}px)`; e.style.width = (z - a).toFixed(1) + "px"; const nm = `<span style="transform:scale${v ? "Y" : "X"}(${sq.toFixed(2)})">${wd.replace(" ", (v ? z - a < 38 : two) ? " " : "<br>")}</span>`; if(e._h !== nm) e.innerHTML = e._h = nm; e.style.setProperty("--top", (H + 14) + "px"); e.disabled = locked || !steps; e.setAttribute("aria-label", u(k, c) + (steps ? ". Count in this part" : "")); e.setAttribute("aria-pressed", k === sel); });
     S.querySelectorAll(".fbH").forEach(e => { if(split){ const k = at[0]; e.style.transform = `translate(${(held >= 0 ? hx : k ? edge(k) : X[0] + P / 2).toFixed(1)}px,0)`; e.style.height = y + H + 14 + "px"; e.disabled = locked; e.setAttribute("aria-valuenow", L() - 1 - k); e.setAttribute("aria-valuetext", name(n, at).replace(/<[^>]+>/g, "")); return; } const k = +e.dataset.h, op = held === k ? p[k] >= .5 : at.includes(k); e.style.transform = `translate(${edge(k).toFixed(1)}px,0)`; e.style.height = y + H + 14 + "px"; e.style.width = Math.min(58, shut(k)) + "px"; e.style.marginLeft = -Math.min(58, shut(k)) / 2 + "px"; if(e._o !== op){ e._o = op; e.firstChild.innerHTML = ic(op ? "shut" : "open"); e.classList.toggle("on", op); } e.disabled = locked; e.setAttribute("aria-expanded", op); e.setAttribute("aria-label", (op ? "Fold away the " : "Open the ") + UNIT[k]); });
-    const c = sel >= 0 && b.parts().find(x => x[0] === sel); line.hidden = !steps; line.classList.toggle("quiet", sel < 0 || locked); line.querySelectorAll(".pbB").forEach(q => { q.hidden = sel < 0 || locked; if(c) q.setAttribute("aria-label", `${+q.dataset.st > 0 ? "One more" : "One less"} ${UNIT[sel].slice(0, -1)}`); }); line.querySelector("p").innerHTML = locked || cov ? "" : c ? `<b>${U(c[0], c[1])}</b>` : "Press a part to count in it.";
+    const c = sel >= 0 && b.parts().find(x => x[0] === sel); line.hidden = !steps; line.classList.toggle("quiet", sel < 0 || locked); line.querySelectorAll(".pbB").forEach(q => { q.hidden = sel < 0 || locked; if(c) q.setAttribute("aria-label", `${+q.dataset.st > 0 ? "One more" : "One less"} ${UNIT[sel].slice(0, -1)}`); }); line.querySelector("p").innerHTML = locked || cov ? "" : c ? `<b>${hush ? `? ${UNIT[c[0]]}` : U(c[0], c[1])}</b>` : "Press a part to count in it.";
   }
   /* after a fold, or when it is let go: everything slides to its place */
-  function settle(){ if(split){ paint(); return; } const a = p.slice(), x0 = ox; goal(); const z = p.slice(), x1 = (W - wide()) / 2; cancelAnimationFrame(raf); if(still()){ ox = x1; held = -1; paint(); return; } const t0 = performance.now(); p = a.slice(); (function go(t){ const q = Math.min(1, Math.max(0, (t - t0) / 240)), e = 1 - Math.pow(1 - q, 3); for(let k = 1; k < L(); k++) p[k] = a[k] + (z[k] - a[k]) * e; ox = x0 + (x1 - x0) * e; paint(); if(q < 1) raf = requestAnimationFrame(go); else raf = 0; })(t0); }
+  function settle(){ if(split){ paint(); return; } const a = p.slice(), x0 = ox; goal(); const z = p.slice(), x1 = (W - wide()) / 2; cancelAnimationFrame(raf); if(still()){ ox = x1; held = -1; paint(); return; } const t0 = performance.now(); p = a.slice(); (function go(t){ const q = Math.min(1, Math.max(0, (t - t0) / 240)), e = 1 - Math.pow(1 - q, 3); for(let k = 1; k < L(); k++) p[k] = a[k] + (z[k] - a[k]) * e; ox = x0 + (x1 - x0) * e; paint(); if(q < 1) raf = requestAnimationFrame(go); else{ raf = 0; if(stale) again(); } })(t0); }
+  const again = () => { stale = false; measure(); goal(); ox = (W - wide()) / 2; paint(); };
   BD.drag(S, { from:".fbH", ok:t => !locked && !cov, 
     /* on the round handle a press folds; lower down, where the line runs through a part, it is the part that was pressed */
     tap(t, e){ if(split) return; const r = S.getBoundingClientRect(), k = +t.dataset.h, on1 = !at.includes(k) && e.clientY - r.top > 50; if(!on1 || !steps) b.fold(k); else b.pick(groups().find(q => q < k)); },
@@ -62,7 +65,7 @@ function make(el, o){
   S.addEventListener("click", ev => { const t = ev.target.closest(".fbH"); if(t && ev.detail === 0 && !split) b.fold(+t.dataset.h); });
   BD.press(S, ".fbG", t => b.pick(+t.dataset.g)); BD.press(line, ".pbB", t => b.step(+t.dataset.st));
   S.addEventListener("keydown", ev => { const t = ev.target.closest(".fbH"), d = { ArrowLeft:-1, ArrowRight:1 }[ev.key]; if(!t || !d) return; ev.preventDefault(); ev.stopPropagation(); if(split){ const k = at[0] - d; if(k >= 0 && k < L()) b.cut(k); } else b.fold(+t.dataset.h, d > 0); });
-  const ro = new ResizeObserver(() => { if(held < 0 && !raf && n){ measure(); goal(); ox = (W - wide()) / 2; paint(); } }); ro.observe(box);
+  const ro = new ResizeObserver(() => { if(!n) return; if(held >= 0 || raf){ stale = true; return; } again(); }); ro.observe(box);
   b.load(o.state || { n:1 });
   return b;
 }

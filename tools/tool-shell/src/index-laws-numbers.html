@@ -439,7 +439,7 @@
     case "dv": return dvP(b, n, d, 0); case "dz": return dvP(b, n, n, 0); case "dx": return LX("dv", { N:n.map(i => [b, i]), D:[[b, d]], p:0 }); case "dm": return q.w === "t" ? LX("dv", { N:[], D:[[b, d]], p:0, nq:1, lb:wp(b, d) }) : LX("dv", { N:[[b, n]], D:[], p:0, dq:1, lt:wp(b, n) }); case "dc": return LX("dv", { N:[[pwV(b, e), n]], D:[[b, d]], p:0 });
     case "pp": case "px": return pwP(b, n, c, 0, { lab:`${b}^${n}` }); case "pc": return LX("mu", { G:[[b, n], [b, c]], p:0 }); case "pm": return LX("mu", { G:[[b, n * c]], p:0, lab:[`${b}^${n * c}`] }); case "pn": return LX("pw", { b:pwV(b, e), n:1, c, p:1, lab:"" });
     case "wl": return LX("mu", { G:[[b, n], [b, d]], p:0 }); default: return q.o === "×" ? LX("mu", { G:q.G, p:0 }) : LX("ad", { G:q.G, op:q.o, p:0 }); } };
-  const preS = k => k <= 0 ? cardSt() : ST[k].st0 ? f0(ST[k].st0) : finS(k - 1), finS = k => k <= 0 ? cardSt() : ST[k].fin ? ST[k].fin() : askOf(ST[k], ST[k].ask && ST[k].ask.ok) || preS(k), disS = k => k <= 0 ? cardSt() : askOf(ST[k], S.votes[ST[k].id]) || preS(k);
+  const preS = k => k <= 0 ? cardSt() : ST[k].st0 ? f0(ST[k].st0) : finS(k - 1), finS = k => k <= 0 ? cardSt() : ST[k].fin ? ST[k].fin() : askOf(ST[k], ST[k].ask && ST[k].ask.ok) || preS(k), disS = k => k <= 0 ? cardSt() : nowPic(ST[k]) || preS(k);
   const M1 = { lw:lwS };
   const same = (A, B) => A.k === B.k && (A.k !== "dv" || !(A.nq || A.dq) === !(B.nq || B.dq));
   function drawS(sp, b, A, B, t, o){
@@ -451,8 +451,8 @@
     if(G.card || k === 0){ G.rc = { x0:b.x, x1:b.x + b.w, y0:b.y, y1:b.y + b.h }; const c = cardSt(); drawS(sp, b, c, c, 1); return sp; }
     const L = liveAt(k), s = ST[k]; if(L){ const B = liveSt(L), lm = S.lm && S.run && S.run.lm ? S.lm : null; drawS(sp, b, lm ? lm.A : B, B, lm ? ease(lm.t) : 1); return sp; }
     const A = disS(k - 1), B = preS(k); if(G.e < 1){ drawS(sp, b, A, isS(k, "live") ? liveSt(needLive()) : B, G.e); return sp; }
-    const v = S.votes[s.id], C = askOf(s, v); if(!C){ drawS(sp, b, B, B, 1); return sp; }
-    const t = RV.id === s.id && RV.key === qKey ? RV.t : 1; if(t < 1) drawS(sp, b, RV.st || (RV.from != null ? askOf(s, RV.from) || B : B), C, ease(t)); else drawS(sp, b, C, C, 1); return sp;
+    const v = S.votes[s.id], C = nowPic(s); if(!C){ drawS(sp, b, B, B, 1); return sp; }
+    const t = RV.id === s.id && RV.key === qKey ? RV.t : 1; if(t < 1) drawS(sp, b, RV.st || (RV.from != null ? fromPic(s, RV.from) || B : B), C, ease(t)); else drawS(sp, b, C, C, 1); return sp;
   }
 
   /* nothing is dragged in this tool */

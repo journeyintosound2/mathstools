@@ -427,6 +427,11 @@
     .eqL{ font-family:var(--mathFont); font-weight:700; font-size:1.22em; line-height:1.55; color:var(--ink); white-space:nowrap; } .eqL + .rcS{ margin-top:.5em; }
     .btR{ display:flex; flex-wrap:wrap; align-items:center; gap:.34em; margin-top:.5em; font-family:var(--uiFont); font-weight:850; font-size:.84em; color:var(--muted); } .ovCard .btR .ovChip{ font-size:1em; padding:.36em .6em; box-shadow:none; } .btR span{ margin-right:.1em; }
     .ovChip.mth, .ovCard .askL .ovChip.mth{ font-family:var(--mathFont); font-weight:700; font-size:1.12em; }
+    /* a letter on each choice, for a class that holds its answers up. nl: the choice is a letter or a name already. num: 1, 2, 3, where the choices name points */
+    .ovCard, .ovRow, .stackPick{ counter-reset:abc; }
+    .ovChip[data-act="vote"]:not(.nl){ counter-increment:abc; position:relative; display:inline-flex; align-items:center; gap:.5em; } .ovChip[data-act="vote"]:not(.nl)::before{ content:counter(abc, upper-alpha); flex:none; width:1.65em; height:1.65em; margin:-.2em 0 -.2em -.15em; border-radius:50%; display:grid; place-items:center; background:#0f172a; color:#fff; font:900 .92em/1 var(--uiFont); } .ovChip[data-act="vote"].num::before{ content:counter(abc); }
+    .ovChip[data-act="vote"]:is(.ok, .cOk)::before{ background:#15803d; } .ovChip[data-act="vote"]:is(.no, .cNo)::before{ background:#b91c1c; } .ovChip[data-act="vote"].pick::before{ background:#9d174d; }
+    @media (max-width:640px){ .ovRow > .ovChip[data-act="vote"]{ max-width:100%; white-space:normal; text-align:left; line-height:1.25; border-radius:18px; } }
     .eqL.lv.sm{ font-size:.94em !important; line-height:1.78; }
     .eqS{ font-family:var(--mathFont); font-weight:700; font-size:1.05em; line-height:1.5; }
     .eqL.lv{ display:flex; justify-content:space-between; gap:.8em; font-size:1.08em; } .eqL.lv + .rcS{ margin-top:.35em; }
@@ -1989,15 +1994,15 @@
   /* a pronumeral in a label on the board is italic, as it is in the working */
   const italP = h => h.replace(/>([^<>]+)</g, (m, t) => ">" + t.replace(/(^|[^A-Za-z&;#])([a-ln-z])(?![A-Za-z;])/g, '$1<tspan font-style="italic">$2</tspan>') + "<");
   const cardWrap = (inner, cls) => `<div class="ovCard${cls ? " " + cls : ""}" style="font-size:${Math.max(G.u * .92, 13.6).toFixed(1)}px">${inner}</div>`;
-  const chip = (act, v, t, st, dis) => `<button type="button" class="ovChip${st || ""}" data-act="${act}" data-v="${v}"${dis ? " disabled" : ""}>${t}</button>`;
+  const chip = (act, v, t, st, dis) => `<button type="button" class="ovChip${st || ""}" data-act="${act}" data-v="${v}"${dis ? " disabled" : ""}>${act === "vote" ? `<span>${t}</span>` : t}</button>`;
   /* something to say: in the column on a wide board, or along the top on a narrow one */
   const sayIt = (key, head, body) => G.wide ? { key, place:"side", html:cardWrap((head ? `<div class="vHead">${head}</div>` : "") + body, "sayC") } : { key, place:"top", html:`<div class="ovRow">${head ? `<span class="ovAsk">${head}</span>` : ""}${body}</div>` };
   function ovFor(k, e){
     const st = ST[k], out = []; if(e == null) e = 1;
     if(!S.q || !st || G.card) return out;
     if(st.ask){
-      const v = S.votes[st.id], ok = st.ask.ok, cls = o => v == null ? "" : o === v ? (o === ok ? " ok" : " no") : o === ok ? " ok" : "";
-      const chips = st.ask.opts.map(([o, t]) => chip("vote", o, st.ask.math ? t.replace(/\bx\b/g, "<i>x</i>") : t, cls(o) + (st.ask.math ? " mth" : ""))).join("");
+      const v = S.votes[st.id], ok = st.ask.ok, cls = o => v == null ? "" : o === v ? (o === ok ? " ok" : " no") : "";
+      const chips = st.ask.opts.map(([o, t]) => chip("vote", o, st.ask.math ? t.replace(/\bx\b/g, "<i>x</i>") : t, cls(o) + (st.ask.math ? " mth" : "") + (st.ask.opts.some(z => /^[1-4](?![\d°])/.test(String(z[1]))) ? "" : " num"))).join("");
       const pre = st.ask.pre ? `<div class="preT">${tblHTML(st.ask.pre, 1)}</div>` : "";
       out.push(sayIt("ask", st.ask.q, pre + (G.wide ? `<div class="askL${st.ask.opts.every(o => o[1].length < 7) ? " two" : ""}">${chips}</div>` : chips)));
     }

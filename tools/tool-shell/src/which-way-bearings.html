@@ -217,6 +217,11 @@
     .ovChip.go{ border-color:var(--blue); background:var(--blue); color:#fff; }
     .ovChip.go:hover{ background:var(--blue-dark); color:#fff; }
     .ovChip .num{ font-weight:700; }
+    /* a letter on each choice, for a class that holds its answers up. nl: the choice is a letter or a name already. num: 1, 2, 3, where the choices name points */
+    .ovCard, .ovRow, .stackPick{ counter-reset:abc; }
+    .ovChip[data-act="vote"]:not(.nl){ counter-increment:abc; position:relative; display:inline-flex; align-items:center; gap:.5em; } .ovChip[data-act="vote"]:not(.nl)::before{ content:counter(abc, upper-alpha); flex:none; width:1.65em; height:1.65em; margin:-.2em 0 -.2em -.15em; border-radius:50%; display:grid; place-items:center; background:#0f172a; color:#fff; font:900 .92em/1 var(--uiFont); } .ovChip[data-act="vote"].num::before{ content:counter(abc); }
+    .ovChip[data-act="vote"]:is(.ok, .cOk)::before{ background:#15803d; } .ovChip[data-act="vote"]:is(.no, .cNo)::before{ background:#b91c1c; } .ovChip[data-act="vote"].pick::before{ background:#9d174d; }
+    @media (max-width:640px){ .ovRow > .ovChip[data-act="vote"]{ max-width:100%; white-space:normal; text-align:left; line-height:1.25; border-radius:18px; } }
     .ovCard{ background:#fff; border:1.5px solid var(--border); border-radius:18px; box-shadow:0 12px 30px rgba(15,23,42,.12); padding:.6em .9em; }
     .ovNote{ font-weight:850; color:var(--muted); font-size:.85rem; }
     .ovNote.good{ color:#166534; } .ovNote.bad{ color:#991b1b; }
@@ -1013,7 +1018,7 @@
     const seen = new Set(), out = [];
     list.forEach(v => { if(out.length < n && !seen.has(v)){ seen.add(v); out.push(v); } });
     let seed = 0; for(const ch of qSig(S.q)) seed = (seed * 31 + ch.charCodeAt(0)) >>> 0;
-    for(let i = out.length - 1; i > 0; i--){ seed = (seed * 1103515245 + 12345) >>> 0; const j = seed % (i + 1); [out[i], out[j]] = [out[j], out[i]]; }
+    for(let i = out.length - 1; i > 0; i--){ seed = (Math.imul(seed, 1103515245) + 12345) >>> 0; const j = (seed >>> 8) % (i + 1); [out[i], out[j]] = [out[j], out[i]]; }
     return out.map(v => ({ v, h:(pre || "") + v, ok:v === right }));
   }
   function tipOf(s){
@@ -1780,7 +1785,7 @@
     const top = (key, html) => out.push({ key, place:KIND_TOP, html, on:true });
     const side = (key, html, hh, on) => out.push({ key, place:KIND_SIDE, html, hh, on:on !== false });
     if(id === "guess"){
-      const v = S.vote, c = o => `<button type="button" class="ovChip${v === o.v ? " pick" : ""}" data-act="vote" data-v="${o.v}">${o.h}</button>`;
+      const v = S.vote, c = o => `<button type="button" class="ovChip${v === o.v ? " pick" : ""}" data-act="vote" data-v="${o.v}"><span>${o.h}</span></button>`;
       top("vote", `<div class="ovRow"><span class="ovAsk">${askText()}</span>${predOpts().map(c).join("")}</div>`);
       return out;
     }

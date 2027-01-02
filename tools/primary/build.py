@@ -25,8 +25,9 @@ QUIZ_END = '<div id="mmtSubmitSlot"></div><div class="links"><div class="mmtlWra
 LVS = lambda c: ''.join(f'<button class="{c}lvl {k}" type="button" data-lv="{k}">{k.title()}</button>' for k in ('sweet', 'mild', 'medium', 'spicy'))   # the four levels: levels.css
 QUIZ_TAIL = '<!-- ===== MMT student-code login + secure save + sign-in banner ===== -->\n<script src="/portal/shared/quizAuthUI.js?v=@AUTH@"></script>'
 BMJ = ['pics/units.js', 'pics/houses.js', 'src/build-a-million/content.js', 'boards/board.js', 'boards/paper.js', 'boards/digits.js', 'src/build-a-million/boards.js']
-BN = ['numbers.js', 'pics/units.js', 'pics/line.js', 'src/between/content.js']
+BN = ['numbers.js', 'pics/units.js', 'pics/line.js', 'src/between/content.js', 'boards/board.js', 'boards/hang.js', 'boards/flag.js', 'src/between/boards.js']
 NN = ['numbers.js', 'pics/units.js', 'pics/houses.js', 'pics/pieces.js', 'pics/expander.js', 'src/new-name/content.js', 'boards/board.js', 'boards/trade.js', 'boards/fold.js', 'src/new-name/boards.js']
+BQ = NN + [x for x in BMJ + BN if x not in NN]       # its last two questions come from the two phases before
 CN = ['numbers.js', 'pics/units.js', 'pics/strip.js', 'decimals.js', 'src/cut-ten/content.js']
 LG = ['numbers.js', 'pics/units.js', 'pics/strip.js', 'pics/line.js', 'decimals.js', 'pics/compare.js', 'src/longer/content.js']
 TN = ['numbers.js', 'pics/units.js', 'pics/strip.js', 'decimals.js', 'pics/places.js', 'pics/copies.js', 'src/ten-times/content.js']
@@ -58,15 +59,15 @@ PAGES = {
       desc='One page: make a folding strip, fold a name away and read the number again, then the tool, then practice. Five questions to find where to start, what to listen for, and the strips to print.', js=[]),
   'between-lesson': dict(out='interactive-tools/stage-3/number/between-which-two/lesson-plan.html', kind='lesson', src='src/between/lesson.html', name='Between Which Two?', title='Between Which Two? Hands-on lesson',
       desc='One page: a rope number line, where 1 million goes on a line to 1 billion, cards to peg in order, then walk to the nearer end. Five questions to find where to start, what to listen for, and the cards to print.', js=[]),
-  'between': dict(out='interactive-tools/stage-3/number/between-which-two/index.html', kind='tool', name='Between Which Two?', title='Between Which Two? Ordering and rounding: Stage 3 teaching tool', code='Stage 3: MA3-RN-01. Stage 2: MA2-RN-01.', stages=('To 1 billion', 'To 100 000'), own=('Your own number', 'Which two?'),
+  'between': dict(out='interactive-tools/stage-3/number/between-which-two/index.html', kind='tool', name='Between Which Two?', title='Between Which Two? Ordering and rounding: Stage 3 teaching tool', code='Stage 3: MA3-RN-01. Stage 2: MA2-RN-01.', stages=('To 1 billion', 'To 100 000'),
       desc='Order and round numbers to the millions on a number line. What is one step worth? Which two round numbers is it between, and which one is nearer?',
-      js=BN + ['src/between/tool.js']),
+      boards=True, js=BN + ['src/between/tool.js']),
   'between-quiz': dict(out='online-quizzes/stage-3/number/between-which-two.html', kind='quiz', name='Between Which Two? Practice', title='Between Which Two? Ordering and rounding: student quiz',
-      desc='Order and round numbers in the millions. Six to eight questions, Sweet to Spicy, read aloud if you want.', js=BN + ['src/between/quiz.js']),
-  'between-sheet': dict(out='worksheet-creators/stage-3/number/between-which-two.html', kind='sheet', name='Between Which Two?', title='Between Which Two? Ordering and rounding: one-page worksheet creator', stages=('To 1 billion', 'To 100 000'),
-      desc='A one-page worksheet on ordering and rounding numbers in the millions, in large print with new numbers every time. One page for each level, Sweet to Spicy, with an answer page.', js=BN + ['sheet.js', 'src/between/sheet.js']),
+      desc='Put numbers in order on a line, then round them, to 1 billion. Six to eight questions, Sweet to Spicy, read aloud if you want.', js=BQ + ['src/between/quiz.js']),
+  'between-sheet': dict(out='worksheet-creators/stage-3/number/between-which-two.html', kind='maker', name='Between Which Two?', title='Between Which Two? Ordering and rounding: worksheet creator', stages=('To 1 billion', 'To 100 000'),
+      desc='Worksheets on ordering and rounding numbers to 1 billion: read and draw on a number line, put numbers in order, find the two round numbers it is between, round to any place, and work backwards. Choose what is on the page and how much help there is. Large print, with answers.', js=BN + ['maker.js', 'src/between/sheet.js']),
   'between-2-quiz': dict(out='online-quizzes/stage-2/number/between-which-two.html', kind='quiz', name='Between Which Two? Practice', title='Between Which Two? Ordering and rounding: Stage 2 student quiz', stage=2,
-      desc='Order and round numbers to 100 000. Six to eight questions, Sweet to Spicy, read aloud if you want.', js=BN + ['src/between/quiz.js']),
+      desc='Put numbers in order on a line, then round them, to 100 000. Six to eight questions, Sweet to Spicy, read aloud if you want.', js=BQ + ['src/between/quiz.js']),
   'cut-ten': dict(out='interactive-tools/stage-3/number/cut-it-in-ten/index.html', kind='tool', name='Cut It in Ten', title='Cut It in Ten: tenths, hundredths and thousandths. Stage 3 teaching tool', code='Stage 3: MA3-RN-02. Stage 2: MA2-RN-02.', stages=('To thousandths', 'To hundredths'), own=('Your own number', 'Cut it up'),
       desc='One strip is 1. Cut it into ten, then cut a part into ten, and again: tenths, hundredths, thousandths. Make a decimal from its parts, then find its other names.', js=CN + ['src/cut-ten/tool.js']),
   'cut-ten-lesson': dict(out='interactive-tools/stage-3/number/cut-it-in-ten/lesson-plan.html', kind='lesson', src='src/cut-ten/lesson.html', name='Cut It in Ten', title='Cut It in Ten: hands-on lesson',

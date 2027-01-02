@@ -308,6 +308,11 @@
     .qSlot.word{ font-size:clamp(1.15rem,2.6vw,1.7rem); line-height:1.45; }
     .qSlot.word .lv{ font-weight:700; }
     .qSlot .fr, .ovCard .fr, .ovChip .fr, .lvRow .fr{ font-family:var(--mathFont); }
+    /* a letter on each choice, for a class that holds its answers up. nl: the choice is a letter or a name already. num: 1, 2, 3, where the choices name points */
+    .ovCard, .ovRow, .stackPick{ counter-reset:abc; }
+    .ovChip[data-act="vote"]:not(.nl){ counter-increment:abc; position:relative; display:inline-flex; align-items:center; gap:.5em; } .ovChip[data-act="vote"]:not(.nl)::before{ content:counter(abc, upper-alpha); flex:none; width:1.65em; height:1.65em; margin:-.2em 0 -.2em -.15em; border-radius:50%; display:grid; place-items:center; background:#0f172a; color:#fff; font:900 .92em/1 var(--uiFont); } .ovChip[data-act="vote"].num::before{ content:counter(abc); }
+    .ovChip[data-act="vote"]:is(.ok, .cOk)::before{ background:#15803d; } .ovChip[data-act="vote"]:is(.no, .cNo)::before{ background:#b91c1c; } .ovChip[data-act="vote"].pick::before{ background:#9d174d; }
+    @media (max-width:640px){ .ovRow > .ovChip[data-act="vote"]{ max-width:100%; white-space:normal; text-align:left; line-height:1.25; border-radius:18px; } }
     .und{ font-family:var(--uiFont); font-weight:850; font-size:.72em; color:var(--muted); letter-spacing:.02em; }
     .wl .und{ font-size:.62em; }
     /* the exact value cards (Your turn, tab 1) */
@@ -1769,7 +1774,7 @@
     const top = (key, html, hh) => out.push({ key, place:"top", html, on:true, hh });
     const side = (key, html, hh) => out.push({ key, place:"side", html, hh, on:true });
     if(id === "guess"){
-      const v = S.vote, c = o => `<button type="button" class="ovChip${v === o.v ? " pick" : ""}" data-act="vote" data-v="${o.v}">${o.h}</button>`;
+      const v = S.vote, c = o => `<button type="button" class="ovChip${v === o.v ? " pick" : ""}" data-act="vote" data-v="${o.v}"><span>${o.h}</span></button>`;
       top("vote", `<div class="ovRow"><span class="ovAsk">${askText()}</span>${predOpts().map(c).join("")}</div>`, G.u * 3);
       return out;
     }

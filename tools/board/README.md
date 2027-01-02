@@ -28,7 +28,7 @@ To add one: make the folder, run `page.py`, write its tests, and put a row in `r
 - **What we found**: keep one, change something, keep another. After three, the card asks what is the same.
 - **Your own** (the pencil), and a few buttons to save time.
 - **New …** is always a different one. If the thing to try has a picture of its own, it's put aside and the new one is the class's to work on (`T.free` is what the card says then); *Things to try* goes back.
-- **Questions**: the tool that was at this address before, now `questions.html`, with a link back to the board.
+- **Questions**: the tool that was at this address before, now `questions.html`. The same **Explore / Questions** switch is in the top bar of both pages (`tools/relate/mode-explore.html`, `mode-questions.html`).
 
 ## Found on the way
 - The scale never changes while something is dragged, or two areas can't be compared. If a shape needs more room, the board moves along after it is let go.
