@@ -597,15 +597,15 @@ window.MMT_TOOL_LINKS = {
       kind: "Teacher tool",
       url: "/interactive-tools/stage-3/number/build-a-million/?stage=2",
       ideas: ["read-order-thousands", "times-as-large", "rename-6-digits"],
-      note: "Build a Million with numbers to 100 000. Ten hundreds make 1000, ten thousands make 10 000: squares and strips of millimetre paper, then reading and writing numbers in houses of three digits. One question at a time, read aloud if you want.",
+      note: "Build a Million with numbers to 100 000. Build it: pull, drag, cut and join paper on a mat drawn to scale, and read how much is there. Say it: drag digit cards into the thousands and ones houses and hear the number. Cover the words, the digits or the picture and let the class work it out; goals to meet, Sweet to Spicy. Then a page of questions, read aloud if you want.",
       tags: ["thousands", "ten thousands", "place value", "10 times as large", "100 times as large", "reading numbers", "writing numbers", "zeros", "read aloud", "stage 2"]
     },
     {
-      title: "Build Ten Thousand — One-page Worksheet",
+      title: "Build Ten Thousand — Worksheet Creator",
       kind: "Worksheet maker",
       url: "/worksheet-creators/stage-3/number/build-a-million.html?stage=2",
       ideas: ["read-order-thousands", "times-as-large", "rename-6-digits"],
-      note: "One page for each level, large print, new numbers every time, with an answer page. Numbers to 100 000.",
+      note: "Choose what goes on the page (make it, say it, write it, count, other names, mistakes to put right, explain it), how many of each, and how much of each picture is drawn. Large print, new numbers every time, with answers. Numbers to 100 000.",
       tags: ["worksheet generator", "printable", "one page", "large print", "thousands", "place value", "answer key", "stage 2"]
     },
     {
@@ -613,13 +613,13 @@ window.MMT_TOOL_LINKS = {
       kind: "Student quiz",
       url: "/online-quizzes/stage-2/number/build-ten-thousand.html",
       ideas: ["read-order-thousands", "times-as-large", "rename-6-digits"],
-      note: "Six to eight questions, Sweet to Spicy: build, read and write numbers to 100 000. Each question can be read aloud. The first go counts. Saves to the student dashboard.",
+      note: "Six to eight questions, Sweet to Spicy, many answered on the board itself: make a number with paper, put digit cards in the houses, count on, put a mistake right. Numbers to 100 000. Each question can be read aloud. The first go counts. Results show by skill on the student dashboard.",
       tags: ["quiz", "thousands", "place value", "read aloud", "saves to dashboard", "stage 2"]
     },
     {
       title: "Same Number, New Name: Stage 2",
       kind: "Teacher tool",
-      url: "/interactive-tools/stage-3/number/partition-splitter/?stage=2",
+      url: "/interactive-tools/stage-3/number/same-number-new-name/?stage=2",
       ideas: ["partition-4-digits", "rename-6-digits"],
       note: "Same Number, New Name with numbers to 6 digits: 476 is 47 tens and 6 ones. Trade ten of these for one of those with pieces that join and come apart, then fold a name away on a folding strip. One question at a time, read aloud if you want.",
       tags: ["partition splitter", "partitioning", "renaming", "regrouping", "trading", "place value", "hundreds", "tens", "number expander", "read aloud", "stage 2"]
@@ -665,36 +665,44 @@ window.MMT_TOOL_LINKS = {
       tags: ["quiz", "number line", "ordering numbers", "rounding", "read aloud", "saves to dashboard", "stage 2"]
     },
     {
-      title: "Place Value: Multiply & Divide by 10",
+      title: "Ten Times as Large Stage 2",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-3/number/ten-times-as-large/?stage=2",
+      ideas: ["times-as-large"],
+      note: "Ten Times as Large, with whole numbers to hundred thousands. What happens to the digits when a number is 10, 100 or 1000 times as large? Say where each digit will go, then watch them move. Ten strips end to end, what each digit is worth, and how many times as large. One question at a time, read aloud if you want.",
+      tags: ["ten times as large", "10 times as large", "100 times", "1000 times", "place value", "place value chart", "multiply by 10", "whole numbers", "read aloud", "stage 2"]
+    },
+    {
+      title: "Multiply and Divide by 10",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-3/number/multiply-divide-by-ten/",
       ideas: ["times-as-large"],
-      note: "The digits travel between place-value columns while the decimal point stays pinned — multiplying and dividing decimals by 10, 100 and 1000.",
-      tags: ["place value", "multiply by 10", "divide by 10", "powers of 10", "decimals"]
+      note: "Type a whole number and press × 10, × 100 or × 1000: every digit moves to its new place, one place at a time, and zeros hold the empty places. The board also has tenths and smaller; leave them empty at this stage.",
+      tags: ["multiply by 10", "divide by 10", "multiply by 100", "multiply by 1000", "powers of 10", "place value", "place value chart", "decimals", "tenths", "hundredths", "thousandths", "whole-class teaching"]
     },
     {
-      title: "Multiplying and Dividing by 10 — Student Quiz",
-      kind: "Student quiz",
-      url: "/online-quizzes/stage-3/number/multiply-divide-by-ten.html",
+      title: "Ten Times as Large Stage 2 — Hands-on Lesson",
+      kind: "Lesson plan",
+      url: "/interactive-tools/stage-3/number/ten-times-as-large/lesson-plan.html?stage=2",
       ideas: ["times-as-large"],
-      note: "Sweet to Spicy. The level decides how much of the place value board the student keeps. Saves to the student dashboard.",
-      tags: ["quiz", "place value", "powers of 10", "decimals"]
+      note: "Three pages: the lesson, number cards and place cards to print. Students hold the digits, and each one moves one place when the number is ten times as large.",
+      tags: ["lesson plan", "hands-on", "printable", "number cards", "human place value chart", "place value", "ten times as large", "stage 2"]
     },
     {
-      title: "Multiply & Divide by Powers of 10",
+      title: "Ten Times as Large — One-page Worksheet",
       kind: "Worksheet maker",
-      url: "/worksheet-creators/stage-3/number/multiply-divide-by-ten.html",
+      url: "/worksheet-creators/stage-3/number/ten-times-as-large.html?stage=2",
       ideas: ["times-as-large"],
-      note: "Generates a printable worksheet with answers.",
-      tags: ["worksheet generator", "printable", "powers of 10", "decimals"]
+      note: "One page for each level, large print, new numbers every time, with an answer page. Whole numbers 10, 100 and 1000 times as large.",
+      tags: ["worksheet generator", "printable", "one page", "large print", "place value chart", "ten times as large", "answer key", "stage 2"]
     },
     {
-      title: "Multiply & Divide by 10 — Class Flash Cards",
-      kind: "Flash cards",
-      url: "/interactive-tools/stage-3/number/multiply-divide-by-ten/flash-cards.html",
+      title: "Ten Times as Large — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-2/number/ten-times-as-large.html",
       ideas: ["times-as-large"],
-      note: "Whole-class projected flash card round.",
-      tags: ["flash cards", "fluency", "place value", "whole class"]
+      note: "Six to eight questions, Sweet to Spicy: whole numbers 10, 100 and 1000 times as large, and how many times as much each digit is worth. Each question can be read aloud. The first go counts. Saves to the student dashboard.",
+      tags: ["quiz", "ten times as large", "place value", "whole numbers", "read aloud", "saves to dashboard", "stage 2"]
     },
     {
       title: "The Nasty Game",
@@ -737,6 +745,30 @@ window.MMT_TOOL_LINKS = {
       ideas: ["tenths-hundredths", "fractions-decimals"],
       note: "Six to eight questions, Sweet to Spicy: make tenths and hundredths from their parts, and name them. Each question can be read aloud. The first go counts. Saves to the student dashboard.",
       tags: ["quiz", "decimals", "tenths", "hundredths", "fractions", "read aloud", "saves to dashboard", "stage 2"]
+    },
+    {
+      title: "Does Longer Mean Larger? Stage 2",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-3/number/does-longer-mean-larger/?stage=2",
+      ideas: ["tenths-hundredths"],
+      note: "Does Longer Mean Larger?, to hundredths. Is 0.35 larger than 0.8, because it is longer? Say which, then see the strips. Compare tenths and hundredths, put them in order, and zoom in to find them on a number line. One question at a time, read aloud if you want.",
+      tags: ["decimals", "compare decimals", "order decimals", "larger", "longer is larger", "number line", "zoom in", "zeros at the end", "0.5 and 0.50", "place value", "tenths", "hundredths", "read aloud", "stage 2"]
+    },
+    {
+      title: "Does Longer Mean Larger? — One-page Worksheet",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-3/number/does-longer-mean-larger.html?stage=2",
+      ideas: ["tenths-hundredths"],
+      note: "One page for each level, large print, new numbers every time, with an answer page. Comparing and ordering tenths and hundredths.",
+      tags: ["worksheet generator", "printable", "one page", "large print", "compare decimals", "order decimals", "number line", "answer key", "stage 2"]
+    },
+    {
+      title: "Does Longer Mean Larger? — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-2/number/does-longer-mean-larger.html",
+      ideas: ["tenths-hundredths"],
+      note: "Six to eight questions, Sweet to Spicy: compare and order tenths and hundredths, and find them on a number line. Each question can be read aloud. The first go counts. Saves to the student dashboard.",
+      tags: ["quiz", "compare decimals", "order decimals", "number line", "read aloud", "saves to dashboard", "stage 2"]
     },
     {
       title: "Decimals — Whole Topic Worksheet",
@@ -1198,6 +1230,78 @@ window.MMT_TOOL_LINKS = {
       tags: ["quiz", "decimals", "tenths", "hundredths", "thousandths", "place value", "read aloud", "saves to dashboard", "stage 3"]
     },
     {
+      title: "Does Longer Mean Larger?",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-3/number/does-longer-mean-larger/",
+      ideas: ["compare-decimals"],
+      note: "Is 0.35 larger than 0.8, because it is longer? Say which, then see the strips. Which is larger?: compare decimals, put them in order, and rub out the zeros that aren't needed. Zoom in: find a decimal on a number line, piece by piece, and decide about how big it is. One question at a time, read aloud if you want, Sweet to Spicy, with a five-question check of where to start, and a page for your own numbers.",
+      tags: ["decimals", "compare decimals", "order decimals", "larger", "longer is larger", "number line", "zoom in", "zeros at the end", "0.5 and 0.50", "place value", "tenths", "hundredths", "thousandths", "estimate", "halfway", "between", "read aloud", "where do we start", "your own numbers", "stage 3"]
+    },
+    {
+      title: "Does Longer Mean Larger? — Hands-on Lesson",
+      kind: "Lesson plan",
+      url: "/interactive-tools/stage-3/number/does-longer-mean-larger/lesson-plan.html",
+      ideas: ["compare-decimals"],
+      note: "One page: five questions to find where to start, then a line 10 metres long from 0 to 1. Students stand at 0.8, 0.35, 0.5 and 0.50, then the same line goes from 0.4 to 0.5 and they move. Then the tool and practice. What to listen for, and number cards to print.",
+      tags: ["lesson plan", "hands-on", "printable", "human number line", "number cards", "compare decimals", "order decimals", "diagnostic", "exit question"]
+    },
+    {
+      title: "Does Longer Mean Larger? — One-page Worksheet",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-3/number/does-longer-mean-larger.html",
+      ideas: ["compare-decimals"],
+      note: "One page for each level, large print, new numbers every time, with an answer page: strips to colour, pairs to compare, decimals to order and to place on a line, zeros that aren't needed, missing digits, and mistakes to put right.",
+      tags: ["worksheet generator", "printable", "one page", "large print", "compare decimals", "order decimals", "number line", "zeros", "answer key", "stage 3"]
+    },
+    {
+      title: "Does Longer Mean Larger? — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-3/number/does-longer-mean-larger.html",
+      ideas: ["compare-decimals"],
+      note: "Six to eight questions, Sweet to Spicy, in the same simple look as the tool: compare and order decimals to thousandths, and find them on a number line. Each question can be read aloud. Pictures at Sweet and Mild, on request at Medium and Spicy. The first go counts. Saves to the student dashboard.",
+      tags: ["quiz", "compare decimals", "order decimals", "number line", "thousandths", "read aloud", "saves to dashboard", "stage 3"]
+    },
+    {
+      title: "Ten Times as Large",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-3/number/ten-times-as-large/",
+      ideas: ["compare-decimals"],
+      note: "What happens to the digits when a number is ten times as large? Say where each digit will go, then watch them move: the point stays where it is. Ten times, one tenth: 10 and 100 times a decimal, and one tenth and one hundredth of it. How many times?: what each digit is worth, and how many times as much as the same digit in another place. One question at a time, read aloud if you want, Sweet to Spicy, with a five-question check of where to start, and a page for your own number.",
+      tags: ["ten times as large", "10 times as large", "100 times", "1000 times", "one tenth of", "one hundredth of", "place value", "place value chart", "multiply by 10", "divide by 10", "powers of 10", "decimals", "the digits move", "compare the place value of digits", "adding a zero", "read aloud", "where do we start", "your own number", "stage 3"]
+    },
+    {
+      title: "Multiply and Divide by 10",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-3/number/multiply-divide-by-ten/",
+      ideas: ["compare-decimals"],
+      note: "A board to work by hand: type any number, press × 10 or ÷ 10, and every digit moves one place while the decimal point stays pinned. × 100 and × 1000 go one place at a time. Hundred thousands to ten thousandths.",
+      tags: ["multiply by 10", "divide by 10", "multiply by 100", "multiply by 1000", "powers of 10", "place value", "place value chart", "decimals", "tenths", "hundredths", "thousandths", "whole-class teaching"]
+    },
+    {
+      title: "Ten Times as Large — Hands-on Lesson",
+      kind: "Lesson plan",
+      url: "/interactive-tools/stage-3/number/ten-times-as-large/lesson-plan.html",
+      ideas: ["compare-decimals"],
+      note: "Three pages: the lesson, number cards and place cards to print. Students hold the digits, and each one moves one place when the number is ten times as large. The point stays on the floor. Five questions to find where to start, what to listen for, then the tool and practice.",
+      tags: ["lesson plan", "hands-on", "printable", "number cards", "human place value chart", "place value", "ten times as large", "diagnostic", "exit question"]
+    },
+    {
+      title: "Ten Times as Large — One-page Worksheet",
+      kind: "Worksheet maker",
+      url: "/worksheet-creators/stage-3/number/ten-times-as-large.html",
+      ideas: ["compare-decimals"],
+      note: "One page for each level, large print, new numbers every time, with an answer page: charts to fill in, a strip cut into ten, what each digit is worth, going back to the number you started with, stories, and mistakes to put right.",
+      tags: ["worksheet generator", "printable", "one page", "large print", "place value chart", "ten times as large", "one tenth of", "decimals", "answer key", "stage 3"]
+    },
+    {
+      title: "Ten Times as Large — Student Quiz",
+      kind: "Student quiz",
+      url: "/online-quizzes/stage-3/number/ten-times-as-large.html",
+      ideas: ["compare-decimals"],
+      note: "Six to eight questions, Sweet to Spicy, in the same simple look as the tool: 10 and 100 times a decimal, one tenth and one hundredth of it, and how many times as much each digit is worth. Each question can be read aloud. Pictures at Sweet and Mild, on request at Medium and Spicy. The first go counts. Saves to the student dashboard.",
+      tags: ["quiz", "ten times as large", "one tenth of", "place value", "decimals", "read aloud", "saves to dashboard", "stage 3"]
+    },
+    {
       title: "Represents Numbers: Decimals — Whole Topic Worksheet",
       kind: "Worksheet maker",
       url: "/worksheet-creators/stage-3/number/decimals/",
@@ -1343,12 +1447,12 @@ window.MMT_TOOL_LINKS = {
       tags: ["hectare", "hectares", "square kilometre", "square metre", "units of area", "rows of squares", "stage 3"]
     },
     {
-      title: "Area of a Parallelogram & Rhombus",
+      title: "Can You Make It a Rectangle? Area of a Parallelogram",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-4/measurement-space/area-of-a-parallelogram/",
       ideas: ["rectangles"],
-      note: "Cut a parallelogram along its height and slide the piece into a base × height rectangle (strips when it leans further than its base). A rhombus cut along its diagonals slides into half the p × q rectangle. Rectangles and squares counted as rows of unit squares. The formula stays hidden unless the teacher turns it on.",
-      tags: ["area", "parallelograms", "rhombus", "rectangles", "squares", "base times height", "rearrangement", "diagonals", "derivation", "visual"]
+      note: "Cut it, move a piece, and there is still the same amount of paper. Three parts. Rows of squares: how many in a row, how many rows, half squares (5.5 by 4), and a missing height. Cut and slide: choose the cut from three, and see what each one does; drag the piece to the other end; why the sloping side isn’t a side of the rectangle; strips when it leans past its base; and two different rectangles from one shape. A rhombus: four pieces from its diagonals make a rectangle, which diagonal to halve, and a rhombus as a parallelogram. The class decides first, and wrong ideas are tried on the board. Every part ends in Explore, with the top, the base and the cut to slide. Type your own.",
+      tags: ["area", "parallelograms", "rhombus", "rectangles", "squares", "rows of squares", "cut and slide", "strips", "base times height", "perpendicular height", "sloping side", "rearrangement", "diagonals", "half squares", "work backwards", "derivation", "misconceptions", "visual"]
     },
     {
       title: "Area of a Parallelogram & Rhombus (Student Quiz)",
@@ -1417,12 +1521,12 @@ window.MMT_TOOL_LINKS = {
       tags: ["worksheet generator", "printable", "whole topic", "area", "composite figures", "parallelograms", "triangles"]
     },
     {
-      title: "Area of a Parallelogram & Rhombus",
+      title: "Can You Make It a Rectangle? Area of a Parallelogram",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-4/measurement-space/area-of-a-parallelogram/",
       ideas: ["parallelogram"],
-      note: "Cut a parallelogram along its height and slide the piece into a base × height rectangle (strips when it leans further than its base). A rhombus cut along its diagonals slides into half the p × q rectangle. Rectangles and squares counted as rows of unit squares. The formula stays hidden unless the teacher turns it on.",
-      tags: ["area", "parallelograms", "rhombus", "rectangles", "squares", "base times height", "rearrangement", "diagonals", "derivation", "visual"]
+      note: "Cut it, move a piece, and there is still the same amount of paper. Three parts. Rows of squares: how many in a row, how many rows, half squares (5.5 by 4), and a missing height. Cut and slide: choose the cut from three, and see what each one does; drag the piece to the other end; why the sloping side isn’t a side of the rectangle; strips when it leans past its base; and two different rectangles from one shape. A rhombus: four pieces from its diagonals make a rectangle, which diagonal to halve, and a rhombus as a parallelogram. The class decides first, and wrong ideas are tried on the board. Every part ends in Explore, with the top, the base and the cut to slide. Type your own.",
+      tags: ["area", "parallelograms", "rhombus", "rectangles", "squares", "rows of squares", "cut and slide", "strips", "base times height", "perpendicular height", "sloping side", "rearrangement", "diagonals", "half squares", "work backwards", "derivation", "misconceptions", "visual"]
     },
     {
       title: "Area of a Parallelogram & Rhombus (Student Quiz)",
@@ -1449,12 +1553,12 @@ window.MMT_TOOL_LINKS = {
       tags: ["worksheet generator", "printable", "area model", "multiplication", "partitioning", "partial products", "perimeter", "addition strategies", "make a ten", "composite shapes", "answer key"]
     },
     {
-      title: "Area of a Triangle — Half the Rectangle",
+      title: "Is It Always Half? Area of a Triangle",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-4/measurement-space/area-of-a-triangle/",
       ideas: ["triangle"],
-      note: "Three animated reasons a triangle is half base × height: cut the rectangle around it and turn the pieces over (acute and right-angled), two copies making a parallelogram that is chopped and slid into the rectangle (any triangle, including obtuse), and sliding the top along a line parallel to the base. The formula stays hidden unless the teacher turns it on.",
-      tags: ["area", "triangles", "rectangles", "parallelograms", "half base times height", "derivation", "obtuse", "same base same height", "visual"]
+      note: "However a triangle looks, two of it make the rectangle. Three parts. In a rectangle: say how much of it the triangle is, then turn the corner pieces in; three different triangles in the same rectangle; and the top past the end of the base. Two of them: turn a copy, slide it or flip it, against any of its three sides; the height outside; and a missing height. Slide the top: does the area change, do longer sides mean more area, slide it to make it easy, and share a triangle into equal parts. The class decides first, and wrong ideas are tried on the board. Every part ends in Explore, with the top to slide. Type your own.",
+      tags: ["area", "triangles", "half the rectangle", "half base times height", "two copies", "parallelograms", "rectangles", "turn a copy", "same base same height", "slide the top", "obtuse", "height outside", "missing height", "share a triangle", "work backwards", "derivation", "misconceptions", "visual"]
     }
   ],
 
@@ -1551,10 +1655,18 @@ window.MMT_TOOL_LINKS = {
     {
       title: "Same Number, New Name",
       kind: "Teacher tool",
-      url: "/interactive-tools/stage-3/number/partition-splitter/",
+      url: "/interactive-tools/stage-3/number/same-number-new-name/",
       ideas: ["mental-written"],
       note: "A new name makes a hard take away easy: 4 000 000 is 40 hundred thousands, so 1 hundred thousand less is 39 hundred thousands. Trade ten for one and one for ten, then fold a name away.",
       tags: ["partition splitter", "partitioning", "renaming", "regrouping", "place value", "addition", "subtraction", "mental strategies"]
+    },
+    {
+      title: "Partition Splitter",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-3/number/partition-splitter/",
+      ideas: ["mental-written"],
+      note: "What the written methods do when they carry. Drag 25 ones left and ten of them become 1 ten; drag a ten right and it becomes ten ones. Type any groups, or take random ones. The total never changes.",
+      tags: ["partition splitter", "partitioning", "regrouping", "carrying", "trading", "place value", "addition", "mental strategies", "written strategies"]
     },
     {
       title: "Rows & Columns Challenge",
@@ -1565,7 +1677,7 @@ window.MMT_TOOL_LINKS = {
       tags: ["game", "strategy", "addition", "mental computation", "two player"]
     },
     {
-      title: "Same Number, New Name — Class Flash Cards",
+      title: "Partition Splitter — Class Flash Cards",
       kind: "Flash cards",
       url: "/interactive-tools/stage-3/number/partition-splitter/partition-flash.html",
       ideas: ["mental-written"],
@@ -1573,7 +1685,7 @@ window.MMT_TOOL_LINKS = {
       tags: ["flash cards", "partitioning", "whole class"]
     },
     {
-      title: "Same Number, New Name — Flash Card Practice",
+      title: "Partition Splitter — Student Practice",
       kind: "Flash cards",
       url: "/interactive-tools/stage-3/number/partition-splitter/student-flash.html",
       ideas: ["mental-written"],
@@ -1921,12 +2033,20 @@ window.MMT_TOOL_LINKS = {
       tags: ["worksheet generator", "printable", "division", "ratio table", "known products", "proportional reasoning", "multiplicative thinking", "doubling", "halving", "missing factor", "two-digit divisor", "answer key", "trilingual"]
     },
     {
-      title: "Place Value: Multiply & Divide by 10",
+      title: "Ten Times as Large",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-3/number/ten-times-as-large/",
+      ideas: ["powers-of-10"],
+      note: "What happens to the digits when a number is ten times as large? Say where each digit will go, then watch them move: the point stays where it is. Start here, then practise the calculations with Multiply and Divide by 10, its quiz, worksheet and cards.",
+      tags: ["ten times as large", "10 times as large", "100 times", "1000 times", "one tenth of", "one hundredth of", "place value", "place value chart", "multiply by 10", "divide by 10", "powers of 10", "decimals", "the digits move", "stage 3"]
+    },
+    {
+      title: "Multiply and Divide by 10",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-3/number/multiply-divide-by-ten/",
       ideas: ["powers-of-10"],
-      note: "The digits travel between place-value columns while the decimal point stays pinned — multiplying and dividing decimals by 10, 100 and 1000.",
-      tags: ["place value", "multiply by 10", "divide by 10", "powers of 10", "decimals"]
+      note: "Type a number, then press × 10, × 100, × 1000 or ÷: every digit moves to its new place and the decimal point stays pinned. × 100 and × 1000 go one place at a time. A record of each step is kept beside the board. Hundred thousands to ten thousandths.",
+      tags: ["multiply by 10", "divide by 10", "multiply by 100", "multiply by 1000", "powers of 10", "place value", "place value chart", "decimals", "tenths", "hundredths", "thousandths", "whole-class teaching"]
     },
     {
       title: "Multiplying and Dividing by 10 — Student Quiz",
@@ -1943,6 +2063,30 @@ window.MMT_TOOL_LINKS = {
       ideas: ["powers-of-10"],
       note: "Generates a printable worksheet with answers.",
       tags: ["worksheet generator", "printable", "powers of 10", "decimals"]
+    },
+    {
+      title: "Divide by 10",
+      kind: "Flip cards",
+      url: "/flip-cards/divide-by-tens.html",
+      ideas: ["powers-of-10"],
+      note: "On-screen flip cards: divide by 10, 100 and 1000 in five levels, from whole-number answers to hundredths, with an optional place-value reason on the back.",
+      tags: ["flip cards", "fluency", "division", "place value"]
+    },
+    {
+      title: "Multiply & Divide by 10 — Class Flash Cards",
+      kind: "Flash cards",
+      url: "/interactive-tools/stage-3/number/multiply-divide-by-ten/flash-cards.html",
+      ideas: ["powers-of-10"],
+      note: "Whole-class projected flash card round.",
+      tags: ["flash cards", "fluency", "place value", "whole class"]
+    },
+    {
+      title: "Multiply & Divide by 10 — Student Practice",
+      kind: "Flash cards",
+      url: "/interactive-tools/stage-3/number/multiply-divide-by-ten/student-flash.html",
+      ideas: ["powers-of-10"],
+      note: "Self-paced student version of the flash cards.",
+      tags: ["flash cards", "fluency", "independent practice"]
     }
   ],
 
@@ -2171,8 +2315,8 @@ window.MMT_TOOL_LINKS = {
       kind: "Teacher tool",
       url: "/interactive-tools/stage-3/number/build-a-million/",
       ideas: ["millions", "partition-billion"],
-      note: "How big is 1 million? Build it: squares of millimetre paper, ten of these make one of those, up to 1 square metre (1 million) and about the size of a 100 metre track (1 billion). Say it: read and write numbers three digits at a time, in houses. One question at a time, read aloud if you want, Sweet to Spicy, with a five-question check of where to start.",
-      tags: ["millions", "billions", "place value", "1000 thousands", "1000 millions", "ten of these is one of those", "reading big numbers", "writing big numbers", "zeros", "houses", "millimetre paper", "read aloud", "where do we start", "stage 3"]
+      note: "How big is 1 million? Build it: pull, drag, cut and join millimetre paper on a mat drawn to scale, and step back to a larger mat as the number grows, up to 1 billion. Say it: drag digit cards into the houses and hear the number. Cover the words, the digits or the picture and let the class work it out; goals to meet, Sweet to Spicy; print the board you have made. Then a page of questions, read aloud if you want, with a five-question check of where to start.",
+      tags: ["drag and drop", "make the number", "count on and back", "millions", "billions", "place value", "1000 thousands", "1000 millions", "ten of these is one of those", "reading big numbers", "writing big numbers", "zeros", "houses", "millimetre paper", "read aloud", "where do we start", "stage 3"]
     },
     {
       title: "Build a Million — Hands-on Lesson",
@@ -2183,33 +2327,33 @@ window.MMT_TOOL_LINKS = {
       tags: ["lesson plan", "hands-on", "printable", "millimetre paper", "square metre", "diagnostic", "exit question"]
     },
     {
-      title: "Build a Million — One-page Worksheet",
+      title: "Build a Million — Worksheet Creator",
       kind: "Worksheet maker",
       url: "/worksheet-creators/stage-3/number/build-a-million.html",
       ideas: ["millions", "partition-billion"],
-      note: "One page for each level, large print, new numbers every time, with an answer page: strips to colour, numbers to put in houses, gaps to fill, what a digit is worth, mistakes to put right, and one to explain.",
-      tags: ["worksheet generator", "printable", "one page", "large print", "millions", "billions", "place value", "answer key", "stage 3"]
+      note: "Choose what goes on the page (make it, say it, write it, count, other names, mistakes to put right, explain it), how many of each, and how much of each picture is drawn: all of it, some or none. A sheet for each level, large print, new numbers every time, with answers. Starts as one page; Further, More help and Homework are one press.",
+      tags: ["worksheet generator", "worksheet creator", "printable", "homework", "one page", "large print", "millions", "billions", "place value", "answer key", "stage 3"]
     },
     {
       title: "Build a Million — Student Quiz",
       kind: "Student quiz",
       url: "/online-quizzes/stage-3/number/build-a-million.html",
       ideas: ["millions", "partition-billion"],
-      note: "Six to eight questions, Sweet to Spicy, in the same simple look as the tool: build, read and write numbers to 1 billion. Each question can be read aloud. Pictures at Sweet and Mild, on request at Medium and Spicy. The first go counts. Saves to the student dashboard.",
+      note: "Six to eight questions, Sweet to Spicy, many answered on the same boards as the tool: make a number with paper, put digit cards in the houses, count on, put a mistake right. Numbers to 1 billion. Each question can be read aloud. The first go counts. Results show by skill (make, say, write, count, other names) on the student dashboard.",
       tags: ["quiz", "millions", "billions", "place value", "read aloud", "saves to dashboard", "stage 3"]
     },
     {
       title: "Same Number, New Name",
       kind: "Teacher tool",
-      url: "/interactive-tools/stage-3/number/partition-splitter/",
+      url: "/interactive-tools/stage-3/number/same-number-new-name/",
       ideas: ["partition-billion", "millions"],
-      note: "One number, many names: 3 400 000 is 34 hundred thousands. Trade it: ten of these for one of those, both ways, with pieces that join and come apart. Fold it: fold a name away on a folding strip; the digits stay where they are. One question at a time, read aloud if you want, Sweet to Spicy, with a five-question check of where to start, and a page for your own number. This is Partition Splitter, made again.",
+      note: "One number, many names: 3 400 000 is 34 hundred thousands. Trade it: ten of these for one of those, both ways, with pieces that join and come apart. Fold it: fold a name away on a folding strip; the digits stay where they are. One question at a time, read aloud if you want, Sweet to Spicy, with a five-question check of where to start, and a page for your own number. Partition Splitter covers the same idea with groups you type in yourself.",
       tags: ["partition splitter", "partitioning", "renaming", "regrouping", "trading", "place value", "number expander", "non-standard partitioning", "millions", "billion", "read aloud", "where do we start", "your own number", "stage 3"]
     },
     {
       title: "Same Number, New Name — Hands-on Lesson",
       kind: "Lesson plan",
-      url: "/interactive-tools/stage-3/number/partition-splitter/lesson-plan.html",
+      url: "/interactive-tools/stage-3/number/same-number-new-name/lesson-plan.html",
       ideas: ["partition-billion"],
       note: "One page: five questions to find where to start, then trade hundreds for thousands by hand and fold a paper strip (print it here; one page makes 4), then the tool and practice. What to listen for, and what to do.",
       tags: ["lesson plan", "hands-on", "printable", "folding strip", "number expander", "base-ten blocks", "diagnostic", "exit question"]
@@ -2229,6 +2373,14 @@ window.MMT_TOOL_LINKS = {
       ideas: ["partition-billion"],
       note: "Six to eight questions, Sweet to Spicy, in the same simple look as the tool: trade, fold and rename numbers to 1 billion. Each question can be read aloud. Pictures at Sweet and Mild, on request at Medium and Spicy. The first go counts. Saves to the student dashboard.",
       tags: ["quiz", "renaming", "partitioning", "place value", "read aloud", "saves to dashboard", "stage 3"]
+    },
+    {
+      title: "Partition Splitter",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-3/number/partition-splitter/",
+      ideas: ["partition-billion"],
+      note: "Non-standard partitioning by hand. Rename: drag the splitter through a number and its name changes as you go, so 628 is 62 tens and 8 ones, then 6 hundreds and 28 ones. Use more than one splitter. Regroup: drag a number left to trade ten for one, or right to break one into ten. Numbers to 999 999.",
+      tags: ["partition splitter", "partitioning", "non-standard partitioning", "non-standard form", "regrouping", "renaming", "trading", "standard form", "place value chart", "base-ten blocks", "whole-class teaching", "stage 3"]
     },
     {
       title: "Between Which Two?",
@@ -2271,60 +2423,12 @@ window.MMT_TOOL_LINKS = {
       tags: ["integers", "negative numbers", "number line", "vertical number line", "locate integers", "represent integers", "temperature", "below zero", "sea level", "lift", "opposites", "order integers", "predict first", "stage 3"]
     },
     {
-      title: "Place Value: Multiply & Divide by 10",
-      kind: "Teacher tool",
-      url: "/interactive-tools/stage-3/number/multiply-divide-by-ten/",
-      ideas: ["partition-billion"],
-      note: "The digits travel between place-value columns while the decimal point stays pinned. ×100 and ×1000 play as separate hops of ten.",
-      tags: ["place value", "powers of 10", "decimals", "multiply", "divide"]
-    },
-    {
       title: "Rounding Whole Numbers",
       kind: "Student quiz",
       url: "/online-quizzes/stage-3/number/whole-number-zoom.html",
       ideas: ["millions"],
       note: "Nearest 10 to 100 000 on a zooming number line: zoom in between the two possible answers and find halfway. Saves to the student dashboard.",
       tags: ["rounding", "number line", "place value", "quiz"]
-    },
-    {
-      title: "Multiply & Divide by Powers of 10",
-      kind: "Worksheet maker",
-      url: "/worksheet-creators/stage-3/number/multiply-divide-by-ten.html",
-      ideas: ["partition-billion"],
-      note: "Generates a printable worksheet with answers.",
-      tags: ["worksheet generator", "printable", "powers of 10"]
-    },
-    {
-      title: "Divide by 10",
-      kind: "Flip cards",
-      url: "/flip-cards/divide-by-tens.html",
-      ideas: ["partition-billion"],
-      note: "On-screen flip cards: divide by 10, 100 and 1000 in five levels, from whole-number answers to hundredths, with an optional place-value reason on the back.",
-      tags: ["flip cards", "fluency", "division", "place value"]
-    },
-    {
-      title: "Multiplying and Dividing by 10 — Student Quiz",
-      kind: "Student quiz",
-      url: "/online-quizzes/stage-3/number/multiply-divide-by-ten.html",
-      ideas: ["partition-billion"],
-      note: "Sweet to Spicy. The level decides how much of the place value board the student keeps. Saves to the student dashboard.",
-      tags: ["quiz", "place value", "powers of 10", "decimals"]
-    },
-    {
-      title: "Multiply & Divide by 10 — Class Flash Cards",
-      kind: "Flash cards",
-      url: "/interactive-tools/stage-3/number/multiply-divide-by-ten/flash-cards.html",
-      ideas: ["partition-billion"],
-      note: "Whole-class projected flash card round.",
-      tags: ["flash cards", "fluency", "place value", "whole class"]
-    },
-    {
-      title: "Multiply & Divide by 10 — Student Practice",
-      kind: "Flash cards",
-      url: "/interactive-tools/stage-3/number/multiply-divide-by-ten/student-flash.html",
-      ideas: ["partition-billion"],
-      note: "Self-paced student version of the flash cards.",
-      tags: ["flash cards", "fluency", "independent practice"]
     },
     {
       title: "The Nasty Game",
@@ -2899,12 +3003,12 @@ window.MMT_TOOL_LINKS = {
       tags: ["student quiz", "units of area", "convert units of area", "square millimetres", "square centimetres", "square metres", "hectares", "square kilometres", "mm²", "cm²", "m²", "ha", "km²", "10 000", "choose a unit", "estimate", "benchmarks", "change the sides first", "order areas", "find the mistake", "always sometimes never", "saves to dashboard", "stage 4"]
     },
     {
-      title: "Area of a Parallelogram & Rhombus",
+      title: "Can You Make It a Rectangle? Area of a Parallelogram",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-4/measurement-space/area-of-a-parallelogram/",
       ideas: ["rectangles-triangles-parallelograms"],
-      note: "Cut a parallelogram along its height and slide the piece into a base × height rectangle (strips when it leans further than its base). A rhombus cut along its diagonals slides into half the p × q rectangle. Rectangles and squares counted as rows of unit squares. The formula stays hidden unless the teacher turns it on.",
-      tags: ["area", "parallelograms", "rhombus", "rectangles", "squares", "base times height", "rearrangement", "diagonals", "derivation", "visual"]
+      note: "Cut it, move a piece, and there is still the same amount of paper. Three parts. Rows of squares: how many in a row, how many rows, half squares (5.5 by 4), and a missing height. Cut and slide: choose the cut from three, and see what each one does; drag the piece to the other end; why the sloping side isn’t a side of the rectangle; strips when it leans past its base; and two different rectangles from one shape. A rhombus: four pieces from its diagonals make a rectangle, which diagonal to halve, and a rhombus as a parallelogram. The class decides first, and wrong ideas are tried on the board. Every part ends in Explore, with the top, the base and the cut to slide. Type your own.",
+      tags: ["area", "parallelograms", "rhombus", "rectangles", "squares", "rows of squares", "cut and slide", "strips", "base times height", "perpendicular height", "sloping side", "rearrangement", "diagonals", "half squares", "work backwards", "derivation", "misconceptions", "visual"]
     },
     {
       title: "Area of a Parallelogram & Rhombus (Student Quiz)",
@@ -2939,12 +3043,12 @@ window.MMT_TOOL_LINKS = {
       tags: ["worksheet generator", "printable", "area model", "multiplication", "partitioning", "partial products", "perimeter", "addition strategies", "make a ten", "composite shapes", "answer key"]
     },
     {
-      title: "Area of a Triangle — Half the Rectangle",
+      title: "Is It Always Half? Area of a Triangle",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-4/measurement-space/area-of-a-triangle/",
       ideas: ["rectangles-triangles-parallelograms"],
-      note: "Three animated reasons a triangle is half base × height: cut the rectangle around it and turn the pieces over (acute and right-angled), two copies making a parallelogram that is chopped and slid into the rectangle (any triangle, including obtuse), and sliding the top along a line parallel to the base. The formula stays hidden unless the teacher turns it on.",
-      tags: ["area", "triangles", "rectangles", "parallelograms", "half base times height", "derivation", "obtuse", "same base same height", "visual"]
+      note: "However a triangle looks, two of it make the rectangle. Three parts. In a rectangle: say how much of it the triangle is, then turn the corner pieces in; three different triangles in the same rectangle; and the top past the end of the base. Two of them: turn a copy, slide it or flip it, against any of its three sides; the height outside; and a missing height. Slide the top: does the area change, do longer sides mean more area, slide it to make it easy, and share a triangle into equal parts. The class decides first, and wrong ideas are tried on the board. Every part ends in Explore, with the top to slide. Type your own.",
+      tags: ["area", "triangles", "half the rectangle", "half base times height", "two copies", "parallelograms", "rectangles", "turn a copy", "same base same height", "slide the top", "obtuse", "height outside", "missing height", "share a triangle", "work backwards", "derivation", "misconceptions", "visual"]
     },
     {
       title: "Which Height Goes with It? Base, Height and Area",
@@ -2971,12 +3075,12 @@ window.MMT_TOOL_LINKS = {
       tags: ["student quiz", "area of a triangle", "area of a parallelogram", "base and height", "perpendicular height", "any side can be the base", "set square", "right angle", "height outside", "lengths you don't need", "distractors", "same area", "work backwards", "missing height", "leaning frame", "double the base", "path across a lawn", "drag", "find the mistake", "always sometimes never", "saves to dashboard", "stage 4"]
     },
     {
-      title: "Area of a Trapezium",
+      title: "How Wide Is It, on Average? Area of a Trapezium",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-4/measurement-space/area-of-a-trapezium/",
       ideas: ["trapeziums-rhombuses-kites"],
-      note: "Three animated reasons for the trapezium's area. Average base: cut at the middle of each sloping side and swing the corners round into a rectangle as long as the average of the parallel sides. Half a parallelogram: a turned copy makes a parallelogram with base a + b, chopped into the rectangle and halved. Halve the height: cut across halfway up and turn the top half round, making a parallelogram a + b long and half as high. Each counts the rows and comes back to the trapezium. Isosceles, right-angled and leaning trapeziums; the formula stays hidden unless the teacher turns it on.",
-      tags: ["area", "trapeziums", "average of the parallel sides", "half a parallelogram", "halve the height", "half the sum of the parallel sides times the height", "derivation", "rearrangement", "midline", "visual"]
+      note: "A trapezium has a middle width, and every way of finding its area halves once. Four parts. Middle width: cut the corners off and turn them up; why 14 − 6 isn’t the width; leaning ones; a missing top. Two of them: a turned copy makes a parallelogram as long as the top and the bottom together; forgetting to halve; a missing bottom. Halve the height: cut it halfway up and turn the top half; are the two halves the same?; and a triangle, with a top of 0. Which way?: match three pictures with three sums, find the student who halved twice, choose the way that keeps the numbers easy, and one rule for three shapes. The class decides first. Every part ends in Explore, with the corners to slide. Type your own.",
+      tags: ["area", "trapeziums", "middle width", "average of the parallel sides", "half a parallelogram", "halve the height", "halve once", "compare methods", "half the sum of the parallel sides times the height", "one rule for three shapes", "missing side", "work backwards", "derivation", "rearrangement", "misconceptions", "visual"]
     },
     {
       title: "How Many Formulas Do You Need? Kites, Trapeziums and One Idea",
@@ -3035,12 +3139,12 @@ window.MMT_TOOL_LINKS = {
       tags: ["student quiz", "composite shapes", "composite area", "compound shapes", "L shape", "rectangles", "triangles", "parallelograms", "trapeziums", "kites", "cut into pieces", "take a piece away", "missing length", "lengths you don't need", "draw a cut", "cost", "work backwards", "counted twice", "find the mistake", "always sometimes never", "saves to dashboard", "stage 4"]
     },
     {
-      title: "Area of a Circle",
+      title: "Can You Straighten a Circle? Area of a Circle",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-4/measurement-space/area-of-a-circle/",
       ideas: ["circles-sectors"],
-      note: "The circle is cut into slices (4 to 128, changeable at any step), each half of the rim unrolls into a straight line \u03c0r long, and the two halves fit together into a bumpy rectangle \u03c0r by r. Thinner slices flatten the bumps while the area never changes, so the area is \u03c0r \u00d7 r = \u03c0r\u00b2. Letters or a number for the radius; finish as a rectangle or a parallelogram.",
-      tags: ["area", "circle", "area of a circle", "pi r squared", "sectors", "slices", "rearrangement", "half the circumference", "radius", "limit", "derivation", "visual", "whole-class teaching"]
+      note: "Cut a circle up and straighten it out: nothing is lost, so the area is the same. Three parts, and the class does each one by hand first. Slices: open the circle, push the two rows together and square off the end; nearly a rectangle, πr long and r high; thinner slices; and is πr² exact, or only close? Rings: lay them out flat and they make a triangle, 2πr long and r high; why both ways agree; and how much of the circle is half way out. Change the radius: twice the radius is 4 times the area, working back from the area, twice the area, and one circle as big as two. Explore opens straight from the first card. Type your own.",
+      tags: ["area", "circle", "area of a circle", "pi r squared", "slices", "sectors", "rings", "rearrangement", "half the circumference", "radius", "limit", "derivation", "double the radius", "find the radius", "square root", "hands-on", "misconceptions", "visual"]
     },
     {
       title: "Area of a Circle \u2014 Worksheet Generator",
@@ -4548,12 +4652,12 @@ window.MMT_TOOL_LINKS = {
       tags: ["printable", "hands-on", "practical", "measuring", "string", "pi", "circumference", "diameter", "class graph", "scatter graph", "round objects", "cans", "plates", "matching cards", "sorting cards", "hexagon", "groups", "pairs", "exit slip", "lesson plan", "stage 4"]
     },
     {
-      title: "Circumference of a Circle",
+      title: "How Big Is the Bit? Circumference and π",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-4/measurement-space/circumference-of-a-circle/",
       ideas: ["circles"],
-      note: "Diameters are wound around the circle one at a time. Three fit, and they do not close it \u2014 then the class rolls the circle along a number line drawn at its own scale, at their own pace (drag it, or press Roll it for me), and one full turn lands past 3. Each press then zooms in ten times further, pinning down one more digit and never landing on a mark. A Test a number mode wraps whatever the class calls out (5, 3.1, 3.14, 3.142) and magnifies the join so they can see it fall short or run past.",
-      tags: ["circumference", "circle", "diameter", "pi", "constant ratio", "3.14", "number line", "zoom", "recurring decimal", "irrational", "measurement", "whole-class teaching"]
+      note: "One turn is 3 diameters and a bit, and the class does it by hand before it answers anything. Three parts. Find the number: wrap strings as long as the wheel is wide, close the gap with a fourth, roll the wheel along a line, and pull the line ten times wider, again and again; 3.125 lands on a mark, 10 ÷ 3 repeats, and π does neither. Test a number: drag the end of a string until it closes; 3.1 is short and 3.2 is long, so squeeze in; 3.14 or 22/7, which is closer?; find a closer fraction. Close enough?: how many digits for a plate, a bike wheel, a stage and the Earth, with a ruler at the gap. Explore opens straight from the first card, with facts about π. Type your own number, up to 100 decimal places.",
+      tags: ["circumference", "circle", "diameter", "pi", "constant ratio", "3.14", "22/7", "number line", "zoom in", "string", "roll the wheel", "irrational", "recurring decimals", "rounding", "how many digits", "hands-on", "misconceptions"]
     },
     {
       title: "Circumference and Sectors \u2014 Worksheet Generator",

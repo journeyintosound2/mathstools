@@ -33,15 +33,10 @@ def need(t, names, what):
     for n in names:
         if not re.search(r"^  (?:function|const|let)\s+" + n + r"\b", t, re.M): sys.exit(f"build.py: {what} has lost {n!r}")
 
-# ---------- the slices of Area of a Circle ----------
-t = open(os.path.join(ROOT, "interactive-tools", "stage-4", "measurement-space", "area-of-a-circle", "index.html"), encoding="utf-8").read()
-geo = re.search(r"  const D_GAP = [^;]+;[^\n]*\n", t).group(0) + cut(t, "  /* ------------------------------------------------------------ geometry (radius 1) */\n", "  /* ------------------------------------------------------------ the steps */\n", "area-of-a-circle")
-need(geo, ["D_GAP", "gCache", "geo", "chain", "arcPt", "arrange"], "area-of-a-circle")
-# ---------- the units and the arithmetic of Unit Conversion ----------
-t = open(os.path.join(SRC, "unit-conversion-number-line.html"), encoding="utf-8").read()
-num = cut(t, "  const FAMILIES = {\n", "  /* ============================================================\n     STATE\n", "unit-conversion-number-line") \
-    + re.search(r"  function maxFor\(lam\)\{[^\n]*\n", t).group(0) + cut(t, "  function tickStepFor(max){\n", "  /* ============================================================\n     VIEWS", "unit-conversion-number-line")
-need(num, ["FAMILIES", "round9", "mulK", "fmt", "dp", "maxFor", "tickStepFor"], "unit-conversion-number-line")
+# ---------- the slices of a circle, and the units and arithmetic of a conversion. Both were cut from the older tools, until those were rebuilt (2 January 2027): this is the quiz's own copy ----------
+geo = rd("parts", "slices.js"); num = rd("parts", "units.js")
+need(geo, ["D_GAP", "gCache", "geo", "chain", "arcPt", "arrange"], "parts/slices.js")
+need(num, ["FAMILIES", "round9", "mulK", "fmt", "dp", "maxFor", "tickStepFor"], "parts/units.js")
 for bad in ("document.", "state.", "localStorage", "S.set"):
     if bad in geo or bad in num: sys.exit(f"build.py: the cut has page code in it ({bad})")
 

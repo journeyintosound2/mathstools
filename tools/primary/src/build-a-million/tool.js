@@ -1,5 +1,5 @@
 PK.start({
-  name:BM.S2 ? "Build Ten Thousand" : "Build a Million", lead:BM.lead, hero:() => UN.hero(BM.S2 ? 4 : 6), stage2:BM.S2, levels:BM.LEVELS,
+  name:BM.S2 ? "Build Ten Thousand" : "Build a Million", lead:BM.lead, hero:() => UN.hero(BM.S2 ? 4 : 6), stage2:BM.S2, levels:BM.LEVELS, boards:BMB.boards,
   parts:[{ id:"build", name:"Build it", small:"Ten of these make one of those.", icon:UN.icon }, { id:"say", name:"Say it", small:"Read and write big numbers.", icon:HS.icon }],
   screens:(p, l) => BM.PLAN[p][p === "check" ? "sweet" : l](),
   talk:BM.S2 ? {

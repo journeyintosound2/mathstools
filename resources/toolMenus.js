@@ -39,9 +39,12 @@ window.MMT_SERIES = {
     "name": "Place value",
     "tools": [
       "/interactive-tools/stage-3/number/build-a-million/",
+      "/interactive-tools/stage-3/number/same-number-new-name/",
       "/interactive-tools/stage-3/number/partition-splitter/",
       "/interactive-tools/stage-3/number/between-which-two/",
       "/interactive-tools/stage-3/number/cut-it-in-ten/",
+      "/interactive-tools/stage-3/number/does-longer-mean-larger/",
+      "/interactive-tools/stage-3/number/ten-times-as-large/",
       "/interactive-tools/stage-3/number/multiply-divide-by-ten/",
       "/interactive-tools/stage-4/number/rounding-decimals/"
     ]
@@ -1059,6 +1062,18 @@ window.MMT_TOOL_RELATED = {
       "/interactive-tools/stage-3/number/multiply-divide-by-ten/"
     ]
   },
+  "/interactive-tools/stage-3/number/ten-times-as-large/": {
+    "related": [
+      "/interactive-tools/stage-4/measurement-space/unit-conversion-number-line/",
+      "/interactive-tools/stage-5/number/powers-ladder/",
+      "/interactive-tools/stage-3/number/timestable-chart/",
+      "/interactive-tools/stage-3/number/halve-and-halve-again/",
+      "/interactive-tools/stage-3/number/division-grouping-bubbles/"
+    ],
+    "practise": [
+      { "href": "/games/nasty-game.html", "kind": "practice", "group": "Student game", "label": "The Nasty Game", "small": "Roll a digit and choose its place; largest number wins" }
+    ]
+  },
   "/interactive-tools/stage-3/number/multiply-divide-by-ten/": {
     "related": [
       "/interactive-tools/stage-4/measurement-space/unit-conversion-number-line/",
@@ -1076,6 +1091,11 @@ window.MMT_TOOL_RELATED = {
       { "href": "/games/nasty-game.html", "kind": "practice", "group": "Student game", "label": "The Nasty Game", "small": "Roll a digit and choose its place; largest number wins" }
     ]
   },
+  "/interactive-tools/stage-3/number/does-longer-mean-larger/": {
+    "practise": [
+      { "href": "/games/nasty-game.html", "kind": "practice", "group": "Student game", "label": "The Nasty Game", "small": "Choose decimal places, roll digits and place them; largest number wins" }
+    ]
+  },
   "/interactive-tools/stage-3/number/cut-it-in-ten/": {
     "practise": [
       { "href": "/games/nasty-game.html", "kind": "practice", "group": "Student game", "label": "The Nasty Game", "small": "Choose decimal places, roll a digit and choose its place" }
@@ -1089,13 +1109,23 @@ window.MMT_TOOL_RELATED = {
       { "href": "/games/nasty-game.html", "kind": "practice", "group": "Student game", "label": "The Nasty Game", "small": "Roll a digit and choose its place; largest number wins" }
     ]
   },
-  "/interactive-tools/stage-3/number/partition-splitter/": {
+  "/interactive-tools/stage-3/number/same-number-new-name/": {
     "related": [
       "/interactive-tools/stage-3/number/addition-compensation/",
       "/interactive-tools/stage-3/number/constant-difference/"
     ],
     "practise": [
       { "href": "/games/nasty-game.html", "kind": "practice", "group": "Student game", "label": "The Nasty Game", "small": "Roll a digit and choose its place; largest number wins" }
+    ]
+  },
+  "/interactive-tools/stage-3/number/partition-splitter/": {
+    "related": [
+      "/interactive-tools/stage-3/number/addition-compensation/",
+      "/interactive-tools/stage-3/number/constant-difference/"
+    ],
+    "also": [
+      { "href": "/online-quizzes/stage-3/number/same-number-new-name.html", "label": "Same Number, New Name quiz", "small": "Trade ten for one, then rename: 6 to 8 questions" },
+      { "href": "/worksheet-creators/stage-3/number/same-number-new-name.html", "label": "Same Number, New Name worksheet", "small": "One page for each level, with answers" }
     ]
   },
   "/interactive-tools/stage-3/number/ratio-table-division/": {
@@ -2146,7 +2176,7 @@ window.MMT_TOOL_RELATED = {
 window.MMT_MENU_TEXT = {
   "/interactive-tools/stage-3/number/build-a-million/": {
     "label": "Build a Million",
-    "small": "Ten of these make one of those, to 1 billion; then read and write big numbers"
+    "small": "Pull, cut and join paper to 1 billion; digit cards in houses"
   },
   "/interactive-tools/stage-3/number/build-a-million/?stage=2": {
     "label": "Build Ten Thousand",
@@ -2157,12 +2187,12 @@ window.MMT_MENU_TEXT = {
     "small": "One page, with millimetre paper to print"
   },
   "/worksheet-creators/stage-3/number/build-a-million.html": {
-    "label": "One-page worksheet",
-    "small": "Large print, one page for each level, with answers"
+    "label": "Worksheet creator",
+    "small": "Choose the tasks and how much is drawn, with answers"
   },
   "/online-quizzes/stage-3/number/build-a-million.html": {
     "label": "Build a Million",
-    "small": "6 to 8 questions, read aloud if you want"
+    "small": "6 to 8 questions, many made on the board"
   },
   "/online-quizzes/stage-2/number/build-ten-thousand.html": {
     "label": "Build Ten Thousand",
@@ -2183,6 +2213,26 @@ window.MMT_MENU_TEXT = {
   "/interactive-tools/stage-4/measurement-space/how-do-you-see-it/pages.html": {
     "label": "Pages to print: Seven Pieces",
     "small": "A tangram to cut out, with every area from whole centimetres; trace a shape and pass it on, exit slips and the answers"
+  },
+  "/interactive-tools/stage-4/measurement-space/circumference-of-a-circle/": {
+    "label": "How Big Is the Bit? Circumference and π",
+    "small": "Wrap it, roll it, pull the line wider, test a number, and how many digits are enough"
+  },
+  "/interactive-tools/stage-4/measurement-space/area-of-a-circle/": {
+    "label": "Can You Straighten a Circle? Area of a Circle",
+    "small": "Slices into a rectangle, rings into a triangle, and what happens when the radius changes"
+  },
+  "/interactive-tools/stage-4/measurement-space/area-of-a-parallelogram/": {
+    "label": "Can You Make It a Rectangle? Area of a Parallelogram",
+    "small": "Choose the cut, slide the piece, strips when it leans, and a rhombus from its diagonals"
+  },
+  "/interactive-tools/stage-4/measurement-space/area-of-a-triangle/": {
+    "label": "Is It Always Half? Area of a Triangle",
+    "small": "In a rectangle, two of them, and slide the top: always half of base × height"
+  },
+  "/interactive-tools/stage-4/measurement-space/area-of-a-trapezium/": {
+    "label": "How Wide Is It, on Average? Area of a Trapezium",
+    "small": "The middle width, two of them, halve the height, and which way is easiest"
   },
   "/interactive-tools/stage-4/measurement-space/how-many-formulas/": {
     "label": "How Many Formulas Do You Need? Kites, Trapeziums and One Idea",
@@ -3853,7 +3903,32 @@ window.MMT_MENU_TEXT = {
     "small": "Show sin 210°, flip to −sin 30°: ten sets"
   },
   "/interactive-tools/stage-3/number/multiply-divide-by-ten/": {
-    "label": "Multiply and Divide by 10"
+    "label": "Multiply and Divide by 10",
+    "small": "Press × 10 or ÷ 10 and every digit moves; the point stays"
+  },
+  "/interactive-tools/stage-3/number/ten-times-as-large/": {
+    "label": "Ten Times as Large",
+    "small": "Each digit moves one place; the point stays"
+  },
+  "/interactive-tools/stage-3/number/ten-times-as-large/?stage=2": {
+    "label": "Ten Times as Large Stage 2",
+    "small": "Whole numbers 10, 100 and 1000 times as large"
+  },
+  "/interactive-tools/stage-3/number/ten-times-as-large/lesson-plan.html": {
+    "label": "Hands-on lesson",
+    "small": "Students hold the digits and move: cards to print"
+  },
+  "/worksheet-creators/stage-3/number/ten-times-as-large.html": {
+    "label": "One-page worksheet",
+    "small": "Large print, one page for each level, with answers"
+  },
+  "/online-quizzes/stage-3/number/ten-times-as-large.html": {
+    "label": "Ten Times as Large",
+    "small": "6 to 8 questions, read aloud if you want"
+  },
+  "/online-quizzes/stage-2/number/ten-times-as-large.html": {
+    "label": "Ten Times as Large Stage 2",
+    "small": "Whole numbers 10, 100 and 1000 times as large"
   },
   "/interactive-tools/stage-3/number/multiply-divide-by-ten/flash-cards.html": {
     "label": "Class flash cards",
@@ -3863,15 +3938,15 @@ window.MMT_MENU_TEXT = {
     "label": "Student practice",
     "small": "Students practise the moves themselves"
   },
-  "/interactive-tools/stage-3/number/partition-splitter/": {
+  "/interactive-tools/stage-3/number/same-number-new-name/": {
     "label": "Same Number, New Name",
     "small": "Trade ten for one, then fold a name away, to 1 billion"
   },
-  "/interactive-tools/stage-3/number/partition-splitter/?stage=2": {
+  "/interactive-tools/stage-3/number/same-number-new-name/?stage=2": {
     "label": "Same Number, New Name: Stage 2",
     "small": "Numbers to 6 digits"
   },
-  "/interactive-tools/stage-3/number/partition-splitter/lesson-plan.html": {
+  "/interactive-tools/stage-3/number/same-number-new-name/lesson-plan.html": {
     "label": "Hands-on lesson",
     "small": "One page, with folding strips to print"
   },
@@ -3886,6 +3961,30 @@ window.MMT_MENU_TEXT = {
   "/online-quizzes/stage-2/number/same-number-new-name.html": {
     "label": "Same Number, New Name: Stage 2",
     "small": "Numbers to 6 digits"
+  },
+  "/interactive-tools/stage-3/number/does-longer-mean-larger/": {
+    "label": "Does Longer Mean Larger?",
+    "small": "Compare and order decimals, and find them on a line"
+  },
+  "/interactive-tools/stage-3/number/does-longer-mean-larger/?stage=2": {
+    "label": "Does Longer Mean Larger? Stage 2",
+    "small": "Compare tenths and hundredths"
+  },
+  "/interactive-tools/stage-3/number/does-longer-mean-larger/lesson-plan.html": {
+    "label": "Hands-on lesson",
+    "small": "One page, with a line to stand on and number cards"
+  },
+  "/worksheet-creators/stage-3/number/does-longer-mean-larger.html": {
+    "label": "One-page worksheet",
+    "small": "Large print, one page for each level, with answers"
+  },
+  "/online-quizzes/stage-3/number/does-longer-mean-larger.html": {
+    "label": "Does Longer Mean Larger?",
+    "small": "6 to 8 questions, read aloud if you want"
+  },
+  "/online-quizzes/stage-2/number/does-longer-mean-larger.html": {
+    "label": "Does Longer Mean Larger? Stage 2",
+    "small": "Compare tenths and hundredths"
   },
   "/interactive-tools/stage-3/number/cut-it-in-ten/": {
     "label": "Cut It in Ten",
@@ -3938,6 +4037,10 @@ window.MMT_MENU_TEXT = {
   "/online-quizzes/stage-3/number/whole-number-zoom.html": {
     "label": "Rounding whole numbers",
     "small": "Zoom in on the line and find halfway"
+  },
+  "/interactive-tools/stage-3/number/partition-splitter/": {
+    "label": "Partition Splitter",
+    "small": "Type any groups, trade ten for one, then rename"
   },
   "/interactive-tools/stage-3/number/partition-splitter/partition-flash.html": {
     "label": "Class flash cards",
@@ -4293,8 +4396,8 @@ window.MMT_MENU_TEXT = {
     "small": "Sweet to Spicy, with the bar as a model"
   },
   "/online-quizzes/stage-3/number/multiply-divide-by-ten.html": {
-    "label": "Student quiz",
-    "small": "Sweet to Spicy: the level decides how much of the board the student keeps"
+    "label": "Multiply and divide by 10",
+    "small": "The calculations: 12 questions, to 1000 and with decimals"
   },
   "/online-quizzes/stage-4/algebra/collecting-like-terms.html": {
     "label": "Student quiz",
@@ -4761,8 +4864,8 @@ window.MMT_MENU_TEXT = {
     "small": "Printable sheets: bar, five forms, build the whole"
   },
   "/worksheet-creators/stage-3/number/multiply-divide-by-ten.html": {
-    "label": "Worksheet creator",
-    "small": "Printable questions with an answer key"
+    "label": "Multiply and divide by 10",
+    "small": "Worksheet creator for the calculations, with answers"
   },
   "/worksheet-creators/stage-3/number/ratio-table-division.html": {
     "label": "Worksheet creator",
@@ -5021,5 +5124,6 @@ window.MMT_REPLACED = {
 /* MMT_FINISHED  "<tool url>": ["quiz"] or ["worksheet"]. What a tool has gone without on purpose, so that it isn't on the list of gaps
    (build-links.mjs --check --gaps). Jeff, 31 Dec 2026: the Times Table Chart is a chart to look at, with its own printable posters. */
 window.MMT_FINISHED = {
-  "/interactive-tools/stage-3/number/timestable-chart/": ["quiz"]
+  "/interactive-tools/stage-3/number/timestable-chart/": ["quiz"],
+  "/interactive-tools/stage-3/number/partition-splitter/": ["quiz", "worksheet"]   /* it uses those of Same Number, New Name (2 Jan 2027) */
 };

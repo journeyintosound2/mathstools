@@ -14,25 +14,28 @@ OWN_TOP = '\n  <button class="shB" id="pkOwn" type="button" data-part="own">@OWN
 TEACH_END = '@STAGES@<h3>More</h3><div class="links topActions"><!-- mmt-links:self --><!-- /mmt-links --></div><p>@CODE@</p>'
 QUIZ_END = '<div id="mmtSubmitSlot"></div><div class="links"><div class="mmtlWrap"><!-- mmt-links:quiz --><!-- /mmt-links:quiz --></div></div><div id="mmtAuthSlot"></div>'
 QUIZ_TAIL = '<!-- ===== MMT student-code login + secure save + sign-in banner ===== -->\n<script src="/portal/shared/quizAuthUI.js?v=@AUTH@"></script>'
+BMJ = ['pics/units.js', 'pics/houses.js', 'src/build-a-million/content.js', 'boards/board.js', 'boards/paper.js', 'boards/digits.js', 'src/build-a-million/boards.js']
 BN = ['numbers.js', 'pics/units.js', 'pics/line.js', 'src/between/content.js']
 NN = ['numbers.js', 'pics/units.js', 'pics/houses.js', 'pics/pieces.js', 'pics/expander.js', 'src/new-name/content.js']
-CN = ['numbers.js', 'pics/units.js', 'pics/strip.js', 'src/cut-ten/content.js']
+CN = ['numbers.js', 'pics/units.js', 'pics/strip.js', 'decimals.js', 'src/cut-ten/content.js']
+LG = ['numbers.js', 'pics/units.js', 'pics/strip.js', 'pics/line.js', 'decimals.js', 'pics/compare.js', 'src/longer/content.js']
+TN = ['numbers.js', 'pics/units.js', 'pics/strip.js', 'decimals.js', 'pics/places.js', 'pics/copies.js', 'src/ten-times/content.js']
 PAGES = {
   'build-a-million': dict(out='interactive-tools/stage-3/number/build-a-million/index.html', kind='tool', name='Build a Million', title='Build a Million: Stage 3 teaching tool', code='Stage 3: MA3-RN-01. Stage 2: MA2-RN-01.', stages=('To 1 billion', 'To 100 000'),
       desc='How big is 1 million? Build it from squares of millimetre paper, ten at a time, then read and write numbers to hundreds of millions, three digits at a time.',
-      js=['pics/units.js', 'pics/houses.js', 'src/build-a-million/content.js', 'src/build-a-million/tool.js']),
+      boards=True, js=BMJ + ['src/build-a-million/tool.js']),
   'build-ten-thousand-quiz': dict(out='online-quizzes/stage-2/number/build-ten-thousand.html', kind='quiz', name='Build Ten Thousand: Practice', title='Build Ten Thousand: student quiz', stage=2,
       desc='Build, read and write numbers to 100 000. Six to eight questions, Sweet to Spicy, read aloud if you want.',
-      js=['pics/units.js', 'pics/houses.js', 'src/build-a-million/content.js', 'src/build-a-million/quiz.js']),
-  'build-a-million-sheet': dict(out='worksheet-creators/stage-3/number/build-a-million.html', kind='sheet', name='Build a Million', title='Build a Million: one-page worksheet creator', stages=('To 1 billion', 'To 100 000'),
-      desc='A one-page worksheet on numbers to 1 billion, in large print with new numbers every time. One page for each level, Sweet to Spicy, with an answer page.',
-      js=['pics/units.js', 'pics/houses.js', 'src/build-a-million/content.js', 'sheet.js', 'src/build-a-million/sheet.js']),
+      js=BMJ + ['src/build-a-million/quiz.js']),
+  'build-a-million-sheet': dict(out='worksheet-creators/stage-3/number/build-a-million.html', kind='maker', name='Build a Million', title='Build a Million: worksheet creator', stages=('To 1 billion', 'To 100 000'),
+      desc='Worksheets on numbers to 1 billion: shade it, name it, write it, count on and back, and put mistakes right. Choose what is on the page and how much of each picture is drawn. Large print, with answers.',
+      js=BMJ + ['maker.js', 'src/build-a-million/sheet.js']),
   'build-a-million-lesson': dict(out='interactive-tools/stage-3/number/build-a-million/lesson-plan.html', kind='lesson', src='src/build-a-million/lesson.html', name='Build a Million', title='Build a Million: hands-on lesson',
       desc='One page: make 1 million from millimetre paper as a class, then the tool, then practice. Five questions to find where to start, what to listen for, and the paper to print.', js=[]),
   'build-a-million-quiz': dict(out='online-quizzes/stage-3/number/build-a-million.html', kind='quiz', name='Build a Million: Practice', title='Build a Million: student quiz',
       desc='Build, read and write numbers to 1 billion. Six to eight questions, Sweet to Spicy, read aloud if you want.',
-      js=['pics/units.js', 'pics/houses.js', 'src/build-a-million/content.js', 'src/build-a-million/quiz.js']),
-  'new-name': dict(out='interactive-tools/stage-3/number/partition-splitter/index.html', kind='tool', name='Same Number, New Name', title='Same Number, New Name: Stage 3 teaching tool', code='Stage 3: MA3-RN-01. Stage 2: MA2-RN-01.', stages=('To 1 billion', 'To 6 digits'), own=('Your own number', 'Fold it or trade it'),
+      js=BMJ + ['src/build-a-million/quiz.js']),
+  'new-name': dict(out='interactive-tools/stage-3/number/same-number-new-name/index.html', kind='tool', name='Same Number, New Name', title='Same Number, New Name: Stage 3 teaching tool', code='Stage 3: MA3-RN-01. Stage 2: MA2-RN-01.', stages=('To 1 billion', 'To 6 digits'), own=('Your own number', 'Fold it or trade it'),
       desc='One number, many names: 3400 is 34 hundreds. Trade ten of these for one of those, then fold a name away on a folding strip, to 1 billion.',
       js=NN + ['src/new-name/tool.js']),
   'new-name-quiz': dict(out='online-quizzes/stage-3/number/same-number-new-name.html', kind='quiz', name='Same Number, New Name: Practice', title='Same Number, New Name: student quiz',
@@ -41,7 +44,7 @@ PAGES = {
       desc='Trade, fold and rename numbers to 6 digits. Six to eight questions, Sweet to Spicy, read aloud if you want.', js=NN + ['src/new-name/quiz.js']),
   'new-name-sheet': dict(out='worksheet-creators/stage-3/number/same-number-new-name.html', kind='sheet', name='Same Number, New Name', title='Same Number, New Name: one-page worksheet creator', stages=('To 1 billion', 'To 6 digits'),
       desc='A one-page worksheet on renaming numbers to 1 billion, in large print with new numbers every time. One page for each level, Sweet to Spicy, with an answer page.', js=NN + ['sheet.js', 'src/new-name/sheet.js']),
-  'new-name-lesson': dict(out='interactive-tools/stage-3/number/partition-splitter/lesson-plan.html', kind='lesson', src='src/new-name/lesson.html', name='Same Number, New Name', title='Same Number, New Name: hands-on lesson',
+  'new-name-lesson': dict(out='interactive-tools/stage-3/number/same-number-new-name/lesson-plan.html', kind='lesson', src='src/new-name/lesson.html', name='Same Number, New Name', title='Same Number, New Name: hands-on lesson',
       desc='One page: make a folding strip, fold a name away and read the number again, then the tool, then practice. Five questions to find where to start, what to listen for, and the strips to print.', js=[]),
   'between-lesson': dict(out='interactive-tools/stage-3/number/between-which-two/lesson-plan.html', kind='lesson', src='src/between/lesson.html', name='Between Which Two?', title='Between Which Two? Hands-on lesson',
       desc='One page: a rope number line, where 1 million goes on a line to 1 billion, cards to peg in order, then walk to the nearer end. Five questions to find where to start, what to listen for, and the cards to print.', js=[]),
@@ -64,14 +67,34 @@ PAGES = {
       desc='Make and name decimals to thousandths. Six to eight questions, Sweet to Spicy, read aloud if you want.', js=CN + ['src/cut-ten/quiz.js']),
   'cut-ten-2-quiz': dict(out='online-quizzes/stage-2/number/cut-it-in-ten.html', kind='quiz', name='Cut It in Ten: Practice', title='Cut It in Ten: tenths and hundredths, Stage 2 student quiz', stage=2,
       desc='Make and name tenths and hundredths. Six to eight questions, Sweet to Spicy, read aloud if you want.', js=CN + ['src/cut-ten/quiz.js']),
+  'longer': dict(out='interactive-tools/stage-3/number/does-longer-mean-larger/index.html', kind='tool', name='Does Longer Mean Larger?', title='Does Longer Mean Larger? Comparing decimals: Stage 3 teaching tool', code='Stage 3: MA3-RN-02. Stage 2: MA2-RN-02.', stages=('To thousandths', 'To hundredths'), own=('Your own numbers', 'Compare them'),
+      desc='Is 0.35 larger than 0.8, because it is longer? Say which, then see the strips. Put decimals in order, decide which zeros are needed, and zoom in to find a decimal on a number line.', js=LG + ['src/longer/tool.js']),
+  'longer-quiz': dict(out='online-quizzes/stage-3/number/does-longer-mean-larger.html', kind='quiz', name='Does Longer Mean Larger? Practice', title='Does Longer Mean Larger? Comparing decimals: student quiz',
+      desc='Compare and order decimals to thousandths, and find them on a number line. Six to eight questions, Sweet to Spicy, read aloud if you want.', js=LG + ['src/longer/quiz.js']),
+  'longer-2-quiz': dict(out='online-quizzes/stage-2/number/does-longer-mean-larger.html', kind='quiz', name='Does Longer Mean Larger? Practice', title='Does Longer Mean Larger? Comparing decimals: Stage 2 student quiz', stage=2,
+      desc='Compare and order decimals to hundredths, and find them on a number line. Six to eight questions, Sweet to Spicy, read aloud if you want.', js=LG + ['src/longer/quiz.js']),
+  'longer-sheet': dict(out='worksheet-creators/stage-3/number/does-longer-mean-larger.html', kind='sheet', name='Does Longer Mean Larger?', title='Does Longer Mean Larger? Comparing decimals: one-page worksheet creator', stages=('To thousandths', 'To hundredths'),
+      desc='A one-page worksheet on comparing and ordering decimals, in large print with new numbers every time. One page for each level, Sweet to Spicy, with an answer page.', js=LG + ['sheet.js', 'src/longer/sheet.js']),
+  'longer-lesson': dict(out='interactive-tools/stage-3/number/does-longer-mean-larger/lesson-plan.html', kind='lesson', src='src/longer/lesson.html', name='Does Longer Mean Larger?', title='Does Longer Mean Larger? Hands-on lesson',
+      desc='A hands-on lesson on comparing decimals: students stand at 0.8, 0.35, 0.5 and 0.50 on a line 10 metres long, then zoom in from 0.4 to 0.5. With number cards and five questions to find the starting level.', js=[]),
+  'ten-times': dict(out='interactive-tools/stage-3/number/ten-times-as-large/index.html', kind='tool', name='Ten Times as Large', title='Ten Times as Large: multiplying and dividing decimals by 10 and 100. Stage 3 teaching tool', code='Stage 3: MA3-RN-02. Stage 2: MA2-RN-01.', stages=('Decimals', 'Whole numbers'), own=('Your own number', 'Move the digits'),
+      desc='Make a number 10 or 100 times as large, or find one tenth or one hundredth of it. The digits move from place to place and the point stays. What is each digit worth now?', js=TN + ['src/ten-times/tool.js']),
+  'ten-times-quiz': dict(out='online-quizzes/stage-3/number/ten-times-as-large.html', kind='quiz', name='Ten Times as Large: Practice', title='Ten Times as Large: decimals, student quiz',
+      desc='Make decimals 10 and 100 times as large, find one tenth and one hundredth of them, and say what each digit is worth. Six to eight questions, Sweet to Spicy, read aloud if you want.', js=TN + ['src/ten-times/quiz.js']),
+  'ten-times-2-quiz': dict(out='online-quizzes/stage-2/number/ten-times-as-large.html', kind='quiz', name='Ten Times as Large: Practice', title='Ten Times as Large: whole numbers, Stage 2 student quiz', stage=2,
+      desc='Make whole numbers 10, 100 and 1000 times as large, and say what each digit is worth. Six to eight questions, Sweet to Spicy, read aloud if you want.', js=TN + ['src/ten-times/quiz.js']),
+  'ten-times-sheet': dict(out='worksheet-creators/stage-3/number/ten-times-as-large.html', kind='sheet', name='Ten Times as Large', title='Ten Times as Large: one-page worksheet creator', stages=('Decimals', 'Whole numbers'),
+      desc='A one-page worksheet on making numbers 10 and 100 times as large and finding one tenth of them, in large print with new numbers every time. One page for each level, Sweet to Spicy, with an answer page.', js=TN + ['sheet.js', 'src/ten-times/sheet.js']),
+  'ten-times-lesson': dict(out='interactive-tools/stage-3/number/ten-times-as-large/lesson-plan.html', kind='lesson', src='src/ten-times/lesson.html', name='Ten Times as Large', title='Ten Times as Large: hands-on lesson',
+      desc='A hands-on lesson on multiplying and dividing decimals by 10. Students are the digits on a place value chart on the floor, and the point stays where it is. With cards to print.', js=[]),
 }
 def build(key):
     p = PAGES[key]; quiz = p['kind'] == 'quiz'; out = os.path.join(ROOT, p['out'])
     import hashlib
     auth = hashlib.md5(open(os.path.join(ROOT, 'portal/shared/quizAuthUI.js'), 'rb').read()).hexdigest()[:8]
-    sheet = p['kind'] == 'sheet'; t = rd(p.get('src') or ('sheet.html' if sheet else 'page.html')); sheet = sheet or p['kind'] == 'lesson'
-    for k, v in [('<!--@HEAD@-->', head(p['out'].count('/'))), ('@SHEETTOP@', '' if quiz else TEACH_TOP + (OWN_TOP.replace('@OWNT@', p['own'][1]).replace('@OWN@', p['own'][0]) if p.get('own') else '')), ('@SHEETEND@', QUIZ_END if quiz else TEACH_END), ('@STAGES@', ('<div role="group" aria-label="Numbers"><button class="chip" type="button" data-stage="2">%s</button><button class="chip" type="button" data-stage="3">%s</button></div>' if sheet else '<h3>Numbers</h3><div class="seg" role="group" aria-label="Numbers"><button type="button" data-stage="2">%s</button><button type="button" data-stage="3">%s</button></div>') % (p['stages'][1], p['stages'][0]) if p.get('stages') else ''), ('@TAIL@', QUIZ_TAIL.replace('@AUTH@', auth) if quiz else ''),
-                 ('@BTN@', 'Menu' if quiz else 'Teacher'), ('@AGAIN@', 'Start again' if quiz else 'New numbers'), ('@TITLE@', p['title']), ('@NAME@', p['name']), ('@DESC@', p['desc']), ('@CODE@', p.get('code', '')), ('@CSS@', rd('sheet.css') if sheet else rd('kit.css') + rd('pics/pics.css')), ('@JS@', '' if not p['js'] else '\n'.join((['window.PK_STAGE = 2;'] if p.get('stage') == 2 else []) + [rd('kit.js')] + [rd(f) for f in p['js']]))]:
+    mk = p['kind'] == 'maker'; sheet = p['kind'] == 'sheet' or mk; t = rd(p.get('src') or ('maker.html' if mk else 'sheet.html' if sheet else 'page.html')); sheet = sheet or p['kind'] == 'lesson'
+    for k, v in [('<!--@HEAD@-->', head(p['out'].count('/'))), ('@SHEETTOP@', '' if quiz else TEACH_TOP + (OWN_TOP.replace('@OWNT@', p['own'][1]).replace('@OWN@', p['own'][0]) if p.get('own') else '')), ('@SHEETEND@', QUIZ_END if quiz else TEACH_END), ('@STAGES@', ('<div><h2>Numbers</h2><div class="chips" role="group" aria-label="Numbers"><button class="chip" type="button" data-stage="2">%s</button><button class="chip" type="button" data-stage="3">%s</button></div></div>' if mk else '<div role="group" aria-label="Numbers"><button class="chip" type="button" data-stage="2">%s</button><button class="chip" type="button" data-stage="3">%s</button></div>' if sheet else '<h3>Numbers</h3><div class="seg" role="group" aria-label="Numbers"><button type="button" data-stage="2">%s</button><button type="button" data-stage="3">%s</button></div>') % (p['stages'][1], p['stages'][0]) if p.get('stages') else ''), ('@TAIL@', QUIZ_TAIL.replace('@AUTH@', auth) if quiz else ''),
+                 ('@BTN@', 'Menu' if quiz else 'Teacher'), ('@AGAIN@', 'Start again' if quiz else 'New numbers'), ('@TABS@', '    <nav class="tabs" id="pkTabs" aria-label="Boards and questions"></nav>\n' if p.get('boards') else ''), ('@BDSET@', '\n  <div class="bdSet" id="pkBd" hidden></div>' if p.get('boards') else ''), ('@TITLE@', p['title']), ('@NAME@', p['name']), ('@DESC@', p['desc']), ('@CODE@', p.get('code', '')), ('@CSS@', rd('sheet.css') + (rd('maker.css') if mk else '') if sheet else rd('kit.css') + rd('pics/pics.css') + (rd('boards/board.css') if any(f.startswith('boards/') for f in p['js']) else '')), ('@JS@', '' if not p['js'] else '\n'.join((['window.PK_STAGE = 2;'] if p.get('stage') == 2 else []) + [rd('kit.js')] + [rd(f) for f in p['js']]))]:
         t = t.replace(k, v)
     left = re.findall(r'@[A-Z]{3,}@', t)
     if left: raise SystemExit('not filled in: %s' % left)

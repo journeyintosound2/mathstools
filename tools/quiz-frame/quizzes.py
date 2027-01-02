@@ -71,7 +71,7 @@ quiz('whole-number-zoom', 'online-quizzes/stage-3/number/whole-number-zoom.html'
      'Rounding Whole Numbers',
      'Ten whole numbers to round, Sweet to Spicy, on a number line that zooms in one place at a time, with halfway marked.',
      [('/online-quizzes/stage-4/number/decimal-zoom.html', 'Rounding Decimals Quiz', 'The same zoom on decimals'),
-      ('/interactive-tools/stage-3/number/multiply-divide-by-ten/', 'Place Value — × and ÷ by 10', 'The digits move, the point stays')],
+      ('/interactive-tools/stage-3/number/multiply-divide-by-ten/', 'Multiply and Divide by 10', 'Every digit moves; the point stays')],
      board='The zoom number line', pre=['/online-quizzes/shared/zoom-rounding.js'])
 
 quiz('fractions-number-line', 'online-quizzes/stage-4/number/fraction-thinking-quest.html', 'fractions-number-line-quiz',

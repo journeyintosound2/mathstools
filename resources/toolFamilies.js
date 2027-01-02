@@ -298,6 +298,12 @@ window.MMT_TOOL_FAMILIES = {
     "/worksheet-creators/stage-3/number/fraction-of-amount-division.html",
     "/online-quizzes/stage-3/number/fraction-of-amount-division.html"
   ],
+  "/interactive-tools/stage-3/number/ten-times-as-large/": [
+    "/interactive-tools/stage-3/number/ten-times-as-large/lesson-plan.html",
+    "/worksheet-creators/stage-3/number/ten-times-as-large.html",
+    "/online-quizzes/stage-3/number/ten-times-as-large.html",
+    "/online-quizzes/stage-2/number/ten-times-as-large.html"
+  ],
   "/interactive-tools/stage-3/number/multiply-divide-by-ten/": [
     "/worksheet-creators/stage-3/number/multiply-divide-by-ten.html",
     "/online-quizzes/stage-3/number/multiply-divide-by-ten.html",
@@ -323,11 +329,19 @@ window.MMT_TOOL_FAMILIES = {
     "/online-quizzes/stage-3/number/cut-it-in-ten.html",
     "/online-quizzes/stage-2/number/cut-it-in-ten.html"
   ],
-  "/interactive-tools/stage-3/number/partition-splitter/": [
-    "/interactive-tools/stage-3/number/partition-splitter/lesson-plan.html",
+  "/interactive-tools/stage-3/number/does-longer-mean-larger/": [
+    "/interactive-tools/stage-3/number/does-longer-mean-larger/lesson-plan.html",
+    "/worksheet-creators/stage-3/number/does-longer-mean-larger.html",
+    "/online-quizzes/stage-3/number/does-longer-mean-larger.html",
+    "/online-quizzes/stage-2/number/does-longer-mean-larger.html"
+  ],
+  "/interactive-tools/stage-3/number/same-number-new-name/": [
+    "/interactive-tools/stage-3/number/same-number-new-name/lesson-plan.html",
     "/worksheet-creators/stage-3/number/same-number-new-name.html",
     "/online-quizzes/stage-3/number/same-number-new-name.html",
-    "/online-quizzes/stage-2/number/same-number-new-name.html",
+    "/online-quizzes/stage-2/number/same-number-new-name.html"
+  ],
+  "/interactive-tools/stage-3/number/partition-splitter/": [
     "/interactive-tools/stage-3/number/partition-splitter/partition-flash.html",
     "/interactive-tools/stage-3/number/partition-splitter/student-flash.html"
   ],

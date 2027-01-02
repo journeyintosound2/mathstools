@@ -1,1 +1,578 @@
-<!-- Retired 1 January 2027. interactive-tools/stage-3/number/partition-splitter/ is now Same Number, New Name, built by tools/primary/build.py. Do not build this file. -->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Partition Splitter — Regroup and Rename | Mills Maths Tools</title>
+  <meta name="description" content="Drag the splitter through a number and its name changes: 628 is 62 tens and 8 ones, or 6 hundreds and 28 ones. Drag ten of these to trade for one of those, or break one into ten." />
+  <!-- Put back on 2 January 2027 (Jeff). On 1 January this address held Same Number, New Name for a day; its links (a stage, level, part or number) go on to its own address. -->
+  <script>(function(){ var P = new URLSearchParams(location.search); if(P.has("stage") || P.has("part") || P.has("level") || P.has("n")) location.replace("../same-number-new-name/index.html" + location.search); })();</script>
+  <style>
+/*@SHELL_CSS@*/
+    /* ---------- Partition Splitter ---------- */
+    .stmt{ font-size:clamp(1.9rem,3.4vw,3rem); }
+    .app[data-fsz="m"] .stmt{ font-size:clamp(2.2rem,4vw,3.5rem); } .app[data-fsz="l"] .stmt{ font-size:clamp(2.5rem,4.7vw,4rem); }
+    .stmt .g{ color:var(--green-dark); } .stmt .L{ color:var(--blue-dark); } .stmt .R{ color:var(--orange-dark); } .stmt .q{ color:var(--line-soft); }
+    .stmt .pl{ font-family:var(--uiFont); font-size:.55em; font-weight:850; color:var(--muted); }
+    #chart{ position:absolute; inset:0; display:flex; flex-direction:column; justify-content:center; padding:0 4px; }
+    .pvRow{ display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); position:relative; }
+    .pvLab{ text-align:center; font-weight:900; font-size:clamp(.66rem,1vw,.84rem); color:var(--muted); line-height:1.15; padding:0 2px 6px; }
+    .pvLab.on{ color:var(--line); }
+    .cellBox{ position:relative; margin:0 3px; border:2px solid #cbd5e1; border-radius:14px; background:linear-gradient(180deg,#fff,#f8fafc);
+      height:var(--cellH,150px); display:flex; align-items:center; justify-content:center; transition:background .35s ease, border-color .35s ease, box-shadow .35s ease; }
+    .cellBox.used{ border-color:rgba(37,99,235,.35); }
+    .cellBox.over{ border-color:var(--red); background:linear-gradient(180deg,#fff,#fff1f2); box-shadow:0 0 0 4px rgba(220,38,38,.10); }
+    .digit{ font-family:var(--mathFont); font-weight:700; font-size:var(--digFs,4rem); line-height:1; color:var(--blue-dark); white-space:nowrap; transition:color .3s ease; }
+    .digit .t{ color:var(--red); } .digit .lead{ color:transparent; }
+    .digit.dim{ color:#cbd5e1; }
+    .digit.pop{ animation:popIn .45s cubic-bezier(.34,1.5,.5,1); }
+    .ann{ position:absolute; left:50%; top:calc(100% + 8px); transform:translateX(-50%); font-family:var(--mathFont); font-weight:700; font-size:clamp(1rem,1.7vw,1.4rem);
+      color:var(--red); background:#fff; border:1.5px solid rgba(220,38,38,.35); border-radius:10px; padding:2px 10px; white-space:nowrap; animation:annIn .3s ease; z-index:3; }
+    @keyframes annIn{ from{ opacity:0; transform:translate(-50%,5px); } to{ opacity:1; transform:translateX(-50%); } }
+    .ann.g{ color:var(--green-dark); border-color:rgba(21,128,61,.35); }
+    .blocks{ display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); margin-top:8px; height:var(--blkH,64px); }
+    .blk{ display:flex; align-items:center; justify-content:center; opacity:.95; transition:opacity .3s ease; height:var(--blkH,64px); min-width:0; overflow:hidden; }
+    .blk svg{ height:100%; width:100%; display:block; }
+    .blk.off{ opacity:0; }
+    /* the splitters: a line with a handle. The place to take hold of is 46px wide, whatever the line looks like */
+    .splitter{ position:absolute; top:-10px; bottom:-6px; width:46px; margin-left:-23px; z-index:6; cursor:ew-resize; touch-action:none; transition:left .32s cubic-bezier(.3,.9,.35,1); -webkit-user-select:none; user-select:none; outline:none; }
+    .splitter::before{ content:""; position:absolute; top:14px; bottom:0; left:21px; width:4px; border-radius:2px; background:var(--purple); }
+    .splitter .kn{ position:absolute; top:-6px; left:7px; width:32px; height:32px; border-radius:50%; background:var(--purple); border:3px solid #fff; box-shadow:0 3px 10px rgba(76,29,149,.38); display:grid; place-items:center; transition:transform .16s ease; }
+    .splitter .kn svg{ width:18px; height:18px; display:block; }
+    .splitter:hover .kn, .splitter.held .kn{ transform:scale(1.18); } .splitter:focus-visible .kn{ box-shadow:0 0 0 4px rgba(124,58,237,.35); }
+    .splitter.held{ transition:none; z-index:8; }
+    .splitter.wait .kn{ animation:nudge 1.9s ease-in-out infinite; }
+    @keyframes nudge{ 0%,55%,100%{ transform:translateX(0); } 70%{ transform:translateX(-9px); } 85%{ transform:translateX(0); } }
+    .braceRow{ position:relative; height:var(--brH,64px); margin-top:6px; }
+    .brace{ position:absolute; top:0; height:13px; border:3px solid var(--pc); border-top:none; border-radius:0 0 12px 12px; transition:left .22s ease, width .22s ease; }
+    .braceLab{ position:absolute; top:15px; text-align:center; font-family:var(--mathFont); font-weight:700; font-size:clamp(1.05rem,1.9vw,1.6rem); line-height:1.15; color:var(--pc); white-space:nowrap; transition:left .22s ease, width .22s ease; }
+    .braceLab .w{ font-family:var(--uiFont); font-size:.62em; font-weight:850; color:var(--muted); }
+    .braceLab.one .w{ display:block; font-size:clamp(.62rem,.95vw,.8rem); line-height:1.05; white-space:normal; }
+    .p0{ --pc:var(--blue-dark); --pb:rgba(37,99,235,.55); --pa:#eff6ff; --pz:#dbeafe; } .p1{ --pc:var(--orange-dark); --pb:rgba(234,88,12,.5); --pa:#fff7ed; --pz:#ffedd5; } .p2{ --pc:#0f766e; --pb:rgba(13,148,136,.5); --pa:#f0fdfa; --pz:#ccfbf1; }
+    .p3{ --pc:#9d174d; --pb:rgba(219,39,119,.45); --pa:#fdf2f8; --pz:#fce7f3; } .p4{ --pc:#3f6212; --pb:rgba(101,163,13,.5); --pa:#f7fee7; --pz:#ecfccb; } .p5{ --pc:#334155; --pb:rgba(71,85,105,.5); --pa:#f8fafc; --pz:#e2e8f0; }
+    .cellBox.part{ background:linear-gradient(180deg,var(--pa),var(--pz)); border-color:var(--pb); } .cellBox.part .digit, .stmt .pt, .sLine .pt, .hint .pt{ color:var(--pc); }
+    .app.reg .cellBox.can{ cursor:grab; touch-action:pan-y; } .cellBox{ -webkit-user-select:none; user-select:none; } .cellBox:focus-visible{ outline:3px solid rgba(37,99,235,.5); outline-offset:2px; }
+    .app.ren #cellRow{ cursor:pointer; } .app.holding .hint{ visibility:hidden; }      /* the hint is about the name before this one */
+    .cellBox.from{ border-style:dashed; } .cellBox.drop{ border-color:var(--green-dark); background:linear-gradient(180deg,#f0fdf4,#dcfce7); box-shadow:0 0 0 4px rgba(21,128,61,.16); }
+    .cellBox.no{ animation:shakeNo .34s ease; } @keyframes shakeNo{ 25%{ transform:translateX(-6px); } 50%{ transform:translateX(5px); } 75%{ transform:translateX(-3px); } }
+    .grabbed{ position:fixed; left:0; top:0; z-index:210; pointer-events:none; padding:8px 16px; border-radius:16px; background:#fff; border:3px solid var(--blue); color:var(--blue-dark); box-shadow:0 14px 30px rgba(15,23,42,.28); font-family:var(--mathFont); font-weight:700; font-size:clamp(1.15rem,2vw,1.7rem); white-space:nowrap; }
+    .grabbed .w{ font-family:var(--uiFont); font-weight:850; font-size:.66em; color:var(--muted); } .grabbed.ok{ border-color:var(--green-dark); color:var(--green-dark); } .grabbed.bad{ border-color:#cbd5e1; color:var(--muted); }
+    .cutBar{ position:absolute; left:14px; bottom:9px; z-index:5; display:flex; align-items:center; gap:7px; font-size:.84rem; font-weight:850; color:var(--muted); }
+    .cutBar button{ appearance:none; width:40px; height:40px; border-radius:12px; border:1.5px solid rgba(124,58,237,.4); background:#fff; color:var(--purple-dark,#5b21b6); font-size:1.3rem; font-weight:900; line-height:1; cursor:pointer; } .cutBar button:hover:not(:disabled){ background:#f5f3ff; border-color:var(--purple); } .cutBar button:disabled{ opacity:.35; cursor:not-allowed; } .cutBar[hidden]{ display:none; }
+    .app.ren .hint{ padding-left:170px; padding-right:170px; } .app.ren.noPanel .hint, .app.ren.fs .hint{ padding-left:190px; }
+    .stmt{ min-height:1.3em; } .stmt .stIn{ display:inline-flex; align-items:center; justify-content:center; flex-wrap:nowrap; gap:0 .28em; white-space:nowrap; }
+    @media (max-width:980px){ .cutBar{ position:static; justify-content:center; margin:2px 0 4px; } .app.ren .hint, .app.ren.noPanel .hint{ padding-left:8px; padding-right:8px; } .app.ren.fs .hint{ padding:3px 8px 56px; } }
+    .stmt .pr{ white-space:nowrap; }
+    /* phones: the place names as H, T, O, and two lines kept for the sentence so the board stays still */
+    @media (max-width:480px){ .pvLab .lg, .braceLab.one .lg{ display:none; } .pvLab::after, .braceLab.one .w::after{ content:attr(data-s); font-size:.76rem; letter-spacing:0; } .pvLab{ padding-bottom:9px; } .cellBox{ margin:0 2px; border-radius:11px; } .stmt{ height:2.7em; } .stmt .pl{ font-size:.66em; } .stmt .stIn{ flex-wrap:wrap; align-content:center; line-height:1.15; max-height:100%; } }
+    .flyCarry{ position:fixed; z-index:200; left:0; top:0; font-family:var(--mathFont); font-weight:700; color:var(--red); pointer-events:none; text-shadow:0 2px 0 #fff; }
+    .gGrid{ display:grid; grid-template-columns:repeat(6,1fr); gap:5px; }
+    .gGrid label{ display:flex; flex-direction:column; align-items:center; gap:3px; font-size:.64rem; font-weight:900; color:var(--muted); text-align:center; line-height:1.1; }
+    .gGrid input{ width:100%; height:42px; text-align:center; font-family:var(--mathFont); font-size:1.25rem; font-weight:700; color:var(--blue-dark);
+      border:1.5px solid var(--border); border-radius:10px; -moz-appearance:textfield; background:#fff; }
+    .gGrid input::-webkit-outer-spin-button,.gGrid input::-webkit-inner-spin-button{ -webkit-appearance:none; margin:0; }
+    .gGrid input:focus{ outline:none; border-color:var(--blue); box-shadow:0 0 0 3px rgba(37,99,235,.16); }
+    .gGrid input.over{ color:var(--red); }
+    .qBtns{ display:flex; gap:7px; margin-top:9px; flex-wrap:wrap; }
+    .qMsg{ margin:6px 0 0; font-size:.78rem; font-weight:800; color:var(--red); }
+    .sLine .m .r, .hint .r{ color:var(--red); } .sLine .m .L, .hint .L{ color:var(--blue-dark); } .sLine .m .R, .hint .R{ color:var(--orange-dark); } .sLine .m .g, .hint .g{ color:var(--green-dark); }
+    @media (prefers-reduced-motion:reduce){ .splitter,.brace,.braceLab{ transition:none !important; } .splitter.wait .kn,.cellBox.no{ animation:none !important; } .digit.pop{ animation:none !important; } }
+  </style>
+<!--@HEAD@-->
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="mmtTopbar">
+      <!--@BRAND@-->
+      <div class="mmtTopTitle">Partition Splitter</div>
+      <div class="topActions">
+        <div class="menuWrap">
+          <button class="btn" id="settingsBtn" type="button" aria-haspopup="true" aria-expanded="false">Settings &#9662;</button>
+          <nav class="dropMenu settingsMenu" id="settingsMenu" aria-label="Settings">
+            <div class="settingsHead">New groups</div>
+            <label class="selRow"><span>Size of number</span>
+              <select id="sizeSel" aria-label="Size of number">
+                <option value="3">Three digits</option>
+                <option value="4" selected>Four digits</option>
+                <option value="5">Five digits</option>
+                <option value="6">Six digits</option>
+              </select>
+            </label>
+            <p class="settingsNote">Random groups start from a number and un-trade one or two columns, so one column holds more than 9.</p>
+            <div class="settingsRule" role="separator"></div>
+            <div class="settingsHead">On screen</div>
+            <!--@FSZ@-->
+            <label class="sw"><input type="checkbox" id="blocksToggle" checked><span class="track"></span><span>The size of one of each place (base-10 blocks)</span></label>
+            <label class="sw"><input type="checkbox" id="predictToggle"><span class="track"></span><span>Predict first (Rename shows ? until you press Show)</span></label>
+          </nav>
+        </div>
+        <!-- mmt-links -->
+        <!-- /mmt-links -->
+        <button class="btn btn-primary" id="newBtn" type="button" title="Random groups (Enter)">Random groups</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="card boardCard" id="boardCard">
+        <div class="boardTop">
+          <div class="modeSwitch" role="tablist" aria-label="What are we doing?">
+            <button class="modeBtn" data-mode="reg" role="tab" aria-selected="true" type="button" title="Regroup: drag a number left to trade ten for one, or right to break one into ten (1)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="7" height="12" rx="1.5"/><rect x="14" y="6" width="7" height="12" rx="1.5"/><path d="M14 4.5h-4.5M11.5 2.8l-2 1.7 2 1.7"/></svg></span>
+              <span class="txt">Regroup<small>drag to trade</small></span>
+            </button>
+            <button class="modeBtn" data-mode="ren" role="tab" aria-selected="false" type="button" title="Rename: drag the splitter and read the same number another way (2)">
+              <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="12" rx="1.5"/><path d="M12 3.5v17" stroke-dasharray="2 2"/></svg></span>
+              <span class="txt">Rename<small>drag the splitter</small></span>
+            </button>
+          </div>
+          <div class="topRight">
+            <span class="typeTag purple">MA3-RN-01 &middot; MA3-AR-01</span>
+            <!--@ICONS@-->
+          </div>
+        </div>
+        <div class="stmt" id="stmt" aria-live="polite"></div>
+        <div class="boardWrap" id="boardWrap">
+          <div id="chart">
+            <div class="pvRow" id="labRow"></div>
+            <div class="pvRow" id="cellRow"></div>
+            <div class="braceRow" id="braceRow"></div>
+            <div class="blocks" id="blkRow"></div>
+          </div>
+        </div>
+        <div class="cutBar" id="cutBar" hidden><button type="button" id="cutLess" aria-label="Take a splitter away" title="Take a splitter away (−)">&minus;</button><span id="cutN"></span><button type="button" id="cutMore" aria-label="Add a splitter" title="Add a splitter (+)">+</button></div>
+        <div class="hint" id="hint" aria-live="polite"></div>
+        <!--@MINISTEPS@-->
+      </section>
+
+      <aside class="side">
+        <section class="card panel" aria-label="The groups">
+          <div class="pHead"><span class="pTitle">The groups</span></div>
+          <div class="gGrid" id="gGrid"></div>
+          <p class="qMsg" id="qMsg" hidden></p>
+          <div class="qBtns">
+            <button class="chipBtn" id="randBtn" type="button">&#9860; Random groups</button>
+            <button class="chipBtn" id="clearBtn" type="button">Clear</button>
+          </div>
+          <p class="pNote">Type how many of each place (up to 999). Any column may hold more than 9.</p>
+        </section>
+
+        <section class="card panel storyPanel" aria-label="The steps">
+          <div class="pHead"><span class="pTitle" id="storyTitle">Regroup</span><span class="pCount" id="stepCount"></span></div>
+          <div class="storyScroll" id="storyScroll"><div id="story" aria-live="polite"></div></div>
+          <!--@STEPROW@-->
+          <div class="keyHint"><kbd>&rarr;</kbd>/<kbd>&larr;</kbd> step &middot; <kbd>Space</kbd> start again &middot; <kbd>Enter</kbd> random &middot; <kbd>1</kbd> <kbd>2</kbd> Regroup, Rename &middot; <kbd>+</kbd> splitter &middot; <kbd>F</kbd> full screen</div>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+<script>
+/*@SHELL_JS@*/
+</script>
+<script>
+(function(){
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const reduceMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const rnd = (lo, hi) => lo + Math.floor(Math.random() * (hi - lo + 1));
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const P = 6;
+  const NAMES = ["hundred thousands", "ten thousands", "thousands", "hundreds", "tens", "ones"];
+  const ABB = ["HTh", "TTh", "Th", "H", "T", "O"];
+  const ONE = ["hundred thousand", "ten thousand", "thousand", "hundred", "ten", "one"];
+  const VAL = [100000, 10000, 1000, 100, 10, 1];
+  /* numbers as NESA writes them: 2100, and 12 100 */
+  const fmt = n => String(n).length < 5 ? String(n) : String(n).replace(/\B(?=(\d{3})+(?!\d))/g, "\u00a0");
+  const nm = (i, n) => n === 1 ? ONE[i] : NAMES[i];
+
+  /* THE IDEA: a number is the same amount however it is grouped. REGROUP trades ten of a place for one of the
+     place to its left (25 ones → 2 tens and 5 ones), from the right, until no place holds more than 9: standard
+     form. RENAME splits the standard number at any place: 465 is 4 hundreds and 65 ones, 46 tens and 5 ones, or
+     465 ones. Each is checked: 46 × 10 + 5 = 465.
+     BY HAND (Jeff, 2 Jan 2027): in Rename the splitter is dragged, or a place between two digits is tapped, and the name changes as it
+     moves; more than one splitter gives 4 hundreds, 6 tens and 5 ones. In Regroup a number is dragged left (ten of these for one of
+     those) or right (one of those for ten of these). Next still does it a step at a time. */
+  const S = { counts:[0, 0, 0, 3, 14, 25], home:[0, 0, 0, 3, 14, 25], hist:[], by:"", names:[], pos:[5], live:null, drag:null, mode:"reg", step:0, busy:null, set:{ size:"4", blocks:true, predict:false } };
+  const STORE = "mmt.partition.v2";
+  try { const sv = JSON.parse(localStorage.getItem(STORE) || "null"); if(sv && sv.set) Object.assign(S.set, sv.set); if(sv && ["reg", "ren"].includes(sv.mode)) S.mode = sv.mode; } catch(e){}
+  const save = () => { try { localStorage.setItem(STORE, JSON.stringify({ set:S.set, mode:S.mode })); } catch(e){} };
+  const total = c => c.reduce((t, v, i) => t + v * VAL[i], 0);
+
+  /* ------------------------------------------------------------ regrouping, right to left */
+  function trades(c0){
+    const c = c0.slice(), out = [];
+    for(let i = P - 1; i > 0; i--){
+      if(c[i] > 9){
+        const carry = Math.floor(c[i] / 10), keep = c[i] % 10, prev = c[i - 1];
+        out.push({ from:i, to:i - 1, carry, keep, was:c[i], prev, now:prev + carry });
+        c[i] = keep; c[i - 1] = prev + carry;
+      }
+    }
+    /* the leftmost place may still be over 9 (a carry past hundred thousands): the board can't show it */
+    return { list:out, final:c };
+  }
+  function countsAt(k){ const T = trades(S.counts), c = S.counts.slice(); T.list.slice(0, k).forEach(t => { c[t.from] = t.keep; c[t.to] = t.now; }); return c; }
+
+  /* ------------------------------------------------------------ the steps */
+  const groupText = c => c.map((v, i) => v ? `<b>${v}</b> ${nm(i, v)}` : "").filter(Boolean).join(" + ") || "nothing";
+  function stepsReg(){
+    const T = trades(S.counts), N = total(S.counts);
+    const out = [{ ph:"start", t:"Your groups", m:groupText(S.counts), tip: T.list.length ? "Which place holds more than 9? Drag it left to trade ten for one." : "Every place holds 9 or fewer: this is standard form. Drag a number right to break one into ten." }];
+    T.list.forEach(t => {
+      out.push({ ph:"trade", t:`Trade ${t.carry * 10} ${NAMES[t.from]} for ${t.carry} ${nm(t.to, t.carry)}`, btn:`Trade ${t.carry * 10}`,
+        m:`${t.was} ${NAMES[t.from]} = <span class="r">${t.carry}</span> ${nm(t.to, t.carry)} + ${t.keep} ${nm(t.from, t.keep)} &nbsp;&rarr;&nbsp; ${NAMES[t.to]}: ${t.prev} + <span class="r">${t.carry}</span> = ${t.now}`,
+        tip:`Ten ${NAMES[t.from]} make one ${ONE[t.to]}.` });
+    });
+    out.push({ ph:"std", t:"Standard form", btn:"Standard", m:`<span class="g">${fmt(N)}</span> = ${groupText(T.final)}`, tip:"The same amount the whole way through: only the grouping changed." });
+    return out;
+  }
+  /* ------------------------------------------------------------ rename: the parts between the splitters */
+  const firstP = () => { const d = trades(S.counts).final; const i = d.findIndex(v => v); return i < 0 ? P - 1 : i; };
+  /* cuts: the places that have a splitter on their right. [3, 4] on 465 is 4 hundreds | 6 tens | 5 ones */
+  function partsOf(cuts){
+    const d = trades(S.counts).final, out = []; let a = firstP();
+    cuts.concat(P - 1).forEach(b => { let v = 0; for(let i = a; i <= b; i++) v = v * 10 + d[i]; out.push({ a, b, v, c:out.length % 6 }); a = b + 1; });
+    return out;
+  }
+  const cutsOf = pos => [...new Set(pos)].filter(i => i < P - 1).sort((x, y) => x - y);
+  const keyOf = c => c.join(",");
+  function allNames(){           /* every name that this many splitters can make: one splitter first, then no split, then two… */
+    const f = firstP(), at = []; for(let i = f; i < P - 1; i++) at.push(i);
+    const pick = (k, from) => k === 0 ? [[]] : at.slice(from).flatMap((v, n) => pick(k - 1, from + n + 1).map(t => [v].concat(t)));
+    let out = pick(1, 0).concat([[]]); for(let k = 2; k <= S.pos.length; k++) out = out.concat(pick(k, 0));
+    return out;
+  }
+  const partHTML = (p, ask, w) => `<span class="pt p${p.c}">${ask ? "?" : fmt(p.v)}</span> ${w ? `<span class="pl">${ask ? NAMES[p.b] : nm(p.b, p.v)}</span>` : ask ? NAMES[p.b] : nm(p.b, p.v)}`;
+  const nameHTML = (cuts, ask, w) => partsOf(cuts).filter(p => p.v || ask).map(p => w ? `<span class="pr">${partHTML(p, ask, w)}</span>` : partHTML(p, ask, w)).join(" + ");
+  const nameTitle = cuts => !cuts.length ? "All ones" : "As " + cuts.map(i => NAMES[i]).join(", ").replace(/, ([^,]*)$/, " and $1");
+  function checkOf(cuts){
+    if(!cuts.length) return "";
+    return "Check: " + partsOf(cuts).filter(p => p.v).map(p => p.b === P - 1 ? fmt(p.v) : `${fmt(p.v)} &times; ${fmt(VAL[p.b])}`).join(" + ") + ` = ${fmt(total(S.counts))}`;
+  }
+  function stepsRen(){
+    const N = total(S.counts), k = S.names.length;
+    const out = [{ ph:"num", t:"The number", m:`<span class="g">${fmt(N)}</span>`, tip: firstP() === P - 1 ? "One digit: there is only one way to say it." : "Drag the purple splitter, or tap between two digits. What else can this number be called?" }];
+    S.names.forEach(n => out.push({ ph: n.ask ? "ask" : "split", t: n.ask ? nameTitle(n.cuts) + "?" : nameTitle(n.cuts), m:`${fmt(N)} = ${nameHTML(n.cuts, n.ask)}`, tip: n.ask ? "Say it, then show." : checkOf(n.cuts) }));
+    const cur = S.names[S.step - 1], left = allNames().filter(c => !S.names.some(n => keyOf(n.cuts) === keyOf(c)));
+    /* the button to come: show this one, or go to a name nobody has found yet */
+    if(cur && cur.ask && S.step === k) out.push({ ph:"more", t:"", btn:"Show" });
+    else if(left.length) out.push({ ph:"more", t:"", btn:"Rename" });
+    out.forEach((o, i) => { if(i && i <= k) o.btn = "Forward"; });
+    return out;
+  }
+  let ST = [];
+  const rebuild = () => { if(S.mode === "ren") S.step = clamp(S.step, 0, S.names.length); ST = S.mode === "reg" ? stepsReg() : stepsRen(); if(S.mode === "reg") S.step = clamp(S.step, 0, ST.length - 1); };
+
+  /* ------------------------------------------------------------ the board */
+  function blockSVG(i){
+    const C = ["#7c3aed", "#db2777", "#0891b2", "#16a34a", "#ea580c", "#2563eb"][i];
+    const cube = (x, y, s) => `<g><path d="M${x},${y + s * .3}l${s * .5},-${s * .3}l${s * .5},${s * .3}v${s * .7}l-${s * .5},${s * .3}l-${s * .5},-${s * .3}z" fill="${C}" fill-opacity=".85" stroke="#fff" stroke-width="1"/><path d="M${x},${y + s * .3}l${s * .5},${s * .3}l${s * .5},-${s * .3}M${x + s * .5},${y + s * .6}v${s * .7}" fill="none" stroke="#fff" stroke-width="1"/></g>`;
+    if(i === 5) return `<svg viewBox="0 0 20 20"><rect x="4" y="4" width="12" height="12" rx="2" fill="${C}"/></svg>`;
+    if(i === 4){ let s = ""; for(let k = 0; k < 10; k++) s += `<rect x="8" y="${2 + k * 7.6}" width="9" height="7" rx="1" fill="${C}"/>`; return `<svg viewBox="0 0 25 80">${s}</svg>`; }
+    if(i === 3){ let s = ""; for(let r = 0; r < 10; r++) for(let k = 0; k < 10; k++) s += `<rect x="${2 + k * 7.6}" y="${2 + r * 7.6}" width="7" height="7" rx="1" fill="${C}"/>`; return `<svg viewBox="0 0 80 80">${s}</svg>`; }
+    if(i === 2) return `<svg viewBox="0 0 60 64">${cube(4, 2, 52)}</svg>`;
+    if(i === 1){ let s = ""; for(let k = 9; k >= 0; k--) s += cube(4 + k * 9, 30 - k * 5.4, 22); return `<svg viewBox="0 0 110 64">${s}</svg>`; }
+    let s = ""; for(let r = 9; r >= 0; r -= 3) for(let k = 9; k >= 0; k -= 3) s += cube(30 + k * 7 - r * 7, 6 + k * 4 + r * 4, 26); return `<svg viewBox="0 0 120 90">${s}</svg>`;
+  }
+  function buildChart(){
+    $("labRow").innerHTML = NAMES.map((n, i) => `<div class="pvLab" data-i="${i}" data-s="${ABB[i]}" title="${n}"><span class="lg">${n.replace(" ", "<br>")}</span></div>`).join("");
+    $("cellRow").innerHTML = NAMES.map((n, i) => `<div class="cellBox" data-i="${i}"><div class="digit" id="d${i}"></div></div>`).join("");
+    $("blkRow").innerHTML = NAMES.map((n, i) => `<div class="blk" data-i="${i}">${blockSVG(i)}</div>`).join("");
+  }
+  function fit(){
+    const wrap = $("boardWrap"), H = wrap.clientHeight, W = wrap.clientWidth;
+    const blk = S.set.blocks ? clamp(H * .16, 34, 80) : 0;
+    const br = S.mode === "ren" ? 66 : 44;
+    const cellH = clamp(H - 44 - br - blk - 24, 64, 220);
+    const ch = $("chart"); ch.style.setProperty("--brH", br + "px"); ch.style.setProperty("--cellH", cellH + "px"); ch.style.setProperty("--blkH", blk + "px");
+    ch.style.setProperty("--digFs", Math.min(cellH * .5, W / 6 / 2.1) + "px");
+    $("blkRow").hidden = !S.set.blocks;
+  }
+  function cellRect(i){ return $("cellRow").querySelector(`.cellBox[data-i="${i}"]`).getBoundingClientRect(); }
+  function digitHTML(v, isLead){
+    if(isLead) return `<span class="lead">0</span>`;
+    const s = String(v);
+    return s.length === 1 ? s : `<span class="t">${s.slice(0, -1)}</span>${s.slice(-1)}`;
+  }
+  const shown = () => S.live ? { cuts:S.live, ask:S.set.predict } : S.step > 0 ? S.names[S.step - 1] : null;
+  const KNOB = '<span class="kn"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg></span>';
+  function paintSplitters(){
+    const row = $("cellRow"), ren = S.mode === "ren" && firstP() < P - 1, n = ren ? S.pos.length : 0;
+    let el = [...row.querySelectorAll(".splitter")];
+    while(el.length > n) el.pop().remove();
+    while(el.length < n){ const d = document.createElement("div"); d.className = "splitter"; d.tabIndex = 0; d.setAttribute("role", "slider"); d.innerHTML = KNOB; d.dataset.j = el.length; row.appendChild(d); el.push(d); }
+    const seen = {};
+    el.forEach((d, j) => {
+      if(S.drag && S.drag.j === j) return;
+      const i = S.pos[j], k = seen[i] = (seen[i] || 0) + 1;
+      d.style.left = `calc(${(i + 1) / P * 100}% - ${(k - 1) * 15}px)`;
+      d.classList.toggle("wait", S.step === 0 && !S.live && i === P - 1 && k === 1);
+      d.setAttribute("aria-label", "Splitter"); d.setAttribute("aria-valuemin", 0); d.setAttribute("aria-valuemax", P - 1 - firstP()); d.setAttribute("aria-valuenow", i - firstP());
+      d.setAttribute("aria-valuetext", i === P - 1 ? "after the ones" : `after the ${NAMES[i]}`);
+    });
+  }
+  function paintBoard(){
+    const st = ST[S.step], ren = S.mode === "ren", T = trades(S.counts);
+    const c = ren ? T.final : countsAt(Math.min(S.step, T.list.length));
+    const firstNZ = c.findIndex(v => v !== 0);
+    const lead = i => firstNZ === -1 ? i < P - 1 : i < firstNZ;
+    const nw = ren ? shown() : null, pts = nw ? partsOf(nw.cuts) : [];
+    for(let i = 0; i < P; i++){
+      const el = $("d" + i), box = el.parentNode, html = digitHTML(c[i], lead(i)), pt = pts.find(p => i >= p.a && i <= p.b);
+      if(el.innerHTML !== html){ el.innerHTML = html; }
+      box.className = "cellBox" + (c[i] > 0 ? " used" : "") + (!ren && c[i] > 9 ? " over" : "") + (pt ? " part p" + pt.c : "") + (!ren && c[i] > 0 ? " can" : "");
+      if(!ren && c[i] > 0){ box.tabIndex = 0; box.setAttribute("role", "group"); box.setAttribute("aria-label", `${c[i]} ${nm(i, c[i])}. Left arrow trades ten for one. Right arrow breaks one into ten.`); } else { box.removeAttribute("tabindex"); box.removeAttribute("role"); box.removeAttribute("aria-label"); }
+      $("labRow").children[i].classList.toggle("on", !lead(i));
+      $("blkRow").children[i].classList.toggle("off", lead(i));
+      const old = box.querySelector(".ann"); if(old) old.remove();
+    }
+    /* the trade on this step: what the receiving place is now, as a sum */
+    if(!ren && st.ph === "trade" && !S.busy){
+      const t = T.list[S.step - 1];
+      $("cellRow").querySelector(`.cellBox[data-i="${t.to}"]`).insertAdjacentHTML("beforeend", `<div class="ann">${t.prev} + ${t.carry}</div>`);
+    }
+    /* rename: a brace and a name under each part. They are kept and moved, so they slide */
+    const br = $("braceRow");
+    while(br.children.length > pts.length * 2) br.lastChild.remove();
+    while(br.children.length < pts.length * 2) br.insertAdjacentHTML("beforeend", '<div class="brace"></div><div class="braceLab"></div>');
+    pts.forEach((p, n) => {
+      const b = br.children[n * 2], l = br.children[n * 2 + 1], x = p.a / P * 100, w = (p.b - p.a + 1) / P * 100;
+      b.className = "brace p" + p.c; b.style.left = `calc(${x}% + 7px)`; b.style.width = `calc(${w}% - 14px)`;
+      l.className = "braceLab p" + p.c + (p.a === p.b ? " one" : ""); l.style.left = x + "%"; l.style.width = w + "%";
+      const h = `${nw.ask ? "?" : fmt(p.v)} <span class="w" data-s="${ABB[p.b]}"><span class="lg">${nw.ask ? NAMES[p.b] : nm(p.b, p.v)}</span></span>`; if(l.innerHTML !== h) l.innerHTML = h;
+    });
+    paintSplitters();
+  }
+  /* one line, always the same height: the board must not move while a splitter is held */
+  function fitStmt(){
+    const box = $("stmt"), el = box.firstElementChild; if(!el) return;
+    el.style.fontSize = "1em";
+    if(innerWidth <= 480){ for(let f = 1; f > .5 && (el.scrollHeight > box.clientHeight + 1 || el.scrollWidth > box.clientWidth + 1); ) el.style.fontSize = (f -= .04).toFixed(2) + "em"; return; }
+    const k = (box.clientWidth - 12) / Math.max(1, el.scrollWidth);
+    if(k < 1) el.style.fontSize = (k * .985).toFixed(3) + "em";
+  }
+  function paintStmt(){
+    const st = ST[S.step], N = total(S.counts);
+    let h;
+    if(S.mode === "reg"){
+      const c = st.ph === "std" ? trades(S.counts).final : countsAt(Math.min(S.step, trades(S.counts).list.length));
+      const parts = c.map((v, i) => v ? fmt(v * VAL[i]) : "").filter(Boolean);
+      h = (parts.length > 1 ? parts.join(" + ") + " = " : "") + `<span class="g">${fmt(N)}</span>`;
+    } else {
+      const nw = shown();
+      h = nw ? `${fmt(N)} = ${nameHTML(nw.cuts, nw.ask, true)}` : `<span class="g">${fmt(N)}</span>`;
+    }
+    h = h.replace(/ ([+=]) /g, ' <span>$1</span> ').replace(/^([^<]+)/, '<span>$1</span>');
+    if($("stmt").dataset.sig !== h){ $("stmt").innerHTML = `<span class="stIn">${h}</span>`; $("stmt").dataset.sig = h; }
+    fitStmt();
+  }
+  const app = $("app");
+  function paint(){
+    paintStmt(); paintBoard();
+    document.querySelectorAll(".modeBtn").forEach(b => b.setAttribute("aria-selected", String(b.dataset.mode === S.mode)));
+    app.classList.toggle("reg", S.mode === "reg"); app.classList.toggle("ren", S.mode === "ren");
+    const st = ST[S.step], N = total(S.counts), ren = S.mode === "ren";
+    $("storyTitle").textContent = ren ? `Names for ${fmt(N)}` : "Regroup";
+    shell.story(ST, S.step, { busy:!!S.busy, idle:`<span class="w">${!ren && S.step === 0 && S.by || st.tip || ""}</span>` });
+    /* with the panel away the shell repeats the sentence above the board: say what to do, or why not, instead */
+    if(shell.compact() && (ren || S.step === 0)){ const h = `<div class="hIn">${!ren && S.by || st.tip || ""}</div>`; if($("hint").dataset.mine !== h || !$("hint").innerHTML.includes('class="hIn">' + h.slice(17, 40))){ $("hint").innerHTML = h; $("hint").dataset.mine = h; } $("hint").dataset.sig = ""; }
+    if(ren){ const all = allNames().length, got = S.names.filter(n => !n.ask && allNames().some(c => keyOf(c) === keyOf(n.cuts))).length; $("stepCount").textContent = `${got} of ${all} found`; }
+    else if(S.step === 0 && S.hist.length) ["backBtn", "miniBack", "againBtn"].forEach(id => { const b = $(id); if(b) b.disabled = false; });
+    $("cutBar").hidden = !ren || firstP() >= P - 1; $("cutN").textContent = S.pos.length === 1 ? "1 splitter" : S.pos.length + " splitters";
+    $("cutLess").disabled = S.pos.length < 2; $("cutMore").disabled = S.pos.length >= P - 1 - firstP();
+    paintInputs();
+  }
+
+  /* ------------------------------------------------------------ stepping (a trade flies its carry left) */
+  function stopBusy(){ if(S.busy){ clearTimeout(S.busy.t); S.busy.anims.forEach(a => a.cancel()); document.querySelectorAll(".flyCarry").forEach(n => n.remove()); S.busy = null; } }
+  function flyCarry(t, reverse){
+    const a = cellRect(reverse ? t.to : t.from), b = cellRect(reverse ? t.from : t.to);
+    const el = document.createElement("div"); el.className = "flyCarry"; el.textContent = String(t.carry);
+    el.style.fontSize = getComputedStyle($("d0")).fontSize; document.body.appendChild(el);
+    const r = el.getBoundingClientRect();
+    const sx = a.left + a.width / 2 - r.width / 2, sy = a.top + a.height / 2 - r.height / 2, ex = b.left + b.width / 2 - r.width / 2, ey = b.top + b.height / 2 - r.height / 2;
+    const dur = 900;
+    const an = el.animate([{ transform:`translate(${sx}px,${sy}px) scale(1)`, opacity:1 }, { transform:`translate(${(sx + ex) / 2}px,${Math.min(sy, ey) - 60}px) scale(1.1)`, opacity:1, offset:.5 }, { transform:`translate(${ex}px,${ey}px) scale(.8)`, opacity:.2 }], { duration:dur, easing:"cubic-bezier(.45,.05,.3,1)", fill:"forwards" });
+    an.onfinish = () => el.remove();
+    return { an, dur };
+  }
+  function go(k, how){
+    if(S.mode === "ren") return goRen(k);
+    stopBusy();
+    k = clamp(k, 0, ST.length - 1);
+    const from = S.step; S.step = k;
+    if(S.mode === "reg" && !reduceMotion && how !== "jump" && Math.abs(k - from) === 1){
+      const fwd = k > from, t = trades(S.counts).list[(fwd ? k : from) - 1];
+      if(t && ST[fwd ? k : from].ph === "trade"){
+        /* forward: the place keeps its last digit and the carry flies left; back: the carry flies home */
+        const fl = flyCarry(t, !fwd);
+        S.busy = { anims:[fl.an], t:setTimeout(() => { S.busy = null; paint(); const d = $("d" + (fwd ? t.to : t.from)); d.classList.remove("pop"); void d.offsetWidth; d.classList.add("pop"); }, fl.dur - 120) };
+        /* mid-flight: the giving place already shows what it keeps (forward) */
+        if(fwd){ const c = countsAt(from); c[t.from] = t.keep; $("d" + t.from).innerHTML = digitHTML(t.keep, false); $("cellRow").querySelector(`.cellBox[data-i="${t.from}"]`).classList.toggle("over", false); }
+        else { $("d" + t.to).innerHTML = digitHTML(t.prev, false); }
+        paintStmt(); shell.story(ST, S.step, { busy:true, idle:`<span class="w">${ST[S.step].tip || ""}</span>` });
+        return;
+      }
+    }
+    paint();
+  }
+  /* rename: step k is the k-th name on the list. The splitters go where that name has them */
+  function goRen(k){ S.step = clamp(k, 0, S.names.length); const n = S.names[S.step - 1], c = n ? n.cuts : []; S.pos = c.concat(Array(Math.max(0, S.pos.length - c.length)).fill(P - 1)); rebuild(); paint(); }
+  function nextName(all){
+    const cur = S.names[S.step - 1];
+    if(cur && cur.ask){ cur.ask = false; rebuild(); paint(); return true; }
+    if(S.step < S.names.length){ goRen(S.step + 1); return true; }
+    const c = allNames().find(c => !S.names.some(n => keyOf(n.cuts) === keyOf(c)));
+    if(!c) return false;
+    S.names.push({ cuts:c, ask:S.set.predict && !all }); goRen(S.names.length); return true;
+  }
+  /* a name made by hand goes to the end of the list, even if it was there before, so the newest is always the last */
+  function takeName(cuts){ const old = S.names.findIndex(n => keyOf(n.cuts) === keyOf(cuts)), was = old >= 0 ? S.names.splice(old, 1)[0] : null; S.names.push({ cuts, ask: was ? was.ask : S.set.predict }); S.step = S.names.length; rebuild(); paint(); }
+  function next(){ if(S.mode === "ren"){ nextName(); return; } if(S.busy){ stopBusy(); paint(); return; } if(S.step < ST.length - 1) go(S.step + 1); }
+  function back(){ if(S.busy){ stopBusy(); paint(); return; } if(S.step > 0) go(S.step - 1); else if(S.mode === "reg" && S.hist.length){ const c = S.hist.pop(); S.counts = c; S.by = ""; rebuild(); paint(); } }
+  function again(){ if(S.mode === "reg") setCounts(S.home); else { S.names = []; S.pos = S.pos.map(() => P - 1); S.step = 0; rebuild(); paint(); } }
+  function showAll(){ if(S.mode === "ren"){ let n = 0; S.step = S.names.length; while(n++ < 80 && nextName(true)); } else go(ST.length - 1, "jump"); }
+  function newStart(){ S.names = []; S.live = null; S.hist = []; S.by = ""; S.step = 0; S.pos = Array(clamp(S.pos.length, 1, Math.max(1, P - 1 - firstP()))).fill(P - 1); }
+  function setMode(m){ if(m === S.mode) return; stopBusy(); S.mode = m; save(); newStart(); rebuild(); fit(); paint(); }
+  function setCounts(c){ stopBusy(); S.counts = c.slice(); S.home = c.slice(); newStart(); rebuild(); paint(); }
+
+  /* ------------------------------------------------------------ by hand: the splitter */
+  const row = $("cellRow"), placeAt = x => { const r = row.getBoundingClientRect(); return clamp(Math.round((x - r.left) / r.width * P) - 1, firstP(), P - 1); };
+  function holdSplitter(e){
+    const el = e.target.closest(".splitter"); if(!el || e.button) return;
+    e.preventDefault(); const j = +el.dataset.j; S.drag = { j, el, x0:e.clientX, from:S.pos[j], moved:false };
+    try { el.setPointerCapture(e.pointerId); } catch(err){}
+    el.classList.remove("wait"); el.classList.add("held");
+    const move = ev => {
+      if(!S.drag.moved && Math.abs(ev.clientX - S.drag.x0) > 3){ S.drag.moved = true; app.classList.add("holding"); } if(!S.drag.moved) return;
+      const r = row.getBoundingClientRect(), lo = (firstP() + 1) / P * r.width; el.style.left = clamp(ev.clientX - r.left, lo, r.width) + "px";
+      const i = placeAt(ev.clientX), pos = S.pos.slice(); pos[j] = i; const c = cutsOf(pos);
+      if(!S.live || keyOf(S.live) !== keyOf(c)){ S.live = c; S.drag.i = i; paintStmt(); paintBoard(); } else S.drag.i = i;
+    };
+    const up = () => {
+      el.removeEventListener("pointermove", move); el.removeEventListener("pointerup", up); el.removeEventListener("pointercancel", up);
+      const d = S.drag; S.drag = null; el.classList.remove("held"); app.classList.remove("holding"); const live = S.live; S.live = null;
+      if(d.moved && live){ S.pos[j] = d.i; takeName(live); } else paint();
+    };
+    el.addEventListener("pointermove", move); el.addEventListener("pointerup", up); el.addEventListener("pointercancel", up);
+  }
+  function moveSplitter(j, i){ i = clamp(i, firstP(), P - 1); if(S.pos[j] === i && S.step) return; S.pos[j] = i; takeName(cutsOf(S.pos)); }
+  row.addEventListener("pointerdown", e => { if(S.mode === "ren") holdSplitter(e); else holdGroup(e); });
+  row.addEventListener("mousedown", e => e.preventDefault());                     /* a click keeps the arrow keys for Next and Back */
+  row.addEventListener("click", e => {
+    if(S.mode !== "ren" || e.target.closest(".splitter") || firstP() >= P - 1) return;
+    const i = placeAt(e.clientX); let j = 0; S.pos.forEach((p, n) => { if(Math.abs(p - i) < Math.abs(S.pos[j] - i)) j = n; });
+    const spare = S.pos.indexOf(P - 1); if(spare >= 0 && i < P - 1 && !S.pos.includes(i)) j = spare;      /* one that is still waiting at the end comes first */
+    moveSplitter(j, i);
+  });
+  $("cutMore").addEventListener("click", () => { S.pos.push(P - 1); rebuild(); paint(); });
+  $("cutLess").addEventListener("click", () => { if(S.pos.length < 2) return; const had = keyOf(cutsOf(S.pos)); S.pos.pop(); S.names = S.names.filter(n => n.cuts.length <= S.pos.length); if(keyOf(cutsOf(S.pos)) !== had || S.step > S.names.length) takeName(cutsOf(S.pos)); else { S.step = S.step ? S.names.length : 0; rebuild(); paint(); } });
+
+  /* ------------------------------------------------------------ by hand: ten for one, and one for ten */
+  const nowCounts = () => countsAt(Math.min(S.step, trades(S.counts).list.length));
+  function canTrade(i, dir){           /* dir −1: ten of place i for one of the place on its left. dir 1: one of place i for ten on its right */
+    const c = nowCounts();
+    if(dir < 0){ if(i === 0) return "There is no larger place on this board."; return c[i] >= 10 ? "" : `Ten ${NAMES[i]} make one ${ONE[i - 1]}. There ${c[i] === 1 ? "is" : "are"} only ${c[i]}.`; }
+    if(i === P - 1) return "Ones are the smallest place on this board."; if(c[i] < 1) return `There are no ${NAMES[i]} to break.`; return c[i + 1] + 10 > 999 ? "That place is full." : "";
+  }
+  function trade(i, dir){
+    const why = canTrade(i, dir), c = nowCounts();
+    if(why){ S.by = why; if(S.step) { S.counts = c; S.step = 0; rebuild(); } paint(); const b = $("d" + i).parentNode; b.classList.remove("no"); void b.offsetWidth; b.classList.add("no"); return false; }
+    S.hist.push(c.slice()); if(S.hist.length > 60) S.hist.shift();
+    if(dir < 0){ c[i] -= 10; c[i - 1]++; } else { c[i]--; c[i + 1] += 10; }
+    S.counts = c; S.step = 0; const N = fmt(total(c)), std = c.every(v => v < 10);
+    S.by = (dir < 0 ? `10 ${NAMES[i]} = 1 ${ONE[i - 1]}.` : `1 ${ONE[i]} = 10 ${NAMES[i + 1]}.`) + (std ? ` Every place holds 9 or fewer: ${N} in standard form.` : ` Still ${N}.`);
+    rebuild(); paint(); const d = $("d" + (i + dir)); d.classList.remove("pop"); void d.offsetWidth; d.classList.add("pop"); return true;
+  }
+  function holdGroup(e){
+    const box = e.target.closest(".cellBox.can"); if(!box || e.button || S.busy) return;
+    const i = +box.dataset.i, x0 = e.clientX, base = nowCounts(); let g = null, dir = 0, over = false;
+    try { box.setPointerCapture(e.pointerId); } catch(err){}
+    const put = (n, v) => { $("d" + n).innerHTML = digitHTML(v, false); }, near = () => $("cellRow").querySelector(`.cellBox[data-i="${i + dir}"]`);
+    const clear = () => { document.querySelectorAll(".cellBox.drop,.cellBox.from").forEach(b => b.classList.remove("drop", "from")); base.forEach((v, n) => { const f = base.findIndex(z => z); $("d" + n).innerHTML = digitHTML(v, n < f); }); };
+    const move = ev => {
+      const dx = ev.clientX - x0; if(!g && Math.abs(dx) < 9) return;
+      if(!g){ g = document.createElement("div"); g.className = "grabbed"; document.body.appendChild(g); S.drag = { group:true }; }
+      const nd = dx < 0 ? -1 : 1, why = canTrade(i, nd), w = box.getBoundingClientRect().width, no = !why && Math.abs(dx) > w * .55;
+      if(nd !== dir || no !== over || !g.textContent){
+        dir = nd; over = no; clear();
+        /* what is in the hand: ten tens, and once it is over the next place, one hundred */
+        const big = dir < 0 ? [10, NAMES[i], 1, ONE[i - 1]] : [1, ONE[i], 10, NAMES[i + 1]];
+        g.className = "grabbed" + (why ? " bad" : over ? " ok" : "");
+        g.innerHTML = why ? `<span class="w">${why}</span>` : over ? `${big[2]} <span class="w">${big[3]}</span>` : `${big[0]} <span class="w">${big[1]}</span>`;
+        if(!why){ box.classList.add("from"); put(i, base[i] - (dir < 0 ? 10 : 1)); near().classList.toggle("drop", true); if(over) put(i + dir, base[i + dir] + (dir < 0 ? 1 : 10)); }
+      }
+      const r = g.getBoundingClientRect(); g.style.transform = `translate(${clamp(ev.clientX - r.width / 2, 6, innerWidth - r.width - 6)}px,${clamp(ev.clientY - r.height - 16, 6, innerHeight - r.height - 6)}px)`;
+    };
+    const up = ev => {
+      ["pointermove", "pointerup", "pointercancel"].forEach((n, k) => box.removeEventListener(n, k ? up : move));
+      if(g){ g.remove(); S.drag = null; clear(); const why = canTrade(i, dir); if(ev.type !== "pointercancel" && (over || why)) trade(i, dir); else paint(); }
+    };
+    box.addEventListener("pointermove", move); box.addEventListener("pointerup", up); box.addEventListener("pointercancel", up);
+  }
+  /* reached with the Tab key, a splitter or a place takes the arrow keys */
+  row.addEventListener("keydown", e => {
+    const d = e.key === "ArrowLeft" ? -1 : e.key === "ArrowRight" ? 1 : 0, sp = e.target.closest(".splitter"), box = e.target.closest(".cellBox.can"); if(!d || !sp && !box) return;
+    e.preventDefault(); e.stopPropagation();
+    if(sp){ const j = +sp.dataset.j; moveSplitter(j, S.pos[j] + d); $("cellRow").querySelectorAll(".splitter")[j].focus(); } else trade(+box.dataset.i, d);
+  });
+
+  /* random groups: a number, then one or two columns un-traded so a place holds more than 9 */
+  function randomGroups(){
+    const d = +S.set.size;
+    for(let tries = 0; tries < 100; tries++){
+      const N = rnd(Math.pow(10, d - 1), Math.pow(10, d) - 1);
+      const c = String(N).padStart(P, "0").split("").map(Number);
+      const k = rnd(1, 2);
+      let did = 0;
+      for(let n = 0; n < 8 && did < k; n++){
+        const i = rnd(P - d, P - 2);
+        if(c[i] > 0){ const m = rnd(1, Math.min(c[i], 2)); c[i] -= m; c[i + 1] += 10 * m; if(c[i + 1] <= 99) did++; else { c[i] += m; c[i + 1] -= 10 * m; } }
+      }
+      if(did && c.some(v => v > 9) && c.every(v => v <= 99)) return c;
+    }
+    return [0, 0, 0, 3, 14, 25];
+  }
+
+  /* ------------------------------------------------------------ panel */
+  function buildInputs(){
+    $("gGrid").innerHTML = NAMES.map((n, i) => `<label>${n.replace(" ", "<br>")}<input type="number" inputmode="numeric" min="0" max="999" data-i="${i}" aria-label="How many ${n}"></label>`).join("");
+    $("gGrid").querySelectorAll("input").forEach(inp => {
+      inp.addEventListener("input", () => {
+        inp.value = inp.value.replace(/\D/g, "").slice(0, 3);
+        const c = S.counts.slice(); c[+inp.dataset.i] = inp.value === "" ? 0 : +inp.value;
+        const T = trades(c);
+        if(T.final[0] > 9){ $("qMsg").textContent = "That number is too big for this board (more than 999 999)."; $("qMsg").hidden = false; return; }
+        if(total(c) === 0){ $("qMsg").textContent = "Type at least one group."; $("qMsg").hidden = false; return; }
+        $("qMsg").hidden = true; setCounts(c);
+      });
+    });
+  }
+  function paintInputs(){
+    $("gGrid").querySelectorAll("input").forEach(inp => {
+      if(document.activeElement === inp) return;
+      const v = S.counts[+inp.dataset.i]; inp.value = v ? v : ""; inp.placeholder = "0"; inp.classList.toggle("over", v > 9);
+    });
+  }
+  $("randBtn").addEventListener("click", () => setCounts(randomGroups()));
+  $("clearBtn").addEventListener("click", () => { S.counts = [0, 0, 0, 0, 0, 1]; setCounts(S.counts); $("gGrid").querySelector("input").focus(); });
+  document.querySelectorAll(".modeBtn").forEach(b => b.addEventListener("click", () => setMode(b.dataset.mode)));
+  $("sizeSel").value = S.set.size; $("blocksToggle").checked = S.set.blocks; $("predictToggle").checked = S.set.predict;
+  $("sizeSel").addEventListener("change", e => { S.set.size = e.target.value; save(); setCounts(randomGroups()); });
+  $("blocksToggle").addEventListener("change", e => { S.set.blocks = e.target.checked; save(); fit(); paint(); });
+  $("predictToggle").addEventListener("change", e => { S.set.predict = e.target.checked; save(); newStart(); rebuild(); paint(); });
+
+  const shell = MMTShell({
+    store:STORE, layout:() => fit(), render:() => { if(!S.busy) paint(); },
+    next, back, again, all:showAll, newQ:() => setCounts(randomGroups()), busyResize:() => !!S.drag,
+    key:e => { if(S.mode !== "ren") return false; if(e.key === "+" || e.key === "="){ if(!$("cutMore").disabled) $("cutMore").click(); return true; } if(e.key === "-"){ if(!$("cutLess").disabled) $("cutLess").click(); return true; } return false; },
+    modes:{ "1":() => setMode("reg"), "2":() => setMode("ren") }
+  });
+
+  window.__PS__ = { S, trades, total, setCounts, randomGroups, setMode, go, trade, takeName, partsOf, allNames, next, back, again, showAll, get ST(){ return ST; }, shell:() => shell };
+  buildChart(); buildInputs(); fit(); rebuild(); paint();
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => { fit(); paint(); });
+})();
+</script>
+</body>
+</html>

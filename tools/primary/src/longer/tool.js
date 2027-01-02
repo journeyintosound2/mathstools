@@ -1,0 +1,10 @@
+PK.start({
+  name:"Does Longer Mean Larger?", lead:"Two decimals. Two strips. Which strip is longer?", hero:() => CP.hero("0.8", "0.35"), fit:LN.fit, line:true, stage2:DL.S2, levels:DL.LEVELS, own:"Your own numbers",
+  parts:[{ id:"larger", name:"Which is larger?", small:"Say it, then see the strips.", icon:CP.icon.larger }, { id:"zoom", name:"Zoom in", small:"Where is it on the line?", icon:CP.icon.zoom }],
+  screens:(p, l) => DL.PLAN[p][p === "check" || p === "own" ? "sweet" : l](),
+  talk:{
+    larger:DL.S2 ? { sweet:"Why is 0.6 larger than 0.25?", mild:"When you compare two decimals, what do you look at first?", medium:"When is the smaller number the winner?", spicy:"What would you say to Zoe to help her?" } : { sweet:"Why is 0.6 larger than 0.25?", mild:"How can 0.453 be larger than 0.45, when 0.409 is smaller than 0.62?", medium:"Which zeros in 20.050 are needed? Why?", spicy:"What would you say to Zoe to help her?" },
+    zoom:DL.S2 ? { sweet:"How do you know where 0.7 goes?", mild:"What happens to the steps when you zoom in?", medium:"How do you find a number between 0.3 and 0.4?", spicy:"What would you say to Mia to help her?" } : { sweet:"What happens to the steps when you zoom in?", mild:"How many times do you zoom in to find 0.375? Why?", medium:"How do you find a number between 0.34 and 0.35?", spicy:"What would you say to Mia to help her?" }
+  },
+  check:{ end:() => `<div class="ask" style="text-align:left;align-items:stretch"><h2 class="q">Where do we start?</h2><table class="ck"><tr><th>Question</th><th>Answer</th><th>If many missed it</th></tr>${DL.CHECK.map(c => { const g = c[2].split(":"); return `<tr><td>${c[0]}</td><td><b${c[1].length < 6 ? ' class="nb"' : ""}>${c[1]}</b></td><td><button type="button" class="shB" data-go="${c[2]}">${g[0] === "larger" ? "Which is larger?" : "Zoom in:"} ${g[1][0].toUpperCase() + g[1].slice(1)}</button></td></tr>`; }).join("")}<tr><td colspan="2">All five right</td><td><button type="button" class="shB" data-go="larger:spicy">Which is larger? Spicy</button></td></tr></table></div>` }
+});

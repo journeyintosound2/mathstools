@@ -6,11 +6,7 @@ var CT = (function(){
 const { R, one, mix, fmt } = PK, { nb, near, deal } = NU, { strip, boxes, SZ, NM, nm } = ST;
 const S2 = window.PK_STAGE === 2 || new URLSearchParams(location.search).get("stage") === "2", d = R, B = h => `<b>${h}</b>`, TOP = S2 ? 2 : 3;      /* the last place used */
 /* ---- a decimal, its parts, and its words */
-const num = (w, a, b, c) => w * 1e4 + a * 1e3 + b * 100 + (c || 0) * 10, dg = (v, p) => Math.floor(v / SZ[p]) % 10;
-const dec = (v, p) => { const w = Math.floor(v / 1e4), f = String(v % 1e4).padStart(4, "0"), g = p === undefined ? f.replace(/0+$/, "") : f.slice(0, p); return fmt(w) + (g ? "." + g : ""); }, D = (v, p) => nb(dec(v, p));
-const parts = v => [[0, Math.floor(v / 1e4)], ...[1, 2, 3, 4].map(p => [p, dg(v, p)])].filter(x => x[1]), list = a => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1];
-const W = a => list(a.map(x => nb(nm(x[0], x[1])))), is = v => `That is ${W(parts(v))}.`, last = v => { let p = 0; while(v % SZ[p]) p++; return p; }, all = v => `${D(v)} is ${nb(nm(last(v), v / SZ[last(v)]))}.`;
-const frac = v => parts(v).filter(x => x[0]), whole = v => Math.floor(v / 1e4), digits = n => mix([1, 2, 3, 4, 5, 6, 7, 8, 9]).slice(0, n), F = (n, m) => `<span class="fr" role="img" aria-label="${n} over ${m}" data-say="${n} over ${m}"><span>${n}</span><span>${m}</span></span>`;
+const { num, dg, dec, D, parts, list, W, is, last, all, frac, whole, digits, F } = DC;
 const C = (v, r) => ({ h:D(v), v, r:r || is(v) }), fits = v => v > 0 && Number.isInteger(v) && (!S2 || v % 100 === 0);
 /* three decimals, small to large: the likely slips first, then the point in another place */
 const pick = (v, slips) => { const a = slips.filter(x => x && fits(x.v)).concat([v / 10, v * 10, v / 100, v * 100].filter(fits).map(x => C(x))); return near(C(v), a.filter(x => x.v < v), a.filter(x => x.v > v)); };

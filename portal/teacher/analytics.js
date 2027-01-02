@@ -75,6 +75,7 @@ const CSS = `
 .ax-bar .tr>i{display:block;height:100%;border-radius:999px}
 .ax-bar .tr>i.hi{background:#22c55e}.ax-bar .tr>i.mid{background:#f59e0b}.ax-bar .tr>i.lo{background:#ef4444}.ax-bar .tr>i.blue{background:var(--mmt-blue)}
 .ax-bar .vl{font-weight:800;min-width:92px;text-align:right;font-size:.82rem;color:#334155}
+.ax-pv>summary{list-style:none}.ax-pv>summary::-webkit-details-marker{display:none}.ax-pv>p{margin:6px 0 4px;font-size:.84rem;color:#334155;line-height:1.7}
 .ax-bar.click{cursor:pointer;border-radius:8px}.ax-bar.click:hover{background:#f8fafc}
 .ax-tasks{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
 .ax-task{text-align:left;appearance:none;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;cursor:pointer;display:flex;flex-direction:column;gap:9px;font:inherit;color:inherit}
@@ -383,17 +384,35 @@ function renderQuizzes(body) {
 }
 
 /* ------------------------------------------------------------------ SKILLS */
+/* Place value in Stages 2 and 3 (2027-01-02): those quizzes all save the same few skills (typeId "pv-…"), so one line a skill adds every quiz together.
+   The % is the average of each student's own success rate, as everywhere else here. Adds nothing to the page until a class has done one of them. */
+const PV_ORDER = ["pv-make", "pv-name", "pv-write", "pv-compare", "pv-order", "pv-count", "pv-rename", "pv-times"];
+function placeValue(recs) {
+  const by = new Map();
+  recs.forEach((r) => skillsOf(r).forEach((k) => {
+    if (!String(k.id).startsWith("pv-")) return;
+    const e = by.get(k.id) || { id: k.id, label: k.label, kids: new Map(), quizzes: new Set() }, c = e.kids.get(r.studentCode) || { code: r.studentCode, name: r.studentName || r.studentCode, ok: 0, total: 0 };
+    c.ok += k.ok; c.total += k.total; e.kids.set(r.studentCode, c); e.quizzes.add(quizTitle(quizKey(r), r)); by.set(k.id, e);
+  }));
+  const at = (id) => { const i = PV_ORDER.indexOf(id); return i < 0 ? 99 : i; };
+  return [...by.values()].sort((a, b) => at(a.id) - at(b.id)).map((e) => { const kids = [...e.kids.values()].map((c) => ({ ...c, rate: Math.round((c.ok / c.total) * 100) })); return { ...e, kids, rate: Math.round(kids.reduce((t, c) => t + c.ok / c.total, 0) / kids.length * 100), judged: kids.filter((c) => c.total >= 2).length, below: kids.filter((c) => c.total >= 2 && c.ok / c.total < .5).sort((a, b) => a.rate - b.rate) }; });
+}
+function placeValueCard(recs) {
+  const pv = placeValue(recs); if (!pv.length) return "";
+  return `<div class="ax-card" id="axPv"><h3>Place value, Stages 2 and 3</h3><p class="hint">The same skills in every one of these quizzes, added together. Open a line for the students under 50% (from at least two questions).</p><div class="ax-bars">` + pv.map((k) => `<details class="ax-pv"><summary class="ax-bar click"><span class="lb">${esc(k.label)}<small>${esc([...k.quizzes].join(", "))}</small></span><span class="tr"><i class="${pc(k.rate)}" style="width:${Math.max(3, k.rate)}%"></i></span><span class="vl">${k.rate}% · ${k.judged ? `${k.below.length}/${k.judged} under 50%` : "one question each"}</span></summary><p>${k.below.length ? k.below.map((c) => `<button class="ax-name" type="button" data-stu="${esc(c.code)}">${esc(c.name)}</button> ${c.ok}/${c.total}`).join(" · ") : k.judged ? "Nobody is under 50%." : "One question each so far."}</p></details>`).join("") + `</div></div>`;
+}
 function renderSkills(body) {
   const recs = scopeRecs().filter((r) => r.toolId !== "mills-maths-adventure");
   const across = skillsAcross(recs, quizTitle).filter((k) => k.students >= 2);
   const topics = new Map(); recs.filter((r) => r.countsToMastery !== false).forEach((r) => { const t = r.topic || "(untagged)"; const e = topics.get(t) || { sum: 0, n: 0, kids: new Set() }; e.sum += r.percent; e.n++; e.kids.add(r.studentCode); topics.set(t, e); });
   const tlist = [...topics.entries()].map(([t, e]) => ({ t, avg: Math.round(e.sum / e.n), n: e.n, kids: e.kids.size })).filter((x) => x.n >= 3).sort((a, b) => a.avg - b.avg);
-  body.innerHTML = `
+  body.innerHTML = placeValueCard(recs) + `
     <div class="ax-card"><h3>Weakest question types</h3><p class="hint">Across every quiz that saves a breakdown. Each % is the average of each student's own success rate on that question type. Click one to open the quiz.</p><div id="axSk"></div></div>
     <div class="ax-grid2">
       <div class="ax-card"><h3>Topics, weakest first</h3><p class="hint">Average score per topic (3+ attempts).</p><div class="ax-bars" id="axTop2"></div></div>
       <div class="ax-card"><h3>Topic × class</h3><p class="hint">Class average on each of your most-used topics.</p><div class="ax-scroll" id="axHeat"></div></div>
     </div>`;
+  body.querySelectorAll("#axPv [data-stu]").forEach((b) => b.addEventListener("click", () => openStudentFromAnalytics(b.dataset.stu)));
   const sk = $("axSk");
   sk.innerHTML = across.length ? `<div class="ax-bars">` + across.slice(0, 12).map((k, i) => `<div class="ax-bar click" data-i="${i}"><span class="lb" title="${esc(k.label)} — ${esc(k.quizTitle)}">${esc(k.label)}<small>${esc(k.quizTitle)}</small></span><span class="tr"><i class="${pc(k.rate)}" style="width:${Math.max(3, k.rate)}%"></i></span><span class="vl">${k.rate}% · ${k.below.length}/${k.students} under 50%</span></div>`).join("") + `</div>`
     : `<div class="ax-empty">No question-type breakdowns in this window yet.</div>`;

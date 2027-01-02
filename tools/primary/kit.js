@@ -6,6 +6,7 @@
    for a number to type (tap(st, "num:" + value), which may return a message). fit(el) in PK.start is called each time a picture is drawn. line:true in PK.start: pictures are number lines, with room kept for them. own:"name" adds a page for the teacher's own number (part "own").
    make:true: the answer is made by pressing things. tap() returns { ok, r, y } to mark it (r: what was made, y: an extra word when it is right), and once st.shown pic draws the answer. live then needs no box.
    pad.dp(v) -> "0.045": decimals, and a point key. Every v is then in ten-thousandths (450), so that no sum is ever out by a hair. data-say="3 over 10" on an element is what is read aloud for it.
+   boards:[BD.page(…)] in PK.start: the tool opens on a board that is worked by hand, with the questions as the last tab. board:true in a screen (BD.ask): the answer is made on a board, then Check.
    st is what this screen remembers: { tried:[], ok, typed, help, n, go, shown }. pic(st) is pure, so Back shows a screen as it was left. */
 var PK = (function(){
 "use strict";
@@ -25,6 +26,8 @@ const ICO = {
   set:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/>', eye:'<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>' };
 const ico = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[k]}</svg>`;
 const star = on => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.2 1.2-6.5L2.5 9.5l6.6-.9z" fill="${on ? "#f59e0b" : "#e2e9f3"}" stroke="${on ? "#b45309" : "#b9c7dc"}" stroke-width="1.2" stroke-linejoin="round"/></svg>`;
+/* what a question is about, the same in every place value quiz, so the teacher's reports can add them up (portal/teacher/analytics.js) */
+const SKILLS = { "pv-make":"Make the number", "pv-name":"Say the number", "pv-write":"Write the number", "pv-compare":"Compare numbers", "pv-order":"Put numbers in order", "pv-count":"Count on and back", "pv-rename":"Other names for a number", "pv-times":"10, 100 or 1000 times as large" };
 const LV = [["sweet", "Sweet"], ["mild", "Mild"], ["medium", "Medium"], ["spicy", "Spicy"]], lvName = k => LV.find(x => x[0] === k)[1];
 
 /* what this device remembers: text size and reading aloud only */
@@ -42,7 +45,7 @@ function pickVoice(){ if(!canRead) return; const v = speechSynthesis.getVoices()
 if(canRead){ pickVoice(); try{ speechSynthesis.addEventListener("voiceschanged", pickVoice); }catch(e){} }
 const plain = h => { const d = document.createElement("div"); d.innerHTML = String(h).replace(/<br\s*\/?>|<span class="big">/g, " $&"); d.querySelectorAll("[data-say]").forEach(x => { x.textContent = x.dataset.say; }); return d.textContent.replace(/(\d)[\u202f\u00a0 ](?=\d{3}(\D|$|[\u202f\u00a0 ]))/g, "$1").replace(/×/g, " times ").replace(/\s+/g, " ").trim(); };
 function sayText(){
-  if(S.at === "open") return C.name + ". " + plain(C.lead) + " " + C.parts.map(p => p.name + ": " + plain(p.small)).join(" ");
+  if(S.at === "board") return S.bd.say(); if(S.at === "open") return C.name + ". " + plain(C.lead) + " " + C.parts.map(p => p.name + ": " + plain(p.small)).join(" ");
   const s = S.list[S.i], st = S.st[S.i]; if(S.at !== "ask" || !s) return plain(main.querySelector(".ask") ? main.querySelector(".ask").innerHTML : "");
   if(st.shown && st.reply) return plain(st.reply);
   return (s.say || plain(s.q)) + (s.opts && !s.mute ? " " + s.opts.map(o => (o.say || plain(o.h)).replace(/\.$/, "") + ".").join(" ") : "");
@@ -53,7 +56,7 @@ function paintRead(){ const b = $("#pkRead"); if(b){ b.setAttribute("aria-presse
 
 /* ---- the opening */
 function open_(){
-  quiet(); hush(); S.at = "open"; document.body.dataset.at = "open";
+  quiet(); hush(); offBoard(); S.at = "open"; document.body.dataset.at = "open"; tabs("ask");
   main.className = "first";
   main.innerHTML = `<div class="hero">${C.hero()}</div><div class="go"><h1>${C.name}</h1><p class="lead">${C.lead}</p>
     <p class="lvH" id="pkLvH"></p><div class="lv" role="group" aria-label="How much help">${LV.map(l => `<button type="button" class="lvB" data-lv="${l[0]}">${l[1]}</button>`).join("")}</div>
@@ -63,35 +66,47 @@ function open_(){
 }
 function lvPaint(){ document.querySelectorAll("[data-lv]").forEach(b => b.setAttribute("aria-pressed", b.dataset.lv === S.level)); const h = $("#pkLvH"); if(h) h.innerHTML = `<b>${lvName(S.level)}:</b> ${C.levels[S.level]}`; }
 
+/* ---- a board worked by hand (boards/board.js) */
+function tabs(id){ document.querySelectorAll("[data-tab]").forEach(b => b.setAttribute("aria-pressed", b.dataset.tab === id)); }
+function offBoard(){ if(S.bd){ S.bd.leave(); S.bd = null; } main.onclick = null; const st = S.at === "ask" && S.st[S.i]; if(st && st.b){ st.b.stop && st.b.stop(); st.b = null; } }
+function board(id){ quiet(); hush(); shut(); offBoard(); S.at = "board"; S.bd = C.boards.find(b => b.id === id) || C.boards[0]; document.body.dataset.at = "board"; main.className = "bdM bd-" + S.bd.id; foot.hidden = true; S.bd.mount(main, S.level); tabs(S.bd.id); scrollTo(0, 0); }
 /* ---- a set of questions */
 function begin(part, level, at){
-  quiet(); hush(); shut(); S.part = part; S.level = level || S.level; S.at = "ask"; S.i = at || 0; S.saved = false; S.list = C.screens(part, S.level);
+  quiet(); hush(); shut(); offBoard(); tabs("ask"); S.part = part; S.level = level || S.level; S.at = "ask"; S.i = at || 0; S.saved = false; S.list = C.screens(part, S.level);
   S.st = S.list.map(() => ({ tried:[], ok:false, typed:"", help:false, n:0, go:0, shown:false, first:null }));
   if(C.quiz && window.MMTSubmit && window.MMTSubmit.reset) window.MMTSubmit.reset();
   foot.hidden = false; document.body.dataset.at = "ask"; $("#pkNext").classList.remove("ghost"); show();
 }
 function show(){
-  quiet(); hush(); const s = S.list[S.i], st = S.st[S.i]; st.go = 0;
+  quiet(); hush(); S.st.forEach(x => { if(x.b){ x.b.stop && x.b.stop(); x.b = null; } }); const s = S.list[S.i], st = S.st[S.i]; st.go = 0;
   foot.classList.toggle("ownF", !!s.own);
-  const noPic = !s.pic && !s.help, lay = noPic ? "solo" : s.lay || "side";
-  main.className = "stage" + (lay === "side" ? "" : " " + lay) + (s.col ? " tall" : "");
-  main.innerHTML = (noPic ? "" : `<div class="pic" id="pkPic"></div>`) + `<div class="ask"><h2 class="q" id="pkQ" tabindex="-1">${s.q}</h2>` +
-    (s.live ? (s.box ? `<div class="own"><label>${s.box.label} <input id="pkNum" type="text" inputmode="${s.box.show ? "decimal" : "numeric"}" autocomplete="off" maxlength="${s.box.max}" value="${(s.box.show || fmt)(s.box.n)}"></label><span class="row" id="pkMode" role="group" aria-label="What to do"></span></div>` : "") + `<div class="live" id="pkLive"></div>` : "") +
+  const noPic = !s.pic && !s.help && !s.board, lay = noPic ? "solo" : s.lay || "side";
+  main.className = "stage" + (lay === "side" ? "" : " " + lay) + (s.col ? " tall" : "") + (s.board ? " brd" : "");
+  main.innerHTML = (noPic ? "" : s.board ? `<div class="bdBoard" id="pkBrd"><div class="bdHost"></div></div>` : `<div class="pic" id="pkPic"></div>`) + `<div class="ask"><h2 class="q" id="pkQ" tabindex="-1">${s.q}</h2>` +
+    (s.live ? (s.box ? `<div class="own${s.box.max > 20 ? " long" : ""}"><label>${s.box.label} <input id="pkNum" type="text" inputmode="${s.box.im || (s.box.show ? "decimal" : "numeric")}" autocomplete="off" maxlength="${s.box.max}" value="${(s.box.show || fmt)(s.box.n)}"></label><span class="row" id="pkMode" role="group" aria-label="What to do"></span></div>` : "") + `<div class="live" id="pkLive"></div>` : "") +
     (s.pad ? `<div class="typed" id="pkTyped" aria-live="polite"></div><div class="padRow"><div class="pad${s.pad.dp ? " dp" : ""}" role="group" aria-label="Number pad">${[1,2,3,4,5,6,7,8,9,0].map(d => `<button type="button" data-d="${d}">${d}</button>`).join("")}${s.pad.dp ? '<button type="button" class="pt" data-d="." aria-label="Decimal point">.</button>' : ""}</div><div class="padB"><button type="button" class="act" data-d="ok">Check</button><button type="button" class="fb" data-d="x" aria-label="Rub out the last digit">Rub out</button></div></div>`
-           : !s.opts ? "" : `<div class="acts${s.col ? " col" : ""}" role="group" aria-label="Choices">${s.opts.map((o, i) => `<button type="button" class="opt" data-o="${i}">${o.h}</button>`).join("")}</div>`) +
+           : s.board ? `<p class="seeN" id="pkSee"></p><div class="acts"><button type="button" class="act" data-brd="1">Check</button></div>` : !s.opts ? "" : `<div class="acts${s.col ? " col" : ""}" role="group" aria-label="Choices">${s.opts.map((o, i) => `<button type="button" class="opt" data-o="${i}">${o.h}</button>`).join("")}</div>`) +
     `<p class="reply" id="pkReply" aria-live="polite" aria-atomic="true"></p></div>`;
+  if(s.board){ const b = s.make(main.querySelector(".bdHost"), (t, x) => { if(!st.b) return; if(t !== "move"){ st.bs = x.state(); if(t === "full" || t === "none"){ st.reply = s.msg ? s.msg(t, x) : ""; } else if(!st.shown) st.reply = ""; paint(); } else see(); }); st.b = b; b.load(st.bs || s.start); if(s.cards) b.only(s.cards); }
   paint(st.seen ? false : "in"); st.seen = true; dots();
   if(!C.quiet) try{ $("#pkQ").focus({ preventScroll:true }); }catch(e){}
   if(innerWidth <= 900) scrollTo(0, 0);
   if(set.auto) later(read, 350);
 }
+/* a question on a board: the number so far (Sweet), or only when it is marked */
+function see(){ const s = S.list[S.i], st = S.st[S.i], e = $("#pkSee"); if(e) e.innerHTML = s.see || (st.shown && s.lay !== "wide") ? s.digits(st.b) : "";   /* digit cards: the number is in the houses, and the reply says it */ }
+function markBoard(){
+  const s = S.list[S.i], st = S.st[S.i], b = st.b; if(!b || st.shown) return; quiet(); hush(); const e = s.empty && s.empty(b); if(e){ st.reply = e; paint("tap"); return; }
+  const ok = s.want(b), y = () => typeof s.yes === "function" ? s.yes(b) : s.yes; settle(ok); st.miss = (st.miss || 0) + (ok ? 0 : 1); if(ok){ st.ok = st.shown = true; st.reply = "<strong>Yes.</strong> " + y(); } else{ st.reply = "<strong>Not yet.</strong> " + s.r(b); if(st.miss > 1){ st.shown = true; b.load(s.answer, "add"); st.bs = b.state(); st.reply = "<strong>Here it is.</strong> " + y(); } }
+  paint("tap"); dots(); submitPaint();
+}
 function paint(move){
-  const s = S.list[S.i], st = S.st[S.i], p = $("#pkPic");
+  const s = S.list[S.i], st = S.st[S.i], p = $("#pkPic"); if(s.board && st.b){ st.b.lock(st.shown); see(); $("[data-brd]").disabled = st.shown; }
   if(p){ const hid = !!s.help && !st.help && !st.shown; p.classList.toggle("wait", hid); p.classList.toggle("lp", !!C.line); if(hid) p.innerHTML = `<button type="button" class="act" data-help>${ico("eye")}Show me a picture</button>`; else{ p.innerHTML = s.pic(st, move); if(C.fit) C.fit(p); } }
   document.querySelectorAll(".opt").forEach((b, i) => { const o = s.opts[i]; if(s.seq){ const k = st.shown ? s.seq.indexOf(i) : (st.done || []).indexOf(i); b.classList.toggle("yes", k >= 0); if(k >= 0) b.dataset.n = k + 1; b.classList.toggle("shk", !st.shown && st.bad === i); b.disabled = st.shown || k >= 0; return; } const t = st.tried.includes(i) || (st.shown && !!o.ok); b.classList.toggle("yes", t && !!o.ok); b.classList.toggle("no", t && !o.ok); b.disabled = st.shown || (t && !o.ok); });
   const ty = $("#pkTyped"); if(ty){ const w = s.pad.dp ? st.typed : st.typed && fmt(+st.typed); ty.innerHTML = w || "&nbsp;"; ty.setAttribute("aria-label", w || "Nothing typed yet"); document.querySelectorAll("[data-d]").forEach(b => b.disabled = st.shown || ((b.dataset.d === "ok" || b.dataset.d === "x") && !st.typed)); }
   const lv = $("#pkLive"); if(lv){ lv.innerHTML = s.live(st); if(s.box) $("#pkMode").innerHTML = s.box.mode(st); }
-  const r = $("#pkReply"), was = r.textContent; r.innerHTML = st.reply || ""; r.className = "reply " + (st.reply ? (st.shown && st.ok ? "ok" : "go") : "");
+  const r = $("#pkReply"), was = r.textContent; r.innerHTML = st.reply || ""; r.className = "reply " + (st.reply ? ((st.shown && st.ok) || /^<strong>Yes/.test(st.reply) ? "ok" : "go") : "");
   if(st.reply && r.textContent !== was && innerWidth <= 900){ const over = r.getBoundingClientRect().bottom + 8 - foot.getBoundingClientRect().top; if(over > 0) scrollBy({ top:over, behavior:still() ? "auto" : "smooth" }); }      /* on a phone, bring the reply out from under the buttons */
   $("#pkNext").classList.toggle("quiet", !st.shown && !!(s.opts || s.pad || s.make)); $("#pkBack").disabled = false;
 }
@@ -132,15 +147,18 @@ function pad(d){
 function tap(v, t){ const s = S.list[S.i], st = S.st[S.i]; if(S.at !== "ask" || !s || !s.tap || (s.make && st.shown)) return; const box = t && t.id === "pkNum", a = s.tap(st, v) || "";
   if(a.r || a.ok){ quiet(); hush(); settle(!!a.ok); if(a.ok){ st.ok = st.shown = true; st.reply = "<strong>Yes.</strong> " + (a.y ? a.y + " " : "") + s.yes; } else{ st.miss = (st.miss || 0) + 1; st.shown = !!C.quiz && st.miss > 1; st.reply = `<strong>Not yet.</strong> ${a.r}` + (st.shown ? " " + s.yes : ""); } dots(); submitPaint(); } else st.reply = a; paint("tap"); if(!box && t && !document.contains(t)){ const b = [...document.querySelectorAll("[data-tap]")].find(x => x.dataset.tap === v && !x.disabled) || $("#pkQ"); if(b) try{ b.focus({ preventScroll:true }); }catch(e){} } }
 function next(){
-  if(S.at === "open"){ return; } if(S.part === "own"){ open_(); return; } if(S.at === "end"){ open_(); return; }
-  if(C.quiz && !S.st[S.i].shown){ const st = S.st[S.i], s = S.list[S.i]; if(!st.asked){ st.asked = true; st.reply = "<strong>Have a go first.</strong> Or press Next again to see the answer."; paint(true); return; } settle(false); st.shown = true; st.reply = (s.pad ? `<strong>${s.pad.ok ? "It could be" : "It is"} ${seen(s, s.pad.ans)}.</strong> ` : "<strong>Here it is.</strong> ") + s.yes; if(s.pad) put(s, st); paint(true); dots(); submitPaint(); return; }
+  if(S.at === "open" || S.at === "board"){ return; } if(S.part === "own"){ open_(); return; } if(S.at === "end"){ open_(); return; }
+  if(C.quiz && !S.st[S.i].shown){ const st = S.st[S.i], s = S.list[S.i]; if(!st.asked){ st.asked = true; st.reply = "<strong>Have a go first.</strong> Or press Next again to see the answer."; paint(true); return; } settle(false); st.shown = true; if(s.board){ st.b.load(s.answer, "add"); st.bs = st.b.state(); } const Y = typeof s.yes === "function" ? s.yes(st.b) : s.yes; st.reply = (s.pad ? `<strong>${s.pad.ok ? "It could be" : "It is"} ${seen(s, s.pad.ans)}.</strong> ` : "<strong>Here it is.</strong> ") + Y; if(s.pad) put(s, st); paint(true); dots(); submitPaint(); return; }
   if(S.i < S.list.length - 1){ S.i++; show(); } else end();
 }
-function back(){ if(S.at === "open") return; if(S.at === "end" && !C.quiz){ S.at = "ask"; document.body.dataset.at = "ask"; $("#pkNext").classList.remove("ghost"); show(); return; } if(S.at === "ask" && S.i){ S.i--; show(); } else open_(); }
+function back(){ if(S.at === "open" || S.at === "board") return; if(S.at === "end" && !C.quiz){ S.at = "ask"; document.body.dataset.at = "ask"; $("#pkNext").classList.remove("ghost"); show(); return; } if(S.at === "ask" && S.i){ S.i--; show(); } else open_(); }
 
+/* a code to scan, so students can open this board on their own devices: no sign-in, nothing saved */
+function qr(){ const u = new URL(location.pathname, location.origin), sp = u.searchParams; if(C.stage2) sp.set("stage", "2"); sp.set("board", S.bd.id); sp.set("level", S.level); sp.set("solo", "1"); const box = $("#bdQrBox"); box.hidden = false; box.innerHTML = `<p class="nb" style="white-space:normal;overflow-wrap:anywhere">${u.host + u.pathname + u.search}</p>`;
+  import("/mmt-screen/widgets/vendor/qrcodegen.js").then(m => { const Q = (m.default || m.qrcodegen).QrCode, c = Q.encodeText(u.href, Q.Ecc.MEDIUM), n = c.size; let d = ""; for(let y = 0; y < n; y++) for(let x = 0; x < n; x++) if(c.getModule(x, y)) d += `M${x + 3} ${y + 3}h1v1h-1z`; box.innerHTML = `<svg viewBox="0 0 ${n + 6} ${n + 6}" role="img" aria-label="Code to scan for this board" style="width:100%;background:#fff" shape-rendering="crispEdges"><path d="${d}" fill="#10233f"/></svg>` + box.innerHTML; box.scrollIntoView({ block:"nearest" }); }).catch(() => {}); }
 /* ---- the end: say it to a partner, then what next */
 function end(){
-  quiet(); hush(); S.at = "end"; $("#pkNext").classList.add("ghost"); document.body.dataset.at = "end"; main.className = "stage solo"; const k = LV.findIndex(x => x[0] === S.level), nx = LV[k + 1], other = C.parts.find(p => p.id !== S.part), P = C.parts.find(p => p.id === S.part);
+  quiet(); hush(); offBoard(); S.at = "end"; $("#pkNext").classList.add("ghost"); document.body.dataset.at = "end"; main.className = "stage solo"; const k = LV.findIndex(x => x[0] === S.level), nx = LV[k + 1], other = C.parts.find(p => p.id !== S.part), P = C.parts.find(p => p.id === S.part);
   if(C.quiz){ quizEnd(nx); return; }
   if(S.part === "check"){ main.innerHTML = C.check.end(); $("#pkDots").innerHTML = ""; return; }
   main.innerHTML = `<div class="ask"><h2 class="q">${C.talk[S.part][S.level]}</h2><p class="reply" style="min-height:0">Tell a partner.</p>
@@ -167,7 +185,7 @@ function sheet(){
   const L = $("#pkSheet"), b = $("#pkBackdrop"); hush(); L.hidden = b.hidden = false; $("#pkSet").setAttribute("aria-expanded", "true"); paintSheet(); $("#pkX").focus();
 }
 function shut(){ const L = $("#pkSheet"); if(L && !L.hidden){ L.hidden = $("#pkBackdrop").hidden = true; $("#pkSet").setAttribute("aria-expanded", "false"); $("#pkSet").focus(); } }
-function paintSheet(){ lvPaint(); document.querySelectorAll("#pkSheet [data-stage]").forEach(b => b.setAttribute("aria-pressed", (b.dataset.stage === "2") === !!C.stage2)); document.querySelectorAll("#pkSheet [data-big]").forEach(b => b.setAttribute("aria-pressed", (b.dataset.big === "1") === set.big)); document.querySelectorAll("#pkSheet [data-auto]").forEach(b => b.setAttribute("aria-pressed", (b.dataset.auto === "1") === set.auto)); document.documentElement.classList.toggle("bigT", set.big); const f = $("#pkFs span"); if(f) f.textContent = document.fullscreenElement ? "On" : "Off"; }
+function paintSheet(){ lvPaint(); const bs = $("#pkBd"); if(bs){ bs.hidden = S.at !== "board"; bs.innerHTML = S.at === "board" ? S.bd.sheet() : ""; } const nw = $("#pkNew"); if(nw) nw.hidden = S.at === "board"; if(C.boards && $("#pkHome")) $("#pkHome").hidden = true; document.querySelectorAll("#pkSheet [data-stage]").forEach(b => b.setAttribute("aria-pressed", (b.dataset.stage === "2") === !!C.stage2)); document.querySelectorAll("#pkSheet [data-big]").forEach(b => b.setAttribute("aria-pressed", (b.dataset.big === "1") === set.big)); document.querySelectorAll("#pkSheet [data-auto]").forEach(b => b.setAttribute("aria-pressed", (b.dataset.auto === "1") === set.auto)); document.documentElement.classList.toggle("bigT", set.big); const f = $("#pkFs span"); if(f) f.textContent = document.fullscreenElement ? "On" : "Off"; }
 function full(){ const d = document, e = d.documentElement; if(d.fullscreenElement) d.exitFullscreen(); else if(e.requestFullscreen) e.requestFullscreen().catch(() => {}); }
 
 function start(cfg){
@@ -176,9 +194,10 @@ function start(cfg){
   if(LV.some(l => l[0] === q.get("level"))) S.level = q.get("level");
   document.addEventListener("click", e => {
     const t = e.target.closest("button,[data-help]"); if(!t) return; const d = t.dataset;
-    if(d.tap !== undefined) tap(d.tap, t); else if(d.o !== undefined) choose(+d.o); else if(d.d !== undefined) pad(d.d); else if(d.help !== undefined){ S.st[S.i].help = true; paint(true); }
+    if(d.tab){ d.tab === "ask" ? open_() : board(d.tab); } else if(d.brd) markBoard(); else if(d.bput !== undefined){ const r = S.bd.put(d.bput || $("#bdNum").value, d.bkind); if(r === false) $("#bdNumMsg").textContent = "That number doesn't fit on this board."; else shut(); } else if(t.id === "bdQr") qr();
+    else if(d.tap !== undefined) tap(d.tap, t); else if(d.o !== undefined) choose(+d.o); else if(d.d !== undefined) pad(d.d); else if(d.help !== undefined){ S.st[S.i].help = true; paint(true); }
     else if(d.part) begin(d.part); else if(d.go){ const g = d.go.split(":"); S.level = g[1]; begin(g[0], g[1], +g[2] || 0); }
-    else if(d.lv){ S.level = d.lv; lvPaint(); if(S.at !== "open") begin(C.parts.some(p => p.id === S.part) ? S.part : C.parts[0].id, d.lv); }
+    else if(d.lv){ S.level = d.lv; lvPaint(); if(S.at === "board") S.bd.level(d.lv); else if(S.at !== "open") begin(C.parts.some(p => p.id === S.part) ? S.part : C.parts[0].id, d.lv); }
     else if(d.big){ set.big = d.big === "1"; keep(); paintSheet(); } else if(d.auto){ set.auto = d.auto === "1"; keep(); paintSheet(); }
     else if(d.menu){ const m = document.getElementById(d.menu), was = m.classList.contains("open"); if(C.quiz){ m.classList.toggle("open", !was); t.setAttribute("aria-expanded", !was); } }
     else if(t.id === "pkNext") next(); else if(t.id === "pkBack") back(); else if(t.id === "pkRead") read(); else if(t.id === "pkSet") $("#pkSheet").hidden ? sheet() : shut(); else if(t.id === "pkX") shut(); else if(t.id === "pkHome"){ shut(); open_(); } else if(t.id === "pkNew"){ begin(S.part || C.parts[0].id, S.level); } else if(t.id === "pkCheck") begin("check"); else if(t.id === "pkFs") full(); else if(d.stage){ const u = new URLSearchParams(location.search); d.stage === "2" ? u.set("stage", "2") : u.delete("stage"); u.set("level", S.level); location.search = u; }
@@ -192,12 +211,14 @@ function start(cfg){
     const s = S.at === "ask" && S.list[S.i], on = e.target.closest && e.target.closest("button,a"); if(document.getElementById("mmtLoginOverlay") && document.getElementById("mmtLoginOverlay").style.display !== "none") return;
     if(s && s.pad){ if(/^\d$/.test(e.key) || (e.key === "." && s.pad.dp)){ pad(e.key); e.preventDefault(); return; } if(e.key === "Backspace"){ pad("x"); e.preventDefault(); return; } if(e.key === "Enter" && !on && !S.st[S.i].shown){ pad("ok"); e.preventDefault(); return; } }
     else if(s && /^[1-4]$/.test(e.key)){ choose(+e.key - 1); return; }
+    if(S.at === "board"){ if(e.key === "r" || e.key === "R") read(); else if(e.key === "f" || e.key === "F") full(); else if(/^g$/i.test(e.key)){ const g = main.querySelector(".bdGoal"); if(g) g.click(); } else if(/^u$/i.test(e.key)) S.bd.undo(); return; }
     if(e.key === "ArrowRight"){ if(S.at !== "open") next(); } else if(e.key === "ArrowLeft") back(); else if(e.key === "r" || e.key === "R") read(); else if(e.key === "f" || e.key === "F") full();
   });
   if(!canRead) $("#pkRead").classList.add("ghost");
   paintSheet(); if(C.quiz) $("#pkSheet").querySelectorAll("[data-t]").forEach(x => x.remove());
-  const p = q.get("part"); if(C.parts.some(x => x.id === p) || (p === "check" && C.check) || (p === "own" && C.own)) begin(p); else if(C.quiz && q.get("level") && C.parts.length === 1) begin(C.parts[0].id); else open_();
+  if(C.boards){ document.documentElement.classList.add("tabbed"); const nav = $("#pkTabs"); nav.innerHTML = C.boards.map(b => `<button type="button" data-tab="${b.id}">${b.name}</button>`).join("") + '<button type="button" data-tab="ask">Questions</button>'; if(q.get("solo") === "1") document.documentElement.classList.add("solo"); }
+  const p = q.get("part"); if(C.parts.some(x => x.id === p) || (p === "check" && C.check) || (p === "own" && C.own)) begin(p); else if(C.quiz && q.get("level") && C.parts.length === 1) begin(C.parts[0].id); else if(C.boards && p !== "ask") board(q.get("board")); else open_();
   if(C.quiz) import("/portal/shared/earlySubmit.js").then(m => { window.MMTSubmit = m.MMTSubmit; m.MMTSubmit.register({ progress:() => { const t = S.at === "ask" ? tally() : { did:[], score:0 }; return { attempted:t.did.length, correct:t.score, quizLength:S.list.length || 1 }; }, finish:() => end() }); }).catch(() => {});
 }
-return { start, fmt, words, half, R, one, mix, SP, get S(){ return S; }, choose, pad, next, back, begin, sayText, open:open_, plain };
+return { SKILLS, start, fmt, words, half, R, one, mix, SP, get S(){ return S; }, choose, pad, next, back, begin, sayText, open:open_, plain, read, board, markBoard };
 })();

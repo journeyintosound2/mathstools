@@ -1,0 +1,71 @@
+/* A board that is worked by hand (2 Jan 2027). The same board is used by the teacher (BD.page), in the student quiz (BD.ask) and, drawn by its own draw(), on paper.
+   A board is an object made by PB.make or DB.make: state(), load(state), v() its value (null while it has gaps), lock(x), cover(x), fresh(), set(v), on(type).
+   BD.page({ id, name, make(host, on), words(b), digits(b), msg(type, b, x), hello, goals:{ sweet:[…] }, start(level), sheet(b) }) is a page of the tool:
+   a goal is { q, want(b) -> true, yes(b), start:state, cover:"wd", near(b) -> a hint, cards:[…], count(b, type, x) -> true for one step of the count (the words and digits cover themselves), or a line of help }. */
+var BD = (function(){
+/* press and hold: a small movement is a press, more is a drag. ok(t) says if it may start; end(x, y, event, gone) has gone:true if it was broken off */
+function drag(el, h){
+  el.addEventListener("pointerdown", ev => {
+    if(ev.button > 0 || drag.busy) return; const t = h.from ? ev.target.closest(h.from) : el; if(!t || !el.contains(t) || (h.ok && !h.ok(t))) return;
+    const x0 = ev.clientX, y0 = ev.clientY, id = ev.pointerId; let on = false; drag.busy = true; if(h.now) ev.preventDefault();
+    const move = e => { if(e.pointerId !== id) return; if(!on){ if(Math.hypot(e.clientX - x0, e.clientY - y0) < 6) return; on = true; document.body.classList.add("dragging"); h.start && h.start(t, e); } e.preventDefault(); h.move && h.move(e.clientX, e.clientY, e, t); };
+    const done = (e, gone) => { if(e.pointerId !== id) return; ["pointermove", "pointerup", "pointercancel"].forEach((n, i) => window.removeEventListener(n, [move, up, cancel][i], { passive:false })); drag.busy = false; document.body.classList.remove("dragging"); if(on) h.end && h.end(e.clientX, e.clientY, e, gone); else if(!gone && h.tap) h.tap(t, e); };
+    const up = e => done(e, false), cancel = e => done(e, true);
+    window.addEventListener("pointermove", move, { passive:false }); window.addEventListener("pointerup", up); window.addEventListener("pointercancel", cancel);
+  });
+}
+/* a button that is heard the moment the finger lifts: just after a drag, a browser may not count the next tap as a click */
+function press(el, from, fn){ drag(el, { from, ok:t => !t.disabled, tap:fn }); el.addEventListener("click", ev => { const t = ev.target.closest(from); if(t && ev.detail === 0 && !t.disabled) fn(t); }); }
+const ear = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path d="M15.500 9a4.200 4.200 0 0 1 0 6M18.200 6.400a8 8 0 0 1 0 11.200"/></svg>';
+
+/* ================================================================ the teacher's page */
+function page(P){
+  let b, main, cov = { p:false, w:false, d:false }, past = [], now = null, goal = -1, met = false, msg = "", level = "sweet", saved = null, steps = 0;
+  const $ = s => main.querySelector(s), G = () => P.goals[level] || [], g = () => G()[goal] || null;
+  const say = () => { const x = g(); return PK.plain((x ? x.q : P.hello) + " " + (msg || "") + (cov.w ? "" : " " + P.words(b))); };
+  function on(type, bd, x){
+    if(!b) return; if(type === "move"){ lines(); return; } if(type === "sel"){ now = JSON.stringify(b.state()); paint(); return; }
+    if(type === "full" || type === "none"){ msg = P.msg(type, b, x) || msg; paint(); return; }
+    const s = JSON.stringify(b.state()); if(now && s !== now){ past.push(now); if(past.length > 60) past.shift(); } now = s; msg = P.msg(type, b, x) || ""; const q = g();
+    if(q && !met && type !== "load"){
+      if(q.count){ const r = q.count(b, type, x); if(r === true){ if(!q.want(b)){ cov.w = cov.d = true; msg = "What number is it now? Say it, then press to look."; } } else if(r) msg = r; }
+      if(q.want(b)){ met = true; cov.w = cov.d = false; msg = "<strong>Yes.</strong> " + q.yes(b); }
+      else if(q.near){ const h = q.near(b); if(h) msg = h; }
+    } paint();
+  }
+  function lines(){ $('[data-cov="w"] b').innerHTML = cov.w ? "?" : P.words(b); $('[data-cov="d"] b').innerHTML = cov.d ? "?" : P.digits(b); }
+  function paint(){
+    lines(); const q = g();
+    ["w", "d"].forEach(k => { const c = $(`[data-cov="${k}"]`); c.classList.toggle("hid", cov[k]); c.setAttribute("aria-pressed", cov[k]); c.querySelector("i").textContent = cov[k] ? "Show" : "Cover"; c.setAttribute("aria-label", (cov[k] ? "Show the " : "Cover the ") + (k === "w" ? "words" : "digits")); });
+    const pc = $('[data-cov="p"]'); pc.textContent = cov.p ? "Show" : "Cover"; pc.setAttribute("aria-pressed", cov.p); pc.setAttribute("aria-label", cov.p ? "Show the picture" : "Cover the picture"); b.cover(cov.p);
+    $(".bdQ").innerHTML = q ? q.q : P.hello; $(".bdTop small").innerHTML = q ? `Goal ${goal + 1} of ${G().length}: ${{ sweet:"Sweet", mild:"Mild", medium:"Medium", spicy:"Spicy" }[level]}` : P.tag || ""; const m = $(".bdMsg"); m.innerHTML = msg; m.className = "bdMsg" + (met ? " ok" : "");
+    $(".bdGoal").textContent = goal < 0 ? "Set a goal" : goal < G().length - 1 ? "Next goal" : "Goals again"; $(".bdGoal").classList.toggle("quiet", goal >= 0 && !met); $(".bdUndo").disabled = !past.length; $(".bdFree").hidden = goal < 0;
+    const x = P.extra && P.extra(b), xb = $(".bdX"); xb.hidden = !x; if(x) xb.textContent = x[0]; xb.onclick = x ? () => x[1](b) : null;
+  }
+  function setGoal(i){ goal = i; met = false; steps = 0; past = []; const q = g(); cov = { p:false, w:false, d:false }; if(q){ (q.cover !== undefined ? q.cover : q.count || level === "sweet" ? "" : "wd").split("").forEach(k => cov[k] = true); b.load(q.start || P.start(level)); b.only && b.only(q.cards || null); } else b.only && b.only(null); now = JSON.stringify(b.state()); msg = q && q.tip || ""; paint(); }
+  const api = {
+    id:P.id, name:P.name, icon:P.icon,
+    mount(m, lv){
+      main = m; level = lv; main.innerHTML = `<section class="bdBoard" aria-label="The board"><div class="bdHost"></div><button type="button" class="bdEye" data-cov="p"></button></section>
+      <section class="bdSide"><div class="bdAsk"><button type="button" class="bdEar" aria-label="Read it to me">${ear}</button><div class="bdTop"><small></small></div><h2 class="bdQ"></h2><p class="bdMsg" aria-live="polite"></p><button type="button" class="act bdX" hidden></button></div>
+      <button type="button" class="bdCard" data-cov="w"><small>Words</small><b></b><i></i></button><button type="button" class="bdCard num" data-cov="d"><small>Digits</small><b></b><i></i></button>
+      <div class="bdB"><button type="button" class="fb next bdGoal"></button><button type="button" class="fb bdNew">New number</button><div class="bdB2"><button type="button" class="fb bdUndo">Undo</button><button type="button" class="fb bdClear">Clear</button><button type="button" class="fb bdFree">No goal</button></div></div></section>`;
+      b = null; const B = P.make($(".bdHost"), on); b = B; if(saved && saved.level === level){ b.load(saved.b); goal = saved.goal; cov = saved.cov; met = saved.met; past = saved.past; msg = saved.msg; if(g() && b.only) b.only(g().cards || null); } else{ b.load(P.start(level)); goal = -1; met = false; past = []; cov = { p:false, w:false, d:false }; msg = ""; } now = JSON.stringify(b.state()); paint();
+      main.onclick = e => { const t = e.target.closest("button"); if(!t) return; if(t.dataset.cov){ const k = t.dataset.cov; cov[k] = !cov[k]; paint(); } else if(t.classList.contains("bdGoal")) setGoal(goal < G().length - 1 ? goal + 1 : 0); else if(t.classList.contains("bdFree")){ goal = -1; met = false; msg = ""; cov.w = cov.d = false; b.only && b.only(null); paint(); } else if(t.classList.contains("bdNew")) fresh(); else if(t.classList.contains("bdUndo")) undo(); else if(t.classList.contains("bdClear")) b.clear(); else if(t.classList.contains("bdEar")) PK.read(); };
+    },
+    leave(){ if(!b) return; saved = { level, b:b.state(), goal, cov, met, past, msg }; b.stop && b.stop(); main.onclick = null; b = null; },
+    level(l){ saved = null; const m = main; api.leave(); saved = null; api.mount(m, l); }, say, fresh, get b(){ return b; }, setGoal, goals:P.goals, undo, sheet:() => P.sheet ? P.sheet(b) : "", put:(v, k) => { const r = P.put ? P.put(b, v, k) : false; if(r !== false){ now = JSON.stringify(b.state()); goal = -1; met = false; msg = ""; paint(); } return r; }, print:() => P.print ? P.print(b) : "", get cov(){ return cov; }, get st(){ return { goal, met, msg, past:past.length }; }
+  };
+  /* a new number: covered words and digits stay covered, so it can be asked about */
+  function fresh(){ goal = -1; met = false; b.only && b.only(null); b.fresh(); msg = cov.w || cov.d ? "What number is it?" : ""; paint(); }
+  function undo(){ if(!past.length) return; const s = past.pop(); b.load(JSON.parse(s)); now = s; met = false; msg = ""; paint(); }
+  return api;
+}
+
+/* ================================================================ a question answered on the board, in the quiz
+   BD.ask({ cat, make(host, on), start, want(b), r(b) -> what was made, yes, answer:state, q, see:"d" | "" (say the number as it goes), digits(b), lay }) -> a screen for PK */
+function ask(Q){
+  return Object.assign({ board:true, make:true }, Q);
+}
+return { drag, press, page, ask };
+})();
