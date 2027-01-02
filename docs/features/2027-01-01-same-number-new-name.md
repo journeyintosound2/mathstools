@@ -1,6 +1,6 @@
 # Same Number, New Name (2027-01-01)
 
-**2 January: this tool moved to its own address, and Partition Splitter came back to the old one** (`2027-01-02-partition-splitter-by-hand.md`).
+**2 January: this tool moved to its own address, and Partition Splitter came back to the old one** (`2027-01-02-partition-splitter-by-hand.md`). **Later that day it became two boards worked by hand, with a practice made on them and a worksheet creator** (`2027-01-02-same-number-new-name-by-hand.md`): read that one for how it is now. The questions below are its third tab.
 
 Stage 3, Represents Numbers, Phase 2 of 10 (`claude/represents-numbers-stage-3-plan.md`). MA3-RN-01 (`partition-billion`, `millions`) and MA3-AR-01 (`mental-written`); Stage 2 with `?stage=2` (MA2-RN-01 `partition-4-digits`, `rename-6-digits`). In the simple look: rules and files in `tools/primary/README.md`.
 

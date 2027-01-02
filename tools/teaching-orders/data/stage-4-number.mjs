@@ -33,7 +33,7 @@ export default [
     { t: 'How much of one whole?', ids: ['equivalence', 'fdp-conversions', 'order-fdp'], steps: [
       ['How much of one whole is it?', 'fraction-bar-number-line 1* 2', 'fraction-thinking-quest', 'fraction-grid-number-line A,B', 'Cut one into 4, and take 3 of them.'],
       ['Is it still the same amount?', 'which-is-bigger 1 2*', '', 'comparing-fractions-and-decimals A,B,C', 'More pieces, but smaller ones.'],
-      ['How else could we write it?', 'fraction-grid-number-line; fraction-to-percentage 1* 2* 3', 'fraction-to-percentage', 'fraction-to-percentage A,B,C', '¾ is 75 out of every 100.'],
+      ['How else could we write it?', 'fraction-grid-number-line; fraction-to-percentage 1* 2* 3*', 'fraction-to-percentage', 'fraction-to-percentage A,B,C', '¾ is 75 out of every 100.'],
       ['Which is bigger? How do you know?', 'which-is-bigger 3* 4*', 'compare-and-order', 'comparing-fractions-and-decimals D,E,G', 'Same number of pieces, bigger pieces.'] ] },
     { t: 'Close, or never-ending?', ids: ['round-decimals', 'terminating-recurring', 'irrational'], steps: [
       ['Which one is it closer to?', 'rounding-decimals 1* 3*', 'decimal-zoom', 'comparing-fractions-and-decimals J', '5.87 is closer to 5.9 than to 5.8.'],

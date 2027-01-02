@@ -1,7 +1,8 @@
 /* A board that is worked by hand (2 Jan 2027). The same board is used by the teacher (BD.page), in the student quiz (BD.ask) and, drawn by its own draw(), on paper.
    A board is an object made by PB.make or DB.make: state(), load(state), v() its value (null while it has gaps), lock(x), cover(x), fresh(), set(v), on(type).
    BD.page({ id, name, make(host, on), words(b), digits(b), msg(type, b, x), hello, goals:{ sweet:[…] }, start(level), sheet(b) }) is a page of the tool:
-   a goal is { q, want(b) -> true, yes(b), start:state, cover:"wd", near(b) -> a hint, cards:[…], count(b, type, x) -> true for one step of the count (the words and digits cover themselves), or a line of help }. */
+   lab:{ w:"Name", d:"Number", clear:"Open all", next } changes what the two cards and the button are called; key(b) -> this name as text, for a board where one number has many: the names found are listed under the board until the number changes (item(b) -> how one is written there, lab.n the heading).
+   a goal is { q, want(b) -> true, yes(b), start:state, cover:"wd", near(b) -> a hint, cards:[…], find:4 (that many different names; ok(b) -> which of them count), count(b, type, x) -> true for one step of the count (the words and digits cover themselves), or a line of help }. */
 var BD = (function(){
 /* press and hold: a small movement is a press, more is a drag. ok(t) says if it may start; end(x, y, event, gone) has gone:true if it was broken off */
 function drag(el, h){
@@ -20,44 +21,51 @@ const ear = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke=
 
 /* ================================================================ the teacher's page */
 function page(P){
-  let b, main, cov = { p:false, w:false, d:false }, past = [], now = null, goal = -1, met = false, msg = "", level = "sweet", saved = null, steps = 0;
+  const lab = Object.assign({ w:"Words", d:"Digits", clear:"Clear", n:"Names so far" }, P.lab); let b, main, names = [], nv = null, cov = { p:false, w:false, d:false }, past = [], now = null, goal = -1, met = false, msg = "", level = "sweet", saved = null, steps = 0;
   const $ = s => main.querySelector(s), G = () => P.goals[level] || [], g = () => G()[goal] || null;
   const say = () => { const x = g(); return PK.plain((x ? x.q : P.hello) + " " + (msg || "") + (cov.w ? "" : " " + P.words(b))); };
   function on(type, bd, x){
     if(!b) return; if(type === "move"){ lines(); return; } if(type === "sel"){ now = JSON.stringify(b.state()); paint(); return; }
     if(type === "full" || type === "none"){ msg = P.msg(type, b, x) || msg; paint(); return; }
-    const s = JSON.stringify(b.state()); if(now && s !== now){ past.push(now); if(past.length > 60) past.shift(); } now = s; msg = P.msg(type, b, x) || ""; const q = g();
+    const had = names.length, same = P.key && type !== "load" && list(true); const s = JSON.stringify(b.state()); if(now && s !== now){ past.push(now); if(past.length > 60) past.shift(); } now = s; msg = P.msg(type, b, x) || ""; const q = g();
     if(q && !met && type !== "load"){
-      if(q.count){ const r = q.count(b, type, x); if(r === true){ if(!q.want(b)){ cov.w = cov.d = true; msg = "What number is it now? Say it, then press to look."; } } else if(r) msg = r; }
-      if(q.want(b)){ met = true; cov.w = cov.d = false; msg = "<strong>Yes.</strong> " + q.yes(b); }
+      if(q.count){ const r = q.count(b, type, x); if(r === true){ if(!q.want(b)){ if(lab.next) msg = lab.next; else{ cov.w = cov.d = true; msg = "What number is it now? Say it, then press to look."; } } } else if(r) msg = r; }
+      if(q.find){ if(same === "old" && names.length < q.find) msg = "You have that one already."; else if(names.length > had) msg = `<strong>${names.length} of ${q.find}.</strong>`; }
+      if(q.find ? names.length >= q.find : q.want(b)){ met = true; cov.w = cov.d = false; msg = "<strong>Yes.</strong> " + q.yes(b); }
       else if(q.near){ const h = q.near(b); if(h) msg = h; }
     } paint();
   }
+  /* the names found for this number, newest last. true: this one may count */
+  function list(add){ if(!P.key) return ""; const v = b.v(), k = P.key(b), q = g(); if(v !== nv){ nv = v; names = []; } if(!k || names.some(t => t.k === k)) return "old"; if(add && !(q && q.ok && !q.ok(b))){ names.push({ k, h:P.item ? P.item(b) : k }); return "new"; } return ""; }
   function lines(){ $('[data-cov="w"] b').innerHTML = cov.w ? "?" : P.words(b); $('[data-cov="d"] b').innerHTML = cov.d ? "?" : P.digits(b); }
   function paint(){
     lines(); const q = g();
-    ["w", "d"].forEach(k => { const c = $(`[data-cov="${k}"]`); c.classList.toggle("hid", cov[k]); c.setAttribute("aria-pressed", cov[k]); c.querySelector("i").textContent = cov[k] ? "Show" : "Cover"; c.setAttribute("aria-label", (cov[k] ? "Show the " : "Cover the ") + (k === "w" ? "words" : "digits")); });
+    ["w", "d"].forEach(k => { const c = $(`[data-cov="${k}"]`); c.classList.toggle("hid", cov[k]); c.setAttribute("aria-pressed", cov[k]); c.querySelector("i").textContent = cov[k] ? "Show" : "Cover"; c.setAttribute("aria-label", (cov[k] ? "Show the " : "Cover the ") + (k === "w" ? lab.w : lab.d).toLowerCase()); });
     const pc = $('[data-cov="p"]'); pc.textContent = cov.p ? "Show" : "Cover"; pc.setAttribute("aria-pressed", cov.p); pc.setAttribute("aria-label", cov.p ? "Show the picture" : "Cover the picture"); b.cover(cov.p);
     $(".bdQ").innerHTML = q ? q.q : P.hello; $(".bdTop small").innerHTML = q ? `Goal ${goal + 1} of ${G().length}: ${{ sweet:"Sweet", mild:"Mild", medium:"Medium", spicy:"Spicy" }[level]}` : P.tag || ""; const m = $(".bdMsg"); m.innerHTML = msg; m.className = "bdMsg" + (met ? " ok" : "");
     $(".bdGoal").textContent = goal < 0 ? "Set a goal" : goal < G().length - 1 ? "Next goal" : "Goals again"; $(".bdGoal").classList.toggle("quiet", goal >= 0 && !met); $(".bdUndo").disabled = !past.length; $(".bdFree").hidden = goal < 0;
+    /* the names it has had so far, in the order they were found. If there are too many for the room, the oldest go */
+    const nl = $(".bdN"); if(nl){ const k = P.key(b), c3 = k + "|" + names.map(t => t.k).join("|") + innerWidth; nl.classList.toggle("no", cov.w || cov.p || !names.length); if(nl._h !== c3){ nl._h = c3; nl.innerHTML = `<em>${lab.n}</em><div>${names.map(t => `<p${t.k === k ? ' class="now"' : ""}>${t.h}</p>`).join("")}</div>`; const d = nl.lastChild; while(d.children.length > 1 && d.scrollHeight > d.clientHeight + 1) d.removeChild(d.querySelector("p:not(.now)")); } }
+    /* a long question is written a little smaller, so that the reply fits under it; if it still doesn't, the reply is the part that is seen */
+    const a = $(".bdAsk"); for(const z of [1, .9, .82, .74]){ a.style.setProperty("--q", z); if(a.scrollHeight <= a.clientHeight + 1) break; } a.scrollTop = msg ? a.scrollHeight : 0;
     const x = P.extra && P.extra(b), xb = $(".bdX"); xb.hidden = !x; if(x) xb.textContent = x[0]; xb.onclick = x ? () => x[1](b) : null;
   }
-  function setGoal(i){ goal = i; met = false; steps = 0; past = []; const q = g(); cov = { p:false, w:false, d:false }; if(q){ (q.cover !== undefined ? q.cover : q.count || level === "sweet" ? "" : "wd").split("").forEach(k => cov[k] = true); b.load(q.start || P.start(level)); b.only && b.only(q.cards || null); } else b.only && b.only(null); now = JSON.stringify(b.state()); msg = q && q.tip || ""; paint(); }
+  function setGoal(i){ goal = i; met = false; steps = 0; past = []; const q = g(); cov = { p:false, w:false, d:false }; if(q){ (q.cover !== undefined ? q.cover : q.count || level === "sweet" ? "" : "wd").split("").forEach(k => cov[k] = true); b.load(q.start || P.start(level)); b.only && b.only(q.cards || null); } else b.only && b.only(null); nv = null; names = []; list(true); now = JSON.stringify(b.state()); msg = q && q.tip || ""; paint(); }
   const api = {
     id:P.id, name:P.name, icon:P.icon,
     mount(m, lv){
-      main = m; level = lv; main.innerHTML = `<section class="bdBoard" aria-label="The board"><div class="bdHost"></div><button type="button" class="bdEye" data-cov="p"></button></section>
+      main = m; level = lv; main.innerHTML = `<section class="bdBoard" aria-label="The board"><div class="bdHost"></div>${P.key ? '<div class="bdN" aria-live="off"></div>' : ""}<button type="button" class="bdEye" data-cov="p"></button></section>
       <section class="bdSide"><div class="bdAsk"><button type="button" class="bdEar" aria-label="Read it to me">${ear}</button><div class="bdTop"><small></small></div><h2 class="bdQ"></h2><p class="bdMsg" aria-live="polite"></p><button type="button" class="act bdX" hidden></button></div>
-      <button type="button" class="bdCard" data-cov="w"><small>Words</small><b></b><i></i></button><button type="button" class="bdCard num" data-cov="d"><small>Digits</small><b></b><i></i></button>
-      <div class="bdB"><button type="button" class="fb next bdGoal"></button><button type="button" class="fb bdNew">New number</button><div class="bdB2"><button type="button" class="fb bdUndo">Undo</button><button type="button" class="fb bdClear">Clear</button><button type="button" class="fb bdFree">No goal</button></div></div></section>`;
-      b = null; const B = P.make($(".bdHost"), on); b = B; if(saved && saved.level === level){ b.load(saved.b); goal = saved.goal; cov = saved.cov; met = saved.met; past = saved.past; msg = saved.msg; if(g() && b.only) b.only(g().cards || null); } else{ b.load(P.start(level)); goal = -1; met = false; past = []; cov = { p:false, w:false, d:false }; msg = ""; } now = JSON.stringify(b.state()); paint();
+      <button type="button" class="bdCard" data-cov="w"><small>${lab.w}</small><b></b><i></i></button><button type="button" class="bdCard num" data-cov="d"><small>${lab.d}</small><b></b><i></i></button>
+      <div class="bdB"><button type="button" class="fb next bdGoal"></button><button type="button" class="fb bdNew">New number</button><div class="bdB2"><button type="button" class="fb bdUndo">Undo</button><button type="button" class="fb bdClear">${lab.clear}</button><button type="button" class="fb bdFree">No goal</button></div></div></section>`;
+      b = null; const B = P.make($(".bdHost"), on); b = B; if(saved && saved.level === level){ b.load(saved.b); goal = saved.goal; cov = saved.cov; met = saved.met; past = saved.past; msg = saved.msg; names = saved.names; nv = saved.nv; if(g() && b.only) b.only(g().cards || null); } else{ b.load(P.start(level)); goal = -1; met = false; past = []; cov = { p:false, w:false, d:false }; msg = ""; nv = null; names = []; list(true); } now = JSON.stringify(b.state()); paint();
       main.onclick = e => { const t = e.target.closest("button"); if(!t) return; if(t.dataset.cov){ const k = t.dataset.cov; cov[k] = !cov[k]; paint(); } else if(t.classList.contains("bdGoal")) setGoal(goal < G().length - 1 ? goal + 1 : 0); else if(t.classList.contains("bdFree")){ goal = -1; met = false; msg = ""; cov.w = cov.d = false; b.only && b.only(null); paint(); } else if(t.classList.contains("bdNew")) fresh(); else if(t.classList.contains("bdUndo")) undo(); else if(t.classList.contains("bdClear")) b.clear(); else if(t.classList.contains("bdEar")) PK.read(); };
     },
-    leave(){ if(!b) return; saved = { level, b:b.state(), goal, cov, met, past, msg }; b.stop && b.stop(); main.onclick = null; b = null; },
-    level(l){ saved = null; const m = main; api.leave(); saved = null; api.mount(m, l); }, say, fresh, get b(){ return b; }, setGoal, goals:P.goals, undo, sheet:() => P.sheet ? P.sheet(b) : "", put:(v, k) => { const r = P.put ? P.put(b, v, k) : false; if(r !== false){ now = JSON.stringify(b.state()); goal = -1; met = false; msg = ""; paint(); } return r; }, print:() => P.print ? P.print(b) : "", get cov(){ return cov; }, get st(){ return { goal, met, msg, past:past.length }; }
+    leave(){ if(!b) return; saved = { level, b:b.state(), goal, cov, met, past, msg, names, nv }; b.stop && b.stop(); main.onclick = null; b = null; },
+    level(l){ saved = null; const m = main; api.leave(); saved = null; api.mount(m, l); }, say, fresh, get b(){ return b; }, setGoal, goals:P.goals, undo, sheet:() => P.sheet ? P.sheet(b) : "", put:(v, k) => { const r = P.put ? P.put(b, v, k) : false; if(r !== false){ now = JSON.stringify(b.state()); goal = -1; met = false; msg = ""; list(true); paint(); } return r; }, print:() => P.print ? P.print(b) : "", get cov(){ return cov; }, get st(){ return { goal, met, msg, past:past.length, names:names.slice() }; }
   };
   /* a new number: covered words and digits stay covered, so it can be asked about */
-  function fresh(){ goal = -1; met = false; b.only && b.only(null); b.fresh(); msg = cov.w || cov.d ? "What number is it?" : ""; paint(); }
+  function fresh(){ goal = -1; met = false; b.only && b.only(null); b.fresh(); list(true); msg = cov.w || cov.d ? "What number is it?" : ""; paint(); }
   function undo(){ if(!past.length) return; const s = past.pop(); b.load(JSON.parse(s)); now = s; met = false; msg = ""; paint(); }
   return api;
 }

@@ -412,7 +412,7 @@ export const MMT_TOOLS = Object.freeze([
     achievementToolName: "same-number-new-name-student-quiz", topics: ["number"], stage: "Stage 3",
     launchUrl: "/online-quizzes/stage-3/number/same-number-new-name.html",
     supportsAdventureAttempts: false, supportsSkillBreakdown: true,
-    notes: "MA3-RN-01. masteryTopic same-number-new-name. Built by tools/primary/build.py in the simple look for Stages 2 and 3. Trading, renaming and partitioning numbers to 1 billion. Six questions at Sweet and Mild, eight at Medium and Spicy; the first go counts, then the reply helps and the student tries again. Pictures at Sweet and Mild, on request at Medium and Spicy (model:n/total). types[] in the object shape (nn-trade, nn-over, nn-many, nn-split, nn-write, nn-use) with level:x. Nothing typed or chosen is ever in the payload.",
+    notes: "MA3-RN-01. masteryTopic same-number-new-name. Built by tools/primary/build.py in the simple look for Stages 2 and 3. Trading, renaming and partitioning numbers to 1 billion. Since 2 Jan 2027 many questions are answered on the boards (folding strip, splitter, pieces to trade) and any right way is marked right. Six questions at Sweet and Mild, eight at Medium and Spicy; the first go counts, then the reply helps and the student tries again. Pictures at Sweet and Mild, on request at Medium and Spicy (model:n/total). types[] in the object shape by skill (pv-name, pv-write, pv-compare, pv-count, pv-rename: the same ids in every Stage 2 and 3 place value quiz, added together in Results, Skills; before 2 Jan 2027 they were nn-…) with level:x. Nothing typed or chosen is ever in the payload.",
   },
   {
     toolId: "same-number-new-name-stage-2-quiz", title: "Same Number, New Name: Stage 2 — Student Quiz", category: "Quiz",
@@ -420,7 +420,7 @@ export const MMT_TOOLS = Object.freeze([
     achievementToolName: "same-number-new-name-stage-2-student-quiz", topics: ["number"], stage: "Stage 2",
     launchUrl: "/online-quizzes/stage-2/number/same-number-new-name.html",
     supportsAdventureAttempts: false, supportsSkillBreakdown: true,
-    notes: "MA2-RN-01. masteryTopic same-number-new-name-stage-2. Built by tools/primary/build.py in the simple look for Stages 2 and 3. Trading, renaming and partitioning numbers to 6 digits. Six questions at Sweet and Mild, eight at Medium and Spicy; the first go counts, then the reply helps and the student tries again. Pictures at Sweet and Mild, on request at Medium and Spicy (model:n/total). types[] in the object shape (nn-trade, nn-over, nn-many, nn-split, nn-write, nn-use) with level:x. Nothing typed or chosen is ever in the payload.",
+    notes: "MA2-RN-01. masteryTopic same-number-new-name-stage-2. Built by tools/primary/build.py in the simple look for Stages 2 and 3. Trading, renaming and partitioning numbers to 6 digits. Since 2 Jan 2027 many questions are answered on the boards (folding strip, splitter, pieces to trade) and any right way is marked right. Six questions at Sweet and Mild, eight at Medium and Spicy; the first go counts, then the reply helps and the student tries again. Pictures at Sweet and Mild, on request at Medium and Spicy (model:n/total). types[] in the object shape by skill (pv-name, pv-write, pv-compare, pv-count, pv-rename: the same ids in every Stage 2 and 3 place value quiz, added together in Results, Skills; before 2 Jan 2027 they were nn-…) with level:x. Nothing typed or chosen is ever in the payload.",
   },
   {
     toolId: "between-which-two-quiz", title: "Between Which Two? — Student Quiz", category: "Quiz",

@@ -294,6 +294,9 @@ window.MMT_TOOL_FAMILIES = {
     "/worksheet-creators/stage-3/number/division-grouping.html",
     "/online-quizzes/stage-3/number/division-grouping.html"
   ],
+  "/interactive-tools/stage-3/number/fraction-of-amount-division/questions.html": [
+    "/online-quizzes/stage-3/number/fraction-of-amount-division.html"
+  ],
   "/interactive-tools/stage-3/number/fraction-of-amount-division/": [
     "/worksheet-creators/stage-3/number/fraction-of-amount-division.html",
     "/online-quizzes/stage-3/number/fraction-of-amount-division.html"
@@ -385,6 +388,9 @@ window.MMT_TOOL_FAMILIES = {
   "/interactive-tools/stage-4/number/fraction-grid-number-line/": [
     "/worksheet-creators/stage-4/number/fraction-grid-number-line.html"
   ],
+  "/interactive-tools/stage-4/number/fraction-to-percentage/questions.html": [
+    "/online-quizzes/stage-4/number/fraction-to-percentage.html"
+  ],
   "/interactive-tools/stage-4/number/fraction-to-percentage/": [
     "/worksheet-creators/stage-4/number/fraction-to-percentage.html",
     "/online-quizzes/stage-4/number/fraction-to-percentage.html"
@@ -416,6 +422,9 @@ window.MMT_TOOL_FAMILIES = {
   "/interactive-tools/stage-4/number/integer-combined-signs/": [
     "/online-quizzes/stage-4/number/integer-combined-signs.html",
     "/interactive-tools/stage-4/number/integer-combined-signs/lesson-plan.html"
+  ],
+  "/interactive-tools/stage-4/number/multiplying-fractions-area-model/questions.html": [
+    "/online-quizzes/stage-4/number/multiplying-fractions.html"
   ],
   "/interactive-tools/stage-4/number/multiplying-fractions-area-model/": [
     "/worksheet-creators/stage-4/number/multiplying-fractions.html",
@@ -453,6 +462,9 @@ window.MMT_TOOL_FAMILIES = {
   ],
 
   /* ---- Stage 4 · Algebra ---- */
+  "/interactive-tools/stage-4/algebra/collecting-like-terms/questions.html": [
+    "/online-quizzes/stage-4/algebra/collecting-like-terms.html"
+  ],
   "/interactive-tools/stage-4/algebra/collecting-like-terms/": [
     "/worksheet-creators/stage-4/algebra/collecting-like-terms.html",
     "/online-quizzes/stage-4/algebra/collecting-like-terms.html",
@@ -483,6 +495,13 @@ window.MMT_TOOL_FAMILIES = {
     "/online-quizzes/stage-4/algebra/solving-equations/solving-x-squared-equals-c.html",
     "/online-quizzes/stage-4/algebra/solving-equations/equations-mixed.html"
   ],
+  "/interactive-tools/stage-4/algebra/multi-step-double-numberline/questions.html": [
+    "/online-quizzes/stage-4/algebra/multi-step-equations/two-step.html",
+    "/online-quizzes/stage-4/algebra/multi-step-equations/two-step-grouping.html",
+    "/online-quizzes/stage-4/algebra/multi-step-equations/pronumerals-both-sides.html",
+    "/online-quizzes/stage-4/algebra/multi-step-equations/fractions-harder.html",
+    "/online-quizzes/stage-4/algebra/multi-step-equations/mixed.html"
+  ],
   "/interactive-tools/stage-4/algebra/multi-step-double-numberline/": [
     "/worksheet-creators/stage-4/algebra/multi-step-double-numberline.html",
     "/online-quizzes/stage-4/algebra/multi-step-equations/two-step.html",
@@ -490,6 +509,11 @@ window.MMT_TOOL_FAMILIES = {
     "/online-quizzes/stage-4/algebra/multi-step-equations/pronumerals-both-sides.html",
     "/online-quizzes/stage-4/algebra/multi-step-equations/fractions-harder.html",
     "/online-quizzes/stage-4/algebra/multi-step-equations/mixed.html"
+  ],
+  "/interactive-tools/stage-4/algebra/double-numberline/questions.html": [
+    "/online-quizzes/stage-4/algebra/double-numberline/student-quiz.html",
+    "/online-quizzes/stage-4/algebra/double-numberline/student-quiz-add-subtract.html",
+    "/online-quizzes/stage-4/algebra/double-numberline/student-quiz-mult-div.html"
   ],
   "/interactive-tools/stage-4/algebra/double-numberline/": [
     "/worksheet-creators/stage-4/algebra/double-numberline.html",
@@ -523,10 +547,16 @@ window.MMT_TOOL_FAMILIES = {
     "/online-quizzes/stage-4/algebra/letters-and-terms/factorising.html",
     "/online-quizzes/stage-4/algebra/letters-and-terms/algebraic-techniques-mixed.html"
   ],
+  "/interactive-tools/stage-4/algebra/number-groups/questions.html": [
+    "/online-quizzes/stage-4/algebra/number-groups.html"
+  ],
   "/interactive-tools/stage-4/algebra/number-groups/": [
     "/worksheet-creators/stage-4/algebra/number-groups.html",
     "/online-quizzes/stage-4/algebra/number-groups.html",
     "/interactive-tools/stage-4/algebra/number-groups/lesson-plan.html"
+  ],
+  "/interactive-tools/stage-4/algebra/substitution/questions.html": [
+    "/online-quizzes/stage-4/algebra/substitution.html"
   ],
   "/interactive-tools/stage-4/algebra/substitution/": [
     "/worksheet-creators/stage-4/algebra/substitution.html",
@@ -565,9 +595,15 @@ window.MMT_TOOL_FAMILIES = {
   ],
 
   /* ---- Stage 4 · Measurement and space ---- */
+  "/interactive-tools/stage-4/measurement-space/area-of-a-parallelogram/questions.html": [
+    "/online-quizzes/stage-4/measurement-space/area-of-a-parallelogram.html"
+  ],
   "/interactive-tools/stage-4/measurement-space/area-of-a-parallelogram/": [
     "/worksheet-creators/stage-4/measurement-space/area-of-a-parallelogram.html",
     "/online-quizzes/stage-4/measurement-space/area-of-a-parallelogram.html"
+  ],
+  "/interactive-tools/stage-4/measurement-space/area-of-a-trapezium/questions.html": [
+    "/online-quizzes/stage-4/measurement-space/area-of-a-trapezium.html"
   ],
   "/interactive-tools/stage-4/measurement-space/area-of-a-trapezium/": [
     "/worksheet-creators/stage-4/measurement-space/area-of-a-trapezium.html",
@@ -697,6 +733,9 @@ window.MMT_TOOL_FAMILIES = {
     "/worksheet-creators/stage-5/number/compound-interest.html",
     "/online-quizzes/stage-5/number/compound-interest.html"
   ],
+  "/interactive-tools/stage-4/measurement-space/area-of-a-circle/questions.html": [
+    "/online-quizzes/stage-4/measurement-space/area-of-a-circle.html"
+  ],
   "/interactive-tools/stage-4/measurement-space/area-of-a-circle/": [
     "/worksheet-creators/stage-4/measurement-space/area-of-a-circle.html",
     "/online-quizzes/stage-4/measurement-space/area-of-a-circle.html"
@@ -707,9 +746,15 @@ window.MMT_TOOL_FAMILIES = {
     "/online-quizzes/stage-4/measurement-space/area-of-shapes/sectors-and-joined-shapes.html",
     "/online-quizzes/stage-4/measurement-space/area-of-shapes/area-mixed.html"
   ],
+  "/interactive-tools/stage-4/measurement-space/circumference-of-a-circle/questions.html": [
+    "/online-quizzes/stage-4/measurement-space/circumference.html"
+  ],
   "/interactive-tools/stage-4/measurement-space/circumference-of-a-circle/": [
     "/worksheet-creators/stage-4/measurement-space/circumference-of-a-circle.html",
     "/online-quizzes/stage-4/measurement-space/circumference.html"
+  ],
+  "/interactive-tools/stage-4/measurement-space/area-of-a-triangle/questions.html": [
+    "/online-quizzes/stage-4/measurement-space/area-of-a-triangle.html"
   ],
   "/interactive-tools/stage-4/measurement-space/area-of-a-triangle/": [
     "/worksheet-creators/stage-4/measurement-space/area-of-a-triangle.html",
@@ -803,6 +848,9 @@ window.MMT_TOOL_FAMILIES = {
     "/online-quizzes/stage-4/measurement-space/angle-chase/parallel-lines.html",
     "/online-quizzes/stage-4/measurement-space/angle-chase/reason-it-out.html",
     "/online-quizzes/stage-4/measurement-space/angle-chase/mixed.html"
+  ],
+  "/interactive-tools/stage-4/measurement-space/angles-parallel-lines/questions.html": [
+    "/online-quizzes/stage-4/measurement-space/parallel-lines-slide-turn-explain.html"
   ],
   "/interactive-tools/stage-4/measurement-space/angles-parallel-lines/": [
     "/worksheet-creators/stage-4/measurement-space/parallel-lines-slide-turn-explain.html",

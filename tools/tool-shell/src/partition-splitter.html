@@ -15,7 +15,7 @@
     .stmt .g{ color:var(--green-dark); } .stmt .L{ color:var(--blue-dark); } .stmt .R{ color:var(--orange-dark); } .stmt .q{ color:var(--line-soft); }
     .stmt .pl{ font-family:var(--uiFont); font-size:.55em; font-weight:850; color:var(--muted); }
     #chart{ position:absolute; inset:0; display:flex; flex-direction:column; justify-content:center; padding:0 4px; }
-    .pvRow{ display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); position:relative; }
+    .pvRow{ display:grid; grid-template-columns:repeat(var(--P,6),minmax(0,1fr)); position:relative; }
     .pvLab{ text-align:center; font-weight:900; font-size:clamp(.66rem,1vw,.84rem); color:var(--muted); line-height:1.15; padding:0 2px 6px; }
     .pvLab.on{ color:var(--line); }
     .cellBox{ position:relative; margin:0 3px; border:2px solid #cbd5e1; border-radius:14px; background:linear-gradient(180deg,#fff,#f8fafc);
@@ -30,7 +30,7 @@
       color:var(--red); background:#fff; border:1.5px solid rgba(220,38,38,.35); border-radius:10px; padding:2px 10px; white-space:nowrap; animation:annIn .3s ease; z-index:3; }
     @keyframes annIn{ from{ opacity:0; transform:translate(-50%,5px); } to{ opacity:1; transform:translateX(-50%); } }
     .ann.g{ color:var(--green-dark); border-color:rgba(21,128,61,.35); }
-    .blocks{ display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); margin-top:8px; height:var(--blkH,64px); }
+    .blocks{ display:grid; grid-template-columns:repeat(var(--P,6),minmax(0,1fr)); margin-top:8px; height:var(--blkH,64px); }
     .blk{ display:flex; align-items:center; justify-content:center; opacity:.95; transition:opacity .3s ease; height:var(--blkH,64px); min-width:0; overflow:hidden; }
     .blk svg{ height:100%; width:100%; display:block; }
     .blk.off{ opacity:0; }
@@ -66,7 +66,7 @@
     /* phones: the place names as H, T, O, and two lines kept for the sentence so the board stays still */
     @media (max-width:480px){ .pvLab .lg, .braceLab.one .lg{ display:none; } .pvLab::after, .braceLab.one .w::after{ content:attr(data-s); font-size:.76rem; letter-spacing:0; } .pvLab{ padding-bottom:9px; } .cellBox{ margin:0 2px; border-radius:11px; } .stmt{ height:2.7em; } .stmt .pl{ font-size:.66em; } .stmt .stIn{ flex-wrap:wrap; align-content:center; line-height:1.15; max-height:100%; } }
     .flyCarry{ position:fixed; z-index:200; left:0; top:0; font-family:var(--mathFont); font-weight:700; color:var(--red); pointer-events:none; text-shadow:0 2px 0 #fff; }
-    .gGrid{ display:grid; grid-template-columns:repeat(6,1fr); gap:5px; }
+    .gGrid{ display:grid; grid-template-columns:repeat(var(--PG,6),minmax(0,1fr)); gap:5px; }
     .gGrid label{ display:flex; flex-direction:column; align-items:center; gap:3px; font-size:.64rem; font-weight:900; color:var(--muted); text-align:center; line-height:1.1; }
     .gGrid input{ width:100%; height:42px; text-align:center; font-family:var(--mathFont); font-size:1.25rem; font-weight:700; color:var(--blue-dark);
       border:1.5px solid var(--border); border-radius:10px; -moz-appearance:textfield; background:#fff; }
@@ -96,6 +96,9 @@
                 <option value="4" selected>Four digits</option>
                 <option value="5">Five digits</option>
                 <option value="6">Six digits</option>
+                <option value="7">Seven digits: millions</option>
+                <option value="8">Eight digits: ten millions</option>
+                <option value="9">Nine digits: to 1 billion</option>
               </select>
             </label>
             <p class="settingsNote">Random groups start from a number and un-trade one or two columns, so one column holds more than 9.</p>
@@ -176,11 +179,11 @@
   const reduceMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const rnd = (lo, hi) => lo + Math.floor(Math.random() * (hi - lo + 1));
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
-  const P = 6;
-  const NAMES = ["hundred thousands", "ten thousands", "thousands", "hundreds", "tens", "ones"];
-  const ABB = ["HTh", "TTh", "Th", "H", "T", "O"];
-  const ONE = ["hundred thousand", "ten thousand", "thousand", "hundred", "ten", "one"];
-  const VAL = [100000, 10000, 1000, 100, 10, 1];
+  /* the places on the board: six, or up to nine when the numbers go into the millions (Settings, Size of number) */
+  const ALL = { NAMES:["hundred millions", "ten millions", "millions", "hundred thousands", "ten thousands", "thousands", "hundreds", "tens", "ones"], ABB:["HM", "TM", "M", "HTh", "TTh", "Th", "H", "T", "O"], ONE:["hundred million", "ten million", "million", "hundred thousand", "ten thousand", "thousand", "hundred", "ten", "one"], VAL:[1e8, 1e7, 1e6, 100000, 10000, 1000, 100, 10, 1] };
+  let P, NAMES, ABB, ONE, VAL;
+  function places(n){ P = n; [NAMES, ABB, ONE, VAL] = ["NAMES", "ABB", "ONE", "VAL"].map(k => ALL[k].slice(9 - n)); const r = document.documentElement.style; r.setProperty("--P", n); r.setProperty("--PG", n > 8 ? 5 : n > 6 ? 4 : 6); }
+  places(6);
   /* numbers as NESA writes them: 2100, and 12 100 */
   const fmt = n => String(n).length < 5 ? String(n) : String(n).replace(/\B(?=(\d{3})+(?!\d))/g, "\u00a0");
   const nm = (i, n) => n === 1 ? ONE[i] : NAMES[i];
@@ -195,6 +198,7 @@
   const S = { counts:[0, 0, 0, 3, 14, 25], home:[0, 0, 0, 3, 14, 25], hist:[], by:"", names:[], pos:[5], live:null, drag:null, mode:"reg", step:0, busy:null, set:{ size:"4", blocks:true, predict:false } };
   const STORE = "mmt.partition.v2";
   try { const sv = JSON.parse(localStorage.getItem(STORE) || "null"); if(sv && sv.set) Object.assign(S.set, sv.set); if(sv && ["reg", "ren"].includes(sv.mode)) S.mode = sv.mode; } catch(e){}
+  if(+S.set.size > 6){ places(+S.set.size); S.counts = Array(P).fill(0); [2, 13, 12].forEach((v, i) => S.counts[i] = v); S.home = S.counts.slice(); S.pos = [P - 1]; }
   const save = () => { try { localStorage.setItem(STORE, JSON.stringify({ set:S.set, mode:S.mode })); } catch(e){} };
   const total = c => c.reduce((t, v, i) => t + v * VAL[i], 0);
 
@@ -277,16 +281,16 @@
   function buildChart(){
     $("labRow").innerHTML = NAMES.map((n, i) => `<div class="pvLab" data-i="${i}" data-s="${ABB[i]}" title="${n}"><span class="lg">${n.replace(" ", "<br>")}</span></div>`).join("");
     $("cellRow").innerHTML = NAMES.map((n, i) => `<div class="cellBox" data-i="${i}"><div class="digit" id="d${i}"></div></div>`).join("");
-    $("blkRow").innerHTML = NAMES.map((n, i) => `<div class="blk" data-i="${i}">${blockSVG(i)}</div>`).join("");
+    $("blkRow").innerHTML = NAMES.map((n, i) => `<div class="blk" data-i="${i}">${P === 6 ? blockSVG(i) : ""}</div>`).join("");
   }
   function fit(){
     const wrap = $("boardWrap"), H = wrap.clientHeight, W = wrap.clientWidth;
-    const blk = S.set.blocks ? clamp(H * .16, 34, 80) : 0;
+    const bl = S.set.blocks && P === 6, blk = bl ? clamp(H * .16, 34, 80) : 0;      /* there is no block for a million */
     const br = S.mode === "ren" ? 66 : 44;
     const cellH = clamp(H - 44 - br - blk - 24, 64, 220);
     const ch = $("chart"); ch.style.setProperty("--brH", br + "px"); ch.style.setProperty("--cellH", cellH + "px"); ch.style.setProperty("--blkH", blk + "px");
-    ch.style.setProperty("--digFs", Math.min(cellH * .5, W / 6 / 2.1) + "px");
-    $("blkRow").hidden = !S.set.blocks;
+    ch.style.setProperty("--digFs", Math.min(cellH * .5, W / P / (P > 6 ? 1.75 : 2.1)) + "px");
+    $("blkRow").hidden = !bl;
   }
   function cellRect(i){ return $("cellRow").querySelector(`.cellBox[data-i="${i}"]`).getBoundingClientRect(); }
   function digitHTML(v, isLead){
@@ -521,17 +525,17 @@
   function randomGroups(){
     const d = +S.set.size;
     for(let tries = 0; tries < 100; tries++){
-      const N = rnd(Math.pow(10, d - 1), Math.pow(10, d) - 1);
+      const big = d > 6, N = big ? rnd(Math.pow(10, d - 4), Math.pow(10, d - 3) - 1) * 1000 : rnd(Math.pow(10, d - 1), Math.pow(10, d) - 1);      /* in the millions: whole thousands */
       const c = String(N).padStart(P, "0").split("").map(Number);
       const k = rnd(1, 2);
       let did = 0;
       for(let n = 0; n < 8 && did < k; n++){
-        const i = rnd(P - d, P - 2);
+        const i = rnd(P - d, big ? P - 5 : P - 2);
         if(c[i] > 0){ const m = rnd(1, Math.min(c[i], 2)); c[i] -= m; c[i + 1] += 10 * m; if(c[i + 1] <= 99) did++; else { c[i] += m; c[i + 1] -= 10 * m; } }
       }
       if(did && c.some(v => v > 9) && c.every(v => v <= 99)) return c;
     }
-    return [0, 0, 0, 3, 14, 25];
+    return Array(P).fill(0).map((v, i) => P > 6 ? [2, 13, 12][i] || 0 : [0, 0, 0, 3, 14, 25][i]);
   }
 
   /* ------------------------------------------------------------ panel */
@@ -542,7 +546,7 @@
         inp.value = inp.value.replace(/\D/g, "").slice(0, 3);
         const c = S.counts.slice(); c[+inp.dataset.i] = inp.value === "" ? 0 : +inp.value;
         const T = trades(c);
-        if(T.final[0] > 9){ $("qMsg").textContent = "That number is too big for this board (more than 999 999)."; $("qMsg").hidden = false; return; }
+        if(T.final[0] > 9){ $("qMsg").textContent = "That number is too big for this board (more than " + fmt(Math.pow(10, P) - 1) + ")."; $("qMsg").hidden = false; return; }
         if(total(c) === 0){ $("qMsg").textContent = "Type at least one group."; $("qMsg").hidden = false; return; }
         $("qMsg").hidden = true; setCounts(c);
       });
@@ -555,10 +559,10 @@
     });
   }
   $("randBtn").addEventListener("click", () => setCounts(randomGroups()));
-  $("clearBtn").addEventListener("click", () => { S.counts = [0, 0, 0, 0, 0, 1]; setCounts(S.counts); $("gGrid").querySelector("input").focus(); });
+  $("clearBtn").addEventListener("click", () => { S.counts = Array(P).fill(0); S.counts[P - 1] = 1; setCounts(S.counts); $("gGrid").querySelector("input").focus(); });
   document.querySelectorAll(".modeBtn").forEach(b => b.addEventListener("click", () => setMode(b.dataset.mode)));
   $("sizeSel").value = S.set.size; $("blocksToggle").checked = S.set.blocks; $("predictToggle").checked = S.set.predict;
-  $("sizeSel").addEventListener("change", e => { S.set.size = e.target.value; save(); setCounts(randomGroups()); });
+  $("sizeSel").addEventListener("change", e => { S.set.size = e.target.value; save(); const n = Math.max(6, +S.set.size); stopBusy(); if(n !== P){ places(n); S.counts = randomGroups(); S.pos = [P - 1]; buildChart(); buildInputs(); } setCounts(randomGroups()); fit(); paint(); });
   $("blocksToggle").addEventListener("change", e => { S.set.blocks = e.target.checked; save(); fit(); paint(); });
   $("predictToggle").addEventListener("change", e => { S.set.predict = e.target.checked; save(); newStart(); rebuild(); paint(); });
 
@@ -569,7 +573,7 @@
     modes:{ "1":() => setMode("reg"), "2":() => setMode("ren") }
   });
 
-  window.__PS__ = { S, trades, total, setCounts, randomGroups, setMode, go, trade, takeName, partsOf, allNames, next, back, again, showAll, get ST(){ return ST; }, shell:() => shell };
+  window.__PS__ = { S, trades, total, setCounts, randomGroups, places:() => P, setMode, go, trade, takeName, partsOf, allNames, next, back, again, showAll, get ST(){ return ST; }, shell:() => shell };
   buildChart(); buildInputs(); fit(); rebuild(); paint();
   if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => { fit(); paint(); });
 })();

@@ -621,23 +621,23 @@ window.MMT_TOOL_LINKS = {
       kind: "Teacher tool",
       url: "/interactive-tools/stage-3/number/same-number-new-name/?stage=2",
       ideas: ["partition-4-digits", "rename-6-digits"],
-      note: "Same Number, New Name with numbers to 6 digits: 476 is 47 tens and 6 ones. Trade ten of these for one of those with pieces that join and come apart, then fold a name away on a folding strip. One question at a time, read aloud if you want.",
+      note: "Same Number, New Name with numbers to 6 digits: 476 is 47 tens and 6 ones. Carry ten tens over the line and they join as 1 hundred; push two digits together and a name folds away. Every name the class finds is listed. Goals at each level, then questions, with a worksheet creator and a student quiz.",
       tags: ["partition splitter", "partitioning", "renaming", "regrouping", "trading", "place value", "hundreds", "tens", "number expander", "read aloud", "stage 2"]
     },
     {
-      title: "Same Number, New Name — One-page Worksheet",
+      title: "Same Number, New Name — Worksheet Creator",
       kind: "Worksheet maker",
       url: "/worksheet-creators/stage-3/number/same-number-new-name.html?stage=2",
       ideas: ["partition-4-digits", "rename-6-digits"],
-      note: "One page for each level, large print, new numbers every time, with an answer page. Numbers to 6 digits.",
-      tags: ["worksheet generator", "printable", "one page", "large print", "renaming", "partitioning", "place value", "answer key", "stage 2"]
+      note: "Eight kinds of task, as many of each as you like, a sheet for each level, with answers: draw the splitter, ring tens, read a strip, write it in digits, compare, count back past a zero, find other names, put mistakes right. Numbers to 6 digits.",
+      tags: ["worksheet creator", "worksheet generator", "printable", "large print", "renaming", "partitioning", "place value", "answer key", "stage 2"]
     },
     {
       title: "Same Number, New Name — Student Quiz",
       kind: "Student quiz",
       url: "/online-quizzes/stage-2/number/same-number-new-name.html",
       ideas: ["partition-4-digits", "rename-6-digits"],
-      note: "Six to eight questions, Sweet to Spicy: trade, fold and rename numbers to 6 digits. Each question can be read aloud. The first go counts. Saves to the student dashboard.",
+      note: "Six to eight questions, Sweet to Spicy, many of them made by hand: fold the strip, drag the splitter, trade the pieces. Numbers to 6 digits. Each question can be read aloud. The first go counts. Saves to the student dashboard.",
       tags: ["quiz", "renaming", "partitioning", "place value", "read aloud", "saves to dashboard", "stage 2"]
     },
     {
@@ -1447,12 +1447,12 @@ window.MMT_TOOL_LINKS = {
       tags: ["hectare", "hectares", "square kilometre", "square metre", "units of area", "rows of squares", "stage 3"]
     },
     {
-      title: "Can You Make It a Rectangle? Area of a Parallelogram",
+      title: "Parallelogram Questions",
       kind: "Teacher tool",
-      url: "/interactive-tools/stage-4/measurement-space/area-of-a-parallelogram/",
+      url: "/interactive-tools/stage-4/measurement-space/area-of-a-parallelogram/questions.html",
       ideas: ["rectangles"],
-      note: "Cut it, move a piece, and there is still the same amount of paper. Three parts. Rows of squares: how many in a row, how many rows, half squares (5.5 by 4), and a missing height. Cut and slide: choose the cut from three, and see what each one does; drag the piece to the other end; why the sloping side isn’t a side of the rectangle; strips when it leans past its base; and two different rectangles from one shape. A rhombus: four pieces from its diagonals make a rectangle, which diagonal to halve, and a rhombus as a parallelogram. The class decides first, and wrong ideas are tried on the board. Every part ends in Explore, with the top, the base and the cut to slide. Type your own.",
-      tags: ["area", "parallelograms", "rhombus", "rectangles", "squares", "rows of squares", "cut and slide", "strips", "base times height", "perpendicular height", "sloping side", "rearrangement", "diagonals", "half squares", "work backwards", "derivation", "misconceptions", "visual"]
+      note: "Questions to check, after the board: rows of squares and half squares, which cut makes a rectangle, the slanted side that isn't the height, one that leans past its base, and a rhombus from its diagonals. The class decides first, and every choice has a reply.",
+      tags: ["area", "parallelogram", "rhombus", "questions", "rows of squares", "base times height", "check for understanding"]
     },
     {
       title: "Area of a Parallelogram & Rhombus (Student Quiz)",
@@ -1525,8 +1525,8 @@ window.MMT_TOOL_LINKS = {
       kind: "Teacher tool",
       url: "/interactive-tools/stage-4/measurement-space/area-of-a-parallelogram/",
       ideas: ["parallelogram"],
-      note: "Cut it, move a piece, and there is still the same amount of paper. Three parts. Rows of squares: how many in a row, how many rows, half squares (5.5 by 4), and a missing height. Cut and slide: choose the cut from three, and see what each one does; drag the piece to the other end; why the sloping side isn’t a side of the rectangle; strips when it leans past its base; and two different rectangles from one shape. A rhombus: four pieces from its diagonals make a rectangle, which diagonal to halve, and a rhombus as a parallelogram. The class decides first, and wrong ideas are tried on the board. Every part ends in Explore, with the top, the base and the cut to slide. Type your own.",
-      tags: ["area", "parallelograms", "rhombus", "rectangles", "squares", "rows of squares", "cut and slide", "strips", "base times height", "perpendicular height", "sloping side", "rearrangement", "diagonals", "half squares", "work backwards", "derivation", "misconceptions", "visual"]
+      note: "A board to work on. Cut a parallelogram anywhere, at any slant, and slide either piece to the other side: cut it straight up and it's a rectangle with the same base, height and area; cut it at a slant and it's another parallelogram. Lean it over and watch the slanted side grow while the area stays the same. Put a rhombus in a box, swing the four corners round on to it, and slide the place where its diagonals cross to make a kite. Keep what you find in a table, type your own, and try things at four levels: any way that works is right. Nothing to press Next on; questions to check are on a page of their own.",
+      tags: ["area", "parallelogram", "base times height", "cut and slide", "cut anywhere", "rectangle", "slanted side", "perpendicular height", "lean", "same area", "rhombus", "kite", "diagonals", "half the box", "drag", "hands-on", "try this", "misconceptions", "your own shape"]
     },
     {
       title: "Area of a Parallelogram & Rhombus (Student Quiz)",
@@ -1557,8 +1557,8 @@ window.MMT_TOOL_LINKS = {
       kind: "Teacher tool",
       url: "/interactive-tools/stage-4/measurement-space/area-of-a-triangle/",
       ideas: ["triangle"],
-      note: "However a triangle looks, two of it make the rectangle. Three parts. In a rectangle: say how much of it the triangle is, then turn the corner pieces in; three different triangles in the same rectangle; and the top past the end of the base. Two of them: turn a copy, slide it or flip it, against any of its three sides; the height outside; and a missing height. Slide the top: does the area change, do longer sides mean more area, slide it to make it easy, and share a triangle into equal parts. The class decides first, and wrong ideas are tried on the board. Every part ends in Explore, with the top to slide. Type your own.",
-      tags: ["area", "triangles", "half the rectangle", "half base times height", "two copies", "parallelograms", "rectangles", "turn a copy", "same base same height", "slide the top", "obtuse", "height outside", "missing height", "share a triangle", "work backwards", "derivation", "misconceptions", "visual"]
+      note: "A board to work on. Put a triangle in a rectangle and swing the two white corners round their pins: they cover it exactly, wherever its top is. Swing a copy of any triangle round any of its three sides to make a parallelogram, and find the ones that make a rectangle, a rhombus or a square. Slide the top along its line, past the end of the base if you like: its sides change, and its area doesn't. Keep what you find in a table, type your own, and try things at four levels: any way that works is right. Nothing to press Next on; questions to check are on a page of their own.",
+      tags: ["area", "triangle", "half the rectangle", "half base times height", "swing the corners", "two copies", "parallelogram", "any side as the base", "same base same height", "slide the top", "height outside", "obtuse", "right angle", "isosceles", "drag", "hands-on", "try this", "misconceptions", "your own triangle"]
     }
   ],
 
@@ -1865,7 +1865,7 @@ window.MMT_TOOL_LINKS = {
       kind: "Student quiz",
       url: "/online-quizzes/stage-4/measurement-space/reading-a-protractor.html",
       ideas: ["protractor", "measure-angles"],
-      note: "Drag the protractor onto the angle (it snaps to the vertex), then read the right scale. Reflex angles and angle types too; a reading off the wrong scale is named. Saves to the student dashboard.",
+      note: "Drag the protractor on to the angle (it snaps to the vertex). Each arm is on a number, and the size of the angle is the difference between them. Reflex angles and angle types too; an answer that is only the number on one arm is told what the other arm is on. Saves to the student dashboard.",
       tags: ["quiz", "protractor", "measuring angles"]
     },
     {
@@ -2131,12 +2131,12 @@ window.MMT_TOOL_LINKS = {
       tags: ["printable", "poster", "times table chart", "timestable chart", "multiplication chart", "multiplication grid", "times tables", "classroom display", "desk chart", "laminate", "patterns", "multiples", "square numbers", "fill in"]
     },
     {
-      title: "How Much Is One Part? Fraction of an Amount",
+      title: "Fraction of an Amount Questions",
       kind: "Teacher tool",
-      url: "/interactive-tools/stage-3/number/fraction-of-amount-division/",
+      url: "/interactive-tools/stage-3/number/fraction-of-amount-division/questions.html",
       ideas: ["brackets-order", "equivalent-sentences"],
-      note: "Five ways to write one picture: 2/5 of 20, 2 × 1/5 of 20, 2 × (20 ÷ 5), (20 ÷ 5) × 2 and 20/5 × 2. On Write it: find each part of the sentence on the bar, choose the odd one out, see why (2 × 20) ÷ 5 is the same, and decide whether 10 × 2/5 is always 2/5 of 10.",
-      tags: ["fraction of an amount", "fraction of a quantity", "unit fractions", "fraction as division", "divide then multiply", "bar model", "tape diagram", "equal parts", "find the whole", "work backwards", "build up to the whole", "number sentences", "brackets", "order of operations", "halves quarters fifths tenths", "measures", "hours and minutes", "compare", "visual", "whole-class teaching"]
+      note: "Questions to check, after the board: one part and then the rest, minutes and centimetres, the whole from a part, five ways to write 3/4 of 24, and a big fraction of a small amount. The class decides first, and every choice has a reply.",
+      tags: ["fraction of an amount", "questions", "order of operations", "divide then multiply", "equivalent number sentences", "check for understanding"]
     },
     {
       title: "Fraction of an Amount \u2014 Worksheet Creator",
@@ -2355,8 +2355,8 @@ window.MMT_TOOL_LINKS = {
       kind: "Teacher tool",
       url: "/interactive-tools/stage-3/number/same-number-new-name/",
       ideas: ["partition-billion", "millions"],
-      note: "One number, many names: 3 400 000 is 34 hundred thousands. Trade it: ten of these for one of those, both ways, with pieces that join and come apart. Fold it: fold a name away on a folding strip; the digits stay where they are. One question at a time, read aloud if you want, Sweet to Spicy, with a five-question check of where to start, and a page for your own number. Partition Splitter covers the same idea with groups you type in yourself.",
-      tags: ["partition splitter", "partitioning", "renaming", "regrouping", "trading", "place value", "number expander", "non-standard partitioning", "millions", "billion", "read aloud", "where do we start", "your own number", "stage 3"]
+      note: "One number, many names: 3 400 000 is 34 hundred thousands. Trade it: carry ten of these over the line and they join as one of those, or carry one the other way and it comes apart. Fold it: push two digits together and a name folds away; the digits never move. Count in any part, so 3 000 000 as 300 ten thousands has one to take. The ways and names the class finds are listed. Four goals at each level, then questions, with a five-question check of where to start. Put any number on the board. In Partition Splitter one splitter is dragged through the number.",
+      tags: ["partition splitter", "partitioning", "renaming", "regrouping", "trading", "place value", "number expander", "non-standard partitioning", "millions", "billion", "read aloud", "where do we start", "goals", "drag", "whole-class teaching", "your own number", "stage 3"]
     },
     {
       title: "Same Number, New Name — Hands-on Lesson",
@@ -2367,19 +2367,19 @@ window.MMT_TOOL_LINKS = {
       tags: ["lesson plan", "hands-on", "printable", "folding strip", "number expander", "base-ten blocks", "diagnostic", "exit question"]
     },
     {
-      title: "Same Number, New Name — One-page Worksheet",
+      title: "Same Number, New Name — Worksheet Creator",
       kind: "Worksheet maker",
       url: "/worksheet-creators/stage-3/number/same-number-new-name.html",
       ideas: ["partition-billion"],
-      note: "One page for each level, large print, new numbers every time, with an answer page: lots of ten to ring, strips to read, gaps to fill, mistakes to put right, and five names to find for one number.",
-      tags: ["worksheet generator", "printable", "one page", "large print", "renaming", "partitioning", "place value", "answer key", "stage 3"]
+      note: "Eight kinds of task, as many of each as you like, a sheet for each level, with answers: draw the splitter, ring tens, trade and draw it, read a strip, write it in digits, compare, count back past a zero, find other names, put mistakes right, explain. Help: the whole picture, some of it, or none. Print this board puts the board on it.",
+      tags: ["worksheet creator", "worksheet generator", "printable", "large print", "renaming", "partitioning", "place value", "answer key", "stage 3"]
     },
     {
       title: "Same Number, New Name — Student Quiz",
       kind: "Student quiz",
       url: "/online-quizzes/stage-3/number/same-number-new-name.html",
       ideas: ["partition-billion"],
-      note: "Six to eight questions, Sweet to Spicy, in the same simple look as the tool: trade, fold and rename numbers to 1 billion. Each question can be read aloud. Pictures at Sweet and Mild, on request at Medium and Spicy. The first go counts. Saves to the student dashboard.",
+      note: "Six to eight questions, Sweet to Spicy, many of them made by hand: fold the strip, drag the splitter, trade the pieces. Any right way is marked right. Numbers to 1 billion. Each question can be read aloud. Pictures on request at Medium and Spicy. The first go counts. Saves to the student dashboard.",
       tags: ["quiz", "renaming", "partitioning", "place value", "read aloud", "saves to dashboard", "stage 3"]
     },
     {
@@ -2387,7 +2387,7 @@ window.MMT_TOOL_LINKS = {
       kind: "Teacher tool",
       url: "/interactive-tools/stage-3/number/partition-splitter/",
       ideas: ["partition-billion"],
-      note: "Non-standard partitioning by hand. Rename: drag the splitter through a number and its name changes as you go, so 628 is 62 tens and 8 ones, then 6 hundreds and 28 ones. Use more than one splitter. Regroup: drag a number left to trade ten for one, or right to break one into ten. Numbers to 999 999.",
+      note: "Non-standard partitioning by hand. Rename: drag the splitter through a number and its name changes as you go, so 628 is 62 tens and 8 ones, then 6 hundreds and 28 ones. Use more than one splitter. Regroup: drag a number left to trade ten for one, or right to break one into ten. Three digits to nine: numbers to 1 billion.",
       tags: ["partition splitter", "partitioning", "non-standard partitioning", "non-standard form", "regrouping", "renaming", "trading", "standard form", "place value chart", "base-ten blocks", "whole-class teaching", "stage 3"]
     },
     {
@@ -2495,8 +2495,8 @@ window.MMT_TOOL_LINKS = {
       kind: "Teacher tool",
       url: "/interactive-tools/stage-3/number/fraction-of-amount-division/",
       ideas: ["fraction-division"],
-      note: "One part is a division: 1/5 of 20 is 20 ÷ 5. On Write it, find 20 ÷ 5 and 2 × (20 ÷ 5) on the bar, and see that 20/5 in 20/5 × 2 is the same one part.",
-      tags: ["fraction of an amount", "fraction of a quantity", "unit fractions", "fraction as division", "divide then multiply", "bar model", "tape diagram", "equal parts", "find the whole", "work backwards", "build up to the whole", "number sentences", "brackets", "order of operations", "halves quarters fifths tenths", "measures", "hours and minutes", "compare", "visual", "whole-class teaching"]
+      note: "A board to work on. A bar is the amount. Drag one purple cut and every part changes size with it; drag along the bar to take as many parts as you need; drag the end to change the amount. So 24 in 4 parts is 6 in each, and 3 parts are 18; and if 3 parts are 27, the whole is 36. Go past the whole, to 5 quarters of 20. Then put two amounts side by side: a smaller fraction can be more. Keep what you find in a table, type your own, and try things at four levels: any way that works is right. Nothing to press Next on; questions to check are on a page of their own.",
+      tags: ["fractions", "fraction of an amount", "fraction of a quantity", "one part", "divide then multiply", "unit fraction", "share", "bar model", "find the whole", "work backwards", "improper fractions", "past the whole", "compare", "which is more", "drag", "hands-on", "try this", "misconceptions", "your own amount"]
     },
     {
       title: "Fraction of an Amount \u2014 Worksheet Creator",
@@ -2553,8 +2553,16 @@ window.MMT_TOOL_LINKS = {
       kind: "Teacher tool",
       url: "/interactive-tools/stage-3/number/fraction-of-amount-division/",
       ideas: ["fraction-of-quantity", "build-whole"],
-      note: "A bar is the whole amount. Cut it into 5 equal parts, and one part of 20 is 20 ÷ 5. Find it: a quarter of 20, two fifths of 20, three quarters of 1 hour or 1 metre, and then the whole from a part: 3/4 of a number is 18. Which is more?: the same fraction of two amounts, a smaller fraction that gives more, and one amount as a part of two different wholes. The class decides first, and wrong ideas are drawn as bars. Halves, quarters, fifths and tenths to start with; thirds, sixths and eighths in Settings. Every part ends in Explore: slide the shading or the end of the bar. Type your own.",
-      tags: ["fraction of an amount", "fraction of a quantity", "unit fractions", "fraction as division", "divide then multiply", "bar model", "tape diagram", "equal parts", "find the whole", "work backwards", "build up to the whole", "number sentences", "brackets", "order of operations", "halves quarters fifths tenths", "measures", "hours and minutes", "compare", "visual", "whole-class teaching"]
+      note: "A board to work on. A bar is the amount. Drag one purple cut and every part changes size with it; drag along the bar to take as many parts as you need; drag the end to change the amount. So 24 in 4 parts is 6 in each, and 3 parts are 18; and if 3 parts are 27, the whole is 36. Go past the whole, to 5 quarters of 20. Then put two amounts side by side: a smaller fraction can be more. Keep what you find in a table, type your own, and try things at four levels: any way that works is right. Nothing to press Next on; questions to check are on a page of their own.",
+      tags: ["fractions", "fraction of an amount", "fraction of a quantity", "one part", "divide then multiply", "unit fraction", "share", "bar model", "find the whole", "work backwards", "improper fractions", "past the whole", "compare", "which is more", "drag", "hands-on", "try this", "misconceptions", "your own amount"]
+    },
+    {
+      title: "Fraction of an Amount Questions",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-3/number/fraction-of-amount-division/questions.html",
+      ideas: ["fraction-of-quantity", "build-whole"],
+      note: "Questions to check, after the board: one part and then the rest, minutes and centimetres, the whole from a part, five ways to write 3/4 of 24, and a big fraction of a small amount. The class decides first, and every choice has a reply.",
+      tags: ["fraction of an amount", "questions", "order of operations", "divide then multiply", "equivalent number sentences", "check for understanding"]
     },
     {
       title: "Fraction of an Amount \u2014 Worksheet Creator",
@@ -2620,24 +2628,48 @@ window.MMT_TOOL_LINKS = {
       kind: "Teacher tool",
       url: "/interactive-tools/stage-4/algebra/number-groups/",
       ideas: ["laws-properties"],
-      note: "Each bar is one group, and bars of the same length go into one pile. Four tabs. Count the groups (numbers): 3 × 7 + 2 × 7 + 5 × 7 is 10 groups of 7, not 10 × 21; a 6 on its own is one group of 6; 3 × 14 + 2 × 7, where each 14 is cut into two 7s. Any size: 3x + 2x, counted without knowing how long x is; x on its own; a missing term; a total that tells you x. Take some away: 7x − 2x, 5x − x, then 3x − 5x with pairs that make 0. Same size?: 3x + 4 and 7x, x² and x. The class decides first at every step, Sweet to Spicy. Every tab ends in Explore, with a size to slide and challenges, and you can type your own.",
-      tags: ["like terms", "collecting like terms", "coefficients", "equal groups", "groups of", "number groups", "distributive", "generalising", "simplifying", "pronumerals", "zero pairs", "negatives", "x squared", "always sometimes never", "missing term", "bar model", "algebra", "algebraic techniques", "explore", "challenge", "your own expression", "stage 4"]
+      note: "A board to work on. Each bar is one group, and its length is the size. Push 3 groups of 7 and 2 groups of 7 together and count: 5 groups of 7. Make the bars longer and there are still 5; call the size x, and it's 5x. Then two different sizes that can't be counted together, until you cut them: 2 groups of 10 are 4 groups of 5. Then slide some groups away, and go below zero: 3x take away 5x is −2x. Keep what you find in a table, type your own, and try things at four levels: any way that works is right. Nothing to press Next on; questions to check are on a page of their own.",
+      tags: ["like terms", "collecting like terms", "equal groups", "groups of x", "3x + 2x", "coefficient", "size of a group", "cut into equal pieces", "common factor", "take away", "below zero", "negative", "zero pairs", "variable", "drag", "hands-on", "try this", "misconceptions", "your own groups"]
+    },
+    {
+      title: "Groups Questions",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-4/algebra/number-groups/questions.html",
+      ideas: ["laws-properties"],
+      note: "Questions to check, after the board: count the groups, any size at all, take some away and go below zero, and two sizes that won't join. The class decides first, and every choice has a reply.",
+      tags: ["like terms", "questions", "groups", "below zero", "check for understanding"]
     },
     {
       title: "Are They the Same Kind? Collecting Like Terms",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-4/algebra/collecting-like-terms/",
       ideas: ["laws-properties"],
-      note: "Each term is a bubble of pieces. Drag one onto another: the same kind joins, opposites make 0, and different kinds go back, with the reason. Four tabs. Same kind?: 3x, 2x, 4y and 5; ab and ba; x²y and xy². Join them: two kinds, three kinds, a missing term, and a wall where each brick is the two below it. Signs travel: who owns the minus in 5x + 3y − 2x, below zero, and what to add to make 0. Is it right?: test 5x + 3y = 8xy, find the mistake in a student’s working, and build an expression. The class decides first, Sweet to Spicy, and the working gets a line for every move. Tap instead of dragging if you like. Explore on every tab, and you can type your own.",
-      tags: ["like terms", "unlike terms", "collecting like terms", "simplifying", "bubbles", "drag and drop", "zero pairs", "ab and ba", "x squared", "signs", "negatives", "missing term", "number wall", "find the mistake", "error analysis", "substitute to check", "always sometimes never", "pronumerals", "coefficients", "algebra", "algebraic techniques", "explore", "challenge", "your own expression", "stage 4"]
+      note: "A board to work on. Drag one term on to another. If they're the same kind they join, and if they aren't, the board says why: 4x counts x's, and 3y counts y's. Press Try numbers and every term shows what it's worth, so the class can see that the total never changes. Split a term in two, or throw one away to leave what you need. Then with signs, where 4x and −4x both vanish, and with powers: is x² the same kind as x? Is xy the same as yx? Keep what you find in a table, type your own, and try things at four levels: any way that works is right. Nothing to press Next on; questions to check are on a page of their own.",
+      tags: ["like terms", "collecting like terms", "simplify", "unlike terms", "same kind", "5x + 3y is not 8xy", "signs", "negative terms", "opposites", "x squared", "xy and yx", "try numbers", "check by substitution", "split a term", "drag", "hands-on", "try this", "misconceptions"]
+    },
+    {
+      title: "Like Terms Questions",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-4/algebra/collecting-like-terms/questions.html",
+      ideas: ["laws-properties"],
+      note: "Questions to check, after the board: which are the same kind, join them, where each sign goes, and is it right? The class decides first, and every choice has a reply.",
+      tags: ["like terms", "questions", "signs", "is it right", "check for understanding"]
     },
     {
       title: "What Comes Out? Substitution in Algebra",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-4/algebra/substitution/",
       ideas: ["expressions-substitution"],
-      note: "A number goes in for the letter. What comes out? The expression is a machine: 3x + 2 is × 3, then + 2, and the written working grows beside it. With x = 5, 4x is 4 × 5, not 45. Brackets, x² and (3x)², three boxes in any order, two letters, formulas with units, and why a negative number needs its brackets. The class decides first at every step, Sweet to Spicy. Every tab ends in Explore, with a knob to slide, boxes to swap and challenges, or type your own expression and numbers.",
-      tags: ["algebra", "substitution", "substitute", "evaluating", "expressions", "function machine", "order of operations", "brackets", "squares", "two letters", "formulas", "negatives", "your own expression", "challenges", "stage 4"]
+      note: "A board to work on. 3x + 2 is drawn as 3 bars of x and 2 more, along a line: slide x and watch where it ends. Change how many x's there are, and see how much it goes up each time. Drag the boxes of a number machine into a different order, and 3x + 2 turns into 3(x + 2). Give x and y a number each, and find pairs that come to the same. Then slide x below zero: when is 5 − x more than 5, and is −x always negative? Keep what you find in a table, type your own, and try things at four levels: any way that works is right. Nothing to press Next on; questions to check are on a page of their own.",
+      tags: ["substitution", "expressions", "evaluate", "3x means 3 × x", "number machine", "function machine", "order of operations", "brackets", "squares", "two variables", "negatives", "5 − x", "−x²", "table of values", "going up by", "slider", "drag", "hands-on", "try this", "misconceptions", "your own expression"]
+    },
+    {
+      title: "Substitution Questions",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-4/algebra/substitution/questions.html",
+      ideas: ["expressions-substitution"],
+      note: "Questions to check, after the board: 34 or 12, what first, two letters, and negatives in brackets. The class decides first, and every choice has a reply.",
+      tags: ["substitution", "questions", "order of operations", "negatives", "check for understanding"]
     },
     {
       title: "Expanding Brackets",
@@ -2886,8 +2918,16 @@ window.MMT_TOOL_LINKS = {
       kind: "Teacher tool",
       url: "/interactive-tools/stage-4/measurement-space/angles-parallel-lines/",
       ideas: ["transversals"],
-      note: "Why angles on parallel lines are equal or add to 180°. An angle on tracing paper moves, and its size doesn't change: slide it along the transversal (corresponding), give it half a turn on the spot (vertically opposite) or about the middle of the piece between the lines (alternate), or slide it beside its partner to make a straight line (co-interior). Then one angle gives all eight. The class decides first at every step, Sweet to Spicy, and at Medium and Spicy the lines aren't always parallel: the tracing misses, and the picture steps back until the lines meet. Every tab ends in Explore, with lines to drag and challenges, or type your own angles.",
-      tags: ["angles", "parallel lines", "not parallel", "transversal", "corresponding", "alternate", "co-interior", "vertically opposite", "tracing paper", "slide", "half-turn", "why", "one angle gives all eight", "are the lines parallel", "two sizes", "challenges", "your own angles", "stage 4"]
+      note: "A board to work on. Trace an angle where a line crosses the top one of two parallel lines, pick the tracing up and slide it down: it fits the same corner exactly (corresponding). Turn it half-way round a pin and it fits again (alternate). Slide it beside its neighbour and the two make a straight line (co-interior, 180°). Then tilt the lower line and see that none of it works, and use the angles to make the lines parallel again. Or press all eight to see how big they are. Keep what you find in a table, type your own, and try things at four levels: any way that works is right. Nothing to press Next on; questions to check are on a page of their own.",
+      tags: ["angles", "parallel lines", "transversal", "corresponding", "alternate", "co-interior", "tracing paper", "slide", "half a turn", "straight line", "180 degrees", "not parallel", "prove lines are parallel", "eight angles", "tilt a line", "drag", "hands-on", "try this", "misconceptions", "your own angle"]
+    },
+    {
+      title: "Parallel Lines Questions",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-4/measurement-space/angles-parallel-lines/questions.html",
+      ideas: ["transversals"],
+      note: "Questions to check, after the board: slide it, turn it, beside it, and find all eight, with lines that aren't parallel. The class decides first, and every choice has a reply.",
+      tags: ["angles", "parallel lines", "questions", "corresponding", "alternate", "co-interior", "check for understanding"]
     },
     {
       title: "Parallel Lines: Slide, Turn, Explain — Student Quiz",
@@ -2926,7 +2966,7 @@ window.MMT_TOOL_LINKS = {
       kind: "Student quiz",
       url: "/online-quizzes/stage-4/measurement-space/reading-a-protractor.html",
       ideas: ["language-notation"],
-      note: "Drag the protractor onto the angle (it snaps to the vertex), then read the right scale. Reflex angles and angle types too; a reading off the wrong scale is named. Saves to the student dashboard.",
+      note: "Drag the protractor on to the angle (it snaps to the vertex). Each arm is on a number, and the size of the angle is the difference between them. Reflex angles and angle types too; an answer that is only the number on one arm is told what the other arm is on. Saves to the student dashboard.",
       tags: ["quiz", "protractor", "measuring angles"]
     },
     {
@@ -3015,8 +3055,16 @@ window.MMT_TOOL_LINKS = {
       kind: "Teacher tool",
       url: "/interactive-tools/stage-4/measurement-space/area-of-a-parallelogram/",
       ideas: ["rectangles-triangles-parallelograms"],
-      note: "Cut it, move a piece, and there is still the same amount of paper. Three parts. Rows of squares: how many in a row, how many rows, half squares (5.5 by 4), and a missing height. Cut and slide: choose the cut from three, and see what each one does; drag the piece to the other end; why the sloping side isn’t a side of the rectangle; strips when it leans past its base; and two different rectangles from one shape. A rhombus: four pieces from its diagonals make a rectangle, which diagonal to halve, and a rhombus as a parallelogram. The class decides first, and wrong ideas are tried on the board. Every part ends in Explore, with the top, the base and the cut to slide. Type your own.",
-      tags: ["area", "parallelograms", "rhombus", "rectangles", "squares", "rows of squares", "cut and slide", "strips", "base times height", "perpendicular height", "sloping side", "rearrangement", "diagonals", "half squares", "work backwards", "derivation", "misconceptions", "visual"]
+      note: "A board to work on. Cut a parallelogram anywhere, at any slant, and slide either piece to the other side: cut it straight up and it's a rectangle with the same base, height and area; cut it at a slant and it's another parallelogram. Lean it over and watch the slanted side grow while the area stays the same. Put a rhombus in a box, swing the four corners round on to it, and slide the place where its diagonals cross to make a kite. Keep what you find in a table, type your own, and try things at four levels: any way that works is right. Nothing to press Next on; questions to check are on a page of their own.",
+      tags: ["area", "parallelogram", "base times height", "cut and slide", "cut anywhere", "rectangle", "slanted side", "perpendicular height", "lean", "same area", "rhombus", "kite", "diagonals", "half the box", "drag", "hands-on", "try this", "misconceptions", "your own shape"]
+    },
+    {
+      title: "Parallelogram Questions",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-4/measurement-space/area-of-a-parallelogram/questions.html",
+      ideas: ["rectangles-triangles-parallelograms", "trapeziums-rhombuses-kites"],
+      note: "Questions to check, after the board: rows of squares and half squares, which cut makes a rectangle, the slanted side that isn't the height, one that leans past its base, and a rhombus from its diagonals. The class decides first, and every choice has a reply.",
+      tags: ["area", "parallelogram", "rhombus", "questions", "rows of squares", "base times height", "check for understanding"]
     },
     {
       title: "Area of a Parallelogram & Rhombus (Student Quiz)",
@@ -3055,8 +3103,16 @@ window.MMT_TOOL_LINKS = {
       kind: "Teacher tool",
       url: "/interactive-tools/stage-4/measurement-space/area-of-a-triangle/",
       ideas: ["rectangles-triangles-parallelograms"],
-      note: "However a triangle looks, two of it make the rectangle. Three parts. In a rectangle: say how much of it the triangle is, then turn the corner pieces in; three different triangles in the same rectangle; and the top past the end of the base. Two of them: turn a copy, slide it or flip it, against any of its three sides; the height outside; and a missing height. Slide the top: does the area change, do longer sides mean more area, slide it to make it easy, and share a triangle into equal parts. The class decides first, and wrong ideas are tried on the board. Every part ends in Explore, with the top to slide. Type your own.",
-      tags: ["area", "triangles", "half the rectangle", "half base times height", "two copies", "parallelograms", "rectangles", "turn a copy", "same base same height", "slide the top", "obtuse", "height outside", "missing height", "share a triangle", "work backwards", "derivation", "misconceptions", "visual"]
+      note: "A board to work on. Put a triangle in a rectangle and swing the two white corners round their pins: they cover it exactly, wherever its top is. Swing a copy of any triangle round any of its three sides to make a parallelogram, and find the ones that make a rectangle, a rhombus or a square. Slide the top along its line, past the end of the base if you like: its sides change, and its area doesn't. Keep what you find in a table, type your own, and try things at four levels: any way that works is right. Nothing to press Next on; questions to check are on a page of their own.",
+      tags: ["area", "triangle", "half the rectangle", "half base times height", "swing the corners", "two copies", "parallelogram", "any side as the base", "same base same height", "slide the top", "height outside", "obtuse", "right angle", "isosceles", "drag", "hands-on", "try this", "misconceptions", "your own triangle"]
+    },
+    {
+      title: "Triangle Questions",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-4/measurement-space/area-of-a-triangle/questions.html",
+      ideas: ["rectangles-triangles-parallelograms"],
+      note: "Questions to check, after the board: what fraction of the rectangle it is, which copy makes a parallelogram (turn, slide or flip), a height outside the triangle, a missing height, and sliding the top. The class decides first, and every choice has a reply.",
+      tags: ["area", "triangle", "questions", "half the rectangle", "height outside", "missing height", "check for understanding"]
     },
     {
       title: "Which Height Goes with It? Base, Height and Area",
@@ -3087,8 +3143,16 @@ window.MMT_TOOL_LINKS = {
       kind: "Teacher tool",
       url: "/interactive-tools/stage-4/measurement-space/area-of-a-trapezium/",
       ideas: ["trapeziums-rhombuses-kites"],
-      note: "A trapezium has a middle width, and every way of finding its area halves once. Four parts. Middle width: cut the corners off and turn them up; why 14 − 6 isn’t the width; leaning ones; a missing top. Two of them: a turned copy makes a parallelogram as long as the top and the bottom together; forgetting to halve; a missing bottom. Halve the height: cut it halfway up and turn the top half; are the two halves the same?; and a triangle, with a top of 0. Which way?: match three pictures with three sums, find the student who halved twice, choose the way that keeps the numbers easy, and one rule for three shapes. The class decides first. Every part ends in Explore, with the corners to slide. Type your own.",
-      tags: ["area", "trapeziums", "middle width", "average of the parallel sides", "half a parallelogram", "halve the height", "halve once", "compare methods", "half the sum of the parallel sides times the height", "one rule for three shapes", "missing side", "work backwards", "derivation", "rearrangement", "misconceptions", "visual"]
+      note: "A board to work on. Slide a line up a trapezium and read how wide it is: halfway up, it's halfway between the top and the bottom. Swing its two corners up to make a rectangle that wide. Swing a copy round either side; or cut it halfway up and swing the top half round. All three stay on one trapezium, and the last tab shows them side by side, so the class can say when each one keeps the numbers easy. Pull the top to nothing and it's a triangle; make it as long as the bottom and it's a parallelogram. Keep what you find in a table, type your own, and try things at four levels: any way that works is right. Nothing to press Next on; questions to check are on a page of their own.",
+      tags: ["area", "trapezium", "average width", "middle width", "midline", "half the sum times height", "two copies", "halve the height", "compare methods", "which way is easiest", "triangle as a trapezium", "parallelogram as a trapezium", "swing the corners", "drag", "hands-on", "try this", "misconceptions", "your own trapezium"]
+    },
+    {
+      title: "Trapezium Questions",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-4/measurement-space/area-of-a-trapezium/questions.html",
+      ideas: ["trapeziums-rhombuses-kites"],
+      note: "Questions to check, after the board: why 14 − 6 isn't the middle width, two of them, whether the two halves match, four students and one who is wrong, and which way keeps the numbers easy. The class decides first, and every choice has a reply.",
+      tags: ["area", "trapezium", "questions", "average width", "which way is easiest", "check for understanding"]
     },
     {
       title: "How Many Formulas Do You Need? Kites, Trapeziums and One Idea",
@@ -3151,8 +3215,16 @@ window.MMT_TOOL_LINKS = {
       kind: "Teacher tool",
       url: "/interactive-tools/stage-4/measurement-space/area-of-a-circle/",
       ideas: ["circles-sectors"],
-      note: "Cut a circle up and straighten it out: nothing is lost, so the area is the same. Three parts, and the class does each one by hand first. Slices: open the circle, push the two rows together and square off the end; nearly a rectangle, πr long and r high; thinner slices; and is πr² exact, or only close? Rings: lay them out flat and they make a triangle, 2πr long and r high; why both ways agree; and how much of the circle is half way out. Change the radius: twice the radius is 4 times the area, working back from the area, twice the area, and one circle as big as two. Explore opens straight from the first card. Type your own.",
-      tags: ["area", "circle", "area of a circle", "pi r squared", "slices", "sectors", "rings", "rearrangement", "half the circumference", "radius", "limit", "derivation", "double the radius", "find the radius", "square root", "hands-on", "misconceptions", "visual"]
+      note: "A board to work on. Pull a circle of slices open and push the two rows together: it's nearly a rectangle, half the edge long and one radius high, and more slices make it flatter. Cut the circle into rings, pull the cut open, and they lie down as a triangle. Then use radius squares as paint: it takes 3 and a bit of them to cover the circle, whatever its size. Everything is drawn to scale on squares. Keep what you find in a table, type your own, and try things at four levels: any way that works is right. Nothing to press Next on; questions to check are on a page of their own.",
+      tags: ["area", "circle", "area of a circle", "pi r squared", "slices", "sectors", "rings", "rearrangement", "half the circumference", "radius squares", "paint the circle", "double the radius", "4 times the area", "find the radius", "drag", "hands-on", "try this", "misconceptions", "your own circle"]
+    },
+    {
+      title: "Circle Area Questions",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-4/measurement-space/area-of-a-circle/questions.html",
+      ideas: ["circles-sectors"],
+      note: "Questions to check, after the board: open the circle and square off the end, is πr² exact or only close, rings and why both ways agree, twice the radius, and one circle as big as two. The class decides first, and every choice has a reply.",
+      tags: ["area", "circle", "questions", "pi r squared", "double the radius", "square root", "check for understanding"]
     },
     {
       title: "Area of a Circle \u2014 Worksheet Generator",
@@ -3504,16 +3576,32 @@ window.MMT_TOOL_LINKS = {
       kind: "Teacher tool",
       url: "/interactive-tools/stage-4/algebra/double-numberline/",
       ideas: ["two-steps", "verify"],
-      note: "An equation is one place on the line with two names: an expression above, and a number below. Get back to x, and move both names together. Four tabs. Add or subtract: x + 5 is one jump from x, so x + 5 = 12 takes one jump back; then answers below 0. Multiply: 4x is four equal jumps from 0, so share, don’t jump back 4; then −3x = 12. Divide: x ÷ 3 is the first of three equal jumps to x. Jump or share?: x + 3 = 12 and 3x = 12 on two lines, which equation does the line show, and is x + 2 ever the same as 2x? The class decides first on every step, wrong ideas are drawn on the line, and every answer is tested by putting it back in. Every tab ends in Explore, where x slides along the line. Type your own one-step equation, with any letter.",
-      tags: ["equations", "one-step", "one-step equations", "double number line", "number line", "solving", "inverse operations", "undo", "check", "substitution", "verify", "negative answers", "decimals", "fractions", "multiplication", "division", "opposite", "always sometimes never", "bar model", "algebra"]
+      note: "A board to work on. One line: x + 5 is jumped out above it, and 12 is marked below it. Slide x until the two meet, and you have found it. Then do the same thing to both sides, and both ends slide together: take away 5 and x is on its own. Some of the moves on offer don't help, but the answer never changes. Jumps (x + 5), equal jumps (3x), equal parts (x/4), and a tab of mixed ones that ask which single move works. Answers below zero and decimals too. The working writes itself as you go. Try things at four levels: any way that works is right. Nothing to press Next on; questions to check are on a page of their own.",
+      tags: ["equations", "one-step", "double number line", "number line", "same place two names", "do the same to both sides", "inverse", "undo", "x + 5 = 12", "3x = 12", "x/4 = 3", "negative answers", "decimals", "check the answer", "working", "drag", "hands-on", "try this", "your own equation"]
+    },
+    {
+      title: "One-Step Questions",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-4/algebra/double-numberline/questions.html",
+      ideas: ["two-steps", "verify"],
+      note: "Questions to check, after the board: back to x with one jump, sharing, quarters of x, and is it a jump or a share? The class decides first, and every choice has a reply.",
+      tags: ["equations", "one-step", "questions", "jump or share", "check for understanding"]
     },
     {
       title: "Multi-Step Equations on the Double Number Line",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-4/algebra/multi-step-double-numberline/",
       ideas: ["two-steps", "verify"],
-      note: "Each side of an equation is a set of jumps from 0, and both sides end at the same place. Undo the last jump first. Four tabs. Two steps: 3x + 4 = 19 is three jumps of x and then 4; then parts, below zero, and 10 − 3x = 4. Brackets and fractions: 3(x + 2) = 15 as three groups, solved in two ways, and 2x + 6, 2(x + 6), x/2 + 6 and (x + 6)/2 side by side. x on both sides: 5x = 3x + 8 as two ways to one place, and equations that no number, one number or every number makes true. More steps (Stage 5): 4x + 2 = 2x + 10 and 3(x + 2) = x + 14. The class decides first, says the next line, and tests the answer in both sides. Every tab ends in Explore: change the numbers, slide x, and bring the two ends together. Type your own.",
-      tags: ["equations", "two-step", "two-step equations", "multi-step", "both sides", "pronumerals on both sides", "brackets", "fractions", "double number line", "number line", "solving", "inverse operations", "undo", "substitution", "verify", "no solution", "infinitely many solutions", "negative answers", "algebra"]
+      note: "A board to work on. One line: one side of the equation is jumped out above it, and the other below. Slide x until they meet, then do the same to both sides until x is on its own. Undo the last jump first, or share first and see that it works too. 2(x + 3) is two jumps of x + 3: share the brackets, or open them. With x on both sides, 3x + 2 is above and x + 10 is below, and taking x off each side changes nothing. Then brackets, fractions and x on both sides together, solved in two different ways. The working writes itself as you go. Try things at four levels: any way that works is right. Nothing to press Next on; questions to check are on a page of their own.",
+      tags: ["equations", "two-step", "multi-step", "double number line", "number line", "do the same to both sides", "undo the last", "brackets", "expand", "x on both sides", "fractions", "negative answers", "two ways", "working", "check the answer", "drag", "hands-on", "try this", "your own equation"]
+    },
+    {
+      title: "Multi-Step Questions",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-4/algebra/multi-step-double-numberline/questions.html",
+      ideas: ["two-steps", "verify"],
+      note: "Questions to check, after the board: undo the last jump first, brackets and fractions, x on both sides, and more steps. The class decides first, and every choice has a reply.",
+      tags: ["equations", "multi-step", "questions", "brackets", "x on both sides", "check for understanding"]
     },
     {
       title: "Equations: Scales to Working — Worksheet Creator",
@@ -3699,8 +3787,8 @@ window.MMT_TOOL_LINKS = {
       kind: "Teacher tool",
       url: "/interactive-tools/stage-3/number/fraction-of-amount-division/",
       ideas: ["multiply-divide"],
-      note: "The way in to multiplying fractions: a fraction of a whole number on a bar. Divide to find one part, then take as many as the top number says; then the other order, 10 × 2/5 and 2/5 of 10, and the whole from a part. Thirds, sixths and eighths are in Settings.",
-      tags: ["fraction of an amount", "fraction of a quantity", "unit fractions", "fraction as division", "divide then multiply", "bar model", "tape diagram", "equal parts", "find the whole", "work backwards", "build up to the whole", "number sentences", "brackets", "order of operations", "halves quarters fifths tenths", "measures", "hours and minutes", "compare", "visual", "whole-class teaching"]
+      note: "A board to work on. A bar is the amount. Drag one purple cut and every part changes size with it; drag along the bar to take as many parts as you need; drag the end to change the amount. So 24 in 4 parts is 6 in each, and 3 parts are 18; and if 3 parts are 27, the whole is 36. Go past the whole, to 5 quarters of 20. Then put two amounts side by side: a smaller fraction can be more. Keep what you find in a table, type your own, and try things at four levels: any way that works is right. Nothing to press Next on; questions to check are on a page of their own.",
+      tags: ["fractions", "fraction of an amount", "fraction of a quantity", "one part", "divide then multiply", "unit fraction", "share", "bar model", "find the whole", "work backwards", "improper fractions", "past the whole", "compare", "which is more", "drag", "hands-on", "try this", "misconceptions", "your own amount"]
     },
     {
       title: "Fraction of an Amount \u2014 Worksheet Creator",
@@ -3755,8 +3843,16 @@ window.MMT_TOOL_LINKS = {
       kind: "Teacher tool",
       url: "/interactive-tools/stage-4/number/fraction-to-percentage/",
       ideas: ["fdp-conversions"],
-      note: "A fraction and a percentage are two names for one place on a line: the fraction above, the percentage below. Three parts. Fraction to %: share 100% into 5 equal parts and count on, then parts of a percent (3/8), thirds that never come out, and past the whole (7/5). % to fraction: 60 out of 100 small parts, joined in groups of 20; is 25% the same as 1/25?; 37.5%; and 0.5% or 140%. Use one you know: halve it, take the rest of the whole, put two together, and any fraction with a calculator. The class decides first on every step, and wrong ideas are drawn on the line. Every part ends in Explore, with the end of the shaded part to slide. Type your own fraction or percentage.",
-      tags: ["fractions", "percentages", "conversion", "convert", "out of 100", "per cent", "number line", "one line", "estimation", "recurring", "thirds", "past 100%", "more than 100%", "less than 1%", "equivalent fractions", "bigger parts", "simplify", "benchmark", "half", "quarter", "unit fraction", "calculator", "rounding", "misconceptions"]
+      note: "A board to work on. Cut one line into equal parts and drag along it: the fraction is above, and the same place out of 100 is below. Drag the first cut, and every part changes size with it; go past 1 for 140%. Paint a hundred squares and put them in groups of 2, 4, 5, 10, 20, 25 or 50 to find the fraction with the smallest numbers. Then build a percentage out of fractions you know, dragged up on to the line: a half, a quarter and an eighth make 87.5%. Keep what you find in a table, type your own, and try things at four levels: any way that works is right. Nothing to press Next on; questions to check are on a page of their own.",
+      tags: ["fractions", "percentages", "convert", "out of 100", "one line", "number line", "cut into parts", "hundred squares", "groups", "simplify", "equivalent fractions", "build it", "benchmark", "half", "quarter", "tenth", "eighth", "past 100%", "more than 100%", "drag", "hands-on", "try this", "your own fraction"]
+    },
+    {
+      title: "Percentage Questions",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-4/number/fraction-to-percentage/questions.html",
+      ideas: ["fdp-conversions"],
+      note: "Questions to check, after the board: one fifth and then three, parts of a percent, thirds that never come out, past the whole, is 25% the same as 1/25, 0.5%, and any fraction with a calculator. The class decides first, and every choice has a reply.",
+      tags: ["fractions", "percentages", "questions", "thirds", "recurring", "less than 1%", "calculator", "check for understanding"]
     },
     {
       title: "Real Numbers: Rational or Irrational? (Stage 4)",
@@ -3811,8 +3907,16 @@ window.MMT_TOOL_LINKS = {
       kind: "Teacher tool",
       url: "/interactive-tools/stage-4/number/multiplying-fractions-area-model/",
       ideas: ["multiply-divide"],
-      note: "1/2 × 1/3 is a half of a third: a part of a part of one whole square. Three parts. A part of a part: take a part of the blue, cut the rest of the square the same way, and name the pieces; then 2/3 of 4/5, a part of a mixed number (1/2 × 2 1/3), and both more than 1 (1 1/2 × 2 1/3 in four pieces, the picture that comes back with brackets). Bigger parts: join the pieces, find the biggest group, swap the tops (3/4 × 2/3 = 2/4 × 3/3), and what times 2/3 makes 1/2? Tenths: 0.3 × 0.4 is 12 hundredths; why 0.2 × 0.3 isn’t 0.6; 0.6 × 1.4 and 1.4 × 2.3. The class decides first, wrong ideas are tested on the square, and every part ends in Explore with a corner to drag. Type your own.",
-      tags: ["fractions", "multiplying fractions", "area model", "unit square", "of", "part of a part", "product", "mixed numbers", "four pieces", "expanding brackets", "denominators multiply", "numerators multiply", "simplifying", "bigger parts", "swap the tops", "missing number", "commutativity", "decimals", "tenths", "hundredths", "estimation", "misconceptions"]
+      note: "A board to work on. One square is the whole. Drag one edge to take part of it across, and the other to take part of that going up: the green piece is a part of a part, and the cuts show how many pieces make the whole. Then pull both edges past 1, and find out when multiplying makes more, when it makes less, and which pairs make exactly 1. The last part does it in tenths, on a hundred small squares. Keep what you find in a table, type your own, and try things at four levels: any way that works is right. Nothing to press Next on; questions to check are on a page of their own.",
+      tags: ["multiplying fractions", "fraction of a fraction", "area model", "part of a part", "mixed numbers", "improper fractions", "bigger than 1", "reciprocal", "decimals", "tenths", "hundredths", "0.3 × 0.3", "swap", "commutative", "drag", "hands-on", "try this", "misconceptions", "your own fractions"]
+    },
+    {
+      title: "Multiplying Fractions Questions",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-4/number/multiplying-fractions-area-model/questions.html",
+      ideas: ["multiply-divide"],
+      note: "Questions to check, after the board: how many pieces make the whole, mixed numbers in four pieces, a student who worked out only two, bigger parts before you multiply, and tenths of a tenth. The class decides first, and every choice has a reply.",
+      tags: ["multiplying fractions", "questions", "mixed numbers", "four pieces", "bigger parts", "check for understanding"]
     },
     {
       title: "Multiplying Fractions: The Area Model — Student Quiz",
@@ -4664,8 +4768,16 @@ window.MMT_TOOL_LINKS = {
       kind: "Teacher tool",
       url: "/interactive-tools/stage-4/measurement-space/circumference-of-a-circle/",
       ideas: ["circles"],
-      note: "One turn is 3 diameters and a bit, and the class does it by hand before it answers anything. Three parts. Find the number: wrap strings as long as the wheel is wide, close the gap with a fourth, roll the wheel along a line, and pull the line ten times wider, again and again; 3.125 lands on a mark, 10 ÷ 3 repeats, and π does neither. Test a number: drag the end of a string until it closes; 3.1 is short and 3.2 is long, so squeeze in; 3.14 or 22/7, which is closer?; find a closer fraction. Close enough?: how many digits for a plate, a bike wheel, a stage and the Earth, with a ruler at the gap. Explore opens straight from the first card, with facts about π. Type your own number, up to 100 decimal places.",
-      tags: ["circumference", "circle", "diameter", "pi", "constant ratio", "3.14", "22/7", "number line", "zoom in", "string", "roll the wheel", "irrational", "recurring decimals", "rounding", "how many digits", "hands-on", "misconceptions"]
+      note: "A board to work on. Roll a circle along a line, and it leaves its edge behind: one turn is 3 of its own widths and a bit more, whatever its size. Pull a string round the edge until the ends meet, then look 10, 100 and 1000 times as close: 3.14 leaves a gap, 22 ÷ 7 goes too far, and there is always more to find. Use π both ways, by pulling the circle or the end of its string. Then lift the string 1 cm off, all the way round: it needs 6.3 cm more, for a coin or for the Earth. Keep what you find in a table, type your own, and try things at four levels: any way that works is right. Nothing to press Next on; questions to check are on a page of their own.",
+      tags: ["circumference", "circle", "diameter", "radius", "pi", "3.14", "22/7", "roll the wheel", "constant ratio", "string", "zoom in", "find the diameter", "divide by pi", "string round the earth", "irrational", "drag", "hands-on", "try this", "misconceptions", "your own circle"]
+    },
+    {
+      title: "Circumference Questions",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-4/measurement-space/circumference-of-a-circle/questions.html",
+      ideas: ["circles"],
+      note: "Questions to check, after the board: wrap it and roll it, pull the line ten times wider, 3.1 or 3.2, 3.14 or 22/7, a closer fraction, and how many digits are enough for a plate, a wheel and the Earth. With facts about π. The class decides first, and every choice has a reply.",
+      tags: ["circumference", "pi", "questions", "how many digits", "number line", "rounding", "recurring decimals", "check for understanding"]
     },
     {
       title: "Circumference and Sectors \u2014 Worksheet Generator",
@@ -9347,8 +9459,8 @@ window.MMT_TOOL_LINKS = {
       kind: "Teacher tool",
       url: "/interactive-tools/stage-4/algebra/multi-step-double-numberline/",
       ideas: ["distributive"],
-      note: "The distributive law inside equations. Brackets and fractions: 3(x + 2) is three groups of x and then 2; put the same jumps in another order and it is 3x + 6, at the same place. Then the equation is solved in two ways: share first, or write the brackets out first. More steps, at Spicy: 3(x + 2) = x + 14, and did the place move?",
-      tags: ["expand", "brackets", "distributive law", "collect like terms", "equations", "double number line"]
+      note: "A board to work on. One line: one side of the equation is jumped out above it, and the other below. Slide x until they meet, then do the same to both sides until x is on its own. Undo the last jump first, or share first and see that it works too. 2(x + 3) is two jumps of x + 3: share the brackets, or open them. With x on both sides, 3x + 2 is above and x + 10 is below, and taking x off each side changes nothing. Then brackets, fractions and x on both sides together, solved in two different ways. The working writes itself as you go. Try things at four levels: any way that works is right. Nothing to press Next on; questions to check are on a page of their own.",
+      tags: ["equations", "two-step", "multi-step", "double number line", "number line", "do the same to both sides", "undo the last", "brackets", "expand", "x on both sides", "fractions", "negative answers", "two ways", "working", "check the answer", "drag", "hands-on", "try this", "your own equation"]
     },
     {
       title: "Multi-Step Equations \u2014 Double Number Line",
@@ -9459,8 +9571,8 @@ window.MMT_TOOL_LINKS = {
       kind: "Teacher tool",
       url: "/interactive-tools/stage-4/algebra/multi-step-double-numberline/",
       ideas: ["three-steps", "one-fraction"],
-      note: "On the tab More steps: x on both sides with a number on both sides too (4x + 2 = 2x + 10), the next line a move at a time (7 − 2x = 3x − 8), brackets (3(x + 2) = x + 14) and one algebraic fraction ((x + 7)/2 = x + 2). Each side is a set of jumps from 0, above the line and below it, so the same jumps can be taken from both. x on both sides, at Spicy, has equations that no number or every number makes true. Keep It True is the next tool, for written working, two brackets and two fractions.",
-      tags: ["equations", "both sides", "brackets", "algebraic fractions", "expand", "collect like terms", "double number line", "solving"]
+      note: "A board to work on. One line: one side of the equation is jumped out above it, and the other below. Slide x until they meet, then do the same to both sides until x is on its own. Undo the last jump first, or share first and see that it works too. 2(x + 3) is two jumps of x + 3: share the brackets, or open them. With x on both sides, 3x + 2 is above and x + 10 is below, and taking x off each side changes nothing. Then brackets, fractions and x on both sides together, solved in two different ways. The working writes itself as you go. Try things at four levels: any way that works is right. Nothing to press Next on; questions to check are on a page of their own.",
+      tags: ["equations", "two-step", "multi-step", "double number line", "number line", "do the same to both sides", "undo the last", "brackets", "expand", "x on both sides", "fractions", "negative answers", "two ways", "working", "check the answer", "drag", "hands-on", "try this", "your own equation"]
     },
     {
       title: "Multi-Step Equations \u2014 Double Number Line",

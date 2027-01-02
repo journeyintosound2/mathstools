@@ -2,13 +2,17 @@
    READING A PROTRACTOR — STUDENT QUIZ (rebuilt 2026-12-01, shared quiz frame)
    The teaching tool's protractor: drag it by its body, turn it with the red
    handle; it snaps onto the vertex and to 5°. Show me puts it on for you —
-   centre on the vertex, line the zero up with an arm, ring the 0 to count up
-   from — but never reads the scale: the angle is the student's to read.
+   centre on the vertex, one arm on 0, ring that 0 — but never reads the
+   other arm: that is the student's to read.
+   Reworded 2027-01-02 (Jeff): the size of an angle is the DIFFERENCE between
+   the two numbers its arms are on. 0 is the easiest place to start, and either
+   row will do, so nothing here says "the right scale".
      Sweet   one arm along the bottom, tens, the protractor already in place.
      Mild    fives, the protractor beside the angle: put it on yourself.
      Medium  arms at any angle: drag AND turn it. Angle types too.
      Spicy   reflex angles: measure the other side, take it from 360°.
-   A reading from the wrong scale (180° − the angle) gets its own feedback.
+   An answer that is only the number on one arm gets its own feedback: what the
+   other arm is on, and the difference.
    ===================================================================== */
 (() => {
 "use strict";
@@ -43,6 +47,11 @@ function makeAngle(level, used){
 }
 const typeOf = a => a < 90 ? "Acute" : a === 90 ? "Right" : a < 180 ? "Obtuse" : a === 180 ? "Straight" : "Reflex";
 
+/* the numbers the two arms are on, one row at a time, where the student left the protractor; null if its centre isn't on the vertex or an arm is off the scale */
+function armsOn(it){
+  const P = it.pro, g = it.g; if(!P || Math.hypot(P.x - VERTEX.x, P.y - VERTEX.y) > 4) return null;
+  const a = Math.round(n360(P.rot - g.a1)) % 360, b = Math.round(n360(P.rot - g.a2)) % 360; return a > 180 || b > 180 ? null : [[a, b], [180 - a, 180 - b]];
+}
 /* ---------------------------------------------------------- questions */
 function qMeasure(level, used){
   const g = makeAngle(level, used);
@@ -50,11 +59,13 @@ function qMeasure(level, used){
   const it = { level, kind:"measure", g, model:true,
     pro:placed ? { x:VERTEX.x, y:VERTEX.y, rot:g.a1 } : { x:SIDE.x, y:SIDE.y, rot:0 },
     q:g.reflex ? "Measure the purple angle. It is <b>reflex</b>." : placed ? "Read the protractor. How big is the purple angle?" : "Put the protractor on the angle, then measure the purple angle.",
-    step:{ t:"num", cat:g.reflex ? "pa-reflex" : "pa-measure", fields:[{ lab:"Angle:", ans:g.ans, unit:"°", check:raw => { const v = parseFloat(String(raw).replace(/[−–]/g, "-").replace(/[^0-9.\-]/g, "")); if(!isFinite(v)) return { invalid:"Type the size of the angle in degrees." }; it.lastV = v; return Math.abs(v - g.ans) < 1e-9; } }],
+    step:{ t:"num", cat:g.reflex ? "pa-reflex" : "pa-measure", fields:[{ lab:"Angle:", ans:g.ans, unit:"°", check:raw => { const v = parseFloat(String(raw).replace(/[−–]/g, "-").replace(/[^0-9.\-]/g, "")); if(!isFinite(v)) return { invalid:"Type the size of the angle in degrees." }; it.lastV = v; it.arms = armsOn(it); return Math.abs(v - g.ans) < 1e-9; } }],
       why:() => {
-        const v = it.lastV, other = 180 - (g.reflex ? 360 - g.ans : g.ans);
-        if(g.reflex) return `The purple angle is more than half a turn. The protractor measures the other side: ${eq((360 - g.ans) + "°")}, so the purple angle is ${eq("360° − " + (360 - g.ans) + "° = " + g.ans + "°")}.` + (v === 360 - g.ans ? " You measured the other side — take it from 360°." : "");
-        return (v === other ? `${eq(v + "°")} is the reading on the other scale. ` : "") + `Start from the 0 that sits on an arm and count up to the other arm: ${eq(g.ans + "°")}. It is ${typeOf(g.ans).toLowerCase()}, so the answer must be ${g.ans < 90 ? "less than" : "more than"} 90°.`;
+        const v = it.lastV, sm = g.reflex ? 360 - g.ans : g.ans, other = 180 - sm, D = (a, b) => `from ${Math.min(a, b)} to ${Math.max(a, b)} is ${Math.abs(a - b)}°`;
+        if(g.reflex) return `The purple angle is more than half a turn. The protractor measures the other side: ${eq(sm + "°")}, so the purple angle is ${eq("360° − " + sm + "° = " + g.ans + "°")}.` + (v === sm ? " You measured the other side. Take it from 360°." : "");
+        /* only the number on one arm: say what the other arm is on, in the same row */
+        const row = (it.arms || [[0, sm], [180, other]]).find(w => v !== 0 && w.includes(v) && Math.abs(w[0] - w[1]) === sm), o = row && (row[0] === v ? row[1] : row[0]), say = v !== sm && row ? `${eq(v + "°")} is only the number on one arm. In that row the other arm is on ${o}, and ${D(v, o)}. ` : `The size is the difference between the two numbers. Put one arm on 0, and ${D(0, sm)}. `;
+        return say + `It is ${typeOf(g.ans).toLowerCase()}, so the answer must be ${g.ans === 90 ? "exactly" : g.ans < 90 ? "less than" : "more than"} 90°.`;
       } } };
   return it;
 }
@@ -67,8 +78,8 @@ function qType(level, used){
       why:() => `It is ${eq(g.ans + "°")}: ${typeOf(g.ans).toLowerCase()} (acute < 90° < obtuse < 180° < reflex < 360°).` } };
 }
 const LEVELS = {
-  sweet:{ name:"Sweet", ico:"\u{1F36C}", d:"One arm along the bottom, angles in tens, and the protractor already in place. Read the right scale." },
-  mild:{ name:"Mild", ico:"\u{1F343}", d:"Angles in fives. The protractor waits beside the angle — drag it on (it snaps to the vertex)." },
+  sweet:{ name:"Sweet", ico:"\u{1F36C}", d:"One arm along the bottom, angles in tens, and the protractor already in place. Read both arms, and find the difference." },
+  mild:{ name:"Mild", ico:"\u{1F343}", d:"Angles in fives. The protractor is beside the angle. Drag it on, and it snaps to the vertex." },
   medium:{ name:"Medium", ico:"\u{1F336}️", d:"Arms at any angle: drag the protractor on AND turn it with the red handle. Name the angle types too." },
   spicy:{ name:"Spicy", ico:"\u{1F525}", d:"Reflex angles: measure the other side and take it from 360°." }
 };
@@ -85,8 +96,8 @@ function stepsOf(it){
   if(it.noPro) return ["The angle"];
   const s = ["Your turn"];
   if(it.level !== "sweet") s.push("Centre on the vertex");
-  if(it.level === "medium" || it.level === "spicy") s.push("Line up the zero");
-  s.push("Find the 0");
+  if(it.level === "medium" || it.level === "spicy") s.push("Put one arm on 0");
+  s.push("This arm is on 0");
   if(it.g.reflex) s.push("The other side");
   return s;
 }
@@ -94,7 +105,7 @@ const lerp = (a, b, u) => a + (b - a) * u;
 function proAt(it, k, t){
   /* the model moves the protractor from wherever the student left it */
   const st = stepsOf(it), u = x => Math.max(0, Math.min(1, x)), e = x => x * x * (3 - 2 * x);
-  const iC = st.indexOf("Centre on the vertex"), iL = st.indexOf("Line up the zero");
+  const iC = st.indexOf("Centre on the vertex"), iL = st.indexOf("Put one arm on 0");
   let p = { x:it.pro.x, y:it.pro.y, rot:it.pro.rot };
   const at = i => i < 0 ? 1 : k > i ? 1 : k === i ? e(u(t)) : 0;
   const c = at(iC), l = at(iL);
@@ -136,8 +147,8 @@ function draw(ctx, it, k, t){
     const t2 = E("text", { class:"pl", "font-size":th === 90 ? 22 : 18, transform:`translate(${b.x} ${b.y}) rotate(${rot})` }, gp); t2.textContent = String(th);
   }
   E("line", { x1:-24, y1:0, x2:24, y2:0, class:"tM" }, gp); E("line", { x1:0, y1:0, x2:0, y2:-32, class:"tM" }, gp);
-  /* Find the 0: ring the 0 of the scale that starts on an arm */
-  const iZ = stepsOf(it).indexOf("Find the 0");
+  /* ring the 0 that an arm is on */
+  const iZ = stepsOf(it).indexOf("This arm is on 0");
   if(!settled ? k >= iZ : true){
     const onA1 = Math.abs(n180(P.rot - g.a1)) < 3, onA1f = Math.abs(n180(P.rot - g.a1 - 180)) < 3;
     const onA2 = Math.abs(n180(P.rot - g.a2)) < 3, onA2f = Math.abs(n180(P.rot - g.a2 - 180)) < 3;
@@ -174,7 +185,7 @@ function draw(ctx, it, k, t){
 QuizFrame({
   tool:"reading-a-protractor-student-quiz", title:"Reading a Protractor", mastery:"reading-a-protractor", topic:"Reading a Protractor",
   levels:LEVELS, order:["sweet", "mild", "medium", "spicy"],
-  levelSub:"Ten angles to measure. Put the protractor's centre on the vertex, line its zero line up with one arm, then count up from the 0 on that arm. On every level <b>Show me</b> puts the protractor on for you — reading it is your job.",
+  levelSub:"Ten angles to measure. Put the protractor's centre on the vertex. Each arm is on a number, and the size of the angle is the <b>difference</b> between them. Put one arm on 0, and there's nothing to take away. On every level <b>Show me</b> puts the protractor on for you. Reading it is your job.",
   buildPaper,
   cats:{ "pa-measure":"Measure an angle", "pa-reflex":"Reflex angles", "pa-type":"Angle types" },
   board:{
@@ -183,6 +194,6 @@ QuizFrame({
     steps:stepsOf, dur:() => 900, draw,
     note:(it, k) => it.g && it.g.reflex && (it.settled || k >= stepsOf(it).indexOf("The other side")) ? `<span class="eq" style="font-size:1.35rem;color:#0f172a">The purple angle = 360° − ${it.settled ? (360 - it.g.ans) + "° = " + it.g.ans + "°" : "(the other side)"}</span>` : ""
   },
-  hint:it => it.kind === "type" ? null : it.level === "sweet" ? "Which 0 sits on an arm? Count up from that one." : "Drag the protractor by its body; turn it with the red handle."
+  hint:it => it.kind === "type" ? null : it.level === "sweet" ? "What number is each arm on, in the same row? How far apart are they?" : "Drag the protractor by its body; turn it with the red handle."
 });
 })();

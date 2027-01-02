@@ -29,6 +29,6 @@ MA3-RN-01 (`partition-billion`) and MA3-AR-01 (`mental-written`). On 1 January i
 Names, braces, working and trades worked out again by a separate program on 170 numbers; dragged by mouse, by touch and with the arrow keys; twelve screen sizes and three text sizes with nothing overlapping or off the board.
 
 ## Not done
-- It stops at 999 999. Larger numbers are in Same Number, New Name.
+- Since later on 2 January it goes to nine digits (Settings, Size of number). Random numbers with millions in them are whole thousands.
 - The blocks show the size of one of each place, not how many there are.
 - There are no Stage 3 teaching orders to change yet (Phase 10 of the series).

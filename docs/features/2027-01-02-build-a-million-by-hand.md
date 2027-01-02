@@ -31,6 +31,15 @@ The quiz and the worksheet were at the bottom of the Teacher panel, a screen and
 
 The other five tools' worksheets are still one page for each level, with new numbers and answers; each becomes a full creator, like Build a Million's, in its own phase.
 
+## The four levels (Jeff, 2 Jan, 1:52 pm: "use the colour scheme and little icons that we have for sweet through the spicy")
+- 🍬 Sweet green, 🍃 Mild amber, 🌶️ Medium orange, 🔥 Spicy red: the icons and the exact colours of the other quizzes (`online-quizzes/shared/qframe.css`). The layout of the first page is as it was.
+- The chosen level is filled with its colour, with the icon on a white circle. The name in the line above has the colour too.
+- The same everywhere a level is chosen in the six Stage 3 tools: the twelve practices, the *Questions* page and Teacher in each tool, the code to scan, the six worksheet pages, and the next level at the end of a practice. One file, `tools/primary/levels.css`.
+- Where the four are narrow (a phone, a small laptop) the icon goes above the word, so they stay in one row.
+- White words on the amber and the green need to be large to be read easily, so on a phone, where the words are smaller, the colours are one step deeper.
+- On an upright tablet the picture on the first page now takes the room that is left; before, Build a Million ran 40 px past the bottom.
+- No teaching order names the Stage 3 tools yet, so none needed a change.
+
 ## Practice
 6 questions at Sweet and Mild, 8 at Medium and Spicy. Three of the six at Sweet and Mild, and three or four of the eight at Medium and Spicy, are made on the board and then checked. An empty board is never a wrong go; two wrong goes show the answer. The first go counts.
 

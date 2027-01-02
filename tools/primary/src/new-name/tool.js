@@ -1,7 +1,9 @@
+/* ?part=own&n=3456000 was the page for a number of your own, and Partition Splitter's old links carry ?n=: they open the folding strip with that number on it */
+(function(){ const q = new URLSearchParams(location.search); if(q.get("part") === "own" || (q.get("n") && !q.get("part") && !q.get("board"))){ q.delete("part"); q.set("board", "fold"); history.replaceState(null, "", "?" + q); } })();
 PK.start({
-  name:"Same Number, New Name", lead:"How many names can one number have?", hero:() => NX.hero(...NW.HERO), fit:NX.fit, stage2:NW.S2, levels:NW.LEVELS, own:"Your own number",
+  name:"Same Number, New Name", lead:"How many names can one number have?", hero:() => NX.hero(...NW.HERO), fit:NX.fit, stage2:NW.S2, levels:NW.LEVELS, boards:NWB.boards,
   parts:[{ id:"trade", name:"Trade it", small:"Ten of these for one of those.", icon:PC.icon }, { id:"fold", name:"Fold it", small:"Fold a name away. What is it now?", icon:NX.icon }],
-  screens:(p, l) => NW.PLAN[p][p === "check" || p === "own" ? "sweet" : l](),
+  screens:(p, l) => NW.PLAN[p][p === "check" ? "sweet" : l](),
   talk:NW.S2 ? {
     trade:{ sweet:"You trade 1 hundred for 10 tens. Why is the number still the same?", mild:"How do you know that 34 hundreds is more than 3 thousands?", medium:"Which is easier to read: 2 thousands and 13 hundreds, or 3300? Why?", spicy:"What would you say to Mia to help her?" },
     fold:{ sweet:"Which digits moved when the name folded away?", mild:"How can you see how many hundreds are in a number?", medium:"When is it useful to think of a number in tens?", spicy:"What would you say to Ben to help him?" }

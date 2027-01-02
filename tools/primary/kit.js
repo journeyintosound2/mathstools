@@ -59,12 +59,12 @@ function open_(){
   quiet(); hush(); offBoard(); S.at = "open"; document.body.dataset.at = "open"; tabs("ask");
   main.className = "first";
   main.innerHTML = `<div class="hero">${C.hero()}</div><div class="go"><h1>${C.name}</h1><p class="lead">${C.lead}</p>
-    <p class="lvH" id="pkLvH"></p><div class="lv" role="group" aria-label="How much help">${LV.map(l => `<button type="button" class="lvB" data-lv="${l[0]}">${l[1]}</button>`).join("")}</div>
+    <p class="lvH" id="pkLvH"></p><div class="lv" role="group" aria-label="How much help">${LV.map(l => `<button type="button" class="lvB lvl ${l[0]}" data-lv="${l[0]}">${l[1]}</button>`).join("")}</div>
     <div class="parts">${C.parts.map(p => `<button type="button" class="partB" data-part="${p.id}">${p.icon}<span>${p.name}<small>${p.small}</small></span></button>`).join("")}</div>${C.quiz ? '<div id="pkSlot"></div>' : ""}</div>`;
   foot.hidden = true; lvPaint();
   if(C.quiz) $("#pkSlot").appendChild($("#mmtAuthSlot"));
 }
-function lvPaint(){ document.querySelectorAll("[data-lv]").forEach(b => b.setAttribute("aria-pressed", b.dataset.lv === S.level)); const h = $("#pkLvH"); if(h) h.innerHTML = `<b>${lvName(S.level)}:</b> ${C.levels[S.level]}`; }
+function lvPaint(){ document.querySelectorAll("[data-lv]").forEach(b => b.setAttribute("aria-pressed", b.dataset.lv === S.level)); const h = $("#pkLvH"); if(h) h.innerHTML = `<b class="lvl ${S.level}">${lvName(S.level)}:</b> ${C.levels[S.level]}`; }
 
 /* ---- a board worked by hand (boards/board.js) */
 function tabs(id){ document.querySelectorAll("[data-tab]").forEach(b => b.setAttribute("aria-pressed", b.dataset.tab === id)); }
@@ -160,7 +160,7 @@ function code(w){
   const V = $("#pkQr"), from = document.activeElement; let l = ""; hush(); V.hidden = false; V._from = from;
   const draw = () => {
     const u = new URL(w.url); if(l) u.searchParams.set("level", l);
-    V.innerHTML = `<div class="qrC"><h2 id="pkQrH">${w.t}<button class="x" type="button" data-qx aria-label="Close">&times;</button></h2><div class="qrP"></div><div class="qrS">${w.lv ? `<h3>Level</h3><div class="qrL" role="group" aria-label="Level"><button type="button" data-ql="" aria-pressed="${!l}">Students choose</button>${LV.map(x => `<button type="button" data-ql="${x[0]}" aria-pressed="${l === x[0]}">${x[1]}</button>`).join("")}</div>` : ""}<p class="qrU">${u.host + u.pathname + u.search}</p><button type="button" class="shB" data-qc>Copy the link</button><p>${w.p}</p></div></div>`;
+    V.innerHTML = `<div class="qrC"><h2 id="pkQrH">${w.t}<button class="x" type="button" data-qx aria-label="Close">&times;</button></h2><div class="qrP"></div><div class="qrS">${w.lv ? `<h3>Level</h3><div class="qrL" role="group" aria-label="Level"><button type="button" data-ql="" aria-pressed="${!l}">Students choose</button>${LV.map(x => `<button type="button" class="lvl ${x[0]}" data-ql="${x[0]}" aria-pressed="${l === x[0]}">${x[1]}</button>`).join("")}</div>` : ""}<p class="qrU">${u.host + u.pathname + u.search}</p><button type="button" class="shB" data-qc>Copy the link</button><p>${w.p}</p></div></div>`;
     import("/mmt-screen/widgets/vendor/qrcodegen.js").then(m => { const Q = (m.default || m.qrcodegen).QrCode, c = Q.encodeText(u.href, Q.Ecc.MEDIUM), n = c.size; let d = ""; for(let y = 0; y < n; y++) for(let x = 0; x < n; x++) if(c.getModule(x, y)) d += `M${x + 3} ${y + 3}h1v1h-1z`; const p = V.querySelector(".qrP"); if(p) p.innerHTML = `<svg viewBox="0 0 ${n + 6} ${n + 6}" role="img" aria-label="Code to scan" shape-rendering="crispEdges"><path fill="#fff" d="M0 0h${n + 6}v${n + 6}H0z"/><path d="${d}" fill="#10233f"/></svg>`; }).catch(() => { const p = V.querySelector(".qrP"); if(p) p.textContent = "The code can't be drawn just now. Use the address."; });
   };
   V.onclick = e => { const t = e.target.closest("button"); e.stopPropagation(); if(e.target === V || (t && t.dataset.qx !== undefined)) uncode(); else if(t && t.dataset.ql !== undefined){ l = t.dataset.ql; draw(); V.querySelector(`[data-ql="${l}"]`).focus(); } else if(t && t.dataset.qc !== undefined){ const u = new URL(w.url); if(l) u.searchParams.set("level", l); (navigator.clipboard ? navigator.clipboard.writeText(u.href) : Promise.reject()).then(() => { t.textContent = "Copied"; }, () => { const r = document.createRange(); r.selectNodeContents(V.querySelector(".qrU")); const s = getSelection(); s.removeAllRanges(); s.addRange(r); t.textContent = "Selected: copy it now"; }); } };
@@ -175,7 +175,7 @@ function end(){
   if(C.quiz){ quizEnd(nx); return; }
   if(S.part === "check"){ main.innerHTML = C.check.end(); $("#pkDots").innerHTML = ""; return; }
   main.innerHTML = `<div class="ask"><h2 class="q">${C.talk[S.part][S.level]}</h2><p class="reply" style="min-height:0">Tell a partner.</p>
-    <div class="endB">${nx ? `<button type="button" class="act" data-go="${S.part}:${nx[0]}">${P.name}: ${nx[1]}</button>` : ""}<button type="button" class="act" data-go="${other.id}:${S.level}">${other.name}</button><button type="button" class="act" data-go="${S.part}:${S.level}">Again</button>${C.own ? `<button type="button" class="act" data-part="own">${C.own}</button>` : ""}</div></div>`;
+    <div class="endB">${nx ? `<button type="button" class="act lvl ${nx[0]}" data-go="${S.part}:${nx[0]}">${P.name}: ${nx[1]}</button>` : ""}<button type="button" class="act" data-go="${other.id}:${S.level}">${other.name}</button><button type="button" class="act" data-go="${S.part}:${S.level}">Again</button>${C.own ? `<button type="button" class="act" data-part="own">${C.own}</button>` : ""}</div></div>`;
   $("#pkDots").innerHTML = "";
 }
 /* ---- practice: marks the first go, saves marks and counts only */
@@ -185,7 +185,7 @@ function quizEnd(nx){
   shut(); const t = tally(), part = window.MMTSubmit && window.MMTSubmit.isPartial && window.MMTSubmit.isPartial(), tot = part ? t.did.length : S.list.length, pct = tot ? Math.round(100 * t.score / tot) : 0;
   const lock = new URLSearchParams(location.search).get("assignment") === "1";
   main.innerHTML = `<div class="ask"><h2 class="q">${t.score} right the first time, out of ${tot}</h2><div class="stars" role="img" aria-label="${t.score} stars out of ${tot}">${Array.from({ length:tot }, (x, i) => star(i < t.score)).join("")}</div><p class="reply certSub" style="min-height:0"></p>
-    <div class="endB"><button type="button" class="act" data-go="${S.part}:${S.level}">Again</button>${nx && !lock ? `<button type="button" class="act" data-go="${S.part}:${nx[0]}">${nx[1]}</button>` : ""}${C.quiz.tool ? `<a class="act" style="text-decoration:none" href="${C.quiz.tool}">See how it works</a>` : ""}</div></div>`;
+    <div class="endB"><button type="button" class="act" data-go="${S.part}:${S.level}">Again</button>${nx && !lock ? `<button type="button" class="act lvl ${nx[0]}" data-go="${S.part}:${nx[0]}">${nx[1]}</button>` : ""}${C.quiz.tool ? `<a class="act" style="text-decoration:none" href="${C.quiz.tool}">See how it works</a>` : ""}</div></div>`;
   $("#pkDots").innerHTML = "";
   const by = {}; (part ? t.did : t.all).forEach(x => { const c = x.s.cat; by[c] = by[c] || [0, 0]; by[c][1]++; if(x.st.first) by[c][0]++; });
   const types = Object.keys(by).map(c => ({ typeId:c, label:C.quiz.cats[c], correct:by[c][0], total:by[c][1] })); types.push("level:" + S.level); if(C.stage2) types.push("stage:2");

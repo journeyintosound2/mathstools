@@ -2217,23 +2217,43 @@ window.MMT_MENU_TEXT = {
   },
   "/interactive-tools/stage-4/measurement-space/circumference-of-a-circle/": {
     "label": "How Big Is the Bit? Circumference and π",
-    "small": "Wrap it, roll it, pull the line wider, test a number, and how many digits are enough"
+    "small": "Roll it, pull a string round it and zoom in, use π both ways, and lift the string off"
+  },
+  "/interactive-tools/stage-4/measurement-space/circumference-of-a-circle/questions.html": {
+    "label": "Circumference Questions",
+    "small": "Find the number, test a number, and how many digits are enough: questions to check"
   },
   "/interactive-tools/stage-4/measurement-space/area-of-a-circle/": {
     "label": "Can You Straighten a Circle? Area of a Circle",
-    "small": "Slices into a rectangle, rings into a triangle, and what happens when the radius changes"
+    "small": "Pull the slices open, lay the rings flat, and paint it with radius squares"
+  },
+  "/interactive-tools/stage-4/measurement-space/area-of-a-circle/questions.html": {
+    "label": "Circle Area Questions",
+    "small": "Slices, rings, and what happens when the radius changes: questions to check"
   },
   "/interactive-tools/stage-4/measurement-space/area-of-a-parallelogram/": {
     "label": "Can You Make It a Rectangle? Area of a Parallelogram",
-    "small": "Choose the cut, slide the piece, strips when it leans, and a rhombus from its diagonals"
+    "small": "Cut it anywhere, slide a piece across, lean it over, and put a rhombus in a box"
+  },
+  "/interactive-tools/stage-4/measurement-space/area-of-a-parallelogram/questions.html": {
+    "label": "Parallelogram Questions",
+    "small": "Where to cut, the slanted side, strips, and a rhombus: questions to check"
   },
   "/interactive-tools/stage-4/measurement-space/area-of-a-triangle/": {
     "label": "Is It Always Half? Area of a Triangle",
-    "small": "In a rectangle, two of them, and slide the top: always half of base × height"
+    "small": "Swing the corners in, swing a copy round any side, and slide the top along"
+  },
+  "/interactive-tools/stage-4/measurement-space/area-of-a-triangle/questions.html": {
+    "label": "Triangle Questions",
+    "small": "What fraction is it, which copy, and a height outside: questions to check"
   },
   "/interactive-tools/stage-4/measurement-space/area-of-a-trapezium/": {
     "label": "How Wide Is It, on Average? Area of a Trapezium",
-    "small": "The middle width, two of them, halve the height, and which way is easiest"
+    "small": "Slide a line up it, swing the corners, swing a copy, and see all three ways at once"
+  },
+  "/interactive-tools/stage-4/measurement-space/area-of-a-trapezium/questions.html": {
+    "label": "Trapezium Questions",
+    "small": "The middle width, two of them, half the height, and which way: questions to check"
   },
   "/interactive-tools/stage-4/measurement-space/how-many-formulas/": {
     "label": "How Many Formulas Do You Need? Kites, Trapeziums and One Idea",
@@ -3213,7 +3233,11 @@ window.MMT_MENU_TEXT = {
   },
   "/interactive-tools/stage-4/measurement-space/angles-parallel-lines/": {
     "label": "Slide It or Turn It? Angles on Parallel Lines",
-    "small": "Move an angle on tracing paper: why they are equal, why they add to 180°, and lines that aren’t parallel"
+    "small": "Pick up a tracing of an angle, slide it, turn it, and tilt the lines"
+  },
+  "/interactive-tools/stage-4/measurement-space/angles-parallel-lines/questions.html": {
+    "label": "Parallel Lines Questions",
+    "small": "Slide it, turn it, beside it, all eight: questions to check"
   },
   "/interactive-tools/stage-4/measurement-space/reading-a-protractor/": {
     "label": "What’s the Difference? Measuring Angles with a Protractor",
@@ -4057,7 +4081,11 @@ window.MMT_MENU_TEXT = {
   },
   "/interactive-tools/stage-4/algebra/collecting-like-terms/": {
     "label": "Are They the Same Kind? Collecting Like Terms",
-    "small": "Drag terms together by hand: which are the same kind, where each sign goes, and is it right?"
+    "small": "Drag terms on to each other, try numbers, and throw one away"
+  },
+  "/interactive-tools/stage-4/algebra/collecting-like-terms/questions.html": {
+    "label": "Like Terms Questions",
+    "small": "Same kind, join them, signs travel, and is it right: questions to check"
   },
   "/interactive-tools/stage-4/algebra/collecting-like-terms/lesson-plan.html": {
     "label": "Lesson plan",
@@ -4081,7 +4109,11 @@ window.MMT_MENU_TEXT = {
   },
   "/interactive-tools/stage-4/algebra/double-numberline/": {
     "label": "One-Step Equations",
-    "small": "One place, two names: get back to x with one jump, or by sharing"
+    "small": "Slide x until the two sides meet, then get back to x in one move"
+  },
+  "/interactive-tools/stage-4/algebra/double-numberline/questions.html": {
+    "label": "One-Step Questions",
+    "small": "Add or take away, multiply, divide, jump or share: questions to check"
   },
   "/interactive-tools/stage-4/algebra/double-numberline/lesson-plan.html": {
     "label": "Lesson plan",
@@ -4089,7 +4121,11 @@ window.MMT_MENU_TEXT = {
   },
   "/interactive-tools/stage-4/algebra/multi-step-double-numberline/": {
     "label": "Multi-Step Equations",
-    "small": "Two steps, brackets, x on both sides: undo the last jump first"
+    "small": "Slide x until both sides meet, then undo one jump at a time"
+  },
+  "/interactive-tools/stage-4/algebra/multi-step-double-numberline/questions.html": {
+    "label": "Multi-Step Questions",
+    "small": "Two steps, brackets and fractions, both sides, more steps: questions to check"
   },
   "/interactive-tools/stage-5/algebra/keep-it-true/": {
     "label": "Keep It True",
@@ -4161,7 +4197,11 @@ window.MMT_MENU_TEXT = {
   },
   "/interactive-tools/stage-4/algebra/number-groups/": {
     "label": "How Many Groups Now? Collecting Like Terms",
-    "small": "Count groups of one size, with numbers and then x: take some away, go below zero, and two sizes that won’t join"
+    "small": "Push piles of bars together, change the size, cut them, and take some away"
+  },
+  "/interactive-tools/stage-4/algebra/number-groups/questions.html": {
+    "label": "Groups Questions",
+    "small": "Count the groups, any size, take some away, same size: questions to check"
   },
   "/interactive-tools/stage-4/algebra/number-groups/lesson-plan.html": {
     "label": "Lesson plan",
@@ -4169,7 +4209,11 @@ window.MMT_MENU_TEXT = {
   },
   "/interactive-tools/stage-4/algebra/substitution/": {
     "label": "What Comes Out? Substitution in Algebra",
-    "small": "A number goes in for the letter, through the boxes in order: brackets, squares, two letters and negatives"
+    "small": "Slide x along a line, drag the machine's boxes, use two letters, and go below zero"
+  },
+  "/interactive-tools/stage-4/algebra/substitution/questions.html": {
+    "label": "Substitution Questions",
+    "small": "Put it in, what first, two letters, and negatives: questions to check"
   },
   "/interactive-tools/stage-4/algebra/substitution/lesson-plan.html": {
     "label": "Lesson plan",
@@ -4350,15 +4394,27 @@ window.MMT_MENU_TEXT = {
   },
   "/interactive-tools/stage-3/number/fraction-of-amount-division/": {
     "label": "How Much Is One Part? Fraction of an Amount",
-    "small": "On a bar: divide, then multiply, five ways to write it, and the whole from a part"
+    "small": "Move the cut, take some parts, change the amount, and compare two amounts"
+  },
+  "/interactive-tools/stage-3/number/fraction-of-amount-division/questions.html": {
+    "label": "Fraction of an Amount Questions",
+    "small": "Find it, five ways to write it, and which is more: questions to check"
   },
   "/interactive-tools/stage-4/number/fraction-to-percentage/": {
     "label": "What Is It Out of 100? Fractions and Percentages",
-    "small": "One place, two names: share 100%, join bigger parts, use one you know"
+    "small": "Drag along one line, paint a hundred squares, and build it from ones you know"
+  },
+  "/interactive-tools/stage-4/number/fraction-to-percentage/questions.html": {
+    "label": "Percentage Questions",
+    "small": "Fraction to %, % to fraction, and use one you know: questions to check"
   },
   "/interactive-tools/stage-4/number/multiplying-fractions-area-model/": {
     "label": "What Is a Part of a Part? Multiplying Fractions",
-    "small": "One square cut both ways, mixed numbers in four pieces, bigger parts, and tenths"
+    "small": "Drag both edges of a square, pull them past 1, and do it in tenths"
+  },
+  "/interactive-tools/stage-4/number/multiplying-fractions-area-model/questions.html": {
+    "label": "Multiplying Fractions Questions",
+    "small": "A part of a part, mixed numbers, bigger parts, and tenths: questions to check"
   },
   "/interactive-tools/stage-4/number/how-many-fit/": {
     "label": "How Many Fit? Multiplying and Dividing",
