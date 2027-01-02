@@ -47,7 +47,7 @@ const build = BD.page({
   sheet:b => `<h3>The mat holds</h3><div class="seg four">${MATS.map(E => `<button type="button" data-bput="${E}" data-bkind="mat" aria-pressed="${b.E === E}">${nm(T(E))}</button>`).join("")}</div>` + more(),
   print:b => `board=build&mat=${b.E}&n=${Object.entries(b.n()).filter(x => x[1]).map(x => x.join(".")).join("-")}`
 });
-const more = () => `<h3>Put a number on the board</h3><div class="putN"><input id="bdNum" type="text" inputmode="numeric" maxlength="13" aria-label="A number for the board"><button type="button" class="shB" data-bput="">Show it</button></div><p id="bdNumMsg" aria-live="polite"></p><a class="shB" id="bdPrint" target="_blank" rel="noopener" href="/worksheet-creators/stage-3/number/build-a-million.html?${S2 ? "stage=2&" : ""}level=${PK.S.level}&${PK.S.bd.print()}">Print this board</a><button type="button" class="shB" id="bdQr">On student devices <span>Code to scan</span></button><div id="bdQrBox" hidden></div>`;
+const more = () => `<h3>Put a number on the board</h3><div class="putN"><input id="bdNum" type="text" inputmode="numeric" maxlength="13" aria-label="A number for the board"><button type="button" class="shB" data-bput="">Show it</button></div><p id="bdNumMsg" aria-live="polite"></p>`;
 
 /* =============================================================== Say it */
 const H = S2 ? 2 : 3, NS = H * 3, top = T(NS), slots = v => { const t = v === null ? "" : String(v); return { s:Array(NS - t.length).fill(null).concat([...t].map(Number)) }; };

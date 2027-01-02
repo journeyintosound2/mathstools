@@ -50,3 +50,8 @@ Design: project doc `claude/rollover-design.md`. Code: `game-platforms/mills-mat
     rate limits, backfill), then with the server running (restart it: this re-seeds) `python3 tools/rollover-tests/test_dupes.py`
     (30: Add Student year level, review with Add to my class, a waiting student claimed, a transfer approved from the Transfers
     tab, no codes in the page, 390 px; screenshots in `shots8/`).
+
+11. **Stage 2 and 3 practices as online tasks** (2027-01-02, `tools/primary/`): with the server running, `python3 tools/rollover-tests/test_primary_tasks.py`
+    (181 checks; it re-seeds, and pictures go to `$SHOTS` if set). All twelve, beside a Stage 4 and a Stage 5 quiz: set from Set an Online Task and from
+    a tool's Tools panel, opened from the student dashboard (already signed in), saved by the live rule, and seen in Manage Tasks and Results; a task and a
+    result have the same fields as the Stage 4 and 5 ones. A new practice needs its line in `S3` or `Q` at the top.

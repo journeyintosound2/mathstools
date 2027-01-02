@@ -81,7 +81,7 @@ export default [
   idea: 'An angle is an amount of turn. Slide it, or give it half a turn, and it is still the same size: that is where the reasons come from.',
   groups: [
     { t: 'Name it', ids: ['language-notation'], steps: [
-      ['How big is it, and how do we name it?', 'reading-a-protractor 1 2* 3*; angle-chase 1*', 'reading-a-protractor', 'angles-and-parallel-lines A', 'The 0 is on this arm, so I count from there.'] ] },
+      ['How big is it, and how do we name it?', 'reading-a-protractor 1* 2* 3; angle-chase 1*', 'reading-a-protractor', 'angles-and-parallel-lines A', 'From 35 to 87 is 52. I can start anywhere.'] ] },
     { t: 'Turn about a point', ids: ['angles-at-a-point'], steps: [
       ['What do they make together?', 'angle-chase 2*', 'naming-and-angles-at-a-point', 'angles-and-parallel-lines B', 'Together they’re a straight line.'],
       ['Why are those two equal?', 'angle-chase 3*', '', 'angles-and-parallel-lines C', 'Half a turn, and it lands on the other.'] ] },

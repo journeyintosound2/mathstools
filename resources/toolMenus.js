@@ -1506,6 +1506,7 @@ window.MMT_TOOL_RELATED = {
   },
   "/interactive-tools/stage-4/measurement-space/reading-a-protractor/": {
     "related": [
+      "/interactive-tools/stage-3/number/constant-difference/",
       "/interactive-tools/stage-5/measurement-space/unit-circle-trig-ratios/"
     ]
   },
@@ -3215,8 +3216,12 @@ window.MMT_MENU_TEXT = {
     "small": "Move an angle on tracing paper: why they are equal, why they add to 180°, and lines that aren’t parallel"
   },
   "/interactive-tools/stage-4/measurement-space/reading-a-protractor/": {
-    "label": "Which Zero? Measuring Angles with a Protractor",
-    "small": "Find the 0 on the first arm and count from there: estimate, place it, read it, and go past 180°"
+    "label": "What’s the Difference? Measuring Angles with a Protractor",
+    "small": "Drag it and turn it: the numbers change, and the difference doesn’t"
+  },
+  "/interactive-tools/stage-4/measurement-space/reading-a-protractor/questions.html": {
+    "label": "Protractor Questions",
+    "small": "Estimate, place it, read it, and go past 180°: questions to check"
   },
   "/interactive-tools/stage-4/measurement-space/angle-chase/": {
     "label": "Angle Chase: Points, Parallel Lines and Reasons",

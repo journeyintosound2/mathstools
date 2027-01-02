@@ -11,7 +11,16 @@ def head(depth):
             f'<!-- mmt-pwa -->\n<link rel="manifest" href="{up}manifest.webmanifest">\n<meta name="theme-color" content="#1f3a5f">\n<link rel="apple-touch-icon" href="{up}icons/apple-touch-icon.png">\n<meta name="mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-title" content="MMT">\n<script src="{up}pwa.js" defer></script>\n<!-- /mmt-pwa -->')
 TEACH_TOP = '<button class="shB" id="pkCheck" type="button">Where do we start? <span>5 questions</span></button>'
 OWN_TOP = '\n  <button class="shB" id="pkOwn" type="button" data-part="own">@OWN@ <span>@OWNT@</span></button>'
-TEACH_END = '@STAGES@<h3>More</h3><div class="links topActions"><!-- mmt-links:self --><!-- /mmt-links --></div><p>@CODE@</p>'
+TEACH_END = '@STAGES@<p>@CODE@</p>'
+TOOL_B = '''    <button class="topB" id="pkTb" type="button" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="12" rx="2.4"/><path d="M8.5 8V6.200A2.200 2.200 0 0 1 10.700 4h2.600a2.200 2.200 0 0 1 2.200 2.200V8M3 13.500h6.500M14.500 13.500H21M9.500 12h5v3.500h-5z"/></svg><span>Tools</span></button>
+'''
+TOOL_SH = '''<aside class="sheet tl" id="pkTools" role="dialog" aria-modal="true" aria-labelledby="pkTlH" hidden>
+  <h2 id="pkTlH">Tools<button class="x" id="pkTx" type="button" aria-label="Close">&times;</button></h2>
+  <h3>Students work on their own</h3>
+  <div class="links topActions"><!-- mmt-links:self --><!-- /mmt-links --></div>
+</aside>
+<div class="qrV" id="pkQr" role="dialog" aria-modal="true" aria-labelledby="pkQrH" hidden></div>
+'''
 QUIZ_END = '<div id="mmtSubmitSlot"></div><div class="links"><div class="mmtlWrap"><!-- mmt-links:quiz --><!-- /mmt-links:quiz --></div></div><div id="mmtAuthSlot"></div>'
 QUIZ_TAIL = '<!-- ===== MMT student-code login + secure save + sign-in banner ===== -->\n<script src="/portal/shared/quizAuthUI.js?v=@AUTH@"></script>'
 BMJ = ['pics/units.js', 'pics/houses.js', 'src/build-a-million/content.js', 'boards/board.js', 'boards/paper.js', 'boards/digits.js', 'src/build-a-million/boards.js']
@@ -94,7 +103,7 @@ def build(key):
     auth = hashlib.md5(open(os.path.join(ROOT, 'portal/shared/quizAuthUI.js'), 'rb').read()).hexdigest()[:8]
     mk = p['kind'] == 'maker'; sheet = p['kind'] == 'sheet' or mk; t = rd(p.get('src') or ('maker.html' if mk else 'sheet.html' if sheet else 'page.html')); sheet = sheet or p['kind'] == 'lesson'
     for k, v in [('<!--@HEAD@-->', head(p['out'].count('/'))), ('@SHEETTOP@', '' if quiz else TEACH_TOP + (OWN_TOP.replace('@OWNT@', p['own'][1]).replace('@OWN@', p['own'][0]) if p.get('own') else '')), ('@SHEETEND@', QUIZ_END if quiz else TEACH_END), ('@STAGES@', ('<div><h2>Numbers</h2><div class="chips" role="group" aria-label="Numbers"><button class="chip" type="button" data-stage="2">%s</button><button class="chip" type="button" data-stage="3">%s</button></div></div>' if mk else '<div role="group" aria-label="Numbers"><button class="chip" type="button" data-stage="2">%s</button><button class="chip" type="button" data-stage="3">%s</button></div>' if sheet else '<h3>Numbers</h3><div class="seg" role="group" aria-label="Numbers"><button type="button" data-stage="2">%s</button><button type="button" data-stage="3">%s</button></div>') % (p['stages'][1], p['stages'][0]) if p.get('stages') else ''), ('@TAIL@', QUIZ_TAIL.replace('@AUTH@', auth) if quiz else ''),
-                 ('@BTN@', 'Menu' if quiz else 'Teacher'), ('@AGAIN@', 'Start again' if quiz else 'New numbers'), ('@TABS@', '    <nav class="tabs" id="pkTabs" aria-label="Boards and questions"></nav>\n' if p.get('boards') else ''), ('@BDSET@', '\n  <div class="bdSet" id="pkBd" hidden></div>' if p.get('boards') else ''), ('@TITLE@', p['title']), ('@NAME@', p['name']), ('@DESC@', p['desc']), ('@CODE@', p.get('code', '')), ('@CSS@', rd('sheet.css') + (rd('maker.css') if mk else '') if sheet else rd('kit.css') + rd('pics/pics.css') + (rd('boards/board.css') if any(f.startswith('boards/') for f in p['js']) else '')), ('@JS@', '' if not p['js'] else '\n'.join((['window.PK_STAGE = 2;'] if p.get('stage') == 2 else []) + [rd('kit.js')] + [rd(f) for f in p['js']]))]:
+                 ('@BTN@', 'Menu' if quiz else 'Teacher'), ('@TOOLB@', '' if quiz else TOOL_B), ('@TOOLSH@', '' if quiz else TOOL_SH), ('@AGAIN@', 'Start again' if quiz else 'New numbers'), ('@TABS@', '    <nav class="tabs" id="pkTabs" aria-label="Boards and questions"></nav>\n' if p.get('boards') else ''), ('@BDSET@', '\n  <div class="bdSet" id="pkBd" hidden></div>' if p.get('boards') else ''), ('@TITLE@', p['title']), ('@NAME@', p['name']), ('@DESC@', p['desc']), ('@CODE@', p.get('code', '')), ('@CSS@', rd('sheet.css') + (rd('maker.css') if mk else '') if sheet else rd('kit.css') + rd('pics/pics.css') + (rd('boards/board.css') if any(f.startswith('boards/') for f in p['js']) else '')), ('@JS@', '' if not p['js'] else '\n'.join((['window.PK_STAGE = 2;'] if p.get('stage') == 2 else []) + [rd('kit.js')] + [rd(f) for f in p['js']]))]:
         t = t.replace(k, v)
     left = re.findall(r'@[A-Z]{3,}@', t)
     if left: raise SystemExit('not filled in: %s' % left)

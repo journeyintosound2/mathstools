@@ -11,13 +11,13 @@ Jeff's direction, 31 Dec 2026: younger students, skills in focus, aware of cogni
 4. Everything that is dragged can also be tapped and worked from the keyboard. What is held is kept, never drawn again; the board never changes size while it is held. Board buttons are heard when the finger lifts (`BD.press`): after a drag a browser may give no click for 400 ms.
 5. `boards/board.js` (`BD.page`, `BD.ask`, `BD.drag`, `BD.press`), `boards/paper.js` (`PB`: paper to scale on a mat, pull, drag, cut, join, step back), `boards/digits.js` (`DB`: digit cards in houses), `boards/board.css`. Style names here must not clash with `pics/pics.css`: check both.
 6. A question on a board is `BD.ask({ cat, q, make, start, want(b), answer, r(b), yes, see, lay })`. An empty board is never a wrong go. Two wrong goes show the answer.
-7. A teacher can send students the board itself (QR in the Teacher sheet: `?board=build&level=mild&solo=1`) and print the board that is on the screen.
+7. A teacher can send students the board itself (a code to scan, in Tools: `?board=build&level=mild&solo=1`) and print the board that is on the screen. The page's own `sheet()` holds settings only; the kit adds both of these to Tools.
 
 ## Skills
 `PK.SKILLS` is the one list of what a place value question is about: make, say, write, compare, order, count, other names, and 10 or 100 or 1000 times as large. **Every question's `cat` is one of them.** They are saved as `types[]` (`pv-…`) and the teacher's Results, Skills adds every quiz together by them. Don't rename an id.
 
 ## The rules
-1. **One picture, one question, two or three big choices.** About 25 words on a lesson screen. Settings and menus stay behind one button (Teacher in a tool, Menu in a practice).
+1. **One picture, one question, two or three big choices.** About 25 words on a lesson screen. Everything else is behind two buttons: **Tools** (what students do on their own: the student quiz and the worksheet creator first, in large cards, then more practice, this board, the lesson and Explore more) and **Teacher** (settings only). A practice has one, Menu. Tools is filled from the rows that `tools/build-links.mjs` writes (`toolsInit` in `kit.js` puts them in order), so a new quiz or worksheet appears there from the lists: never write one in by hand.
 2. **The first page** has the name, one question, four levels and one or two parts. Nothing to read before starting.
 3. **A wrong choice teaches.** Its reply says what that choice would be; where it can, the picture shows it. No "try again" on its own.
 4. **Sweet to Spicy is how much help is left**, as well as the numbers: pictures at Sweet and Mild, a picture when asked at Medium and Spicy (its place is kept, so nothing jumps), mistakes to fix and big ideas at Spicy.
@@ -26,6 +26,7 @@ Jeff's direction, 31 Dec 2026: younger students, skills in focus, aware of cogni
 7. The right choice is dealt first, middle and last, so its place is never a clue. Give `NU.near` two choices on each side, or it can only be in the middle.
 8. Hands first: every tool comes with a one-page lesson that starts away from the screen.
 9. Numbers are written as NESA writes them: 1000, 10 000, 1 000 000.
+10. **A practice is an online task like any Stage 4 or 5 quiz** (Jeff, 2 Jan 2027): a registry entry, a *Student quiz* row in `toolLinks.js`, the shared sign-in (`quizAuthUI.js`) and one `MMTSave` at the end. Nothing of its own in Firebase. Set as task is the first button on its card in Tools; the code to scan is an extra. After a new practice, add it to `tools/rollover-tests/test_primary_tasks.py` and run it.
 
 ## Files
 - `kit.css`, `kit.js` — the look and the engine (`PK.start({...})`; the screen format is at the top of `kit.js`). Practices use the same engine with `quiz:{...}`: the first go counts, marks and counts only are saved (never what was typed or chosen), finish early is in the Menu, `?level=` starts a level, `?assignment=1` keeps to it.

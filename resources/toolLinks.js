@@ -1845,12 +1845,20 @@ window.MMT_TOOL_LINKS = {
       tags: ["angles", "straight line", "angles at a point", "right angle", "full turn", "revolution", "intersecting lines", "vertically opposite", "stage 3"]
     },
     {
-      title: "Which Zero? Measuring Angles with a Protractor",
+      title: "What’s the Difference? Measuring Angles with a Protractor",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-4/measurement-space/reading-a-protractor/",
       ideas: ["protractor", "measure-angles"],
-      note: "A protractor has two rows of numbers. Which one do you read? Find the 0 on the first arm, and count round from there. Estimate first with the corner of a page; put the centre mark and the zero line in the right places (and see what a wrong place does); read to 1°, whichever way the angle opens; then reflex angles, up to 360°. The class decides first at every step, Sweet to Spicy: a snapped protractor, a reading that can't be right, a missing arc. Every tab ends in Explore, with arms and a protractor to drag and challenges, or type your own angle.",
-      tags: ["protractor", "measuring angles", "angle types", "estimate", "acute", "obtuse", "reflex", "two scales", "which scale", "inner and outer", "centre mark", "zero line", "past 180", "revolution", "challenges", "your own angle", "stage 3", "stage 4"]
+      note: "Pick up a protractor, drag it on to an angle and turn it. Each arm points to a number, and the size of the angle is the difference between the two numbers: 35 to 87 is 52, and so is 20 to 72. Keep a few readings and see what never changes; then put one arm on 0, and there is nothing to take away. Both rows of numbers give the same size. Drag the protractor, its turn, either arm or the whole angle, with a mouse, a finger or two fingers. Straighten the edge into a number line; measure with the 0 snapped off; make Sam's mistake; make an angle from two numbers; go past 180°, with a full-circle protractor too. Things to try at four levels, and any way that works is right. No steps to click through.",
+      tags: ["protractor", "measuring angles", "difference", "drag the protractor", "turn", "two scales", "inner and outer", "either row", "start anywhere", "broken protractor", "zero", "centre mark", "make an angle", "construct", "full-circle protractor", "reflex", "past 180", "number line", "constant difference", "hands-on", "misconceptions", "your own angle", "stage 3", "stage 4"]
+    },
+    {
+      title: "Protractor Questions",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-4/measurement-space/reading-a-protractor/questions.html",
+      ideas: ["protractor", "measure-angles"],
+      note: "Questions to check, after the board: about how big is it (the corner of a page, folded in half), where the protractor goes, reading both rows, and angles past 180°. The class decides first, and every choice has a reply.",
+      tags: ["protractor", "measuring angles", "questions", "estimate", "acute", "obtuse", "reflex", "centre mark", "check for understanding"]
     },
     {
       title: "Reading a Protractor",
@@ -2898,12 +2906,12 @@ window.MMT_TOOL_LINKS = {
       tags: ["worksheet generator", "printable", "angles", "parallel lines", "not parallel", "transversal", "corresponding", "alternate", "co-interior", "tracing paper", "hands-on", "slide", "half-turn", "why", "explain", "one angle gives all eight", "draw a parallel line", "protractor", "set square", "spot the mistake", "cut out", "stage 4"]
     },
     {
-      title: "Which Zero? Measuring Angles with a Protractor",
+      title: "What’s the Difference? Measuring Angles with a Protractor",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-4/measurement-space/reading-a-protractor/",
       ideas: ["language-notation"],
-      note: "A protractor has two rows of numbers. Which one do you read? Find the 0 on the first arm, and count round from there. Estimate first with the corner of a page; put the centre mark and the zero line in the right places (and see what a wrong place does); read to 1°, whichever way the angle opens; then reflex angles, up to 360°. The class decides first at every step, Sweet to Spicy: a snapped protractor, a reading that can't be right, a missing arc. Every tab ends in Explore, with arms and a protractor to drag and challenges, or type your own angle.",
-      tags: ["protractor", "measuring angles", "angle types", "estimate", "acute", "obtuse", "reflex", "two scales", "which scale", "inner and outer", "centre mark", "zero line", "past 180", "revolution", "challenges", "your own angle", "stage 3", "stage 4"]
+      note: "Pick up a protractor, drag it on to an angle and turn it. Each arm points to a number, and the size of the angle is the difference between the two numbers: 35 to 87 is 52, and so is 20 to 72. Keep a few readings and see what never changes; then put one arm on 0, and there is nothing to take away. Both rows of numbers give the same size. Drag the protractor, its turn, either arm or the whole angle, with a mouse, a finger or two fingers. Straighten the edge into a number line; measure with the 0 snapped off; make Sam's mistake; make an angle from two numbers; go past 180°, with a full-circle protractor too. Things to try at four levels, and any way that works is right. No steps to click through.",
+      tags: ["protractor", "measuring angles", "difference", "drag the protractor", "turn", "two scales", "inner and outer", "either row", "start anywhere", "broken protractor", "zero", "centre mark", "make an angle", "construct", "full-circle protractor", "reflex", "past 180", "number line", "constant difference", "hands-on", "misconceptions", "your own angle", "stage 3", "stage 4"]
     },
     {
       title: "Angle Relationships",

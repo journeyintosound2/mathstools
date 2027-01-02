@@ -808,6 +808,9 @@ window.MMT_TOOL_FAMILIES = {
     "/worksheet-creators/stage-4/measurement-space/parallel-lines-slide-turn-explain.html",
     "/online-quizzes/stage-4/measurement-space/parallel-lines-slide-turn-explain.html"
   ],
+  "/interactive-tools/stage-4/measurement-space/reading-a-protractor/questions.html": [
+    "/online-quizzes/stage-4/measurement-space/reading-a-protractor.html"
+  ],
   "/interactive-tools/stage-4/measurement-space/reading-a-protractor/": [
     "/online-quizzes/stage-4/measurement-space/reading-a-protractor.html"
   ],

@@ -18,7 +18,18 @@ Paper on a mat, to scale. **Pull the purple handle** and the paper grows; drag a
 ## On both
 - **Cover** the words, the digits or the picture, and the class works it out. Undo, Clear, New number, or the teacher's own number (Teacher button).
 - **Goals**, four for each level: make one, make one with exactly so many pieces, between two numbers, the largest with these cards, put someone's mistake right, count over a bridge. On Build it, 25 of the 32 can be met in more than one way; on Say it most ask for one number. A count covers itself before each step.
-- **Student devices** (QR code) and **Print this board** in the Teacher sheet. The older questions are the third tab.
+- **Student devices** (QR code) and **Print this board**, in Tools. The older questions are the third tab.
+
+## Tools (Jeff, 2 Jan, 11:59 am: "include a Tools where there is a worksheet creator and a student quiz")
+The quiz and the worksheet were at the bottom of the Teacher panel, a screen and a half down. Now **all six Stage 3 tools** have a **Tools** button beside Teacher:
+- **Student quiz** and **Worksheet creator** first, in large cards. Both open in a new tab, so the board stays. The quiz is the one for the stage on the screen; the worksheet opens at the board's stage and level.
+- **Code to scan** for the quiz, large enough for a class, with its address and Copy the link. It is always the live address (`SITE` in `kit.js`), wherever the page was opened from. Leave the level to students, or show a code for one level, so that groups can have different ones.
+- **Set as task** (the first button) and Add to lesson on the cards, for a signed-in teacher; a teacher who isn't signed in has a button to do it there. A task set here is the same as one set from the Teacher Platform, and the same as any Stage 4 or 5 task (Jeff, 2 Jan).
+- Then more practice (the other stage's quiz, The Nasty Game), this board (on student devices, print), and the hands-on lesson, Explore more and the calculator.
+
+**Teacher** now holds settings only. A student's own board has neither button. On a phone the two buttons show their pictures only. The lessons say *Press Tools* for the work on their own.
+
+The other five tools' worksheets are still one page for each level, with new numbers and answers; each becomes a full creator, like Build a Million's, in its own phase.
 
 ## Practice
 6 questions at Sweet and Mild, 8 at Medium and Spicy. Three of the six at Sweet and Mild, and three or four of the eight at Medium and Spicy, are made on the board and then checked. An empty board is never a wrong go; two wrong goes show the answer. The first go counts.
@@ -41,6 +52,8 @@ At its old address, `interactive-tools/stage-3/number/multiply-divide-by-ten/`, 
 ## Checked
 - **Boards** (1526 checks): every goal at both stages can be met, found by trying the possible pieces or cards; counts stop at each step; pieces stay on the mat, don't overlap and are to scale; worked by mouse, finger and keys.
 - **Questions** (1728, of which 264 on a board): each answer worked out again from its words by a separate program, every wrong choice wrong, every reply that states a fact true.
+- **Tools** (3850 checks, all six tools, both stages, twelve sizes and two text sizes): every row opens the page it names; the quiz and the worksheet match the stage and level on the board; all 62 codes were photographed and read back as the address printed under them; nothing cut off or under 44 px high on the two main cards; keys and Esc; as a signed-in teacher; a student's own board has neither button.
+- **As online tasks** (181, `tools/rollover-tests/test_primary_tasks.py`): all twelve practices and two Stage 4 and 5 quizzes, with the real server functions and a stand-in database that applies the live rule for saving: set by a teacher, opened from the student's dashboard already signed in, saved, *best so far* on the dashboard, counted in Manage Tasks, and reported by kind of question. The fields of a task and of a result are the same as for Stage 4 and 5.
 - **Practice** (245): both pages at all four levels, played with wrong first goes; the score, the skills and the saved record; nothing typed or chosen in it; finish early; a set task keeps to its level; no answer on the screen first.
 - **Worksheets** (2024 tasks on 736 pages): every task worked out again from what is printed; nothing runs off a page or is filled in for the student; the answer page has the same questions in the same order (that one was wrong at first and is now tested); the PDF has the pages that are shown.
 - **Screens** (16 224, twelve sizes, two text sizes): nothing off its card, no overlaps, no scrolling sideways. At 1366 × 768, 1366 × 650 and 1180 × 750 nothing has to be scrolled at the usual text size; with Larger text a few boards do.
