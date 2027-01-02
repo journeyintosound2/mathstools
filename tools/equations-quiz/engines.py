@@ -17,10 +17,10 @@ WE = ["CTX", "CIDS", "OWN2", "EQF", "ONE4", "TWO4", "getS", "wrongE", "wrongBars
 TW = ["FO", "ST4", "solve4", "FIRST", "fix3", "mk1", "mk2", "mk3", "mk4", "H", "H0", "bothA", "rS", "rV", "isEx", "nS", "sqA", "n9", "numA", "or2", "sqS", "sqF", "rngR", "ansS", "atX", "sq", "zmS", "cpS", "miniC", "rowsH", "keysOf", "RAD", "FR", "atLev", "until", "TRI", "perf", "nonP", "sqs", "uOf", "pz", "xx", "txS", "capS", "rawS"]
 LE.TOOLS.clear()
 LE.TOOLS.update({
-  "it": ("is-it-true.html", EQ + ["GAP", "SAME", "PACK", "WRD", "REV", "wEx", "tryN", "axb", "wkH", "mkMany", "linesOf", "lnH", "doMv"]),
-  "kl": ("keep-it-level.html", EQ + SV + ["mk1", "mk2", "mk3", "stL", "BL", "wrongV", "goodQ"]),
-  "we": ("whats-the-equation.html", EQ1 + SV1 + WE),
-  "tw": ("two-ways-back.html", TW),
+  "it": ("is-it-true-questions.html", EQ + ["GAP", "SAME", "PACK", "WRD", "REV", "wEx", "tryN", "axb", "wkH", "mkMany", "linesOf", "lnH", "doMv"]),
+  "kl": ("keep-it-level-questions.html", EQ + SV + ["mk1", "mk2", "mk3", "stL", "BL", "wrongV", "goodQ"]),
+  "we": ("whats-the-equation-questions.html", EQ1 + SV1 + WE),
+  "tw": ("two-ways-back-questions.html", TW),
 })
 TILE = "/*@INC relate/tilecol.js@*/"
 READ = '  try { const v = JSON.parse(localStorage.getItem(TKEY) || "null"); if('

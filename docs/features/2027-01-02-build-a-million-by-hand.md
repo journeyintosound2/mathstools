@@ -52,6 +52,11 @@ Seven kinds of task (make it, say it, write it, count, other names, put it right
 ## Multiply and Divide by 10 is back (Jeff: yes, 2 Jan)
 At its old address, `interactive-tools/stage-3/number/multiply-divide-by-ten/`, from its source before 2 January. Ten Times as Large has its own, `…/ten-times-as-large/`, and links to it at the old address go on (`stage`, `part`, `level`, `n`, and the lesson page). Both are listed under MA3-MR-01 `powers-of-10`, MA3-RN-02 `compare-decimals` and MA2-RN-01 `times-as-large`. Its quiz, worksheet and cards are its own again. Small changes: the code shown is MA3-MR-01, the column names and values are larger, and a phone shows HTh, TTh, Th, H, T, O, t, h, th, tth.
 
+## Changed later on 2 January
+- **The purple handle.** Jeff, 7:04 pm: "When I drag the slider to the left, it seems to add another row below (100 000)." The handle moved paper in the size used last (100 000), wherever it was sitting, and read the finger's height as rows, so a pull to the left along a row of 10 000s put in another 100 000. Now **it moves the paper it is sitting on**, one piece for each piece's length the finger has gone. Another row, which is ten more, needs a clear move up or down. The way back is the way it was: bring the handle back to where it started and every piece is as it was. The purple outline in the tray is now always on the size the handle will move (in his picture it was on 100 000 while the handle was on the 10 000s). 896 checks, by mouse, finger and keys at four window sizes, 0 failed; the version before failed 154 of the first 268. It is the same board in the practice, so it is right there too.
+- **Starts covered** (Jeff, 6:32 pm: yes). On *Build it* the words and the digits; on *Say it* the words, because the digits are on the cards. Teacher has the switch.
+- **A, B, C** on the choices in *Questions*, for mini-whiteboards.
+
 ## For whoever edits it
 - Rules for boards, skills and the worksheet creator: `tools/primary/README.md`. Boards: `tools/primary/boards/`; goals and board questions: `src/build-a-million/boards.js`; worksheet tasks: `src/build-a-million/sheet.js`.
 - **A kit change means building every page** (`python3 tools/primary/build.py`).

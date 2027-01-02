@@ -475,20 +475,32 @@ window.MMT_TOOL_FAMILIES = {
     "/online-quizzes/stage-4/algebra/counting-strategies-first-quadrant.html",
     "/online-quizzes/stage-4/algebra/counting-strategies-all-quadrants.html"
   ],
+  "/interactive-tools/stage-4/algebra/is-it-true/questions.html": [
+    "/online-quizzes/stage-4/algebra/solving-equations/expressions-equations-and-checking.html"
+  ],
   "/interactive-tools/stage-4/algebra/is-it-true/": [
     "/worksheet-creators/stage-4/algebra/equations-scales-to-working.html",
     "/online-quizzes/stage-4/algebra/solving-equations/expressions-equations-and-checking.html",
     "/online-quizzes/stage-4/algebra/solving-equations/equations-mixed.html"
+  ],
+  "/interactive-tools/stage-4/algebra/keep-it-level/questions.html": [
+    "/online-quizzes/stage-4/algebra/solving-equations/solving-on-the-scales.html"
   ],
   "/interactive-tools/stage-4/algebra/keep-it-level/": [
     "/worksheet-creators/stage-4/algebra/equations-scales-to-working.html",
     "/online-quizzes/stage-4/algebra/solving-equations/solving-on-the-scales.html",
     "/online-quizzes/stage-4/algebra/solving-equations/equations-mixed.html"
   ],
+  "/interactive-tools/stage-4/algebra/whats-the-equation/questions.html": [
+    "/online-quizzes/stage-4/algebra/solving-equations/stories-and-formulas.html"
+  ],
   "/interactive-tools/stage-4/algebra/whats-the-equation/": [
     "/worksheet-creators/stage-4/algebra/stories-formulas-and-squares.html",
     "/online-quizzes/stage-4/algebra/solving-equations/stories-and-formulas.html",
     "/online-quizzes/stage-4/algebra/solving-equations/equations-mixed.html"
+  ],
+  "/interactive-tools/stage-4/algebra/two-ways-back/questions.html": [
+    "/online-quizzes/stage-4/algebra/solving-equations/solving-x-squared-equals-c.html"
   ],
   "/interactive-tools/stage-4/algebra/two-ways-back/": [
     "/worksheet-creators/stage-4/algebra/stories-formulas-and-squares.html",
@@ -522,25 +534,40 @@ window.MMT_TOOL_FAMILIES = {
     "/online-quizzes/stage-4/algebra/double-numberline/student-quiz-mult-div.html",
     "/interactive-tools/stage-4/algebra/double-numberline/lesson-plan.html"
   ],
+  "/interactive-tools/stage-4/algebra/what-can-n-be/questions.html": [
+    "/online-quizzes/stage-4/algebra/letters-and-terms/pronumerals-words-and-patterns.html"
+  ],
   "/interactive-tools/stage-4/algebra/what-can-n-be/": [
     "/worksheet-creators/stage-4/algebra/letters-words-and-patterns.html",
     "/online-quizzes/stage-4/algebra/letters-and-terms/pronumerals-words-and-patterns.html",
     "/online-quizzes/stage-4/algebra/letters-and-terms/algebraic-techniques-mixed.html"
+  ],
+  "/interactive-tools/stage-4/algebra/how-would-you-say-it/questions.html": [
+    "/online-quizzes/stage-4/algebra/letters-and-terms/pronumerals-words-and-patterns.html"
   ],
   "/interactive-tools/stage-4/algebra/how-would-you-say-it/": [
     "/worksheet-creators/stage-4/algebra/letters-words-and-patterns.html",
     "/online-quizzes/stage-4/algebra/letters-and-terms/pronumerals-words-and-patterns.html",
     "/online-quizzes/stage-4/algebra/letters-and-terms/algebraic-techniques-mixed.html"
   ],
+  "/interactive-tools/stage-4/algebra/does-the-order-matter/questions.html": [
+    "/online-quizzes/stage-4/algebra/letters-and-terms/multiplying-dividing-and-mixed-operations.html"
+  ],
   "/interactive-tools/stage-4/algebra/does-the-order-matter/": [
     "/worksheet-creators/stage-4/algebra/laws-multiplying-and-dividing.html",
     "/online-quizzes/stage-4/algebra/letters-and-terms/multiplying-dividing-and-mixed-operations.html",
     "/online-quizzes/stage-4/algebra/letters-and-terms/algebraic-techniques-mixed.html"
   ],
+  "/interactive-tools/stage-4/algebra/groups-of-what/questions.html": [
+    "/online-quizzes/stage-4/algebra/letters-and-terms/brackets-and-expanding.html"
+  ],
   "/interactive-tools/stage-4/algebra/groups-of-what/": [
     "/worksheet-creators/stage-4/algebra/brackets-and-factorising.html",
     "/online-quizzes/stage-4/algebra/letters-and-terms/brackets-and-expanding.html",
     "/online-quizzes/stage-4/algebra/letters-and-terms/algebraic-techniques-mixed.html"
+  ],
+  "/interactive-tools/stage-4/algebra/what-goes-into-every-term/questions.html": [
+    "/online-quizzes/stage-4/algebra/letters-and-terms/factorising.html"
   ],
   "/interactive-tools/stage-4/algebra/what-goes-into-every-term/": [
     "/worksheet-creators/stage-4/algebra/brackets-and-factorising.html",

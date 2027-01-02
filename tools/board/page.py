@@ -4,6 +4,11 @@
 import json, sys, os, subprocess
 HERE=os.path.dirname(os.path.abspath(__file__)); ROOT=os.path.abspath(os.path.join(HERE,'..','..'))
 def svg(p): return '<span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg></span>'
+TILES='''
+            <label class="selRow" id="posRow"><span>Colour of a 1</span>
+              <select id="posSel" aria-label="Colour of a tile that is worth 1"></select></label>
+            <label class="selRow" id="negRow"><span>Colour of a &#8722;1</span>
+              <select id="negSel" aria-label="Colour of a tile that is worth negative 1"></select></label>'''
 def page(c):
     tabs=''.join(f'\n            <button class="modeBtn" id="mode_{i+1}" role="tab" aria-selected="{"true" if not i else "false"}" type="button" title="{t[0]} ({i+1})">{svg(t[1])}<span class="txt">{t[0]}</span></button>' for i,t in enumerate(c['tabs']))
     css=''.join('\n/*@INC '+x+'@*/' for x in c.get('css',[])); inc=''.join('\n/*@INC '+x+'@*/' for x in c.get('js',[]))
@@ -18,7 +23,7 @@ def page(c):
   <style>
 /*@SHELL_CSS@*/
 /*@INC board/board.css@*/{css}{c.get('style','')}
-    .modeSwitch{{ --nt:{len(c['tabs'])+1}; }}{' :root{ --bh:'+c['phone']+'; }' if c.get('phone') else ''}{'' if len(c['tabs'])<4 and not c.get('notag') else ' @media (max-width:1560px){ .boardTop .typeTag{ display:none; } }'}
+    .modeSwitch{{ --nt:{len(c['tabs'])}; }}{' :root{ --bh:'+c['phone']+'; }' if c.get('phone') else ''}{'' if len(c['tabs'])<4 and not c.get('notag') else ' @media (max-width:1560px){ .boardTop .typeTag{ display:none; } }'}{' @media (min-width:761px) and (max-width:1560px){ .boardTop .modeBtn .sym{ display:none; } .boardTop .modeBtn{ padding-left:13px; } }' if len(c['tabs'])>4 else ''}
   </style>
   <!--@HEAD@-->
 </head>
@@ -42,7 +47,7 @@ def page(c):
             </label>
             <p class="settingsNote">Press a number in the sentence to cover it or show it at any time. The answer always starts covered.</p>
             <div class="settingsRule" role="separator"></div>
-            <div class="settingsHead">On screen</div>
+            <div class="settingsHead">On screen</div>{TILES if c.get('tiles') else ''}
             <!--@FSZ@-->
           </nav>
         </div>
@@ -64,7 +69,7 @@ def page(c):
           </div>
           <div class="dropMenu ownPop" id="ownPop" hidden><div class="settingsHead">Your own</div><div id="ownF"></div><p class="settingsNote" id="ownE" style="color:#b91c1c"></p><button class="chipBtn" id="ownGo" type="button">Use it</button></div>
         </div>
-        <div class="readBar" id="readBar" aria-live="off"></div>
+{'        <p class="storyLine" id="storyLine"></p>'+chr(10) if c.get('story') else ''}        <div class="readBar" id="readBar" aria-live="off"></div>
         <p class="sayLine" id="sayLine" aria-live="polite"></p>
         <div class="boardWrap" id="boardWrap">
           <svg id="board" role="group" aria-label="{c['pic']}"><g id="gUnder" class="noHit"></g><g id="gZones"></g><g id="gOver" class="noHit"></g><g id="gHands"></g></svg>
@@ -95,7 +100,7 @@ def page(c):
     </main>
   </div>
   <script>
-/*@SHELL_JS@*/
+/*@SHELL_JS@*/{chr(10)+'const XTRA = "'+c['letters']+'";' if c.get('letters') else ''}
 /*@INC board/board.js@*/{inc}
 /*@INC board/{c['name']}/tool.js@*/
   </script>

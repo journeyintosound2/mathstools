@@ -39,7 +39,7 @@ const PG = S2 ? {
   spicy:[with_(1e7, 19), less(1e6, 8), between(4e7, 5e7, 12), Object.assign(fill(9), { start:at(9, {}) })]
 };
 const build = BD.page({
-  id:"build", name:"Build it", hello:"Pull the purple handle, or drag some paper onto the mat.", tag:"",
+  id:"build", name:"Build it", hello:"Pull the purple handle, or drag some paper onto the mat.", tag:"", set:"million", covered:"wd",
   make:(h, on) => PB.make(h, { on }), start:l => at(MAT0[l], {}), words:b => b.v() ? words(b.v()) : "zero", digits:b => N(b.v()), msg:pmsg, goals:PG,
   /* a full mat can become one piece of a larger one */
   extra:b => b.v() === T(b.E) && MATS.indexOf(b.E) < MATS.length - 1 ? ["Step back: a larger mat", x => x.to(MATS[MATS.indexOf(x.E) + 1])] : null,
@@ -77,7 +77,7 @@ const DG = S2 ? {
   spicy:[{ q:"Make the number that is <b>1 less than 1 million</b>.", want:b => b.v() === 999999, near:b => b.v() !== null && b.v() > 99999 ? `That says ${half(b.v())}.` : "", yes:() => `1 more than ${f(999999)} is 1 million.` }, { q:"<i>Zoe wants <b>6 million, 40 thousand and 5</b>.</i> Put her number right.", start:{ s:[null, null, null, 6, 4, 0, 0, 0, 5] }, want:b => b.v() === 6040005, near:b => b.v() !== null ? `That says ${half(b.v())}.` : "", yes:() => "Zeros hold the empty places." }, { q:"Make a <b>9-digit</b> number you can say in <b>three words</b>.", want:b => b.v() >= 1e8 && words(b.v()).split(/[ -]/).length === 3, near:b => b.v() >= 1e8 ? `"${cap(words(b.v()))}" is ${words(b.v()).split(/[ -]/).length} words.` : "", yes:b => `"${cap(words(b.v()))}". Is there another way?` }, { q:"Count back in <b>thousands</b>. Get to 998 thousand.", start:{ s:[null, null, 1, 0, 0, 1, 0, 0, 0], sel:5 }, count:dcount(3, -1), want:b => b.v() === 998000, yes:() => "999 thousand comes just before 1 million." }]
 };
 const sayB = BD.page({
-  id:"say", name:"Say it", hello:"Drag cards into the houses to make a number.",
+  id:"say", name:"Say it", hello:"Drag cards into the houses to make a number.", set:"million", covered:"w",
   make:(h, on) => DB.make(h, { H, on }), start:() => ({ s:Array(NS).fill(null) }), words:dw, digits:b => b.v() === null || b.lead() ? "&ndash;" : N(b.v()), msg:dmsg, goals:DG,
   put:(b, v) => { const n = String(v).replace(/[^\d]/g, ""); return n ? b.set(+n) : false; }, sheet:() => more(), print:b => `board=say&n=${b.v() || ""}`
 });

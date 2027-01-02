@@ -28,7 +28,8 @@ BMJ = ['pics/units.js', 'pics/houses.js', 'src/build-a-million/content.js', 'boa
 BN = ['numbers.js', 'pics/units.js', 'pics/line.js', 'src/between/content.js', 'boards/board.js', 'boards/hang.js', 'boards/flag.js', 'src/between/boards.js']
 NN = ['numbers.js', 'pics/units.js', 'pics/houses.js', 'pics/pieces.js', 'pics/expander.js', 'src/new-name/content.js', 'boards/board.js', 'boards/trade.js', 'boards/fold.js', 'src/new-name/boards.js']
 BQ = NN + [x for x in BMJ + BN if x not in NN]       # its last two questions come from the two phases before
-CN = ['numbers.js', 'pics/units.js', 'pics/strip.js', 'decimals.js', 'src/cut-ten/content.js']
+CN = ['numbers.js', 'pics/units.js', 'pics/strip.js', 'decimals.js', 'src/cut-ten/content.js', 'boards/board.js', 'boards/cut.js', 'boards/recut.js', 'src/cut-ten/boards.js']
+CQ = CN + [x for x in BQ if x not in CN]       # and its last two go back to the three before
 LG = ['numbers.js', 'pics/units.js', 'pics/strip.js', 'pics/line.js', 'decimals.js', 'pics/compare.js', 'src/longer/content.js']
 TN = ['numbers.js', 'pics/units.js', 'pics/strip.js', 'decimals.js', 'pics/places.js', 'pics/copies.js', 'src/ten-times/content.js']
 PAGES = {
@@ -68,16 +69,17 @@ PAGES = {
       desc='Worksheets on ordering and rounding numbers to 1 billion: read and draw on a number line, put numbers in order, find the two round numbers it is between, round to any place, and work backwards. Choose what is on the page and how much help there is. Large print, with answers.', js=BN + ['maker.js', 'src/between/sheet.js']),
   'between-2-quiz': dict(out='online-quizzes/stage-2/number/between-which-two.html', kind='quiz', name='Between Which Two? Practice', title='Between Which Two? Ordering and rounding: Stage 2 student quiz', stage=2,
       desc='Put numbers in order on a line, then round them, to 100 000. Six to eight questions, Sweet to Spicy, read aloud if you want.', js=BQ + ['src/between/quiz.js']),
-  'cut-ten': dict(out='interactive-tools/stage-3/number/cut-it-in-ten/index.html', kind='tool', name='Cut It in Ten', title='Cut It in Ten: tenths, hundredths and thousandths. Stage 3 teaching tool', code='Stage 3: MA3-RN-02. Stage 2: MA2-RN-02.', stages=('To thousandths', 'To hundredths'), own=('Your own number', 'Cut it up'),
-      desc='One strip is 1. Cut it into ten, then cut a part into ten, and again: tenths, hundredths, thousandths. Make a decimal from its parts, then find its other names.', js=CN + ['src/cut-ten/tool.js']),
+  'cut-ten': dict(out='interactive-tools/stage-3/number/cut-it-in-ten/index.html', kind='tool', name='Cut It in Ten', title='Cut It in Ten: tenths, hundredths and thousandths. Stage 3 teaching tool', code='Stage 3: MA3-RN-02. Stage 2: MA2-RN-02.', stages=('To thousandths', 'To hundredths'),
+      desc='One strip is 1. Cut it into ten, then cut a part into ten, and again, and colour it by hand: tenths, hundredths, thousandths. Then drag a line to find the other names one length has.',
+      boards=True, js=CN + ['src/cut-ten/tool.js']),
   'cut-ten-lesson': dict(out='interactive-tools/stage-3/number/cut-it-in-ten/lesson-plan.html', kind='lesson', src='src/cut-ten/lesson.html', name='Cut It in Ten', title='Cut It in Ten: hands-on lesson',
       desc='A hands-on lesson on tenths, hundredths and thousandths: a paper strip a metre long is called 1, and students cut it into ten, again and again. With the strip, number cards and five questions to find the starting level.', js=[]),
-  'cut-ten-sheet': dict(out='worksheet-creators/stage-3/number/cut-it-in-ten.html', kind='sheet', name='Cut It in Ten', title='Cut It in Ten: decimals to thousandths, one-page worksheet creator', stages=('To thousandths', 'To hundredths'),
-      desc='A one-page worksheet on tenths, hundredths and thousandths, in large print with new numbers every time. One page for each level, Sweet to Spicy, with an answer page.', js=CN + ['sheet.js', 'src/cut-ten/sheet.js']),
+  'cut-ten-sheet': dict(out='worksheet-creators/stage-3/number/cut-it-in-ten.html', kind='maker', name='Cut It in Ten', title='Cut It in Ten: decimals to thousandths, worksheet creator', stages=('To thousandths', 'To hundredths'),
+      desc='Worksheets on tenths, hundredths and thousandths: shade a strip that is 1, or cut one with a ruler, read it, find its other names, write it, count past a tenth, and put mistakes right. Choose what is on the page and how much of each picture is drawn. Large print, with answers.', js=CN + ['maker.js', 'src/cut-ten/sheet.js']),
   'cut-ten-quiz': dict(out='online-quizzes/stage-3/number/cut-it-in-ten.html', kind='quiz', name='Cut It in Ten: Practice', title='Cut It in Ten: decimals to thousandths, student quiz',
-      desc='Make and name decimals to thousandths. Six to eight questions, Sweet to Spicy, read aloud if you want.', js=CN + ['src/cut-ten/quiz.js']),
+      desc='Cut it, colour it and name it: decimals to thousandths. Six to eight questions, Sweet to Spicy, read aloud if you want.', js=CQ + ['src/cut-ten/quiz.js']),
   'cut-ten-2-quiz': dict(out='online-quizzes/stage-2/number/cut-it-in-ten.html', kind='quiz', name='Cut It in Ten: Practice', title='Cut It in Ten: tenths and hundredths, Stage 2 student quiz', stage=2,
-      desc='Make and name tenths and hundredths. Six to eight questions, Sweet to Spicy, read aloud if you want.', js=CN + ['src/cut-ten/quiz.js']),
+      desc='Cut it, colour it and name it: tenths and hundredths. Six to eight questions, Sweet to Spicy, read aloud if you want.', js=CQ + ['src/cut-ten/quiz.js']),
   'longer': dict(out='interactive-tools/stage-3/number/does-longer-mean-larger/index.html', kind='tool', name='Does Longer Mean Larger?', title='Does Longer Mean Larger? Comparing decimals: Stage 3 teaching tool', code='Stage 3: MA3-RN-02. Stage 2: MA2-RN-02.', stages=('To thousandths', 'To hundredths'), own=('Your own numbers', 'Compare them'),
       desc='Is 0.35 larger than 0.8, because it is longer? Say which, then see the strips. Put decimals in order, decide which zeros are needed, and zoom in to find a decimal on a number line.', js=LG + ['src/longer/tool.js']),
   'longer-quiz': dict(out='online-quizzes/stage-3/number/does-longer-mean-larger.html', kind='quiz', name='Does Longer Mean Larger? Practice', title='Does Longer Mean Larger? Comparing decimals: student quiz',

@@ -13,13 +13,14 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 _s = importlib.util.spec_from_file_location("indices_engines", os.path.join(HERE, "..", "indices-quiz", "engines.py")); IE = importlib.util.module_from_spec(_s); _s.loader.exec_module(IE)
 LE = IE.LE
 KIT = ["AX", "axT", "vA", "letA", "LET2", "makeQ"]
+# the boards have the tools' own names since 2 January 2027; the stepped questions, which these are cut from, are <name>-questions.html
 LE.TOOLS.clear()
 LE.TOOLS.update({
-  "wn": ("what-can-n-be.html", KIT + ["ASN", "TWO", "MK", "FIT", "LNG", "ODD", "BK", "CLU", "SGN", "BOX", "THG"]),
-  "hw": ("how-would-you-say-it.html", KIT + ["STY", "TRK", "FS", "CMP", "readW", "exW", "sayW", "fillW", "PH"]),
-  "om": ("does-the-order-matter.html", KIT + ["PAIRS", "EZ", "WM", "NJ", "readT", "trV", "tmS", "colT", "poS", "gcdT", "mxE"]),
-  "gw": ("groups-of-what.html", KIT + ["WM", "SR", "readB", "exB", "br1"]),
-  "wg": ("what-goes-into-every-term.html", KIT + ["MO", "IS", "MK", "RC", "RD", "R3", "TI", "TM", "T3", "CHQ", "WR", "fzE", "doneF", "dvE", "hcT", "tlT"]),
+  "wn": ("what-can-n-be-questions.html", KIT + ["ASN", "TWO", "MK", "FIT", "LNG", "ODD", "BK", "CLU", "SGN", "BOX", "THG"]),
+  "hw": ("how-would-you-say-it-questions.html", KIT + ["STY", "TRK", "FS", "CMP", "readW", "exW", "sayW", "fillW", "PH"]),
+  "om": ("does-the-order-matter-questions.html", KIT + ["PAIRS", "EZ", "WM", "NJ", "readT", "trV", "tmS", "colT", "poS", "gcdT", "mxE"]),
+  "gw": ("groups-of-what-questions.html", KIT + ["WM", "SR", "readB", "exB", "br1"]),
+  "wg": ("what-goes-into-every-term-questions.html", KIT + ["MO", "IS", "MK", "RC", "RD", "R3", "TI", "TM", "T3", "CHQ", "WR", "fzE", "doneF", "dvE", "hcT", "tlT"]),
 })
 def one(key):
     """as the indices family does it. In these tools the steps of a typed question sit in the middle, under a heading that looks like the end: it gets another name first"""

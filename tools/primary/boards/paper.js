@@ -35,10 +35,10 @@ function make(el, o){
   const gm = svg.querySelector(".mt"), gp = svg.querySelector(".ps"), gl = svg.querySelector(".ln"), gk = svg.querySelector(".kidG");
 
   function trayDraw(){
-    const u = b.size; tray.innerHTML = S().map(e => { const sq = e % 2 === 0, w = sq ? 46 : 92, h = sq ? 46 : (e === b.E - 3 ? 11 : 20); return `<div class="pbR${e === u ? " on" : ""}" data-e="${e}"><button type="button" class="pbP" data-pa="${e}" aria-label="One more piece of ${f(T(e))}"><svg viewBox="-2 -2 ${w + 4} ${h + 4}" width="${w + 4}" height="${h + 4}" aria-hidden="true">${UN.unit(e, 0, 0, w, h)}</svg><span>${short(e)}</span></button><div class="pbC"><button type="button" class="pbB" data-pt="${e}" aria-label="Take away one ${f(T(e))}">&minus;</button><b class="pbN" aria-live="off"></b><button type="button" class="pbB" data-pa="${e}" aria-label="Add one ${f(T(e))}">+</button><button type="button" class="pbB cut" data-pc="${e}" aria-label="Cut one ${f(T(e))} into ten"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="6" cy="6.500" r="2.700"/><circle cx="6" cy="17.500" r="2.700"/><path d="M8.300 8L20 17.500M8.300 16L20 6.500"/></svg></button></div></div>`; }).join("");
+    const u = moves(); tray.innerHTML = S().map(e => { const sq = e % 2 === 0, w = sq ? 46 : 92, h = sq ? 46 : (e === b.E - 3 ? 11 : 20); return `<div class="pbR${e === u ? " on" : ""}" data-e="${e}"><button type="button" class="pbP" data-pa="${e}" aria-label="One more piece of ${f(T(e))}"><svg viewBox="-2 -2 ${w + 4} ${h + 4}" width="${w + 4}" height="${h + 4}" aria-hidden="true">${UN.unit(e, 0, 0, w, h)}</svg><span>${short(e)}</span></button><div class="pbC"><button type="button" class="pbB" data-pt="${e}" aria-label="Take away one ${f(T(e))}">&minus;</button><b class="pbN" aria-live="off"></b><button type="button" class="pbB" data-pa="${e}" aria-label="Add one ${f(T(e))}">+</button><button type="button" class="pbB cut" data-pc="${e}" aria-label="Cut one ${f(T(e))} into ten"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="6" cy="6.500" r="2.700"/><circle cx="6" cy="17.500" r="2.700"/><path d="M8.300 8L20 17.500M8.300 16L20 6.500"/></svg></button></div></div>`; }).join("");
   }
   function trayPaint(){
-    const c = n(); tray.querySelectorAll(".pbR").forEach(r => { const e = +r.dataset.e, z = S(); r.classList.toggle("on", e === b.size); r.querySelector(".pbN").textContent = cov ? "?" : c[e]; r.querySelectorAll("[data-pa]").forEach(x => x.disabled = locked); r.querySelector("[data-pt]").disabled = locked || (!c[e] && !whole); const q = r.querySelector("[data-pc]"); q.hidden = e === z[z.length - 1]; q.disabled = locked || !c[e] || (c[e - 1] || 0) + 10 > CAP; });
+    const c = n(); tray.querySelectorAll(".pbR").forEach(r => { const e = +r.dataset.e, z = S(); r.classList.toggle("on", e === moves()); r.querySelector(".pbN").textContent = cov ? "?" : c[e]; r.querySelectorAll("[data-pa]").forEach(x => x.disabled = locked); r.querySelector("[data-pt]").disabled = locked || (!c[e] && !whole); const q = r.querySelector("[data-pc]"); q.hidden = e === z[z.length - 1]; q.disabled = locked || !c[e] || (c[e - 1] || 0) + 10 > CAP; });
   }
   /* the mat as large as the room allows; the row mats are as wide as they can be */
   function measure(){
@@ -59,7 +59,7 @@ function make(el, o){
   function extras(){
     const e = b.size, v = V(), c = n(), d = ten(); let p; cv.hidden = !cov;
     if(whole || cov || held){ kn.hidden = true; } else{ kn.hidden = locked; const q = v ? at(v - T(small(v)), small(v)) : null;
-      if(e % 2 && v && small(v) >= e) p = { x:ox + a / 2, y:q.y, r:0 }; else if(e % 2 && !v) p = { x:ox + a / 2, y:oy + H, r:0 }; else if(!v) p = { x:ox, y:oy + H - (b.E % 2 ? H / 2 : H / 20), r:1 }; else p = { x:q.x + q.w, y:q.y + (small(v) % 2 && small(v) === b.E - 3 ? 0 : q.h / 2), r:1 };
+      if(e % 2 && v && small(v) >= e) p = { x:q.x + q.w / 2, y:q.y, r:0 }; else if(e % 2 && !v) p = { x:ox + (e === b.E - 1 ? a : UN.W(e + 1) * k) / 2, y:oy + H, r:0 }; else if(!v) p = { x:ox, y:oy + H - (b.E % 2 ? H / 2 : H / 20), r:1 }; else p = { x:q.x + q.w, y:q.y + (small(v) % 2 && small(v) === b.E - 3 ? 0 : q.h / 2), r:1 };
       kn.style.transform = `translate(${p.x}px,${p.y}px)`; kn.classList.toggle("ud", e % 2 && !(small(v) < e)); kn.setAttribute("aria-valuenow", v); kn.setAttribute("aria-valuemin", 0); kn.setAttribute("aria-valuemax", T(b.E)); kn.setAttribute("aria-valuetext", f(v)); }
     jb.hidden = d < 0 || cov || locked || !!held || kn.classList.contains("go"); if(!jb.hidden){ const q = at(before(d), d), r = at(before(d) + 9 * T(d), d), x = (Math.min(q.x, r.x) + Math.max(q.x + q.w, r.x + r.w)) / 2, y = (Math.min(q.y, r.y) + Math.max(q.y + q.h, r.y + r.h)) / 2; jb.innerHTML = "Ten: join them"; const w = jb.offsetWidth / 2 + 4; jb.style.transform = `translate(${Math.max(w, Math.min(mat.clientWidth - w, x))}px,${y}px) translate(-50%,-50%)`; }
   }
@@ -82,18 +82,23 @@ function make(el, o){
   b.fresh = () => { const c = {}, z = S(); z.forEach((e, i) => c[e] = PK.R(i === 0 ? 1 : 0, 9)); if(z.length > 1 && !c[z[1]]) c[z[1]] = PK.R(1, 9); if(z.length > 2 && Math.random() < .6) c[z[2]] = 0; b.load({ E:b.E, n:c, u:b.size }, "add"); on("load"); };
   b.set = v => { const c = {}; let r = v; if(v === T(b.E)){ b.load({ E:b.E, n:{ [b.E]:1 } }); return true; } S().forEach(e => { c[e] = Math.floor(r / T(e) + 1e-9); r -= c[e] * T(e); }); if(r > .5 || v > T(b.E)) return false; b.load({ E:b.E, n:c, u:b.size }); return true; };
 
-  /* pulling: pieces of the size in use are laid along the mat as far as the finger, or come off again */
+  /* pulling: pieces are added at the end of the paper, or come off again, as far as the finger has moved. Always worked out from how it was when the handle was picked up, so the way back is the way it was.
+     The handle moves the paper it is sitting on: with 10 000s at the end, it moves 10 000s, whatever was used last (Jeff, 2 Jan 2027: a pull to the left put in another row of 100 000) */
+  let grip = null;
+  /* the size the handle moves, outlined in the tray: the paper it is sitting on, or a smaller size that was chosen */
+  function moves(){ const s = small(V()); return V() && s < b.size ? s : b.size; }
+  function hold(){ if(whole) return false; b.size = moves(); const l = {}; S().forEach(e => l[e] = L[e].slice()); grip = { l, v:V(), cut:{}, add:[] }; return true; }
   function pull(t){
-    t = Math.max(0, Math.min(T(b.E), t)); const e = b.size, u = T(e); let v = V(), g = 0; if(Math.abs(t - v) < u / 2 || whole) return false;
-    while(v - t >= u - .5 && g++ < 400){ const q = small(v); if(T(q) <= v - t + .5){ L[q].pop(); v -= T(q); } else if(q > e){ L[q].pop(); L[q - 1] = Array.from({ length:10 }, () => "p" + seq++).concat(L[q - 1]); } else break; }
-    while(t - v >= u - .5 && g++ < 400 && L[e].length < CAP && v + u <= T(b.E) + .5){ L[e].push("p" + seq++); v += u; }
+    t = Math.max(0, Math.min(T(b.E), t)); const e = b.size, u = T(e), G = grip; if(!G || Math.abs(t - V()) < u / 2) return false; let v = G.v, g = 0, j = 0;
+    S().forEach(q => L[q] = G.l[q].slice());
+    while(v - t >= u - .5 && g++ < 400){ const q = small(v); if(T(q) <= v - t + .5){ L[q].pop(); v -= T(q); } else if(q > e){ const id = L[q].pop(); L[q - 1] = (G.cut[id] = G.cut[id] || Array.from({ length:10 }, () => "p" + seq++)).concat(L[q - 1]); } else break; }
+    while(t - v >= u - .5 && g++ < 400 && L[e].length < CAP && v + u <= T(b.E) + .5){ L[e].push(G.add[j] = G.add[j] || "p" + seq++); j++; v += u; }
     paint("add"); on("move"); return true;
   }
-  const local = ev => { const r = mat.getBoundingClientRect(); return [ev.clientX - r.left, ev.clientY - r.top]; };
-  function target(x, y){ const e = b.size, E = b.E, mx = Math.max(0, Math.min(a, x - ox)) / k, my = Math.max(0, Math.min(H, oy + H - y)) / k, base = V() % T(e);
-    let t = 0, px = mx, py = my; for(let q = E - 1; q > e; q--){ const w = q % 2 ? UN.H(q) : UN.W(q), p = q % 2 ? py : px;  let i = Math.min(9, Math.floor(p / w)); if(q % 2) py -= i * w; else px -= i * w; t += i * T(q); } const w = e % 2 ? UN.H(e) : UN.W(e); t += Math.min(10, Math.max(0, Math.round((e % 2 ? py : px) / w))) * T(e); return t + base; }
-  BD.drag(kn, { ok:() => !locked, start(){ kn.classList.add("go"); extras(); }, move(x, y, ev){ const p = local(ev); pull(target(p[0], p[1])); }, end(){ kn.classList.remove("go"); extras(); on("pull"); } });
-  kn.addEventListener("keydown", ev => { const d = { ArrowRight:1, ArrowUp:1, ArrowLeft:-1, ArrowDown:-1, PageUp:10, PageDown:-10 }[ev.key]; if(!d || locked) return; ev.preventDefault(); ev.stopPropagation(); if(pull(V() + d * T(b.size))) on("pull"); });
+  /* along: one piece for each piece's length. Across: ten of them, and only when the finger has clearly gone to another row */
+  function target(dx, dy){ const e = b.size, up = e % 2, w = (up ? UN.H(e) : UN.W(e)) * k, n = Math.round((up ? -dy : dx) / w); let ten = 0; if(e + 1 < b.E){ const z = (up ? UN.W(e + 1) : UN.H(e + 1)) * k, d = up ? dx : -dy; if(Math.abs(d) >= Math.max(.7 * z, 24)) ten = Math.round(d / z); } return grip.v + n * T(e) + ten * T(e + 1); }
+  BD.drag(kn, { ok:() => !locked, start(t, ev, x0, y0){ this.p = [x0, y0]; if(!hold()) return; kn.classList.add("go"); paint(); }, move(x, y){ if(grip) pull(target(x - this.p[0], y - this.p[1])); }, end(x, y, ev, gone){ kn.classList.remove("go"); if(gone && grip) pull(grip.v); const moved = grip && V() !== grip.v; grip = null; paint(); if(moved) on("pull"); } });
+  kn.addEventListener("keydown", ev => { const d = { ArrowRight:1, ArrowUp:1, ArrowLeft:-1, ArrowDown:-1, PageUp:10, PageDown:-10 }[ev.key]; if(!d || locked) return; ev.preventDefault(); ev.stopPropagation(); if(!hold()) return; const went = pull(V() + d * T(b.size)); grip = null; if(went){ paint(); on("pull"); } });
   /* one piece at a time: out of the tray, or off the mat */
   function ghost(e){ const p = at(0, e), g = document.createElement("div"); g.className = "pbG"; g.innerHTML = `<svg width="${p.w}" height="${p.h}" viewBox="0 0 ${p.w} ${p.h}">${piece(e, p.w, p.h)}</svg>`; document.body.appendChild(g); g._w = p.w; g._h = p.h; return g; }
   const over = ev => { const r = mat.getBoundingClientRect(); return ev.clientX > r.left && ev.clientX < r.right && ev.clientY > r.top && ev.clientY < r.bottom; };

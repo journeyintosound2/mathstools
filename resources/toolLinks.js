@@ -727,23 +727,23 @@ window.MMT_TOOL_LINKS = {
       kind: "Teacher tool",
       url: "/interactive-tools/stage-3/number/cut-it-in-ten/?stage=2",
       ideas: ["tenths-hundredths", "fractions-decimals"],
-      note: "Cut It in Ten, to hundredths. One strip is 1: cut it into ten, then cut a tenth into ten. Make a decimal from its parts, say what each digit is worth, and match tenths and hundredths to fractions. One question at a time, read aloud if you want.",
-      tags: ["decimals", "tenths", "hundredths", "place value", "decimal notation", "partition", "metre strip", "strip", "one tenth", "point", "fractions", "read aloud", "stage 2"]
+      note: "Cut It in Ten, to hundredths, on two boards worked by hand. Cut it: one strip is 1. Cut it into ten, cut a part into ten again, and drag the handle to colour it. Name it: drag a line to give 0.34 or 1.3 another name. 32 goals, questions for the class, and the same boards in the student quiz.",
+      tags: ["decimals", "tenths", "hundredths", "place value", "decimal notation", "partition", "rename", "drag", "interactive", "metre strip", "strip", "one tenth", "point", "fractions", "read aloud", "stage 2"]
     },
     {
-      title: "Cut It in Ten — One-page Worksheet",
+      title: "Cut It in Ten — Worksheet Creator",
       kind: "Worksheet maker",
       url: "/worksheet-creators/stage-3/number/cut-it-in-ten.html?stage=2",
       ideas: ["tenths-hundredths", "fractions-decimals"],
-      note: "One page for each level, large print, new numbers every time, with an answer page. Tenths and hundredths.",
-      tags: ["worksheet generator", "printable", "one page", "large print", "decimals", "tenths", "hundredths", "fractions", "place value", "answer key", "stage 2"]
+      note: "Choose the tasks, the levels and how much help: strips to colour and read, other names for a decimal, words and fractions, centimetres as hundredths of a metre, counting, missing parts and mistakes to put right. Large print, new numbers every time, with an answer page. Tenths and hundredths.",
+      tags: ["worksheet generator", "printable", "choose the tasks", "large print", "decimals", "tenths", "hundredths", "fractions", "place value", "answer key", "stage 2"]
     },
     {
       title: "Cut It in Ten — Student Quiz",
       kind: "Student quiz",
       url: "/online-quizzes/stage-2/number/cut-it-in-ten.html",
       ideas: ["tenths-hundredths", "fractions-decimals"],
-      note: "Six to eight questions, Sweet to Spicy: make tenths and hundredths from their parts, and name them. Each question can be read aloud. The first go counts. Saves to the student dashboard.",
+      note: "Six to eight questions, Sweet to Spicy, many made on the board: cut and colour a strip, count on, and drag a line to another name. The last two go back to whole numbers. Each question can be read aloud. The first go counts. Saves to the student dashboard.",
       tags: ["quiz", "decimals", "tenths", "hundredths", "fractions", "read aloud", "saves to dashboard", "stage 2"]
     },
     {
@@ -1202,31 +1202,31 @@ window.MMT_TOOL_LINKS = {
       kind: "Teacher tool",
       url: "/interactive-tools/stage-3/number/cut-it-in-ten/",
       ideas: ["beyond-hundredths"],
-      note: "One strip is 1. Cut it into ten, cut a part into ten, and again: tenths, hundredths, thousandths. Make it: build a decimal from its parts. Name it: what is a digit worth, and how many hundredths or thousandths are there altogether? One question at a time, read aloud if you want, Sweet to Spicy, with a five-question check of where to start, and a page for your own number.",
-      tags: ["decimals", "tenths", "hundredths", "place value", "decimal notation", "partition", "metre strip", "strip", "one tenth", "point", "thousandths", "beyond hundredths", "read aloud", "where do we start", "your own number", "stage 3"]
+      note: "Two boards worked by hand. Cut it: one strip is 1. Cut it into ten, cut a part into ten, and again, and drag the handle to colour tenths, hundredths and thousandths. Name it: drag a line to give a decimal another name (0.375 is 37 hundredths and 5 thousandths). 32 goals, Sweet to Spicy, questions for the class, your own numbers, and a five-question check of where to start.",
+      tags: ["decimals", "tenths", "hundredths", "place value", "decimal notation", "partition", "rename", "drag", "interactive", "metre strip", "strip", "one tenth", "point", "thousandths", "beyond hundredths", "read aloud", "where do we start", "your own number", "stage 3"]
     },
     {
       title: "Cut It in Ten — Hands-on Lesson",
       kind: "Lesson plan",
       url: "/interactive-tools/stage-3/number/cut-it-in-ten/lesson-plan.html",
       ideas: ["beyond-hundredths"],
-      note: "One page: five questions to find where to start, then a paper strip a metre long that is called 1. Pairs cut it into ten, then one tenth into ten, then a sliver from one hundredth, and make decimals from the pieces. Then the tool and practice. What to listen for, and the strip and number cards to print.",
+      note: "One page: five questions to find where to start, then a paper strip a metre long that is called 1. Pairs cut it into ten, then one tenth into ten, then a sliver from one hundredth, and make decimals from the pieces. Then the boards and practice. What to listen for, and the strip and number cards to print.",
       tags: ["lesson plan", "hands-on", "printable", "metre strip", "number cards", "tenths", "hundredths", "thousandths", "diagnostic", "exit question"]
     },
     {
-      title: "Cut It in Ten — One-page Worksheet",
+      title: "Cut It in Ten — Worksheet Creator",
       kind: "Worksheet maker",
       url: "/worksheet-creators/stage-3/number/cut-it-in-ten.html",
       ideas: ["beyond-hundredths"],
-      note: "One page for each level, large print, new numbers every time, with an answer page: strips to read and colour, decimals, words and fractions to match, what a digit is worth, parts that make a decimal, and mistakes to put right.",
-      tags: ["worksheet generator", "printable", "one page", "large print", "decimals", "tenths", "hundredths", "thousandths", "place value", "partition", "answer key", "stage 3"]
+      note: "Choose the tasks, the levels and how much help: strips to colour and read, what a digit is worth, other names for a decimal, words and fractions, millimetres as thousandths of a metre, counting, missing parts and mistakes to put right. Large print, new numbers every time, with an answer page. Prints the board you were using.",
+      tags: ["worksheet generator", "printable", "choose the tasks", "large print", "decimals", "tenths", "hundredths", "thousandths", "place value", "partition", "answer key", "stage 3"]
     },
     {
       title: "Cut It in Ten — Student Quiz",
       kind: "Student quiz",
       url: "/online-quizzes/stage-3/number/cut-it-in-ten.html",
       ideas: ["beyond-hundredths"],
-      note: "Six to eight questions, Sweet to Spicy, in the same simple look as the tool: make decimals to thousandths from their parts, and name them. Each question can be read aloud. A strip at Sweet and Mild, on request at Medium and Spicy. The first go counts. Saves to the student dashboard.",
+      note: "Six to eight questions, Sweet to Spicy, many made on the board: cut and colour a strip to thousandths, count on and back, and drag a line to another name. The last two go back to whole numbers. Each question can be read aloud. The first go counts. Saves to the student dashboard.",
       tags: ["quiz", "decimals", "tenths", "hundredths", "thousandths", "place value", "read aloud", "saves to dashboard", "stage 3"]
     },
     {
@@ -2588,40 +2588,80 @@ window.MMT_TOOL_LINKS = {
       kind: "Teacher tool",
       url: "/interactive-tools/stage-4/algebra/what-can-n-be/",
       ideas: ["pronumerals"],
-      note: "A letter stands for a number. Four tabs. One, some or any?: slide n along a line and see which numbers make n + 3 = 8 true, which make n + n = 2n true, and whether two letters can be the same number; always, sometimes or never, with a reason. A number, not a thing: 3 pies at p dollars each cost 3p, so p is the price and not the pies. Write it short: 3 × n is 3n, n × n is n², n ÷ 4 goes over a bar, and a reason for each, with rows of n to show it. Name the parts: term, coefficient, constant and expression, where every term keeps the sign in front of it. Explore with challenges and Your own on every tab.",
-      tags: ["pronumeral", "pronumerals", "variable", "variables", "letters", "algebra", "algebraic notation", "algebraic expression", "expression", "term", "terms", "coefficient", "constant", "always sometimes never", "2n and n squared", "leave out the times sign", "fraction bar", "brackets", "introduction to algebra", "number line", "slider", "explore", "challenge", "stage 4"]
+      note: "A board to work on. Drop a number on n, and every n in the expression takes it: any number at all, and n and m can even be the same one. Then fill a basket with apples and bananas and change what an apple costs, and see that a is a price and not an apple. Drag tiles together to write things short: 3 × n is 3n, n × n is n², and a line means divide. Then move the terms of an expression about, and watch each one take its sign with it. Keep what you find in a table, and try things at four levels: any way that works is right. Nothing to press Next on; questions to check, with A, B, C for mini-whiteboards, are on a page of their own.",
+      tags: ["pronumeral", "pronumerals", "variable", "variables", "letters", "algebra", "algebraic notation", "algebraic expression", "expression", "term", "terms", "coefficient", "constant", "2n and n squared", "leave out the times sign", "fraction bar", "introduction to algebra", "same letter same number", "negative terms", "drag and drop", "hands-on", "try this", "price", "stage 4"]
+    },
+    {
+      title: "What Can n Be? Questions",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-4/algebra/what-can-n-be/questions.html",
+      ideas: ["pronumerals"],
+      note: "Questions to check, after the board: can n be one number, some numbers or any number, why a letter is a number and not a thing, how to write it short, and what the parts are called. The class decides first, and every choice has a reply.",
+      tags: ["pronumerals", "questions", "algebraic notation", "term", "coefficient", "constant", "fraction bar", "always sometimes never", "check for understanding"]
     },
     {
       title: "How Would You Say It? Words, Expressions and Patterns",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-4/algebra/how-would-you-say-it/",
       ideas: ["expressions-substitution"],
-      note: "The words say what happened to a number, and in what order. Four tabs. Build what you hear: try “5 less than n” with a number first, write what you did, then swap the number for n; every word has a line to its place in the maths, and a strip shows it. Which comes first?: the same two steps in two orders, why the answers differ, and what brackets and the long bar are for; two students hear one sentence in two ways; think-of-a-number tricks and why they work. Say it back: three sentences say the same and one doesn’t; one that can be read in two ways, and how to mend it; which story fits. Make a pattern: put 1, 2, 3 into 3n + 2, how much it goes up by and why; 2n, n + 2 and n² side by side. Explore with challenges and Your own on every tab: type a sentence and it is read out in maths.",
-      tags: ["words to expressions", "words to algebra", "worded problems", "translate words", "write an expression", "algebraic expression", "algebra", "less than", "more than", "product", "sum", "double", "half of", "order of steps", "brackets", "think of a number", "number trick", "number pattern", "pattern from a rule", "substitution", "strips", "bar model", "students and professors", "explore", "challenge", "stage 4"]
+      note: "A board to work on. Put words and cards together: “5 less than n” is written as n − 5 underneath, and you can swap the cards, change the words and slide n to see what it makes. Then put steps in order on a line. Add 3 and then double it is 2(n + 3), and the other way round it’s 2n + 3, so the class finds out what brackets are for. Then pull a pattern of towers up or down, and read the expression it makes. Keep what you find in a table, and try things at four levels: any way that works is right. Nothing to press Next on; questions to check, with A, B, C for mini-whiteboards, are on a page of their own.",
+      tags: ["words to expressions", "words to algebra", "worded problems", "translate words", "write an expression", "algebraic expression", "algebra", "less than", "more than", "product", "sum", "double", "half of", "order of steps", "brackets", "number pattern", "pattern from a rule", "goes up by", "substitution", "drag", "hands-on", "try this", "stage 4"]
+    },
+    {
+      title: "How Would You Say It? Questions",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-4/algebra/how-would-you-say-it/questions.html",
+      ideas: ["expressions-substitution"],
+      note: "Questions to check, after the board: build what you hear, which comes first, say it back in more than one way, and make a pattern of numbers from an expression. The class decides first, and every choice has a reply.",
+      tags: ["words to expressions", "questions", "say it back", "think of a number", "number trick", "stories", "brackets", "order of steps", "check for understanding"]
     },
     {
       title: "Does the Order Matter? Laws, Multiplying and Dividing",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-4/algebra/does-the-order-matter/",
       ideas: ["laws-properties"],
-      note: "What is added can be swapped and grouped, and so can what is multiplied. That is why the numbers go together and the letters go together. Five tabs. Swap them: turn 3 rows of 5 into 5 rows of 3, slide two numbers to find a pair that shows a − b isn’t b − a, and write 8 − 3x with the 3x first. Group them: one box of cubes cut two ways, 25 × 7 × 4 the easy way, 2 × 3x as rows of blocks, and why 20 − 8 − 5 has only one meaning. Multiply: 3a × 2b as tiles of ab, 3a × 2a beside 3a + 2a, three terms at once. Divide: share 12x into 4 rows, see how many lots of 4x fit in 12x, and find the pairs that make 1 in 12xy over 8x. All together: in 10x − 6x ÷ 2, each × and ÷ makes one term, and then the terms join. Explore with challenges and Your own on every tab.",
-      tags: ["commutative", "associative", "commutative property", "associative property", "swap", "order", "grouping", "laws of arithmetic", "algebra", "algebraic techniques", "multiply terms", "multiplying algebraic terms", "divide terms", "dividing algebraic terms", "simplify", "simplify a fraction", "common factor", "area model", "counterexample", "always sometimes never", "order of operations", "like terms", "collecting like terms", "brackets", "explore", "challenge", "stage 4"]
+      note: "A board to work on. Pick up two cards and swap them: 3 × 5 and 5 × 3 come to the same, and the picture shows why, but 5 − 3 and 3 − 5 don’t. Slide a loop along three cards to choose which two go first, and find out when it matters. Multiply 3a by 2b as tiles you stretch, and see why it’s 6ab, and why 3a × 2a is 6a². Divide 12x into rows of 4x, or into 4 equal rows, and see which answer has an x in it. Keep what you find in a table, and try things at four levels: any way that works is right. Nothing to press Next on; questions to check, with A, B, C for mini-whiteboards, are on a page of their own.",
+      tags: ["commutative", "associative", "commutative property", "associative property", "swap", "order", "grouping", "laws of arithmetic", "algebra", "algebraic techniques", "multiply terms", "multiplying algebraic terms", "divide terms", "dividing algebraic terms", "simplify", "area model", "counterexample", "always sometimes never", "like terms", "drag and drop", "hands-on", "try this", "stage 4"]
+    },
+    {
+      title: "Does the Order Matter? Questions",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-4/algebra/does-the-order-matter/questions.html",
+      ideas: ["laws-properties"],
+      note: "Questions to check, after the board: which orders and groups can change, multiply terms as tiles, divide by finding pairs that make 1, and put × ÷ + and − together. The class decides first, and every choice has a reply.",
+      tags: ["laws of arithmetic", "questions", "simplify a fraction", "common factor", "pairs that make 1", "order of operations", "multiply terms", "divide terms", "check for understanding"]
     },
     {
       title: "Groups of What? Brackets, and One Law",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-4/algebra/groups-of-what/",
       ideas: ["distributive", "laws-properties"],
-      note: "3(x + 4) is 3 groups of x + 4. Count the same bars down the columns and it is 3x + 12. Four tabs. Brackets: 3 rows of 14 become 3 rows of x + 4, slide x and watch both answers match, then close the rows up into a rectangle. More brackets: 3 × 18 as 3 × 20 − 3 × 2, then 3(x − 2), and x(x + 5) as a rectangle. −2(x + 3) turns over to the other side of 0, and has its own switch. Then collect: 2(x + 3) + 4x, 8 + 2(x + 3) and two pairs of brackets, by counting down the columns. One law: 7x + 3x, 3(x + 4) and 3x + 12 are all two parts that share a side. Which one is quicker to work out, and when? Explore with challenges and Your own on every tab.",
-      tags: ["brackets", "expand", "expanding", "expanding brackets", "distributive law", "distributive property", "groups of", "like terms", "collecting like terms", "expand and simplify", "factorising", "common factor", "area model", "rectangle", "bar model", "minus outside the brackets", "negative outside", "mental strategies", "order of operations", "algebra", "algebraic techniques", "error analysis", "substitution", "explore", "challenge", "stage 4"]
+      note: "A board to work on. 3(x + 4) is 3 rows of x + 4. Add a row, stretch x, change the 4 or pull it back past x to x − 2, then pull the two parts away from each other: 3x and 12. Sort every piece of 2(x + 3) + 4x into x’s and numbers; a 3 won’t go in with the x’s. Then push two rectangles together. 5x + 3x join, and so do 4x + 12, because a side is the same. Some have to be turned first, and some never join. Pulling apart is expanding, and pushing together is factorising. Keep what you find in a table, and try things at four levels: any way that works is right. Nothing to press Next on; questions to check, with A, B, C for mini-whiteboards, are on a page of their own.",
+      tags: ["brackets", "expand", "expanding", "expanding brackets", "distributive law", "distributive property", "groups of", "like terms", "collecting like terms", "expand and simplify", "factorising", "common factor", "area model", "rectangle", "bar model", "algebra", "algebraic techniques", "substitution", "drag and drop", "hands-on", "try this", "stage 4"]
+    },
+    {
+      title: "Groups of What? Questions",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-4/algebra/groups-of-what/questions.html",
+      ideas: ["distributive", "laws-properties"],
+      note: "Questions to check, after the board: expand brackets with a plus or a minus or a letter outside, expand and then collect, and see that collecting, expanding and factorising are one law. The class decides first, and every choice has a reply.",
+      tags: ["brackets", "questions", "minus outside the brackets", "negative outside", "mental strategies", "expand and simplify", "one law", "check for understanding"]
     },
     {
       title: "What Goes Into Every Term? Factorising",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-4/algebra/what-goes-into-every-term/",
       ideas: ["factorise"],
-      note: "Factorising is finding what goes into every term, and writing it once, in front. Four tabs. Made of: 12x as the tiles 2 × 2 × 3 × x, so any of its tiles make a factor; is 8a a factor of 12ab, is b²? Equal rows: 69 dealt into 3 rows, then 6x + 9; the class deals 12x + 18 into rows, sees what is left over, and finds the most rows that work, which is the highest common factor. A letter too: x² + 5x as one rectangle, then the tiles that 6x² + 9x share move to the front of the brackets; when the whole term comes out, 1 is left. Finished?: expand to check, and 2(6x + 9) is right but not finished. Tap the tiles in Explore, with challenges and Your own on every tab. Type 12x + 18 = 2(6x + 9) to check an answer.",
-      tags: ["factorising", "factorise", "factor", "factors", "common factor", "highest common factor", "HCF", "prime factors", "factor tiles", "equal rows", "brackets", "expand to check", "distributive law", "fully factorised", "area model", "bar model", "algebra", "algebraic techniques", "error analysis", "check an answer", "explore", "challenge", "stage 4"]
+      note: "A board to work on. Split 12x into two trays that multiply, 4 × 3x or 6 × 2x or x × 12, and watch 12 tiles make a different rectangle each time. Deal 12x + 18 into equal rows with one handle, see what won’t go round, and find the most rows that work. Then drag a tile to the front of the brackets: it only goes if every term has one. 6x² + 9x becomes 3x(2x + 3), and when a whole term comes out, 1 is left. Ask “Are we finished?” at any time: 2(6x + 9) is right, but it isn’t finished. Keep what you find in a table, and try things at four levels: any way that works is right. Nothing to press Next on; questions to check, with A, B, C for mini-whiteboards, are on a page of their own.",
+      tags: ["factorising", "factorise", "factor", "factors", "factor pairs", "common factor", "highest common factor", "HCF", "prime factors", "factor tiles", "equal rows", "brackets", "distributive law", "fully factorised", "area model", "algebra", "algebraic techniques", "drag and drop", "hands-on", "try this", "stage 4"]
+    },
+    {
+      title: "What Goes Into Every Term? Questions",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-4/algebra/what-goes-into-every-term/questions.html",
+      ideas: ["factorise"],
+      note: "Questions to check, after the board: what a term is made of, the most equal rows, take out a letter too, and is 2(6x + 9) right, and is it finished? The class decides first, and every choice has a reply.",
+      tags: ["factorise", "questions", "highest common factor", "expand to check", "check an answer", "error analysis", "fully factorised", "check for understanding"]
     },
     {
       title: "How Many Groups Now? Collecting Like Terms",
@@ -3544,39 +3584,71 @@ window.MMT_TOOL_LINKS = {
       kind: "Teacher tool",
       url: "/interactive-tools/stage-4/algebra/is-it-true/",
       ideas: ["two-steps", "verify"],
-      note: "What an equation says, on a pair of scales. Four tabs. Say it with a letter: a story, a number sentence with a gap, then a letter (8 + n = 12, 3n + 2 = 14), words such as 'add 3 to a number, then double it', and 6 students for every teacher. Expression or equation: one tray says what 3x + 2 is worth, two pans say that two amounts are the same. Test it: put a number in the bags, say what the scales will do, then drag x until they are level; one answer, none, or every number. Build one: start with x = 4, do the same to both sides again and again, find the line that went wrong, and go back. Tile colours in Settings.",
-      tags: ["equations", "expressions", "expression or equation", "pronumeral", "variable", "unknown", "number sentence", "equal sign", "equals", "balance", "balance scales", "scales", "substitution", "check", "verify", "solution", "is it a solution", "equivalent equations", "same to both sides", "word sentences to algebra", "writing equations", "algebra", "solve", "guess and check"]
+      note: "A board to work on. A shelf of sealed bags and 1s, and a pair of scales: drop things on either pan and see if they balance. The sentence writes itself, 2n + 1 < 9 and then =, and the class finds what is in a bag without opening it. Then change n with a slider and see when a sentence is true: once, never (n + 3 = n + 5) or always (2(n + 2) = 2n + 4). Or open the bags and make true sentences of your own, with −1s as well. Tile colours in Settings. Keep what you find in a table, and try things at four levels: any way that works is right. Nothing to press Next on; questions to check, with A, B, C for mini-whiteboards, are on a page of their own.",
+      tags: ["equations", "expressions", "pronumeral", "variable", "unknown", "number sentence", "equal sign", "equals", "less than", "greater than", "balance", "balance scales", "scales", "drag and drop", "bags and blocks", "substitution", "check", "verify", "solution", "always true", "never true", "identity", "hands-on", "try this", "your own sentence", "algebra"]
+    },
+    {
+      title: "Is It True? Questions",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-4/algebra/is-it-true/questions.html",
+      ideas: ["two-steps", "verify"],
+      note: "Questions to check, after the board: say it with a letter, expression or equation, test a number, and build an equation from its answer. The class decides first, and every choice has a reply.",
+      tags: ["equations", "expressions", "expression or equation", "questions", "verify", "word sentences to algebra", "check for understanding"]
     },
     {
       title: "Keep It Level: Solving on the Scales",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-4/algebra/keep-it-level/",
       ideas: ["two-steps", "verify"],
-      note: "Solve equations by doing the same to both pans, with the written working growing beside the scales. Four tabs: One step, Two steps, x on both sides (up to two steps), and Scales or line? (the same moves on the scales and on a double number line). The class chooses each move and sees what it does: a move on one pan tips the scales, and a move that is allowed but doesn't help can be made and taken back. Take-aways are −1 tiles, removed with zero pairs that the class drags together. The scales fade by level: every block, then weights, then the next line written first, then working only with the scales as the check. Take things off by hand in Explore, or type your own equation. Tile colours in Settings.",
-      tags: ["equations", "solve", "solving equations", "one-step equations", "two-step equations", "x on both sides", "unknown on both sides", "pronumerals on both sides", "balance", "balance method", "balance scales", "scales", "same to both sides", "opposite operations", "inverse operations", "undo", "zero pairs", "negative tiles", "algebra tiles", "equivalent equations", "formal working", "written working", "check", "substitute", "bags and blocks", "double number line", "linear equations"]
+      note: "A board to work on. Drop bags and 1s on either side of the scales and see if they balance, then take the same off both pans until one bag is on its own. Nobody is told what is in it until it's opened. Take something off one pan only and it tips; move a 1 across and both pans change. Share both pans into equal piles, take bags off both sides, and drop a 1 on a −1 to make 0. Every time it comes level, a new line of working is written, with what was done to both pans. Tile colours in Settings. Try things at four levels: any way that works is right. Nothing to press Next on; questions to check, with A, B, C for mini-whiteboards, are on a page of their own.",
+      tags: ["equations", "solve", "solving equations", "one-step equations", "two-step equations", "x on both sides", "unknown on both sides", "balance", "balance method", "balance scales", "scales", "drag and drop", "same to both sides", "inverse operations", "undo", "equal piles", "share", "zero pairs", "negative tiles", "algebra tiles", "working", "bags and blocks", "hands-on", "try this", "your own equation", "linear equations"]
+    },
+    {
+      title: "Keep It Level Questions",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-4/algebra/keep-it-level/questions.html",
+      ideas: ["two-steps", "verify"],
+      note: "Questions to check, after the board: one step, two steps, x on both sides, and the same moves on the scales and on a line, with the written working beside them. The class decides first, and every choice has a reply.",
+      tags: ["equations", "questions", "one-step equations", "two-step equations", "x on both sides", "formal working", "written working", "double number line", "check for understanding"]
     },
     {
       title: "What’s the Equation? Stories and Formulas",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-4/algebra/whats-the-equation/",
       ideas: ["two-steps", "verify"],
-      note: "Turn a story into an equation, solve it, and check it in the story. Four tabs: Which equation fits? (two stories with the same numbers, such as 3x + 6 = 48 and 3(x + 6) = 48), Write it and solve it (let x be …, a bar model, the equation, the working, the answer to the question asked), Into a formula (perimeter, area, speed, angle sums and made-up costs: is the letter you want by itself, or is there an equation to solve?), and Does it fit? (what 4.5 buses, 2.5 hours or −4 metres means). The class chooses the bar model at Sweet and Mild and builds it from Medium. A button opens the same equation in Keep It Level. Type your own story and equation, or your own formula numbers.",
-      tags: ["equations", "word problems", "worded problems", "stories", "writing equations", "forming equations", "bar model", "bar models", "tape diagram", "let x be", "define the pronumeral", "pronumeral", "solve", "solving equations", "two-step equations", "brackets", "formula", "formulas", "substitute into a formula", "perimeter", "area", "speed", "distance", "angle sum", "cost", "check", "does the answer make sense", "rounding in context", "linear equations"]
+      note: "A board to work on. A story across the top, and two rows to build it on: drag up a piece for x and a piece for each number, and the equation is written from your bars. Is the $6 popcorn there once, or with every ticket? The bars show 3x + 6 or 3(x + 6), and say what they mean if they don't fit the story. Then stretch x until both rows are the same length. Take some off, put x on both rows, or change a piece and watch the story change with it. Keep what you find in a table, and try things at four levels: any way that works is right. Nothing to press Next on; questions to check, with A, B, C for mini-whiteboards, are on a page of their own.",
+      tags: ["equations", "word problems", "worded problems", "stories", "writing equations", "forming equations", "bar model", "bar models", "tape diagram", "drag and drop", "build a bar model", "stretch x", "let x be", "pronumeral", "brackets", "two-step equations", "x on both sides", "take away", "cost", "check", "does the answer make sense", "hands-on", "try this", "linear equations"]
+    },
+    {
+      title: "Story Questions",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-4/algebra/whats-the-equation/questions.html",
+      ideas: ["two-steps", "verify"],
+      note: "Questions to check, after the board: which equation fits, write it and solve it, put numbers into a formula, and decide what 4.5 buses means. The class decides first, and every choice has a reply.",
+      tags: ["equations", "questions", "word problems", "formula", "formulas", "substitute into a formula", "perimeter", "speed", "does the answer make sense", "rounding in context", "check for understanding"]
     },
     {
       title: "Two Ways Back: Solving x² = c",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-4/algebra/two-ways-back/",
       ideas: ["quadratic"],
-      note: "Why x² = 9 has two answers, and how to find them. A square stands on the number line between 0 and x, on either side of 0. Four tabs: Why two? (slide x and find every place where the area is 9; why x² = 0 has one answer and x² = −4 has none), Exact or about? (closing in on √10 on the number line, with the MMT scientific calculator from Medium; √10 is exact and 3.16 is about as big), Share first (3x² = 48 as three equal squares, and how (3x)² is different), and Into a formula (A = s², S = 6s², A = πr², c² = a² + b²: which of the two answers fit the story?). A setting stands the areas up as a graph, and a link in Explore leads on to Growing Steps (Stage 5), where the area of this square draws a parabola. Type your own numbers on every tab.",
-      tags: ["quadratic equations", "quadratics", "solve quadratic equations", "x² = c", "ax² = c", "x squared", "square root", "square roots", "two solutions", "positive and negative", "plus or minus", "exact", "surd", "decimal places", "rounding", "no solution", "number line", "area of a square", "formula", "formulas", "area of a circle", "radius", "surface area", "cube", "Pythagoras", "calculator", "equations"]
+      note: "A board to work on. A square stands on the number line between 0 and x. Stretch it until its area is 9, then pull x back through 0 and find the other place: x = 3 or x = −3. Close in on √10, zooming in from whole numbers to tenths to hundredths, on either side of 0. Share 3x² = 48 into 3 equal squares, and see how (3x)² is different. Then move the area you want up and down a graph of dots, and see when there are two answers, one or none. Keep what you find in a table, and try things at four levels: any way that works is right. Nothing to press Next on; questions to check, with A, B, C for mini-whiteboards, are on a page of their own.",
+      tags: ["quadratic equations", "quadratics", "solve quadratic equations", "x² = c", "ax² = c", "x squared", "square root", "square roots", "two solutions", "positive and negative", "plus or minus", "exact", "surd", "estimate a square root", "zoom in", "trial and improvement", "no solution", "number line", "area of a square", "drag", "stretch", "hands-on", "try this", "your own equation", "equations"]
+    },
+    {
+      title: "Two Ways Back Questions",
+      kind: "Teacher tool",
+      url: "/interactive-tools/stage-4/algebra/two-ways-back/questions.html",
+      ideas: ["quadratic"],
+      note: "Questions to check, after the board: why there are two answers, exact or about, share first, and which answer fits a formula. The class decides first, and every choice has a reply.",
+      tags: ["quadratic equations", "questions", "x² = c", "ax² = c", "square roots", "exact", "calculator", "formula", "formulas", "area of a circle", "check for understanding"]
     },
     {
       title: "One-Step Equations – Double Number Line",
       kind: "Teacher tool",
       url: "/interactive-tools/stage-4/algebra/double-numberline/",
       ideas: ["two-steps", "verify"],
-      note: "A board to work on. One line: x + 5 is jumped out above it, and 12 is marked below it. Slide x until the two meet, and you have found it. Then do the same thing to both sides, and both ends slide together: take away 5 and x is on its own. Some of the moves on offer don't help, but the answer never changes. Jumps (x + 5), equal jumps (3x), equal parts (x/4), and a tab of mixed ones that ask which single move works. Answers below zero and decimals too. The working writes itself as you go. Try things at four levels: any way that works is right. Nothing to press Next on; questions to check are on a page of their own.",
+      note: "A board to work on. It opens on Slide it: x + 5 above one line and 7 below it. Slide, and both names change together: x + 6 and 8, x + 4 and 6, and back to x and 2. Every stop is true, so which one is useful? Steps can be 1s, or x’s for 3x = 12. Then x + 5 is jumped out above the line, and 12 is marked below it. Slide x until the two meet, and you have found it. Then do the same thing to both sides, and both ends slide together: take away 5 and x is on its own. Some of the moves on offer don't help, but the answer never changes. Jumps (x + 5), equal jumps (3x), equal parts (x/4), and a tab of mixed ones that ask which single move works. Answers below zero and decimals too. The working writes itself as you go. Try things at four levels: any way that works is right. Nothing to press Next on; questions to check are on a page of their own.",
       tags: ["equations", "one-step", "double number line", "number line", "same place two names", "do the same to both sides", "inverse", "undo", "x + 5 = 12", "3x = 12", "x/4 = 3", "negative answers", "decimals", "check the answer", "working", "drag", "hands-on", "try this", "your own equation"]
     },
     {
@@ -3592,7 +3664,7 @@ window.MMT_TOOL_LINKS = {
       kind: "Teacher tool",
       url: "/interactive-tools/stage-4/algebra/multi-step-double-numberline/",
       ideas: ["two-steps", "verify"],
-      note: "A board to work on. One line: one side of the equation is jumped out above it, and the other below. Slide x until they meet, then do the same to both sides until x is on its own. Undo the last jump first, or share first and see that it works too. 2(x + 3) is two jumps of x + 3: share the brackets, or open them. With x on both sides, 3x + 2 is above and x + 10 is below, and taking x off each side changes nothing. Then brackets, fractions and x on both sides together, solved in two different ways. The working writes itself as you go. Try things at four levels: any way that works is right. Nothing to press Next on; questions to check are on a page of their own.",
+      note: "A board to work on. It opens on Slide it: 2x + 3 above one line and 11 below it. Slide back by 1s to 2x and 8, then by x’s to x and 4, or the other way round: every stop is true. Then one side of the equation is jumped out above the line, and the other below. Slide x until they meet, then do the same to both sides until x is on its own. Undo the last jump first, or share first and see that it works too. 2(x + 3) is two jumps of x + 3: share the brackets, or open them. With x on both sides, 3x + 2 is above and x + 10 is below, and taking x off each side changes nothing. Then brackets, fractions and x on both sides together, solved in two different ways. The working writes itself as you go. Try things at four levels: any way that works is right. Nothing to press Next on; questions to check are on a page of their own.",
       tags: ["equations", "two-step", "multi-step", "double number line", "number line", "do the same to both sides", "undo the last", "brackets", "expand", "x on both sides", "fractions", "negative answers", "two ways", "working", "check the answer", "drag", "hands-on", "try this", "your own equation"]
     },
     {
@@ -9459,7 +9531,7 @@ window.MMT_TOOL_LINKS = {
       kind: "Teacher tool",
       url: "/interactive-tools/stage-4/algebra/multi-step-double-numberline/",
       ideas: ["distributive"],
-      note: "A board to work on. One line: one side of the equation is jumped out above it, and the other below. Slide x until they meet, then do the same to both sides until x is on its own. Undo the last jump first, or share first and see that it works too. 2(x + 3) is two jumps of x + 3: share the brackets, or open them. With x on both sides, 3x + 2 is above and x + 10 is below, and taking x off each side changes nothing. Then brackets, fractions and x on both sides together, solved in two different ways. The working writes itself as you go. Try things at four levels: any way that works is right. Nothing to press Next on; questions to check are on a page of their own.",
+      note: "A board to work on. It opens on Slide it: 2x + 3 above one line and 11 below it. Slide back by 1s to 2x and 8, then by x’s to x and 4, or the other way round: every stop is true. Then one side of the equation is jumped out above the line, and the other below. Slide x until they meet, then do the same to both sides until x is on its own. Undo the last jump first, or share first and see that it works too. 2(x + 3) is two jumps of x + 3: share the brackets, or open them. With x on both sides, 3x + 2 is above and x + 10 is below, and taking x off each side changes nothing. Then brackets, fractions and x on both sides together, solved in two different ways. The working writes itself as you go. Try things at four levels: any way that works is right. Nothing to press Next on; questions to check are on a page of their own.",
       tags: ["equations", "two-step", "multi-step", "double number line", "number line", "do the same to both sides", "undo the last", "brackets", "expand", "x on both sides", "fractions", "negative answers", "two ways", "working", "check the answer", "drag", "hands-on", "try this", "your own equation"]
     },
     {
@@ -9571,7 +9643,7 @@ window.MMT_TOOL_LINKS = {
       kind: "Teacher tool",
       url: "/interactive-tools/stage-4/algebra/multi-step-double-numberline/",
       ideas: ["three-steps", "one-fraction"],
-      note: "A board to work on. One line: one side of the equation is jumped out above it, and the other below. Slide x until they meet, then do the same to both sides until x is on its own. Undo the last jump first, or share first and see that it works too. 2(x + 3) is two jumps of x + 3: share the brackets, or open them. With x on both sides, 3x + 2 is above and x + 10 is below, and taking x off each side changes nothing. Then brackets, fractions and x on both sides together, solved in two different ways. The working writes itself as you go. Try things at four levels: any way that works is right. Nothing to press Next on; questions to check are on a page of their own.",
+      note: "A board to work on. It opens on Slide it: 2x + 3 above one line and 11 below it. Slide back by 1s to 2x and 8, then by x’s to x and 4, or the other way round: every stop is true. Then one side of the equation is jumped out above the line, and the other below. Slide x until they meet, then do the same to both sides until x is on its own. Undo the last jump first, or share first and see that it works too. 2(x + 3) is two jumps of x + 3: share the brackets, or open them. With x on both sides, 3x + 2 is above and x + 10 is below, and taking x off each side changes nothing. Then brackets, fractions and x on both sides together, solved in two different ways. The working writes itself as you go. Try things at four levels: any way that works is right. Nothing to press Next on; questions to check are on a page of their own.",
       tags: ["equations", "two-step", "multi-step", "double number line", "number line", "do the same to both sides", "undo the last", "brackets", "expand", "x on both sides", "fractions", "negative answers", "two ways", "working", "check the answer", "drag", "hands-on", "try this", "your own equation"]
     },
     {

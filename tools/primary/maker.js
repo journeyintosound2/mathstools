@@ -43,7 +43,7 @@ function start(cfg){
   $("#pmSets").innerHTML = Object.keys(C.sets).map(k => `<button class="chip" type="button" data-set="${k}">${C.sets[k].name}</button>`).join("");
   $("#pmSecs").innerHTML = C.sections.map(s => `<div class="sc" data-sec="${s.id}"><span>${s.name}<small>${s.small}</small></span><div><button type="button" data-d="-1" aria-label="${s.name}: one fewer">&minus;</button><b></b><button type="button" data-d="1" aria-label="${s.name}: one more">+</button></div></div>`).join("");
   box = document.createElement("div"); box.className = "probe"; box.setAttribute("aria-hidden", "true"); box.innerHTML = '<div class="mmx"></div><section class="pg" data-key><div class="m"></div></section>'; document.body.appendChild(box);
-  use(C.sets[q.get("set")] ? q.get("set") : "one"); if(l.length) on = l; if(q.get("board")) brd = Object.fromEntries(q);
+  use(C.sets[q.get("set")] ? q.get("set") : "one"); if(l.length) on = l; if(q.get("board")){ brd = Object.fromEntries(q); if(!C.board || !C.board(brd, on[0])) brd = null; }
   document.addEventListener("click", e => { const t = e.target.closest("button"); if(!t) return; const d = t.dataset;
     if(d.lv){ on = on.includes(d.lv) ? (on.length > 1 ? on.filter(x => x !== d.lv) : on) : on.concat(d.lv); draw(); } else if(d.set){ const was = on.slice(); use(d.set); if(!C.sets[d.set].levels) on = was; draw(true); } else if(d.help){ help = d.help; set = ""; draw(true); }
     else if(d.d){ const id = t.closest("[data-sec]").dataset.sec; num[id] = Math.max(0, Math.min(6, (num[id] || 0) + +d.d)); set = ""; draw("num"); } else if(t.id === "psKey"){ key = !key; draw(); } else if(t.id === "psNew") draw(true); else if(t.id === "psPrint") window.print(); else if(t.id === "pmOff"){ brd = null; draw("num"); }

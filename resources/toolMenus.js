@@ -4093,23 +4093,39 @@ window.MMT_MENU_TEXT = {
   },
   "/interactive-tools/stage-4/algebra/two-ways-back/": {
     "label": "Two Ways Back: Solving x² = c",
-    "small": "A square on the number line: two answers, exact roots, ax² = c and formulas"
+    "small": "Stretch a square to either side of 0, close in on a root, and share squares"
+  },
+  "/interactive-tools/stage-4/algebra/two-ways-back/questions.html": {
+    "label": "Two Ways Back Questions",
+    "small": "Why two, exact or about, share first, formulas: questions to check"
   },
   "/interactive-tools/stage-4/algebra/whats-the-equation/": {
     "label": "What’s the Equation? Stories and Formulas",
-    "small": "Bar models, writing the equation, formulas, and answers that fit the story"
+    "small": "Build a story from pieces of bar, and stretch x until the rows match"
+  },
+  "/interactive-tools/stage-4/algebra/whats-the-equation/questions.html": {
+    "label": "Story Questions",
+    "small": "Which equation fits, write it and solve it, formulas, does it fit: questions to check"
   },
   "/interactive-tools/stage-4/algebra/keep-it-level/": {
     "label": "Keep It Level: Solving on the Scales",
-    "small": "The same to both pans, zero pairs, and the working beside the scales"
+    "small": "Drop things on the scales, take the same off both, and share into piles"
+  },
+  "/interactive-tools/stage-4/algebra/keep-it-level/questions.html": {
+    "label": "Keep It Level Questions",
+    "small": "One step, two steps, x on both sides, scales or line: questions to check"
   },
   "/interactive-tools/stage-4/algebra/is-it-true/": {
     "label": "Is It True? Expressions, Equations and Checking",
-    "small": "Say it with a letter, test a number on the scales, build an equation"
+    "small": "Drop bags and 1s on the scales, find what is in a bag, and change n"
+  },
+  "/interactive-tools/stage-4/algebra/is-it-true/questions.html": {
+    "label": "Is It True? Questions",
+    "small": "Say it with a letter, expression or equation, test it, build one: questions to check"
   },
   "/interactive-tools/stage-4/algebra/double-numberline/": {
     "label": "One-Step Equations",
-    "small": "Slide x until the two sides meet, then get back to x in one move"
+    "small": "Slide x + 5 = 7 along the line, and get back to x in one move"
   },
   "/interactive-tools/stage-4/algebra/double-numberline/questions.html": {
     "label": "One-Step Questions",
@@ -4121,7 +4137,7 @@ window.MMT_MENU_TEXT = {
   },
   "/interactive-tools/stage-4/algebra/multi-step-double-numberline/": {
     "label": "Multi-Step Equations",
-    "small": "Slide x until both sides meet, then undo one jump at a time"
+    "small": "Slide 2x + 3 = 11 along the line, then undo one jump at a time"
   },
   "/interactive-tools/stage-4/algebra/multi-step-double-numberline/questions.html": {
     "label": "Multi-Step Questions",
@@ -4145,19 +4161,35 @@ window.MMT_MENU_TEXT = {
   },
   "/interactive-tools/stage-4/algebra/what-goes-into-every-term/": {
     "label": "What Goes Into Every Term?",
-    "small": "Factorise 12x + 18 and 6x² + 9x: is it right, is it finished?"
+    "small": "Split 12x two ways, deal equal rows, and drag a tile to the front"
+  },
+  "/interactive-tools/stage-4/algebra/what-goes-into-every-term/questions.html": {
+    "label": "What Goes Into Every Term? Questions",
+    "small": "Made of, equal rows, a letter too, finished: questions to check"
   },
   "/interactive-tools/stage-4/algebra/groups-of-what/": {
     "label": "Groups of What?",
-    "small": "Why 3(x + 4) is 3x + 12, then expand and collect"
+    "small": "Pull 3(x + 4) apart, sort the pieces, and push rectangles together"
+  },
+  "/interactive-tools/stage-4/algebra/groups-of-what/questions.html": {
+    "label": "Groups of What? Questions",
+    "small": "Brackets, more brackets, then collect, one law: questions to check"
   },
   "/interactive-tools/stage-4/algebra/does-the-order-matter/": {
     "label": "Does the Order Matter?",
-    "small": "What you can swap and group, then multiply and divide terms"
+    "small": "Swap cards, slide the loop, stretch 3a × 2b, and deal 12x into rows"
+  },
+  "/interactive-tools/stage-4/algebra/does-the-order-matter/questions.html": {
+    "label": "Does the Order Matter? Questions",
+    "small": "Swap, group, multiply, divide, all together: questions to check"
   },
   "/interactive-tools/stage-4/algebra/how-would-you-say-it/": {
     "label": "How Would You Say It?",
-    "small": "From words to an expression and back, and the pattern it makes"
+    "small": "Put words together, put steps in order, and pull a pattern up or down"
+  },
+  "/interactive-tools/stage-4/algebra/how-would-you-say-it/questions.html": {
+    "label": "How Would You Say It? Questions",
+    "small": "Build what you hear, which comes first, say it back, patterns: questions to check"
   },
   "/worksheet-creators/stage-4/algebra/letters-words-and-patterns.html": {
     "label": "Letters, Words and Patterns",
@@ -4193,7 +4225,11 @@ window.MMT_MENU_TEXT = {
   },
   "/interactive-tools/stage-4/algebra/what-can-n-be/": {
     "label": "What Can n Be?",
-    "small": "Letters stand for numbers, and how to write them short"
+    "small": "Drop a number on n, fill a basket, write it short, and move the terms"
+  },
+  "/interactive-tools/stage-4/algebra/what-can-n-be/questions.html": {
+    "label": "What Can n Be? Questions",
+    "small": "One, some or any, a number not a thing, write it short, the parts: questions to check"
   },
   "/interactive-tools/stage-4/algebra/number-groups/": {
     "label": "How Many Groups Now? Collecting Like Terms",

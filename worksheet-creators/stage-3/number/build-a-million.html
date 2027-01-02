@@ -83,6 +83,8 @@ button{ font:inherit; color:inherit; cursor:pointer; } button:focus-visible,a:fo
 .cuu>b{ font-weight:700; } .cuu{ display:grid; gap:1.5mm; justify-items:start; }
 /* Between Which Two? */
 .pg small.or{ display:block; font-size:11.5pt; font-weight:600; color:var(--soft); margin-left:1mm; } .pg .rb{ margin:0 .5mm; padding:.4mm 1.4mm; } .pg .wgr{ display:grid; grid-template-columns:42mm 32mm 38mm 9mm 38mm; align-items:center; } .pg .wgr i{ font-style:normal; font-size:12pt; font-weight:700; color:var(--soft); } .pg .wgr em{ font-style:normal; } .pg .wgr .bl{ min-width:32mm; } .row5{ display:flex; flex-wrap:wrap; justify-content:space-between; gap:2mm 3mm; font-weight:800; font-size:14.5pt; } .eg2{ font-size:12pt; color:#15803d; font-weight:700; margin:1mm 0 0 !important; }
+/* Cut It in Ten */
+.tk .zh{ white-space:nowrap; } .ch.six .bx{ min-width:23mm; } .ch.six em{ min-width:5.6mm; } .w2.lg{ min-width:86mm; } .pvb{ display:inline-grid; grid-auto-flow:column; align-items:start; gap:1.1mm; margin-left:-5mm; } .pvb b{ font-size:16pt; line-height:9mm; } .pvb span{ display:grid; justify-items:center; } .pvb u{ text-decoration:none; width:14mm; height:9mm; border:.5mm solid #33456a; border-radius:1.4mm; display:grid; place-items:center; color:#15803d; font-weight:800; } .pvb small{ font-size:7.4pt; font-weight:700; color:var(--soft); line-height:1.3; } .tk span.tip{ font-weight:600; }
 
 /* The four levels: one little picture and one colour each, the same as in every other quiz on the site (online-quizzes/shared/qframe.css; Jeff, 2 Jan 2027).
    class="lvl sweet" on a button is all it takes. The picture is drawn here, not written in the button, so it is never read aloud.
@@ -204,7 +206,7 @@ function show(){
   main.innerHTML = (noPic ? "" : s.board ? `<div class="bdBoard" id="pkBrd"><div class="bdHost"></div></div>` : `<div class="pic" id="pkPic"></div>`) + `<div class="ask"><h2 class="q" id="pkQ" tabindex="-1">${s.q}</h2>` +
     (s.live ? (s.box ? `<div class="own${s.box.max > 20 ? " long" : ""}"><label>${s.box.label} <input id="pkNum" type="text" inputmode="${s.box.im || (s.box.show ? "decimal" : "numeric")}" autocomplete="off" maxlength="${s.box.max}" value="${(s.box.show || fmt)(s.box.n)}"></label><span class="row" id="pkMode" role="group" aria-label="What to do"></span></div>` : "") + `<div class="live" id="pkLive"></div>` : "") +
     (s.pad ? `<div class="typed" id="pkTyped" aria-live="polite"></div><div class="padRow"><div class="pad${s.pad.dp ? " dp" : ""}" role="group" aria-label="Number pad">${[1,2,3,4,5,6,7,8,9,0].map(d => `<button type="button" data-d="${d}">${d}</button>`).join("")}${s.pad.dp ? '<button type="button" class="pt" data-d="." aria-label="Decimal point">.</button>' : ""}</div><div class="padB"><button type="button" class="act" data-d="ok">Check</button><button type="button" class="fb" data-d="x" aria-label="Rub out the last digit">Rub out</button></div></div>`
-           : s.board ? `<p class="seeN" id="pkSee"></p><div class="acts"><button type="button" class="act" data-brd="1">Check</button></div>` : !s.opts ? "" : `<div class="acts${s.col ? " col" : ""}" role="group" aria-label="Choices">${s.opts.map((o, i) => `<button type="button" class="opt" data-o="${i}">${o.h}</button>`).join("")}</div>`) +
+           : s.board ? `<p class="seeN" id="pkSee"></p><div class="acts"><button type="button" class="act" data-brd="1">Check</button></div>` : !s.opts ? "" : `<div class="acts${s.col ? " col" : ""}${!C.quiz && s.opts.length > 1 && !s.opts.every(o => /^[A-Z]$/.test(plain(o.h))) ? " abc" : ""}" role="group" aria-label="Choices">${s.opts.map((o, i) => `<button type="button" class="opt" data-o="${i}">${o.h}</button>`).join("")}</div>`) +
     `<p class="reply" id="pkReply" aria-live="polite" aria-atomic="true"></p></div>`;
   if(s.board){ const b = s.make(main.querySelector(".bdHost"), (t, x) => { if(!st.b) return; if(t !== "move"){ st.bs = x.state(); if(t === "full" || t === "none"){ st.reply = s.msg ? s.msg(t, x) : ""; } else if(!st.shown) st.reply = ""; paint(); } else see(); }); st.b = b; b.load(st.bs || s.start); if(s.cards) b.only(s.cards); }
   paint(st.seen ? false : "in"); st.seen = true; dots();
@@ -352,7 +354,7 @@ function start(cfg){
     else if(d.tap !== undefined) tap(d.tap, t); else if(d.o !== undefined) choose(+d.o); else if(d.d !== undefined) pad(d.d); else if(d.help !== undefined){ S.st[S.i].help = true; paint(true); }
     else if(d.part) begin(d.part); else if(d.go){ const g = d.go.split(":"); S.level = g[1]; begin(g[0], g[1], +g[2] || 0); }
     else if(d.lv){ S.level = d.lv; lvPaint(); if(S.at === "board") S.bd.level(d.lv); else if(S.at !== "open") begin(C.parts.some(p => p.id === S.part) ? S.part : C.parts[0].id, d.lv); }
-    else if(d.big){ set.big = d.big === "1"; keep(); paintSheet(); /* a board measures itself again only when its size changes, so change it for a moment */ document.querySelectorAll(".bdHost").forEach(h => { h.style.marginRight = "1px"; requestAnimationFrame(() => requestAnimationFrame(() => { h.style.marginRight = ""; })); }); } else if(d.auto){ set.auto = d.auto === "1"; keep(); paintSheet(); }
+    else if(d.big){ set.big = d.big === "1"; keep(); paintSheet(); dispatchEvent(new Event("resize")); /* a board measures itself again only when its size changes, so change it for a moment */ document.querySelectorAll(".bdHost").forEach(h => { h.style.marginRight = "1px"; requestAnimationFrame(() => requestAnimationFrame(() => { h.style.marginRight = ""; })); }); } else if(d.auto){ set.auto = d.auto === "1"; keep(); paintSheet(); }
     else if(d.menu){ const m = document.getElementById(d.menu), was = m.classList.contains("open"); if(C.quiz){ m.classList.toggle("open", !was); t.setAttribute("aria-expanded", !was); } }
     else if(t.id === "pkNext") next(); else if(t.id === "pkBack") back(); else if(t.id === "pkRead") read(); else if(t.id === "pkSet") $("#pkSheet").hidden ? sheet() : shut(); else if(t.id === "pkTb") $("#pkTools").hidden ? sheet("pkTools") : shut(); else if(t.id === "pkX" || t.id === "pkTx") shut(); else if(t.id === "pkHome"){ shut(); open_(); } else if(t.id === "pkNew"){ begin(S.part || C.parts[0].id, S.level); } else if(t.id === "pkCheck") begin("check"); else if(t.id === "pkFs") full(); else if(d.stage){ const u = new URLSearchParams(location.search); d.stage === "2" ? u.set("stage", "2") : u.delete("stage"); u.set("level", S.level); location.search = u; }
   });
@@ -605,12 +607,14 @@ return { B, Y, PLAN, half6, parts, g, plain3, S2, CHECK, CATS, LEVELS, lead, THI
    a goal is { q, want(b) -> true, yes(b), start:state, cover:"wd" (covered as well as what always is), show:"w" (not covered in this goal), near(b) -> a hint, cards:[…], find:4 (that many different names; ok(b) -> which of them count), count(b, type, x) -> true for one step of the count (the words and digits cover themselves), or a line of help }. */
 var BD = (function(){
 /* press and hold: a small movement is a press, more is a drag. ok(t) says if it may start; start(t, event, x0, y0) has the place where it was first pressed; end(x, y, event, gone) has gone:true if it was broken off */
+/* after a tap the browser sends a click to whatever is under the finger by then. If the page has moved, that can be another button: it is not meant */
+function own(t){ const c = e => { if(!t.contains(e.target)){ e.stopPropagation(); e.preventDefault(); } }, off = () => window.removeEventListener("click", c, true); window.addEventListener("click", c, { capture:true, once:true }); setTimeout(off, 420); }
 function drag(el, h){
   el.addEventListener("pointerdown", ev => {
     if(ev.button > 0 || drag.busy) return; const t = h.from ? ev.target.closest(h.from) : el; if(!t || !el.contains(t) || (h.ok && !h.ok(t))) return;
     const x0 = ev.clientX, y0 = ev.clientY, id = ev.pointerId; let on = false; drag.busy = true; if(h.now) ev.preventDefault();
     const move = e => { if(e.pointerId !== id) return; if(!on){ if(Math.hypot(e.clientX - x0, e.clientY - y0) < 6) return; on = true; document.body.classList.add("dragging"); h.start && h.start(t, e, x0, y0); } e.preventDefault(); h.move && h.move(e.clientX, e.clientY, e, t); };
-    const done = (e, gone) => { if(e.pointerId !== id) return; ["pointermove", "pointerup", "pointercancel"].forEach((n, i) => window.removeEventListener(n, [move, up, cancel][i], { passive:false })); drag.busy = false; document.body.classList.remove("dragging"); if(on) h.end && h.end(e.clientX, e.clientY, e, gone); else if(!gone && h.tap) h.tap(t, e); };
+    const done = (e, gone) => { if(e.pointerId !== id) return; ["pointermove", "pointerup", "pointercancel"].forEach((n, i) => window.removeEventListener(n, [move, up, cancel][i], { passive:false })); drag.busy = false; document.body.classList.remove("dragging"); if(on) h.end && h.end(e.clientX, e.clientY, e, gone); else if(!gone && h.tap){ if(e.pointerType === "touch") own(t); h.tap(t, e); } };
     const up = e => done(e, false), cancel = e => done(e, true);
     window.addEventListener("pointermove", move, { passive:false }); window.addEventListener("pointerup", up); window.addEventListener("pointercancel", cancel);
   });
@@ -663,6 +667,8 @@ function page(P){
       <button type="button" class="bdCard" data-cov="w"><small>${lab.w}</small><b></b><i></i></button>${two ? `<button type="button" class="bdCard num" data-cov="d"><small>${lab.d}</small><b></b><i></i></button>` : ""}
       <div class="bdB"><button type="button" class="fb next bdGoal"></button><button type="button" class="fb bdNew">${lab.nw}</button><div class="bdB2"><button type="button" class="fb bdUndo">Undo</button><button type="button" class="fb bdClear">${lab.clear}</button><button type="button" class="fb bdFree">No goal</button></div></div></section>`;
       b = null; const B = P.make($(".bdHost"), on); b = B; if(saved && saved.level === level){ b.load(saved.b); goal = saved.goal; cov = saved.cov; met = saved.met; past = saved.past; msg = saved.msg; names = saved.names; nv = saved.nv; if(g() && b.only) b.only(g().cards || null); } else{ b.load(P.start(level)); goal = -1; met = false; past = []; cov = cover0(); msg = ""; nv = null; names = []; list(true); } now = JSON.stringify(b.state()); paint();
+      /* the words are fitted to their card again once the page's own font is here */
+      const F = document.fonts; if(F && F.status !== "loaded" && F.ready) F.ready.then(() => { if(b === B) paint(); });
       main.onclick = e => { const t = e.target.closest("button"); if(!t) return; if(t.dataset.cov){ const k = t.dataset.cov; cov[k] = !cov[k]; paint(); } else if(t.classList.contains("bdGoal")) setGoal(goal < G().length - 1 ? goal + 1 : 0); else if(t.classList.contains("bdFree")){ goal = -1; met = false; msg = ""; cov = cover0(); b.only && b.only(null); paint(); } else if(t.classList.contains("bdNew")) fresh(); else if(t.classList.contains("bdUndo")) undo(); else if(t.classList.contains("bdClear")) b.clear(); else if(t.classList.contains("bdEar")) PK.read(); };
     },
     leave(){ if(!b) return; saved = { level, b:b.state(), goal, cov, met, past, msg, names, nv }; b.stop && b.stop(); main.onclick = null; b = null; },
@@ -671,6 +677,7 @@ function page(P){
   /* a new number: it starts covered if the tool does; if not, covered cards stay covered, so it can be asked about */
   function fresh(){ goal = -1; met = false; b.only && b.only(null); b.fresh(); list(true); if(hid()) cov = cover0(); msg = cov.w || cov.d ? lab.ask : ""; paint(); }
   function undo(){ if(!past.length) return; const s = past.pop(); b.load(JSON.parse(s)); now = s; met = false; msg = ""; paint(); }
+  let rz = 0; addEventListener("resize", () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => { if(b) paint(); }); });      /* a tablet that is turned */
   return api;
 }
 
@@ -719,10 +726,10 @@ function make(el, o){
   const gm = svg.querySelector(".mt"), gp = svg.querySelector(".ps"), gl = svg.querySelector(".ln"), gk = svg.querySelector(".kidG");
 
   function trayDraw(){
-    const u = b.size; tray.innerHTML = S().map(e => { const sq = e % 2 === 0, w = sq ? 46 : 92, h = sq ? 46 : (e === b.E - 3 ? 11 : 20); return `<div class="pbR${e === u ? " on" : ""}" data-e="${e}"><button type="button" class="pbP" data-pa="${e}" aria-label="One more piece of ${f(T(e))}"><svg viewBox="-2 -2 ${w + 4} ${h + 4}" width="${w + 4}" height="${h + 4}" aria-hidden="true">${UN.unit(e, 0, 0, w, h)}</svg><span>${short(e)}</span></button><div class="pbC"><button type="button" class="pbB" data-pt="${e}" aria-label="Take away one ${f(T(e))}">&minus;</button><b class="pbN" aria-live="off"></b><button type="button" class="pbB" data-pa="${e}" aria-label="Add one ${f(T(e))}">+</button><button type="button" class="pbB cut" data-pc="${e}" aria-label="Cut one ${f(T(e))} into ten"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="6" cy="6.500" r="2.700"/><circle cx="6" cy="17.500" r="2.700"/><path d="M8.300 8L20 17.500M8.300 16L20 6.500"/></svg></button></div></div>`; }).join("");
+    const u = moves(); tray.innerHTML = S().map(e => { const sq = e % 2 === 0, w = sq ? 46 : 92, h = sq ? 46 : (e === b.E - 3 ? 11 : 20); return `<div class="pbR${e === u ? " on" : ""}" data-e="${e}"><button type="button" class="pbP" data-pa="${e}" aria-label="One more piece of ${f(T(e))}"><svg viewBox="-2 -2 ${w + 4} ${h + 4}" width="${w + 4}" height="${h + 4}" aria-hidden="true">${UN.unit(e, 0, 0, w, h)}</svg><span>${short(e)}</span></button><div class="pbC"><button type="button" class="pbB" data-pt="${e}" aria-label="Take away one ${f(T(e))}">&minus;</button><b class="pbN" aria-live="off"></b><button type="button" class="pbB" data-pa="${e}" aria-label="Add one ${f(T(e))}">+</button><button type="button" class="pbB cut" data-pc="${e}" aria-label="Cut one ${f(T(e))} into ten"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="6" cy="6.500" r="2.700"/><circle cx="6" cy="17.500" r="2.700"/><path d="M8.300 8L20 17.500M8.300 16L20 6.500"/></svg></button></div></div>`; }).join("");
   }
   function trayPaint(){
-    const c = n(); tray.querySelectorAll(".pbR").forEach(r => { const e = +r.dataset.e, z = S(); r.classList.toggle("on", e === b.size); r.querySelector(".pbN").textContent = cov ? "?" : c[e]; r.querySelectorAll("[data-pa]").forEach(x => x.disabled = locked); r.querySelector("[data-pt]").disabled = locked || (!c[e] && !whole); const q = r.querySelector("[data-pc]"); q.hidden = e === z[z.length - 1]; q.disabled = locked || !c[e] || (c[e - 1] || 0) + 10 > CAP; });
+    const c = n(); tray.querySelectorAll(".pbR").forEach(r => { const e = +r.dataset.e, z = S(); r.classList.toggle("on", e === moves()); r.querySelector(".pbN").textContent = cov ? "?" : c[e]; r.querySelectorAll("[data-pa]").forEach(x => x.disabled = locked); r.querySelector("[data-pt]").disabled = locked || (!c[e] && !whole); const q = r.querySelector("[data-pc]"); q.hidden = e === z[z.length - 1]; q.disabled = locked || !c[e] || (c[e - 1] || 0) + 10 > CAP; });
   }
   /* the mat as large as the room allows; the row mats are as wide as they can be */
   function measure(){
@@ -743,7 +750,7 @@ function make(el, o){
   function extras(){
     const e = b.size, v = V(), c = n(), d = ten(); let p; cv.hidden = !cov;
     if(whole || cov || held){ kn.hidden = true; } else{ kn.hidden = locked; const q = v ? at(v - T(small(v)), small(v)) : null;
-      if(e % 2 && v && small(v) >= e) p = { x:ox + a / 2, y:q.y, r:0 }; else if(e % 2 && !v) p = { x:ox + a / 2, y:oy + H, r:0 }; else if(!v) p = { x:ox, y:oy + H - (b.E % 2 ? H / 2 : H / 20), r:1 }; else p = { x:q.x + q.w, y:q.y + (small(v) % 2 && small(v) === b.E - 3 ? 0 : q.h / 2), r:1 };
+      if(e % 2 && v && small(v) >= e) p = { x:q.x + q.w / 2, y:q.y, r:0 }; else if(e % 2 && !v) p = { x:ox + (e === b.E - 1 ? a : UN.W(e + 1) * k) / 2, y:oy + H, r:0 }; else if(!v) p = { x:ox, y:oy + H - (b.E % 2 ? H / 2 : H / 20), r:1 }; else p = { x:q.x + q.w, y:q.y + (small(v) % 2 && small(v) === b.E - 3 ? 0 : q.h / 2), r:1 };
       kn.style.transform = `translate(${p.x}px,${p.y}px)`; kn.classList.toggle("ud", e % 2 && !(small(v) < e)); kn.setAttribute("aria-valuenow", v); kn.setAttribute("aria-valuemin", 0); kn.setAttribute("aria-valuemax", T(b.E)); kn.setAttribute("aria-valuetext", f(v)); }
     jb.hidden = d < 0 || cov || locked || !!held || kn.classList.contains("go"); if(!jb.hidden){ const q = at(before(d), d), r = at(before(d) + 9 * T(d), d), x = (Math.min(q.x, r.x) + Math.max(q.x + q.w, r.x + r.w)) / 2, y = (Math.min(q.y, r.y) + Math.max(q.y + q.h, r.y + r.h)) / 2; jb.innerHTML = "Ten: join them"; const w = jb.offsetWidth / 2 + 4; jb.style.transform = `translate(${Math.max(w, Math.min(mat.clientWidth - w, x))}px,${y}px) translate(-50%,-50%)`; }
   }
@@ -766,18 +773,23 @@ function make(el, o){
   b.fresh = () => { const c = {}, z = S(); z.forEach((e, i) => c[e] = PK.R(i === 0 ? 1 : 0, 9)); if(z.length > 1 && !c[z[1]]) c[z[1]] = PK.R(1, 9); if(z.length > 2 && Math.random() < .6) c[z[2]] = 0; b.load({ E:b.E, n:c, u:b.size }, "add"); on("load"); };
   b.set = v => { const c = {}; let r = v; if(v === T(b.E)){ b.load({ E:b.E, n:{ [b.E]:1 } }); return true; } S().forEach(e => { c[e] = Math.floor(r / T(e) + 1e-9); r -= c[e] * T(e); }); if(r > .5 || v > T(b.E)) return false; b.load({ E:b.E, n:c, u:b.size }); return true; };
 
-  /* pulling: pieces of the size in use are laid along the mat as far as the finger, or come off again */
+  /* pulling: pieces are added at the end of the paper, or come off again, as far as the finger has moved. Always worked out from how it was when the handle was picked up, so the way back is the way it was.
+     The handle moves the paper it is sitting on: with 10 000s at the end, it moves 10 000s, whatever was used last (Jeff, 2 Jan 2027: a pull to the left put in another row of 100 000) */
+  let grip = null;
+  /* the size the handle moves, outlined in the tray: the paper it is sitting on, or a smaller size that was chosen */
+  function moves(){ const s = small(V()); return V() && s < b.size ? s : b.size; }
+  function hold(){ if(whole) return false; b.size = moves(); const l = {}; S().forEach(e => l[e] = L[e].slice()); grip = { l, v:V(), cut:{}, add:[] }; return true; }
   function pull(t){
-    t = Math.max(0, Math.min(T(b.E), t)); const e = b.size, u = T(e); let v = V(), g = 0; if(Math.abs(t - v) < u / 2 || whole) return false;
-    while(v - t >= u - .5 && g++ < 400){ const q = small(v); if(T(q) <= v - t + .5){ L[q].pop(); v -= T(q); } else if(q > e){ L[q].pop(); L[q - 1] = Array.from({ length:10 }, () => "p" + seq++).concat(L[q - 1]); } else break; }
-    while(t - v >= u - .5 && g++ < 400 && L[e].length < CAP && v + u <= T(b.E) + .5){ L[e].push("p" + seq++); v += u; }
+    t = Math.max(0, Math.min(T(b.E), t)); const e = b.size, u = T(e), G = grip; if(!G || Math.abs(t - V()) < u / 2) return false; let v = G.v, g = 0, j = 0;
+    S().forEach(q => L[q] = G.l[q].slice());
+    while(v - t >= u - .5 && g++ < 400){ const q = small(v); if(T(q) <= v - t + .5){ L[q].pop(); v -= T(q); } else if(q > e){ const id = L[q].pop(); L[q - 1] = (G.cut[id] = G.cut[id] || Array.from({ length:10 }, () => "p" + seq++)).concat(L[q - 1]); } else break; }
+    while(t - v >= u - .5 && g++ < 400 && L[e].length < CAP && v + u <= T(b.E) + .5){ L[e].push(G.add[j] = G.add[j] || "p" + seq++); j++; v += u; }
     paint("add"); on("move"); return true;
   }
-  const local = ev => { const r = mat.getBoundingClientRect(); return [ev.clientX - r.left, ev.clientY - r.top]; };
-  function target(x, y){ const e = b.size, E = b.E, mx = Math.max(0, Math.min(a, x - ox)) / k, my = Math.max(0, Math.min(H, oy + H - y)) / k, base = V() % T(e);
-    let t = 0, px = mx, py = my; for(let q = E - 1; q > e; q--){ const w = q % 2 ? UN.H(q) : UN.W(q), p = q % 2 ? py : px;  let i = Math.min(9, Math.floor(p / w)); if(q % 2) py -= i * w; else px -= i * w; t += i * T(q); } const w = e % 2 ? UN.H(e) : UN.W(e); t += Math.min(10, Math.max(0, Math.round((e % 2 ? py : px) / w))) * T(e); return t + base; }
-  BD.drag(kn, { ok:() => !locked, start(){ kn.classList.add("go"); extras(); }, move(x, y, ev){ const p = local(ev); pull(target(p[0], p[1])); }, end(){ kn.classList.remove("go"); extras(); on("pull"); } });
-  kn.addEventListener("keydown", ev => { const d = { ArrowRight:1, ArrowUp:1, ArrowLeft:-1, ArrowDown:-1, PageUp:10, PageDown:-10 }[ev.key]; if(!d || locked) return; ev.preventDefault(); ev.stopPropagation(); if(pull(V() + d * T(b.size))) on("pull"); });
+  /* along: one piece for each piece's length. Across: ten of them, and only when the finger has clearly gone to another row */
+  function target(dx, dy){ const e = b.size, up = e % 2, w = (up ? UN.H(e) : UN.W(e)) * k, n = Math.round((up ? -dy : dx) / w); let ten = 0; if(e + 1 < b.E){ const z = (up ? UN.W(e + 1) : UN.H(e + 1)) * k, d = up ? dx : -dy; if(Math.abs(d) >= Math.max(.7 * z, 24)) ten = Math.round(d / z); } return grip.v + n * T(e) + ten * T(e + 1); }
+  BD.drag(kn, { ok:() => !locked, start(t, ev, x0, y0){ this.p = [x0, y0]; if(!hold()) return; kn.classList.add("go"); paint(); }, move(x, y){ if(grip) pull(target(x - this.p[0], y - this.p[1])); }, end(x, y, ev, gone){ kn.classList.remove("go"); if(gone && grip) pull(grip.v); const moved = grip && V() !== grip.v; grip = null; paint(); if(moved) on("pull"); } });
+  kn.addEventListener("keydown", ev => { const d = { ArrowRight:1, ArrowUp:1, ArrowLeft:-1, ArrowDown:-1, PageUp:10, PageDown:-10 }[ev.key]; if(!d || locked) return; ev.preventDefault(); ev.stopPropagation(); if(!hold()) return; const went = pull(V() + d * T(b.size)); grip = null; if(went){ paint(); on("pull"); } });
   /* one piece at a time: out of the tray, or off the mat */
   function ghost(e){ const p = at(0, e), g = document.createElement("div"); g.className = "pbG"; g.innerHTML = `<svg width="${p.w}" height="${p.h}" viewBox="0 0 ${p.w} ${p.h}">${piece(e, p.w, p.h)}</svg>`; document.body.appendChild(g); g._w = p.w; g._h = p.h; return g; }
   const over = ev => { const r = mat.getBoundingClientRect(); return ev.clientX > r.left && ev.clientX < r.right && ev.clientY > r.top && ev.clientY < r.bottom; };
@@ -889,7 +901,7 @@ const PG = S2 ? {
   spicy:[with_(1e7, 19), less(1e6, 8), between(4e7, 5e7, 12), Object.assign(fill(9), { start:at(9, {}) })]
 };
 const build = BD.page({
-  id:"build", name:"Build it", hello:"Pull the purple handle, or drag some paper onto the mat.", tag:"",
+  id:"build", name:"Build it", hello:"Pull the purple handle, or drag some paper onto the mat.", tag:"", set:"million", covered:"wd",
   make:(h, on) => PB.make(h, { on }), start:l => at(MAT0[l], {}), words:b => b.v() ? words(b.v()) : "zero", digits:b => N(b.v()), msg:pmsg, goals:PG,
   /* a full mat can become one piece of a larger one */
   extra:b => b.v() === T(b.E) && MATS.indexOf(b.E) < MATS.length - 1 ? ["Step back: a larger mat", x => x.to(MATS[MATS.indexOf(x.E) + 1])] : null,
@@ -927,7 +939,7 @@ const DG = S2 ? {
   spicy:[{ q:"Make the number that is <b>1 less than 1 million</b>.", want:b => b.v() === 999999, near:b => b.v() !== null && b.v() > 99999 ? `That says ${half(b.v())}.` : "", yes:() => `1 more than ${f(999999)} is 1 million.` }, { q:"<i>Zoe wants <b>6 million, 40 thousand and 5</b>.</i> Put her number right.", start:{ s:[null, null, null, 6, 4, 0, 0, 0, 5] }, want:b => b.v() === 6040005, near:b => b.v() !== null ? `That says ${half(b.v())}.` : "", yes:() => "Zeros hold the empty places." }, { q:"Make a <b>9-digit</b> number you can say in <b>three words</b>.", want:b => b.v() >= 1e8 && words(b.v()).split(/[ -]/).length === 3, near:b => b.v() >= 1e8 ? `"${cap(words(b.v()))}" is ${words(b.v()).split(/[ -]/).length} words.` : "", yes:b => `"${cap(words(b.v()))}". Is there another way?` }, { q:"Count back in <b>thousands</b>. Get to 998 thousand.", start:{ s:[null, null, 1, 0, 0, 1, 0, 0, 0], sel:5 }, count:dcount(3, -1), want:b => b.v() === 998000, yes:() => "999 thousand comes just before 1 million." }]
 };
 const sayB = BD.page({
-  id:"say", name:"Say it", hello:"Drag cards into the houses to make a number.",
+  id:"say", name:"Say it", hello:"Drag cards into the houses to make a number.", set:"million", covered:"w",
   make:(h, on) => DB.make(h, { H, on }), start:() => ({ s:Array(NS).fill(null) }), words:dw, digits:b => b.v() === null || b.lead() ? "&ndash;" : N(b.v()), msg:dmsg, goals:DG,
   put:(b, v) => { const n = String(v).replace(/[^\d]/g, ""); return n ? b.set(+n) : false; }, sheet:() => more(), print:b => `board=say&n=${b.v() || ""}`
 });
@@ -993,7 +1005,7 @@ function start(cfg){
   $("#pmSets").innerHTML = Object.keys(C.sets).map(k => `<button class="chip" type="button" data-set="${k}">${C.sets[k].name}</button>`).join("");
   $("#pmSecs").innerHTML = C.sections.map(s => `<div class="sc" data-sec="${s.id}"><span>${s.name}<small>${s.small}</small></span><div><button type="button" data-d="-1" aria-label="${s.name}: one fewer">&minus;</button><b></b><button type="button" data-d="1" aria-label="${s.name}: one more">+</button></div></div>`).join("");
   box = document.createElement("div"); box.className = "probe"; box.setAttribute("aria-hidden", "true"); box.innerHTML = '<div class="mmx"></div><section class="pg" data-key><div class="m"></div></section>'; document.body.appendChild(box);
-  use(C.sets[q.get("set")] ? q.get("set") : "one"); if(l.length) on = l; if(q.get("board")) brd = Object.fromEntries(q);
+  use(C.sets[q.get("set")] ? q.get("set") : "one"); if(l.length) on = l; if(q.get("board")){ brd = Object.fromEntries(q); if(!C.board || !C.board(brd, on[0])) brd = null; }
   document.addEventListener("click", e => { const t = e.target.closest("button"); if(!t) return; const d = t.dataset;
     if(d.lv){ on = on.includes(d.lv) ? (on.length > 1 ? on.filter(x => x !== d.lv) : on) : on.concat(d.lv); draw(); } else if(d.set){ const was = on.slice(); use(d.set); if(!C.sets[d.set].levels) on = was; draw(true); } else if(d.help){ help = d.help; set = ""; draw(true); }
     else if(d.d){ const id = t.closest("[data-sec]").dataset.sec; num[id] = Math.max(0, Math.min(6, (num[id] || 0) + +d.d)); set = ""; draw("num"); } else if(t.id === "psKey"){ key = !key; draw(); } else if(t.id === "psNew") draw(true); else if(t.id === "psPrint") window.print(); else if(t.id === "pmOff"){ brd = null; draw("num"); }

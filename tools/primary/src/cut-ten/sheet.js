@@ -1,82 +1,123 @@
-/* Cut It in Ten. The one-page worksheet. Strips to read and colour at Sweet and Mild; words, digits and sums at Medium; mistakes to put right at Spicy. */
+/* Cut It in Ten: what the worksheet creator can put on a page. Strips are drawn to scale in millimetres. help: 2 the most, 1 some, 0 none. i: which one of this kind it is on the page.
+   Sizes are whole numbers of ten-thousandths: 0.375 is 3750. */
 (function(){
-const { fmt, R, one, mix } = PK, { nb, and } = NU, { A, why, K } = PS, { S2, TOP, num, dec, dg, parts, W, last, F, digits, ab, abc, a0c, zbc } = CT, { SZ, NM, nm } = ST, d = R;
-const list = (a, c) => `<ol${c ? ` class="${c}"` : ""}>${a.map(x => `<li>${x}</li>`).join("")}</ol>`, explain = (q, a) => ({ cls:"gr", h:() => `<p>${q}</p>${why(a)}` }), N = v => nb(dec(v)), B = v => `<b>${N(v)}</b>`, gap = (v, c) => A(dec(v), c || "");
-/* the strip called 1, and its parts opened out, in mm. read: coloured already. Not read: empty, coloured on the answer page */
-function zoom(v, rows, read){ const L = 24.5, w = 56.5, H = rows === 1 ? 9 : 7, g = rows === 1 ? 0 : 4.6, T = rows * H + (rows - 1) * g, col = read ? "#a9c1f2" : "#8fd6a8"; let s = "";
-  for(let r = 1; r <= rows; r++){ const y = (r - 1) * (H + g), k = dg(v, r), x = L + k * w / 10, full = r === rows || !read ? k : (v % SZ[r - 1]) / SZ[r];
-    if(read && r < rows) s += `<path d="M${x} ${y + H}h${w / 10}L${L + w} ${y + H + g}H${L}z" fill="#e6ebf3"/>`;
-    if(read || K.on) s += `<rect x="${L}" y="${y}" width="${(full * w / 10).toFixed(2)}" height="${H}" fill="${col}"/>`;
-    for(let i = 1; i < 10; i++) s += `<path d="M${(L + i * w / 10).toFixed(2)} ${y}v${H}" stroke="#33456a" stroke-width=".28"/>`;
-    s += `<rect x="${L}" y="${y}" width="${w}" height="${H}" fill="none" stroke="#10233f" stroke-width=".6"/>`; if(read && r < rows) s += `<rect x="${x}" y="${y}" width="${w / 10}" height="${H}" fill="none" stroke="#10233f" stroke-width="1"/>`;
-    s += `<text x="${L - 1.8}" y="${y + H / 2 + 1.3}" text-anchor="end" font-size="3.6" font-weight="700" fill="#33456a">${read ? ["", "1", "1 tenth", "1 hundredth"][r] : NM[r]}</text>`; }
-  return `<svg class="zm" viewBox="0 -.6 ${L + w + .8} ${T + 1.2}" style="width:${L + w + .8}mm;height:${T + 1.2}mm;display:block" aria-hidden="true">${s}</svg>`; }
-const pair = (v, rows, read) => `<div class="two">${v.map(x => `<div>${read ? "" : `<p class="zh">${B(x)}</p>`}${zoom(x, rows, read)}${read ? `<p class="za">${gap(x)}</p>` : ""}</div>`).join("")}</div>`;
-/* decimal, words, fraction: one of the three is given in each row */
-const frac = v => { const p = last(v); return F(v / SZ[p], Math.pow(10, p)); }, table = v => `<table class="rt ft3"><tr><th>decimal</th><th>parts</th><th>fraction</th></tr>${v.map((x, i) => `<tr>${[N(x), W(parts(x)), frac(x)].map((c, j) => `<td>${i === j ? `<b>${c}</b>` : K.on ? `<span class="g">${c}</span>` : ""}</td>`).join("")}</tr>`).join("")}</table>`;
-const sum = (v, a) => `${B(v)} = ${a.map(x => x < 0 ? gap(-x) : N(x)).join(" + ")}`, many = (v, p) => `${B(v)} = ${A(fmt(v / SZ[p]), "s")} ${NM[p]}`;
-const un = (v, p) => { const [w, f] = dec(v).split("."); return `<span class="dg2">${w}.${[...f].map((c, i) => i === p - 1 ? `<u>${c}</u>` : c).join("")}</span>`; }, pl = v => parts(v).filter(x => x[0]);
-/* n different numbers, no two starting with the same digits */
-const few = (n, f) => { const r = []; for(let i = 0; r.length < n && i < 300; i++){ const x = f(r.length); if(!r.some(y => y === x || (x > 1e3 && dg(x, 1) === dg(y, 1)))) r.push(x); } return r; };
+const { fmt, R, one, mix } = PK, { nb, T, N, u, u1 } = NU, { A, why, K } = PM, { S2, TOP, num, dec, D, dg, parts, W, last, F, digits } = CT, { SZ, NM, nm } = ST, d = R, B = h => `<b>${h}</b>`, n1 = p => "1 " + NM[p].slice(0, -1);
+const list = (a, c) => `<ol${c ? ` class="${c}"` : ""}>${a.map(x => `<li>${x}</li>`).join("")}</ol>`, gap = (v, c) => A(dec(v), c || ""), note = a => `<span class="bl f" style="text-align:left;font-size:12pt;font-weight:700">${K.on ? a : ""}</span>`, line = a => `<span class="bl f sm" style="text-align:left">${K.on ? PK.plain(a) : ""}</span>`, sm = v => A(fmt(v), "s");
+/* a number is not used twice on a sheet, and no two beside each other start with the same digits */
+let used = new Set(); const fresh = f => { let v, n = 0; do v = f(); while(used.has(v) && n++ < 80); used.add(v); if(used.size > 90) used = new Set([v]); return v; };
+const few = (n, f) => { const r = []; for(let i = 0; r.length < n && i < 500; i++){ const x = fresh(() => f(r.length)); if(!r.some(y => dg(y, 1) === dg(x, 1) && (dg(x, 1) || dg(y, 2) === dg(x, 2)))) r.push(x); } return r; };
+/* numbers for each level: a to the tenths, ab to the hundredths, abc to the thousandths. z: no tenths, 0: a zero in the middle */
+const a_ = () => num(0, d(2, 9), 0), ab = () => num(0, ...digits(2)), z_b = () => num(0, 0, d(2, 9)), abc = () => num(0, ...digits(3)), a0c = () => { const [a, c] = digits(2); return num(0, a, 0, c); }, zbc = () => num(0, 0, ...digits(2)), zzc = () => num(0, 0, 0, d(2, 9));
+const top = l => S2 ? l === "sweet" ? 1 : 2 : l === "sweet" ? 2 : 3, pool = l => [null, [a_], [ab, z_b, ab], [abc, a0c, zbc]][top(l)], some = (l, n) => few(n, i => pool(l)[i % pool(l).length]());
 
-const SHEET = {
-  sweet(){
-    if(S2){ const mm = [num(0, d(2, 9), 0), 1e4, num(1, d(2, 9), 0), num(d(2, 4), d(1, 9), 0)], r = few(2, () => num(0, d(2, 9), 0)), m = few(2, () => num(0, d(2, 9), 0)), t = few(3, () => num(0, d(2, 9), 0)), g = few(3, () => num(0, d(1, 9), 0));
-      return [
-        { h:() => `<p>Each strip is <b>1</b>. How much is coloured?</p>${pair(r, 1, true)}` },
-        { h:() => `<p>Each strip is <b>1</b>. Colour tenths to make each number.</p>${pair(m, 1)}` },
-        { h:() => `<p>Fill the gaps. Each row is one number.</p>${table(t)}` },
-        { h:() => `<p>What is missing?</p>${list(g.map(x => `<b>1</b> = ${N(x)} + ${gap(1e4 - x)}`), "two")}` },
-        { h:() => `<p>How many tenths altogether?</p>${list(mm.map(x => many(x, 1)), "two")}` },
-        explain(`1 is cut into ten equal parts. Why is one part called a <b>tenth</b>?`, `There are ten equal parts, and it takes all ten to make 1 again. One of ten equal parts is a tenth.`) ]; }
-    return hundredths();
-  },
-  mild(){
-    if(S2) return hundredths();
-    const mm = [num(0, 0, 0, d(2, 9)), num(0, 0, d(2, 9)), abc(), num(0, d(2, 9), 0)], r = [...few(1, abc), a0c()], m = few(2, i => i ? zbc() : abc()), t = [abc(), a0c(), zbc()], s = [abc(), a0c()];
-    return [
-      { h:() => `<p>The top strip is <b>1</b>. How much of it is coloured?</p>${pair(r, 3, true)}` },
-      { h:() => `<p>Colour the parts that make each number.</p>${pair(m, 3)}` },
-      { h:() => `<p>Fill the gaps. Each row is one number.</p>${table(t)}` },
-      { h:() => `<p>How many thousandths altogether?</p>${list(mm.map(x => many(x, 3)), "two")}` },
-      { h:() => `<p>What is missing?</p>${list(s.map((x, i) => { const p = pl(x).map(z => z[1] * SZ[z[0]]); p[i ? 1 : 1] *= -1; return sum(x, p); }))}` },
-      explain(`How many thousandths make 1? How do you know?`, `1000. 1 is 10 tenths, each tenth is 10 hundredths, and each hundredth is 10 thousandths: 10 × 10 × 10.`) ];
-  },
-  medium(){
-    const wv = () => d(2, 9) * 1e4, x = S2 ? [wv() + num(0, ...digits(2)), wv() + num(0, 0, d(2, 9)), ab(), ab()] : [abc(), wv() + zbc(), abc(), a0c()], xp = S2 ? [2, 2, 1, 2] : [2, 3, 1, 3], ones = d(2, 9), hh = d(2, 9), wr = S2 ? [[`${nb(nm(2, hh))} and ${nb(nm(0, ones))}`, num(ones, 0, hh)], [nm(2, 10 * d(2, 9) + d(1, 9)), 0], [nm(2, d(2, 9)), 0]] : [[`${nb(nm(3, hh))} and ${nb(nm(1, ones))}`, num(0, ones, 0, hh)], [nm(3, 10 * d(2, 9) + d(1, 9)), 0], [nm(3, d(2, 9)), 0]];
-    wr.forEach(z => { if(!z[1]) z[1] = parseInt(z[0], 10) * SZ[TOP]; });
-    const no1 = f => { let y; do y = f(); while([1, 2, 3].some(k => dg(y, k) === 1)); return y; }, n0 = (a, b) => { let y; do y = d(a, b); while(y % 10 === 0); return y; }, v = no1(S2 ? ab : abc), a = S2 ? ab() : abc(), b = (() => { let y; do y = S2 ? ab() : abc(); while(dg(y, TOP - 1) < 2); return y; })(), cut = d(1, dg(b, TOP - 1) - 1) * SZ[TOP - 1], c = S2 ? num(d(2, 9), 0, d(2, 9)) : a0c(), pa = pl(a).map(z => z[1] * SZ[z[0]]), pc = parts(c).map(z => z[1] * SZ[z[0]]); pa[pa.length - 1] *= -1; pc[0] *= -1;
-    const ms = S2 ? [["A cat", n0(41, 52), "long"], ["A table", n0(66, 78), "high"], ["A door", d(201, 209), "high"]] : [["A beetle", n0(12, 29), "long"], ["A pencil", n0(141, 189), "long"], ["A door", n0(2012, 2058), "high"]], u = S2 ? "cm" : "mm", ways = () => S2 ? [`${A(dg(v, 1), "s")} tenths and ${A(dg(v, 2), "s")} hundredths`, `${A(v / 100, "s")} hundredths`] : [`${A(dg(v, 1), "s")} tenths, ${A(dg(v, 2), "s")} hundredths and ${A(dg(v, 3), "s")} thousandths`, `${A(Math.floor(v / 100), "s")} hundredths and ${A(dg(v, 3), "s")} thousandths`, `${A(v / 10, "s")} thousandths`];
-    return [
-      { h:() => `<p>What is the underlined digit worth?</p>${list(x.map((y, i) => `${un(y, xp[i])} &ensp; ${A(nm(xp[i], dg(y, xp[i])), "w")}`), "two")}` },
-      { cls:"loose", h:() => `<p>Write each one as a decimal.</p>${list(wr.map(z => `<span class="w2">${z[0]}</span> ${gap(z[1])}`))}` },
-      { cls:"loose", h:() => `<p>Write <b>${N(v)}</b> in other ways.</p>${list(ways())}` },
-      { cls:"loose", h:() => `<p>What is missing?</p>${list([sum(a, pa), sum(b, [b - b % SZ[TOP - 1] - cut, -(b % SZ[TOP - 1] + cut)]), sum(c, pc)])}` },
-      { cls:"loose", h:() => `<p>${S2 ? "A centimetre (cm) is 1 hundredth" : "A millimetre (mm) is 1 thousandth"} of a metre (m).</p>${list(ms.map(z => `<span class="w2">${z[0]} is ${N(z[1] * SZ[TOP])} m ${z[2]}.</span> ${A(fmt(z[1]), "s")} ${u}`))}` },
-      explain(S2 ? `Why do we need the 0 in <b>0.05</b>?` : `Why do we need the 0 in <b>0.045</b>?`, S2 ? `There are no tenths, and the 0 keeps that place. Without it, the number would be 0.5, which is 5 tenths.` : `There are no tenths, and the 0 keeps that place. Without it, the number would be 0.45, which is 45 hundredths.`) ];
-  },
-  spicy(){
-    const tv = (() => { let y; do y = ab(); while(dg(y, 1) < 2); return y; })(), tn = tv / 100, av = d(2, 9) * (S2 ? 1 : 10) + (S2 ? 0 : d(1, 9)), aw = av * SZ[TOP], [p, q] = digits(2), nv = S2 ? num(0, p, 0) + q * 100 : num(0, p, 0, q), no = S2 ? [[`${nb(nm(1, p))} and ${nb(nm(2, q))}`, nv], [nm(2, 10 * p + q), nv], [nm(1, 10 * p + q), (10 * p + q) * 1e3]] : [[`${nb(nm(1, p))} and ${nb(nm(3, q))}`, nv], [nm(3, 100 * p + q), nv], [`${nb(nm(2, 10 * p))} and ${nb(nm(3, q))}`, nv], [`${nb(nm(1, p))} and ${nb(nm(2, q))}`, num(0, p, q)]], nl = mix(no);
-    const ct = d(3, 9), ck = d(1, ct - 1), cv = S2 ? num(0, ct, ct - ck) : num(0, ct, 0, ct - ck), f = (() => { let y; do y = S2 ? ab() : abc(); while(dg(y, 1) < 2 || (!S2 && dg(y, 2) < 2)); return y; })(), e = (() => { let y; do y = S2 ? ab() : abc(); while(dg(y, 1) < 3); return y; })(), e1 = d(1, dg(e, 1) - 1), t16 = 10 * d(1, 4) + d(1, 9);
-    const four = S2 ? [W(parts(f)), nm(2, f / 100), `${nm(1, dg(f, 1) - 1)} and ${nm(2, 10 + dg(f, 2))}`] : [W(parts(f)), nm(3, f / 10), `${nm(2, Math.floor(f / 100))} and ${nm(3, dg(f, 3))}`];
-    return [
-      { cls:"loose", h:() => `<p>Both of these are wrong. Put them right.</p>${list([[`Tom says ${N(tv)} is ${tn} tenths, because the ${dg(tv, 1)} is in the tenths place.`, `It is ${tn} hundredths. ${tn} tenths is ${dec(tn * 1e3)}.`], [`Ali writes ${nb(nm(TOP, av))} as ${N(S2 ? aw * 10 : aw / 10)}.`, `It is ${dec(aw)}. The ${av % 10} goes in the ${NM[TOP]} place.`]].map(z => `${z[0]}<br><span class="bl f" style="text-align:left;font-size:12pt;font-weight:700">${K.on ? PK.plain(z[1]) : ""}</span>`))}` },
-      { h:() => `<p>One of these is <b>not</b> ${B(nv)}. Put a ring around it.</p><div class="two">${nl.map(z => `<div><span class="rg${K.on && z[1] !== nv ? " on" : ""}">${z[0]}</span></div>`).join("")}</div>` },
-      { h:() => `<p>What number am I?</p><p>I am more than ${N(ct * 1e3)} and less than ${N(ct * 1e3 + 1e3)}. ${S2 ? "" : "I have no hundredths. "}My ${NM[TOP]} digit is ${ck} less than my tenths digit. ${gap(cv)}</p>` },
-      { cls:"loose", h:() => `<p>Write <b>${N(f)}</b> three ways, in words.</p>${list(four.map((z, i) => `<span class="bl f" style="text-align:left">${K.on ? z + (i ? "" : `<i class="eg">Others work too.</i>`) : ""}</span>`))}` },
-      { cls:"loose", h:() => `<p>Fill the gaps.</p>${list([`${nb(nm(1, t16))} = ${gap(t16 * 1e3)}`, `${B(e)} = ${nb(nm(1, e1))} and ${A(fmt((e - e1 * 1e3) / SZ[TOP]), "s")} ${NM[TOP]}`])}` },
-      explain(`Mei thinks the first place after the point should be called “oneths”. What would you tell her?`, `1 cut into one part is still 1. Here 1 is cut into ten equal parts, so one part is a tenth. Ten tenths make 1, just as ten ones make 10.`) ];
-  }
+/* ---- the strips */
+const wide = (w, h, s) => `<svg class="zm" viewBox="0 0 ${w} ${h}" style="width:${w}mm;height:${h}mm;display:block" aria-hidden="true">${s}</svg>`, GR = "#8fd6a8", tx = (x, y, t, o) => `<text x="${x}" y="${y}" text-anchor="${o && o.a || "middle"}" font-size="${o && o.s || 4}" font-weight="700" fill="${o && o.c || "#33456a"}">${t}</text>`;
+/* 1, and one part of it opened out, and again. read: coloured already. Not read: empty, and coloured on the answer page. n: how many is written beside each strip */
+function zoom(v, rows, read, n){ const L = 24.5, w = 56.5, H = rows === 1 ? 9 : 7, g = rows === 1 ? 0 : 4.6, Y = rows * H + (rows - 1) * g, col = read ? "#a9c1f2" : GR; let s = "";
+  for(let r = 1; r <= rows; r++){ const y = .6 + (r - 1) * (H + g), k = dg(v, r), x = L + k * w / 10, full = r === rows || !read ? k : (v % SZ[r - 1]) / SZ[r];
+    if(read && r < rows) s += `<path d="M${x} ${y + H}h${w / 10}L${L + w} ${y + H + g}H${L}z" fill="#e6ebf3"/>`; if(read || K.on) s += `<rect x="${L}" y="${y}" width="${(full * w / 10).toFixed(2)}" height="${H}" fill="${col}"/>`;
+    for(let i = 1; i < 10; i++) s += `<path d="M${(L + i * w / 10).toFixed(2)} ${y}v${H}" stroke="#33456a" stroke-width=".28"/>`; s += `<rect x="${L}" y="${y}" width="${w}" height="${H}" fill="none" stroke="#10233f" stroke-width=".6"/>`; if(read && r < rows) s += `<rect x="${x}" y="${y}" width="${w / 10}" height="${H}" fill="none" stroke="#10233f" stroke-width="1"/>`;
+    s += tx(L - 1.8, y + H / 2 + 1.3, read ? ["", "1", "1 tenth", "1 hundredth"][r] : n ? nm(r, k) : NM[r], { a:"end", s:n ? 3.1 : 3.6 }); }
+  return wide((L + w + .8).toFixed(2), (Y + 1.2).toFixed(2), s); }
+/* one strip that is 1, cut into hundredths: 1.5 mm each. read as above */
+function strip(v, read){ const L = 1, w = 150, H = 10; let s = read || K.on ? `<rect x="${L}" y="1" width="${(v / 1e4 * w).toFixed(2)}" height="${H}" fill="${read ? "#a9c1f2" : GR}"/>` : ""; for(let i = 1; i < 100; i++) s += `<path d="M${(L + i * 1.5).toFixed(2)} ${i % 10 ? 1 + H * .45 : 1}V${1 + H}" stroke="${i % 10 ? "#7387a6" : "#10233f"}" stroke-width="${i % 10 ? .18 : .5}"/>`; return wide(L + w + 1, H + 7, s + `<rect x="${L}" y="1" width="${w}" height="${H}" fill="none" stroke="#10233f" stroke-width=".6"/>` + tx(L + 1, H + 5.6, "0", { s:4.2 }) + tx(L + w - 1, H + 5.6, "1", { s:4.2 })); }
+/* a strip 10 cm long, to cut with a ruler: a tenth is 1 cm, a hundredth is 1 mm */
+function ruler(v, cut){ const L = 1, w = 100, H = 11; let s = K.on ? `<rect x="${L}" y="1" width="${(v / 100).toFixed(2)}" height="${H}" fill="${GR}"/>` : ""; if(cut || K.on) for(let i = 1; i < 10; i++) s += `<path d="M${L + i * 10} 1v${H}" stroke="${cut ? "#33456a" : "#15803d"}" stroke-width=".35"/>`; return wide(L + w + 1, H + 7, s + `<rect x="${L}" y="1" width="${w}" height="${H}" fill="none" stroke="#10233f" stroke-width=".6"/>` + tx(L + 1, H + 5.6, "0", { s:4.2 }) + tx(L + w - 1, H + 5.6, "1", { s:4.2 })); }
+/* the coloured part only, made longer, with its line: as on Name it. a: [[place, count], …] */
+function bar(v, a){ const L = 1, w = 150, H = 12, C = ["#c9d3e2", "#a9c1f2", "#a5dccd", "#cdbcf5"]; let s = "", x = 0; a.forEach((p, i) => { const q = p[1] * SZ[p[0]], m = SZ[p[0]] / v * w; s += `<rect x="${(L + x / v * w).toFixed(2)}" y="1" width="${(q / v * w).toFixed(2)}" height="${H}" fill="${C[p[0]]}"/>`; for(let k = 1; k < p[1]; k++) s += `<path d="M${(L + x / v * w + k * m).toFixed(2)} 1v${H}" stroke="#33456a" stroke-width="${k % 10 ? .25 : .6}"/>`; x += q; if(i < a.length - 1) s += `<path d="M${(L + x / v * w).toFixed(2)} 0v${H + 2}" stroke="#10233f" stroke-width="1.300"/>`; }); return wide(L + w + 1, H + 2, s + `<rect x="${L}" y="1" width="${w}" height="${H}" fill="none" stroke="#10233f" stroke-width=".6"/>`); }
+const two = (v, f) => `<div class="two">${v.map(f).join("")}</div>`, rowsOf = (v, l) => Math.max(last(v), Math.min(top(l), TOP));
+
+/* =============================================================== A. Shade it */
+const SHADE = {
+  parts(l, h){ const v = some(l, 2), r = top(l); return { h:() => `<p>${r > 1 ? "Colour the parts that make each number." : `Each strip is ${B(1)}. Colour tenths to make each number.`}</p>${two(v, x => `<div><p class="zh">${B(D(x))}</p>${zoom(x, r, false, h === 2 && r > 1)}</div>`)}` }; },
+  strip(l, h, i){ const v = few(1, l === "sweet" && S2 ? a_ : ab)[0], w = l === "sweet" ? v : num(0, 0, dg(v, 2) || d(2, 9)), x = (l === "medium" || l === "spicy") && i % 2 ? w : v; return { h:() => `<p>This strip is ${B(1)}, cut into ${B("100")}. Colour ${B(D(x))} of it.${h === 2 ? ` That is ${nb(nm(2, x / 100))}.` : ""}</p>${strip(x)}` }; },
+  ruler(l, h){ const v = few(1, S2 && l === "sweet" ? a_ : ab)[0]; return { h:() => `<p>This strip is ${B(1)}. It is 10 cm long. ${h === 2 ? "It is cut into ten." : "Cut it into ten with your ruler."} Colour ${B(D(v))} of it.</p>${ruler(v, h === 2)}` }; }
 };
-function hundredths(){
-  const mm = [num(0, 0, d(2, 9)), ab(), num(0, d(2, 9), 0), 1e4], r = few(2, i => i ? num(0, 0, d(2, 9)) : ab()), m = few(2, ab), t = [ab(), num(0, 0, d(2, 9)), ab()], s = few(2, ab);
-  return [
-    { h:() => `<p>The top strip is <b>1</b>. How much of it is coloured?</p>${pair(r, 2, true)}` },
-    { h:() => `<p>Colour the parts that make each number.</p>${pair(m, 2)}` },
-    { h:() => `<p>Fill the gaps. Each row is one number.</p>${table(t)}` },
-    { h:() => `<p>How many hundredths altogether?</p>${list(mm.map(x => many(x, 2)), "two")}` },
-    { h:() => `<p>What is missing?</p>${list(s.map((x, i) => { const p = pl(x).map(z => z[1] * SZ[z[0]]); p[i ? 0 : 1] *= -1; return sum(x, p); }), "two")}` },
-    explain(`Why is <b>0.5</b> the same as <b>50 hundredths</b>?`, `Each tenth can be cut into 10 hundredths. 5 tenths, with 10 in each, is 50 hundredths.`) ];
+
+/* =============================================================== B. Read it */
+const un = (v, p) => { const [w, f] = dec(v).split("."); return `<span class="dg2">${w}.${[...f].map((c, i) => i === p - 1 ? `<u>${c}</u>` : c).join("")}</span>`; };
+const READ = {
+  parts(l, h){ const v = some(l, 2), r = top(l); return { h:() => `<p>${r > 1 ? `The top strip is ${B(1)}. How much of it is coloured?` : `Each strip is ${B(1)}. How much is coloured?`}</p>${two(v, x => `<div>${zoom(x, r, true)}<p class="za">${h === 2 && r > 1 ? `<span class="pvb"><b>0</b><b>.</b>${[1, 2, 3].slice(0, r).map(p => `<span><u>${K.on ? dg(x, p) : ""}</u><small>${NM[p]}</small></span>`).join("")}</span>` : gap(x)}</p></div>`)}` }; },
+  strip(l){ const v = few(1, S2 && l === "sweet" ? a_ : ab)[0]; return { h:() => `<p>This strip is ${B(1)}. How much is coloured?</p>${strip(v, true)}<p>${gap(v)}, or ${sm(v / 100)} hundredths</p>` }; },
+  worth(l){ const big = l === "medium" || l === "spicy", v = few(4, i => pool(l)[i % pool(l).length]() + (big && i % 2 ? d(2, 9) * 1e4 : 0)), p = v.map((x, i) => { const q = [1, 2, 3].filter(k => k <= TOP && dg(x, k)); return q[i % q.length]; }); return { h:() => `<p>What is the underlined digit worth?</p>${list(v.map((x, i) => `${un(x, p[i])} &ensp; ${A(nm(p[i], dg(x, p[i])), "w")}`), "two")}` }; },
+  riddle(l){ const t = d(3, 9), k = d(1, t - 1), v = S2 ? num(0, t, t - k) : num(0, t, 0, t - k); return { h:() => `<p>What number am I? I am more than ${D(t * 1e3)} and less than ${D(t * 1e3 + 1e3)}. ${S2 ? "" : "I have no hundredths. "}My ${NM[TOP]} digit is ${k} less than my tenths digit. ${gap(v)}</p>` }; }
+};
+
+/* =============================================================== C. Other names */
+const frac = v => F(v / SZ[last(v)], Math.pow(10, last(v))), table = (v, eg) => `<table class="rt ft3"><tr><th>decimal</th><th>parts</th><th>fraction</th></tr>${v.map((x, i) => `<tr>${[D(x), W(parts(x)), frac(x)].map((c, j) => `<td>${(eg && !i) || i % 3 === j ? `<b>${c}</b>` : K.on ? `<span class="g">${c}</span>` : ""}</td>`).join("")}</tr>`).join("")}</table>`;
+const names = v => { const a = dg(v, 1), b = dg(v, 2), c = dg(v, 3); return TOP > 2 && c ? [[[1, a], [2, b], [3, c]], [[2, 10 * a + b], [3, c]], [[1, a], [3, 10 * b + c]], [[3, v / 10]]] : a > 1 ? [[[1, a], [2, b]], [[2, v / 100]], [[1, a - 1], [2, 10 + b]]] : [[[1, a], [2, b]], [[2, v / 100]]]; }, gaps = a => a.map(x => `${sm(x[1])} ${NM[x[0]]}`).join(" and ").replace(/ and (?=.* and )/, ", ");
+const big2 = f => { let v; do v = f(); while(dg(v, 1) < (S2 ? 3 : 2) || dg(v, 2) < 2); return v; };
+const NAMES = {
+  table(l, h){ const v = some(l, 3); if(h === 2) v.unshift(few(1, pool(l)[0])[0]); return { h:() => `<p>Fill the gaps. Each row is one number.</p>${table(h === 2 ? [v[0], v[3], v[1], v[2]] : v, h === 2)}` }; },
+  bar(l){ const v = S2 && l === "sweet" ? 1e4 + d(2, 6) * 1e3 : fresh(() => { const a = d(2, 4); let b; do b = d(2, 9); while(b === a); return num(0, a, b); }), a = v > 1e4 ? [[1, v / 1e3]] : [[1, dg(v, 1) - 1], [2, 10 + dg(v, 2)]]; return { h:() => `<p>${v > 1e4 ? `This is ${B(D(v))}, cut into tenths.` : `This is ${B(D(v))}, with a line between two sizes of part.`} What does it say?</p>${bar(v, a)}<p style="margin-top:1.6mm">${gaps(a)}</p>` }; },
+  ways(l){ const th = TOP > 2 && l !== "sweet", v = fresh(() => big2(th ? abc : ab)), a = names(v), k = l === "spicy"; return { cls:"loose", h:() => k ? `<p>Write ${B(D(v))} in ${B(a.length === 3 ? "three" : "four")} ways, in words.</p>${list(a.map((z, i) => `<span class="bl f sm" style="text-align:left">${K.on ? W(z) + (i ? "" : `<i class="eg">Others work too.</i>`) : ""}</span>`))}` : `<p>Write ${B(D(v))} in other ways.</p>${list(a.slice(0, 3).map(gaps))}` }; },
+  not(){ const [p, q] = digits(2), v = S2 ? num(0, p, q) : num(0, p, 0, q), a = mix(S2 ? [[`${nb(nm(1, p))} and ${nb(nm(2, q))}`, v], [nb(nm(2, 10 * p + q)), v], [nb(nm(1, 10 * p + q)), 0]] : [[`${nb(nm(1, p))} and ${nb(nm(3, q))}`, v], [nb(nm(3, 100 * p + q)), v], [`${nb(nm(2, 10 * p))} and ${nb(nm(3, q))}`, v], [`${nb(nm(1, p))} and ${nb(nm(2, q))}`, 0]]); return { h:() => `<p>One of these is ${B("not")} ${B(D(v))}. Put a ring around it.</p>${two(a, z => `<div><span class="rg${K.on && !z[1] ? " on" : ""}">${z[0]}</span></div>`)}` }; }
+};
+
+/* =============================================================== D. Write it */
+const inW = p => `<span class="w2 lg">${p[0]}</span> ${gap(p[1])}`;
+const WRITE = {
+  words(l, h){ const t = top(l), q = t === 1 ? [[nm(1, d(2, 9))], [nm(1, 10 + d(1, 9))], [`${nb(nm(0, d(2, 9)))} and ${nb(nm(1, d(2, 9)))}`]] : null, v = q ? [] : few(3, i => i === 1 ? SZ[t] * d(2, 9) : i ? (t > 2 ? zbc : ab)() : (t > 2 ? a0c : ab)()); const r = q ? q.map(z => [z[0], z[0].includes("and") ? z[0].match(/\d+/g).reduce((s, x, i) => s + +x * SZ[i], 0) : +z[0].match(/\d+/)[0] * 1e3]) : [[mix(parts(v[0])).map(x => nb(nm(x[0], x[1]))).join(" and "), v[0]], [nb(nm(t, v[1] / SZ[t])), v[1]], [nb(nm(t, v[2] / SZ[t])), v[2]]];
+    return { cls:"loose", h:() => `<p>Write each one as a decimal.${h === 2 && t > 1 ? ` <span class="tip">After the point: ${["tenths", "hundredths", "thousandths"].slice(0, t).join(", ")}.</span>` : ""}</p>${list(r.map(inW))}` }; },
+  extra(){ const a = d(2, 7), b = d(11, 18), c = 10 * d(1, 4) + d(1, 9), e = d(2, 7), g = d(11, 18), r = S2 ? [[`${nb(nm(1, a))} and ${nb(nm(2, b))}`, a * 1e3 + b * 100], [nb(nm(1, c)), c * 1e3], [`${nb(nm(0, e))} and ${nb(nm(1, g))}`, e * 1e4 + g * 1e3]] : [[`${nb(nm(1, a))} and ${nb(nm(2, b))}`, a * 1e3 + b * 100], [nb(nm(1, c)), c * 1e3], [`${nb(nm(2, e))} and ${nb(nm(3, g))}`, e * 100 + g * 10]]; return { cls:"loose", h:() => `<p>Write each one as a decimal. Be careful: some have more than 9.</p>${list(r.map(inW))}` }; },
+  measure(){ const n0 = (a, b) => { let y; do y = d(a, b); while(y % 10 === 0); return y; }, m = mix(S2 ? [["A cat", n0(41, 52), "long"], ["A table", n0(66, 78), "high"], ["A door", d(201, 209), "high"], ["A mug", 9, "high"]] : [["A beetle", n0(12, 29), "long"], ["A pencil", n0(141, 189), "long"], ["A door", n0(2012, 2058), "high"], ["An ant", d(4, 9), "long"]]).slice(0, 3), c = S2 ? "cm" : "mm"; return { cls:"loose", h:() => `<p>${S2 ? "A centimetre (cm) is 1 hundredth" : "A millimetre (mm) is 1 thousandth"} of a metre (m).</p>${list(m.map((z, i) => i % 2 ? `<span class="w2">${z[0]} is ${z[1]} ${c} ${z[2]}.</span> ${gap(z[1] * SZ[TOP])} m` : `<span class="w2">${z[0]} is ${D(z[1] * SZ[TOP])} m ${z[2]}.</span> ${sm(z[1])} ${c}`))}` }; }
+};
+
+/* =============================================================== E. Count */
+const chain = (v, p, s, give, n) => `<div class="ch six">${Array.from({ length:n }, (x, i) => { const y = v + s * i * SZ[p]; return `${i ? "<em></em>" : ""}<span class="bx${i < give ? "" : " g"}">${i < give || K.on ? dec(y) : ""}</span>`; }).join("")}</div>`;
+const COUNT = {
+  on(l, h){ const p = top(l), v = p === 1 ? d(5, 6) * 1e3 : fresh(() => p === 2 ? num(0, d(2, 8), d(6, 7)) : num(0, d(2, 8), one([9, d(1, 8)]), d(6, 7))), g = h === 2 ? 3 : 2; return { h:() => `<p>Count on in ${B(NM[p])}.</p>${chain(v, p, 1, g, 6)}` }; },
+  back(l, h){ const p = TOP, v = fresh(() => p === 2 ? num(0, d(3, 9), d(1, 2)) : num(0, d(3, 9), 0, d(1, 2))), w = fresh(() => p === 2 ? num(0, d(2, 8), 8) : num(0, d(2, 8), 9, 8)), g = h === 2 ? 3 : 2; return { h:() => `<p>Count ${B("back")} in ${B(NM[p])}.</p>${chain(v, p, -1, g, 6)}<p style="margin-top:1mm">Count ${B("on")} in ${B(NM[p])}.</p>${chain(w, p, 1, g, 6)}` }; },
+  take(l){ const p = top(l), x = d(2, 8), y = d(3, 9), z = d(2, 8), q = p === 1 ? [[`${n1(1)} more than ${D(9e3)}`, 1e4], [`${n1(1)} less than ${D(1e4)}`, 9e3], [`${n1(1)} more than ${D(x * 1e3)}`, (x + 1) * 1e3]] : p === 2 ? [[`${n1(2)} more than ${D(num(0, x, 9))}`, (x + 1) * 1e3], [`${n1(2)} less than ${D(y * 1e3)}`, y * 1e3 - 100], [`${n1(1)} more than ${D(num(0, z, 5))}`, num(0, z + 1, 5)]] : [[`${n1(3)} more than ${D(num(0, x, 9, 9))}`, (x + 1) * 1e3], [`${n1(3)} less than ${D(y * 1e3)}`, y * 1e3 - 10], [`${n1(2)} more than ${D(num(0, z, 0, 5))}`, num(0, z, 1, 5)]]; return { cls:"loose", h:() => `<p>What number is it?</p>${list(q.map(inW))}` }; }
+};
+
+/* =============================================================== F. Fill the gaps */
+const pl = v => parts(v).map(z => z[1] * SZ[z[0]]), sum = (v, a) => `${B(D(v))} = ${a.map(x => x < 0 ? gap(-x) : D(x)).join(" + ")}`, hide = (v, i) => { const p = pl(v); p[Math.min(i, p.length - 1)] *= -1; return sum(v, p); };
+const MISS = {
+  sum(l){ const t = top(l), v = t === 1 ? few(3, a_) : some(l, 3).map((x, i) => parts(x).length > 1 ? x : t > 2 ? abc() : ab()); return { cls:"loose", h:() => `<p>What is missing?</p>${list(v.map((x, i) => t === 1 ? `${B("1")} = ${D(x)} + ${gap(1e4 - x)}` : hide(x, i)), t < 3 ? "two" : "")}` }; },
+  split(l){ const f = TOP > 2 ? abc : ab, v = few(3, () => big2(f)); return { cls:"loose", h:() => `<p>What is missing?</p>${list(v.map((x, i) => { if(i === 2) return `${B(D(x))} = ${nb(nm(1, dg(x, 1) - 1))} and ${sm((x - (dg(x, 1) - 1) * 1e3) / SZ[TOP])} ${NM[TOP]}`; const k = i ? TOP : 1, c = Math.floor(dg(x, k) / 2) * SZ[k]; return c ? `${B(D(x))} = ${D(x - c)} + ${gap(c)}` : `${B(D(x))} = ${D(x - SZ[k])} + ${gap(SZ[k])}`; }))}` }; },
+  all(l){ const t = S2 && l === "sweet" ? 1 : S2 || l === "sweet" ? 2 : 3, v = t === 1 ? [1e4, a_(), num(1, d(2, 9), 0), num(d(2, 4), d(1, 9), 0)] : t === 2 ? [z_b(), ab(), a_(), 1e4] : [zzc(), zbc(), abc(), a_()]; return { h:() => `<p>How many ${B(NM[t])} altogether?</p>${list(v.map(x => `${B(D(x))} = ${sm(x / SZ[t])} ${NM[t]}`), "two")}` }; }
+};
+
+/* =============================================================== G. Put it right, H. Explain it, I. From before */
+const wrong = q => ({ cls:"loose", h:() => `<p>Both of these are wrong. Put them right.</p>${list(q.map(z => `${z[0]}<br>${note(z[1])}`))}` });
+const FIX = {
+  ab(l){ const v = fresh(() => big2(ab)), n = v / 100, t = top(l), a = t > 2 ? 10 * d(2, 9) + d(1, 9) : d(2, 9), w = a * SZ[t > 2 ? 3 : 2], q = t > 2 ? 3 : 2; return wrong(t === 1 ? [[`Tom says ${D(a * 1e3)} is ${nb(nm(2, a))}.`, `It is ${nm(1, a)}, or ${nm(2, a * 10)}.`], [`Sam counts in tenths: ${nb("0.8, 0.9, 0.10.")}`, "After 0.9 comes 1. 10 tenths make 1."]] : [[`Tom says ${D(v)} is ${n} tenths, because the ${dg(v, 1)} is in the tenths place.`, `It is ${n} hundredths. ${n} tenths is ${dec(n * 1e3)}.`], [`Ali writes ${nb(nm(q, a))} as ${D(q > 2 ? w / 10 : w * 10)}.`, `It is ${dec(w)}. The ${a % 10} goes in the ${NM[q]} place.`]]); },
+  cd(l){ const a = d(2, 7), b = d(11, 18), s = d(2, 8), t = top(l), q = t > 2 ? 3 : t === 2 ? 2 : 1, x = num(0, s, 9); return wrong([t === 1 ? [`Zoe says ${nb("13 tenths")} is ${D(1300)}.`, "It is 1.3. Ten of the tenths make 1."] : [`Zoe has ${nb(nm(1, a))} and ${nb(nm(2, b))}. She writes ${D(S2 ? (a + b) * 100 : a * 1e3 + b * 10)}.`, `It is ${dec(a * 1e3 + b * 100)}. 10 hundredths make 1 more tenth.`], q > 1 ? [`Sam counts in hundredths: ${D(x - 100)}, ${D(x)}, ${nb(`0.${s}10.`)}`, `After ${dec(x)} comes ${dec(x + 100)}. 10 hundredths make 1 tenth.`] : ["Mei calls the first place after the point “oneths”.", "They are tenths. 1 is cut into ten equal parts."]]); }
+};
+const Y = { tenth:[`1 is cut into ten equal parts. Why is one part called a ${B("tenth")}?`, "There are ten equal parts, and it takes all ten to make 1 again. One of ten equal parts is a tenth."], fifty:[`Why is ${B("0.5")} the same as ${B("50 hundredths")}? Draw it or write it.`, "Each tenth can be cut into 10 hundredths. 5 tenths, with 10 in each, is 50 hundredths."], four:[`Which is longer: ${B("0.4")} or ${B("0.04")}? How do you know?`, "0.4. It is 4 tenths, and 0.04 is only 4 hundredths. Each tenth is as long as 10 hundredths."], thou:["How many thousandths make 1? How do you know?", "1000. 1 is 10 tenths, each tenth is 10 hundredths, and each hundredth is 10 thousandths: 10 × 10 × 10."],
+  zero:S2 ? [`Why do we need the 0 in ${B("0.05")}?`, "There are no tenths, and the 0 keeps that place. Without it, the number would be 0.5, which is 5 tenths."] : [`Why do we need the 0 in ${B("0.045")}?`, "There are no tenths, and the 0 keeps that place. Without it, the number would be 0.45, which is 45 hundredths."], name:[`How do you know that ${B(S2 ? "0.37" : "0.375")} is ${B(S2 ? "37 hundredths" : "375 thousandths")}?`, S2 ? "3 tenths is 30 hundredths, and 7 more makes 37. The last place gives the name." : "3 tenths is 300 thousandths, 7 hundredths is 70, and 5 more makes 375. The last place gives the name."],
+  more:[`Could you keep cutting a part into ten for ever? What comes after ${B(S2 ? "hundredths" : "thousandths")}?`, S2 ? "Yes. A hundredth cut into ten is thousandths, then ten-thousandths. Each part is a tenth of the one before, and there is always something left to cut." : "Yes. Ten-thousandths, then hundred-thousandths. Each part is a tenth of the one before, and there is always something left to cut."], ones:["Mei thinks the first place after the point should be called “oneths”. What would you tell her?", "1 cut into one part is still 1. Here 1 is cut into ten equal parts, so one part is a tenth. Ten tenths make 1, just as ten ones make 10."] };
+const WHY = S2 ? { sweet:[Y.tenth, [`Sam has coloured 7 tenths of a strip. How much is ${B("not")} coloured? How do you know?`, "0.3. Ten tenths make 1, and 7 and 3 make 10."]], mild:[Y.fifty, Y.four], medium:[Y.zero, Y.name], spicy:[Y.ones, Y.more] } : { sweet:[Y.fifty, Y.four], mild:[Y.thou, Y.tenth], medium:[Y.zero, Y.name], spicy:[Y.ones, Y.more] };
+/* building, renaming and rounding whole numbers */
+const BEFORE = { all(l){ const k = S2 ? { sweet:3, mild:3, medium:4, spicy:4 }[l] : { sweet:3, mild:6, medium:6, spicy:7 }[l], a = d(2, 8), b = NU.two(12, 98), c = d(2, 8); let x; do x = (10 * a + d(1, 9)) * T(k - 1); while(x % T(k) === 5 * T(k - 1)); return { cls:"loose", h:() => `<p>Do you remember these?</p>${list([`<span class="w10">Round ${N(x)} to the nearest ${u1(k, 1)}</span> ${A(fmt(Math.round(x / T(k)) * T(k)), "l")}`, `<span class="w10">${u(k - 1, b)}, in digits</span> ${A(fmt(b * T(k - 1)), "l")}`, `<span class="w10">1 ${u1(k - 1, 1)} less than ${N(c * T(k))}</span> ${A(fmt(c * T(k) - T(k - 1)), "l")}`])}` }; } };
+
+const pk = (o, a) => (l, h, i) => { const k = typeof a[l] === "function" ? a[l](h) : a[l]; return o[k[i % k.length]](l, h, i); };
+const SECTIONS = [
+  { id:"make", name:"Shade it", small:"colour the strips, or cut one yourself", make:pk(SHADE, { sweet:S2 ? ["parts", "ruler"] : ["parts", "strip"], mild:["parts", "strip"], medium:h => h ? ["parts", "strip"] : ["strip", "ruler"], spicy:h => h ? ["parts", "ruler"] : ["ruler", "strip"] }) },
+  { id:"read", name:"Read it", small:"how much is coloured, what is a digit worth?", make:pk(READ, { sweet:["parts", "worth"], mild:["parts", "worth"], medium:h => h ? ["parts", "worth"] : ["worth", "strip"], spicy:h => h ? ["parts", "riddle"] : ["riddle", "worth"] }) },
+  { id:"rename", name:"Other names", small:"decimals, parts and fractions", make:pk(NAMES, { sweet:["table", "bar"], mild:["table", "ways"], medium:["ways", "bar"], spicy:["ways", "not"] }) },
+  { id:"write", name:"Write it", small:"from words or from a length", make:pk(WRITE, { sweet:["words"], mild:["words", "measure"], medium:["measure", "words"], spicy:["extra", "measure"] }) },
+  { id:"count", name:"Count", small:"on and back, past a tenth", make:pk(COUNT, { sweet:["on", "take"], mild:["on", "take"], medium:["back", "take"], spicy:["take", "back"] }) },
+  { id:"miss", name:"Fill the gaps", small:"the parts that make a number", make:pk(MISS, { sweet:["sum", "all"], mild:["sum", "all"], medium:["split", "all"], spicy:["split", "all"] }) },
+  { id:"fix", name:"Put it right", small:"someone's mistake", make:pk(FIX, { sweet:["ab", "cd"], mild:["ab", "cd"], medium:["ab", "cd"], spicy:["cd", "ab"] }) },
+  { id:"why", name:"Explain it", small:"with room to answer", make:(l, h, i) => { const w = WHY[l][i % 2]; return { cls:"gr", h:() => `<p>${w[0]}</p>${why(w[1])}` }; } },
+  { id:"before", name:"From before", small:"whole numbers: round, rename, one less", make:pk(BEFORE, { sweet:["all"], mild:["all"], medium:["all"], spicy:["all"] }) }
+];
+const SETS = {
+  one:{ name:"One page", num:{ make:1, read:1, rename:1, write:1, count:1, why:1 } },
+  more:{ name:"More help", num:{ make:2, read:2, rename:1, miss:1 }, help:"2" },
+  on:{ name:"Further", num:{ rename:1, write:1, count:1, miss:1, fix:2, why:1 }, help:"0" },
+  home:{ name:"Homework", num:{ read:1, rename:1, write:1, miss:1, before:1 } }
+};
+/* the board from the tool, with the answer left out */
+function board(q){
+  const n = CTB.read(q.n || ""); if(!n) return null;
+  if(q.board === "cut"){ if(n >= 1e4) return null; const r = last(n); return { h:() => `<p>The top strip is ${B(1)}. Colour the parts that make ${B(D(n))}.</p><div class="pic2">${zoom(n, r)}<div><p>In words:</p>${line(W(parts(n)))}</div></div>` }; }
+  const a = (q.at || "").split(".").map(Number), hi = a[0], lo = a[1], at = a.slice(2); if(n > 2e4 || !(hi >= 0 && lo <= TOP && lo > hi && lo - hi < 3) || at.length !== lo - hi || at.some((x, i) => !Number.isInteger(x) || x < (at[i - 1] || 0) || x > n || x % SZ[hi + i])) return null; if(n % SZ[lo]) return null;
+  const c = [0, ...at, n], p = c.slice(1).map((x, i) => [hi + i, (x - c[i]) / SZ[hi + i]]).filter(x => x[1]), o = RB.std(n, hi, lo), e = [0, ...o, n].slice(1).map((x, i) => [hi + i, (x - [0, ...o][i]) / SZ[hi + i]]).filter(x => x[1]), same = W(e) === W(p), z = same ? [[lo, n / SZ[lo]]] : e;
+  return { h:() => `<p>This is ${B(D(n))}. What does it say?</p>${bar(n, p)}<p style="margin-top:1.6mm">${gaps(p)}</p><p>Another name for it: ${A(PK.plain(W(z)), "sm x")}</p>` };
 }
-PS.start({ name:"Cut It in Ten", code:S2 ? "MA2-RN-02" : "MA3-RN-02", stage2:S2, tasks:l => SHEET[l]() });
+window.CTS = { SECTIONS, SETS };
+PM.start({ name:"Cut It in Ten", code:S2 ? "MA2-RN-02" : "MA3-RN-02", stage2:S2, sections:SECTIONS, sets:SETS, board });
 })();

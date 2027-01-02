@@ -7,12 +7,14 @@
    a goal is { q, want(b) -> true, yes(b), start:state, cover:"wd" (covered as well as what always is), show:"w" (not covered in this goal), near(b) -> a hint, cards:[…], find:4 (that many different names; ok(b) -> which of them count), count(b, type, x) -> true for one step of the count (the words and digits cover themselves), or a line of help }. */
 var BD = (function(){
 /* press and hold: a small movement is a press, more is a drag. ok(t) says if it may start; start(t, event, x0, y0) has the place where it was first pressed; end(x, y, event, gone) has gone:true if it was broken off */
+/* after a tap the browser sends a click to whatever is under the finger by then. If the page has moved, that can be another button: it is not meant */
+function own(t){ const c = e => { if(!t.contains(e.target)){ e.stopPropagation(); e.preventDefault(); } }, off = () => window.removeEventListener("click", c, true); window.addEventListener("click", c, { capture:true, once:true }); setTimeout(off, 420); }
 function drag(el, h){
   el.addEventListener("pointerdown", ev => {
     if(ev.button > 0 || drag.busy) return; const t = h.from ? ev.target.closest(h.from) : el; if(!t || !el.contains(t) || (h.ok && !h.ok(t))) return;
     const x0 = ev.clientX, y0 = ev.clientY, id = ev.pointerId; let on = false; drag.busy = true; if(h.now) ev.preventDefault();
     const move = e => { if(e.pointerId !== id) return; if(!on){ if(Math.hypot(e.clientX - x0, e.clientY - y0) < 6) return; on = true; document.body.classList.add("dragging"); h.start && h.start(t, e, x0, y0); } e.preventDefault(); h.move && h.move(e.clientX, e.clientY, e, t); };
-    const done = (e, gone) => { if(e.pointerId !== id) return; ["pointermove", "pointerup", "pointercancel"].forEach((n, i) => window.removeEventListener(n, [move, up, cancel][i], { passive:false })); drag.busy = false; document.body.classList.remove("dragging"); if(on) h.end && h.end(e.clientX, e.clientY, e, gone); else if(!gone && h.tap) h.tap(t, e); };
+    const done = (e, gone) => { if(e.pointerId !== id) return; ["pointermove", "pointerup", "pointercancel"].forEach((n, i) => window.removeEventListener(n, [move, up, cancel][i], { passive:false })); drag.busy = false; document.body.classList.remove("dragging"); if(on) h.end && h.end(e.clientX, e.clientY, e, gone); else if(!gone && h.tap){ if(e.pointerType === "touch") own(t); h.tap(t, e); } };
     const up = e => done(e, false), cancel = e => done(e, true);
     window.addEventListener("pointermove", move, { passive:false }); window.addEventListener("pointerup", up); window.addEventListener("pointercancel", cancel);
   });
@@ -65,6 +67,8 @@ function page(P){
       <button type="button" class="bdCard" data-cov="w"><small>${lab.w}</small><b></b><i></i></button>${two ? `<button type="button" class="bdCard num" data-cov="d"><small>${lab.d}</small><b></b><i></i></button>` : ""}
       <div class="bdB"><button type="button" class="fb next bdGoal"></button><button type="button" class="fb bdNew">${lab.nw}</button><div class="bdB2"><button type="button" class="fb bdUndo">Undo</button><button type="button" class="fb bdClear">${lab.clear}</button><button type="button" class="fb bdFree">No goal</button></div></div></section>`;
       b = null; const B = P.make($(".bdHost"), on); b = B; if(saved && saved.level === level){ b.load(saved.b); goal = saved.goal; cov = saved.cov; met = saved.met; past = saved.past; msg = saved.msg; names = saved.names; nv = saved.nv; if(g() && b.only) b.only(g().cards || null); } else{ b.load(P.start(level)); goal = -1; met = false; past = []; cov = cover0(); msg = ""; nv = null; names = []; list(true); } now = JSON.stringify(b.state()); paint();
+      /* the words are fitted to their card again once the page's own font is here */
+      const F = document.fonts; if(F && F.status !== "loaded" && F.ready) F.ready.then(() => { if(b === B) paint(); });
       main.onclick = e => { const t = e.target.closest("button"); if(!t) return; if(t.dataset.cov){ const k = t.dataset.cov; cov[k] = !cov[k]; paint(); } else if(t.classList.contains("bdGoal")) setGoal(goal < G().length - 1 ? goal + 1 : 0); else if(t.classList.contains("bdFree")){ goal = -1; met = false; msg = ""; cov = cover0(); b.only && b.only(null); paint(); } else if(t.classList.contains("bdNew")) fresh(); else if(t.classList.contains("bdUndo")) undo(); else if(t.classList.contains("bdClear")) b.clear(); else if(t.classList.contains("bdEar")) PK.read(); };
     },
     leave(){ if(!b) return; saved = { level, b:b.state(), goal, cov, met, past, msg, names, nv }; b.stop && b.stop(); main.onclick = null; b = null; },
@@ -73,6 +77,7 @@ function page(P){
   /* a new number: it starts covered if the tool does; if not, covered cards stay covered, so it can be asked about */
   function fresh(){ goal = -1; met = false; b.only && b.only(null); b.fresh(); list(true); if(hid()) cov = cover0(); msg = cov.w || cov.d ? lab.ask : ""; paint(); }
   function undo(){ if(!past.length) return; const s = past.pop(); b.load(JSON.parse(s)); now = s; met = false; msg = ""; paint(); }
+  let rz = 0; addEventListener("resize", () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => { if(b) paint(); }); });      /* a tablet that is turned */
   return api;
 }
 

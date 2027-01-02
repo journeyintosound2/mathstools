@@ -1,5 +1,6 @@
 # tests for a board tool:  python3 bt.py <module> goals|fuzz|look|sheet [args]
-import sys, importlib, random, json, math
+import sys, importlib, random, json, math, os
+RM=os.environ.get('RM','reduce')          # RM=no-preference: with everything moving, as a class sees it
 from playwright.sync_api import sync_playwright
 SZ=[(1366,650,0),(1280,600,0),(1024,768,0),(1920,1080,0),(1180,750,1),(820,1100,1),(390,780,1),(360,740,1),(844,390,1)]
 LV=['sweet','mild','med','spicy']
@@ -62,7 +63,8 @@ class H:
             k=o[0]; a=o[1:]
             {'to':s.to,'by':s.by,'sw':s.sw,'b':s.press,'k':lambda:s.js('#keepBtn'),'t':lambda i:s.js(f'[data-t="{i}"]'),'w':lambda i:s.js(f'[data-w="{i}"]'),'key':lambda i:s.key(i)}[k](*a)
     def key(s,i): s.p.keyboard.press(i); s.p.wait_for_timeout(15)
-def open_(s,M,w,h,t,rm='reduce'):
+def open_(s,M,w,h,t,rm=None):
+    rm=rm or RM
     b=s.chromium.launch(); c=b.new_context(viewport={'width':w,'height':h},service_workers='block',has_touch=bool(t),reduced_motion=rm); p=c.new_page(); p.errs=[]; p.on('pageerror',lambda e:p.errs.append(str(e)+' '+(e.stack or '')[:300])); p.goto('http://127.0.0.1:8779/'+M.URL); p.wait_for_timeout(700); return b,c,p,H(p,c,M.HOOK,bool(t))
 def goalsOf(h): return h.p.evaluate("H=>{const C=window[H].C.tabs,o=[];Object.keys(C).forEach(t=>['sweet','mild','med','spicy'].forEach(l=>C[t].goals[l].forEach((g,i)=>o.push([+t,l,i]))));return o}",h.h)
 def setG(h,t,l,i): h.js(f'#mode_{t}'); h.js(f'#lv_{l}'); [h.js('#nxBtn') for _ in range(i)]; h.p.wait_for_timeout(20)
@@ -80,6 +82,7 @@ def goals(M,a):
                 half=''
                 try: h.do(sol)
                 except Exception as e: bad.append((w,k,'ERR',str(e)[:160],T))
+                if RM!='reduce': h.p.wait_for_timeout(1100)
                 m=h.ev('B.S.met'); n+=1
                 if not m: bad.append((w,k,'not met',T,h.st(),h.ev("document.getElementById('gY').textContent")))
                 L=p.evaluate(LAY,M.HOOK); bad+=[(w,k,'LAY',x) for x in L]

@@ -49,7 +49,7 @@ export default [
       ['Is it true for every x?', 'expanding-brackets 1*', '', 'expanding-brackets F,G,H', 'x stretches, and they still match.'],
       ['What if we take a rectangle away?', 'expanding-brackets 2*', 'expand-and-simplify', 'expanding-brackets C', 'Take off the −4, so 4 comes back.'],
       ['How many pieces this time?', 'expanding-brackets 3*', 'expanding-brackets/two-brackets', 'expanding-brackets D,E', 'Four, and two of them are alike.'],
-      ['Where would we use it?', 'multi-step-double-numberline 4', 'expanding-brackets/mixed', 'expanding-brackets I', 'Expand first. The point doesn’t move.'] ] },
+      ['Where would we use it?', 'multi-step-double-numberline 5', 'expanding-brackets/mixed', 'expanding-brackets I', 'Expand first. The point doesn’t move.'] ] },
     { t: 'Pieces of x', ids: ['fractions-numerical'], steps: [
       ['What is a third of x, and a quarter of x?', 'algebra/algebraic-fractions 1*', '', 'algebraic-fractions A,B,C', 'Cut them both into twelfths.'],
       ['What if x were longer?', 'algebra/algebraic-fractions 1*', '', 'algebraic-fractions D,E,F,H', 'The pieces stretch. The count doesn’t.'],
@@ -168,7 +168,7 @@ export default [
   idea: 'An equation says that two things are equal. Do the same to both sides and it stays true, so the answer at the end still fits the first line.',
   groups: [
     { t: 'Keep it true', ids: ['three-steps'], steps: [
-      ['Which move would you make first?', 'multi-step-double-numberline 4; keep-it-true 1*', 'pronumerals-both-sides', 'algebra/keep-it-true A,B', 'Take x from both sides.'],
+      ['Which move would you make first?', 'multi-step-double-numberline 5; keep-it-true 1*', 'pronumerals-both-sides', 'algebra/keep-it-true A,B', 'Take x from both sides.'],
       ['Divide first, or expand first?', 'keep-it-true 1*', 'keep-it-true/choose-the-move', 'algebra/keep-it-true C,I', 'Both work. This one is shorter.'],
       ['Could it be true for every number?', 'where-the-two-sides-meet 1*', 'where-the-two-sides-meet/solve-by-graphing', 'algebra/keep-it-true E; algebra/where-the-two-sides-meet A,B,C', 'The lines never meet, so there’s no answer.'] ] },
     { t: 'Clear the fraction', ids: ['one-fraction'], steps: [

@@ -444,7 +444,7 @@ export const MMT_TOOLS = Object.freeze([
     achievementToolName: "cut-it-in-ten-student-quiz", topics: ["number"], stage: "Stage 3",
     launchUrl: "/online-quizzes/stage-3/number/cut-it-in-ten.html",
     supportsAdventureAttempts: false, supportsSkillBreakdown: true,
-    notes: "MA3-RN-02. masteryTopic cut-it-in-ten. Built by tools/primary/build.py in the simple look for Stages 2 and 3. Making and naming decimals to thousandths. Six questions at Sweet and Mild, eight at Medium and Spicy; the first go counts, then the reply helps and the student tries again. A strip at Sweet and Mild, on request at Medium and Spicy (model:n/total). types[] in the object shape (ci-cut, ci-make, ci-digit, ci-name, ci-ideas) with level:x. Nothing typed or chosen is ever in the payload.",
+    notes: "MA3-RN-02. masteryTopic cut-it-in-ten. Built by tools/primary/build.py in the simple look for Stages 2 and 3. Making and naming decimals to thousandths. Since 2 Jan 2027 many questions are answered on the boards (a strip to cut and colour, a line between two sizes of part). Six questions at Sweet and Mild, eight at Medium and Spicy; the last two go back to Between Which Two?, Same Number, New Name and Build a Million. The first go counts, then the reply helps and the student tries again. A strip on request at Medium and Spicy (model:n/total). types[] in the object shape by skill (pv-make, pv-write, pv-rename, pv-count, pv-line, pv-order, pv-round: the same ids in every Stage 2 and 3 place value quiz, added together in Results, Skills; before 2 Jan 2027 they were ci-…) with level:x. Nothing typed or chosen is ever in the payload.",
   },
   {
     toolId: "cut-it-in-ten-stage-2-quiz", title: "Cut It in Ten Stage 2 — Student Quiz", category: "Quiz",
@@ -452,7 +452,7 @@ export const MMT_TOOLS = Object.freeze([
     achievementToolName: "cut-it-in-ten-stage-2-student-quiz", topics: ["number"], stage: "Stage 2",
     launchUrl: "/online-quizzes/stage-2/number/cut-it-in-ten.html",
     supportsAdventureAttempts: false, supportsSkillBreakdown: true,
-    notes: "MA2-RN-02. masteryTopic cut-it-in-ten-stage-2. Built by tools/primary/build.py in the simple look for Stages 2 and 3. Making and naming decimals to hundredths. Six questions at Sweet and Mild, eight at Medium and Spicy; the first go counts, then the reply helps and the student tries again. A strip at Sweet and Mild, on request at Medium and Spicy (model:n/total). types[] in the object shape (ci-cut, ci-make, ci-digit, ci-name, ci-ideas) with level:x. Nothing typed or chosen is ever in the payload.",
+    notes: "MA2-RN-02. masteryTopic cut-it-in-ten-stage-2. Built by tools/primary/build.py in the simple look for Stages 2 and 3. Making and naming decimals to hundredths. Since 2 Jan 2027 many questions are answered on the boards (a strip to cut and colour, a line between two sizes of part). Six questions at Sweet and Mild, eight at Medium and Spicy; the last two go back to Between Which Two?, Same Number, New Name and Build a Million. The first go counts, then the reply helps and the student tries again. A strip on request at Medium and Spicy (model:n/total). types[] in the object shape by skill (pv-make, pv-write, pv-rename, pv-count, pv-line, pv-order, pv-round: the same ids in every Stage 2 and 3 place value quiz, added together in Results, Skills; before 2 Jan 2027 they were ci-…) with level:x. Nothing typed or chosen is ever in the payload.",
   },
   {
     toolId: "does-longer-mean-larger-quiz", title: "Does Longer Mean Larger? — Student Quiz", category: "Quiz",
